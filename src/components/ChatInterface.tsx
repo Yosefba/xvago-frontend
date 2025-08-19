@@ -1,343 +1,353 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState, useEffect, useRef } from "react";
 import {
   Box,
-  Typography,
-  IconButton,
-  Tooltip,
-  AppBar,
-  Toolbar,
+  CircularProgress,
+  Container,
+  Fab,
   Fade,
-  Slide,
-  Zoom,
-} from '@mui/material';
-import { Delete, SmartToy, KeyboardArrowDown } from '@mui/icons-material';
-import { MessageBubble } from './MessageBubble';
-import { TypingIndicator } from './TypingIndicator';
-import { ChatInput } from './ChatInput';
-import { useChat } from '../hooks/useChat';
+  InputAdornment,
+  Paper,
+  TextField,
+  Typography,
+  keyframes,
+} from "@mui/material";
+import SendIcon from "@mui/icons-material/Send";
+import { io } from "socket.io-client";
+import { CustomAssistantMessage } from "./CustomAssistantMessage";
 
-export const ChatInterface: React.FC = () => {
-  const {
-    messages,
-    isTyping,
-    error,
-    sendMessage,
-    retryLastMessage,
-    addReaction,
-    copyToClipboard,
-    clearHistory,
-  } = useChat();
+const socket = io("http://localhost:3000", {
+  withCredentials: true,
+});
 
+export type Message = TextMessage | CustomMessage;
+
+export interface CustomMessage {
+  role: "user" | "assistant";
+  content: any;
+  type?: "custom";
+}
+
+export interface TextMessage {
+  role: "user" | "assistant";
+  content: string;
+  type?: "text";
+}
+
+const pulseAnimation = keyframes`
+  0% { opacity: 0.6; }
+  50% { opacity: 1; }
+  100% { opacity: 0.6; }
+`;
+
+export const ChatInterface = () => {
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [isConnected, setIsConnected] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const chatContainerRef = useRef<HTMLDivElement>(null);
-  const [showScrollButton, setShowScrollButton] = useState(false);
-  const [isNearBottom, setIsNearBottom] = useState(true);
 
-  const scrollToBottom = (smooth = true) => {
-    messagesEndRef.current?.scrollIntoView({ 
-      behavior: smooth ? 'smooth' : 'auto',
-      block: 'end',
-    });
-  };
-
-  const handleScroll = () => {
-    if (chatContainerRef.current) {
-      const { scrollTop, scrollHeight, clientHeight } = chatContainerRef.current;
-      const distanceFromBottom = scrollHeight - scrollTop - clientHeight;
-      const nearBottom = distanceFromBottom < 100;
-      
-      setIsNearBottom(nearBottom);
-      setShowScrollButton(!nearBottom && messages.length > 3);
-    }
-  };
-
+  // Scroll to bottom when messages change
   useEffect(() => {
-    if (isNearBottom) {
-      scrollToBottom();
-    }
-  }, [messages, isTyping, isNearBottom]);
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
 
+  // Socket event handlers
   useEffect(() => {
-    const container = chatContainerRef.current;
-    if (container) {
-      container.addEventListener('scroll', handleScroll);
-      return () => container.removeEventListener('scroll', handleScroll);
-    }
+    const handleConnect = () => setIsConnected(true);
+    const handleDisconnect = () => setIsConnected(false);
+    const handleMessage = (msg: Message) => {
+      setMessages((prev) => [...prev, msg]);
+    };
+
+    socket.on("connect", handleConnect);
+    socket.on("disconnect", handleDisconnect);
+    socket.on("message", handleMessage);
+
+    return () => {
+      socket.off("connect", handleConnect);
+      socket.off("disconnect", handleDisconnect);
+      socket.off("message", handleMessage);
+    };
   }, []);
 
-  const handleClearHistory = () => {
-    // Add a subtle delay to show the button press animation
-    setTimeout(() => {
-      clearHistory();
-    }, 150);
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!input.trim() || loading) return;
+
+    // Add user message
+    const userMessage: Message = { role: "user", content: input, type: "text" };
+    setMessages((prev) => [...prev, userMessage]);
+    setInput("");
+    setLoading(true);
+
+    try {
+      const response = await fetch("http://localhost:3000/api/agents/query", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: input }),
+        credentials: "include",
+      });
+
+      if (!response.ok) throw new Error("API error");
+
+      const { response: aiResponse } = await response.json();
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          content: aiResponse,
+          type: "text",
+        },
+      ]);
+    } catch (error) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          content: "Error: Could not get response from AI",
+          type: "text",
+        },
+      ]);
+    } finally {
+      setLoading(false);
+    }
   };
+
+  // Initial welcome message
+  useEffect(() => {
+    if (messages.length === 0) {
+      setMessages([
+        {
+          role: "assistant",
+          content: "Hello! How can I assist you today?",
+          type: "text",
+        },
+      ]);
+    }
+  }, []);
 
   return (
     <Box
       sx={{
-        height: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-        bgcolor: 'background.default',
-        overflow: 'hidden',
+        display: "flex",
+        flexDirection: "column",
+        height: "100vh",
+        bgcolor: (theme) => theme.palette.background.default,
+        position: "relative",
       }}
     >
-      {/* Header with slide-in animation */}
-      <Slide direction="down" in timeout={600}>
-        <AppBar 
-          position="static" 
-          elevation={0} 
-          sx={{ 
-            bgcolor: 'background.paper',
-            borderBottom: 1,
-            borderColor: 'divider',
-            transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+      {/* Connection Status Indicator */}
+      {!isConnected && (
+        <Box
+          sx={{
+            position: "absolute",
+            top: 8,
+            left: 0,
+            right: 0,
+            zIndex: 1000,
+            display: "flex",
+            justifyContent: "center",
           }}
         >
-          <Toolbar sx={{ justifyContent: 'space-between', py: 1 }}>
-            <Zoom in timeout={800}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                <Box
-                  sx={{
-                    p: 1,
-                    borderRadius: 2,
-                    bgcolor: 'primary.main',
-                    color: 'primary.contrastText',
-                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                    '&:hover': {
-                      transform: 'scale(1.05) rotate(5deg)',
-                      boxShadow: '0 4px 12px rgba(37, 99, 235, 0.3)',
-                    },
-                  }}
-                >
-                  <SmartToy sx={{ fontSize: 24 }} />
-                </Box>
-                <Typography 
-                  variant="h6" 
-                  color="text.primary" 
-                  fontWeight={600}
-                  sx={{
-                    background: 'linear-gradient(45deg, #2563eb 30%, #3b82f6 90%)',
-                    backgroundClip: 'text',
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
-                  }}
-                >
-                  AI Assistant
-                </Typography>
-              </Box>
-            </Zoom>
-            
-            <Fade in timeout={1000}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                <Typography 
-                  variant="body2" 
-                  color="text.secondary"
-                  sx={{
-                    transition: 'all 0.2s ease-in-out',
-                    '&:hover': {
-                      color: 'text.primary',
-                    },
-                  }}
-                >
-                  {messages.length} messages
-                </Typography>
-                <Tooltip title="Clear chat history" arrow>
-                  <span>
-                    <IconButton
-                      onClick={handleClearHistory}
-                      disabled={messages.length === 0}
-                      size="small"
-                      sx={{
-                        transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                        '&:hover:not(:disabled)': {
-                          color: 'error.main',
-                          transform: 'scale(1.1) rotate(-10deg)',
-                          bgcolor: 'error.light',
-                          '& .MuiSvgIcon-root': {
-                            filter: 'drop-shadow(0 2px 4px rgba(220, 38, 38, 0.3))',
-                          },
-                        },
-                        '&:active:not(:disabled)': {
-                          transform: 'scale(0.95)',
-                        },
-                        '&:disabled': {
-                          opacity: 0.3,
-                        },
-                      }}
-                    >
-                      <Delete />
-                    </IconButton>
-                  </span>
-                </Tooltip>
-              </Box>
-            </Fade>
-          </Toolbar>
-        </AppBar>
-      </Slide>
-
-      {/* Chat Messages Container */}
-      <Box
-        ref={chatContainerRef}
-        sx={{
-          flex: 1,
-          overflow: 'auto',
-          px: 2,
-          py: 3,
-          position: 'relative',
-          '&::-webkit-scrollbar': {
-            width: 8,
-          },
-          '&::-webkit-scrollbar-track': {
-            bgcolor: 'transparent',
-          },
-          '&::-webkit-scrollbar-thumb': {
-            bgcolor: 'divider',
-            borderRadius: 4,
-            transition: 'background-color 0.2s ease-in-out',
-            '&:hover': {
-              bgcolor: 'text.secondary',
-            },
-          },
-        }}
-      >
-        {messages.length === 0 ? (
-          <Fade in timeout={800}>
-            <Box
-              sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                height: '100%',
-                textAlign: 'center',
-                gap: 3,
-              }}
-            >
-              <Zoom in timeout={1000}>
-                <Box
-                  sx={{
-                    p: 3,
-                    borderRadius: '50%',
-                    bgcolor: 'primary.light',
-                    color: 'primary.contrastText',
-                    animation: 'float 3s ease-in-out infinite',
-                    '@keyframes float': {
-                      '0%, 100%': {
-                        transform: 'translateY(0px)',
-                      },
-                      '50%': {
-                        transform: 'translateY(-10px)',
-                      },
-                    },
-                  }}
-                >
-                  <SmartToy sx={{ fontSize: 48 }} />
-                </Box>
-              </Zoom>
-              
-              <Slide direction="up" in timeout={1200}>
-                <Box>
-                  <Typography 
-                    variant="h5" 
-                    color="text.primary" 
-                    fontWeight={600}
-                    sx={{ mb: 1 }}
-                  >
-                    Welcome to Structura AI
-                  </Typography>
-                  <Typography 
-                    variant="body1" 
-                    color="text.secondary" 
-                    maxWidth={400}
-                    sx={{ lineHeight: 1.6 }}
-                  >
-                    Describe your manufacturing scenario, and I'll structure the data for analysis.
-                  </Typography>
-                </Box>
-              </Slide>
-            </Box>
-          </Fade>
-        ) : (
-          <>
-            {messages.map((message, index) => (
-              <Slide
-                key={message.id}
-                direction={message.sender === 'user' ? 'left' : 'right'}
-                in
-                timeout={{
-                  enter: 400 + index * 100,
-                  exit: 200,
-                }}
-                style={{
-                  transitionDelay: `${index * 50}ms`,
-                }}
-              >
-                <div>
-                  <MessageBubble
-                    message={message}
-                    onReaction={addReaction}
-                    onCopy={copyToClipboard}
-                  />
-                </div>
-              </Slide>
-            ))}
-            {isTyping && (
-              <Slide direction="right" in timeout={300}>
-                <div>
-                  <TypingIndicator />
-                </div>
-              </Slide>
-            )}
-            <div ref={messagesEndRef} />
-          </>
-        )}
-
-        {/* Scroll to bottom button */}
-        <Zoom in={showScrollButton} timeout={200}>
-          <Box
+          <Paper
+            elevation={3}
             sx={{
-              position: 'absolute',
-              bottom: 16,
-              right: 16,
-              zIndex: 1,
+              px: 2,
+              py: 1,
+              bgcolor: "error.main",
+              color: "error.contrastText",
+              borderRadius: 20,
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
             }}
           >
-            <IconButton
-              onClick={() => scrollToBottom()}
+            <CircularProgress size={16} sx={{ color: "inherit" }} />
+            <Typography variant="body2">
+              Connection lost. Reconnecting...
+            </Typography>
+          </Paper>
+        </Box>
+      )}
+
+      {/* Messages container */}
+      <Box
+        sx={{
+          flexGrow: 1,
+          overflow: "auto",
+          p: 2,
+          pb: 12,
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        <Container
+          maxWidth="md"
+          sx={{ flexGrow: 1, display: "flex", flexDirection: "column" }}
+        >
+          {messages.length === 0 ? (
+            <Box
               sx={{
-                bgcolor: 'primary.main',
-                color: 'primary.contrastText',
-                boxShadow: '0 4px 12px rgba(37, 99, 235, 0.3)',
-                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                '&:hover': {
-                  bgcolor: 'primary.dark',
-                  transform: 'scale(1.1) translateY(-2px)',
-                  boxShadow: '0 6px 20px rgba(37, 99, 235, 0.4)',
-                },
-                '&:active': {
-                  transform: 'scale(0.95)',
-                },
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexGrow: 1,
               }}
             >
-              <KeyboardArrowDown />
-            </IconButton>
-          </Box>
-        </Zoom>
+              <Typography
+                variant="h6"
+                color="text.secondary"
+                sx={{
+                  textAlign: "center",
+                  fontStyle: "italic",
+                }}
+              >
+                {isConnected
+                  ? "Send a message to start chatting"
+                  : "Connecting..."}
+              </Typography>
+            </Box>
+          ) : (
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+              {messages.map((msg, index) => (
+                <Fade in key={index} timeout={300}>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      justifyContent:
+                        msg.role === "user" ? "flex-end" : "flex-start",
+                      maxWidth: "100%",
+                    }}
+                  >
+                    <Paper
+                      elevation={0}
+                      sx={{
+                        p: 2,
+                        maxWidth: "80%",
+                        bgcolor:
+                          msg.role === "user"
+                            ? "primary.paper"
+                            : "background.default",
+                        borderRadius: 3,
+                        borderBottomRightRadius: msg.role === "user" ? 0 : 20,
+                        borderBottomLeftRadius: msg.role === "user" ? 20 : 0,
+                        border: "1px solid",
+                        borderColor: "divider",
+                      }}
+                    >
+                      {msg.type === "custom" ? (
+                        CustomAssistantMessage(msg as CustomMessage)
+                      ) : (
+                        <Typography
+                        >
+                          {msg.content}
+                        </Typography>
+                      )}
+                    </Paper>
+                  </Box>
+                </Fade>
+              ))}
+
+              {loading && (
+                <Box sx={{ display: "flex", justifyContent: "flex-start" }}>
+                  <Paper
+                    elevation={0}
+                    sx={{
+                      p: 2,
+                      borderRadius: 3,
+                      borderBottomLeftRadius: 20,
+                      bgcolor: "background.paper",
+                      border: "1px solid",
+                      borderColor: "divider",
+                    }}
+                  >
+                    <CircularProgress
+                      size={20}
+                      sx={{
+                        animation: `${pulseAnimation} 1.5s ease-in-out infinite`,
+                      }}
+                    />
+                  </Paper>
+                </Box>
+              )}
+
+              <div ref={messagesEndRef} />
+            </Box>
+          )}
+        </Container>
       </Box>
 
-      {/* Chat Input with slide-up animation */}
-      <Slide direction="up" in timeout={600}>
-        <Box>
-          <ChatInput
-            onSendMessage={sendMessage}
-            onRetry={error ? retryLastMessage : undefined}
-            disabled={isTyping}
-            loading={isTyping}
-            hasError={!!error}
+      {/* Floating input area */}
+      <Box
+        component="form"
+        onSubmit={handleSubmit}
+        sx={{
+          position: "fixed",
+          bottom: 20,
+          left: "50%",
+          transform: "translateX(-50%)",
+          width: "90%",
+          maxWidth: "md",
+          zIndex: 1000,
+        }}
+      >
+
+          <TextField
+            fullWidth
+            maxRows={6}
+            variant="outlined"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Type your message..."
+            disabled={loading || !isConnected}
+            sx={{
+              "& .MuiOutlinedInput-root": {
+                borderRadius: 2,
+                height: 80,
+                backgroundColor: "rgba(0, 0, 0, 0.02)", // Muted background
+                "& fieldset": {
+                  borderColor: "rgba(0, 0, 0, 0.12)", // Muted border
+                },
+                "&:hover fieldset": {
+                  borderColor: "rgba(0, 0, 0, 0.23)",
+                },
+                "&.Mui-focused fieldset": {
+                  borderColor: "rgba(0, 0, 0, 0.23)",
+                },
+              },
+              "& .MuiInputBase-input": {
+                color: "text.secondary", // Muted text color
+                py: 1.5, // Increased padding
+                fontSize: "0.95rem",
+              },
+            }}
+            InputProps={{
+              endAdornment: (
+                <InputAdornment position="end">
+                  <Fab
+                    type="submit"
+                    size="small"
+                    color="primary"
+                    disabled={!input.trim() || loading || !isConnected}
+                    aria-label="send message"
+                    sx={{
+                      width: 40,
+                      height: 40,
+                      minHeight: 40,
+                      backgroundColor: "primary.main",
+                      "&:disabled": {
+                        backgroundColor: "rgba(0, 0, 0, 0.12)",
+                        color: "rgba(0, 0, 0, 0.26)",
+                      },
+                    }}
+                  >
+                    <SendIcon sx={{ fontSize: 20 }} />
+                  </Fab>
+                </InputAdornment>
+              ),
+            }}
           />
-        </Box>
-      </Slide>
+      </Box>
     </Box>
   );
 };

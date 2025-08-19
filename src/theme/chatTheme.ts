@@ -30,8 +30,8 @@ export const chatTheme = createTheme({
       dark: '#b91c1c',
     },
     background: {
-      default: '#f8fafc',
-      paper: '#ffffff',
+      default: '#ffffff',
+      paper: '#f8fafc',
     },
     text: {
       primary: '#0f172a',
