@@ -1,0 +1,58 @@
+import { useState, useCallback } from 'react';
+import { ApiRate, BookingResponse } from '../../types/booking-api';
+
+export const useBooking = () => {
+  const [clientSecret, setClientSecret] = useState<string>('');
+  const [paymentIntentId, setPaymentIntentId] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const book = useCallback(
+    async (rate: ApiRate) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await fetch('http://localhost:3000/api/booking/book', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ rate }),
+        });
+
+        if (!res.ok) {
+          const body = await res.text();
+          throw new Error(`Booking failed (${res.status}): ${body}`);
+        }
+
+        const { clientSecret, id }: BookingResponse = await res.json();
+
+        setClientSecret(clientSecret);
+        setPaymentIntentId(id);
+        return { clientSecret, id };
+      } catch (e) {
+        console.error(e);
+        setError(e instanceof Error ? e.message : 'Unknown error');
+        throw e;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [],
+  );
+
+  const reset = () => {
+    setClientSecret('');
+    setPaymentIntentId('');
+    setError(null);
+    setLoading(false);
+  };
+
+  return {
+    clientSecret,
+    paymentIntentId,
+    loading,
+    error,
+    book,
+    reset,
+  };
+};

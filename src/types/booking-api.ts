@@ -1,3 +1,8 @@
+export interface BookingResponse {
+  clientSecret: string;
+  id: string; // payment‑intent id
+}
+
 export interface ApiHotels {
     checkIn: string;
     checkOut: string;

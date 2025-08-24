@@ -1,5 +1,5 @@
 import { CustomMessage } from "./ChatInterface";
-import DialogButton from "./DialogButton";
+import { DialogButton } from "./DialogButton/DialogButton";
 
 export const CustomAssistantMessage = (msg: CustomMessage) => {
   switch (msg.content.component) {

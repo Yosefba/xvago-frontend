@@ -10,10 +10,14 @@ import {
   TextField,
   Typography,
   keyframes,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import SendIcon from "@mui/icons-material/Send";
 import { io } from "socket.io-client";
 import { CustomAssistantMessage } from "./CustomAssistantMessage";
+import { ResponsiveSidebar } from "./Sidebar";
+import { AnimatePresence, motion } from "framer-motion";
 
 const socket = io("http://localhost:3000", {
   withCredentials: true,
@@ -44,6 +48,12 @@ export const ChatInterface = () => {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [isConnected, setIsConnected] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+  const [marginLeft, setMarginLeft] = useState(
+    !isMobile && isExpanded ? "240px" : !isMobile ? "70px" : "0"
+  );
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Scroll to bottom when messages change
@@ -51,11 +61,16 @@ export const ChatInterface = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  useEffect(() => {
+    setMarginLeft(!isMobile && isExpanded ? "240px" : !isMobile ? "70px" : "0");
+  }, [isMobile, isExpanded]);
+
   // Socket event handlers
   useEffect(() => {
     const handleConnect = () => setIsConnected(true);
     const handleDisconnect = () => setIsConnected(false);
     const handleMessage = (msg: Message) => {
+      console.log(msg);
       setMessages((prev) => [...prev, msg]);
     };
 
@@ -113,104 +128,91 @@ export const ChatInterface = () => {
     }
   };
 
-  // Initial welcome message
-  useEffect(() => {
-    if (messages.length === 0) {
-      setMessages([
-        {
-          role: "assistant",
-          content: "Hello! How can I assist you today?",
-          type: "text",
-        },
-      ]);
-    }
-  }, []);
-
   return (
-    <Box
-      sx={{
-        display: "flex",
-        flexDirection: "column",
-        height: "100vh",
-        bgcolor: (theme) => theme.palette.background.default,
-        position: "relative",
-      }}
-    >
-      {/* Connection Status Indicator */}
-      {!isConnected && (
-        <Box
-          sx={{
-            position: "absolute",
-            top: 8,
-            left: 0,
-            right: 0,
-            zIndex: 1000,
-            display: "flex",
-            justifyContent: "center",
-          }}
-        >
-          <Paper
-            elevation={3}
-            sx={{
-              px: 2,
-              py: 1,
-              bgcolor: "error.main",
-              color: "error.contrastText",
-              borderRadius: 20,
-              display: "flex",
-              alignItems: "center",
-              gap: 1,
-            }}
-          >
-            <CircularProgress size={16} sx={{ color: "inherit" }} />
-            <Typography variant="body2">
-              Connection lost. Reconnecting...
-            </Typography>
-          </Paper>
-        </Box>
-      )}
-
-      {/* Messages container */}
+    <Box sx={{ display: "flex", height: "100vh" }}>
+      <ResponsiveSidebar
+        isExpanded={isExpanded}
+        setIsExpanded={setIsExpanded}
+      />
       <Box
         sx={{
-          flexGrow: 1,
-          overflow: "auto",
-          p: 2,
-          pb: 12,
+          flex: 1,
           display: "flex",
           flexDirection: "column",
+          bgcolor: (theme) => theme.palette.background.default,
+          marginLeft: marginLeft,
+          transition: "margin-left 225ms cubic-bezier(0, 0, 0.2, 1) 0ms",
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          mt: "56px",
         }}
       >
-        <Container
-          maxWidth="md"
-          sx={{ flexGrow: 1, display: "flex", flexDirection: "column" }}
-        >
-          {messages.length === 0 ? (
-            <Box
+        {/* Connection Status Indicator */}
+        {!isConnected && (
+          <Box
+            sx={{
+              position: "absolute",
+              top: 8,
+              left: 0,
+              right: 0,
+              zIndex: 1000,
+              display: "flex",
+              justifyContent: "center",
+            }}
+          >
+            <Paper
+              elevation={3}
               sx={{
+                px: 2,
+                py: 1,
+                bgcolor: "error.main",
+                color: "error.contrastText",
+                borderRadius: 20,
                 display: "flex",
                 alignItems: "center",
-                justifyContent: "center",
-                flexGrow: 1,
+                gap: 1,
               }}
             >
-              <Typography
-                variant="h6"
-                color="text.secondary"
-                sx={{
-                  textAlign: "center",
-                  fontStyle: "italic",
-                }}
-              >
-                {isConnected
-                  ? "Send a message to start chatting"
-                  : "Connecting..."}
+              <CircularProgress size={16} sx={{ color: "inherit" }} />
+              <Typography variant="body2">
+                Connection lost. Reconnecting...
               </Typography>
-            </Box>
-          ) : (
-            <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-              {messages.map((msg, index) => (
-                <Fade in key={index} timeout={300}>
+            </Paper>
+          </Box>
+        )}
+
+        {/* Messages container */}
+        <Box
+          sx={{
+            flexGrow: 1,
+            overflow: "auto",
+            display: "flex",
+            flexDirection: "column",
+            position: "relative",
+          }}
+        >
+          <Container
+            maxWidth="md"
+            sx={{
+              flexGrow: 1,
+              display: "flex",
+              flexDirection: "column",
+              pb: 16,
+              position: "relative",
+            }}
+          >
+            <Box
+              sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 2 }}
+            >
+              {messages.map((msg) => (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3 }}
+                >
                   <Box
                     sx={{
                       display: "flex",
@@ -220,32 +222,32 @@ export const ChatInterface = () => {
                     }}
                   >
                     <Paper
-                      elevation={0}
+                      elevation={1}
                       sx={{
                         p: 2,
                         maxWidth: "80%",
-                        bgcolor:
+                        bgcolor: (theme) =>
                           msg.role === "user"
-                            ? "primary.paper"
-                            : "background.default",
+                            ? theme.palette.background.paper
+                            : theme.palette.background.default,
                         borderRadius: 3,
                         borderBottomRightRadius: msg.role === "user" ? 0 : 20,
                         borderBottomLeftRadius: msg.role === "user" ? 20 : 0,
-                        border: "1px solid",
-                        borderColor: "divider",
+                        border: (theme) =>
+                          msg.role === "user"
+                            ? `1px solid ${theme.palette.divider}`
+                            : "none",
+                        boxShadow: "none",
                       }}
                     >
                       {msg.type === "custom" ? (
                         CustomAssistantMessage(msg as CustomMessage)
                       ) : (
-                        <Typography
-                        >
-                          {msg.content}
-                        </Typography>
+                        <Typography>{msg.content}</Typography>
                       )}
                     </Paper>
                   </Box>
-                </Fade>
+                </motion.div>
               ))}
 
               {loading && (
@@ -257,96 +259,99 @@ export const ChatInterface = () => {
                       borderRadius: 3,
                       borderBottomLeftRadius: 20,
                       bgcolor: "background.paper",
-                      border: "1px solid",
-                      borderColor: "divider",
                     }}
                   >
-                    <CircularProgress
-                      size={20}
-                      sx={{
-                        animation: `${pulseAnimation} 1.5s ease-in-out infinite`,
-                      }}
-                    />
+                    <CircularProgress size={20} />
                   </Paper>
                 </Box>
               )}
 
               <div ref={messagesEndRef} />
             </Box>
-          )}
-        </Container>
-      </Box>
-
-      {/* Floating input area */}
-      <Box
-        component="form"
-        onSubmit={handleSubmit}
-        sx={{
-          position: "fixed",
-          bottom: 20,
-          left: "50%",
-          transform: "translateX(-50%)",
-          width: "90%",
-          maxWidth: "md",
-          zIndex: 1000,
-        }}
-      >
-
-          <TextField
-            fullWidth
-            maxRows={6}
-            variant="outlined"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Type your message..."
-            disabled={loading || !isConnected}
-            sx={{
-              "& .MuiOutlinedInput-root": {
-                borderRadius: 2,
-                height: 80,
-                backgroundColor: "rgba(0, 0, 0, 0.02)", // Muted background
-                "& fieldset": {
-                  borderColor: "rgba(0, 0, 0, 0.12)", // Muted border
-                },
-                "&:hover fieldset": {
-                  borderColor: "rgba(0, 0, 0, 0.23)",
-                },
-                "&.Mui-focused fieldset": {
-                  borderColor: "rgba(0, 0, 0, 0.23)",
-                },
-              },
-              "& .MuiInputBase-input": {
-                color: "text.secondary", // Muted text color
-                py: 1.5, // Increased padding
-                fontSize: "0.95rem",
-              },
-            }}
-            InputProps={{
-              endAdornment: (
-                <InputAdornment position="end">
-                  <Fab
-                    type="submit"
-                    size="small"
-                    color="primary"
-                    disabled={!input.trim() || loading || !isConnected}
-                    aria-label="send message"
+          </Container>
+        </Box>
+        {/* Animated input area */}
+          <AnimatePresence>
+            <motion.div
+              animate={{
+                y: messages.length === 0 ? "-40vh" : 0, // 50 % of viewport height upwards
+              }}
+              transition={{ type: "spring", damping: 25, stiffness: 200 }}
+              style={{
+                position: "absolute",
+                bottom: 0,
+                left: 0,
+                right: 0,
+                display: "flex",
+                justifyContent: "center",
+              }}
+            >
+              <Container maxWidth="md" sx={{ p: 2, pt: 0 }}>
+                <Box
+                  component="form"
+                  onSubmit={handleSubmit}
+                  sx={{
+                    width: "100%",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                  }}
+                >
+                  <TextField
+                    fullWidth
+                    maxRows={6}
+                    variant="outlined"
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    placeholder="Type your message..."
+                    disabled={loading || !isConnected}
                     sx={{
-                      width: 40,
-                      height: 40,
-                      minHeight: 40,
-                      backgroundColor: "primary.main",
-                      "&:disabled": {
-                        backgroundColor: "rgba(0, 0, 0, 0.12)",
-                        color: "rgba(0, 0, 0, 0.26)",
+                      "& .MuiOutlinedInput-root": {
+                        borderRadius: 2,
+                        height: 120,
+                        backgroundColor: (theme) =>
+                          theme.palette.background.paper,
+                        "& fieldset": {
+                          borderColor: "rgba(0, 0, 0, 0.12)",
+                        },
+                        "&:hover fieldset": {
+                          borderColor: "rgba(0, 0, 0, 0.23)",
+                        },
+                        "&.Mui-focused fieldset": {
+                          borderColor: "rgba(0, 0, 0, 0.23)",
+                        },
+                      },
+                      "& .MuiInputBase-input": {
+                        color: "text.secondary",
+                        py: 1.5,
+                        fontSize: "0.95rem",
                       },
                     }}
-                  >
-                    <SendIcon sx={{ fontSize: 20 }} />
-                  </Fab>
-                </InputAdornment>
-              ),
-            }}
-          />
+                    InputProps={{
+                      endAdornment: (
+                        <InputAdornment position="end">
+                          <Fab
+                            type="submit"
+                            size="small"
+                            color="primary"
+                            disabled={!input.trim() || loading || !isConnected}
+                            aria-label="send message"
+                            sx={{
+                              width: 40,
+                              height: 40,
+                              minHeight: 40,
+                            }}
+                          >
+                            <SendIcon sx={{ fontSize: 20 }} />
+                          </Fab>
+                        </InputAdornment>
+                      ),
+                    }}
+                  />
+                </Box>
+              </Container>
+            </motion.div>
+          </AnimatePresence>
       </Box>
     </Box>
   );

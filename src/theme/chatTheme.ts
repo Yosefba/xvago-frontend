@@ -3,9 +3,9 @@ import { createTheme } from '@mui/material/styles';
 export const chatTheme = createTheme({
   palette: {
     primary: {
-      main: '#2563eb',
+      main: '#2C3E50',
       light: '#3b82f6',
-      dark: '#1d4ed8',
+      dark: '#00C9A7',
       contrastText: '#ffffff',
     },
     secondary: {
@@ -133,9 +133,6 @@ export const chatTheme = createTheme({
           fontWeight: 500,
           borderRadius: 8,
           transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-          '&:hover': {
-            transform: 'translateY(-1px)',
-          },
         },
       },
     },
@@ -174,9 +171,7 @@ export const chatTheme = createTheme({
       styleOverrides: {
         root: {
           transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-          '&:hover': {
-            transform: 'translateY(-1px)',
-          },
+
         },
       },
     },
