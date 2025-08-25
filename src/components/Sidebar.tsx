@@ -20,6 +20,7 @@ import {
   useMediaQuery,
   useTheme,
 } from "@mui/material";
+import XvagoLogo from './assets/Vago.png';
 
 const DrawerHeader = styled("div")(({ theme }) => ({
   display: "flex",
@@ -81,7 +82,11 @@ const DrawerContent = ({
       <DrawerHeader>
         {isExpanded ? (
           <>
-            <Logo>Xvago</Logo>
+            <img
+              src="/assets/cover.png"
+              alt="Xvago Logo"
+              style={{ width: "120px" }}
+            />
             <Tooltip title="Collapse menu" placement="right">
               <IconButton onClick={toggleSidebar}>
                 <MenuOpen />
@@ -212,7 +217,12 @@ export const ResponsiveSidebar = ({
         <AppBar
           position="fixed"
           sx={{
-            display: { xs: "block", sm: "none", backgroundColor: theme.palette.background.default, boxShadow: "none" },
+            display: {
+              xs: "block",
+              sm: "none",
+              backgroundColor: theme.palette.background.default,
+              boxShadow: "none",
+            },
             zIndex: theme.zIndex.drawer + 1,
           }}
         >
@@ -247,7 +257,7 @@ export const ResponsiveSidebar = ({
             boxSizing: "border-box",
             width: isExpanded ? 240 : 70,
             backgroundColor: (theme) => theme.palette.background.paper,
-            border: 'none',
+            border: "none",
             transition: theme.transitions.create("width", {
               easing: theme.transitions.easing.sharp,
               duration: theme.transitions.duration.enteringScreen,
@@ -255,7 +265,7 @@ export const ResponsiveSidebar = ({
           },
           ...(isMobile && {
             display: { xs: "block", sm: "none" },
-              zIndex: "1800 !important",    
+            zIndex: "1800 !important",
             "& .MuiDrawer-paper": {
               boxSizing: "border-box",
               width: 240,

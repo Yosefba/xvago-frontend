@@ -55,21 +55,22 @@ const RoomSelection: React.FC<RoomSelectionProps> = ({
 
   return (
     <Grid container spacing={2}>
-        <Grid item xs={12}>
+      <Grid item xs={12}>
         <Typography variant="h5" fontWeight="bold" gutterBottom>
           Available Rooms
-          </Typography>
+        </Typography>
         <Typography variant="body1" color="text.secondary" paragraph>
           Select your preferred room and rate from the options below.
-                    </Typography>
-        </Grid>
+        </Typography>
+      </Grid>
 
       {hotel.rooms.map((room) => (
         <Grid item xs={12} key={room.id}>
           <Card
             sx={{
               border: selectedRoom?.id === room.id ? "2px solid" : "1px solid",
-              borderColor: selectedRoom?.id === room.id ? "primary.main" : "divider",
+              borderColor:
+                selectedRoom?.id === room.id ? "primary.main" : "divider",
               borderRadius: 2,
               boxShadow: selectedRoom?.id === room.id ? 3 : 1,
               transition: "all 0.3s ease",
@@ -89,7 +90,17 @@ const RoomSelection: React.FC<RoomSelectionProps> = ({
                 <Box display="flex" alignItems="center">
                   <CardMedia
                     component="img"
-                    image={hotel.images[0]?.path}
+                    image={
+                      hotel.images?.find(
+                        (img: any) => img.roomCode === room.code
+                      )?.path
+                        ? `https://photos.hotelbeds.com/giata/bigger/${
+                            hotel.images?.find(
+                              (img: any) => img.roomCode === room.code
+                            )?.path
+                          }`
+                        : ""
+                    }
                     alt={room.name}
                     sx={{
                       width: isMobile ? 100 : 150,
@@ -100,20 +111,41 @@ const RoomSelection: React.FC<RoomSelectionProps> = ({
                     }}
                   />
                   <Box>
-                    <Typography variant="h6" fontWeight="bold" sx={{ textTransform: "capitalize" }}>
+                    <Typography
+                      variant="h6"
+                      fontWeight="bold"
+                      sx={{ textTransform: "capitalize" }}
+                    >
                       {room.name}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ textTransform: "capitalize" }}>
-                      {roomsInfo && roomsInfo.get(room.code)?.description?.toLowerCase()}
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                      sx={{ textTransform: "capitalize" }}
+                    >
+                      {roomsInfo &&
+                        roomsInfo.get(room.code)?.description?.toLowerCase()}
                     </Typography>
                     <Box display="flex" alignItems="center" mt={1}>
-                      <KingBed fontSize="small" color="action" sx={{ mr: 0.5 }} />
-                      <Typography variant="body2" color="text.secondary" sx={{ mr: 2 }}>
+                      <KingBed
+                        fontSize="small"
+                        color="action"
+                        sx={{ mr: 0.5 }}
+                      />
+                      <Typography
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{ mr: 2 }}
+                      >
                         {/* {room.type} */}
                       </Typography>
-                      <People fontSize="small" color="action" sx={{ mr: 0.5 }} />
+                      <People
+                        fontSize="small"
+                        color="action"
+                        sx={{ mr: 0.5 }}
+                      />
                       <Typography variant="body2" color="text.secondary">
-                        Sleeps 
+                        Sleeps
                         {/* {room.paxes} */}
                       </Typography>
                     </Box>
@@ -129,7 +161,11 @@ const RoomSelection: React.FC<RoomSelectionProps> = ({
                 </IconButton>
               </Box>
 
-              <Collapse in={expandedRoom === room.id} timeout="auto" unmountOnExit>
+              <Collapse
+                in={expandedRoom === room.id}
+                timeout="auto"
+                unmountOnExit
+              >
                 <Divider sx={{ my: 2 }} />
                 <Typography variant="subtitle1" fontWeight="bold" gutterBottom>
                   Rate Options
@@ -142,8 +178,14 @@ const RoomSelection: React.FC<RoomSelectionProps> = ({
                       selected={selectedRate?.rateKey === rate.rateKey}
                       onClick={() => onRateSelect(rate)}
                       sx={{
-                        border: selectedRate?.rateKey === rate.rateKey ? "2px solid" : "1px solid",
-                        borderColor: selectedRate?.rateKey === rate.rateKey ? "primary.main" : "divider",
+                        border:
+                          selectedRate?.rateKey === rate.rateKey
+                            ? "2px solid"
+                            : "1px solid",
+                        borderColor:
+                          selectedRate?.rateKey === rate.rateKey
+                            ? "primary.main"
+                            : "divider",
                         borderRadius: 1,
                         mb: 1,
                         p: 2,
@@ -155,7 +197,11 @@ const RoomSelection: React.FC<RoomSelectionProps> = ({
                     >
                       <ListItemIcon>
                         <CheckCircle
-                          color={selectedRate?.rateKey === rate.rateKey ? "primary" : "inherit"}
+                          color={
+                            selectedRate?.rateKey === rate.rateKey
+                              ? "primary"
+                              : "inherit"
+                          }
                         />
                       </ListItemIcon>
                       <ListItemText
@@ -184,7 +230,10 @@ const RoomSelection: React.FC<RoomSelectionProps> = ({
                             color="error.main"
                             sx={{ textDecoration: "line-through" }}
                           >
-                            {formatCurrency(parseFloat(rate.net) * 1.15, hotel.currency)}
+                            {formatCurrency(
+                              parseFloat(rate.net) * 1.15,
+                              hotel.currency
+                            )}
                           </Typography>
                         )}
                         <Typography variant="h6" fontWeight="bold">

@@ -6,6 +6,7 @@ export const useBooking = () => {
   const [paymentIntentId, setPaymentIntentId] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [bookingRef, setBookingRef] = useState<string | null>(null);
 
   const book = useCallback(
     async (rate: ApiRate) => {
@@ -24,8 +25,8 @@ export const useBooking = () => {
           throw new Error(`Booking failed (${res.status}): ${body}`);
         }
 
-        const { clientSecret, id }: BookingResponse = await res.json();
-
+        const { clientSecret, bookingReference, id }: BookingResponse = await res.json();
+        setBookingRef(bookingReference);
         setClientSecret(clientSecret);
         setPaymentIntentId(id);
         return { clientSecret, id };
@@ -45,9 +46,11 @@ export const useBooking = () => {
     setPaymentIntentId('');
     setError(null);
     setLoading(false);
+    setBookingRef(null);
   };
 
   return {
+    bookingRef,
     clientSecret,
     paymentIntentId,
     loading,

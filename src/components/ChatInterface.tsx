@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import {
   Box,
   CircularProgress,
@@ -18,10 +18,7 @@ import { io } from "socket.io-client";
 import { CustomAssistantMessage } from "./CustomAssistantMessage";
 import { ResponsiveSidebar } from "./Sidebar";
 import { AnimatePresence, motion } from "framer-motion";
-
-const socket = io("http://localhost:3000", {
-  withCredentials: true,
-});
+import { useLocation, useNavigate } from "react-router-dom";
 
 export type Message = TextMessage | CustomMessage;
 
@@ -37,12 +34,6 @@ export interface TextMessage {
   type?: "text";
 }
 
-const pulseAnimation = keyframes`
-  0% { opacity: 0.6; }
-  50% { opacity: 1; }
-  100% { opacity: 0.6; }
-`;
-
 export const ChatInterface = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -55,6 +46,13 @@ export const ChatInterface = () => {
     !isMobile && isExpanded ? "240px" : !isMobile ? "70px" : "0"
   );
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const socket = useMemo(
+    () =>
+      io("http://localhost:3000", {
+        withCredentials: true,
+      }),
+    []
+  );
 
   // Scroll to bottom when messages change
   useEffect(() => {
@@ -67,18 +65,32 @@ export const ChatInterface = () => {
 
   // Socket event handlers
   useEffect(() => {
-    const handleConnect = () => setIsConnected(true);
-    const handleDisconnect = () => setIsConnected(false);
+    const handleConnect = () => {
+      console.log("Socket connected");
+      setIsConnected(true);
+    };
+
+    const handleDisconnect = () => {
+      console.log("Socket disconnected");
+      setIsConnected(false);
+    };
+
     const handleMessage = (msg: Message) => {
-      console.log(msg);
+      console.log("Received message:", msg);
       setMessages((prev) => [...prev, msg]);
     };
+
+    // Check initial connection state
+    if (socket.connected) {
+      setIsConnected(true);
+    }
 
     socket.on("connect", handleConnect);
     socket.on("disconnect", handleDisconnect);
     socket.on("message", handleMessage);
 
     return () => {
+      console.log("Cleaning up socket listeners");
       socket.off("connect", handleConnect);
       socket.off("disconnect", handleDisconnect);
       socket.off("message", handleMessage);
@@ -207,8 +219,9 @@ export const ChatInterface = () => {
             <Box
               sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 2 }}
             >
-              {messages.map((msg) => (
+              {messages.map((msg, idx) => (
                 <motion.div
+                  key={idx}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.3 }}
@@ -271,87 +284,87 @@ export const ChatInterface = () => {
           </Container>
         </Box>
         {/* Animated input area */}
-          <AnimatePresence>
-            <motion.div
-              animate={{
-                y: messages.length === 0 ? "-40vh" : 0, // 50 % of viewport height upwards
-              }}
-              transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              style={{
-                position: "absolute",
-                bottom: 0,
-                left: 0,
-                right: 0,
-                display: "flex",
-                justifyContent: "center",
-              }}
-            >
-              <Container maxWidth="md" sx={{ p: 2, pt: 0 }}>
-                <Box
-                  component="form"
-                  onSubmit={handleSubmit}
+        <AnimatePresence>
+          <motion.div
+            animate={{
+              y: messages.length === 0 ? "-40vh" : 0, // 50 % of viewport height upwards
+            }}
+            transition={{ type: "spring", damping: 25, stiffness: 200 }}
+            style={{
+              position: "absolute",
+              bottom: 0,
+              left: 0,
+              right: 0,
+              display: "flex",
+              justifyContent: "center",
+            }}
+          >
+            <Container maxWidth="md" sx={{ p: 2, pt: 0 }}>
+              <Box
+                component="form"
+                onSubmit={handleSubmit}
+                sx={{
+                  width: "100%",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                }}
+              >
+                <TextField
+                  fullWidth
+                  maxRows={6}
+                  variant="outlined"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder="Type your message..."
+                  disabled={loading || !isConnected}
                   sx={{
-                    width: "100%",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
+                    "& .MuiOutlinedInput-root": {
+                      borderRadius: 2,
+                      height: 120,
+                      backgroundColor: (theme) =>
+                        theme.palette.background.paper,
+                      "& fieldset": {
+                        borderColor: "rgba(0, 0, 0, 0.12)",
+                      },
+                      "&:hover fieldset": {
+                        borderColor: "rgba(0, 0, 0, 0.23)",
+                      },
+                      "&.Mui-focused fieldset": {
+                        borderColor: "rgba(0, 0, 0, 0.23)",
+                      },
+                    },
+                    "& .MuiInputBase-input": {
+                      color: "text.secondary",
+                      py: 1.5,
+                      fontSize: "0.95rem",
+                    },
                   }}
-                >
-                  <TextField
-                    fullWidth
-                    maxRows={6}
-                    variant="outlined"
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    placeholder="Type your message..."
-                    disabled={loading || !isConnected}
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: 2,
-                        height: 120,
-                        backgroundColor: (theme) =>
-                          theme.palette.background.paper,
-                        "& fieldset": {
-                          borderColor: "rgba(0, 0, 0, 0.12)",
-                        },
-                        "&:hover fieldset": {
-                          borderColor: "rgba(0, 0, 0, 0.23)",
-                        },
-                        "&.Mui-focused fieldset": {
-                          borderColor: "rgba(0, 0, 0, 0.23)",
-                        },
-                      },
-                      "& .MuiInputBase-input": {
-                        color: "text.secondary",
-                        py: 1.5,
-                        fontSize: "0.95rem",
-                      },
-                    }}
-                    InputProps={{
-                      endAdornment: (
-                        <InputAdornment position="end">
-                          <Fab
-                            type="submit"
-                            size="small"
-                            color="primary"
-                            disabled={!input.trim() || loading || !isConnected}
-                            aria-label="send message"
-                            sx={{
-                              width: 40,
-                              height: 40,
-                              minHeight: 40,
-                            }}
-                          >
-                            <SendIcon sx={{ fontSize: 20 }} />
-                          </Fab>
-                        </InputAdornment>
-                      ),
-                    }}
-                  />
-                </Box>
-              </Container>
-            </motion.div>
-          </AnimatePresence>
+                  InputProps={{
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <Fab
+                          type="submit"
+                          size="small"
+                          color="primary"
+                          disabled={!input.trim() || loading || !isConnected}
+                          aria-label="send message"
+                          sx={{
+                            width: 40,
+                            height: 40,
+                            minHeight: 40,
+                          }}
+                        >
+                          <SendIcon sx={{ fontSize: 20 }} />
+                        </Fab>
+                      </InputAdornment>
+                    ),
+                  }}
+                />
+              </Box>
+            </Container>
+          </motion.div>
+        </AnimatePresence>
       </Box>
     </Box>
   );

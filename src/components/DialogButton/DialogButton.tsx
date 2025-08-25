@@ -18,7 +18,7 @@ import { PaymentFormWrapper } from "./PaymentFormWrapper";
 import HotelDetail from "../HotelDetail/HotelDetail";
 import { LoadingOverlay } from "../common/LoadingOverlay";
 import { useBooking } from "../hooks/useBooking";
-import { ApiHotels, EnrichedApiHotel } from "../../types/booking-api";
+import { ApiHotels, ApiRate, EnrichedApiHotel, Room } from "../../types/booking-api";
 import { ArrowBack } from "@mui/icons-material";
 import { useBackButtonHandler } from "../hooks/useBackButtonHandler";
 
@@ -37,6 +37,8 @@ export const DialogButton = ({
   // Local UI state
   // -------------------------------------------------------------------------
   const [open, setOpen] = useState(false);
+  const [selectedRoom, setSelectedRoom] = useState<Room | undefined>(undefined);
+  const [selectedRate, setSelectedRate] = useState<ApiRate| undefined>(undefined);
   const [selectedHotel, setSelectedHotel] = useState<EnrichedApiHotel | null>(
     null
   );
@@ -51,6 +53,7 @@ export const DialogButton = ({
     error: bookingError,
     book,
     reset: resetBooking,
+    bookingRef,
   } = useBooking();
   // -------------------------------------------------------------------------
   // Handlers – memoised to avoid needless re‑renders of children
@@ -154,7 +157,9 @@ export const DialogButton = ({
               <ArrowBack />
             </IconButton>
           )}
-          <Typography variant="h6">{dialogTitle}</Typography>
+          <Typography variant="h6" component="div">
+            {dialogTitle}
+          </Typography>
           <IconButton
             aria-label="close"
             onClick={handleClose}
@@ -164,17 +169,7 @@ export const DialogButton = ({
           </IconButton>
         </DialogTitle>
 
-        <DialogContent
-          sx={{
-            overflowY: "auto",
-            "&::-webkit-scrollbar": { width: "8px" },
-            "&::-webkit-scrollbar-thumb": {
-              backgroundColor: "rgba(0,0,0,0.2)",
-              borderRadius: "4px",
-            },
-            "&::-webkit-scrollbar-track": { backgroundColor: "transparent" },
-          }}
-        >
+        <DialogContent>
           {/* Loading overlay while we create the payment intent */}
           <LoadingOverlay open={bookingLoading} />
 
@@ -189,6 +184,10 @@ export const DialogButton = ({
               hotel={selectedHotel}
               onBack={handleBackFromDetail}
               onBook={book}
+              selectedRate={selectedRate}
+              setSelectedRate={setSelectedRate}
+              selectedRoom={selectedRoom}
+              setSelectedRoom={setSelectedRoom}
             />
           )}
 
@@ -198,6 +197,7 @@ export const DialogButton = ({
               clientSecret={clientSecret}
               onBack={handleBackFromPayment}
               onSuccess={handleBookingSuccess}
+              bookingRef={bookingRef}
             />
           )}
         </DialogContent>

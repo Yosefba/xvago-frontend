@@ -5,10 +5,13 @@ import {
   PaymentElement,
 } from '@stripe/react-stripe-js';
 import { useState, ChangeEvent, FormEvent } from 'react';
+import { useBooking } from './hooks/useBooking';
+import { useAuth } from '../auth/authContext';
 
 type PaymentFormProps = {
   onBack: () => void;
   onSuccess: () => void;
+  bookingRef: string | null;
 };
 
 type CustomerInfo = {
@@ -22,6 +25,7 @@ type CustomerInfo = {
 export const PaymentForm: React.FC<PaymentFormProps> = ({
   onBack,
   onSuccess,
+  bookingRef
 }) => {
   // Stripe hooks
   const stripe = useStripe();
@@ -108,7 +112,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
       // ---------------------------------------------------------
       // 3️⃣ Send the extra info to your own backend
       // ---------------------------------------------------------
-      const response = await fetch('/api/info', {
+      const response = await fetch('http://localhost:3000/api/booking/additional-info', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -120,6 +124,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
           lastName: info.lastName.trim(),
           email: info.email.trim(),
           phone: info.phone.trim(),
+          bookingReference: bookingRef
         }),
       });
 
@@ -166,6 +171,8 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
     }
   };
 
+  const {user} = useAuth();
+  console.log(user)
   // -----------------------------------------------------------------------
   // UI – MUI
   // -----------------------------------------------------------------------
@@ -230,9 +237,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
         />
       </Box>
 
-      {/* ==========================================================
-          Stripe payment element
-          =========================================================== */}
+
       <Box sx={{ mb: 3 }}>
         <PaymentElement
           id="payment-element"
@@ -240,9 +245,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
         />
       </Box>
 
-      {/* ==========================================================
-          Global message (validation / backend / Stripe)
-          =========================================================== */}
+
       {globalMessage && (
         <Alert
           severity={globalMessage.toLowerCase().includes('error') ? 'error' : 'info'}
@@ -252,9 +255,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
         </Alert>
       )}
 
-      {/* ==========================================================
-          Buttons
-          =========================================================== */}
+
       <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
         <Button onClick={onBack} disabled={isLoading}>
           Back

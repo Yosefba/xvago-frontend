@@ -9,6 +9,7 @@ export interface PaymentFormWrapperProps {
   clientSecret: string;
   onBack: () => void;
   onSuccess: () => void;
+  bookingRef: string | null
 }
 
 /**
@@ -19,6 +20,7 @@ export const PaymentFormWrapper = memo(function PaymentFormWrapper({
   clientSecret,
   onBack,
   onSuccess,
+  bookingRef
 }: PaymentFormWrapperProps) {
   const stripeOptions: StripeElementsOptions = {
     clientSecret,
@@ -37,6 +39,7 @@ export const PaymentFormWrapper = memo(function PaymentFormWrapper({
         <PaymentForm
           onSuccess={onSuccess}
           onBack={onBack}
+          bookingRef={bookingRef}
           // you could also expose `onCancel` if needed
         />
       </Box>

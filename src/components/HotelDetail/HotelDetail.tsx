@@ -49,6 +49,10 @@ interface HotelDetailProps {
   onBack?: () => void;
   onBook?: (rate: ApiRate) => void;
   loading?: boolean;
+  selectedRoom: Room | undefined;
+  setSelectedRoom: (room: Room) => void;
+  selectedRate: ApiRate | undefined;
+  setSelectedRate: (rate: ApiRate) => void;
 }
 
 const HotelDetail: React.FC<HotelDetailProps> = ({
@@ -56,11 +60,13 @@ const HotelDetail: React.FC<HotelDetailProps> = ({
   onBack,
   onBook,
   loading = false,
+  selectedRate,
+  selectedRoom,
+  setSelectedRate,
+  setSelectedRoom
 }) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
-  const [selectedRoom, setSelectedRoom] = useState<Room>();
-  const [selectedRate, setSelectedRate] = useState<ApiRate>();
   const [expandedRoom, setExpandedRoom] = useState<number | null>(null);
   const [roomsInfo, setRoomsInfo] =
     useState<Map<string, { description: string }>>();
