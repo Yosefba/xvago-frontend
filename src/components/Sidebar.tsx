@@ -2,17 +2,21 @@ import { useState } from "react";
 import {
   AccountCircle,
   Chat,
+  Login,
+  Logout,
   Menu,
   MenuOpen,
-  Close,
+  PersonAdd,
 } from "@mui/icons-material";
 import {
   AppBar,
+  Avatar,
   Box,
   Button,
   Divider,
   Drawer,
   IconButton,
+  Skeleton,
   Toolbar,
   Tooltip,
   Typography,
@@ -20,7 +24,10 @@ import {
   useMediaQuery,
   useTheme,
 } from "@mui/material";
-import XvagoLogo from './assets/Vago.png';
+import { useAuth } from "../auth/authContext";
+import { MenuIcon } from "lucide-react";
+import { useNavigate } from "react-router";
+import { NewChatAction } from "./Sidebar/NewChatAction";
 
 const DrawerHeader = styled("div")(({ theme }) => ({
   display: "flex",
@@ -30,28 +37,6 @@ const DrawerHeader = styled("div")(({ theme }) => ({
   ...theme.mixins.toolbar,
   justifyContent: "space-between",
   minHeight: 64,
-}));
-
-const Logo = styled("div")(({ theme }) => ({
-  fontSize: "1.5rem",
-  fontWeight: "bold",
-  color: "#2C3E50", // Primary color
-  whiteSpace: "nowrap",
-  overflow: "hidden",
-  textOverflow: "ellipsis",
-  fontFamily: "Montserrat, sans-serif",
-  letterSpacing: "-0.02em", // Tight tracking
-  display: "flex",
-  alignItems: "center",
-  gap: "2px",
-  "&::after": {
-    content: '"▼"',
-    fontSize: "0.6em",
-    color: "#00C9A7", // Accent color
-    transform: "rotate(45deg)",
-    display: "inline-block",
-    marginTop: "2px",
-  },
 }));
 
 const NavButton = styled(Button)(({ theme }) => ({
@@ -66,16 +51,42 @@ const NavButton = styled(Button)(({ theme }) => ({
   },
 }));
 
-const DrawerContent = ({
-  isExpanded,
-  toggleSidebar,
-  onItemClick,
-}: {
+interface DrawerContentProps {
   isExpanded: boolean;
   toggleSidebar: () => void;
   onItemClick?: () => void;
+}
+
+const DrawerContent: React.FC<DrawerContentProps> = ({
+  isExpanded,
+  toggleSidebar,
+  onItemClick,
 }) => {
   const theme = useTheme();
+  const { user, loading, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLoginClick = () => {
+    navigate("/login");
+    onItemClick?.();
+    // Add navigation logic if necessary, e.g., router.push('/login')
+  };
+
+  const handleLogoutClick = () => {
+    console.log("Logout");
+    logout();
+    onItemClick?.();
+  };
+
+  const handleNewChat = () => {
+    console.log("New chat");
+    onItemClick?.();
+  };
+
+  const handleProfileClick = () => {
+    console.log("My Profile");
+    onItemClick?.();
+  };
 
   return (
     <>
@@ -102,7 +113,7 @@ const DrawerContent = ({
                 color: theme.palette.text.secondary,
               }}
             >
-              <Menu />
+              <MenuIcon />
             </IconButton>
           </Tooltip>
         )}
@@ -110,78 +121,85 @@ const DrawerContent = ({
 
       <Divider />
 
-      <Box
-        sx={{
-          display: "flex",
-          flexDirection: "column",
-          flexGrow: 1,
-          padding: theme.spacing(2),
-          gap: theme.spacing(2),
-        }}
-      >
-        {isExpanded ? (
-          <NavButton
-            variant="outlined"
-            startIcon={<Chat />}
-            onClick={() => {
-              console.log("Clear chat");
-              onItemClick?.();
-            }}
-            fullWidth
-          >
-            Clear Chat
-          </NavButton>
-        ) : (
-          <Tooltip title="Clear Chat" placement="right">
-            <IconButton
-              onClick={() => {
-                console.log("Clear chat");
-                onItemClick?.();
-              }}
-              sx={{
-                alignSelf: "center",
-                color: theme.palette.text.secondary,
-              }}
-            >
-              <Chat />
-            </IconButton>
-          </Tooltip>
-        )}
-      </Box>
+      <NewChatAction
+        isExpanded={isExpanded}
+        loading={loading}
+        user={user}
+      />
 
+      {/* Authentication Section */}
       <Box sx={{ padding: theme.spacing(2) }}>
-        {isExpanded ? (
-          <NavButton
-            startIcon={<AccountCircle />}
-            onClick={() => {
-              console.log("My Profile");
-              onItemClick?.();
-            }}
-            fullWidth
-          >
-            My Profile
-          </NavButton>
+        {loading ? (
+          <Typography>Loading...</Typography>
+        ) : user ? (
+          // ✅ User is logged in
+          <>
+            {isExpanded ? (
+              <Box display="flex" alignItems="center" gap={2}>
+                <Avatar
+                  alt={user.firstName || "User"}
+                  // src={user.photoURL || undefined}
+                  sx={{ width: 32, height: 32 }}
+                />
+                <Typography variant="body2">
+                  {user.firstName || user.email}
+                </Typography>
+                <NavButton
+                  startIcon={<Logout />}
+                  onClick={handleLogoutClick}
+                  fullWidth
+                >
+                  Logout
+                </NavButton>
+              </Box>
+            ) : (
+              <Tooltip title="Logout" placement="right">
+                <IconButton
+                  onClick={handleLogoutClick}
+                  sx={{
+                    alignSelf: "center",
+                    color: theme.palette.text.secondary,
+                  }}
+                >
+                  <Logout />
+                </IconButton>
+              </Tooltip>
+            )}
+          </>
         ) : (
-          <Tooltip title="My Profile" placement="right">
-            <IconButton
-              onClick={() => {
-                console.log("My Profile");
-                onItemClick?.();
-              }}
-              sx={{
-                alignSelf: "center",
-                color: theme.palette.text.secondary,
-              }}
-            >
-              <AccountCircle />
-            </IconButton>
-          </Tooltip>
+          // ❌ Not logged in
+          <>
+            {isExpanded ? (
+              <NavButton
+                startIcon={<Login />}
+                onClick={handleLoginClick}
+                fullWidth
+              >
+                Login / Sign Up
+              </NavButton>
+            ) : (
+              <Box display="flex" flexDirection="column" gap={1}>
+                <Tooltip title="Login / Sign Up" placement="right">
+                  <IconButton
+                    onClick={handleLoginClick}
+                    sx={{
+                      alignSelf: "center",
+                      color: theme.palette.text.secondary,
+                    }}
+                  >
+                    <Login />
+                  </IconButton>
+                </Tooltip>
+              </Box>
+            )}
+          </>
         )}
       </Box>
     </>
   );
 };
 
+export default DrawerContent;
 export const ResponsiveSidebar = ({
   isExpanded,
   setIsExpanded,

@@ -1,6 +1,13 @@
 // src/context/AuthProvider.tsx
-import React, { createContext, useContext, useState, ReactNode, useEffect } from "react";
+import React, {
+  createContext,
+  useContext,
+  useState,
+  ReactNode,
+  useEffect,
+} from "react";
 import api from "../api/auth";
+import { useNavigate } from "react-router-dom";
 
 /** Public shape of the user object (adjust to your backend) */
 export interface User {
@@ -28,7 +35,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true); // initial fetch
   const [error, setError] = useState<string | null>(null);
-  
+  const navigate = useNavigate();
+
   /** On mount we ask the backend for the current session (if any) */
   useEffect(() => {
     const fetchUser = async () => {
@@ -41,7 +49,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         if (error.response?.status === 401) {
           // Handle unauthorized access
         } else {
-          setError('Failed to fetch user data');
+          setError("Failed to fetch user data");
         }
       } finally {
         setLoading(false);
@@ -54,8 +62,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const logout = async () => {
     setLoading(true);
     try {
-      await api.post("/auth/logout");
+      const response = await api.post(
+        `${import.meta.env.VITE_REACT_APP_API_URL}/auth/logout`
+      );
+
+      if (response.status === 200) {
+        setUser(null);
+        // Clear any local storage data
+        localStorage.removeItem("userData");
+        // Redirect to login page
+        navigate("/");
+      }
+    } catch (error: any) {
+      console.error("Logout failed:", error);
+      // Even if API fails, clear local user data
       setUser(null);
+      navigate("/");
     } finally {
       setLoading(false);
     }

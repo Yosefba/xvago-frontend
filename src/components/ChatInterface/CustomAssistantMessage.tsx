@@ -1,8 +1,8 @@
-import { CustomMessage } from "./ChatInterface";
-import { DialogButton } from "./DialogButton/DialogButton";
+import { CustomMessage } from "../../api/chatApi";
+import { DialogButton } from "../DialogButton/DialogButton";
 
-export const CustomAssistantMessage = (msg: CustomMessage) => {
-  switch (msg.content.component) {
+export const CustomAssistantMessage = (msg: any) => {
+  switch ((msg.content as any).component) {
     case "button":
       return (
         <DialogButton buttonText={msg.content.text} data={msg.content.data} destination={msg.content.iso.destination} />
