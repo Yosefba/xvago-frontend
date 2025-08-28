@@ -24,10 +24,10 @@ import {
   useMediaQuery,
   useTheme,
 } from "@mui/material";
-import { useAuth } from "../auth/authContext";
+import { useAuth } from "../../auth/authContext";
 import { MenuIcon } from "lucide-react";
 import { useNavigate } from "react-router";
-import { NewChatAction } from "./Sidebar/NewChatAction";
+import { NewChatAction } from "./NewChatAction";
 
 const DrawerHeader = styled("div")(({ theme }) => ({
   display: "flex",

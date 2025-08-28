@@ -21,7 +21,7 @@ import {
   fetchChatHistory,
   TextMessage,
 } from "../../api/chatApi";
-import { ResponsiveSidebar } from "../Sidebar";
+import { ResponsiveSidebar } from "../Sidebar/Sidebar";
 import MessageList from "./MessageList";
 import { useChats } from "../../hooks/ChatsProvider";
 
