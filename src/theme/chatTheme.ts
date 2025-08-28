@@ -177,3 +177,54 @@ export const chatTheme = createTheme({
     },
   },
 });
+
+// src/theme/mutedTheme.ts
+import { grey, blueGrey } from '@mui/material/colors';
+
+export const mutedTheme = createTheme({
+  palette: {
+    mode: 'light',
+    background: {
+      default: grey[100],
+      paper: grey[50],
+    },
+    primary: {
+      main: blueGrey[800],
+    },
+    secondary: {
+      main: grey[600],
+    },
+    text: {
+      primary: grey[900],
+      secondary: grey[700],
+    },
+  },
+  typography: {
+    fontFamily: `"Inter", "Helvetica", "Arial", sans-serif`,
+    button: {
+      textTransform: 'none',
+    },
+  },
+  components: {
+    MuiPaper: {
+      styleOverrides: {
+        root: {
+          backgroundImage: 'none',
+        },
+      },
+    },
+    MuiButton: {
+      styleOverrides: {
+        root: {
+          borderRadius: 8,
+        },
+      },
+    },
+    MuiTextField: {
+      defaultProps: {
+        variant: 'outlined',
+        size: 'small',
+      },
+    },
+  },
+});

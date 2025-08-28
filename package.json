@@ -24,6 +24,7 @@
     "@types/react-syntax-highlighter": "^15.5.11",
     "ai": "^4.3.16",
     "axios": "^1.11.0",
+    "date-fns": "^4.1.0",
     "framer-motion": "^12.23.12",
     "jwt-decode": "^4.0.0",
     "lucide-react": "^0.344.0",
@@ -35,8 +36,10 @@
     "react-markdown": "^9.0.1",
     "react-router-dom": "^7.8.2",
     "react-syntax-highlighter": "^15.5.0",
+    "react-window": "^1.8.11",
     "socket.io-client": "^4.8.1",
     "swiper": "^11.2.10",
+    "uuid": "^11.1.0",
     "yup": "^1.7.0"
   },
   "devDependencies": {

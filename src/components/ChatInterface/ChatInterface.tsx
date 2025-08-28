@@ -1,31 +1,23 @@
 /* --------------------------------------------------------------
    Imports (keep the same versions you already use)
    -------------------------------------------------------------- */
-import React, {
-  useEffect,
-  useState,
-  useCallback,
-  useMemo,
-  FormEvent,
-} from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { Box, Paper, Typography, CircularProgress } from "@mui/material";
-import { useTheme, useMediaQuery } from "@mui/material";
+import React, { useEffect, useState, useCallback, useMemo, FormEvent } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Box, Paper, Typography, CircularProgress } from '@mui/material';
+import { useTheme, useMediaQuery } from '@mui/material';
 
-import ChatInput from "./ChatInput";
-import { useSocket } from "../hooks/websocket/useSocket";
+import ChatInput from './ChatInput';
+import { useSocket } from '../hooks/websocket/useSocket';
 import {
   ChatMessage,
   createChat,
   CustomMessage,
   fetchChatHistory,
   TextMessage,
-} from "../../api/chatApi";
-import { ResponsiveSidebar } from "../Sidebar/Sidebar";
-import MessageList from "./MessageList";
-import { useChat } from "../../context/ChatContext";
-
-
+} from '../../api/chatApi';
+import { ResponsiveSidebar } from '../Sidebar/Sidebar';
+import MessageList from './MessageList';
+import { useChat } from '../../context/ChatContext';
 
 /* --------------------------------------------------------------
    Main Component – production ready
@@ -35,34 +27,29 @@ export const ChatInterface: React.FC = () => {
   const { chatId: paramChatId } = useParams<{ chatId?: string }>();
   const navigate = useNavigate();
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   /* ---------- Local UI state ---------- */
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false); // true only while POST is in flight
   const [isExpanded, setIsExpanded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [creatingChat, setCreatingChat] = useState(false); // true while we are POST‑ing a new chat
   /* ---------- Derived style value (margin‑left) ---------- */
   const marginLeft = useMemo(
-    () => (!isMobile && isExpanded ? "240px" : !isMobile ? "70px" : "0"),
-    [isMobile, isExpanded]
+    () => (!isMobile && isExpanded ? '240px' : !isMobile ? '70px' : '0'),
+    [isMobile, isExpanded],
   );
   const [chatId, setChatId] = useState<string | null>(paramChatId ?? null);
   /* ---------- Context / Socket ---------- */
   // const { getChatById, setChatMessages } = useChat();
 
   // The socket hook must receive `undefined` or a falsy id when we have none.
-  const { isConnected } = useSocket(
-    chatId ?? undefined,
-    messages,
-    setMessages,
-    {
-      url: "http://localhost:3000/chats",
-      withCredentials: true,
-    }
-  );
+  const { isConnected } = useSocket(chatId ?? undefined, messages, setMessages, {
+    url: 'http://localhost:3000/chats',
+    withCredentials: true,
+  });
 
   useEffect(() => {
     setChatId(paramChatId ?? null);
@@ -96,7 +83,7 @@ export const ChatInterface: React.FC = () => {
         });
         if (!isMounted) return;
 
-        const withIds = fetched.history.map((msg) => ({
+        const withIds = fetched.history.map(msg => ({
           ...msg,
         }));
         setMessages(withIds);
@@ -104,9 +91,7 @@ export const ChatInterface: React.FC = () => {
       } catch (err) {
         if (!isMounted) return;
         console.error(err);
-        setError(
-          err instanceof Error ? err.message : "Failed to load chat history"
-        );
+        setError(err instanceof Error ? err.message : 'Failed to load chat history');
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -134,13 +119,13 @@ export const ChatInterface: React.FC = () => {
       // -----------------------------------------------------------------
       const optimisticSeq = messages.length + 1; // temporary seq
       const userMsg: TextMessage = {
-        role: "user",
+        role: 'user',
         content: input.trim(),
-        type: "text",
+        type: 'text',
         seq: optimisticSeq,
       };
-      setMessages((prev) => [...prev, userMsg]);
-      setInput("");
+      setMessages(prev => [...prev, userMsg]);
+      setInput('');
 
       // -----------------------------------------------------------------
       // 2️⃣ If we don’t have a chatId yet → create one first
@@ -158,11 +143,9 @@ export const ChatInterface: React.FC = () => {
           navigate(`/chats/${newChat.id}`, { replace: true });
         } catch (err) {
           console.error(err);
-          setError(
-            err instanceof Error ? err.message : "Failed to create a new chat"
-          );
+          setError(err instanceof Error ? err.message : 'Failed to create a new chat');
           // Roll back the optimistic message (optional)
-          setMessages((prev) => prev.filter((m) => m !== userMsg));
+          setMessages(prev => prev.filter(m => m !== userMsg));
           setCreatingChat(false);
           return; // abort the rest of the flow
         } finally {
@@ -175,15 +158,12 @@ export const ChatInterface: React.FC = () => {
       // -----------------------------------------------------------------
       setLoading(true); // disables the input while the HTTP POST resolves
       try {
-        const resp = await fetch(
-          `http://localhost:3000/api/chats/${effectiveChatId}/messages`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ ...userMsg, chatId: effectiveChatId }),
-            credentials: "include",
-          }
-        );
+        const resp = await fetch(`http://localhost:3000/api/chats/${effectiveChatId}/messages`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...userMsg, chatId: effectiveChatId }),
+          credentials: 'include',
+        });
 
         // Server returns 202 + objects for the real userMessage and a placeholder
         if (!resp.ok) throw new Error(`API responded ${resp.status}`);
@@ -193,10 +173,8 @@ export const ChatInterface: React.FC = () => {
         // -----------------------------------------------------------------
         // 4️⃣ Replace the optimistic user message with the real server version
         // -----------------------------------------------------------------
-        setMessages((prev) =>
-          prev.map((msg) =>
-            msg.seq === userMsg.seq ? { ...msg, ...userMessage } : msg
-          )
+        setMessages(prev =>
+          prev.map(msg => (msg.seq === userMsg.seq ? { ...msg, ...userMessage } : msg)),
         );
 
         // -----------------------------------------------------------------
@@ -204,63 +182,58 @@ export const ChatInterface: React.FC = () => {
         //    The real answer will later arrive via WebSocket.
         // -----------------------------------------------------------------
         const placeholderMsg: ChatMessage = {
-          role: "assistant",
-          content: "", // empty while pending
-          type: "placeholder",
-          status: "pending",
+          role: 'assistant',
+          content: '', // empty while pending
+          type: 'placeholder',
+          status: 'pending',
           seq: assistantPlaceholder.seq,
         };
-        setMessages((prev) => [...prev, placeholderMsg]);
+        setMessages(prev => [...prev, placeholderMsg]);
       } catch (err) {
         console.error(err);
         // Show a *fallback* assistant message so the UI isn’t stuck with a pending spinner.
         const fallback: ChatMessage = {
-          role: "assistant",
-          content:
-            "Error: Could not get a response from the AI (message not sent).",
-          type: "text",
+          role: 'assistant',
+          content: 'Error: Could not get a response from the AI (message not sent).',
+          type: 'text',
         };
-        setMessages((prev) => [...prev, fallback]);
+        setMessages(prev => [...prev, fallback]);
         // Optionally also remove the optimistic user message if you want a stricter rollback.
       } finally {
         setLoading(false);
       }
     },
     // Dependencies: everything used from the outer scope that can change.
-    [input, loading, creatingChat, chatId, messages, navigate, setChatId]
+    [input, loading, creatingChat, chatId, messages, navigate, setChatId],
   );
 
   /* ---------- UI ---------- */
   return (
-    <Box sx={{ display: "flex", height: "100vh" }}>
-      <ResponsiveSidebar
-        isExpanded={isExpanded}
-        setIsExpanded={setIsExpanded}
-      />
+    <Box sx={{ display: 'flex', height: '100vh' }}>
+      <ResponsiveSidebar isExpanded={isExpanded} setIsExpanded={setIsExpanded} />
 
       <Box
         sx={{
           flex: 1,
-          display: "flex",
-          flexDirection: "column",
-          bgcolor: (t) => t.palette.background.default,
+          display: 'flex',
+          flexDirection: 'column',
+          bgcolor: t => t.palette.background.default,
           marginLeft,
-          transition: "margin-left 225ms cubic-bezier(0,0,0.2,1) 0ms",
-          position: "absolute",
+          transition: 'margin-left 225ms cubic-bezier(0,0,0.2,1) 0ms',
+          position: 'absolute',
           top: 0,
           left: 0,
           right: 0,
           bottom: 0,
-          mt: "56px",
+          mt: '56px',
         }}
       >
-
         {error && (
           <Box
             sx={{
               p: 2,
-              bgcolor: "error.light",
-              color: "error.contrastText",
+              bgcolor: 'error.light',
+              color: 'error.contrastText',
             }}
           >
             <Typography variant="body2" aria-live="assertive">
@@ -270,11 +243,10 @@ export const ChatInterface: React.FC = () => {
         )}
 
         {creatingChat && (
-          <Box sx={{ p: 2, display: "flex", justifyContent: "center" }}>
+          <Box sx={{ p: 2, display: 'flex', justifyContent: 'center' }}>
             <CircularProgress size={24} />
           </Box>
         )}
-
 
         <ChatInput
           handleSubmit={handleSubmit}

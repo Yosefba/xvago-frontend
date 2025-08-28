@@ -27,7 +27,7 @@ import {
 import { useAuth } from "../../auth/authContext";
 import { MenuIcon } from "lucide-react";
 import { useNavigate } from "react-router";
-import { ChatList } from "../ChatList";
+import { ChatList } from "../ChatView/ChatList";
 
 const DrawerHeader = styled("div")(({ theme }) => ({
   display: "flex",

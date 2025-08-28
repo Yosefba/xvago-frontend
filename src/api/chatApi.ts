@@ -137,7 +137,7 @@ export const chatApi = {
   // 1️⃣ Create a new chat → returns the new chat id
   async createChat(): Promise<Chat> {
     const { data } = await http.post<Chat>('/chats');
-    return data;
+    return {...data, messages: []};
   },
 
   // 2️⃣ Post a message (streaming response)

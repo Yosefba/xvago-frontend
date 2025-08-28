@@ -16,7 +16,7 @@ const MessageList = React.memo(
     useEffect(() => {
       endRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages, loading]);
-
+    console.log(messages)
     return (
       <Box
         sx={{
