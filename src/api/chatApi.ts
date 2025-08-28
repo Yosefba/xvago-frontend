@@ -1,11 +1,5 @@
 import axios from "axios";
 
-// src/api/chatApi.ts
-export interface CreateChatDto {
-  /** Whatever fields your backend expects, e.g. title, participants, … */
-}
-
-
 export interface BaseMessage {
   seq?: number;
   role: "user" | "assistant";
@@ -73,14 +67,13 @@ export interface UserChats {
 /**
  * POST /chats
  */
-export async function createChat(payload: CreateChatDto): Promise<Chat> {
+export async function createChat(): Promise<Chat> {
   const response = await fetch(`${import.meta.env.VITE_REACT_APP_API_URL}/api/chats`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
     credentials: 'include',
-    body: JSON.stringify(payload),
   });
 
   if (!response.ok) {

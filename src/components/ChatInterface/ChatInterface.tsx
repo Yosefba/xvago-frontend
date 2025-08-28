@@ -11,7 +11,6 @@ import React, {
 import { useNavigate, useParams } from "react-router-dom";
 import { Box, Paper, Typography, CircularProgress } from "@mui/material";
 import { useTheme, useMediaQuery } from "@mui/material";
-import { motion } from "framer-motion";
 
 import ChatInput from "./ChatInput";
 import { useSocket } from "../hooks/websocket/useSocket";
@@ -191,7 +190,7 @@ export const ChatInterface: React.FC = () => {
       if (!effectiveChatId) {
         try {
           setCreatingChat(true);
-          const newChat = await createChat({});
+          const newChat = await createChat();
           // Store it so that subsequent renders use the real id
           setChatId(newChat.id);
           effectiveChatId = newChat.id;
