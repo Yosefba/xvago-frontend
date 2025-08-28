@@ -27,7 +27,7 @@ import {
 import { useAuth } from "../../auth/authContext";
 import { MenuIcon } from "lucide-react";
 import { useNavigate } from "react-router";
-import { NewChatAction } from "./NewChatAction";
+import { ChatList } from "../ChatList";
 
 const DrawerHeader = styled("div")(({ theme }) => ({
   display: "flex",
@@ -121,11 +121,7 @@ const DrawerContent: React.FC<DrawerContentProps> = ({
 
       <Divider />
 
-      <NewChatAction
-        isExpanded={isExpanded}
-        loading={loading}
-        user={user}
-      />
+        <ChatList/>
 
       {/* Authentication Section */}
       <Box sx={{ padding: theme.spacing(2) }}>

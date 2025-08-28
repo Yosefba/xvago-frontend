@@ -1,47 +1,45 @@
-import React, { useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useRef } from "react";
+import { motion } from "framer-motion";
 import {
   Box,
   Container,
   Paper,
   Typography,
   CircularProgress,
-} from '@mui/material';
-import { ChatMessage, CustomMessage, isCustom, isPlaceholder, isText } from '../../api/chatApi';
-import { CustomAssistantMessage } from './CustomAssistantMessage';
+} from "@mui/material";
 
+import { Message } from "../../types/chat";
 
 const MessageList = React.memo(
-  ({ messages, loading }: { messages: ChatMessage[]; loading: boolean }) => {
+  ({ messages, loading }: { messages: Message[]; loading: boolean }) => {
     const endRef = useRef<HTMLDivElement>(null);
-
     useEffect(() => {
-      endRef.current?.scrollIntoView({ behavior: 'smooth' });
+      endRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages, loading]);
 
     return (
       <Box
         sx={{
           flexGrow: 1,
-          overflow: 'auto',
-          display: 'flex',
-          flexDirection: 'column',
-          position: 'relative',
+          overflow: "auto",
+          display: "flex",
+          flexDirection: "column",
+          position: "relative",
         }}
       >
         <Container
           maxWidth="md"
           sx={{
             flexGrow: 1,
-            display: 'flex',
-            flexDirection: 'column',
+            display: "flex",
+            flexDirection: "column",
             pb: 16,
-            position: 'relative',
+            position: "relative",
           }}
         >
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 2 }}>
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 2 }}>
             {messages.map((msg, index) => {
-              const key = msg.seq ?? index;
+              const key = msg.id ?? index;
 
               return (
                 <motion.div
@@ -52,53 +50,32 @@ const MessageList = React.memo(
                 >
                   <Box
                     sx={{
-                      display: 'flex',
+                      display: "flex",
                       justifyContent:
-                        msg.role === 'user' ? 'flex-end' : 'flex-start',
-                      maxWidth: '100%',
+                        msg.role === "user" ? "flex-end" : "flex-start",
+                      maxWidth: "100%",
                     }}
                   >
                     <Paper
                       elevation={1}
                       sx={{
                         p: 2,
-                        maxWidth: '80%',
+                        maxWidth: "80%",
                         bgcolor: (t) =>
-                          msg.role === 'user'
+                          msg.role === "user"
                             ? t.palette.background.paper
                             : t.palette.background.default,
                         borderRadius: 3,
-                        borderBottomRightRadius: msg.role === 'user' ? 0 : 20,
-                        borderBottomLeftRadius: msg.role === 'user' ? 20 : 0,
+                        borderBottomRightRadius: msg.role === "user" ? 0 : 20,
+                        borderBottomLeftRadius: msg.role === "user" ? 20 : 0,
                         border:
-                          msg.role === 'user'
+                          msg.role === "user"
                             ? (t) => `1px solid ${t.palette.divider}`
-                            : 'none',
-                        boxShadow: 'none',
+                            : "none",
+                        boxShadow: "none",
                       }}
                     >
-                      {isPlaceholder(msg) && msg.status === 'pending' ? (
-                        <Box
-                          sx={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 1,
-                          }}
-                        >
-                          <CircularProgress size={20} />
-                          <Typography variant="body2" color="text.secondary">
-                            AI is thinking…
-                          </Typography>
-                        </Box>
-                      ) : isCustom(msg) ? (
-                        CustomAssistantMessage(msg as CustomMessage)
-                      ) : isText(msg) ? (
-                        <Typography>{msg.content}</Typography>
-                      ) : (
-                        <Typography color="error">
-                          Unknown message format
-                        </Typography>
-                      )}
+                      <Typography>{msg.content}</Typography>
                     </Paper>
                   </Box>
                 </motion.div>
@@ -106,14 +83,14 @@ const MessageList = React.memo(
             })}
 
             {loading && (
-              <Box sx={{ display: 'flex', justifyContent: 'flex-start' }}>
+              <Box sx={{ display: "flex", justifyContent: "flex-start" }}>
                 <Paper
                   elevation={0}
                   sx={{
                     p: 2,
                     borderRadius: 3,
                     borderBottomLeftRadius: 20,
-                    bgcolor: 'background.paper',
+                    bgcolor: "background.paper",
                   }}
                 >
                   <CircularProgress size={20} />

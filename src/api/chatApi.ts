@@ -1,4 +1,7 @@
 import axios from "axios";
+import { Chat, Message } from "../types/chat";
+import { http } from "./client";
+import { decodeSseEvent, parseSseChunk } from "./utils";
 
 export interface BaseMessage {
   seq?: number;
@@ -44,7 +47,7 @@ export const isCustom = (msg: ChatMessage): msg is CustomMessage =>
   msg.type === "custom";
 
 /** Return type matches whatever your backend sends back (usually the created chat). */
-export interface Chat {
+export interface Chats {
   id: string;
   title: string;
   startedAt: string;
@@ -127,4 +130,105 @@ export const getUserChats = async (
     }
   );
   return resp.data;
+};
+
+
+export const chatApi = {
+  // 1️⃣ Create a new chat → returns the new chat id
+  async createChat(): Promise<Chat> {
+    const { data } = await http.post<Chat>('/chats');
+    return data;
+  },
+
+  // 2️⃣ Post a message (streaming response)
+  async  postMessageStream(
+  chatId: string,
+  content: string,
+  onChunk: (delta: string) => void,
+): Promise<void> {
+  const response = await fetch(
+    `${http.defaults.baseURL}/chats/${chatId}/message/stream`,
+    {
+      method: 'POST',
+      headers: {
+        ...(http.defaults.headers.common as Record<string, string>),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ content }),
+      credentials: 'include',
+    },
+  );
+
+  if (!response.ok) {
+    const err = await response.text();
+    throw new Error(`Message stream failed: ${err}`);
+  }
+
+  const reader = response.body?.getReader();
+  if (!reader) return;
+
+  const decoder = new TextDecoder('utf-8');
+  let leftover = '';
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    const chunk = decoder.decode(value, { stream: true });
+
+    // 1️⃣ Split into complete SSE events, keep the incomplete tail in `leftover`
+    const { events, leftover: nextLeftover } = parseSseChunk(chunk, leftover);
+    leftover = nextLeftover;
+
+    // 2️⃣ Process each event in order
+    for (const rawEvent of events) {
+      const parsed = decodeSseEvent(rawEvent);
+      if (!parsed) continue; // comment line or unknown format
+
+      switch (parsed.type) {
+        case 'token':
+          // The server may send a token that is already a partial string.
+          // Append it straight to the UI.
+          onChunk(parsed.token!);
+          break;
+        case 'done':
+          // Nothing more will arrive – we can return.
+          return;
+        case 'error':
+          // Propagate as a rejected promise so the caller can handle it.
+          throw new Error(parsed.message ?? 'Streaming error');
+      }
+    }
+  }
+},
+
+  // 3️⃣ Get whole history (JSON array)
+  async getHistory(chatId: string): Promise<Message[]> {
+    const { data } = await http.get<Message[]>(`/chats/${chatId}/history`);
+    return (data as any).history;
+  },
+
+  // 4️⃣ Paginated messages (page starts at 1)
+  async getMessagesPage(
+    chatId: string,
+    offset: number,
+    limit: number,
+  ): Promise<Message[]> {
+    const { data } = await http.get<Message[]>(
+      `/chats/${chatId}/messages`,
+      { params: { offset, limit } },
+    );
+    return data;
+  },
+
+  // 5️⃣ List all chats for a user (no messages)
+  async listUserChats(
+    /** page & limit are optional; defaults are set backend‑side */
+    page = 1,
+    limit = 20,
+  ): Promise<Chat[]> {
+    const { data } = await http.get<Chat[]>('/users/chats', {
+      params: { page, limit },
+    });
+    return (data as any).chats;
+  },
 };

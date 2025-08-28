@@ -23,50 +23,9 @@ import {
 } from "../../api/chatApi";
 import { ResponsiveSidebar } from "../Sidebar/Sidebar";
 import MessageList from "./MessageList";
-import { useChats } from "../../hooks/ChatsProvider";
+import { useChat } from "../../context/ChatContext";
 
-/* --------------------------------------------------------------
-   ConnectionBanner – shows a small notice when the socket is
-   disconnected.  Memoised because its props never change.
-   -------------------------------------------------------------- */
-const ConnectionBanner = React.memo(
-  ({ isConnected }: { isConnected: boolean }) => {
-    if (isConnected) return null;
 
-    return (
-      <Box
-        sx={{
-          position: "absolute",
-          top: 8,
-          left: 0,
-          right: 0,
-          zIndex: 1000,
-          display: "flex",
-          justifyContent: "center",
-        }}
-      >
-        <Paper
-          elevation={3}
-          sx={{
-            px: 2,
-            py: 1,
-            bgcolor: "error.main",
-            color: "error.contrastText",
-            borderRadius: 20,
-            display: "flex",
-            alignItems: "center",
-            gap: 1,
-          }}
-        >
-          <CircularProgress size={16} sx={{ color: "inherit" }} />
-          <Typography variant="body2">
-            Connection lost. Reconnecting…
-          </Typography>
-        </Paper>
-      </Box>
-    );
-  }
-);
 
 /* --------------------------------------------------------------
    Main Component – production ready
@@ -92,7 +51,7 @@ export const ChatInterface: React.FC = () => {
   );
   const [chatId, setChatId] = useState<string | null>(paramChatId ?? null);
   /* ---------- Context / Socket ---------- */
-  const { getChatById, setChatMessages } = useChats();
+  // const { getChatById, setChatMessages } = useChat();
 
   // The socket hook must receive `undefined` or a falsy id when we have none.
   const { isConnected } = useSocket(
@@ -118,11 +77,11 @@ export const ChatInterface: React.FC = () => {
     }
 
     // 1️⃣ Try cached copy first
-    const cached = getChatById(chatId);
-    if (cached?.messages?.length) {
-      setMessages(cached.messages);
-      return;
-    }
+    // const cached = getChatById(chatId);
+    // if (cached?.messages?.length) {
+    //   setMessages(cached.messages);
+    //   return;
+    // }
 
     // 2️⃣ No cache → fetch from the API
     let isMounted = true;
@@ -141,7 +100,7 @@ export const ChatInterface: React.FC = () => {
           ...msg,
         }));
         setMessages(withIds);
-        setChatMessages(chatId, withIds);
+        // setChatMessages(chatId, withIds);
       } catch (err) {
         if (!isMounted) return;
         console.error(err);
@@ -295,7 +254,6 @@ export const ChatInterface: React.FC = () => {
           mt: "56px",
         }}
       >
-        <ConnectionBanner isConnected={isConnected} />
 
         {error && (
           <Box
@@ -317,7 +275,6 @@ export const ChatInterface: React.FC = () => {
           </Box>
         )}
 
-        <MessageList messages={messages} loading={loading} />
 
         <ChatInput
           handleSubmit={handleSubmit}
