@@ -1,44 +1,53 @@
-// src/components/ChatList.tsx
 import {
-  List,
-  ListItemButton,
-  ListItemAvatar,
   Avatar,
-  ListItemText,
-  Divider,
-  Paper,
   Box,
-  Typography,
-  CircularProgress,
-  Chip,
-  Skeleton,
-  Tooltip,
+  Divider,
   IconButton,
-  styled,
+  List,
+  ListItemAvatar,
+  ListItemButton,
+  ListItemText,
+  Paper,
+  Tooltip,
+  Typography,
+  Skeleton,
+  useTheme,
+  alpha,
+  Snackbar,
 } from '@mui/material';
+import { Add, Delete as DeleteIcon, Chat as ChatIcon } from '@mui/icons-material';
 import { useEffect, useState } from 'react';
-import { chatApi } from '../../api/chatApi';
 import { useChat } from '../../context/ChatContext';
+import { chatApi } from '../../api/chatApi';
 import { LoadingOverlay } from '../LoadingOverlay';
-import { Add } from '@mui/icons-material';
-import { DeleteIcon } from 'lucide-react';
 
-const ChatListItem = styled(ListItemButton)(({ theme }) => ({
-  borderRadius: theme.shape.borderRadius,
-  margin: theme.spacing(0.5, 1),
-  '&.Mui-selected': {
-    backgroundColor: theme.palette.action.selected,
-    '&:hover': {
-      backgroundColor: theme.palette.action.selected,
-    },
-  },
-}));
-export const ChatList = () => {
-  const { chats, setChats, selectedChat, selectChat, deselectChat } = useChat();
+
+interface ChatListProps {
+  /** When `false` the sidebar collapses – only the avatar & title stay visible. */
+  isExpanded: boolean;
+}
+
+/**
+ * A muted‑look chat list with skeletons while loading.
+ */
+export const ChatList: React.FC<ChatListProps> = ({ isExpanded }) => {
+  const theme = useTheme();
+
+  const {
+    chats,
+    setChats,
+    selectedChat,
+    selectChat,
+    deselectChat,
+  } = useChat();
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [showErrorSnack, setShowErrorSnack] = useState(false);
 
-  // Load chats on mount
+  /* -------------------------------------------------------------
+   *  Load chats once on mount
+   * ------------------------------------------------------------- */
   useEffect(() => {
     const loadChats = async () => {
       try {
@@ -48,21 +57,25 @@ export const ChatList = () => {
       } catch (err) {
         console.error('Failed to load chats', err);
         setError('Failed to load chats. Please try again.');
+        setShowErrorSnack(true);
       } finally {
         setLoading(false);
       }
     };
-
     loadChats();
-  }, []);
+  }, [setChats]);
 
+  /* -------------------------------------------------------------
+   *  Delete a chat (placeholder – plug in your API)
+   * ------------------------------------------------------------- */
   const handleDeleteChat = async (chatId: string, e: React.MouseEvent) => {
-    e.stopPropagation();
+    e.stopPropagation(); // keep the ListItemButton click from firing
     try {
-    //   await deleteChat(chatId);
+      // await chatApi.deleteChat(chatId);
     } catch (err) {
       console.error('Failed to delete chat', err);
       setError('Failed to delete chat.');
+      setShowErrorSnack(true);
     }
   };
 
@@ -72,37 +85,163 @@ export const ChatList = () => {
     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   };
 
+  const renderChatRow = (chat: any, index: number) => {
+    const isSelected = selectedChat?.id === chat?.id;
+    const chatRow = (
+      <ListItemButton
+        key={chat?.id}
+        selected={isSelected}
+        onClick={() => selectChat(chat)}
+        sx={{
+          borderRadius: 1,
+          marginY: 0.5,
+          px: 1.1,
+          py: 0.75,
+          backgroundColor: isSelected
+            ? alpha(theme.palette.primary.main, 0.08)
+            : 'transparent',
+          '&:hover': {
+            backgroundColor: alpha(
+              theme.palette.action.hover,
+              isSelected ? 0.12 : 0.04,
+            ),
+          },
+          '&:focus-visible': {
+            outline: `2px solid ${theme.palette.primary.main}`,
+            outlineOffset: '2px',
+          },
+        }}
+        aria-selected={isSelected}
+      >
+        {/* Avatar ---------------------------------------------------- */}
+        <ListItemAvatar sx={{ minWidth: 0, mr: 1.5 }}>
+          <Avatar
+            sx={{
+              bgcolor: isSelected
+                ? theme.palette.primary.main
+                : theme.palette.grey[300],
+              color: isSelected
+                ? theme.palette.primary.contrastText
+                : theme.palette.text.primary,
+              width: 36,
+              height: 36,
+              fontSize: '1rem',
+            }}
+          >
+            {chat?.title?.[0]?.toUpperCase() ?? '💬'}
+          </Avatar>
+        </ListItemAvatar>
+
+        {/* Text ------------------------------------------------------ */}
+        <ListItemText
+          primary={chat?.title || 'Untitled chat'}
+          primaryTypographyProps={{
+            fontWeight: isSelected ? 600 : 400,
+            noWrap: true,
+          }}
+          secondary={formatDate(chat?.messages?.at(-1)?.createdAt)}
+          secondaryTypographyProps={{
+            variant: 'caption',
+            color: 'text.secondary',
+          }}
+          sx={{
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+          }}
+        />
+
+        {/* Delete icon – only visible when the list is expanded *and* the item is selected */}
+        {isExpanded && isSelected && (
+          <Tooltip title="Delete chat">
+            <IconButton
+              edge="end"
+              size="small"
+              onClick={(e) => handleDeleteChat(chat?.id, e)}
+              sx={{
+                color: theme.palette.error.main,
+                '&:hover': {
+                  backgroundColor: alpha(theme.palette.error.light, 0.12),
+                },
+              }}
+            >
+              <DeleteIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+        )}
+      </ListItemButton>
+    );
+
+    // -----------------------------------------------------------------
+    //   UI for a *skeleton* row – only used while `loading`
+    // -----------------------------------------------------------------
+    const skeletonRow = (
+      <ListItemButton
+        key={`skeleton-${index}`}
+        disabled
+        sx={{
+          borderRadius: 1,
+          marginY: 0.5,
+          px: 1.5,
+          py: 0.75,
+          cursor: 'default',
+        }}
+      >
+        <Skeleton variant="circular" width={36} height={36} sx={{ mr: 1.5 }} />
+        <Box sx={{ flex: 1 }}>
+          <Skeleton width={isExpanded ? '60%' : '30%'} height={12} />
+          {isExpanded && (
+            <Skeleton width="40%" height={10} sx={{ mt: 0.5 }} />
+          )}
+        </Box>
+        {isExpanded && <Skeleton variant="circular" width={24} height={24} />}
+      </ListItemButton>
+    );
+
+    return loading ? skeletonRow : chatRow;
+  };
+
+  /* -------------------------------------------------------------
+   *  Main markup
+   * ------------------------------------------------------------- */
   return (
     <Paper
       elevation={0}
       sx={{
         height: '100vh',
-        overflowY: 'auto',
-        borderRight: (t) => `1px solid ${t.palette.divider}`,
-        backgroundColor: (t) => t.palette.background.default,
+        overflow: 'hidden',
+        display: 'flex',
+        flexDirection: 'column',
+
       }}
     >
+      {/* -------------------------------------------------
+       *   Header – title + New‑chat button
+       * ------------------------------------------------- */}
       <Box
         sx={{
           display: 'flex',
-          justifyContent: 'space-between',
           alignItems: 'center',
+          justifyContent: isExpanded ? 'space-between' : 'flex-end',
           p: 2,
         }}
       >
-        <Typography variant="h6" color="textPrimary" fontWeight={600}>
-          Chats
-        </Typography>
-        <Tooltip title="New chat">
+        {isExpanded && (
+          <Typography variant="h6" fontWeight={600} color="textPrimary">
+            Chats
+          </Typography>
+        )}
+
+        <Tooltip title={isExpanded ? 'New chat' : 'New'}>
           <IconButton
             onClick={deselectChat}
             size="small"
             sx={{
-              backgroundColor: (t) => t.palette.primary.main,
-              color: (t) => t.palette.primary.contrastText,
+              bgcolor: theme.palette.primary.main,
+              color: theme.palette.primary.contrastText,
               '&:hover': {
-                backgroundColor: (t) => t.palette.primary.dark,
+                bgcolor: theme.palette.primary.dark,
               },
+              ml: isExpanded ? 0 : 'auto',
             }}
           >
             <Add fontSize="small" />
@@ -112,83 +251,63 @@ export const ChatList = () => {
 
       <Divider />
 
-      <List disablePadding sx={{ p: 1 }}>
-        {chats?.map((chat) => (
-          <ChatListItem
-            key={chat.id}
-            selected={selectedChat?.id === chat.id}
-            onClick={() => selectChat(chat)}
-          >
-            <ListItemAvatar>
-              <Avatar
-                sx={{
-                  bgcolor: (t) =>
-                    selectedChat?.id === chat.id
-                      ? t.palette.primary.main
-                      : t.palette.action.selected,
-                  color: (t) =>
-                    selectedChat?.id === chat.id
-                      ? t.palette.primary.contrastText
-                      : t.palette.text.primary,
-                }}
-              >
-                {chat.title?.[0]?.toUpperCase() ?? '💬'}
-              </Avatar>
-            </ListItemAvatar>
-            <ListItemText
-              primary={chat.title || 'Untitled chat'}
-              primaryTypographyProps={{
-                fontWeight: selectedChat?.id === chat.id ? 600 : 'normal',
-                noWrap: true,
-              }}
-              secondary={formatDate(chat?.messages?.at(-1)?.createdAt)}
-              secondaryTypographyProps={{
-                variant: 'caption',
-                color: 'text.secondary',
-              }}
+      {/* -------------------------------------------------
+       *   Chat list – real rows or skeletons
+       * ------------------------------------------------- */}
+      <List
+        disablePadding
+        sx={{
+          flexGrow: 1,
+          overflowY: 'auto',
+          px: 1,
+          py: 0.5,
+        }}
+      >
+        {/* Show skeletons while we are waiting for the API */}
+        {loading
+          ? Array.from({ length: 5 }).map((_, i) => renderChatRow(null, i))
+          : chats?.length
+          ? chats.map((c) => renderChatRow(c, 0))
+          : // Empty state -------------------------------------------------
+            <Box
               sx={{
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
+                mt: 4,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                textAlign: 'center',
+                color: theme.palette.text.disabled,
               }}
-            />
-            {selectedChat?.id === chat.id && (
-              <Tooltip title="Delete chat">
-                <IconButton
-                  edge="end"
-                  onClick={(e) => handleDeleteChat(chat.id, e)}
-                  size="small"
-                  sx={{
-                    color: (t) => t.palette.error.main,
-                    '&:hover': {
-                      backgroundColor: (t) => t.palette.error.light,
-                    },
-                  }}
-                >
-                  <DeleteIcon fontSize="small" />
-                </IconButton>
-              </Tooltip>
-            )}
-          </ChatListItem>
-        ))}
+            >
+              <ChatIcon fontSize="large" sx={{ mb: 1 }} />
+              <Typography variant="body2">
+                {isExpanded ? 'No chats yet – start one!' : 'No chats'}
+              </Typography>
+            </Box>}
       </List>
 
-      {/* Loading and error states */}
+      {/* -------------------------------------------------
+       *   Modal spinner (fallback for very long loads)
+       * ------------------------------------------------- */}
       <LoadingOverlay open={loading} />
-      {error && (
-        <Box
-          sx={{
-            position: 'fixed',
-            bottom: 16,
-            left: 16,
-            backgroundColor: (t) => t.palette.error.main,
-            color: (t) => t.palette.error.contrastText,
-            p: 1.5,
-            borderRadius: 1,
-          }}
-        >
-          <Typography variant="body2">{error}</Typography>
-        </Box>
-      )}
+
+      {/* -------------------------------------------------
+       *   Error snackbar – disappears after 4 s
+       * ------------------------------------------------- */}
+      <Snackbar
+        open={showErrorSnack}
+        onClose={() => setShowErrorSnack(false)}
+        autoHideDuration={4000}
+        message={error}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+        sx={{
+          '& .MuiSnackbarContent-root': {
+            bgcolor: theme.palette.error.main,
+            color: theme.palette.error.contrastText,
+          },
+        }}
+      />
     </Paper>
   );
 };

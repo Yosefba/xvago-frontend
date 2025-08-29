@@ -51,9 +51,8 @@ export const useChatHistory = (listEl: HTMLUListElement | null) => {
             try {
                 // 1️⃣ Get the **whole** history for very short chats.
                 //    For longer chats the backend will paginate anyway,
+                if (isFresh.values().find((e) => e === selectedChat.id)) {                    
                 //    but we keep this logic – it’s cheap for < 200 msg.
-                if (isFresh) {
-                    setIsFresh(false);
                     return;
                 } else {
                     resetMessages();

@@ -28,7 +28,6 @@ export const MessageInput: React.FC = () => {
      *  navigates the UI. Returns the newly‑created chat id.
      * -------------------------------------------------------------- */
     const createAndSelectChat = useCallback(async (): Promise<string> => {
-        setIsFresh(true);
         const newChat = await chatApi.createChat();
         setChats([...chats, newChat]); // add to the list
         selectChat(newChat); // this also clears the old message list
@@ -59,6 +58,7 @@ export const MessageInput: React.FC = () => {
                 return;
             }
         }
+        setIsFresh((prev) => new Set(prev).add(targetChatId))
 
         // ----- 2️⃣ Optimistically add the **user** message --------------------
         const userMessage = {
@@ -96,6 +96,7 @@ export const MessageInput: React.FC = () => {
             // replace it with an error message here.
         } finally {
             setSending(false);
+            setIsFresh((prev) => new Set(prev).difference(new Set([targetChatId])))
         }
     }, [text, chatId, createAndSelectChat, appendMessages, patchMessage, resetMessages]);
 
@@ -113,7 +114,7 @@ export const MessageInput: React.FC = () => {
         <AnimatePresence>
             <motion.div
                 animate={{
-                    y: messages.length === 0 ? '-40vh' : 0,
+                    y: !selectedChat ? '-40vh' : 0,
                 }}
                 transition={{ type: 'spring', damping: 25, stiffness: 200 }}
                 style={{
@@ -121,14 +122,7 @@ export const MessageInput: React.FC = () => {
                     bottom: 0,
                 }}
             >
-                <Container
-                    sx={{
-                        p: 1,
-                        display: 'flex',
-                        alignItems: 'center',
-                        width: '100%',
-                    }}
-                >
+                <Box sx={{display: 'flex'}}>
                     <TextField
                         fullWidth
                         multiline
@@ -138,7 +132,7 @@ export const MessageInput: React.FC = () => {
                         onChange={e => setText(e.target.value)}
                         onKeyPress={handleKeyPress}
                         disabled={sending}
-                        sx={{
+                        sx={{                            
                             '& .MuiOutlinedInput-root': {
                                 borderRadius: 2,
                                 height: 120,
@@ -169,7 +163,7 @@ export const MessageInput: React.FC = () => {
                     >
                         {sending ? <CircularProgress size={24} /> : <SendIcon />}
                     </IconButton>
-                </Container>
+                        </Box>
             </motion.div>
         </AnimatePresence>
     );

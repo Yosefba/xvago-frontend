@@ -1,7 +1,6 @@
 import React from 'react';
 import { ThemeProvider, CssBaseline, Box } from '@mui/material';
 import { chatTheme, mutedTheme } from './theme/chatTheme';
-import { ChatInterface } from './components/ChatInterface/ChatInterface';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import AuthForm from './components/AuthForm/AuthForm';
 import { AuthProvider, useAuth } from './auth/authContext';
@@ -9,7 +8,6 @@ import { SnackbarProvider } from 'notistack';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { CookiesProvider } from 'react-cookie';
 import { ChatProvider } from './context/ChatContext';
-import { ChatView } from './components/ChatView/ChatView';
 import ChatPage from './pages/ChatPage';
 
 const RequireAuth = ({ children }: { children: JSX.Element }) => {
@@ -36,6 +34,14 @@ function App() {
               <AuthProvider>
                 <CssBaseline />
                 <Routes>
+                  <Route
+                    path="/"
+                    element={
+                      <ChatProvider>
+                        <ChatPage />
+                      </ChatProvider>
+                    }
+                  />
                   <Route
                     path="/chats/:chatId?"
                     element={
