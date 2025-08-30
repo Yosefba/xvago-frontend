@@ -145,6 +145,7 @@ export const chatApi = {
   chatId: string,
   content: string,
   onChunk: (delta: string) => void,
+  onCustomData: (customData: any) => void
 ): Promise<void> {
   const response = await fetch(
     `${http.defaults.baseURL}/chats/${chatId}/message/stream`,
@@ -195,7 +196,9 @@ export const chatApi = {
           return;
         case 'error':
           // Propagate as a rejected promise so the caller can handle it.
-          throw new Error(parsed.message ?? 'Streaming error');
+          throw new Error(parsed.errorMessage ?? 'Streaming error');
+        case 'message':
+          onCustomData(parsed.message!)
       }
     }
   }
