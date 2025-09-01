@@ -27,8 +27,8 @@ export const HotelList = memo(function HotelList({
         display: 'grid',
         gridTemplateColumns: {
           xs: '1fr',
-          sm: 'repeat(2, 1fr)',
-          md: 'repeat(3, 1fr)',
+          sm: 'repeat(1, 1fr)',
+          md: 'repeat(1, 1fr)',
         },
         gap: 2,
         p: 2,

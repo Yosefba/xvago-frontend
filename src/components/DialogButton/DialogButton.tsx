@@ -98,14 +98,14 @@ export const DialogButton = ({
   // -------------------------------------------------------------------------
   // Guard – if the API didn’t return any hotels, render nothing.
   // -------------------------------------------------------------------------
-  if (!data?.hotels?.length) {
-    return null;
-  }
+  // if (!data?.hotels?.length) {
+  //   return null;
+  // }
 
   // -------------------------------------------------------------------------
   // Derived values – keep the JSX tidy.
   // -------------------------------------------------------------------------
-  const firstImagePath = data.hotels[0].images?.[0]?.path ?? "";
+  const firstImagePath = data?.hotels?.at(0)?.images?.[0]?.path ?? "";
   const dialogTitle = typeof destination === "string" ? destination : "Booking";
 
   // -------------------------------------------------------------------------
@@ -136,14 +136,15 @@ export const DialogButton = ({
         <DialogTitle
           id="booking-dialog-title"
           sx={{
-            backgroundColor: "primary.main",
-            color: "common.white",
+            backgroundColor: theme => theme.palette.background.default,
             fontWeight: "bold",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            p: 2,
-            boxShadow: 1,
+            px: 2,
+            py: 0,
+            color: theme => theme.palette.primary.main,
+            borderBottom: `1px solid ${theme.palette.divider}`,
           }}
         >
           {selectedHotel && (
@@ -152,7 +153,7 @@ export const DialogButton = ({
               onClick={
                 clientSecret ? handleBackFromPayment : handleBackFromDetail
               }
-              sx={{ color: "common.white" }}
+              sx={{ color: theme => theme.palette.primary.main, }}
             >
               <ArrowBack />
             </IconButton>

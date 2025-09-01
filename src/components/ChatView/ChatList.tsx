@@ -19,7 +19,7 @@ import { Add, Delete as DeleteIcon, Chat as ChatIcon } from '@mui/icons-material
 import { useEffect, useState } from 'react';
 import { useChat } from '../../context/ChatContext';
 import { chatApi } from '../../api/chatApi';
-import { LoadingOverlay } from '../LoadingOverlay';
+import { useNavigate } from 'react-router-dom';
 
 
 interface ChatListProps {
@@ -39,12 +39,13 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded }) => {
     selectedChat,
     selectChat,
     deselectChat,
+    chatId
   } = useChat();
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showErrorSnack, setShowErrorSnack] = useState(false);
-
+  const navigate = useNavigate();
   /* -------------------------------------------------------------
    *  Load chats once on mount
    * ------------------------------------------------------------- */
@@ -54,6 +55,8 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded }) => {
         setLoading(true);
         const userChats = await chatApi.listUserChats();
         setChats(userChats);
+        if (!userChats.find((c) => c.id === chatId))
+          navigate('/')
       } catch (err) {
         console.error('Failed to load chats', err);
         setError('Failed to load chats. Please try again.');
@@ -116,6 +119,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded }) => {
         {/* Avatar ---------------------------------------------------- */}
         <ListItemAvatar sx={{ minWidth: 0, mr: 1.5 }}>
           <Avatar
+            variant="rounded"
             sx={{
               bgcolor: isSelected
                 ? theme.palette.primary.main
@@ -211,6 +215,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded }) => {
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
+        backgroundColor: theme.palette.background.default
 
       }}
     >
@@ -242,6 +247,9 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded }) => {
                 bgcolor: theme.palette.primary.dark,
               },
               ml: isExpanded ? 0 : 'auto',
+              borderRadius: 1,
+              width: 36,
+              height: 36,
             }}
           >
             <Add fontSize="small" />
@@ -261,6 +269,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded }) => {
           overflowY: 'auto',
           px: 1,
           py: 0.5,
+
         }}
       >
         {/* Show skeletons while we are waiting for the API */}
@@ -290,7 +299,6 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded }) => {
       {/* -------------------------------------------------
        *   Modal spinner (fallback for very long loads)
        * ------------------------------------------------- */}
-      <LoadingOverlay open={loading} />
 
       {/* -------------------------------------------------
        *   Error snackbar – disappears after 4 s

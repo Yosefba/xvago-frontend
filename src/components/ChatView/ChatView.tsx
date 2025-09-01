@@ -15,7 +15,7 @@ export const ChatView = () => {
     const { sentinelRef } = useChatHistory(listRef.current);
 
     return (
-        <Container sx={{ flex: 1, display: 'flex', flexDirection: 'column' }} maxWidth="md">
+        <Container sx={{ flex: 1, display: 'flex', flexDirection: 'column', paddingX: 0 }} maxWidth="md">
             {/* Header */}
             {/* <Paper elevation={1} sx={{ p: 2 }}>
         <Typography variant="h6">{selectedChat.title || 'Untitled chat'}</Typography>

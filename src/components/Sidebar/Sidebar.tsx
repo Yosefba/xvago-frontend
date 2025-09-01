@@ -175,10 +175,10 @@ export const ResponsiveSidebar = ({
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
-    // Drawer content 
+    // Drawer content with responsive behavior
     const drawerContent = (
         <DrawerContent 
-            isExpanded={isExpanded} // Pass the actual state for both mobile/desktop
+            isExpanded={isMobile ? true : isExpanded} 
             toggleSidebar={() => setIsExpanded(prev => !prev)} 
         />
     );
@@ -189,9 +189,9 @@ export const ResponsiveSidebar = ({
             <AppBar
                 position="fixed"
                 sx={{
-                    backgroundColor: theme.palette.background.paper,
+                    backgroundColor: theme.palette.background.default,
                     boxShadow: 'none',
-                    zIndex: theme.zIndex.drawer + 1, // AppBar above drawer
+                    zIndex: theme.zIndex.drawer - 1,
                 }}
             >
                 <Toolbar>
@@ -204,55 +204,44 @@ export const ResponsiveSidebar = ({
                     >
                         <Menu />
                     </IconButton>
-
+                    {/* Optional Title */}
+                    {/* <Typography variant="h6" noWrap component="div">
+                        Xvago
+                    </Typography> */}
                 </Toolbar>
             </AppBar>
 
+            {/* Permanent Drawer on Desktop / Temporary on Mobile */}
             <Drawer
-                variant="temporary" 
-                anchor="left" 
-                open={isExpanded} 
-                transitionDuration={250}
-                
-                onClose={() => {
-                    if (isMobile) { 
-                        setIsExpanded(false);
-                    }
-                }}
+                variant={isMobile ? 'temporary' : 'permanent'}
+                open={isExpanded}
+                onClose={() => setIsExpanded(false)}
                 ModalProps={{
-                    keepMounted: true, 
-                }}
-                // Make backdrop invisible if it somehow appears on desktop
-                BackdropProps={{
-                    invisible: !isMobile,
+                    keepMounted: true,
                 }}
                 sx={{
-                    zIndex: theme.zIndex.drawer,
                     '& .MuiDrawer-paper': {
                         boxSizing: 'border-box',
+                        width: isExpanded ? 240 : 70,
                         backgroundColor: theme => theme.palette.background.default,
                         border: 'none',
-                        boxShadow: 'none',
-                        // Ensure it behaves like a permanent drawer on desktop
-                        ...(isMobile && {
-                            // Specific styles only for mobile temporary drawer
-                            // zIndex for mobile temporary drawer if needed higher
-                            // width is handled above  
+                        transition: theme.transitions.create('width', {
+                            easing: theme.transitions.easing.sharp,
+                            duration: theme.transitions.duration.enteringScreen,
                         }),
                     },
+                    ...(isMobile && {
+                        display: { xs: 'block', sm: 'none' },
+                        zIndex: 1800,
+                        '& .MuiDrawer-paper': {
+                            width: 240,
+                        },
+                    }),
                 }}
             >
-                {/* Wrapper to prevent shrinking if needed, often useful with custom content */}
-                <Box
-                    sx={{
-                        height: '100%',
-                        display: 'flex',
-                        flexDirection: 'column',
-                    }}
-                >
-                    {drawerContent}
-                </Box>
+                {drawerContent}
             </Drawer>
         </>
     );
 };
+

@@ -1,5 +1,5 @@
 // src/components/MessageInput.tsx
-import { Box, TextField, IconButton, Paper, CircularProgress, Container } from '@mui/material';
+import { Box, TextField, IconButton, Paper, CircularProgress, Container, InputAdornment } from '@mui/material';
 import SendIcon from '@mui/icons-material/Send';
 import { useState, useCallback } from 'react';
 import { v4 as uuidv4 } from 'uuid';
@@ -19,8 +19,7 @@ export const MessageInput: React.FC = () => {
     const [text, setText] = useState('');
     const [sending, setSending] = useState(false);
     const navigate = useNavigate();
-    const { chatId } = useParams<{ chatId?: string }>();
-    const { selectedChat, selectChat, setChats, appendMessages, patchMessage, resetMessages, chats, messages, setIsFresh } =
+    const { chatId, selectChat, setChats, appendMessages, patchMessage, resetMessages, chats, messages, setIsFresh } =
         useChat();
 
     /** --------------------------------------------------------------
@@ -58,7 +57,7 @@ export const MessageInput: React.FC = () => {
                 return;
             }
         }
-        setIsFresh((prev) => new Set(prev).add(targetChatId))
+        setIsFresh(prev => new Set(prev).add(targetChatId));
 
         // ----- 2️⃣ Optimistically add the **user** message --------------------
         const userMessage = {
@@ -85,18 +84,23 @@ export const MessageInput: React.FC = () => {
         // ----- 4️⃣ Stream the assistant reply --------------------------------
         let buffer = '';
         try {
-            await chatApi.postMessageStream(targetChatId, userMessage.content, (chunk: string) => {
-                // The API pushes a tiny chunk (e.g. a token)
-                buffer += chunk;
-                patchMessage(assistantId, { content: buffer });
-            });
+            await chatApi.postMessageStream(
+                targetChatId,
+                userMessage.content,
+                (chunk: string) => {
+                    // The API pushes a tiny chunk (e.g. a token)
+                    buffer += chunk;
+                    patchMessage(assistantId, { content: buffer });
+                },
+                customData => appendMessages([customData]),
+            );
         } catch (e) {
             console.error('❌ Streaming error', e);
             // The placeholder remains with whatever we got; you could also
             // replace it with an error message here.
         } finally {
             setSending(false);
-            setIsFresh((prev) => new Set(prev).difference(new Set([targetChatId])))
+            setIsFresh(prev => new Set(prev).difference(new Set([targetChatId])));
         }
     }, [text, chatId, createAndSelectChat, appendMessages, patchMessage, resetMessages]);
 
@@ -114,7 +118,7 @@ export const MessageInput: React.FC = () => {
         <AnimatePresence>
             <motion.div
                 animate={{
-                    y: !selectedChat ? '-40vh' : 0,
+                    y: !chatId ? '-40vh' : 0,
                 }}
                 transition={{ type: 'spring', damping: 25, stiffness: 200 }}
                 style={{
@@ -122,7 +126,15 @@ export const MessageInput: React.FC = () => {
                     bottom: 0,
                 }}
             >
-                <Box sx={{display: 'flex'}}>
+                <Box
+                    sx={{
+                        display: 'flex',
+                        px: 2,
+                        paddingBottom: 2,
+                        backgroundColor: theme => theme.palette.background.paper,
+                        borderRadius: 4
+                    }}
+                >
                     <TextField
                         fullWidth
                         multiline
@@ -132,11 +144,27 @@ export const MessageInput: React.FC = () => {
                         onChange={e => setText(e.target.value)}
                         onKeyPress={handleKeyPress}
                         disabled={sending}
-                        sx={{                            
+                        InputProps={{
+                            endAdornment: (
+                                <InputAdornment position="end">
+                                    <IconButton
+                                        edge="end"
+                                        color="primary"
+                                        onClick={handleSend}
+                                        disabled={sending || !text.trim()}
+                                        size="large"
+                                        aria-label="Send message"
+                                    >
+                                        {sending ? <CircularProgress size={24} /> : <SendIcon />}
+                                    </IconButton>
+                                </InputAdornment>
+                            ),
+                        }}
+                        sx={{
                             '& .MuiOutlinedInput-root': {
                                 borderRadius: 2,
                                 height: 120,
-                                backgroundColor: theme => theme.palette.background.paper,
+                                backgroundColor: theme => theme.palette.background.default,
                                 '& fieldset': {
                                     borderColor: 'rgba(0, 0, 0, 0.12)',
                                 },
@@ -154,16 +182,7 @@ export const MessageInput: React.FC = () => {
                             },
                         }}
                     />
-                    <IconButton
-                        color="primary"
-                        onClick={handleSend}
-                        disabled={sending || !text.trim()}
-                        size="large"
-                        aria-label="Send message"
-                    >
-                        {sending ? <CircularProgress size={24} /> : <SendIcon />}
-                    </IconButton>
-                        </Box>
+                </Box>
             </motion.div>
         </AnimatePresence>
     );

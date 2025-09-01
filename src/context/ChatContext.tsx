@@ -7,8 +7,10 @@ import { useAuth } from '../auth/authContext';
 interface ChatContextProps {
     // ----- chats -------------------------------------------------
     chats: Chat[];
+    chatId: string | undefined;
     setChats: React.Dispatch<React.SetStateAction<Chat[]>>;
     setIsFresh: React.Dispatch<React.SetStateAction<Set<string>>>;
+
     // ----- selected chat -----------------------------------------
     selectedChat?: Chat;
     selectChat: (chat: Chat) => void;
@@ -31,21 +33,21 @@ interface ChatContextProps {
 
     // ----- helper ------------------------------------------------
     isChatSelected: boolean;
-    isFresh: Set<string>
+    isFresh: Set<string>;
 }
 
 const ChatContext = createContext<ChatContextProps | undefined>(undefined);
 
 export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+    const { chatId } = useParams<{ chatId?: string }>();
     const [chats, setChats] = useState<Chat[]>([]);
-    const [selectedChat, setSelectedChat] = useState<Chat | undefined>();
     const [messages, setMessages] = useState<Message[]>([]);
     const [loadingHistory, setLoadingHistory] = useState(false);
     const [isFresh, setIsFresh] = useState<Set<string>>(new Set());
+    const [selectedChat, setSelectedChat] = useState<Chat | undefined>(undefined); 
 
-    const { chatId } = useParams<{ chatId?: string }>();
     const navigate = useNavigate();
-    const {user} = useAuth();
+    const { user } = useAuth();
 
     useEffect(() => {
         if (chatId) {
@@ -55,13 +57,13 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                 navigate(`/chats/${chat.id}`);
             }
         }
-    }, [chatId, chats, navigate, setSelectedChat]);
+    }, [chatId, chats, navigate]);
 
     useEffect(() => {
         if (!user) {
             clear();
         }
-    }, [user?.id])
+    }, [user?.id]);
 
     const selectChat = useCallback(
         (chat: Chat) => {
@@ -97,13 +99,13 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         setChats([]);
         setSelectedChat(undefined);
         setMessages([]);
-    }
-
+    };
 
     return (
         <ChatContext.Provider
             value={{
                 chats,
+                chatId,
                 setChats,
                 selectedChat,
                 selectChat,
@@ -117,7 +119,7 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                 setLoadingHistory,
                 isChatSelected: !!selectedChat,
                 isFresh,
-                setIsFresh
+                setIsFresh,
             }}
         >
             {children}

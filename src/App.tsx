@@ -10,19 +10,6 @@ import { CookiesProvider } from 'react-cookie';
 import { ChatProvider } from './context/ChatContext';
 import ChatPage from './pages/ChatPage';
 
-const RequireAuth = ({ children }: { children: JSX.Element }) => {
-  const { user, loading } = useAuth();
-
-  if (loading) {
-    // You can render a skeleton or spinner here
-    return <div>Loading…</div>;
-  }
-
-  console.log(user);
-  return user ? children : <Navigate to="/login" replace />;
-};
-
-
 
 function App() {
   return (
