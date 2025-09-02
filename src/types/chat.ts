@@ -20,7 +20,7 @@ export interface Message {
     id: string;
     chatId: string;
     role: 'user' | 'assistant' | 'tool';
-    content: string;
+    content: string | any;
     createdAt: string;
     customContent?: customContent;
     tool_calls?: any[]

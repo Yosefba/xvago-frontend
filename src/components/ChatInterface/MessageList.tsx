@@ -12,7 +12,7 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
     useEffect(() => {
         endRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [messages, loading]);
-    console.log(messages);
+
     return (
         <Box
             sx={{
@@ -37,6 +37,7 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 2 }}>
                     {messages.map((msg, index) => {
                         const key = msg.id ?? index;
+                            if (msg.role === 'tool') console.log(msg.content)
                         return (
                             <motion.div
                                 key={key}
@@ -48,14 +49,13 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
                                     sx={{
                                         display: 'flex',
                                         justifyContent: msg.role === 'user' ? 'flex-end' : 'flex-start',
-                                        maxWidth: '100%',
                                     }}
                                 >
                                     <Paper
                                         elevation={1}
                                         sx={{
                                             p: 1,
-                                            maxWidth: '80%',
+                                            maxWidth: '100%',
                                             bgcolor: t =>
                                                 msg.role === 'user'
                                                     ? t.palette.background.default
@@ -68,7 +68,7 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
                                             boxShadow: 'none',
                                         }}
                                     >
-                                        {msg.role === 'tool' && CustomAssistantMessage({...msg, customContent: {data: {}, metadata: JSON.parse(msg.content)}})}
+                                        {msg.role === 'tool' && CustomAssistantMessage({...msg, customContent: {data: {}, metadata: msg.content[0].output.value}})}
                                         {msg.customContent && CustomAssistantMessage(msg)}
                                         {msg.role !== 'tool' && <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>}
                                     </Paper>

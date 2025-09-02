@@ -34,7 +34,7 @@ export const HotelList = memo(function HotelList({
         p: 2,
       }}
     >
-      {hotels.map((hotel) => (
+      {hotels?.map((hotel) => (
         <HotelCard
           key={hotel.name}
           name={hotel.name}

@@ -6,7 +6,7 @@ export const CustomAssistantMessage = (msg: Message) => {
   switch (msg.customContent.metadata.component) {
     case "dialogButton":
       return (
-        <DialogButton buttonText={msg.customContent?.metadata.text} data={msg.customContent.data} destination={msg.customContent.metadata.destination} />
+        <DialogButton data={msg.customContent.data} metadata={msg.customContent.metadata} />
       );
       default: "this should never happen"
   }
