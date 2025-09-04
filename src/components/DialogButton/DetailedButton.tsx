@@ -1,5 +1,17 @@
-import { ArrowForwardIos, FilterList } from '@mui/icons-material';
-import { Box, Button, Typography, Stack } from '@mui/material';
+import { ArrowForwardIos, FilterList, Refresh } from '@mui/icons-material';
+import {
+    Box,
+    Button,
+    Typography,
+    Stack,
+    CardActionArea,
+    ListItemButton,
+    Divider,
+    Skeleton,
+    ListItemAvatar,
+    Avatar,
+    useTheme,
+} from '@mui/material';
 import { memo } from 'react';
 
 export interface DetailedButtonProps {
@@ -26,7 +38,7 @@ export const DetailedButton = memo(function DetailedButton({
     checkOut,
 }: DetailedButtonProps) {
     const imgSrc = `https://photos.hotelbeds.com/giata/bigger/${photoPath}`;
-
+    const theme = useTheme();
     return (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
@@ -73,61 +85,100 @@ export const DetailedButton = memo(function DetailedButton({
                 </Button>
             </Box>
 
-            {/* Main Button Component */}
-            <Button
-                variant="outlined"
+            <ListItemButton
                 onClick={onOpen}
                 sx={{
-                    display: 'flex',
-                    alignItems: 'stretch',
-                    justifyContent: 'flex-start',
-                    textTransform: 'none',
-                    maxWidth: '300px',
-                    padding: 0,
                     borderRadius: 2,
-                    borderColor: t => t.palette.divider,
-                    textAlign: 'left',
-                    height: 100,
+                    borderTopLeftRadius: theme.shape.borderRadius * 1,
+                    borderBottomLeftRadius: theme.shape.borderRadius * 1,
+                    width: '330px',
+                    border: `1px solid ${theme.palette.divider}`,
+                    margin: theme.spacing(0.5, 0),
+                    px: 0,
+                    py: 0,
+                    alignItems: 'stretch',
+                    height: { xs: 120, sm: 120 },
+                    '&:hover': {
+                        bgcolor: theme.palette.action.hover,
+                        boxShadow: theme.shadows[4],
+                    },
+                    '&:focus-visible': {
+                        outline: `2px solid ${theme.palette.primary.main}`,
+                        outlineOffset: '-2px',
+                    },
                     overflow: 'hidden',
                 }}
             >
-                <Box
-                    component="img"
-                    src={imgSrc}
-                    alt={label}
-                    sx={{
-                        width: 120,
-                        height: '100%',
-                        objectFit: 'cover',
-                    }}
-                />
+                <ListItemAvatar sx={{ minWidth: { xs: 130, sm: 130 }, mr: 2 }}>
+                    {imgSrc ? (
+                        <Avatar
+                            variant="square"
+                            src={imgSrc}
+                            alt={label}
+                            sx={{
+                                width: '100%',
+                                maxWidth: 130,
+                                height: '100%',
+                                aspectRatio: '1 / 1',
+                                objectFit: 'cover',
+                            }}
+                        >
+                            <Refresh
+                                sx={{
+                                    position: 'absolute',
+                                    width: 30,
+                                    height: 30,
+                                    top: '50%',
+                                    left: '50%',
+                                    transform: 'translate(-50%, -50%)',
+                                    color: 'white',
+                                    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+                                    borderRadius: '50%',
+                                    padding: '4px',
+                                }}
+                            />
+                        </Avatar>
+                    ) : (
+                        <Skeleton
+                            variant="rectangular"
+                            sx={{
+                                width: '100%',
+                                maxWidth: 130,
+                                height: '100%',
+                                aspectRatio: '1 / 1',
+                                objectFit: 'cover',
+                            }}
+                        />
+                    )}
+                </ListItemAvatar>
 
                 <Box
                     sx={{
-                        flex: 1,
+                        flexGrow: 1,
                         display: 'flex',
                         flexDirection: 'column',
-                        justifyContent: 'center',
-                        px: 1,
-                        py: 1.5,
+                        justifyContent: 'space-around',
+                        overflow: 'hidden',
+                        pr: 1,
                     }}
                 >
-                    <Typography variant="body2" fontWeight="bold">
+                    <Typography variant="subtitle1" fontWeight="medium" sx={{ lineHeight: 1.2 }}>
                         {label}
                     </Typography>
 
-                    <Stack direction="row" spacing={2} sx={{ mt: 1 }}>
+                    <Stack direction={{ xs: 'row', sm: 'row' }} spacing={2} sx={{ mt: 0.5, minHeight: 20 }}>
                         <Box>
-                            <Typography variant="caption" sx={{ display: 'block', opacity: 0.7 }}>
-                                Check-in
+                            <Typography variant="caption" sx={{ opacity: 0.7, display: 'block' }}>
+                                Check‑in
                             </Typography>
                             <Typography variant="caption" fontWeight="medium">
                                 {checkIn}
                             </Typography>
                         </Box>
+
                         <Box>
-                            <Typography variant="caption" sx={{ display: 'block', opacity: 0.7 }}>
-                                Check-out
+                            <Typography variant="caption" sx={{ opacity: 0.7, display: 'block' }}>
+                                Check‑out
                             </Typography>
                             <Typography variant="caption" fontWeight="medium">
                                 {checkOut}
@@ -136,21 +187,18 @@ export const DetailedButton = memo(function DetailedButton({
                     </Stack>
                 </Box>
 
+                <Divider orientation="vertical" flexItem sx={{ mx: 1, my: 0.5, borderColor: 'divider' }} />
                 <Box
                     sx={{
                         display: 'flex',
-                        flexShrink: 0,
                         alignItems: 'center',
-                        justifyContent: 'center',
-                        px: 2,
-                        borderLeft: '1px solid',
-                        borderColor: 'divider',
-                        bgcolor: 'grey.50',
+                        px: 0.5,
+                        color: 'text.secondary',
                     }}
                 >
-                    <ArrowForwardIos sx={{ fontSize: 16, color: 'grey.600' }} />
+                    <ArrowForwardIos sx={{ fontSize: 16 }} />
                 </Box>
-            </Button>
+            </ListItemButton>
         </Box>
     );
 });

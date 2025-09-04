@@ -123,7 +123,6 @@ const HotelDetail: React.FC<HotelDetailProps> = ({
     if (selectedRate) {
       // Pass selected rate info to booking callback
       onBook?.(selectedRate);
-      window.history.pushState(null, "");
     }
   };
 

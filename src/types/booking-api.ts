@@ -52,7 +52,7 @@ export interface Room {
     }
 
 export interface EnrichedApiHotel extends ApiHotel {
-    images: Image[];
+    image: Image;
     address: Address;
 }
 

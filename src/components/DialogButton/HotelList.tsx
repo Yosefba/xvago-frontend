@@ -38,7 +38,8 @@ export const HotelList = memo(function HotelList({
         <HotelCard
           key={hotel.name}
           name={hotel.name}
-          image={hotel.images?.[0]?.path ?? ''}
+          address={hotel.address.content}
+          image={hotel.image?.path ?? ''}
           categoryCode={hotel.categoryCode}
           minRate={hotel.minRate}
           currency={hotel.currency}

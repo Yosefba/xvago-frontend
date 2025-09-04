@@ -12,6 +12,7 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
     useEffect(() => {
         endRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [messages, loading]);
+    console.log(messages)
 
     return (
         <Box
@@ -22,6 +23,7 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
                 flexDirection: 'column',
                 position: 'relative',
                 mt: '94px',
+                width: '100%'
             }}
         >
             <Container
@@ -37,7 +39,7 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 2 }}>
                     {messages.map((msg, index) => {
                         const key = msg.id ?? index;
-                            if (msg.role === 'tool') console.log(msg.content)
+
                         return (
                             <motion.div
                                 key={key}

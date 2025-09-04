@@ -1,10 +1,28 @@
 import React from 'react';
-import { Card, CardMedia, CardContent, Typography, Rating, Box, Chip, Button } from '@mui/material';
+import {
+    Card,
+    CardMedia,
+    CardContent,
+    Typography,
+    Rating,
+    Box,
+    Chip,
+    Button,
+    CardActionArea,
+    CardActions,
+    Stack,
+    useTheme,
+    styled,
+    Divider,
+    Avatar,
+} from '@mui/material';
 import { categoryCodeToRating } from './utils';
-import { StarIcon } from 'lucide-react';
+import { HotelIcon, StarIcon } from 'lucide-react';
+import { Hotel, LocationCity, LocationOn, LocationOnOutlined } from '@mui/icons-material';
 
 interface HotelCardProps {
     name: string;
+    address: string;
     image: string;
     categoryCode: string;
     minRate: string;
@@ -13,184 +31,170 @@ interface HotelCardProps {
     onClick: () => void;
 }
 
-const HotelCard: React.FC<HotelCardProps> = ({ name, image, categoryCode, minRate, amenities, currency, onClick }) => {
-    const rating = categoryCodeToRating(categoryCode);
+const MutedCard = styled(Card)(({ theme }) => ({
+    backgroundColor: theme.palette.background.paper,
+    borderRadius: theme.shape.borderRadius * 1.5,
+    boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+    transition: 'transform 0.15s ease-in-out',
+    padding:  8,
+    border: `1px solid ${theme.palette.divider}`,
+    '&:hover': {
+        boxShadow: '0 4px 12px rgba(0,0,0,0.09)',
+    },
+}));
+
+/* ------------------------------------------------------------------- */
+/* 3️⃣ Main component                                                    */
+/* ------------------------------------------------------------------- */
+const HotelCard: React.FC<HotelCardProps> = ({
+    name,
+    address,
+    image,
+    categoryCode,
+    minRate,
+    amenities,
+    currency,
+    onClick,
+}) => {
+    const theme = useTheme();
+
+    // Build star rating (muted grey stars)
+    const stars = Array.from({ length: Number(categoryCode) }, (_, i) => (
+        <HotelIcon key={i} style={{ fontSize: 16, color: theme.palette.grey[400] }} />
+    ));
+
+    // Render up to 4 amenity chips; show “+N more” if there are more
+    const maxVisible = 4;
+    const visible = amenities.slice(0, maxVisible);
+    const extraCount = amenities.length - maxVisible;
+
+    const imageUrl = `https://photos.hotelbeds.com/giata/bigger/${image}`;
 
     return (
-        <Card
-            sx={{
-                maxWidth: '100%',
-                borderRadius: 4,
-                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                boxShadow: 'none',
-                display: 'flex',
-                flexDirection: { xs: 'column', md: 'row' },
-                height: '100%',
-                overflow: 'hidden',
-                background: 'linear-gradient(145deg, #ffffff 0%, #fafafa 100%)',
-                border: theme => `1px solid ${theme.palette.divider}`
-            }}
-            onClick={onClick}
-        >
-            {/* Image Section */}
-            <Box
+        <MutedCard>
+            <CardActionArea
                 sx={{
-                    position: 'relative',
-                    minWidth: { md: 280 },
-                    width: { md: 280 },
-                    overflow: 'hidden',
-                }}
-            >
-                <CardMedia
-                    component="img"
-                    image={`https://photos.hotelbeds.com/giata/${image}`}
-                    alt={name}
-                    sx={{
-                        height: { xs: 220, md: '100%' },
-                        width: '100%',
-                        objectFit: 'cover',
-                        transition: 'transform 0.5s ease',
-                        '&:hover': {
-                            transform: 'scale(1.05)',
-                        },
-                    }}
-                />
-                <Box
-                    sx={{
-                        position: 'absolute',
-                        top: 16,
-                        right: 16,
-                        backgroundColor: 'rgba(0,0,0,0.6)',
-                        color: 'common.white',
-                        px: 1.5,
-                        py: 0.5,
-                        borderRadius: 2,
-                        fontSize: '0.8rem',
-                        fontWeight: 600,
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 0.5,
-                    }}
-                >
-                    <StarIcon />
-                    {rating}
-                </Box>
-                <Box
-                    sx={{
-                        position: 'absolute',
-                        bottom: 0,
-                        left: 0,
-                        right: 0,
-                        height: '50%',
-                        background: 'linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 100%)',
-                        display: 'flex',
-                        alignItems: 'flex-end',
-                        p: 2.5,
-                    }}
-                >
-                    <Typography
-                        variant="h5"
-                        component="h2"
-                        sx={{
-                            fontWeight: 800,
-                            color: 'common.white',
-                            lineHeight: 1.2,
-                            textShadow: '0 2px 4px rgba(0,0,0,0.5)',
-                            maxWidth: '100%',
-                            display: '-webkit-box',
-                            WebkitLineClamp: 2,
-                            WebkitBoxOrient: 'vertical',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                        }}
-                    >
-                        {name}
-                    </Typography>
-                </Box>
-            </Box>
-
-            {/* Content Section */}
-            <CardContent
-                sx={{
-                    flexGrow: 1,
-                    p: 3,
-                    pt: 2.5,
                     display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
+                    flexDirection: { xs: 'column', sm: 'row' },
+                    alignItems: 'stretch',
                 }}
+                aria-label={`Open details for ${name}`}
             >
-                {/* Price and Rating */}
-                <Box>
+                {/* ------------------------------------------------------- */}
+                {/* ① Image – fixed aspect, lazy loaded                     */}
+                {/* ------------------------------------------------------- */}
+                <Avatar
+                    variant="rounded"
+                    src={imageUrl}
+                    sx={{
+                        width: { xs: '100%', sm: 300 },
+                        height: { xs: '100%', sm: 300 },
+                        aspectRatio: '1 / 1',
+                        objectFit: 'cover',
+                    }}
+                >
+                    <Hotel
+                        sx={{
+                            position: 'absolute',
+                            width: 30,
+                            height: 30,
+                            top: '50%',
+                            left: '50%',
+                            transform: 'translate(-50%, -50%)',
+                            color: 'white',
+                            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+                            borderRadius: '50%',
+                            padding: '4px',
+                        }}
+                    />
+                </Avatar>
+
+                {/* ------------------------------------------------------- */}
+                {/* ② Content                                               */}
+                {/* ------------------------------------------------------- */}
+                <CardContent
+                    sx={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        flexGrow: 1,
+                        p: { sm: 2, xs: 1.5 },
+                        '&:last-child': { pb: 2 },
+                    }}
+                >
+                    {/* Top line – name + stars */}
                     <Box
                         sx={{
                             display: 'flex',
                             justifyContent: 'space-between',
-                            alignItems: 'flex-start',
-                            mb: 2.5,
+                            alignItems: 'center',
+                            mb: 0.5,
                         }}
                     >
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <Rating
-                                value={rating}
-                                precision={0.5}
-                                readOnly
-                                size="medium"
-                                sx={{
-                                    color: '#FFD700',
-                                    '& .MuiRating-iconFilled': {
-                                        textShadow: '0 1px 2px rgba(0,0,0,0.2)',
-                                    },
-                                }}
-                            />
-                        </Box>
-
-                        <Box sx={{ textAlign: 'right' }}>
-                            <Typography
-                                variant="h4"
-                                sx={{
-                                    fontWeight: 800,
-                                    color: 'primary.main',
-                                    lineHeight: 1,
-                                }}
-                            >
-                                {minRate} {currency}
-                            </Typography>
-                            <Typography
-                                variant="body2"
-                                sx={{
-                                    color: 'text.secondary',
-                                    mt: 0.5,
-                                }}
-                            >
-                                per night
-                            </Typography>
-                        </Box>
+                        <Typography
+                            variant="h6"
+                            component="h2"
+                            noWrap
+                            sx={{ fontWeight: 600, color: theme.palette.text.primary }}
+                        >
+                            {name}
+                        </Typography>
+                        <Box>{stars}</Box>
                     </Box>
-                </Box>
 
-                {/* CTA Button */}
-                <Button
-                    variant="contained"
-                    fullWidth
-                    sx={{
-                        mt: 3,
-                        py: 1.5,
-                        fontWeight: 600,
-                        fontSize: '0.95rem',
-                        borderRadius: 2,
-                        boxShadow: '0 4px 12px rgba(0, 118, 255, 0.2)',
-                        '&:hover': {
-                            boxShadow: '0 6px 16px rgba(0, 118, 255, 0.3)',
-                            transform: 'translateY(-2px)',
-                        },
-                        transition: 'all 0.2s ease',
-                    }}
-                >
-                    View Deal
-                </Button>
-            </CardContent>
-        </Card>
+                    {/* Address – secondary text */}
+                    <Box sx={{ display: 'flex', alignItems: 'center', mb: 1.5 }}>
+                        <LocationOnOutlined
+                            sx={{ mr: 0.5, fontSize: 'medium', color: theme => theme.palette.primary.dark }}
+                        />
+                        <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.4 }}>
+                            {address}
+                        </Typography>
+                    </Box>
+
+                    {/* Divider */}
+                    <Divider sx={{ my: 0.5 }} />
+
+                    {/* Rate */}
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            alignItems: 'baseline',
+                            mt: 0.5,
+                            mb: 1,
+                        }}
+                    >
+                        <Typography
+                            variant="subtitle1"
+                            sx={{
+                                fontWeight: 600,
+                                color: theme.palette.primary.main,
+                                mr: 0.5,
+                            }}
+                        >
+                            {currency} {Number(minRate).toLocaleString()}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                            (min rate)
+                        </Typography>
+                    </Box>
+
+                    {/* Amenities */}
+                    {/* <Stack direction="row" spacing={0.5} flexWrap="wrap">
+            {visible.map(renderChip)}
+            {extraCount > 0 && (
+              <Chip
+                size="small"
+                label={`+${extraCount} more`}
+                sx={{
+                  backgroundColor: theme.palette.grey[100],
+                  color: theme.palette.text.secondary,
+                }}
+              />
+            )}
+          </Stack> */}
+                </CardContent>
+            </CardActionArea>
+        </MutedCard>
     );
 };
 

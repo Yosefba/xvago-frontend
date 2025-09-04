@@ -30,13 +30,14 @@ function App() {
                     }
                   />
                   <Route
-                    path="/chats/:chatId?"
+                    path="/chats/:chatId?/:messageId?"
                     element={
                       <ChatProvider>
                         <ChatPage />
                       </ChatProvider>
                     }
                   />
+
                   <Route path="/login" element={<AuthForm />} />
                 </Routes>
               </AuthProvider>

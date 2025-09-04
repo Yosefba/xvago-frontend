@@ -6,6 +6,7 @@ import {
     DialogContent,
     DialogTitle,
     IconButton,
+    Slide,
     Typography,
     useMediaQuery,
     useTheme,
@@ -20,18 +21,30 @@ import { LoadingOverlay } from '../common/LoadingOverlay';
 import { useBooking } from '../hooks/useBooking';
 import { ApiHotels, ApiRate, EnrichedApiHotel, Room } from '../../types/booking-api';
 import { ArrowBack } from '@mui/icons-material';
-import { useBackButtonHandler } from '../hooks/useBackButtonHandler';
 import { getHotels } from '../../api/hotelApi';
+import { useNavigate, useParams } from 'react-router-dom';
+import React from 'react';
+import { TransitionProps } from '@mui/material/transitions';
 
 interface DialogButtonProps {
+    id: string;
     data: ApiHotels;
     metadata: any;
 }
 
-export const DialogButton = ({ data, metadata }: DialogButtonProps) => {
+const SlideFromRight = React.forwardRef(function SlideFromRight(
+  props: TransitionProps & { children: React.ReactElement },
+  ref: React.Ref<unknown>,
+) {
+  return <Slide direction="left" ref={ref} {...props} />; // ← enters from the right edge
+});
+
+export const DialogButton = ({ id, data, metadata }: DialogButtonProps) => {
     // -------------------------------------------------------------------------
     // Local UI state
     // -------------------------------------------------------------------------
+    const navigate = useNavigate();
+    const { chatId, messageId } = useParams();
 
     const { text: buttonText, destination } = metadata;
     const [open, setOpen] = useState(false);
@@ -39,6 +52,7 @@ export const DialogButton = ({ data, metadata }: DialogButtonProps) => {
     const [selectedRate, setSelectedRate] = useState<ApiRate | undefined>(undefined);
     const [selectedHotel, setSelectedHotel] = useState<EnrichedApiHotel | null>(null);
     const [fetchedData, setFetchedData] = useState<ApiHotels>(data);
+
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm')); // or 'md' depending on your breakpoint
     // -------------------------------------------------------------------------
@@ -55,17 +69,16 @@ export const DialogButton = ({ data, metadata }: DialogButtonProps) => {
 
     const handleOpen = useCallback(() => {
         setOpen(true);
-        window.history.pushState(null, '');
+        navigate(`/chats/${chatId}/${id}`, { replace: false });
     }, []);
     const handleClose = useCallback(() => {
-        setOpen(false);
+        navigate(-1);
         // setSelectedHotel(null);
         // resetBooking(); // clear any lingering payment state
     }, [resetBooking]);
 
     const handleSelectHotel = useCallback((hotel: EnrichedApiHotel) => {
         setSelectedHotel(hotel);
-        window.history.pushState(null, '');
     }, []);
 
     const handleBackFromDetail = useCallback(() => {
@@ -82,30 +95,30 @@ export const DialogButton = ({ data, metadata }: DialogButtonProps) => {
         handleClose();
     }, [handleClose]);
 
-    useBackButtonHandler({
-        handleBackFromDetail,
-        handleBackFromPayment,
-        setOpen,
-        clientSecret,
-        selectedHotel,
-    });
-
     useEffect(() => {
         const resync = async () => {
             if (!fetchedData?.hotels && open) {
                 const { data: newData } = await getHotels(metadata);
                 setFetchedData(newData);
-                console.log('refetched', newData)
+                console.log('refetched', newData);
             }
         };
         resync();
     }, [open, data, fetchedData]);
+
+    useEffect(() => {
+        if (messageId && messageId === id) {
+            setOpen(true);
+        } else {
+            setOpen(false);
+        }
+    }, [messageId]);
     // -------------------------------------------------------------------------
     // Derived values – keep the JSX tidy.
     // -------------------------------------------------------------------------
-    const firstImagePath = fetchedData?.hotels?.at(0)?.images?.[0]?.path ?? '';
+    const firstImagePath = fetchedData?.hotels?.at(0)?.image.path ?? '';
     const dialogTitle = typeof destination === 'string' ? destination : 'Booking';
-
+    
     // -------------------------------------------------------------------------
     // Render
     // -------------------------------------------------------------------------
@@ -125,6 +138,7 @@ export const DialogButton = ({ data, metadata }: DialogButtonProps) => {
                 fullWidth
                 aria-labelledby="booking-dialog-title"
                 maxWidth="lg"
+                TransitionComponent={SlideFromRight}
                 sx={{
                     '& .MuiDialog-paper': {
                         overflow: 'hidden',
@@ -162,7 +176,7 @@ export const DialogButton = ({ data, metadata }: DialogButtonProps) => {
                     </IconButton>
                 </DialogTitle>
 
-                <DialogContent>
+                <DialogContent sx={{ p: { xs: 0, sm: 2 } }}>
                     {/* Loading overlay while we create the payment intent */}
                     <LoadingOverlay open={bookingLoading} />
 

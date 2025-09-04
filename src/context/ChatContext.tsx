@@ -39,40 +39,50 @@ interface ChatContextProps {
 const ChatContext = createContext<ChatContextProps | undefined>(undefined);
 
 export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-    const { chatId } = useParams<{ chatId?: string }>();
+    const { chatId, messageId } = useParams<{ chatId?: string; messageId?: string }>();
     const [chats, setChats] = useState<Chat[]>([]);
     const [messages, setMessages] = useState<Message[]>([]);
     const [loadingHistory, setLoadingHistory] = useState(false);
     const [isFresh, setIsFresh] = useState<Set<string>>(new Set());
-    const [selectedChat, setSelectedChat] = useState<Chat | undefined>(undefined); 
+    const [selectedChat, setSelectedChat] = useState<Chat | undefined>(undefined);
 
     const navigate = useNavigate();
     const { user } = useAuth();
 
     useEffect(() => {
-        if (chatId) {
-            const chat = chats.find(c => c.id === chatId);
-            if (chat) {
-                setSelectedChat(chat);
-                navigate(`/chats/${chat.id}`);
-            }
+        if (!chatId) {
+            setSelectedChat(undefined);
+            return;
         }
-    }, [chatId, chats, navigate]);
+
+        const chat = chats.find(c => c.id === chatId);
+        if (!chat) return;
+
+        setSelectedChat(chat);
+
+        if (messageId !== undefined) {
+        } else {
+            navigate(`/chats/${chat.id}`, { replace: true });
+        }
+    }, [chatId, chats, navigate, messageId]);
+
+    const selectChat = useCallback(
+        (chat: Chat) => {
+            if (selectedChat?.id !== chat.id) {
+                setMessages([]);
+            }
+
+            setSelectedChat(chat);
+            navigate(`/chats/${chat.id}`, { replace: false });
+        },
+        [navigate, selectedChat],
+    );
 
     useEffect(() => {
         if (!user) {
             clear();
         }
     }, [user?.id]);
-
-    const selectChat = useCallback(
-        (chat: Chat) => {
-            setSelectedChat(chat);
-            navigate(`/chats/${chat.id}`);
-            if (chat.id !== selectedChat?.id) setMessages([]); // clear old messages – will be filled by ChatView
-        },
-        [navigate, setSelectedChat, setMessages],
-    );
 
     const deselectChat = useCallback(() => {
         setSelectedChat(undefined);
