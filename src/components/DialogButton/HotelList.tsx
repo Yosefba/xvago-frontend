@@ -1,52 +1,42 @@
-import { Box, Grid } from '@mui/material';
+import { Box } from '@mui/material';
 import { memo, useCallback } from 'react';
 import HotelCard from '../HotelCard/HotelCard';
-import { EnrichedApiHotel } from '../../types/booking-api';
+import { HotelListItem } from '../../types/responses';
+import { useNavigate } from 'react-router-dom';
 
 export interface HotelListProps {
-  hotels: EnrichedApiHotel[];
-  onSelect: (hotel: EnrichedApiHotel) => void;
+    hotels: HotelListItem[];
 }
 
 /**
  * Renders the grid of hotels. The component is memoised because the
  * `hotels` array is usually static for a given dialog instance.
  */
-export const HotelList = memo(function HotelList({
-  hotels,
-  onSelect,
-}: HotelListProps) {
-  const handleClick = useCallback(
-    (hotel: EnrichedApiHotel) => () => onSelect(hotel),
-    [onSelect],
-  );
+export const HotelList = memo(function HotelList({ hotels }: HotelListProps) {
+    const navigate = useNavigate();
 
-  return (
-    <Box
-      sx={{
-        display: 'grid',
-        gridTemplateColumns: {
-          xs: '1fr',
-          sm: 'repeat(1, 1fr)',
-          md: 'repeat(1, 1fr)',
+    const handleClick = useCallback(
+        (code: number) => {
+            navigate(`./${code}`);
         },
-        gap: 2,
-        p: 2,
-      }}
-    >
-      {hotels?.map((hotel) => (
-        <HotelCard
-          key={hotel.name}
-          name={hotel.name}
-          address={hotel.address.content}
-          image={hotel.image?.path ?? ''}
-          categoryCode={hotel.categoryCode}
-          minRate={hotel.minRate}
-          currency={hotel.currency}
-          amenities={[]} // you can pass actual amenities here if you have them
-          onClick={handleClick(hotel)}
-        />
-      ))}
-    </Box>
-  );
+        [navigate],
+    );
+    return (
+        <Box
+            sx={{
+                display: 'grid',
+                gridTemplateColumns: {
+                    xs: '1fr',
+                    sm: 'repeat(1, 1fr)',
+                    md: 'repeat(1, 1fr)',
+                },
+                gap: 2,
+                p: 2,
+            }}
+        >
+            {hotels?.map(hotel => (
+                <HotelCard key={hotel.name} hotel={hotel} onClick={handleClick} />
+            ))}
+        </Box>
+    );
 });

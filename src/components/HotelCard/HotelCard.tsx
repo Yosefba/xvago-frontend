@@ -1,34 +1,13 @@
 import React from 'react';
-import {
-    Card,
-    CardMedia,
-    CardContent,
-    Typography,
-    Rating,
-    Box,
-    Chip,
-    Button,
-    CardActionArea,
-    CardActions,
-    Stack,
-    useTheme,
-    styled,
-    Divider,
-    Avatar,
-} from '@mui/material';
+import { Card, CardContent, Typography, Box, Button, useTheme, styled, Divider, Avatar } from '@mui/material';
 import { categoryCodeToRating } from './utils';
-import { HotelIcon, StarIcon } from 'lucide-react';
-import { Hotel, LocationCity, LocationOn, LocationOnOutlined } from '@mui/icons-material';
+import { StarIcon } from 'lucide-react';
+import { Hotel, LocationOnOutlined } from '@mui/icons-material';
+import { HotelListItem } from '../../types/responses';
 
 interface HotelCardProps {
-    name: string;
-    address: string;
-    image: string;
-    categoryCode: string;
-    minRate: string;
-    amenities: string[];
-    currency: string;
-    onClick: () => void;
+    hotel: HotelListItem;
+    onClick: (code: number) => void;
 }
 
 const MutedCard = styled(Card)(({ theme }) => ({
@@ -36,7 +15,7 @@ const MutedCard = styled(Card)(({ theme }) => ({
     borderRadius: theme.shape.borderRadius * 1.5,
     boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
     transition: 'transform 0.15s ease-in-out',
-    padding:  8,
+    padding: 8,
     border: `1px solid ${theme.palette.divider}`,
     '&:hover': {
         boxShadow: '0 4px 12px rgba(0,0,0,0.09)',
@@ -47,32 +26,25 @@ const MutedCard = styled(Card)(({ theme }) => ({
 /* 3️⃣ Main component                                                    */
 /* ------------------------------------------------------------------- */
 const HotelCard: React.FC<HotelCardProps> = ({
-    name,
-    address,
-    image,
-    categoryCode,
-    minRate,
-    amenities,
-    currency,
+    hotel,
+
     onClick,
 }) => {
     const theme = useTheme();
 
     // Build star rating (muted grey stars)
-    const stars = Array.from({ length: Number(categoryCode) }, (_, i) => (
-        <HotelIcon key={i} style={{ fontSize: 16, color: theme.palette.grey[400] }} />
+    const stars = Array.from({ length: Number(categoryCodeToRating(hotel?.categoryCode!)) }, (_, i) => (
+        <StarIcon key={i} style={{ fontSize: 16, color: theme.palette.grey[400] }} />
     ));
 
     // Render up to 4 amenity chips; show “+N more” if there are more
     const maxVisible = 4;
-    const visible = amenities.slice(0, maxVisible);
-    const extraCount = amenities.length - maxVisible;
 
-    const imageUrl = `https://photos.hotelbeds.com/giata/bigger/${image}`;
+    const imageUrl = `https://photos.hotelbeds.com/giata/bigger/${hotel?.image?.path!}`;
 
     return (
         <MutedCard>
-            <CardActionArea
+            <Box
                 sx={{
                     display: 'flex',
                     flexDirection: { xs: 'column', sm: 'row' },
@@ -87,6 +59,7 @@ const HotelCard: React.FC<HotelCardProps> = ({
                     variant="rounded"
                     src={imageUrl}
                     sx={{
+                        touchAction: 'none',
                         width: { xs: '100%', sm: 300 },
                         height: { xs: '100%', sm: 300 },
                         aspectRatio: '1 / 1',
@@ -133,12 +106,24 @@ const HotelCard: React.FC<HotelCardProps> = ({
                         <Typography
                             variant="h6"
                             component="h2"
-                            noWrap
                             sx={{ fontWeight: 600, color: theme.palette.text.primary }}
                         >
-                            {name}
+                            {hotel?.name!}
                         </Typography>
-                        <Box>{stars}</Box>
+                        <Box
+                            sx={{
+                                display: 'flex',
+                                ml: 1,
+                                border: theme => `2px solid ${theme.palette.divider}`,
+                                borderRadius: 0.5,
+                            }}
+                        >
+                            {stars.map((star, index) => (
+                                <Box key={index} sx={{ mr: 0.5 }}>
+                                    {star}
+                                </Box>
+                            ))}
+                        </Box>
                     </Box>
 
                     {/* Address – secondary text */}
@@ -147,7 +132,7 @@ const HotelCard: React.FC<HotelCardProps> = ({
                             sx={{ mr: 0.5, fontSize: 'medium', color: theme => theme.palette.primary.dark }}
                         />
                         <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.4 }}>
-                            {address}
+                            {`${hotel?.zoneName!}, ${hotel?.destinationName!}`}
                         </Typography>
                     </Box>
 
@@ -159,8 +144,8 @@ const HotelCard: React.FC<HotelCardProps> = ({
                         sx={{
                             display: 'flex',
                             alignItems: 'baseline',
-                            mt: 0.5,
-                            mb: 1,
+                            mt: 'auto',
+                            ml: 'auto',
                         }}
                     >
                         <Typography
@@ -171,11 +156,23 @@ const HotelCard: React.FC<HotelCardProps> = ({
                                 mr: 0.5,
                             }}
                         >
-                            {currency} {Number(minRate).toLocaleString()}
+                            {hotel?.currency!} {Number(hotel?.minRate!).toLocaleString()}
                         </Typography>
                         <Typography variant="caption" color="text.secondary">
                             (min rate)
                         </Typography>
+                    </Box>
+
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            mt: 'auto',
+                            ml: 'auto',
+                        }}
+                    >
+                        <Button variant="contained" onClick={() => onClick(hotel.code)}>
+                            Book
+                        </Button>
                     </Box>
 
                     {/* Amenities */}
@@ -193,7 +190,7 @@ const HotelCard: React.FC<HotelCardProps> = ({
             )}
           </Stack> */}
                 </CardContent>
-            </CardActionArea>
+            </Box>
         </MutedCard>
     );
 };

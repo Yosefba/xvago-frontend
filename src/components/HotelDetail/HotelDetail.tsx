@@ -4,36 +4,22 @@ import {
   Typography,
   Grid,
   Card,
-  CardMedia,
   Button,
-  Chip,
   Divider,
-  IconButton,
   Skeleton,
   Rating,
-  Tabs,
-  Tab,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
-  Collapse,
   useTheme,
   useMediaQuery,
 } from "@mui/material";
 import {
-  ArrowBack,
   LocationOn,
-  ExpandMore,
-  ExpandLess,
-  CheckCircle,
 } from "@mui/icons-material";
 import { categoryCodeToRating } from "../HotelCard/utils";
-import { ApiRate, EnrichedApiHotel, Room } from "../../types/booking-api";
-import axios from "axios";
+import { ApiRate, Room } from "../../types/booking-api";
 import HotelFacilities from "./HotelFacilities";
 import RoomSelection from "./RoomSelection";
 import HotelMedia from "./HotelMedia";
+import { getHotelDetailsResponse } from "../../types/responses";
 
 interface FacilityInfo {
   facilities: Array<{
@@ -45,7 +31,7 @@ interface FacilityInfo {
 }
 
 interface HotelDetailProps {
-  hotel: EnrichedApiHotel;
+  hotelDetails: getHotelDetailsResponse;
   onBack?: () => void;
   onBook?: (rate: ApiRate) => void;
   loading?: boolean;
@@ -56,7 +42,7 @@ interface HotelDetailProps {
 }
 
 const HotelDetail: React.FC<HotelDetailProps> = ({
-  hotel,
+  hotelDetails,
   onBack,
   onBook,
   loading = false,
@@ -73,28 +59,10 @@ const HotelDetail: React.FC<HotelDetailProps> = ({
   const [facilitiesInfo, setFacilitiesInfo] =
     useState<Map<string, FacilityInfo>>();
 
+  const {hotel} = hotelDetails;
   if (loading) {
     return <HotelDetailSkeleton />;
   }
-
-  useEffect(() => {
-    console.log(hotel.code);
-    axios
-      .get(`http://localhost:3000/api/hotels/details`, {
-        params: {
-          code: hotel.code,
-        },
-      })
-      .then((response) => {
-        setRoomsInfo(new Map(Object.entries(response.data.roomsInfo)));
-        setFacilitiesInfo(
-          new Map(Object.entries(response.data.facilitiesInfo))
-        );
-      })
-      .catch((error) => {
-        console.error("Error fetching hotel details:", error);
-      });
-  }, []);
 
   const formatCurrency = (amount: number, currency: string): string => {
     return new Intl.NumberFormat("en-US", {
@@ -137,23 +105,23 @@ const HotelDetail: React.FC<HotelDetailProps> = ({
       {/* Hotel Name and Rating */}
       <Box mb={3}>
         <Typography variant="h4" component="h1" fontWeight="bold" gutterBottom>
-          {hotel.name}
+          {hotel?.name}
         </Typography>
         <Box display="flex" alignItems="center" gap={2} mb={1}>
           <Rating
-            value={categoryCodeToRating(hotel.categoryCode)}
+            value={categoryCodeToRating(hotel?.categoryCode)}
             precision={0.5}
             readOnly
             size="small"
           />
           <Typography variant="body2" color="text.secondary">
-            {categoryCodeToRating(hotel.categoryCode)}
+            {categoryCodeToRating(hotel?.categoryCode)}
           </Typography>
         </Box>
         <Box display="flex" alignItems="center" gap={1}>
           <LocationOn sx={{ fontSize: 16, color: "text.secondary" }} />
           <Typography variant="body2" color="text.secondary">
-            {hotel.address.content}
+            {hotel?.address?.content}
           </Typography>
         </Box>
       </Box>
@@ -226,7 +194,7 @@ const HotelDetail: React.FC<HotelDetailProps> = ({
             paragraph
             sx={{ lineHeight: 1.7 }}
           >
-            {hotel.description.content ||
+            {hotel?.description?.content ||
               "No description available for this hotel."}
           </Typography>
         </Grid>

@@ -23,6 +23,7 @@ export interface ApiHotel {
     destinationCode: string;
     destinationName: string;
     zoneCode: number;
+    zoneName: string;
     latitude: string;
     longitude: string;
     minRate: string;
@@ -52,7 +53,7 @@ export interface Room {
     }
 
 export interface EnrichedApiHotel extends ApiHotel {
-    image: Image;
+    images: Image[];
     address: Address;
 }
 

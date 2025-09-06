@@ -37,7 +37,7 @@ export const DetailedButton = memo(function DetailedButton({
     checkIn,
     checkOut,
 }: DetailedButtonProps) {
-    const imgSrc = `https://photos.hotelbeds.com/giata/bigger/${photoPath}`;
+    const imgSrc = `https://photos.hotelbeds.com/giata/bigger/${photoPath?? ''}`;
     const theme = useTheme();
     return (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
