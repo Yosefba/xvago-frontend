@@ -31,6 +31,10 @@ export function useHotelsDialog({
     const [selectedHotel, setSelectedHotel] = useState<getHotelDetailsResponse | null>(null);
     const [loading, setLoading] = useState(false);
     const lastOpenedHotelRef = useRef<string | undefined>(undefined);
+    
+    // Track previous hotelId to detect when we're navigating back
+    const prevHotelIdRef = useRef<string | undefined>(hotelId);
+    
     // – fetch hotels only once when we first open the dialog -----------------
     useEffect(() => {
         if (!open || fetchedData?.hotels?.length) return;
@@ -47,35 +51,14 @@ export function useHotelsDialog({
         };
     }, [open, fetchedData?.hotels?.length, metadata]);
 
-    // – fetch a specific hotel when URL contains a hotelId --------------------
+    // Detect when hotelId changes from defined to undefined (navigating back)
     useEffect(() => {
-        if (!open || !hotelId) {
-            setSelectedHotel(null);
-            return;
+        if (prevHotelIdRef.current && !hotelId  && messageId) {
+            // HotelId went from defined to undefined - reset the ref
+            lastOpenedHotelRef.current = undefined;
         }
-
-        if (hotelId === lastOpenedHotelRef.current){
-            return;
-        }
-
-        const hotelCode = Number(hotelId);
-        if (Number.isNaN(hotelCode) || !fetchedData.checkIn || !fetchedData.checkOut) return;
-
-        let abort = false;
-        setLoading(true);
-        getHotelDetails({
-            hotelCode,
-            checkIn: fetchedData.checkIn,
-            checkOut: fetchedData.checkOut,
-        })
-            .then(r => !abort && setSelectedHotel(r))
-            .catch(err => console.error('fetch hotel details', err))
-            .finally(() => !abort && setLoading(false));
-
-        return () => {
-            abort = true;
-        };
-    }, [open, hotelId, fetchedData]);
+        prevHotelIdRef.current = hotelId;
+    }, [hotelId, messageId]);
 
     const openDialog = () => {
         const prev = lastOpenedHotelRef.current;
@@ -84,11 +67,19 @@ export function useHotelsDialog({
     };
 
     const closeDialog = () => {
-        lastOpenedHotelRef.current = hotelId; // no re‑render
+        // Only store the hotelId if we're closing from a detail view
+        if (hotelId) {
+            lastOpenedHotelRef.current = hotelId;
+        }
         navigate(`/chats/${chatId}`);
     };
 
-    const goBackFromDetail = () => navigate(-1);
+    const goBackFromDetail = () => {
+        // When navigating back from detail, we want to reset the ref
+        lastOpenedHotelRef.current = undefined;
+        navigate(-1);
+    };
+
     const goBackFromPayment = () => 1; // from useBooking hook
 
     return {

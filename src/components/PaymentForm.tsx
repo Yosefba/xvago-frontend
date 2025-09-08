@@ -112,7 +112,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
       // ---------------------------------------------------------
       // 3️⃣ Send the extra info to your own backend
       // ---------------------------------------------------------
-      const response = await fetch('http://localhost:3000/api/booking/additional-info', {
+      const response = await fetch(`${import.meta.env.VITE_REACT_APP_API_URL}/api/booking/additional-info`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

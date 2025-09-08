@@ -1,11 +1,12 @@
 // src/api/client.ts
 import axios from 'axios';
 
-const API_BASE = 'http://localhost:3000/api'; // <-- adjust if your backend lives under a different base
+const API_BASE = `${import.meta.env.VITE_REACT_APP_API_URL}/api` ; // <-- adjust if your backend lives under a different base
 
 export const http = axios.create({
   baseURL: API_BASE,
   timeout: 30_000,
+  withCredentials: true
 });
 
 // --------------  Interceptors (optional) ---------------

@@ -202,10 +202,10 @@ export interface ApiTax {
 }
 
 export interface ApiCancellationPolicy {
-    amount: string;
-    from: string;
-    percent: string;
-    numberOfNights: string;
+    amount: string; // Penalty that will be charged for cancellations after the indicated date, represented as a monetary amount.
+    from: string; // Date from which the penalties are applied in ISO 8601 format (yyyy-MM-ddTHH:mm:ssZ).
+    percent: string; // Penalty that will be charged for cancellations after the indicated date, represented as a monetary amount, represented as a percentage of the total amount of the booking.
+    numberOfNights: string; // Penalty that will be applied for cancellations after the indicated date, represented as a number of nights.
 }
 
 export interface ApiPax {

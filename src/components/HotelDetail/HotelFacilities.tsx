@@ -45,11 +45,12 @@ export default function HotelFacilities({
 }) {
   const theme = useTheme();
 
+  console.log(facilitiesInfo)
   // Nothing to render?
   if (!facilitiesInfo?.size) return null;
 
   return (
-    <Grid item xs={12}>
+    <Grid size={{xs: 12}}>
       {/* Section title */}
       <Typography variant="h6" fontWeight="bold" mb={2}>
         Hotel Facilities

@@ -116,30 +116,31 @@ export const MessageInput: React.FC = () => {
 
     return (
         <AnimatePresence>
-            <motion.div
-                animate={{
-                    y: !chatId ? '-40vh' : 0,
-                }}
-                transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+            {/* Wrapper div with extended background */}
+            <div
                 style={{
                     position: 'sticky',
                     bottom: 0,
+                    height: 'calc(120px + 50px)', // TextField height + bottom offset
+                    overflow: 'visible',
                 }}
             >
-                <Box
-                    sx={{
-                        display: 'flex',
-                        px: 2,
-                        paddingBottom: 2,
-                        backgroundColor: theme => theme.palette.background.paper,
-                        borderRadius: 4
+                <motion.div
+                    animate={{
+                        y: !chatId ? '-40vh' : 0,
+                    }}
+                    transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+                    style={{
+                        position: 'absolute',
+                        bottom: 22, // Keep your original offset
+                        width: '100%',
                     }}
                 >
                     <TextField
                         fullWidth
                         multiline
                         maxRows={4}
-                        placeholder="Write a message…"
+                        placeholder="Message Xvago"
                         value={text}
                         onChange={e => setText(e.target.value)}
                         onKeyPress={handleKeyPress}
@@ -161,19 +162,19 @@ export const MessageInput: React.FC = () => {
                             ),
                         }}
                         sx={{
+                            px: 2,
                             '& .MuiOutlinedInput-root': {
-                                borderRadius: 2,
+                                borderRadius: 3,
+                                boxShadow: '0 12px 36px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.05)',
+                                backgroundColor: theme => theme.palette.background.paper,
                                 height: 120,
-                                backgroundColor: theme => theme.palette.background.default,
                                 '& fieldset': {
                                     borderColor: 'rgba(0, 0, 0, 0.12)',
                                 },
                                 '&:hover fieldset': {
-                                    borderColor: 'rgba(0, 0, 0, 0.23)',
+                                    borderColor: 'rgba(0, 0, 0, 0.12)',
                                 },
-                                '&.Mui-focused fieldset': {
-                                    borderColor: 'rgba(0, 0, 0, 0.23)',
-                                },
+                                '&.Mui-focused fieldset': { borderColor: 'rgba(0, 0, 0, 0.12)', borderWidth: '1px' },
                             },
                             '& .MuiInputBase-input': {
                                 color: 'text.secondary',
@@ -182,8 +183,21 @@ export const MessageInput: React.FC = () => {
                             },
                         }}
                     />
-                </Box>
-            </motion.div>
+                </motion.div>
+
+                {/* White background filler */}
+                <div
+                    style={{
+                        position: 'absolute',
+                        bottom: 0,
+                        left: 0,
+                        width: '100%',
+                        height: '50px',
+                        backgroundColor: 'white',
+                        zIndex: -1, // Place behind the TextField
+                    }}
+                />
+            </div>
         </AnimatePresence>
     );
 };

@@ -1,145 +1,133 @@
-import { createTheme } from '@mui/material/styles';
+import { createTheme, ThemeOptions } from '@mui/material/styles';
 
-export const chatTheme = createTheme({
+const hotelBookingTheme: ThemeOptions = createTheme({
   palette: {
+    mode: 'light',
     primary: {
-      main: '#2C3E50',
-      light: '#3b82f6',
-      dark: '#00C9A7',
+      main: '#4a6fa5', // Muted blue - evokes trust and calm
+      light: '#7b96c9',
+      dark: '#334e73',
       contrastText: '#ffffff',
     },
     secondary: {
-      main: '#64748b',
-      light: '#94a3b8',
-      dark: '#475569',
+      main: '#8c7b6b', // Muted taupe - earthy and sophisticated
+      light: '#bfae9e',
+      dark: '#5f5549',
       contrastText: '#ffffff',
     },
-    success: {
-      main: '#059669',
-      light: '#10b981',
-      dark: '#047857',
-    },
-    warning: {
-      main: '#d97706',
-      light: '#f59e0b',
-      dark: '#b45309',
-    },
-    error: {
-      main: '#dc2626',
-      light: '#ef4444',
-      dark: '#b91c1c',
-    },
     background: {
-      default: '#f8f9fa',
+      default: '#f8f7f5', // Very light warm gray - soft and inviting
       paper: '#ffffff',
     },
     text: {
-      primary: '#0f172a',
-      secondary: '#64748b',
+      primary: '#333333', // Dark gray instead of pure black
+      secondary: '#666666',
+      disabled: '#aaaaaa',
     },
-    divider: '#e2e8f0',
-    grey: {
-      50: '#f9fafb',
-      100: '#f3f4f6',
-      200: '#e5e7eb',
-      300: '#d1d5db',
-      400: '#9ca3af',
-      500: '#6b7280',
-      600: '#4b5563',
-      700: '#374151',
-      800: '#1f2937',
-      900: '#111827',
+    divider: '#e0dedb', // Soft divider color
+    error: {
+      main: '#c45a5a', // Muted red for errors
+      light: '#d98a8a',
+      dark: '#8a3f3f',
+    },
+    warning: {
+      main: '#d4a055', // Muted gold for warnings
+      light: '#e8c285',
+      dark: '#95703b',
+    },
+    info: {
+      main: '#5a8c9c', // Muted teal for info
+      light: '#8ab9c9',
+      dark: '#3f626d',
+    },
+    success: {
+      main: '#6b9c7d', // Muted green for success
+      light: '#9bc9ad',
+      dark: '#4a6d57',
     },
   },
   typography: {
     fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
-    h4: {
+    h1: {
       fontWeight: 600,
-      fontSize: '1.5rem',
+      fontSize: '2.5rem',
       lineHeight: 1.2,
     },
-    h5: {
+    h2: {
       fontWeight: 600,
-      fontSize: '1.25rem',
+      fontSize: '2rem',
       lineHeight: 1.3,
     },
-    h6: {
-      fontWeight: 600,
-      fontSize: '1.125rem',
+    h3: {
+      fontWeight: 500,
+      fontSize: '1.75rem',
+      lineHeight: 1.3,
+    },
+    h4: {
+      fontWeight: 500,
+      fontSize: '1.5rem',
       lineHeight: 1.4,
     },
+    h5: {
+      fontWeight: 500,
+      fontSize: '1.25rem',
+      lineHeight: 1.4,
+    },
+    h6: {
+      fontWeight: 500,
+      fontSize: '1.125rem',
+      lineHeight: 1.5,
+    },
     body1: {
-      fontSize: '0.95rem',
+      fontSize: '1rem',
       lineHeight: 1.6,
-      fontWeight: 400,
     },
     body2: {
       fontSize: '0.875rem',
-      lineHeight: 1.5,
-      fontWeight: 400,
+      lineHeight: 1.6,
     },
-    caption: {
-      fontSize: '0.75rem',
-      lineHeight: 1.4,
-      fontWeight: 400,
-    },
-  },
-  shape: {
-    borderRadius: 12,
-  },
-  transitions: {
-    duration: {
-      shortest: 150,
-      shorter: 200,
-      short: 250,
-      standard: 300,
-      complex: 375,
-      enteringScreen: 225,
-      leavingScreen: 195,
-    },
-    easing: {
-      easeInOut: 'cubic-bezier(0.4, 0, 0.2, 1)',
-      easeOut: 'cubic-bezier(0.0, 0, 0.2, 1)',
-      easeIn: 'cubic-bezier(0.4, 0, 1, 1)',
-      sharp: 'cubic-bezier(0.4, 0, 0.6, 1)',
+    button: {
+      textTransform: 'none',
+      fontWeight: 500,
     },
   },
   components: {
-    MuiCssBaseline: {
+    MuiButton: {
       styleOverrides: {
-        '*': {
-          boxSizing: 'border-box',
+        root: {
+          borderRadius: 8,
+          padding: '8px 24px',
+          fontWeight: 500,
         },
-        html: {
-          WebkitFontSmoothing: 'antialiased',
-          MozOsxFontSmoothing: 'grayscale',
+        containedPrimary: {
+          backgroundColor: '#4a6fa5',
+          '&:hover': {
+            backgroundColor: '#334e73',
+          },
         },
-        body: {
-          scrollBehavior: 'smooth',
+        outlined: {
+          borderColor: '#e0dedb',
+          '&:hover': {
+            borderColor: '#4a6fa5',
+            backgroundColor: 'rgba(74, 111, 165, 0.04)',
+          },
+        },
+      },
+    },
+    MuiCard: {
+      styleOverrides: {
+        root: {
+          borderRadius: 12,
+          boxShadow: '0 2px 12px rgba(0, 0, 0, 0.05)',
+          transition: 'box-shadow 0.3s ease-in-out',
+
         },
       },
     },
     MuiPaper: {
       styleOverrides: {
         root: {
-          backgroundImage: 'none',
-        },
-      },
-    },
-    MuiButton: {
-      styleOverrides: {
-        root: {
-          textTransform: 'none',
-          fontWeight: 500,
-          borderRadius: 8,
-          transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-        },
-      },
-    },
-    MuiIconButton: {
-      styleOverrides: {
-        root: {
-          transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+          borderRadius: 12,
         },
       },
     },
@@ -147,84 +135,41 @@ export const chatTheme = createTheme({
       styleOverrides: {
         root: {
           '& .MuiOutlinedInput-root': {
-            borderRadius: 12,
-            transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+            borderRadius: 8,
+            '& fieldset': {
+              borderColor: '#e0dedb',
+            },
+            '&:hover fieldset': {
+              borderColor: '#4a6fa5',
+            },
+            '&.Mui-focused fieldset': {
+              borderColor: '#4a6fa5',
+              borderWidth: 2,
+            },
           },
         },
       },
     },
-    MuiTooltip: {
-      styleOverrides: {
-        tooltip: {
-          backgroundColor: 'rgba(15, 23, 42, 0.9)',
-          fontSize: '0.75rem',
-          fontWeight: 500,
-          borderRadius: 8,
-          backdropFilter: 'blur(8px)',
-        },
-        arrow: {
-          color: 'rgba(15, 23, 42, 0.9)',
-        },
-      },
-    },
-    MuiChip: {
+    MuiAppBar: {
       styleOverrides: {
         root: {
-          transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-
+          boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
+          backgroundColor: '#ffffff',
         },
       },
     },
+    MuiDrawer: {
+      styleOverrides: {
+        paper: {
+          backgroundColor: '#ffffff',
+          borderRight: '1px solid #e0dedb',
+        },
+      },
+    },
+  },
+  shape: {
+    borderRadius: 8,
   },
 });
 
-// src/theme/mutedTheme.ts
-import { grey, blueGrey } from '@mui/material/colors';
-
-export const mutedTheme = createTheme({
-  palette: {
-    mode: 'light',
-    background: {
-      default: grey[100],
-      paper: grey[50],
-    },
-    primary: {
-      main: blueGrey[800],
-    },
-    secondary: {
-      main: grey[600],
-    },
-    text: {
-      primary: grey[900],
-      secondary: grey[700],
-    },
-  },
-  typography: {
-    fontFamily: `"Inter", "Helvetica", "Arial", sans-serif`,
-    button: {
-      textTransform: 'none',
-    },
-  },
-  components: {
-    MuiPaper: {
-      styleOverrides: {
-        root: {
-          backgroundImage: 'none',
-        },
-      },
-    },
-    MuiButton: {
-      styleOverrides: {
-        root: {
-          borderRadius: 8,
-        },
-      },
-    },
-    MuiTextField: {
-      defaultProps: {
-        variant: 'outlined',
-        size: 'small',
-      },
-    },
-  },
-});
+export default hotelBookingTheme;
