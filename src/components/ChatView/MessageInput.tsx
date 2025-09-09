@@ -126,27 +126,21 @@ export const MessageInput: React.FC = () => {
     };
 
     return (
-        <AnimatePresence>
-            {/* Wrapper div with extended background */}
-            <div
-                style={{
-                    position: 'sticky',
-                    bottom: 0,
-                    height: 'calc(120px)', // TextField height + bottom offset
-                }}
-            >
+        <Container
+            maxWidth="md"
+            sx={{
+                position: 'sticky',
+                bottom: 20,
+                height: 'calc(120px)', // TextField height + bottom offset
+            }}
+        >
+            <AnimatePresence>
                 <motion.div
                     animate={{
                         y: !chatId ? '-40vh' : 0,
                     }}
                     transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-                    style={{
-                        position: 'absolute',
-                        bottom: 22, // Keep your original offset
-                        width: '100%',
-                    }}
                 >
-                    
                     <TextField
                         fullWidth
                         multiline
@@ -173,7 +167,6 @@ export const MessageInput: React.FC = () => {
                             ),
                         }}
                         sx={{
-                            px: 2,
                             '& .MuiOutlinedInput-root': {
                                 borderRadius: 6,
                                 boxShadow: '0 12px 36px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.05)',
@@ -189,26 +182,12 @@ export const MessageInput: React.FC = () => {
                             },
                             '& .MuiInputBase-input': {
                                 color: 'text.secondary',
-                                py: 1.5,
                                 fontSize: '0.95rem',
                             },
                         }}
                     />
                 </motion.div>
-
-                {/* White background filler */}
-                <div
-                    style={{
-                        position: 'absolute',
-                        bottom: 0,
-                        left: 0,
-                        width: '100%',
-                        height: '50px',
-                        backgroundColor: 'white',
-                        zIndex: -1, // Place behind the TextField
-                    }}
-                />
-            </div>
-        </AnimatePresence>
+            </AnimatePresence>
+        </Container>
     );
 };

@@ -7,5 +7,11 @@ export default defineConfig({
   plugins: [react()],
   optimizeDeps: {
     exclude: ['lucide-react'],
+  },
+  server: {
+    host: true
+  },
+  preview: {
+    host: true
   }
 });

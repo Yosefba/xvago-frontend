@@ -25,15 +25,8 @@ const ChatPage: React.FC = () => {
                     bgcolor: t => t.palette.background.paper,
                     marginLeft,
                     transition: 'margin-left 300ms cubic-bezier(0,0,0.2,1) 0ms',
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    overflowY: 'scroll'
                 }}
             >
-
                 {error && (
                     <Box
                         sx={{

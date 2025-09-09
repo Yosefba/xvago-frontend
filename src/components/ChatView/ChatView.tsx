@@ -1,6 +1,7 @@
 // src/components/ChatView.tsx
 import {
     Container,
+    Paper,
 } from '@mui/material';
 import {  useRef } from 'react';
 import { useChat } from '../../context/ChatContext';
@@ -15,7 +16,7 @@ export const ChatView = () => {
     const { sentinelRef } = useChatHistory(listRef.current);
 
     return (
-        <Container sx={{ flex: 1, display: 'flex', flexDirection: 'column', paddingX: 0 }} maxWidth="md">
+        <Paper sx={{ flex: 1, display: 'flex', flexDirection: 'column' }} >
             {/* Header */}
             {/* <Paper elevation={1} sx={{ p: 2 }}>
         <Typography variant="h6">{selectedChat.title || 'Untitled chat'}</Typography>
@@ -28,6 +29,6 @@ export const ChatView = () => {
                 {/* Input area */}
                 <MessageInput />
             {/* Global overlay while we fetch the whole history */}
-        </Container>
+        </Paper>
     );
 };

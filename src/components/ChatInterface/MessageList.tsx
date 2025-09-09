@@ -21,12 +21,10 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
         <Box
             sx={{
                 flexGrow: 1,
-                overflow: 'hidden',
                 display: 'flex',
                 flexDirection: 'column',
                 position: 'relative',
-                mt: '94px',
-                width: '100%',
+                mt: 10,
                 alignItems: 'center',
             }}
         >
@@ -36,11 +34,12 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
                     flexGrow: 1,
                     display: 'flex',
                     flexDirection: 'column',
-                    pb: 16,
-                    position: 'relative',
+                    pb: 4,
                 }}
             >
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 2 }}>
+                <Box
+                    sx={{ display: 'flex', flexDirection: 'column', gap: 2,  flexGrow: 1 }}
+                >
                     {messages.map((msg, index) => {
                         const key = msg.id ?? index;
 
@@ -54,6 +53,7 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
                                 <Box
                                     sx={{
                                         display: 'flex',
+                                        flexGrow: 1,
                                         justifyContent: msg.role === 'user' ? 'flex-end' : 'flex-start',
                                     }}
                                 >
@@ -107,7 +107,7 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
                     <div ref={endRef} />
                 </Box>
             </Container>
-            <Grow in={messages?.length > 0}  timeout={{ enter: 600, exit: 100 }} >
+            <Grow in={messages?.length > 0} timeout={{ enter: 600, exit: 100 }}>
                 <Button
                     onClick={() => navigate('/')}
                     sx={{

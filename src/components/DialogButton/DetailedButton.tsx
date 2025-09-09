@@ -89,7 +89,7 @@ export const DetailedButton = memo(function DetailedButton({
                 onClick={onOpen}
                 sx={{
                     borderRadius: '8px 16px 16px 8px',
-                    width: '330px',
+                    width: '100%',
                     border: `1px solid ${theme.palette.divider}`,
                     margin: theme.spacing(0.5, 0),
                     px: 0,

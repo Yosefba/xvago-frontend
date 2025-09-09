@@ -7,7 +7,7 @@
     "dev": "vite dev",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview --port 5173 --host 0.0.0.0"
+    "preview": "vite preview --port 5173"
   },
   "dependencies": {
     "@ai-sdk/deepinfra": "^0.2.15",
