@@ -31,7 +31,6 @@ export const HotelList = memo(function HotelList({ hotels }: HotelListProps) {
                     md: 'repeat(1, 1fr)',
                 },
                 gap: 2,
-                p: 2,
             }}
         >
             {hotels?.map(hotel => (

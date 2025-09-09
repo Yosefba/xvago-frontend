@@ -66,6 +66,10 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         }
     }, [chatId, chats, navigate, messageId]);
 
+    useEffect(() => {
+        if (!chatId) setMessages([]);
+    }, [chatId]);
+
     const selectChat = useCallback(
         (chat: Chat) => {
             if (selectedChat?.id !== chat.id) {

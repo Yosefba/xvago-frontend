@@ -1,7 +1,3 @@
-/* ────────────────────────────────────────────────────────────────────── *
- *  useChatHistory.ts
- * ────────────────────────────────────────────────────────────────────── */
-
 import { useEffect, useCallback, useRef } from 'react';
 import { useChat } from '../context/ChatContext';
 import { chatApi } from '../api/chatApi';
@@ -24,9 +20,6 @@ export const useChatHistory = (listEl: HTMLUListElement | null) => {
         resetMessages,
         setLoadingHistory,
         loadingHistory,
-        // page number lives in the context
-        // (we read it directly from the context to keep the hook pure)
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         messages,
         isFresh,
         setIsFresh,
@@ -35,13 +28,9 @@ export const useChatHistory = (listEl: HTMLUListElement | null) => {
     const pageRef = useRef(1); // 1‑based page counter
     const loadingOlderRef = useRef(false); // prevent parallel loads
 
-    /** -----------------------------------------------------------------
-     *  Load the *first* page (or a full history for short chats)
-     * ----------------------------------------------------------------- */
     useEffect(() => {
         if (!selectedChat) {
             // Nothing to show – clear everything
-            resetMessages();
             pageRef.current = 1;
             return;
         }
@@ -49,14 +38,9 @@ export const useChatHistory = (listEl: HTMLUListElement | null) => {
         (async () => {
             setLoadingHistory(true);
             try {
-                // 1️⃣ Get the **whole** history for very short chats.
-                //    For longer chats the backend will paginate anyway,
-                if (isFresh.values().find((e) => e === selectedChat.id)) {                    
-                //    but we keep this logic – it’s cheap for < 200 msg.
+                if (isFresh.values().find((e) => e === selectedChat.id)) {  
                     return;
-                } else {
-                    resetMessages();
-                }
+                } 
                 const fullHistory = await chatApi.getHistory(selectedChat.id);
                 const sorted = fullHistory.sort(
                     (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
@@ -68,26 +52,18 @@ export const useChatHistory = (listEl: HTMLUListElement | null) => {
 
                 // 3️⃣ Show the first chunk (newest) at the bottom
                 const initialChunk = sorted.slice(-PAGE_LIMIT);
+                resetMessages();
                 appendMessages(initialChunk);
 
-                // 4️⃣ Scroll to the *bottom* once the DOM has been painted
-                requestAnimationFrame(() => {
-                    if (listEl) {
-                        listEl.scrollTop = listEl.scrollHeight;
-                    }
-                });
             } catch (e) {
                 console.error('❌ Failed to load chat history', e);
             } finally {
                 setLoadingHistory(false);
             }
         })();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selectedChat?.id]); // run only when a *different* chat is selected
+    }, [selectedChat?.id]); 
 
-    /** -----------------------------------------------------------------
-     *  Load the next older page – used by the IntersectionObserver
-     * ----------------------------------------------------------------- */
+    //  Load the next older page – used by the IntersectionObserver
     const loadOlder = useCallback(async () => {
         if (!selectedChat || loadingOlderRef.current) return;
 

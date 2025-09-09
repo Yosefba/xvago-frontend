@@ -16,7 +16,7 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
     useEffect(() => {
         endRef.current?.scrollIntoView({ behavior: 'instant' });
     }, [messages, loading]);
-
+    console.log(messages)
     return (
         <Box
             sx={{

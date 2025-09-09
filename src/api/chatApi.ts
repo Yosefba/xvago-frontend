@@ -216,7 +216,7 @@ export const chatApi = {
     async listUserChats(
         /** page & limit are optional; defaults are set backend‑side */
         page = 1,
-        limit = 20,
+        limit = 30,
     ): Promise<Chat[]> {
         const { data } = await http.get<Chat[]>('/users/chats', {
             params: { page, limit },

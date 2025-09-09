@@ -17,6 +17,7 @@ import { CheckCircle, KingBed, People, LocalOffer, InfoOutlined } from '@mui/ico
 import { Room, ApiRate, EnrichedApiHotel } from '../../types/booking-api';
 import RateSelectionList from './RateSelectionList';
 import { RoomListItem } from './RoomListItem';
+import { getRoomImage } from '../HotelCard/utils';
 
 interface RoomSelectionProps {
     hotel: EnrichedApiHotel;
@@ -27,16 +28,7 @@ interface RoomSelectionProps {
     onRoomSelect: (room: Room) => void;
     onRateSelect: (rate: ApiRate) => void;
     onExpandRoom: (roomId: number) => void; // kept but not used in the new UI
-    formatCurrency: (amount: number, currency: string) => string;
 }
-
-/* ------------------------------------------------------------------ */
-/* Helper – builds the full image URL (with fallback). */
-export const getRoomImage = (hotel: EnrichedApiHotel, room: Room) => {
-    const img = hotel.images?.find((i: any) => i.roomCode === room.code);
-    if (!img?.path) return ''; // you could point to a placeholder asset here
-    return `https://photos.hotelbeds.com/giata/bigger/${img.path}`;
-};
 
 /* ------------------------------------------------------------------ */
 /* Main component – memoised to avoid needless re‑renders. */
@@ -45,83 +37,71 @@ const RoomSelection: React.FC<RoomSelectionProps> = memo(
         const theme = useTheme();
         const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
         const ratesRef = useRef<HTMLDivElement>(null);
-        console.log(selectedRoom)
+        console.log(selectedRoom);
         useEffect(() => {
             if (selectedRoom && ratesRef.current) {
                 ratesRef.current.scrollIntoView({ behavior: 'smooth' });
             }
-        }, [selectedRoom, isMobile]);
+        }, [selectedRoom]);
 
         return (
-            <Box p={isMobile ? 2 : 3} sx={{ border: theme => `1px solid ${theme.palette.divider}` }}>
-                <Box mb={3}>
+            <Box p={{ xs: 1, md: 3 }} sx={{ border: { sm: 'none', md: `1px solid ${theme.palette.divider}` } }}>
+                <Box m={1}>
                     <Typography variant="h5" fontWeight="bold" gutterBottom>
                         Choose Your Room
-                    </Typography>{' '}
+                    </Typography>
                     {/* More action-oriented title */}
                     <Typography variant="body1" color="text.secondary">
                         {hotel.rooms.length} options available for your dates.
-                    </Typography>{' '}
+                    </Typography>
                     {/* Sets expectation */}
                 </Box>
 
-                <Grid container spacing={isMobile ? 2 : 3}>
+                <Grid container spacing={3}>
                     {/* Left Column - Room List */}
                     <Grid size={{ xs: 12, md: 4 }}>
-                        <Card
-                            sx={{
-                                overflow: 'auto',
-                                display: 'flex',
-                                flexDirection: 'column',
-                                boxShadow: 'none',
-                            }}
-                        >
-
-                            <Box sx={{ overflowY: 'auto', flexGrow: 1 }}>
-                                <List dense>
-                                    {hotel.rooms.map(room => (
-                                        <RoomListItem
-                                            key={room.id}
-                                            room={room}
-                                            isSelected={selectedRoom?.code === room?.code!}
-                                            onSelect={() => onRoomSelect(room)}
-                                            roomsInfo={roomsInfo}
-                                            hotel={hotel}
-                                        />
-                                    ))}
-                                </List>
-                            </Box>
-                        </Card>
+                        <List dense sx={{ backgroundColor: t => t.palette.background.paper }}>
+                            {hotel.rooms.map(room => (
+                                <RoomListItem
+                                    key={room.id}
+                                    room={room}
+                                    isSelected={selectedRoom?.code === room?.code!}
+                                    onSelect={() => onRoomSelect(room)}
+                                    roomsInfo={roomsInfo}
+                                    hotel={hotel}
+                                />
+                            ))}
+                        </List>
                     </Grid>
 
                     {/* Right Column - Details & Rates */}
                     <Grid size={{ xs: 12, md: 8 }}>
                         {selectedRoom ? (
-                            <Card variant="outlined" sx={{ display: 'flex', flexDirection: 'column' }}>
+                            <Card variant="outlined" sx={{ display: 'flex', flexDirection: 'column', mb: 2 }}>
                                 <CardHeader
                                     ref={ratesRef}
                                     title={
-                                        <Typography variant="h6" sx={{ textTransform: 'capitalize' }}>
+                                        <Typography variant="h5" sx={{ textTransform: 'capitalize' }} fontWeight={600}>
                                             {selectedRoom.name}
                                         </Typography>
                                     }
                                     subheader={roomsInfo?.get(selectedRoom.code)?.description}
+                                   
                                 />
-                                <CardContent sx={{ flexGrow: 1, pt: 0, height: 'auto' }}>
-                                    <Box display="flex" flexDirection={isMobile ? 'column' : 'row'} mb={2}>
+                                <CardContent sx={{ flexGrow: 1, p: 0, height: 'auto', pb: '0px !important' }}>
+                                    <Box display="flex" flexDirection={isMobile ? 'column' : 'row'} mx={{xs: 0, md: 1}}>
                                         <CardMedia
                                             component="img"
                                             src={getRoomImage(hotel, selectedRoom)}
                                             alt={selectedRoom.name}
                                             sx={{
-                                                width: isMobile ? '100%' : 200,
-                                                height: isMobile ? 150 : 'auto',
-                                                borderRadius: 1,
+                                                width: isMobile ? '100%' : 320,
+                                                height: isMobile ? 200 : 320,
+                                                borderRadius: {xs: 0, md: 2},
                                                 objectFit: 'cover',
-                                                mr: isMobile ? 0 : 2,
-                                                mb: isMobile ? 1 : 0,
                                             }}
                                         />
+
                                         <Box flexGrow={1}>
                                             <Typography
                                                 variant="body2"
@@ -132,8 +112,8 @@ const RoomSelection: React.FC<RoomSelectionProps> = memo(
                                             </Typography>
                                         </Box>
                                     </Box>
-                                    <Divider sx={{ my: 2 }} />
-                                    <Typography variant="subtitle1" fontWeight="medium" gutterBottom>
+                                    <Divider sx={{ m: 2 }} />
+                                    <Typography variant="subtitle1" fontWeight="600" gutterBottom px={1}>
                                         Choose Your Rate
                                     </Typography>
                                     <RateSelectionList

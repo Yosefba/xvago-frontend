@@ -41,7 +41,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const { data } = await api.get<User>("/auth/me");
+        const { data } = await api.get<User>("api/auth/me");
         setUser(data);
         setError(null);
       } catch (error: any) {
@@ -63,7 +63,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setLoading(true);
     try {
       const response = await api.post(
-        `${import.meta.env.VITE_REACT_APP_API_URL}/auth/logout`
+        `${import.meta.env.VITE_REACT_APP_API_URL}/api/auth/logout`
       );
 
       if (response.status === 200) {

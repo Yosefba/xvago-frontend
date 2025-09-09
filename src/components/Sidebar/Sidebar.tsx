@@ -171,10 +171,7 @@ export const ResponsiveSidebar = ({
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const navigate = useNavigate();
-    // Drawer content with responsive behavior
-    const drawerContent = (
-        <DrawerContent isExpanded={isMobile ? true : isExpanded} toggleSidebar={() => setIsExpanded(prev => !prev)} />
-    );
+
 
     return (
         <>
@@ -288,7 +285,7 @@ export const ResponsiveSidebar = ({
                     }),
                 }}
             >
-                {drawerContent}
+                <DrawerContent isExpanded={isMobile ? true : isExpanded} toggleSidebar={() => setIsExpanded(prev => !prev)} />
             </Drawer>
         </>
     );

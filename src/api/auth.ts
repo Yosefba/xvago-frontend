@@ -22,14 +22,14 @@ api.interceptors.request.use((cfg) => {
 export const loginOrSignupWithEmail = async (
   payload: LoginPayload | SignUpPayload,
 ): Promise<AuthResponse> => {
-  const endpoint = "firstName" in payload ? "/auth/email" : "/auth/email";
+  const endpoint = "firstName" in payload ? "/api/auth/email" : "/api/auth/email";
   const { data } = await api.post<AuthResponse>(endpoint, payload);
   return data;
 };
 
 /** ----------------- GOOGLE ----------------- */
 export const loginWithGoogle = async (payload: GooglePayload): Promise<AuthResponse> => {
-  const { data } = await api.post<AuthResponse>("/auth/google", payload);
+  const { data } = await api.post<AuthResponse>("/api/auth/google", payload);
   return data;
 };
 

@@ -53,15 +53,12 @@ export const MessageInput: React.FC = () => {
         setSending(true);
 
         // ----- 1️⃣ Resolve the target chat id ---------------------------------
-        let targetChatId = chatId;
-        if (!targetChatId) {
+        let targetChatId = '';
+        if (!chatId) {
             try {
                 // If we are “outside” a chat page we must create one on‑the‑fly.
                 targetChatId = await createAndSelectChat();
-                // The new chat already called resetMessages() via `selectChat`,
-                // but we call it again for safety in case the UI was already showing
-                // a stale list (race‑condition guard).
-                resetMessages();
+
             } catch (e) {
                 console.error('❌ Failed to create new chat', e);
                 setSending(false);
@@ -168,7 +165,7 @@ export const MessageInput: React.FC = () => {
                         }}
                         sx={{
                             '& .MuiOutlinedInput-root': {
-                                borderRadius: 6,
+                                borderRadius: 3,
                                 boxShadow: '0 12px 36px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.05)',
                                 backgroundColor: theme => theme.palette.background.paper,
                                 height: 120,

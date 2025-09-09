@@ -13,8 +13,8 @@ import {
     Stack,
 } from '@mui/material';
 import { Cancel, CheckCircle, ChildCare, ExpandMore, Hotel, LocalOffer, Person } from '@mui/icons-material';
-import { formatCurrency } from './HotelDetail';
 import { ApiCancellationPolicy, ApiRate } from '../../types/booking-api';
+import { formatCurrency } from '../HotelCard/utils';
 
 const formatDate = (dateString: string): string => {
     const date = new Date(dateString);
@@ -80,22 +80,16 @@ const RateItem = ({
             selected={isSelected}
             onClick={() => onClick(rate)}
             sx={{
-                display: "flex",
-                borderRadius: 2,
-                mb: 2,
-                border: '1px solid',
-                borderColor: isSelected ? 'primary.main' : 'divider',
+                display: 'flex',
+                borderTop: '1px solid',
+                borderColor: 'divider',
                 p: 2.5,
                 alignItems: 'flex-start',
                 flexDirection: 'column',
                 backgroundColor: isSelected ? 'action.selected' : 'background.paper',
-                boxShadow: isSelected ? 1 : 0,
+                boxShadow: 0,
                 transition: 'all 0.2s ease',
-                '&:hover': {
-                    backgroundColor: isSelected ? 'action.selected' : 'action.hover',
-                    borderColor: isSelected ? 'primary.main' : 'text.secondary',
-                    boxShadow: isSelected ? 2 : 1,
-                },
+                
             }}
         >
             <Box sx={{ display: 'flex', width: '100%', alignItems: 'flex-start', gap: 2 }}>
@@ -242,18 +236,18 @@ const RateSelectionList = ({
     currency: string;
 }) => {
     return (
-        <Box sx={{display: 'flex', flexDirection: 'column'}}>
-        <List sx={{ height: 'auto' }} >
-            {rates.map(rate => (
-                <RateItem
-                    key={rate.rateKey}
-                    rate={rate}
-                    isSelected={selectedRate?.rateKey === rate.rateKey}
-                    onClick={onRateSelect}
-                    currency={currency}
-                />
-            ))}
-        </List>
+        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+            <List sx={{ height: 'auto', backgroundColor: t => t.palette.background.default, m: 0, p: 0 }}>
+                {rates.map(rate => (
+                    <RateItem
+                        key={rate.rateKey}
+                        rate={rate}
+                        isSelected={selectedRate?.rateKey === rate.rateKey}
+                        onClick={onRateSelect}
+                        currency={currency}
+                    />
+                ))}
+            </List>
         </Box>
     );
 };

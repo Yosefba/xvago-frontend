@@ -24,14 +24,6 @@ import { useParams } from 'react-router-dom';
 import { getHotelDetails } from '../../api/hotelApi';
 import HotelMapPreview from './LocationMap';
 
-export const formatCurrency = (amount: number, currency: string): string => {
-    return new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: currency,
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 0,
-    }).format(amount);
-};
 
 interface FacilityInfo {
     facilities: Array<{
@@ -135,7 +127,6 @@ const HotelDetail: React.FC<HotelDetailProps> = ({ onBack, onBook, checkIn, chec
             sx={{
                 color: 'text.primary',
                 borderRadius: 1,
-                p: isMobile ? 1 : 2,
             }}
         >
             {/* Two-column layout */}
@@ -154,7 +145,7 @@ const HotelDetail: React.FC<HotelDetailProps> = ({ onBack, onBook, checkIn, chec
                 </Grid>
 
                 {/* Hotel Name and Tabs - Always First in DOM (Mobile Priority) */}
-                <Grid size={{ xs: 12, md: 12 }} sx={{ order: { xs: 2, md: 3 } }}>
+                <Grid size={{ xs: 12, md: 12 }} sx={{ order: { xs: 2, md: 3 } }} mx={2}>
                     {/* Hotel Name and Rating */}
                     <Box mb={2}>
                         <Typography variant="h4" component="h1" fontWeight="bold" gutterBottom>
@@ -189,7 +180,7 @@ const HotelDetail: React.FC<HotelDetailProps> = ({ onBack, onBook, checkIn, chec
                     </Box>
 
                     {/* Description */}
-                    <Box mb={3}>
+                    <Box mb={3} >
                         <Typography variant="h6" fontWeight="bold" mb={1}>
                             About this hotel
                         </Typography>
@@ -216,7 +207,6 @@ const HotelDetail: React.FC<HotelDetailProps> = ({ onBack, onBook, checkIn, chec
                         onRoomSelect={handleRoomSelect}
                         onRateSelect={handleRateSelect}
                         onExpandRoom={handleExpandRoom}
-                        formatCurrency={formatCurrency}
                     />
                 </Grid>
             </Grid>

@@ -133,7 +133,7 @@ export const DialogButton = (props: DialogButtonProps) => {
                     </IconButton>
                 </DialogTitle>
 
-                <DialogContent sx={{ p: { xs: 1, sm: 2 } }}>
+                <DialogContent sx={{ p: { xs: 0, sm: 2 } }}>
                     <LoadingOverlay open={bookingLoading || loading} />
 
                     {/* 1️⃣ Hotel list */}

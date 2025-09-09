@@ -12,7 +12,7 @@ interface HotelCardProps {
 
 const MutedCard = styled(Card)(({ theme }) => ({
     backgroundColor: theme.palette.background.paper,
-    borderRadius: theme.shape.borderRadius * 1.5,
+    borderRadius: theme.shape.borderRadius,
     boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
     transition: 'transform 0.15s ease-in-out',
     padding: 8,
@@ -59,7 +59,7 @@ const HotelCard: React.FC<HotelCardProps> = ({
                     variant="rounded"
                     src={imageUrl}
                     sx={{
-                        touchAction: 'none',
+                        touchAction: 'auto',
                         width: { xs: '100%', sm: 300 },
                         height: { xs: '100%', sm: 300 },
                         aspectRatio: '1 / 1',
