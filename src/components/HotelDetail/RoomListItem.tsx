@@ -27,7 +27,7 @@ export const RoomListItem = memo(function RoomListItem({
   const roomInfo = roomsInfo?.get(room.code);
   const description = roomInfo?.description?.toLowerCase?.() ?? "";
 
-  const bestRate = room.rates?.reduce((a, b) => (a.net < b.net ? a : b));
+  const bestRate = room.rates?.reduce((a, b) => (Number(a.net) < Number(b.net) ? a : b));
   const bestPrice = bestRate ? Number(bestRate.net) : 0;
 
   const isAlmostSoldOut = !!room.rates?.[0]?.allotment && room.rates[0].allotment < 5;

@@ -1,13 +1,24 @@
 import { useState } from 'react';
-import { AccountCircle, Chat, Login, Logout, Menu, MenuOpen, PersonAdd } from '@mui/icons-material';
+import {
+    AccountCircle,
+    ArrowRightAltOutlined,
+    Chat,
+    Login,
+    Logout,
+    Menu,
+    MenuOpen,
+    PersonAdd,
+} from '@mui/icons-material';
 import {
     AppBar,
     Avatar,
+    Backdrop,
     Box,
     Button,
     Divider,
     Drawer,
     IconButton,
+    Paper,
     Skeleton,
     Toolbar,
     Tooltip,
@@ -17,9 +28,10 @@ import {
     useTheme,
 } from '@mui/material';
 import { useAuth } from '../../auth/authContext';
-import { MenuIcon } from 'lucide-react';
+import { MenuIcon, PlusCircle } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { ChatList } from '../ChatView/ChatList';
+import { TbAlignJustified, TbMessageCirclePlus } from 'react-icons/tb';
 
 const DrawerHeader = styled('div')(({ theme }) => ({
     display: 'flex',
@@ -72,29 +84,13 @@ const DrawerContent: React.FC<DrawerContentProps> = ({ isExpanded, toggleSidebar
 
     return (
         <>
-            <DrawerHeader sx={{ backgroundColor: theme.palette.background.default}}>
-                {isExpanded ? (
-                    <>
-                        <img src="/assets/cover.png" alt="Xvago Logo" style={{ width: '120px' }} />
-                        <Tooltip title="Collapse menu" placement="right">
-                            <IconButton onClick={toggleSidebar}>
-                                <MenuOpen />
-                            </IconButton>
-                        </Tooltip>
-                    </>
-                ) : (
-                    <Tooltip title="Expand menu" placement="right">
-                        <IconButton
-                            onClick={toggleSidebar}
-                            sx={{
-                                margin: '0 auto',
-                                color: theme.palette.text.secondary,
-                            }}
-                        >
-                            <MenuIcon />
-                        </IconButton>
-                    </Tooltip>
-                )}
+            <DrawerHeader sx={{ backgroundColor: theme.palette.background.default, pl: 2 }}>
+                <img src="/assets/pXvago-nbg.png" alt="Xvago Logo" style={{ width: '140px' }} />
+                <Tooltip title="Collapse menu" placement="right">
+                    <IconButton onClick={toggleSidebar}>
+                        <MenuOpen />
+                    </IconButton>
+                </Tooltip>
             </DrawerHeader>
 
             <Divider />
@@ -174,13 +170,10 @@ export const ResponsiveSidebar = ({
 }) => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-
+    const navigate = useNavigate();
     // Drawer content with responsive behavior
     const drawerContent = (
-        <DrawerContent 
-            isExpanded={isMobile ? true : isExpanded} 
-            toggleSidebar={() => setIsExpanded(prev => !prev)} 
-        />
+        <DrawerContent isExpanded={isMobile ? true : isExpanded} toggleSidebar={() => setIsExpanded(prev => !prev)} />
     );
 
     return (
@@ -189,21 +182,65 @@ export const ResponsiveSidebar = ({
             <AppBar
                 position="fixed"
                 sx={{
-                    backgroundColor: theme.palette.background.default,
                     boxShadow: 'none',
                     zIndex: theme.zIndex.drawer - 1,
+                    borderRadius: 0,
                 }}
             >
                 <Toolbar>
-                    <IconButton
-                        color="primary"
-                        aria-label="open drawer"
-                        edge="start"
-                        onClick={() => setIsExpanded(prev => !prev)}
-                        sx={{ mr: 2 }}
-                    >
-                        <Menu />
-                    </IconButton>
+                    <>
+                        {!isMobile ? (
+                            <Tooltip title="Collapse menu" placement="right">
+                                <IconButton
+                                    color="primary"
+                                    aria-label="open drawer"
+                                    edge="start"
+                                    onClick={() => setIsExpanded(prev => !prev)}
+                                    sx={{ mr: 2 }}
+                                >
+                                    <img src="/assets/image.png" alt="Xvago Logo" style={{ width: '40px' }} />
+                                </IconButton>
+                            </Tooltip>
+                        ) : (
+                            <Tooltip title={isExpanded ? 'Collapse menu' : 'Open menu'} placement="right">
+                                <IconButton
+                                    onClick={() => setIsExpanded(prev => !prev)}
+                                    aria-label="open drawer"
+                                    edge="start"
+                                >
+                                    <TbAlignJustified color="black" />
+                                </IconButton>
+                            </Tooltip>
+                        )}
+                    </>
+
+                    {isMobile && (
+                        <Tooltip title="New chat" placement="right" sx={{ marginLeft: 'auto' }}>
+                            <IconButton onClick={() => navigate('/')}>
+                                <TbMessageCirclePlus color="black" />
+                            </IconButton>
+                        </Tooltip>
+                    )}
+                    {!isMobile && (
+                        <Paper
+                            sx={{
+                                boxShadow: '0 4px 12px rgba(0, 0, 0, .04)',
+                                borderRadius: 4,
+                                border: `1px solid ${theme.palette.divider}`,
+                            }}
+                        >
+                            <Tooltip title={isExpanded ? 'Collapse menu' : 'Open menu'} placement="right">
+                                <IconButton onClick={() => setIsExpanded(prev => !prev)}>
+                                    <TbAlignJustified color="black" />
+                                </IconButton>
+                            </Tooltip>
+                            <Tooltip title="New chat" placement="right">
+                                <IconButton onClick={() => navigate('/')}>
+                                    <TbMessageCirclePlus color="black" />
+                                </IconButton>
+                            </Tooltip>
+                        </Paper>
+                    )}
                     {/* Optional Title */}
                     {/* <Typography variant="h6" noWrap component="div">
                         Xvago
@@ -211,30 +248,42 @@ export const ResponsiveSidebar = ({
                 </Toolbar>
             </AppBar>
 
+            {isMobile && isExpanded && (
+                <Backdrop
+                    open={true}
+                    transitionDuration={300}
+                    sx={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: theme.zIndex.drawer - 1 }}
+                    onClick={() => setIsExpanded(false)}
+                />
+            )}
             {/* Permanent Drawer on Desktop / Temporary on Mobile */}
             <Drawer
-                variant={isMobile ? 'temporary' : 'permanent'}
+                variant="persistent"
                 open={isExpanded}
-                onClose={() => setIsExpanded(false)}
-                ModalProps={{
-                    keepMounted: true,
+                onClose={(event, reason) => {
+                    if (reason !== 'backdropClick' && reason !== 'escapeKeyDown') {
+                        setIsExpanded(false);
+                    }
                 }}
+                transitionDuration={300}
+                slotProps={{ backdrop: { appear: true } }}
                 sx={{
                     '& .MuiDrawer-paper': {
                         boxSizing: 'border-box',
-                        width: isExpanded ? 240 : 70,
                         backgroundColor: theme => theme.palette.background.default,
                         border: 'none',
                         transition: theme.transitions.create('width', {
                             easing: theme.transitions.easing.sharp,
                             duration: theme.transitions.duration.enteringScreen,
                         }),
+                        width: 260,
+                        borderRadius: 0,
                     },
                     ...(isMobile && {
                         display: { xs: 'block', sm: 'none' },
-                        zIndex: 1800,
                         '& .MuiDrawer-paper': {
                             width: 240,
+                            borderRadius: 0,
                         },
                     }),
                 }}
@@ -244,4 +293,3 @@ export const ResponsiveSidebar = ({
         </>
     );
 };
-

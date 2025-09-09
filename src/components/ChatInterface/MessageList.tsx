@@ -1,29 +1,33 @@
 import React, { useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
-import { Box, Container, Paper, Typography, CircularProgress } from '@mui/material';
+import { easeInOut, motion } from 'framer-motion';
+import { Box, Container, Paper, Typography, Button, Slide, Grow } from '@mui/material';
 
 import { Message } from '../../types/chat';
 import { CustomAssistantMessage } from './CustomAssistantMessage';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { TbMessageCirclePlus } from 'react-icons/tb';
+import { useNavigate } from 'react-router-dom';
 
 const MessageList = React.memo(({ messages, loading }: { messages: Message[]; loading: boolean }) => {
     const endRef = useRef<HTMLDivElement>(null);
+    const navigate = useNavigate();
+
     useEffect(() => {
-        endRef.current?.scrollIntoView({ behavior: 'smooth' });
+        endRef.current?.scrollIntoView({ behavior: 'instant' });
     }, [messages, loading]);
-    console.log(messages)
 
     return (
         <Box
             sx={{
                 flexGrow: 1,
-                overflow: 'auto',
+                overflow: 'hidden',
                 display: 'flex',
                 flexDirection: 'column',
                 position: 'relative',
                 mt: '94px',
-                width: '100%'
+                width: '100%',
+                alignItems: 'center',
             }}
         >
             <Container
@@ -56,23 +60,28 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
                                     <Paper
                                         elevation={1}
                                         sx={{
-                                            p: 1,
-                                            maxWidth: '100%',
+                                            p: '10px 16px',
+                                            maxWidth: msg.role === 'user' ? 'calc(100% - 80px)' : '100%',
+                                            boxShadow: 'none',
+                                            fontSize: '16px',
+                                            whiteSpace: 'pre-wrap',
+                                            wordBreak: 'break-word',
                                             bgcolor: t =>
                                                 msg.role === 'user'
                                                     ? t.palette.background.default
                                                     : t.palette.background.paper,
-                                            borderRadius: 2,
-                                            borderBottomRightRadius: msg.role === 'user' ? 0 : 20,
-                                            borderBottomLeftRadius: msg.role === 'user' ? 20 : 0,
-                                            border:
-                                                msg.role === 'user' ? t => `1px solid ${t.palette.divider}` : 'none',
-                                            boxShadow: 'none',
+                                            borderRadius: 4,
                                         }}
                                     >
-                                        {msg.role === 'tool' && CustomAssistantMessage({...msg, customContent: {data: {}, metadata: msg.content[0].output.value}})}
+                                        {msg.role === 'tool' &&
+                                            CustomAssistantMessage({
+                                                ...msg,
+                                                customContent: { data: {}, metadata: msg.content[0].output.value },
+                                            })}
                                         {msg.customContent && CustomAssistantMessage(msg)}
-                                        {msg.role !== 'tool' && <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>}
+                                        {msg.role !== 'tool' && (
+                                            <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>
+                                        )}
                                     </Paper>
                                 </Box>
                             </motion.div>
@@ -98,6 +107,25 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
                     <div ref={endRef} />
                 </Box>
             </Container>
+            <Grow in={messages?.length > 0}  timeout={{ enter: 600, exit: 100 }} >
+                <Button
+                    onClick={() => navigate('/')}
+                    sx={{
+                        height: 40,
+                        border: '1px solid', // Subtle border for definition
+                        borderColor: 'divider', // Uses theme’s divider color
+                        transition: 'all 0.2s ease-in-out',
+                        boxShadow: '0 2px 4px 0 rgba(0,0,0,.05)',
+                        mb: 5,
+                        px: 1,
+                    }}
+                >
+                    <Typography variant="body2" fontWeight={600} color="textPrimary" sx={{ display: 'flex', gap: 0.5 }}>
+                        <TbMessageCirclePlus size={20} />
+                        New chat
+                    </Typography>
+                </Button>
+            </Grow>
         </Box>
     );
 });

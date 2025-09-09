@@ -44,7 +44,7 @@ const RoomSelection: React.FC<RoomSelectionProps> = memo(
     ({ hotel, selectedRoom, selectedRate, roomsInfo, onRoomSelect, onRateSelect }) => {
         const theme = useTheme();
         const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-        const ratesRef = useRef<HTMLDivElement>();
+        const ratesRef = useRef<HTMLDivElement>(null);
         console.log(selectedRoom)
         useEffect(() => {
             if (selectedRoom && ratesRef.current) {
@@ -76,9 +76,7 @@ const RoomSelection: React.FC<RoomSelectionProps> = memo(
                                 boxShadow: 'none',
                             }}
                         >
-                            <Typography variant="subtitle1" fontWeight="bold" sx={{ p: 2, pb: 1 }}>
-                                Rooms ({hotel.rooms.length})
-                            </Typography>
+
                             <Box sx={{ overflowY: 'auto', flexGrow: 1 }}>
                                 <List dense>
                                     {hotel.rooms.map(room => (

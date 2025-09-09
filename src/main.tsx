@@ -2,6 +2,11 @@ import { createRoot } from 'react-dom/client';
 import './index.css';
 import App from './App';
 
-createRoot(document.getElementById('root')!).render(
-    <App />
-);
+const container = document.getElementById('root');
+
+if (container) {
+  const root = createRoot(container as HTMLElement);
+  root.render(<App />);
+} else {
+  console.error('Failed to find the root element');
+}

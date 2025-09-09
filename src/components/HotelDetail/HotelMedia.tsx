@@ -117,7 +117,7 @@ const HotelMedia = ({ hotel }: { hotel: EnrichedApiHotel }) => {
   }
 
   const mainImageUrl = (img: Image) => 
-    `https://photos.hotelbeds.com/giata/original/${img.path}`;
+    `https://photos.hotelbeds.com/giata/bigger/${img.path}`;
 
   const thumbnailUrl = (img: Image) => 
     `https://photos.hotelbeds.com/giata/bigger/${img.path}`;

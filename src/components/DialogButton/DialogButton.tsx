@@ -77,7 +77,7 @@ export const DialogButton = (props: DialogButtonProps) => {
 
     // Derived values (pure, inexpensive)
     const firstImage = fetchedData?.hotels?.[0]?.image?.path ?? '';
-    const dialogTitle = typeof metadata.destination === 'string' ? metadata.destination : 'Booking';
+    const dialogTitle = selectedHotel?.hotel?.name || metadata.destination;
 
     // Render
     return (
@@ -86,8 +86,8 @@ export const DialogButton = (props: DialogButtonProps) => {
                 photoPath={firstImage}
                 onOpen={openDialog}
                 label={metadata.text}
-                checkIn={fetchedData?.checkIn}
-                checkOut={fetchedData?.checkOut}
+                checkIn={metadata?.check_in}
+                checkOut={metadata?.check_out}
             />
 
             <Dialog
@@ -101,29 +101,39 @@ export const DialogButton = (props: DialogButtonProps) => {
             >
                 <DialogTitle
                     sx={{
-                        backgroundColor: theme => theme.palette.background.default,
-                        fontWeight: 'bold',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
-                        px: 2,
+                        px: { xs: 0, md: 2 },
                         py: 0,
-                        color: theme => theme.palette.primary.main,
-                        borderBottom: theme => `1px solid ${theme.palette.divider}`,
                     }}
                 >
-                    {hotelId && (
+                    {hotelId ? (
                         <IconButton onClick={handleBack} sx={{ color: theme => theme.palette.primary.main }}>
                             <ArrowBack />
                         </IconButton>
+                    ) : (
+                        <Box sx={{ width: 40 }} /> // Spacer for alignment when no back button
                     )}
-                    <Typography variant="h6">{dialogTitle}</Typography>
+
+                    <Typography
+                        variant="h6"
+                        fontWeight={600}
+                        sx={{
+                            textAlign: 'center',
+                            flex: 1,
+                            mx: 2,
+                        }}
+                    >
+                        {dialogTitle}
+                    </Typography>
+
                     <IconButton onClick={handleClose} sx={{ color: 'common.white' }}>
                         <CloseIcon />
                     </IconButton>
                 </DialogTitle>
 
-                <DialogContent sx={{ p: { xs: 0, sm: 2 } }}>
+                <DialogContent sx={{ p: { xs: 1, sm: 2 } }}>
                     <LoadingOverlay open={bookingLoading || loading} />
 
                     {/* 1️⃣ Hotel list */}

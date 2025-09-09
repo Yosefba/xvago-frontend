@@ -10,7 +10,7 @@ const ChatPage: React.FC = () => {
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
     // Compute margin **directly** on each render
-    const marginLeft = isMobile ? '0' : isExpanded ? '240px' : '70px';
+    const marginLeft = isMobile ? '0' : isExpanded ? '260px' : '0';
 
     return (
         <Box sx={{ display: 'flex', height: '100vh' }}>
@@ -24,7 +24,7 @@ const ChatPage: React.FC = () => {
                     flexDirection: 'column',
                     bgcolor: t => t.palette.background.paper,
                     marginLeft,
-                    transition: 'margin-left 225ms cubic-bezier(0,0,0.2,1) 0ms',
+                    transition: 'margin-left 300ms cubic-bezier(0,0,0.2,1) 0ms',
                     position: 'absolute',
                     top: 0,
                     left: 0,

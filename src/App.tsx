@@ -7,7 +7,6 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { CookiesProvider } from 'react-cookie';
 import { ChatProvider } from './context/ChatContext';
 import ChatPage from './pages/ChatPage';
-import hotelTheme from './theme/chatTheme';
 import theme from './theme/chatTheme';
 
 function App() {

@@ -37,7 +37,7 @@ export const DetailedButton = memo(function DetailedButton({
     checkIn,
     checkOut,
 }: DetailedButtonProps) {
-    const imgSrc = `https://photos.hotelbeds.com/giata/bigger/${photoPath?? ''}`;
+    const imgSrc = `https://photos.hotelbeds.com/giata/bigger/${photoPath ?? ''}`;
     const theme = useTheme();
     return (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -88,9 +88,7 @@ export const DetailedButton = memo(function DetailedButton({
             <ListItemButton
                 onClick={onOpen}
                 sx={{
-                    borderRadius: 2,
-                    borderTopLeftRadius: theme.shape.borderRadius * 1,
-                    borderBottomLeftRadius: theme.shape.borderRadius * 1,
+                    borderRadius: '8px 16px 16px 8px',
                     width: '330px',
                     border: `1px solid ${theme.palette.divider}`,
                     margin: theme.spacing(0.5, 0),
@@ -158,17 +156,15 @@ export const DetailedButton = memo(function DetailedButton({
                         display: 'flex',
                         flexDirection: 'column',
                         justifyContent: 'space-around',
-                        overflow: 'hidden',
-                        pr: 1,
                     }}
                 >
                     <Typography variant="subtitle1" fontWeight="medium" sx={{ lineHeight: 1.2 }}>
                         {label}
                     </Typography>
 
-                    <Stack direction={{ xs: 'row', sm: 'row' }} spacing={2} sx={{ mt: 0.5, minHeight: 20 }}>
+                    <Stack direction={{ xs: 'column'}} spacing={0} sx={{  minHeight: 5 }}>
                         <Box>
-                            <Typography variant="caption" sx={{ opacity: 0.7, display: 'block' }}>
+                            <Typography variant="caption" sx={{ opacity: 0.7, mr: 1 }}>
                                 Check‑in
                             </Typography>
                             <Typography variant="caption" fontWeight="medium">
@@ -177,7 +173,7 @@ export const DetailedButton = memo(function DetailedButton({
                         </Box>
 
                         <Box>
-                            <Typography variant="caption" sx={{ opacity: 0.7, display: 'block' }}>
+                            <Typography variant="caption" sx={{ opacity: 0.7, mr: 1 }}>
                                 Check‑out
                             </Typography>
                             <Typography variant="caption" fontWeight="medium">

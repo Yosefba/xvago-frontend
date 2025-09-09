@@ -1,126 +1,162 @@
-import { createTheme, ThemeOptions } from '@mui/material/styles';
+import { alpha, createTheme } from '@mui/material/styles';
 
-const hotelBookingTheme: ThemeOptions = createTheme({
-  palette: {
-    mode: 'light',
-    primary: {
-      main: '#4a6fa5', // Muted blue - evokes trust and calm
-      light: '#7b96c9',
-      dark: '#334e73',
-      contrastText: '#ffffff',
-    },
-    secondary: {
-      main: '#8c7b6b', // Muted taupe - earthy and sophisticated
-      light: '#bfae9e',
-      dark: '#5f5549',
-      contrastText: '#ffffff',
-    },
-    background: {
-      default: '#f8f7f5', // Very light warm gray - soft and inviting
-      paper: '#ffffff',
-    },
-    text: {
-      primary: '#333333', // Dark gray instead of pure black
-      secondary: '#666666',
-      disabled: '#aaaaaa',
-    },
-    divider: '#e0dedb', // Soft divider color
-    error: {
-      main: '#c45a5a', // Muted red for errors
-      light: '#d98a8a',
-      dark: '#8a3f3f',
-    },
-    warning: {
-      main: '#d4a055', // Muted gold for warnings
-      light: '#e8c285',
-      dark: '#95703b',
-    },
-    info: {
-      main: '#5a8c9c', // Muted teal for info
-      light: '#8ab9c9',
-      dark: '#3f626d',
-    },
-    success: {
-      main: '#6b9c7d', // Muted green for success
-      light: '#9bc9ad',
-      dark: '#4a6d57',
-    },
+const hotelTheme = createTheme({
+  // ===== COLOR PALETTE =====
+  palette : {
+  primary: {
+    main: '#3890fc',               // brand blue
+    light: '#e0f2ff',              // soft tint for hover / selected
+    dark: '#2176c9',               // pressed / strong CTA
+    contrastText: '#ffffff',      // white text on primary
   },
+  secondary: {
+    main: '#7e8792',               // muted slate gray
+    light: '#cdd4dd',
+    dark: '#58606b',
+    contrastText: '#ffffff',
+  },
+  background: {
+    default: '#f5f7fa',            // page background
+    paper: '#ffffff',              // cards, dialogs, sheets
+  },
+  text: {
+    primary: '#333333',
+    secondary: '#666666',
+    disabled: '#9e9e9e',
+  },
+  // Optional extra shades for subtle UI states
+  action: {
+    hover: alpha('#3890fc', 0.08), // tiny hover overlay
+    selected: alpha('#3890fc', 0.12),
+    disabledBackground: alpha('#3890fc', 0.04),
+    disabled: '#9e9e9e',
+  },
+  grey: {
+    100: '#f5f7fa',
+    200: '#e0e0e0',
+    300: '#c2c2c2',
+    400: '#a3a3a3',
+    500: '#858585',
+  },
+},
+
+  // ===== TYPOGRAPHY =====
+  // Clean, modern fonts are key to a sleek look.
   typography: {
     fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
     h1: {
+      fontWeight: 700,
+      fontSize: '3.5rem',
+      lineHeight: 1.1,
+      letterSpacing: '-0.02em',
+    },
+    h2: {
       fontWeight: 600,
       fontSize: '2.5rem',
       lineHeight: 1.2,
     },
-    h2: {
+    h3: {
       fontWeight: 600,
       fontSize: '2rem',
-      lineHeight: 1.3,
-    },
-    h3: {
-      fontWeight: 500,
-      fontSize: '1.75rem',
-      lineHeight: 1.3,
     },
     h4: {
-      fontWeight: 500,
+      fontWeight: 600,
       fontSize: '1.5rem',
-      lineHeight: 1.4,
     },
     h5: {
       fontWeight: 500,
       fontSize: '1.25rem',
-      lineHeight: 1.4,
     },
     h6: {
       fontWeight: 500,
-      fontSize: '1.125rem',
-      lineHeight: 1.5,
+      fontSize: '1rem',
     },
     body1: {
       fontSize: '1rem',
       lineHeight: 1.6,
+      color: '#1e293b',
     },
     body2: {
       fontSize: '0.875rem',
-      lineHeight: 1.6,
+      lineHeight: 1.5,
+      color: '#64748b',
     },
     button: {
       textTransform: 'none',
-      fontWeight: 500,
+      fontWeight: 600,
+      letterSpacing: '0.02em',
     },
   },
+
+  // ===== COMPONENT DEFAULTS =====
+  // This is where the "advanced" and "sleek" feel really comes to life.
   components: {
+    // BUTTONS
     MuiButton: {
       styleOverrides: {
         root: {
-          borderRadius: 8,
-          padding: '8px 24px',
-          fontWeight: 500,
+          borderRadius: 12, // Slightly rounded corners for a modern feel
+          padding: '10px 24px',
         },
         containedPrimary: {
-          backgroundColor: '#4a6fa5',
+          boxShadow: 'none', // Remove default shadow for a flatter, sleeker design
           '&:hover': {
-            backgroundColor: '#334e73',
+            boxShadow: '0 4px 12px rgba(56, 144, 252, 0.3)', // Subtle glow on hover
+            backgroundColor: '#6ab0ff', // primary.light
           },
         },
-        outlined: {
-          borderColor: '#e0dedb',
+        outlinedPrimary: {
+          borderWidth: 2,
           '&:hover': {
-            borderColor: '#4a6fa5',
-            backgroundColor: 'rgba(74, 111, 165, 0.04)',
+            borderWidth: 2,
+            backgroundColor: 'rgba(56, 144, 252, 0.04)',
+          },
+        },
+        textPrimary: {
+          '&:hover': {
+            backgroundColor: 'rgba(56, 144, 252, 0.04)',
           },
         },
       },
     },
+    // CARDS
     MuiCard: {
       styleOverrides: {
         root: {
+          borderRadius: 12, // Generously rounded corners for cards
+          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)', // Very soft, subtle shadow
+          border: '1px solid',
+          borderColor: '#e5e7eb', // palette.grey[200]
+        },
+      },
+    },
+    // TEXT FIELDS
+    MuiTextField: {
+      defaultProps: {
+        variant: 'outlined',
+      },
+    },
+    MuiOutlinedInput: {
+      styleOverrides: {
+        root: {
           borderRadius: 12,
-          boxShadow: '0 2px 12px rgba(0, 0, 0, 0.05)',
-          transition: 'box-shadow 0.3s ease-in-out',
-
+          '&:hover .MuiOutlinedInput-notchedOutline': {
+            borderColor: '#3890fc', // primary.main on hover
+          },
+          '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+            borderColor: '#3890fc',
+            borderWidth: 2,
+          },
+        },
+      },
+    },
+    // APP BAR
+    MuiAppBar: {
+      styleOverrides: {
+        root: {
+          backgroundColor: 'white', // Clean white nav bar
+          color: '#2d3748', // text.primary
+          boxShadow: '0 2px 10px rgba(0, 0, 0, 0.03)', // Very subtle shadow
         },
       },
     },
@@ -128,48 +164,29 @@ const hotelBookingTheme: ThemeOptions = createTheme({
       styleOverrides: {
         root: {
           borderRadius: 12,
+          boxShadow: '0 2px 12px rgba(0,0,0,0.03)',
+          transition: 'box-shadow 0.3s ease',
+
         },
       },
     },
-    MuiTextField: {
+    // DIVIDERS
+    MuiDivider: {
       styleOverrides: {
         root: {
-          '& .MuiOutlinedInput-root': {
-            borderRadius: 8,
-            '& fieldset': {
-              borderColor: '#e0dedb',
-            },
-            '&:hover fieldset': {
-              borderColor: '#4a6fa5',
-            },
-            '&.Mui-focused fieldset': {
-              borderColor: '#4a6fa5',
-              borderWidth: 2,
-            },
-          },
+          borderColor: '#e5e7eb', // palette.grey[200]
         },
       },
     },
-    MuiAppBar: {
+    // ICONS
+    MuiSvgIcon: {
       styleOverrides: {
         root: {
-          boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
-          backgroundColor: '#ffffff',
+          color: '#9ca8b3', // secondary.main
         },
       },
     },
-    MuiDrawer: {
-      styleOverrides: {
-        paper: {
-          backgroundColor: '#ffffff',
-          borderRight: '1px solid #e0dedb',
-        },
-      },
-    },
-  },
-  shape: {
-    borderRadius: 8,
   },
 });
 
-export default hotelBookingTheme;
+export default hotelTheme;

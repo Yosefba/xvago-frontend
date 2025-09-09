@@ -1,5 +1,15 @@
 // src/components/MessageInput.tsx
-import { Box, TextField, IconButton, Paper, CircularProgress, Container, InputAdornment } from '@mui/material';
+import {
+    Box,
+    TextField,
+    IconButton,
+    Paper,
+    CircularProgress,
+    Container,
+    InputAdornment,
+    Button,
+    Typography,
+} from '@mui/material';
 import SendIcon from '@mui/icons-material/Send';
 import { useState, useCallback } from 'react';
 import { v4 as uuidv4 } from 'uuid';
@@ -8,6 +18,7 @@ import { useChat } from '../../context/ChatContext';
 import { Message } from '../../types/chat';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate, useParams } from 'react-router-dom';
+import { TbMessageCirclePlus } from 'react-icons/tb';
 
 /**
  * Handles three scenarios:
@@ -121,8 +132,7 @@ export const MessageInput: React.FC = () => {
                 style={{
                     position: 'sticky',
                     bottom: 0,
-                    height: 'calc(120px + 50px)', // TextField height + bottom offset
-                    overflow: 'visible',
+                    height: 'calc(120px)', // TextField height + bottom offset
                 }}
             >
                 <motion.div
@@ -136,6 +146,7 @@ export const MessageInput: React.FC = () => {
                         width: '100%',
                     }}
                 >
+                    
                     <TextField
                         fullWidth
                         multiline
@@ -164,7 +175,7 @@ export const MessageInput: React.FC = () => {
                         sx={{
                             px: 2,
                             '& .MuiOutlinedInput-root': {
-                                borderRadius: 3,
+                                borderRadius: 6,
                                 boxShadow: '0 12px 36px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.05)',
                                 backgroundColor: theme => theme.palette.background.paper,
                                 height: 120,
