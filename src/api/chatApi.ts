@@ -133,6 +133,7 @@ export const chatApi = {
         content: string,
         onChunk: (delta: string) => void,
         onCustomData: (customData: any) => void,
+        onTitle: (title: string) => void,
         signal?: AbortSignal,
     ): Promise<void> {
         const response = await fetch(`${http.defaults.baseURL}/chats/${chatId}/message/stream`, {
@@ -184,19 +185,23 @@ export const chatApi = {
                                 onCustomData(parsed.message);
                             }
                             break;
+                        case 'title':
+                            if (parsed.title) {
+                                onTitle(parsed.title);
+                            }
                     }
                 }
             }
         } catch (err) {
             if (signal?.aborted) {
                 console.log('Stream aborted by user');
-                reader?.cancel()
+                await reader.cancel().catch(() => {});
                 return;
             }
-            reader?.cancel();
+            // For non-abort errors, re-throw them. The finally block will handle cleanup.
             throw err;
         } finally {
-          reader?.releaseLock();
+            reader?.releaseLock();
         }
     },
 

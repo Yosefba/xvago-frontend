@@ -238,9 +238,9 @@ const RateSelectionList = ({
     return (
         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
             <List sx={{ height: 'auto', backgroundColor: t => t.palette.background.default, m: 0, p: 0 }}>
-                {rates.map(rate => (
+                {rates.map((rate, idx) => (
                     <RateItem
-                        key={rate.rateKey}
+                        key={idx}
                         rate={rate}
                         isSelected={selectedRate?.rateKey === rate.rateKey}
                         onClick={onRateSelect}

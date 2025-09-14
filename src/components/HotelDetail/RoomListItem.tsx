@@ -36,7 +36,6 @@ export const RoomListItem = memo(function RoomListItem({ room, isSelected, onSel
     // ---- Render ---------------------------------------------------------------
     return (
         <Paper
-            component="button"
             onClick={handleSelect}
             role="button"
             aria-selected={isSelected}

@@ -28,7 +28,7 @@ import {
     useTheme,
 } from '@mui/material';
 import { useAuth } from '../../auth/authContext';
-import { MenuIcon, PlusCircle } from 'lucide-react';
+import { LuPanelRightOpen } from 'react-icons/lu';
 import { useNavigate } from 'react-router';
 import { ChatList } from '../ChatView/ChatList';
 import { TbAlignJustified, TbMessageCirclePlus } from 'react-icons/tb';
@@ -88,7 +88,7 @@ const DrawerContent: React.FC<DrawerContentProps> = ({ isExpanded, toggleSidebar
                 <img src="/assets/pXvago-nbg.png" alt="Xvago Logo" style={{ width: '140px' }} />
                 <Tooltip title="Collapse menu" placement="right">
                     <IconButton onClick={toggleSidebar}>
-                        <MenuOpen />
+                        <LuPanelRightOpen color={theme.palette.text.secondary} size={20} />
                     </IconButton>
                 </Tooltip>
             </DrawerHeader>
@@ -172,78 +172,73 @@ export const ResponsiveSidebar = ({
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const navigate = useNavigate();
 
-
     return (
-        <>
-            {/* Unified AppBar for both desktop and mobile */}
-            <AppBar
-                position="fixed"
-                sx={{
-                    boxShadow: 'none',
-                    zIndex: theme.zIndex.drawer - 1,
-                    borderRadius: 0,
-                }}
-            >
-                <Toolbar>
-                    <>
-                        {!isMobile ? (
-                            <Tooltip title="Collapse menu" placement="right">
-                                <IconButton
-                                    color="primary"
-                                    aria-label="open drawer"
-                                    edge="start"
-                                    onClick={() => setIsExpanded(prev => !prev)}
-                                    sx={{ mr: 2 }}
-                                >
-                                    <img src="/assets/image.png" alt="Xvago Logo" style={{ width: '40px' }} />
-                                </IconButton>
-                            </Tooltip>
-                        ) : (
-                            <Tooltip title={isExpanded ? 'Collapse menu' : 'Open menu'} placement="right">
-                                <IconButton
-                                    onClick={() => setIsExpanded(prev => !prev)}
-                                    aria-label="open drawer"
-                                    edge="start"
-                                >
-                                    <TbAlignJustified color="black" />
-                                </IconButton>
-                            </Tooltip>
-                        )}
-                    </>
+        <AppBar
+            sx={{
+                boxShadow: 'none',
+                zIndex: theme.zIndex.drawer - 1,
+                borderRadius: 0,
+            }}
+        >
+            <Toolbar sx={{ position: 'sticky' }}>
+                <>
+                    {!isMobile ? (
+                        <Tooltip title="Collapse menu" placement="right">
+                            <IconButton
+                                color="primary"
+                                aria-label="open drawer"
+                                edge="start"
+                                onClick={() => setIsExpanded(prev => !prev)}
+                                sx={{ mr: 2 }}
+                            >
+                                <img src="/assets/image.png" alt="Xvago Logo" style={{ width: '40px' }} />
+                            </IconButton>
+                        </Tooltip>
+                    ) : (
+                        <Tooltip title={isExpanded ? 'Collapse menu' : 'Open menu'} placement="right">
+                            <IconButton
+                                onClick={() => setIsExpanded(prev => !prev)}
+                                aria-label="open drawer"
+                                edge="start"
+                            >
+                                <TbAlignJustified color="black" />
+                            </IconButton>
+                        </Tooltip>
+                    )}
+                </>
 
-                    {isMobile && (
-                        <Tooltip title="New chat" placement="right" sx={{ marginLeft: 'auto' }}>
+                {isMobile && (
+                    <Tooltip title="New chat" placement="right" sx={{ marginLeft: 'auto' }}>
+                        <IconButton onClick={() => navigate('/')}>
+                            <TbMessageCirclePlus color="black" />
+                        </IconButton>
+                    </Tooltip>
+                )}
+                {!isMobile && (
+                    <Paper
+                        sx={{
+                            boxShadow: '0 4px 12px rgba(0, 0, 0, .04)',
+                            borderRadius: 4,
+                            border: `1px solid ${theme.palette.divider}`,
+                        }}
+                    >
+                        <Tooltip title={isExpanded ? 'Collapse menu' : 'Open menu'} placement="right">
+                            <IconButton onClick={() => setIsExpanded(prev => !prev)}>
+                                <TbAlignJustified color="black" />
+                            </IconButton>
+                        </Tooltip>
+                        <Tooltip title="New chat" placement="right">
                             <IconButton onClick={() => navigate('/')}>
                                 <TbMessageCirclePlus color="black" />
                             </IconButton>
                         </Tooltip>
-                    )}
-                    {!isMobile && (
-                        <Paper
-                            sx={{
-                                boxShadow: '0 4px 12px rgba(0, 0, 0, .04)',
-                                borderRadius: 4,
-                                border: `1px solid ${theme.palette.divider}`,
-                            }}
-                        >
-                            <Tooltip title={isExpanded ? 'Collapse menu' : 'Open menu'} placement="right">
-                                <IconButton onClick={() => setIsExpanded(prev => !prev)}>
-                                    <TbAlignJustified color="black" />
-                                </IconButton>
-                            </Tooltip>
-                            <Tooltip title="New chat" placement="right">
-                                <IconButton onClick={() => navigate('/')}>
-                                    <TbMessageCirclePlus color="black" />
-                                </IconButton>
-                            </Tooltip>
-                        </Paper>
-                    )}
-                    {/* Optional Title */}
-                    {/* <Typography variant="h6" noWrap component="div">
+                    </Paper>
+                )}
+                {/* Optional Title */}
+                {/* <Typography variant="h6" noWrap component="div">
                         Xvago
                     </Typography> */}
-                </Toolbar>
-            </AppBar>
+            </Toolbar>
 
             {isMobile && isExpanded && (
                 <Backdrop
@@ -285,8 +280,11 @@ export const ResponsiveSidebar = ({
                     }),
                 }}
             >
-                <DrawerContent isExpanded={isMobile ? true : isExpanded} toggleSidebar={() => setIsExpanded(prev => !prev)} />
+                <DrawerContent
+                    isExpanded={isMobile ? true : isExpanded}
+                    toggleSidebar={() => setIsExpanded(prev => !prev)}
+                />
             </Drawer>
-        </>
+        </AppBar>
     );
 };

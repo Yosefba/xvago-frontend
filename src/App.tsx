@@ -7,15 +7,15 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { CookiesProvider } from 'react-cookie';
 import { ChatProvider } from './context/ChatContext';
 import ChatPage from './pages/ChatPage';
-import theme from './theme/chatTheme';
+import { theme } from './theme/chatTheme';
 
 function App() {
     return (
         <ThemeProvider theme={theme}>
+                            <CssBaseline />
                 <CookiesProvider>
                     <BrowserRouter>
                         <AuthProvider>
-                            <CssBaseline />
                             <Routes>
                                 <Route
                                     path="/"

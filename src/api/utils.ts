@@ -27,7 +27,7 @@ export function parseSseChunk(chunk: string, leftover: string): { events: string
  */
 export function decodeSseEvent(
     event: string,
-): { type: string; token?: string; errorMessage?: string; message?: Message;  } | null {
+): { type: string; token?: string; errorMessage?: string; message?: Message; title?: string } | null {
     // Remove any trailing newline characters
     const lines = event.split(/\r?\n/).filter(Boolean);
 
@@ -42,16 +42,12 @@ export function decodeSseEvent(
     const dataLines = lines.filter(l => l.startsWith('data:'));
     const rawData = dataLines.map(l => l.replace(/^data:\s*/, '')).join('\n');
 
-    // -------------------------------------------------
     // 1️⃣  DONE event – the server signals stream end
-    // -------------------------------------------------
     if (eventName === 'done') {
         return { type: 'done' };
     }
 
-    // -------------------------------------------------
     // 2️⃣  ERROR event – forward the message to the UI
-    // -------------------------------------------------
     if (eventName === 'error') {
         try {
             const payload = JSON.parse(rawData);
@@ -61,9 +57,7 @@ export function decodeSseEvent(
         }
     }
 
-    // -------------------------------------------------
     // 3️⃣  DATA event – the normal token payload
-    // -------------------------------------------------
     if (rawData) {
         try {
             // The server sends `{ token: "..." }`
@@ -74,6 +68,9 @@ export function decodeSseEvent(
             if (payload?.message) {
                 return { type: 'message', message: payload.message };
             }
+            if (payload?.title) {
+                return { type: 'title', title: payload.title };
+            }
         } catch {
             // In rare cases the server might send plain text (no JSON)
             // – treat the whole string as a token.
@@ -81,6 +78,5 @@ export function decodeSseEvent(
         }
     }
 
-    // Nothing useful found
     return null;
 }

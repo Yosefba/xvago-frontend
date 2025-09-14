@@ -107,6 +107,8 @@ export const DialogButton = (props: DialogButtonProps) => {
                         px: { xs: 0, md: 2 },
                         py: 0,
                     }}
+                    variant="h6"
+                    fontWeight={600}
                 >
                     {hotelId ? (
                         <IconButton onClick={handleBack} sx={{ color: theme => theme.palette.primary.main }}>
@@ -116,24 +118,14 @@ export const DialogButton = (props: DialogButtonProps) => {
                         <Box sx={{ width: 40 }} /> // Spacer for alignment when no back button
                     )}
 
-                    <Typography
-                        variant="h6"
-                        fontWeight={600}
-                        sx={{
-                            textAlign: 'center',
-                            flex: 1,
-                            mx: 2,
-                        }}
-                    >
-                        {dialogTitle}
-                    </Typography>
+                    {dialogTitle}
 
                     <IconButton onClick={handleClose} sx={{ color: 'common.white' }}>
                         <CloseIcon />
                     </IconButton>
                 </DialogTitle>
 
-                <DialogContent sx={{ p: { xs: 0, sm: 2 } }}>
+                <DialogContent sx={{ p: { xs: 0, sm: 2 } }} className='scrollable'>
                     <LoadingOverlay open={bookingLoading || loading} />
 
                     {/* 1️⃣ Hotel list */}

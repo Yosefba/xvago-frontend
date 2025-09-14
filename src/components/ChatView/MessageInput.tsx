@@ -53,18 +53,20 @@ export const MessageInput: React.FC = () => {
         setSending(true);
 
         // ----- 1️⃣ Resolve the target chat id ---------------------------------
-        let targetChatId = '';
+        let targetChatId;
+        let isNewChat = false;
         if (!chatId) {
             try {
                 // If we are “outside” a chat page we must create one on‑the‑fly.
                 targetChatId = await createAndSelectChat();
-
+                isNewChat = true;
             } catch (e) {
                 console.error('❌ Failed to create new chat', e);
                 setSending(false);
                 return;
             }
         }
+        targetChatId = targetChatId || chatId!;
         setIsFresh(prev => new Set(prev).add(targetChatId));
 
         // ----- 2️⃣ Optimistically add the **user** message --------------------
@@ -101,16 +103,17 @@ export const MessageInput: React.FC = () => {
                     patchMessage(assistantId, { content: buffer });
                 },
                 customData => appendMessages([customData]),
+                title => setChats(prev => prev.map(c => (c.id === targetChatId ? { ...c, title } : c))),
             );
         } catch (e) {
             console.error('❌ Streaming error', e);
-            // The placeholder remains with whatever we got; you could also
-            // replace it with an error message here.
         } finally {
+            !isNewChat &&
+                setChats(chats.map(c => (c.id === targetChatId ? { ...c, finishedAt: new Date().toISOString() } : c)));
             setSending(false);
             setIsFresh(prev => new Set(prev).difference(new Set([targetChatId])));
         }
-    }, [text, chatId, createAndSelectChat, appendMessages, patchMessage, resetMessages]);
+    }, [text, chatId, createAndSelectChat, appendMessages, patchMessage, resetMessages, chats, setChats]);
 
     /** --------------------------------------------------------------
      *  Press Enter (without Shift) → send
@@ -134,7 +137,7 @@ export const MessageInput: React.FC = () => {
             <AnimatePresence>
                 <motion.div
                     animate={{
-                        y: !chatId ? '-40vh' : 0,
+                        y: !chatId ? '-35vh' : 0,
                     }}
                     transition={{ type: 'spring', damping: 25, stiffness: 200 }}
                 >

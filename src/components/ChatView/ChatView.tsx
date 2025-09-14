@@ -1,9 +1,6 @@
 // src/components/ChatView.tsx
-import {
-    Container,
-    Paper,
-} from '@mui/material';
-import {  useRef } from 'react';
+import { Container, Paper } from '@mui/material';
+import { useRef } from 'react';
 import { useChat } from '../../context/ChatContext';
 import { MessageInput } from './MessageInput';
 import MessageList from '../ChatInterface/MessageList';
@@ -16,18 +13,27 @@ export const ChatView = () => {
     const { sentinelRef } = useChatHistory(listRef.current);
 
     return (
-        <Paper sx={{ flex: 1, display: 'flex', flexDirection: 'column' }} >
+        <Paper
+            sx={{
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                overflow: 'auto',
+                position: 'relative',
+                padding: '0 calc((100% - 1000px) / 2)',
+            }}
+            className="scrollable"
+        >
             {/* Header */}
             {/* <Paper elevation={1} sx={{ p: 2 }}>
         <Typography variant="h6">{selectedChat.title || 'Untitled chat'}</Typography>
       </Paper> */}
 
+            {/* Message list */}
+            <MessageList messages={messages} loading={false} />
 
-                {/* Message list */}
-                <MessageList messages={messages} loading={false} />
-
-                {/* Input area */}
-                <MessageInput />
+            {/* Input area */}
+            <MessageInput />
             {/* Global overlay while we fetch the whole history */}
         </Paper>
     );

@@ -5,144 +5,144 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../auth/authContext';
 
 interface ChatContextProps {
-    // ----- chats -------------------------------------------------
-    chats: Chat[];
-    chatId: string | undefined;
-    setChats: React.Dispatch<React.SetStateAction<Chat[]>>;
-    setIsFresh: React.Dispatch<React.SetStateAction<Set<string>>>;
+  // ----- chats -------------------------------------------------
+  chats: Chat[];
+  chatId: string | undefined;
+  setChats: React.Dispatch<React.SetStateAction<Chat[]>>;
+  setIsFresh: React.Dispatch<React.SetStateAction<Set<string>>>;
 
-    // ----- selected chat -----------------------------------------
-    selectedChat?: Chat;
-    selectChat: (chat: Chat) => void;
-    deselectChat: () => void;
+  // ----- selected chat -----------------------------------------
+  selectedChat?: Chat;
+  selectChat: (chat: Chat) => void;
+  deselectChat: () => void;
 
-    // ----- messages ---------------------------------------------
-    messages: Message[];
-    /** Append messages to the *bottom* (newer messages) */
-    appendMessages: (msgs: Message[]) => void;
-    /** Prepend messages to the *top* (older messages) */
-    prependMessages: (msgs: Message[]) => void;
-    /** Replace an existing message (used for streaming updates) */
-    patchMessage: (id: string, patch: Partial<Message>) => void;
-    /** Reset the whole list (when a new chat is opened) */
-    resetMessages: () => void;
+  // ----- messages ---------------------------------------------
+  messages: Message[];
+  /** Append messages to the *bottom* (newer messages) */
+  appendMessages: (msgs: Message[]) => void;
+  /** Prepend messages to the *top* (older messages) */
+  prependMessages: (msgs: Message[]) => void;
+  /** Replace an existing message (used for streaming updates) */
+  patchMessage: (id: string, patch: Partial<Message>) => void;
+  /** Reset the whole list (when a new chat is opened) */
+  resetMessages: () => void;
 
-    // ----- loading flags -----------------------------------------
-    loadingHistory: boolean;
-    setLoadingHistory: React.Dispatch<React.SetStateAction<boolean>>;
+  // ----- loading flags -----------------------------------------
+  loadingHistory: boolean;
+  setLoadingHistory: React.Dispatch<React.SetStateAction<boolean>>;
 
-    // ----- helper ------------------------------------------------
-    isChatSelected: boolean;
-    isFresh: Set<string>;
+  // ----- helper ------------------------------------------------
+  isChatSelected: boolean;
+  isFresh: Set<string>;
 }
 
 const ChatContext = createContext<ChatContextProps | undefined>(undefined);
 
 export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-    const { chatId, messageId } = useParams<{ chatId?: string; messageId?: string }>();
-    const [chats, setChats] = useState<Chat[]>([]);
-    const [messages, setMessages] = useState<Message[]>([]);
-    const [loadingHistory, setLoadingHistory] = useState(false);
-    const [isFresh, setIsFresh] = useState<Set<string>>(new Set());
-    const [selectedChat, setSelectedChat] = useState<Chat | undefined>(undefined);
+  const { chatId, messageId } = useParams<{ chatId?: string; messageId?: string }>();
+  const [chats, setChats] = useState<Chat[]>([]);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [loadingHistory, setLoadingHistory] = useState(false);
+  const [isFresh, setIsFresh] = useState<Set<string>>(new Set());
+  const [selectedChat, setSelectedChat] = useState<Chat | undefined>(undefined);
 
-    const navigate = useNavigate();
-    const { user } = useAuth();
+  const navigate = useNavigate();
+  const { user } = useAuth();
 
-    useEffect(() => {
-        if (!chatId) {
-            setSelectedChat(undefined);
-            return;
-        }
+  useEffect(() => {
+    if (!chatId) {
+      setSelectedChat(undefined);
+      return;
+    }
 
-        const chat = chats.find(c => c.id === chatId);
-        if (!chat) return;
+    const chat = chats.find(c => c.id === chatId);
+    if (!chat) return;
 
-        setSelectedChat(chat);
+    setSelectedChat(chat);
 
-        if (messageId !== undefined) {
-        } else {
-            navigate(`/chats/${chat.id}`, { replace: true });
-        }
-    }, [chatId, chats, navigate, messageId]);
+    if (messageId !== undefined) {
+    } else {
+      navigate(`/chats/${chat.id}`, { replace: true });
+    }
+  }, [chatId, chats, navigate, messageId]);
 
-    useEffect(() => {
-        if (!chatId) setMessages([]);
-    }, [chatId]);
+  useEffect(() => {
+    if (!chatId) setMessages([]);
+  }, [chatId]);
 
-    const selectChat = useCallback(
-        (chat: Chat) => {
-            if (selectedChat?.id !== chat.id) {
-                setMessages([]);
-            }
-
-            setSelectedChat(chat);
-            navigate(`/chats/${chat.id}`, { replace: false });
-        },
-        [navigate, selectedChat],
-    );
-
-    useEffect(() => {
-        if (!user) {
-            clear();
-        }
-    }, [user?.id]);
-
-    const deselectChat = useCallback(() => {
-        setSelectedChat(undefined);
+  const selectChat = useCallback(
+    (chat: Chat) => {
+      if (selectedChat?.id !== chat.id) {
         setMessages([]);
-        navigate(`/`);
-    }, [navigate, setSelectedChat, setMessages]);
+      }
 
-    const appendMessages = useCallback((msgs: Message[]) => {
-        setMessages(prev => [...prev, ...msgs]);
-    }, []);
+      setSelectedChat(chat);
+      navigate(`/chats/${chat.id}`, { replace: false });
+    },
+    [navigate, selectedChat],
+  );
 
-    const prependMessages = useCallback((msgs: Message[]) => {
-        setMessages(prev => [...msgs, ...prev]);
-    }, []);
+  useEffect(() => {
+    if (!user) {
+      clear();
+    }
+  }, [user?.id]);
 
-    const resetMessages = useCallback(() => setMessages([]), []);
+  const deselectChat = useCallback(() => {
+    setSelectedChat(undefined);
+    setMessages([]);
+    navigate(`/`);
+  }, [navigate, setSelectedChat, setMessages]);
 
-    /** Find a message by id and shallow‑merge the patch */
-    const patchMessage = useCallback((id: string, patch: Partial<Message>) => {
-        setMessages(prev => prev.map(msg => (msg.id === id ? { ...msg, ...patch } : msg)));
-    }, []);
+  const appendMessages = useCallback((msgs: Message[]) => {
+    setMessages(prev => [...prev, ...msgs]);
+  }, []);
 
-    const clear = () => {
-        setChats([]);
-        setSelectedChat(undefined);
-        setMessages([]);
-    };
+  const prependMessages = useCallback((msgs: Message[]) => {
+    setMessages(prev => [...msgs, ...prev]);
+  }, []);
 
-    return (
-        <ChatContext.Provider
-            value={{
-                chats,
-                chatId,
-                setChats,
-                selectedChat,
-                selectChat,
-                deselectChat,
-                messages,
-                appendMessages,
-                prependMessages,
-                patchMessage,
-                resetMessages,
-                loadingHistory,
-                setLoadingHistory,
-                isChatSelected: !!selectedChat,
-                isFresh,
-                setIsFresh,
-            }}
-        >
-            {children}
-        </ChatContext.Provider>
-    );
+  const resetMessages = useCallback(() => setMessages([]), []);
+
+  /** Find a message by id and shallow‑merge the patch */
+  const patchMessage = useCallback((id: string, patch: Partial<Message>) => {
+    setMessages(prev => prev.map(msg => (msg.id === id ? { ...msg, ...patch } : msg)));
+  }, []);
+
+  const clear = () => {
+    setSelectedChat(undefined);
+    setMessages([]);
+    setChats([]);
+  };
+
+  return (
+    <ChatContext.Provider
+      value={{
+        chats,
+        chatId,
+        setChats,
+        selectedChat,
+        selectChat,
+        deselectChat,
+        messages,
+        appendMessages,
+        prependMessages,
+        patchMessage,
+        resetMessages,
+        loadingHistory,
+        setLoadingHistory,
+        isChatSelected: !!selectedChat,
+        isFresh,
+        setIsFresh,
+      }}
+    >
+      {children}
+    </ChatContext.Provider>
+  );
 };
 
 export const useChat = (): ChatContextProps => {
-    const ctx = useContext(ChatContext);
-    if (!ctx) throw new Error('useChat must be used within ChatProvider');
-    return ctx;
+  const ctx = useContext(ChatContext);
+  if (!ctx) throw new Error('useChat must be used within ChatProvider');
+  return ctx;
 };
