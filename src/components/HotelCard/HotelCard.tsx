@@ -1,198 +1,189 @@
 import React from 'react';
 import { Card, CardContent, Typography, Box, Button, useTheme, styled, Divider, Avatar } from '@mui/material';
-import { categoryCodeToRating } from './utils';
-import { StarIcon } from 'lucide-react';
+import { MapPin, Star } from 'lucide-react';
 import { Hotel, LocationOnOutlined } from '@mui/icons-material';
 import { HotelListItem } from '../../types/responses';
+import { HotelDto } from '../../types/searchResultDto';
 
 interface HotelCardProps {
-    hotel: HotelListItem;
-    onClick: (code: number) => void;
+  hotel: HotelDto;
+  onClick: (code: number) => void;
 }
 
 const MutedCard = styled(Card)(({ theme }) => ({
-    backgroundColor: theme.palette.background.paper,
-    borderRadius: theme.shape.borderRadius,
-    boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
-    transition: 'transform 0.15s ease-in-out',
-    padding: 8,
-    border: `1px solid ${theme.palette.divider}`,
-    '&:hover': {
-        boxShadow: '0 4px 12px rgba(0,0,0,0.09)',
-    },
+  backgroundColor: theme.palette.background.paper,
+  borderRadius: theme.shape.borderRadius,
+  boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+  transition: 'transform 0.15s ease-in-out',
+  border: `1px solid ${theme.palette.divider}`,
+  '&:hover': {
+    boxShadow: '0 4px 12px rgba(0,0,0,0.09)',
+  },
 }));
 
-/* ------------------------------------------------------------------- */
-/* 3️⃣ Main component                                                    */
-/* ------------------------------------------------------------------- */
-const HotelCard: React.FC<HotelCardProps> = ({
-    hotel,
+const HotelCard: React.FC<HotelCardProps> = ({ hotel, onClick }) => {
+  const theme = useTheme();
 
-    onClick,
-}) => {
-    const theme = useTheme();
+  // Build star rating (muted grey stars)
+  const stars = hotel.starRating;
 
-    // Build star rating (muted grey stars)
-    const stars = Array.from({ length: Number(categoryCodeToRating(hotel?.categoryCode!)) }, (_, i) => (
-        <StarIcon key={i} style={{ fontSize: 16, color: theme.palette.grey[400] }} />
-    ));
+  const imageUrl = hotel.images.at(0)?.replace('{size}', '640x400') ?? '';
 
-    // Render up to 4 amenity chips; show “+N more” if there are more
-    const maxVisible = 4;
+  return (
+    <MutedCard sx={{ height: { md: 240 } }}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: { xs: 'column', sm: 'row' },
+          alignItems: 'stretch',
+        }}
+        aria-label={`Open details for ${name}`}
+      >
+        <Avatar
+          variant="rounded"
+          src={imageUrl}
+          sx={{
+            touchAction: 'auto',
+            width: { xs: '100%', sm: 300 },
+            height: { xs: 200, sm: 240 }, // Fixed height for consistent aspect ratio
+            objectFit: 'cover',
+            borderRadius: 0,
+          }}
+        >
+          <Hotel
+            sx={{
+              position: 'absolute',
+              width: 30,
+              height: 30,
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              color: 'white',
+              backgroundColor: 'rgba(0, 0, 0, 0.5)',
+              borderRadius: '50%',
+              padding: '4px',
+            }}
+          />
+        </Avatar>
 
-    const imageUrl = `https://photos.hotelbeds.com/giata/bigger/${hotel?.image?.path!}`;
-
-    return (
-        <MutedCard>
-            <Box
-                sx={{
-                    display: 'flex',
-                    flexDirection: { xs: 'column', sm: 'row' },
-                    alignItems: 'stretch',
-                }}
-                aria-label={`Open details for ${name}`}
+        <CardContent
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            flexGrow: 1,
+            px: { xs: 2 },
+            py: { xs: 2 },
+            gap: 0.5,
+          }}
+        >
+          {/* Top line – name + stars */}
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'flex-start',
+              gap: 1,
+            }}
+          >
+            <Typography
+              variant="h6"
+              component="h2"
+              sx={{
+                fontWeight: 600,
+                color: theme.palette.text.primary,
+                fontSize: 'clamp(19px, 17px + 0.25vw, 20px)',
+                lineHeight: 1.3,
+                flex: 1,
+              }}
             >
-                {/* ------------------------------------------------------- */}
-                {/* ① Image – fixed aspect, lazy loaded                     */}
-                {/* ------------------------------------------------------- */}
-                <Avatar
-                    variant="rounded"
-                    src={imageUrl}
-                    sx={{
-                        touchAction: 'auto',
-                        width: { xs: '100%', sm: 300 },
-                        height: { xs: '100%', sm: 300 },
-                        aspectRatio: '1 / 1',
-                        objectFit: 'cover',
-                    }}
-                >
-                    <Hotel
-                        sx={{
-                            position: 'absolute',
-                            width: 30,
-                            height: 30,
-                            top: '50%',
-                            left: '50%',
-                            transform: 'translate(-50%, -50%)',
-                            color: 'white',
-                            backgroundColor: 'rgba(0, 0, 0, 0.5)',
-                            borderRadius: '50%',
-                            padding: '4px',
-                        }}
-                    />
-                </Avatar>
-
-                {/* ------------------------------------------------------- */}
-                {/* ② Content                                               */}
-                {/* ------------------------------------------------------- */}
-                <CardContent
-                    sx={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        flexGrow: 1,
-                        p: { sm: 2, xs: 1.5 },
-                        '&:last-child': { pb: 2 },
-                    }}
-                >
-                    {/* Top line – name + stars */}
-                    <Box
-                        sx={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            mb: 0.5,
-                        }}
-                    >
-                        <Typography
-                            variant="h6"
-                            component="h2"
-                            sx={{ fontWeight: 600, color: theme.palette.text.primary }}
-                        >
-                            {hotel?.name!}
-                        </Typography>
-                        <Box
-                            sx={{
-                                display: 'flex',
-                                ml: 1,
-                                border: theme => `2px solid ${theme.palette.divider}`,
-                                borderRadius: 0.5,
-                            }}
-                        >
-                            {stars.map((star, index) => (
-                                <Box key={index} sx={{ mr: 0.5 }}>
-                                    {star}
-                                </Box>
-                            ))}
-                        </Box>
-                    </Box>
-
-                    {/* Address – secondary text */}
-                    <Box sx={{ display: 'flex', alignItems: 'center', mb: 1.5 }}>
-                        <LocationOnOutlined
-                            sx={{ mr: 0.5, fontSize: 'medium', color: theme => theme.palette.primary.dark }}
-                        />
-                        <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.4 }}>
-                            {`${hotel?.zoneName!}, ${hotel?.destinationName!}`}
-                        </Typography>
-                    </Box>
-
-                    {/* Divider */}
-                    <Divider sx={{ my: 0.5 }} />
-
-                    {/* Rate */}
-                    <Box
-                        sx={{
-                            display: 'flex',
-                            alignItems: 'baseline',
-                            mt: 'auto',
-                            ml: 'auto',
-                        }}
-                    >
-                        <Typography
-                            variant="subtitle1"
-                            sx={{
-                                fontWeight: 600,
-                                color: theme.palette.primary.main,
-                                mr: 0.5,
-                            }}
-                        >
-                            {hotel?.currency!} {Number(hotel?.minRate!).toLocaleString()}
-                        </Typography>
-                        <Typography variant="caption" color="text.secondary">
-                            (min rate)
-                        </Typography>
-                    </Box>
-
-                    <Box
-                        sx={{
-                            display: 'flex',
-                            mt: 'auto',
-                            ml: 'auto',
-                        }}
-                    >
-                        <Button variant="contained" onClick={() => onClick(hotel.code)}>
-                            Book
-                        </Button>
-                    </Box>
-
-                    {/* Amenities */}
-                    {/* <Stack direction="row" spacing={0.5} flexWrap="wrap">
-            {visible.map(renderChip)}
-            {extraCount > 0 && (
-              <Chip
-                size="small"
-                label={`+${extraCount} more`}
-                sx={{
-                  backgroundColor: theme.palette.grey[100],
-                  color: theme.palette.text.secondary,
-                }}
-              />
-            )}
-          </Stack> */}
-                </CardContent>
+              {hotel?.name!}
+            </Typography>
+            <Box
+              sx={{
+                display: 'flex',
+                px: 0.5,
+                pb: 0.25,
+                pt: 0.2,
+                alignItems: 'center',
+                border: theme => `2px solid rgba(204, 121, 62, 1)`,
+                borderRadius: 2.5,
+                flexShrink: 0,
+              }}
+            >
+              {Array.from({ length: stars }).map((_, index) => (
+                <Box key={index} sx={{ mr: 0.25 }}>
+                  <Star fill="rgb(181, 76, 1)" color="rgb(181, 76, 1)" size={12} />
+                </Box>
+              ))}
             </Box>
-        </MutedCard>
-    );
+          </Box>
+
+          {/* Address – secondary text */}
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: 0.5,
+            }}
+          >
+            <MapPin size={14} fill={theme.palette.primary.light} />
+            <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.1 }}>
+              {`${hotel.address}`}
+            </Typography>
+          </Box>
+
+          {/* Price and CTA section */}
+          <Box sx={{ mt: 'auto', pt: 1.5 }}>
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                border: `1px solid ${theme.palette.divider}`,
+                p: 2,
+                borderRadius: 1,
+                mb: 2,
+              }}
+            >
+              {/* Rate */}
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'flex-end',
+                }}
+              >
+                <Typography
+                  variant="subtitle1"
+                  sx={{
+                    fontWeight: 600,
+                    color: theme.palette.text.primary,
+                    fontSize: 'clamp(18px, 16px + 0.25vw, 19px)',
+                  }}
+                >
+                  {hotel?.showCurrency} {parseInt(hotel?.showPrice).toLocaleString()}
+                </Typography>
+                <Typography variant="caption" color="text.secondary">
+                  for 2 nights for 2 guests
+                </Typography>
+              </Box>
+            </Box>
+
+            {/* Button */}
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+              }}
+            >
+              <Button variant="contained" onClick={() => onClick(hotel.hid)}>
+                Show details
+              </Button>
+            </Box>
+          </Box>
+        </CardContent>
+      </Box>
+    </MutedCard>
+  );
 };
 
 export default HotelCard;

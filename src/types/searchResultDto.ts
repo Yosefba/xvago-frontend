@@ -1,0 +1,56 @@
+import { RoomOccupancyConfig } from './general';
+
+/* --------------------------------------------------------------
+ * Overall response – what the UI will call “search results”.
+ * -------------------------------------------------------------- */
+export interface SearchResultDto {
+  /** Total number of hotels that match the query (for pagination). */
+  total: number;
+
+  /** Array of hotels returned for the current page. */
+  hotels: HotelDto[];
+}
+
+export interface SearchResultChatDto {
+  metadata: {
+    component: 'dialogButton';
+    text: string;
+    check_in: string;
+    check_out: string;
+    destination: string;
+    guests: RoomOccupancyConfig;
+    tool: 'find_hotels_by_destination';
+    summery: string;
+  };
+  data: SearchResultDto;
+}
+
+/* --------------------------------------------------------------
+ * One hotel in the list.
+ * -------------------------------------------------------------- */
+export interface HotelDto {
+  /** Supplier‑wide identifier (string, kept for later detail calls). */
+  id: string;
+
+  /** Numeric identifier – often useful for DB indexing, but optional. */
+  hid: number;
+
+  /** Hotel name the UI may show. */
+  name?: string;
+
+  /** Short list of the most important amenities (e.g. “non‑smoking”, “balcony”). */
+  amenities: string[];
+
+  /** A flag that tells the UI whether the hotel has a “bank‑guaranteed” rate. */
+  isPackage: boolean;
+
+  showPrice: string;
+
+  showCurrency: string;
+
+  images: string[];
+
+  starRating: number;
+
+  address: string;
+}

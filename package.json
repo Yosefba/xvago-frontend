@@ -13,6 +13,7 @@
     "@ai-sdk/deepinfra": "^0.2.15",
     "@emotion/react": "^11.11.1",
     "@emotion/styled": "^11.11.0",
+    "@fontsource/inter": "^5.2.8",
     "@hookform/resolvers": "^5.2.1",
     "@mui/icons-material": "^7.3.4",
     "@mui/material": "^7.3.2",

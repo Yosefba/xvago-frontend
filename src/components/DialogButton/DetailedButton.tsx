@@ -31,7 +31,7 @@ export interface DetailedButtonProps {
  * A small, accessible button that shows a circular preview image + label and dates.
  */
 export const DetailedButton = memo(function DetailedButton({ photoPath, onOpen, label, checkIn, checkOut }: DetailedButtonProps) {
-  const imgSrc = `https://photos.hotelbeds.com/giata/bigger/${photoPath ?? ''}`;
+  const imgSrc = photoPath ? photoPath.replace('{size}', '200x200') : null;
   const theme = useTheme();
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>

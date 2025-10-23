@@ -47,7 +47,7 @@ export const theme = createTheme({
   // ===== TYPOGRAPHY =====
   // Clean, modern fonts are key to a sleek look.
   typography: {
-    fontFamily: '"Inter", BlinkMacSystemFont, -apple-system, "Roboto", "Helvetica", "Arial", sans-serif',
+    fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
     h1: {
       fontWeight: 700,
       fontSize: '3.5rem',
@@ -144,12 +144,17 @@ export const theme = createTheme({
         },
       }),
     },
+    MuiButtonBase: {
+      defaultProps: {
+        disableRipple: true, // Disable ripple for a cleaner look
+      },
+    },
     // BUTTONS
     MuiButton: {
       styleOverrides: {
         root: {
-          borderRadius: 8, // Slightly rounded corners for a modern feel
-          padding: '8px 24px',
+          borderRadius: 12, // Slightly rounded corners for a modern feel
+          padding: '10px 16px',
         },
         containedPrimary: {
           boxShadow: 'none', // Remove default shadow for a flatter, sleeker design
@@ -188,6 +193,13 @@ export const theme = createTheme({
           },
         },
       ],
+    },
+    MuiGrid: {
+      styleOverrides: {
+        root: {
+          borderRadius: 8,
+        },
+      },
     },
     // TEXT FIELDS
     MuiTextField: {

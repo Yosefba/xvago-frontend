@@ -3,9 +3,10 @@ import { memo, useCallback } from 'react';
 import HotelCard from '../HotelCard/HotelCard';
 import { HotelListItem } from '../../types/responses';
 import { useNavigate } from 'react-router-dom';
+import { HotelDto } from '../../types/searchResultDto';
 
 export interface HotelListProps {
-    hotels: HotelListItem[];
+  hotels: HotelDto[];
 }
 
 /**
@@ -13,29 +14,29 @@ export interface HotelListProps {
  * `hotels` array is usually static for a given dialog instance.
  */
 export const HotelList = memo(function HotelList({ hotels }: HotelListProps) {
-    const navigate = useNavigate();
+  const navigate = useNavigate();
 
-    const handleClick = useCallback(
-        (code: number) => {
-            navigate(`./${code}`);
+  const handleClick = useCallback(
+    (code: number) => {
+      navigate(`./${code}`);
+    },
+    [navigate],
+  );
+  return (
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: {
+          xs: '1fr',
+          sm: 'repeat(1, 1fr)',
+          md: 'repeat(1, 1fr)',
         },
-        [navigate],
-    );
-    return (
-        <Box
-            sx={{
-                display: 'grid',
-                gridTemplateColumns: {
-                    xs: '1fr',
-                    sm: 'repeat(1, 1fr)',
-                    md: 'repeat(1, 1fr)',
-                },
-                gap: 2,
-            }}
-        >
-            {hotels?.map(hotel => (
-                <HotelCard key={hotel.name} hotel={hotel} onClick={handleClick} />
-            ))}
-        </Box>
-    );
+        gap: 2,
+      }}
+    >
+      {hotels?.map(hotel => (
+        <HotelCard key={hotel.id} hotel={hotel} onClick={handleClick} />
+      ))}
+    </Box>
+  );
 });
