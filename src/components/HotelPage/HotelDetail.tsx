@@ -1,11 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Box, Typography, Grid, Card, Button, Divider, Skeleton, Rating, useTheme, useMediaQuery, Tabs, Tab } from '@mui/material';
-import { LocationOn } from '@mui/icons-material';
-import { ApiRate, EnrichedApiHotel, Room } from '../../types/booking-api';
-import HotelFacilities from './HotelFacilities';
-import RoomSelection from './RoomSelection';
-import HotelMedia from './HotelMedia';
-import { getHotelDetailsResponse } from '../../types/responses';
+import { ApiRate, Room } from '../../types/booking-api';
 import { useParams } from 'react-router-dom';
 import { getHotelDetails } from '../../api/hotelApi';
 import HotelMapPreview from './LocationMap';

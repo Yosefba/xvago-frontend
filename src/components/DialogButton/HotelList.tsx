@@ -1,6 +1,6 @@
 import { Box } from '@mui/material';
 import { memo, useCallback } from 'react';
-import HotelCard from '../HotelCard/HotelCard';
+import { HotelCard } from '../HotelsList.tsx/HotelCard';
 import { HotelListItem } from '../../types/responses';
 import { useNavigate } from 'react-router-dom';
 import { HotelDto } from '../../types/searchResultDto';

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { getHotelDetails, getHotels } from '../../api/hotelApi';
-import { getHotelDetailsResponse, GetHotelsResponse } from '../../types/responses';
+import { getHotels } from '../../api/hotelApi';
+import { getHotelDetailsResponse } from '../../types/responses';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ApiHotels } from '../../types/booking-api';
 import { SearchResultChatDto, SearchResultDto } from '../../types/searchResultDto';

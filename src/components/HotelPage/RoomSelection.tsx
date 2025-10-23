@@ -17,7 +17,7 @@ import { CheckCircle, KingBed, People, LocalOffer, InfoOutlined } from '@mui/ico
 import { Room, ApiRate, EnrichedApiHotel } from '../../types/booking-api';
 import RateSelectionList from './RateSelectionList';
 import { RoomListItem } from './RoomListItem';
-import { getRoomImage } from '../HotelCard/utils';
+import { getRoomImage } from '../HotelsList.tsx/utils';
 
 interface RoomSelectionProps {
   hotel: EnrichedApiHotel;

@@ -1,6 +1,4 @@
 import axios from 'axios';
-import { ApiHotels, EnrichedApiHotel } from '../types/booking-api';
-import { getHotelDetailsResponse, GetHotelsResponse } from '../types/responses';
 import { SearchResultChatDto, SearchResultDto } from '../types/searchResultDto';
 import { HotelPageDto } from '../types/hotelPageDto';
 import { RoomOccupancyConfig } from '../types/general';
@@ -25,7 +23,7 @@ export const getHotelDetails = async (
   const headers: Record<string, string> = {};
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
-  const resp = await axios.post<HotelPageDto>(`${import.meta.env.VITE_REACT_APP_API_URL}/api/hotels/details`, args, {
+  const resp = await axios.post<HotelPageDto>(`${import.meta.env.VITE_REACT_APP_API_URL}/api/hotels/hotel-page`, args, {
     headers,
     withCredentials: true,
   });
