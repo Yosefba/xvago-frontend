@@ -47,7 +47,7 @@ export interface HotelDto {
   name?: string;
 
   /** Short list of the most important amenities (e.g. “non‑smoking”, “balcony”). */
-  amenities: string[];
+  features: string[];
 
   /** A flag that tells the UI whether the hotel has a “bank‑guaranteed” rate. */
   isPackage: boolean;

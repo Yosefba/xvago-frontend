@@ -316,7 +316,7 @@ export function HotelCard({ hotel, onClick }: HotelCardProps) {
           </Box>
 
           <Box sx={{ mt: 2, display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
-            {hotel.amenities.map((amenity, index) => (
+            {hotel.features.map((feature, index) => (
               <Box
                 key={index}
                 sx={{
@@ -334,7 +334,7 @@ export function HotelCard({ hotel, onClick }: HotelCardProps) {
                   },
                 }}
               >
-                {getAmenityIcon(amenity)}
+                {getAmenityIcon(feature)}
               </Box>
             ))}
           </Box>
