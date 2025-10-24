@@ -4,7 +4,7 @@ import { Theme } from '@mui/system';
 export const theme = createTheme({
   // ===== COLOR PALETTE =====
   shape: {
-    borderRadius: 8,
+    borderRadius: 4,
   },
   palette: {
     primary: {

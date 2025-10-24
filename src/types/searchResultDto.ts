@@ -56,6 +56,10 @@ export interface HotelDto {
 
   showCurrency: string;
 
+  showRoomName: string;
+
+  showBeddingType: string;
+
   images: string[];
 
   starRating: number;
