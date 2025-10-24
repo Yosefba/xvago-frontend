@@ -57,7 +57,7 @@ export function HotelCard({ hotel, onClick }: HotelCardProps) {
         mb: 2,
         borderRadius: 3,
         mx: 1,
-        height: { xs: 'auto', md: 300 },
+        height: { xs: 'auto', md: 355 },
         boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
         border: '1px solid rgba(148, 163, 184, 0.1)',
         background: 'linear-gradient(to bottom, #ffffff 0%, #fafafa 100%)',

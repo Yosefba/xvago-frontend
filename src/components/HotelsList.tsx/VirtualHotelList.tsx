@@ -13,7 +13,7 @@ interface VirtualHotelListProps {
   isDialogOpen?: boolean;
 }
 
-const DESKTOP_ITEM_SIZE = 300;
+const DESKTOP_ITEM_SIZE = 355;
 const MOBILE_ITEM_SIZE = 550;
 const OVERSCAN = 5;
 const SCROLL_THRESHOLD = 800;
