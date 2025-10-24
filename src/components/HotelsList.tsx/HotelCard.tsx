@@ -5,9 +5,10 @@ import { HotelDto } from '../../types/searchResultDto';
 
 interface HotelCardProps {
   hotel: HotelDto;
-  onClick: (code: number) => void;
+  onClick: (hid: number) => void;
 }
-export function HotelCard({ hotel }: HotelCardProps) {
+
+export function HotelCard({ hotel, onClick }: HotelCardProps) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isFavorite, setIsFavorite] = useState(false);
 
@@ -55,17 +56,18 @@ export function HotelCard({ hotel }: HotelCardProps) {
         flexDirection: { xs: 'column', md: 'row' },
         mb: 2,
         mx: { xs: 1, sm: 0 },
-        borderRadius: 2,
+        borderRadius: 1,
         boxShadow: '0 1px 3px rgba(0,0,0,0.12)',
         transition: 'box-shadow 0.2s',
         '&:hover': {
           boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
         },
+        height: { xs: 'auto', md: 330 },
       }}
     >
       <Box sx={{ position: 'relative', width: { xs: '100%', md: 300 }, height: { xs: 250, md: 'auto' }, flexShrink: 0 }}>
         <img
-          src={hotel.images[currentImageIndex].replace('{size}', 'x500')}
+          src={hotel.images[currentImageIndex]?.replace('{size}', '768x1024')}
           alt={hotel.name}
           style={{
             width: '100%',
@@ -336,6 +338,7 @@ export function HotelCard({ hotel }: HotelCardProps) {
                   backgroundColor: '#FFC700',
                 },
               }}
+              onClick={onClick.bind(null, hotel.hid)}
             >
               Show all rooms
             </Box>

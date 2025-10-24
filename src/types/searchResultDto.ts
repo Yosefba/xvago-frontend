@@ -9,6 +9,14 @@ export interface SearchResultDto {
 
   /** Array of hotels returned for the current page. */
   hotels: HotelDto[];
+
+  pagination: {
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  };
+
+  searchId: string;
 }
 
 export interface SearchResultChatDto {

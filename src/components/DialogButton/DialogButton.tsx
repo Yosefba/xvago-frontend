@@ -49,7 +49,7 @@ export const DialogButton = (props: DialogButtonProps) => {
   }>();
 
   const { open, loading, fetchedData, selectedHotel, openDialog, closeDialog, goBackFromDetail, goBackFromPayment, setSelectedHotel } =
-    useHotelsDialog({ chatId, messageId, id, metadata, initialData: props as any });
+    useHotelsDialog({ chatId, messageId, id, metadata, initialData: data });
 
   // Booking logic (unchanged, but now lives directly in the component
   const { clientSecret, loading: bookingLoading, error: bookingError, book, reset: resetBooking, bookingRef } = useBooking();
@@ -62,9 +62,10 @@ export const DialogButton = (props: DialogButtonProps) => {
   const handleBack = clientSecret ? goBackFromPayment : goBackFromDetail;
 
   // Derived values (pure, inexpensive)
-  const firstImage = fetchedData?.data?.hotels?.[0]?.images.at(0) ?? '';
+  const firstImage = (data || fetchedData)?.hotels?.[0]?.images.at(0) ?? '';
   const dialogTitle = selectedHotel?.hotel?.name || metadata.destination;
 
+  console.log(fetchedData);
   // Render
   return (
     <>
@@ -122,16 +123,16 @@ export const DialogButton = (props: DialogButtonProps) => {
           <LoadingOverlay open={bookingLoading || loading} />
 
           {/* 1️⃣ Hotel list */}
-          {!hotelId && <HotelList hotels={fetchedData?.data?.hotels} />}
+          {!hotelId && <HotelList hotels={fetchedData?.hotels} />}
 
           {/* 2️⃣ Hotel detail */}
           {hotelId && !clientSecret && (
             <HotelDetail
               onBack={goBackFromDetail}
               onBook={book}
-              checkIn={fetchedData.metadata.check_in}
-              checkOut={fetchedData.metadata.check_out}
-              guests={fetchedData.metadata.guests}
+              checkIn={metadata.check_in}
+              checkOut={metadata.check_out}
+              guests={metadata.guests}
             />
           )}
 
@@ -142,7 +143,7 @@ export const DialogButton = (props: DialogButtonProps) => {
         </DialogContent>
 
         {/* Footer – only when nothing else is rendered (kept for future actions) */}
-        {!hotelId && !clientSecret && !fetchedData?.data?.hotels?.length && (
+        {!hotelId && !clientSecret && !fetchedData?.hotels?.length && (
           <DialogActions
             sx={{
               p: 2,

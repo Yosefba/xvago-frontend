@@ -4,6 +4,7 @@ import { HotelCard } from '../HotelsList.tsx/HotelCard';
 import { HotelListItem } from '../../types/responses';
 import { useNavigate } from 'react-router-dom';
 import { HotelDto } from '../../types/searchResultDto';
+import { VirtualHotelList } from '../HotelsList.tsx/VirtualHotelList';
 
 export interface HotelListProps {
   hotels: HotelDto[];
@@ -14,29 +15,12 @@ export interface HotelListProps {
  * `hotels` array is usually static for a given dialog instance.
  */
 export const HotelList = memo(function HotelList({ hotels }: HotelListProps) {
-  const navigate = useNavigate();
-
-  const handleClick = useCallback(
-    (code: number) => {
-      navigate(`./${code}`);
-    },
-    [navigate],
-  );
+  if (!hotels) {
+    return null;
+  }
   return (
-    <Box
-      sx={{
-        display: 'grid',
-        gridTemplateColumns: {
-          xs: '1fr',
-          sm: 'repeat(1, 1fr)',
-          md: 'repeat(1, 1fr)',
-        },
-        gap: 2,
-      }}
-    >
-      {hotels?.map(hotel => (
-        <HotelCard key={hotel.id} hotel={hotel} onClick={handleClick} />
-      ))}
+    <Box>
+      <VirtualHotelList hotels={hotels} onLoadMore={() => {}} hasMore={false} isLoading={false} />
     </Box>
   );
 });

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { getHotels } from '../../api/hotelApi';
+import { hotelsSearch } from '../../api/hotelApi';
 import { getHotelDetailsResponse } from '../../types/responses';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ApiHotels } from '../../types/booking-api';
@@ -23,12 +23,12 @@ export function useHotelsDialog({
   messageId: string | undefined;
   id: string;
   metadata: DialogButtonProps['metadata'];
-  initialData: SearchResultChatDto;
+  initialData: SearchResultDto;
 }) {
   const open = useMemo(() => messageId === id, [messageId, id]);
   const navigate = useNavigate();
   const { hotelId } = useParams<{ hotelId?: string }>();
-  const [fetchedData, setFetchedData] = useState<SearchResultChatDto>(initialData);
+  const [fetchedData, setFetchedData] = useState<SearchResultDto>(initialData);
   const [selectedHotel, setSelectedHotel] = useState<getHotelDetailsResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const lastOpenedHotelRef = useRef<string | undefined>(undefined);
@@ -38,11 +38,11 @@ export function useHotelsDialog({
 
   // – fetch hotels only once when we first open the dialog -----------------
   useEffect(() => {
-    if (!open || fetchedData?.data?.hotels?.length) return;
+    if (!open || fetchedData?.hotels?.length) return;
 
     let abort = false;
     setLoading(true);
-    getHotels(metadata)
+    hotelsSearch(metadata)
       .then(r => !abort && setFetchedData(r))
       .catch(err => console.error('fetch hotels', err))
       .finally(() => !abort && setLoading(false));
@@ -50,7 +50,7 @@ export function useHotelsDialog({
     return () => {
       abort = true;
     };
-  }, [open, fetchedData?.data?.hotels?.length, metadata, initialData]);
+  }, [open, fetchedData?.hotels?.length, metadata, initialData]);
 
   // Detect when hotelId changes from defined to undefined (navigating back)
   useEffect(() => {
