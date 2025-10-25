@@ -11,6 +11,7 @@ interface VirtualHotelListProps {
   hasMore: boolean;
   isLoading: boolean;
   isDialogOpen?: boolean;
+  scrollKey?: string;
 }
 
 const DESKTOP_ITEM_SIZE = 355;
@@ -24,9 +25,9 @@ export const VirtualHotelList = memo(function VirtualHotelList({
   hasMore,
   isLoading,
   isDialogOpen,
+  scrollKey,
 }: VirtualHotelListProps) {
   const scrollElementRef = useRef<HTMLDivElement>(null);
-  const savedScrollPosition = useRef(0);
   const scrollPositionRestored = useRef(false);
   const navigate = useNavigate();
 
@@ -47,11 +48,58 @@ export const VirtualHotelList = memo(function VirtualHotelList({
     overscan: OVERSCAN,
   });
 
+  // Helper functions for scroll position persistence
+  const getStorageKey = useCallback(() => {
+    return scrollKey ? `hotel-list-scroll-${scrollKey}` : null;
+  }, [scrollKey]);
+
+  const saveScrollPosition = useCallback(
+    (position: number) => {
+      const key = getStorageKey();
+      if (key) {
+        try {
+          sessionStorage.setItem(key, position.toString());
+        } catch (error) {
+          console.warn('Failed to save scroll position:', error);
+        }
+      }
+    },
+    [getStorageKey],
+  );
+
+  const getSavedScrollPosition = useCallback((): number => {
+    const key = getStorageKey();
+    if (!key) return 0;
+
+    try {
+      const saved = sessionStorage.getItem(key);
+      return saved ? parseInt(saved, 10) : 0;
+    } catch (error) {
+      console.warn('Failed to get saved scroll position:', error);
+      return 0;
+    }
+  }, [getStorageKey]);
+
+  const clearScrollPosition = useCallback(() => {
+    const key = getStorageKey();
+    if (key) {
+      try {
+        sessionStorage.removeItem(key);
+      } catch (error) {
+        console.warn('Failed to clear scroll position:', error);
+      }
+    }
+  }, [getStorageKey]);
+
   const handleHotelClick = useCallback(
     (hotelId: number) => {
+      // Save current scroll position before navigating
+      if (scrollElementRef.current) {
+        saveScrollPosition(scrollElementRef.current.scrollTop);
+      }
       navigate(`./${hotelId}`);
     },
-    [navigate],
+    [navigate, saveScrollPosition],
   );
 
   // Restore scroll position on mount
@@ -60,25 +108,26 @@ export const VirtualHotelList = memo(function VirtualHotelList({
       return;
     }
 
-    if (savedScrollPosition.current > 0) {
+    const savedPosition = getSavedScrollPosition();
+    if (savedPosition > 0) {
       requestAnimationFrame(() => {
         if (scrollElementRef.current) {
-          scrollElementRef.current.scrollTop = savedScrollPosition.current;
+          scrollElementRef.current.scrollTop = savedPosition;
           scrollPositionRestored.current = true;
         }
       });
     } else {
       scrollPositionRestored.current = true;
     }
-  }, [hotels.length]);
+  }, [hotels.length, getSavedScrollPosition]);
 
   // Reset scroll position when dialog closes
   useEffect(() => {
     if (isDialogOpen === false) {
-      savedScrollPosition.current = 0;
+      clearScrollPosition();
       scrollPositionRestored.current = false;
     }
-  }, [isDialogOpen]);
+  }, [isDialogOpen, clearScrollPosition]);
 
   // Infinite scroll handler
   useEffect(() => {
@@ -88,8 +137,8 @@ export const VirtualHotelList = memo(function VirtualHotelList({
     const handleScroll = () => {
       const { scrollTop, scrollHeight, clientHeight } = scrollElement;
 
-      // Save scroll position in memory
-      savedScrollPosition.current = scrollTop;
+      // Save scroll position to sessionStorage
+      saveScrollPosition(scrollTop);
 
       // Trigger load more when near bottom
       if (hasMore && !isLoading) {
@@ -102,7 +151,7 @@ export const VirtualHotelList = memo(function VirtualHotelList({
 
     scrollElement.addEventListener('scroll', handleScroll, { passive: true });
     return () => scrollElement.removeEventListener('scroll', handleScroll);
-  }, [hasMore, isLoading, onLoadMore]);
+  }, [hasMore, isLoading, onLoadMore, saveScrollPosition]);
 
   const virtualItems = rowVirtualizer.getVirtualItems();
   const totalSize = rowVirtualizer.getTotalSize();
@@ -120,7 +169,7 @@ export const VirtualHotelList = memo(function VirtualHotelList({
         position: 'relative',
         WebkitOverflowScrolling: 'touch',
         '&::-webkit-scrollbar': {
-          width: '8px',
+          ...(!isMobile && { width: '8px' }),
         },
         '&::-webkit-scrollbar-track': {
           background: 'transparent',

@@ -8,7 +8,8 @@ import { HotelPageDto } from '../../types/hotelPageDto';
 import { DescriptionItem, RoomOccupancyConfig } from '../../types/general';
 import ImageGallery from './ImageGallery';
 import HotelPageHeader from './HotelPageHeader';
-import HotelAmenities, { getAmenityIcon } from './HotelAmenities';
+import HotelAmenities from './HotelAmenities';
+import { getAmenityIcon } from '../../utils/amenityIconMapping';
 
 interface HotelDetailProps {
   onBack?: () => void;
@@ -183,7 +184,7 @@ const HotelDetail: React.FC<HotelDetailProps> = ({ onBack, onBook, checkIn, chec
                 rating={hotel.starRating}
                 distanceFromCenter=""
                 distanceFromLandmark=""
-                priceFrom={parseInt(hotel.showPrice ?? '0')}
+                priceFrom={parseInt('0')}
               />
             </Box>
           </Grid>
@@ -308,37 +309,40 @@ const HotelDetail: React.FC<HotelDetailProps> = ({ onBack, onBook, checkIn, chec
                     Popular amenities
                   </Typography>
                   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25, mb: 2 }}>
-                    {getPreviewAmenities(hotel?.amenities || []).map((amenity, index) => (
-                      <Box
-                        key={index}
-                        sx={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 1.25,
-                          color: '#6b7280',
-                          fontSize: '0.875rem',
-                          fontWeight: 500,
-                          transition: 'all 0.2s ease',
-                          '&:hover': {
-                            color: '#374151',
-                          },
-                        }}
-                      >
+                    {getPreviewAmenities(hotel?.amenities || []).map((amenity, index) => {
+                      const Icon = getAmenityIcon(amenity);
+                      return (
                         <Box
+                          key={index}
                           sx={{
-                            color: theme.palette.primary.main,
-                            flexShrink: 0,
                             display: 'flex',
                             alignItems: 'center',
-                            justifyContent: 'center',
-                            transition: 'color 0.2s ease',
+                            gap: 1.25,
+                            color: '#6b7280',
+                            fontSize: '0.875rem',
+                            fontWeight: 500,
+                            transition: 'all 0.2s ease',
+                            '&:hover': {
+                              color: '#374151',
+                            },
                           }}
                         >
-                          {getAmenityIcon(amenity)}
+                          <Box
+                            sx={{
+                              color: theme.palette.primary.main,
+                              flexShrink: 0,
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              transition: 'color 0.2s ease',
+                            }}
+                          >
+                            <Icon />
+                          </Box>
+                          <span>{amenity}</span>
                         </Box>
-                        <span>{amenity}</span>
-                      </Box>
-                    ))}
+                      );
+                    })}
                   </Box>
                   <Button
                     onClick={scrollToAmenities}

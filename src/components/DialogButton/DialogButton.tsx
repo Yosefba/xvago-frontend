@@ -148,7 +148,14 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
           {/* <LoadingOverlay open={bookingLoading || loading} /> */}
 
           {!hotelId && (
-            <HotelList hotels={allHotels} onLoadMore={loadMoreHotels} hasMore={hasMore} isLoading={loadingMore} isDialogOpen={open} />
+            <HotelList
+              hotels={allHotels}
+              onLoadMore={loadMoreHotels}
+              hasMore={hasMore}
+              isLoading={loadingMore}
+              isDialogOpen={open}
+              scrollKey={`${chatId}-${messageId}`}
+            />
           )}
 
           {hotelId && !clientSecret && (

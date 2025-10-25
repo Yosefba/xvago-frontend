@@ -9,6 +9,7 @@ export interface HotelListProps {
   hasMore: boolean;
   isLoading: boolean;
   isDialogOpen?: boolean;
+  scrollKey?: string;
 }
 
 /**
@@ -24,6 +25,7 @@ export const HotelList = memo(function HotelList({
   hasMore,
   isLoading,
   isDialogOpen,
+  scrollKey,
 }: HotelListProps) {
   if (!hotels || hotels.length === 0) {
     return null;
@@ -37,6 +39,7 @@ export const HotelList = memo(function HotelList({
         hasMore={hasMore}
         isLoading={isLoading}
         isDialogOpen={isDialogOpen}
+        scrollKey={scrollKey}
       />
     </Box>
   );

@@ -19,25 +19,32 @@ export const waitForSearchCompletion = async (searchId: string, token?: string):
   const headers: Record<string, string> = {};
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
-  while (true) {
-    await new Promise(resolve => setTimeout(resolve, 500));
-
+  const checkStatus = async () => {
     const statusResp = await axios.post<SearchStatus>(
       `${import.meta.env.VITE_REACT_APP_API_URL}/api/hotels/chat-search/status`,
       { searchId },
-      {
-        headers,
-        withCredentials: true,
-      },
+      { headers, withCredentials: true },
     );
+    return statusResp.data;
+  };
 
-    const status = statusResp.data;
+  // Check immediately — maybe it’s done (cached)
+  let status = await checkStatus();
+  if (status.status === 'completed') return;
+  if (status.status === 'failed') throw new Error(status.message || 'Search failed');
 
-    if (status.status === 'completed') {
-      return;
-    } else if (status.status === 'failed') {
-      throw new Error(status.message || 'Search failed');
-    }
+  // Then poll with exponential backoff
+  let delay = 500;
+  while (true) {
+    console.log('oh no');
+    await new Promise(resolve => setTimeout(resolve, delay));
+    status = await checkStatus();
+
+    if (status.status === 'completed') return;
+    if (status.status === 'failed') throw new Error(status.message || 'Search failed');
+
+    // Optional: exponential backoff up to a limit
+    delay = Math.min(delay * 1.2, 5000);
   }
 };
 

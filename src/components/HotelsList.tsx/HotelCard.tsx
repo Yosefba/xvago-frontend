@@ -78,7 +78,6 @@ export function HotelCard({ hotel, onClick }: HotelCardProps) {
         '&:hover': {
           boxShadow: '0 12px 40px rgba(59, 130, 246, 0.15)',
           borderColor: 'rgba(59, 130, 246, 0.3)',
-          transform: 'translateY(-2px)',
           '&::before': {
             opacity: 1,
           },

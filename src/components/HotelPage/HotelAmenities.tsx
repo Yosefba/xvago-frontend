@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box, Typography, Grid, Paper, useTheme } from '@mui/material';
-import { Wifi, Car, Utensils, Accessibility, Dumbbell, Coffee, Bell, Wind } from 'lucide-react';
+import { getAmenityIcon } from '../../utils/amenityIconMapping';
 
 interface AmenityGroup {
   groupName: string;
@@ -11,20 +11,6 @@ interface HotelAmenitiesProps {
   amenities: AmenityGroup[];
   amenitiesRef?: React.Ref<HTMLDivElement>;
 }
-
-export const getAmenityIcon = (amenity: string) => {
-  const lowerAmenity = amenity.toLowerCase();
-  const iconSize = 18;
-  if (lowerAmenity.includes('wifi') || lowerAmenity.includes('internet')) return <Wifi size={iconSize} />;
-  if (lowerAmenity.includes('parking')) return <Car size={iconSize} />;
-  if (lowerAmenity.includes('restaurant') || lowerAmenity.includes('dining')) return <Utensils size={iconSize} />;
-  if (lowerAmenity.includes('accessible') || lowerAmenity.includes('wheelchair')) return <Accessibility size={iconSize} />;
-  if (lowerAmenity.includes('fitness') || lowerAmenity.includes('gym')) return <Dumbbell size={iconSize} />;
-  if (lowerAmenity.includes('breakfast') || lowerAmenity.includes('cafe')) return <Coffee size={iconSize} />;
-  if (lowerAmenity.includes('service') || lowerAmenity.includes('concierge')) return <Bell size={iconSize} />;
-  if (lowerAmenity.includes('air') || lowerAmenity.includes('ac')) return <Wind size={iconSize} />;
-  return null;
-};
 
 const HotelAmenities: React.FC<HotelAmenitiesProps> = ({ amenities, amenitiesRef }) => {
   const theme = useTheme();
@@ -75,52 +61,55 @@ const HotelAmenities: React.FC<HotelAmenitiesProps> = ({ amenities, amenitiesRef
                   {group.groupName}
                 </Typography>
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                  {group.features.map((feature, featureIndex) => (
-                    <Box
-                      key={featureIndex}
-                      sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 1,
-                        color: theme.palette.text.secondary,
-                        fontSize: '0.9rem',
-                        fontWeight: 500,
-                        transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-                        cursor: 'default',
-                        '&:hover': {
-                          color: theme.palette.primary.main,
-                        },
-                      }}
-                    >
+                  {group.features.map((feature, featureIndex) => {
+                    const Icon = getAmenityIcon(feature);
+                    return (
                       <Box
+                        key={featureIndex}
                         sx={{
-                          width: 24, // fixed width to align with other icons
-                          height: 24, // match your icon size
-                          color: theme.palette.primary.main,
                           display: 'flex',
                           alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
-                          transition: 'transform 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                          gap: 1,
+                          color: theme.palette.text.secondary,
+                          fontSize: '0.9rem',
+                          fontWeight: 500,
+                          transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                          cursor: 'default',
                           '&:hover': {
-                            transform: 'scale(1.1)',
+                            color: theme.palette.primary.main,
                           },
                         }}
                       >
-                        {getAmenityIcon(feature) || null}
+                        <Box
+                          sx={{
+                            width: 24, // fixed width to align with other icons
+                            height: 24, // match your icon size
+                            color: theme.palette.primary.main,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0,
+                            transition: 'transform 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                            '&:hover': {
+                              transform: 'scale(1.1)',
+                            },
+                          }}
+                        >
+                          <Icon />
+                        </Box>
+                        <Typography
+                          component="span"
+                          sx={{
+                            fontSize: '0.9rem',
+                            fontWeight: 500,
+                            color: 'inherit',
+                          }}
+                        >
+                          {feature}
+                        </Typography>
                       </Box>
-                      <Typography
-                        component="span"
-                        sx={{
-                          fontSize: '0.9rem',
-                          fontWeight: 500,
-                          color: 'inherit',
-                        }}
-                      >
-                        {feature}
-                      </Typography>
-                    </Box>
-                  ))}
+                    );
+                  })}
                 </Box>
               </Box>
             </Grid>

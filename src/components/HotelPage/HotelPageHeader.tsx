@@ -390,6 +390,7 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
             disabled={isLoading}
             sx={{
               fontSize: { xs: '15px', sm: '16px' },
+              background: 'linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%)',
               fontWeight: 600,
               textTransform: 'none',
               padding: { xs: '12px 28px', sm: '14px 36px' },
