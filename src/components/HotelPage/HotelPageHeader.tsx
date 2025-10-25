@@ -19,7 +19,7 @@ interface HotelCardProps {
   isLoading?: boolean;
 }
 
-const HotelCard: React.FC<HotelCardProps> = ({
+const HotelPageHeader: React.FC<HotelCardProps> = ({
   name,
   address,
   rating,
@@ -423,4 +423,4 @@ const HotelCard: React.FC<HotelCardProps> = ({
   );
 };
 
-export default HotelCard;
+export default HotelPageHeader;

@@ -103,7 +103,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
             height: isFullScreen ? '100%' : '100vh',
             maxHeight: isFullScreen ? '100%' : '100vh',
             borderRadius: 0,
-            backgroundColor: theme.palette.background.default,
+            backgroundColor: '#fafbfc',
             display: 'flex',
             flexDirection: 'column',
           },

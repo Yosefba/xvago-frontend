@@ -218,7 +218,7 @@ const ImageGallery: React.FC<{ rawImages: string[] }> = ({ rawImages }) => {
             }}
           >
             <img
-              src={images[currentImageIndex]}
+              src={images[currentImageIndex].replace('640x400', '1920x')}
               style={{
                 maxWidth: '100%',
                 maxHeight: '100%',

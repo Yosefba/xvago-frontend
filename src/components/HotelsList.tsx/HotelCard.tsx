@@ -402,7 +402,7 @@ export function HotelCard({ hotel, onClick }: HotelCardProps) {
                 </Typography>
               )}
               <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5, color: '#0f172a', letterSpacing: '-0.02em' }}>
-                {/* EUR {hotel.discounted_price.toFixed(0)} */}
+                EUR {hotel.showPrice}
               </Typography>
               <Typography variant="body2" sx={{ color: '#64748b', fontSize: '0.75rem', textAlign: 'right', fontWeight: 500 }}>
                 {/* for {hotel.price_for_nights} nights for {hotel.price_for_guests} guests */}
