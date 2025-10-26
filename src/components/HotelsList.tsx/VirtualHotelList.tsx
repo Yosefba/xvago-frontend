@@ -163,6 +163,7 @@ export const VirtualHotelList = memo(function VirtualHotelList({
   return (
     <Box
       ref={scrollElementRef}
+      pt={8}
       sx={{
         height: '100%',
         overflow: 'auto',

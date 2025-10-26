@@ -7,6 +7,12 @@ export default defineConfig({
   plugins: [react()],
   optimizeDeps: {
     exclude: ['lucide-react'],
+    include: [
+      'yet-another-react-lightbox',
+      'yet-another-react-lightbox/plugins/thumbnails',
+      'yet-another-react-lightbox/plugins/zoom',
+      'yet-another-react-lightbox/plugins/fullscreen',
+    ],
   },
   server: {
     host: true

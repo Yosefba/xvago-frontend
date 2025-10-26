@@ -145,7 +145,7 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, checkIn, checkOut
           maxWidth: '1400px',
           margin: '0 auto',
           px: { xs: 1, sm: 2, md: 3 },
-          py: { xs: 2, md: 3 },
+          py: { xs: 2, md: 8 },
         }}
       >
         <Grid container spacing={{ xs: 2, md: 3 }}>
@@ -158,7 +158,9 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, checkIn, checkOut
           >
             <Box
               sx={{
-                borderRadius: '16px',
+                borderRadius: { xs: 0, md: 4 },
+                mx: { xs: -1, md: 0 },
+                my: { xs: -2, md: 0 },
                 overflow: 'hidden',
                 boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
                 transition: 'box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1)',

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Slide, useMediaQuery, useTheme } from '@mui/material';
+import { Box, Button, Dialog, DialogActions, DialogContent, IconButton, Slide, useMediaQuery, useTheme } from '@mui/material';
 import { ArrowBack, Close as CloseIcon } from '@mui/icons-material';
 import { useParams } from 'react-router-dom';
 import { TransitionProps } from '@mui/material/transitions';
@@ -109,31 +109,109 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
           },
         }}
       >
-        <DialogTitle
+        <Box
           sx={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            px: { xs: 0, md: 2 },
-            py: 0,
+            px: { xs: 1, md: 2 },
+            py: 1.5,
+            zIndex: 10,
+            pointerEvents: 'none',
           }}
-          variant="h6"
-          fontWeight={600}
         >
           {hotelId ? (
-            <IconButton onClick={handleBack} sx={{ color: theme => theme.palette.primary.main }}>
-              <ArrowBack />
+            <IconButton
+              onClick={handleBack}
+              sx={{
+                pointerEvents: 'auto',
+                backgroundColor: 'rgba(255, 255, 255, 0.85)',
+                backdropFilter: 'blur(8px)',
+                color: 'text.secondary',
+                border: '1px solid',
+                borderColor: 'rgba(0, 0, 0, 0.08)',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
+                transition: 'all 0.2s ease-in-out',
+                '&:hover': {
+                  backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                  borderColor: 'rgba(0, 0, 0, 0.12)',
+                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.08)',
+                  transform: 'translateY(-1px)',
+                },
+                '&:active': {
+                  transform: 'translateY(0)',
+                },
+              }}
+            >
+              <ArrowBack fontSize="small" />
             </IconButton>
           ) : (
             <Box sx={{ width: 40 }} />
           )}
 
-          {dialogTitle}
+          <Box
+            sx={{
+              position: 'absolute',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              backgroundColor: 'rgba(255, 255, 255, 0.85)',
+              backdropFilter: 'blur(8px)',
+              px: 2.5,
+              py: 0.75,
+              borderRadius: 2,
+              border: '1px solid',
+              borderColor: 'rgba(0, 0, 0, 0.08)',
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
+              maxWidth: { xs: '60%', sm: '50%', md: '40%' },
+            }}
+          >
+            <Box
+              component="span"
+              sx={{
+                fontSize: { xs: '0.875rem', sm: '0.9375rem' },
+                fontWeight: 500,
+                color: 'text.secondary',
+                letterSpacing: '0.01em',
+                display: 'block',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+                textAlign: 'center',
+              }}
+            >
+              {dialogTitle}
+            </Box>
+          </Box>
 
-          <IconButton onClick={handleClose} sx={{ color: 'common.white' }}>
-            <CloseIcon />
+          <IconButton
+            onClick={handleClose}
+            sx={{
+              pointerEvents: 'auto',
+              backgroundColor: 'rgba(255, 255, 255, 0.85)',
+              backdropFilter: 'blur(8px)',
+              color: 'text.secondary',
+              border: '1px solid',
+              borderColor: 'rgba(0, 0, 0, 0.08)',
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
+              transition: 'all 0.2s ease-in-out',
+              '&:hover': {
+                backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                borderColor: 'rgba(0, 0, 0, 0.12)',
+                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.08)',
+                transform: 'translateY(-1px)',
+              },
+              '&:active': {
+                transform: 'translateY(0)',
+              },
+            }}
+          >
+            <CloseIcon fontSize="small" />
           </IconButton>
-        </DialogTitle>
+        </Box>
 
         <DialogContent
           sx={{

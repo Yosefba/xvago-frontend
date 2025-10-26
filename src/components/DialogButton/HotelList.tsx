@@ -19,14 +19,7 @@ export interface HotelListProps {
  * The component passes through pagination callbacks to VirtualHotelList
  * which handles the actual infinite scroll implementation.
  */
-export const HotelList = memo(function HotelList({
-  hotels,
-  onLoadMore,
-  hasMore,
-  isLoading,
-  isDialogOpen,
-  scrollKey,
-}: HotelListProps) {
+export const HotelList = memo(function HotelList({ hotels, onLoadMore, hasMore, isLoading, isDialogOpen, scrollKey }: HotelListProps) {
   if (!hotels || hotels.length === 0) {
     return null;
   }
