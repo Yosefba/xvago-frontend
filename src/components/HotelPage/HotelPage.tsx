@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Box, Typography, Grid, Card, Button, Divider, Skeleton, Rating, useTheme, useMediaQuery, Tabs, Tab, Paper } from '@mui/material';
-import { ApiRate, Room } from '../../types/booking-api';
+
 import { useParams } from 'react-router-dom';
 import { getHotelPage } from '../../api/hotelApi';
 import HotelMapPreview from './LocationMap';
@@ -14,7 +14,7 @@ import { getAmenityIcon } from '../../utils/amenityIconMapping';
 
 interface HotelPageProps {
   onBack?: () => void;
-  onBook?: (rate: ApiRate) => void;
+  onBook?: (rate: any) => void;
   loading?: boolean;
   checkIn: string;
   checkOut: string;
@@ -28,12 +28,11 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, checkIn, checkOut
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [expandedRoom, setExpandedRoom] = useState<number | null>(null);
-  const [selectedRoom, setSelectedRoom] = useState<Room | undefined>();
   const [hotel, setHotel] = useState<HotelPageDto>();
   const [roomsInfo, setRoomsInfo] = useState<Map<string, { description: string }>>();
   const hid = Number(hotelId);
   const [loading, setLoading] = useState(false);
-  const [selectedRate, setSelectedRate] = useState<ApiRate | undefined>();
+  const [selectedRate, setSelectedRate] = useState<any | undefined>();
   const [value, setValue] = useState<number>();
   const amenitiesRef = React.useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -69,16 +68,6 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, checkIn, checkOut
     console.log(loading, hotel);
     return <HotelPageSkeleton />;
   }
-
-  const handleRoomSelect = (room: Room) => {
-    setSelectedRoom(room);
-    setSelectedRate(room.rates[0]);
-    setExpandedRoom(room.id);
-  };
-
-  const handleRateSelect = (rate: ApiRate) => {
-    setSelectedRate(rate);
-  };
 
   const handleExpandRoom = (roomId: number) => {
     setExpandedRoom(expandedRoom === roomId ? null : roomId);
@@ -373,7 +362,18 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, checkIn, checkOut
             </Box>
           </Grid>
           <Grid size={{ xs: 12 }} sx={{ order: { xs: 5, md: 4 } }}>
-            <RoomAvailability hid={hid} checkIn={checkIn} checkOut={checkOut} guests={guests} />
+            <RoomAvailability
+              hid={hid}
+              checkIn={checkIn}
+              checkOut={checkOut}
+              guests={guests}
+              onBook={(hash, roomName, price) => {
+                // Pass the hash to the booking handler
+                if (onBook) {
+                  onBook({ hash } as any);
+                }
+              }}
+            />
           </Grid>
           {/* Amenities Section - Full Width */}
           {hotel?.amenities && hotel.amenities.length > 0 && (

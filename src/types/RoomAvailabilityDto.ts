@@ -6,11 +6,11 @@ interface RoomDto {
   roomName: string;
   rates: RateDto[];
   images: string[];
-  // Bathroom type
   bathroom: string;
 }
 
 interface RateDto {
+  hash: string;
   allotment: number;
   bedding: string;
   net: string;

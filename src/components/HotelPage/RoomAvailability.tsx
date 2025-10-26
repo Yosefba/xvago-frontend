@@ -12,14 +12,13 @@ interface RoomAvailabilityProps {
   checkIn: string;
   checkOut: string;
   guests: RoomOccupancyConfig;
+  onBook?: (hash: string, roomName: string, price: string) => void;
 }
 
-export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn, checkOut, guests }) => {
+export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn, checkOut, guests, onBook }) => {
   const [roomsData, setRoomsData] = useState<RoomAvailabilityDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [expandedRooms, setExpandedRooms] = useState<Set<number>>(new Set());
-  const [selectedRoomIndex, setSelectedRoomIndex] = useState<number | null>(null);
-  const [selectedRateIndex, setSelectedRateIndex] = useState<number | null>(null);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const lightboxRef = useRef<PhotoSwipeLightbox | null>(null);
@@ -35,12 +34,6 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
       .then(data => {
         if (abort) return;
         setRoomsData(data);
-        if (data.roomsAvailable && data.roomsAvailable.length > 0) {
-          setSelectedRoomIndex(0);
-          if (data.roomsAvailable[0].rates.length > 0) {
-            setSelectedRateIndex(0);
-          }
-        }
       })
       .catch(err => console.error('Failed to fetch room availability:', err))
       .finally(() => !abort && setLoading(false));
@@ -87,10 +80,20 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
     });
   }, []);
 
-  const handleRoomSelect = useCallback((roomIndex: number, rateIndex: number) => {
-    setSelectedRoomIndex(roomIndex);
-    setSelectedRateIndex(rateIndex);
-  }, []);
+  const handleBookRate = useCallback(
+    (roomIndex: number, rateIndex: number) => {
+      if (!roomsData?.roomsAvailable) return;
+
+      const room = roomsData.roomsAvailable[roomIndex];
+      const rate = room.rates[rateIndex];
+
+      console.log(rate.hash, rate.net);
+      if (onBook) {
+        onBook(rate.hash, room.roomName, rate.net);
+      }
+    },
+    [roomsData, onBook],
+  );
 
   if (loading) {
     return <RoomAvailabilitySkeleton />;
@@ -119,7 +122,7 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
   }
 
   return (
-    <Box sx={{ width: '100%' }} ref={galleryRef}>
+    <Box sx={{ width: '100%', position: 'relative' }} ref={galleryRef}>
       <Typography
         variant="h5"
         sx={{
@@ -296,18 +299,45 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
                             {room.rates[0].allotment} room{room.rates[0].allotment !== 1 ? 's' : ''} left
                           </Typography>
                         </Box>
-                        <Box sx={{ textAlign: { xs: 'left', sm: 'right' } }}>
-                          <Typography
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, width: { xs: '100%', sm: 'auto' } }}>
+                          <Box sx={{ textAlign: { xs: 'left', sm: 'right' } }}>
+                            <Typography
+                              sx={{
+                                fontSize: '1.5rem',
+                                fontWeight: 700,
+                                color: '#1f2937',
+                                letterSpacing: '-0.02em',
+                              }}
+                            >
+                              EUR {room.rates[0].net}
+                            </Typography>
+                            <Typography sx={{ fontSize: '0.75rem', color: '#6b7280' }}>per night</Typography>
+                          </Box>
+                          <Button
+                            variant="contained"
+                            size="medium"
+                            onClick={() => handleBookRate(roomIndex, 0)}
+                            disabled={!onBook}
                             sx={{
-                              fontSize: '1.5rem',
-                              fontWeight: 700,
-                              color: '#1f2937',
-                              letterSpacing: '-0.02em',
+                              textTransform: 'none',
+                              fontWeight: 600,
+                              fontSize: '0.875rem',
+                              px: 3,
+                              py: 1.25,
+                              borderRadius: '10px',
+                              minWidth: '100px',
+                              boxShadow: '0 4px 12px rgba(56, 144, 252, 0.3)',
+                              '&:hover': {
+                                boxShadow: '0 6px 16px rgba(56, 144, 252, 0.4)',
+                              },
+                              '&:disabled': {
+                                backgroundColor: '#e5e7eb',
+                                color: '#9ca3af',
+                              },
                             }}
                           >
-                            EUR {room.rates[0].net}
-                          </Typography>
-                          <Typography sx={{ fontSize: '0.75rem', color: '#6b7280' }}>per night</Typography>
+                            Book
+                          </Button>
                         </Box>
                       </Box>
                     )}
@@ -340,11 +370,9 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
                     </Typography>
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
                       {room.rates.map((rate, rateIndex) => {
-                        const isSelected = selectedRoomIndex === roomIndex && selectedRateIndex === rateIndex;
                         return (
                           <Box
                             key={rateIndex}
-                            onClick={() => handleRoomSelect(roomIndex, rateIndex)}
                             sx={{
                               display: 'flex',
                               flexDirection: { xs: 'column', sm: 'row' },
@@ -352,14 +380,13 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
                               justifyContent: 'space-between',
                               gap: 2,
                               p: 2,
-                              backgroundColor: isSelected ? 'rgba(59, 130, 246, 0.04)' : '#f9fafb',
+                              backgroundColor: '#f9fafb',
                               borderRadius: 2,
-                              border: `1.5px solid ${isSelected ? '#3b82f6' : 'rgba(0, 0, 0, 0.05)'}`,
-                              cursor: 'pointer',
+                              border: '1.5px solid rgba(0, 0, 0, 0.05)',
                               transition: 'all 0.2s ease',
                               '&:hover': {
-                                backgroundColor: isSelected ? 'rgba(59, 130, 246, 0.06)' : '#f3f4f6',
-                                borderColor: isSelected ? '#3b82f6' : 'rgba(0, 0, 0, 0.1)',
+                                backgroundColor: '#f3f4f6',
+                                borderColor: 'rgba(0, 0, 0, 0.1)',
                               },
                             }}
                           >
@@ -383,10 +410,10 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
                             <Box
                               sx={{
                                 display: 'flex',
-                                flexDirection: { xs: 'row', sm: 'column' },
-                                alignItems: { xs: 'center', sm: 'flex-end' },
+                                flexDirection: { xs: 'row', sm: 'row' },
+                                alignItems: 'center',
                                 justifyContent: 'space-between',
-                                gap: { xs: 2, sm: 0 },
+                                gap: 2,
                                 width: { xs: '100%', sm: 'auto' },
                               }}
                             >
@@ -404,8 +431,10 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
                                 <Typography sx={{ fontSize: '0.75rem', color: '#6b7280' }}>per night</Typography>
                               </Box>
                               <Button
-                                variant={isSelected ? 'contained' : 'outlined'}
+                                variant="contained"
                                 size="small"
+                                onClick={() => handleBookRate(roomIndex, rateIndex)}
+                                disabled={!onBook}
                                 sx={{
                                   textTransform: 'none',
                                   fontWeight: 600,
@@ -414,16 +443,18 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
                                   py: 1,
                                   borderRadius: '8px',
                                   whiteSpace: 'nowrap',
-                                  backgroundColor: isSelected ? '#3b82f6' : 'transparent',
-                                  borderColor: isSelected ? '#3b82f6' : '#cbd5e1',
-                                  color: isSelected ? '#ffffff' : '#3b82f6',
+                                  minWidth: '80px',
+                                  boxShadow: '0 4px 12px rgba(56, 144, 252, 0.3)',
                                   '&:hover': {
-                                    backgroundColor: isSelected ? '#2563eb' : 'rgba(59, 130, 246, 0.04)',
-                                    borderColor: '#3b82f6',
+                                    boxShadow: '0 6px 16px rgba(56, 144, 252, 0.4)',
+                                  },
+                                  '&:disabled': {
+                                    backgroundColor: '#e5e7eb',
+                                    color: '#9ca3af',
                                   },
                                 }}
                               >
-                                {isSelected ? 'Selected' : 'Select'}
+                                Book
                               </Button>
                             </Box>
                           </Box>

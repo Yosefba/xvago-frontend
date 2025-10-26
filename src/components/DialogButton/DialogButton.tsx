@@ -66,7 +66,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
     hasMore,
   } = useHotelsDialog({ chatId, messageId, id, metadata, initialData: data });
 
-  const { clientSecret, loading: bookingLoading, error: bookingError, book, bookingRef } = useBooking();
+  const { clientSecret, loading: bookingLoading, error: bookingError, prebook, bookingRef } = useBooking();
 
   const [showHeader, setShowHeader] = React.useState(true);
   const lastScrollYRef = React.useRef(0);
@@ -284,7 +284,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
           {hotelId && !clientSecret && (
             <HotelPage
               onBack={goBackFromDetail}
-              onBook={book}
+              onBook={prebook}
               checkIn={metadata.check_in}
               checkOut={metadata.check_out}
               guests={metadata.guests}

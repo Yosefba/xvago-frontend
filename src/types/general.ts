@@ -24,3 +24,35 @@ export interface SearchResponse {
   status: 'accepted';
   message: string;
 }
+
+export interface PrebookResponse {
+  // Unique ID to retrieve cached rate
+  prebookId: string;
+
+  // Display information
+  rate: {
+    amount: string;
+    currency: string;
+    roomName: string;
+    meal: string;
+    hasBreakfast: boolean;
+    priceChanged: boolean;
+  };
+
+  // Cancellation info
+  cancellation: {
+    freeCancellationBefore: string | null;
+    policies: CancellationPolicySummary[];
+  };
+
+  // Metadata
+  expiresAt: string;
+  expiresInMinutes: number;
+}
+
+export interface CancellationPolicySummary {
+  startAt: string | null;
+  endAt: string | null;
+  amountCharge: string;
+  amountShow: string;
+}
