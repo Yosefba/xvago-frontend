@@ -334,21 +334,23 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
                 width: { xs: 48, sm: 52 },
                 height: { xs: 48, sm: 52 },
                 border: '1.5px solid',
-                borderColor: isFavorite ? '#ef5350' : '#e0e0e0',
+                borderColor: isFavorite ? '#ef5350' : '#e2e8f0',
                 borderRadius: '10px',
-                backgroundColor: isFavorite ? 'rgba(239, 83, 80, 0.04)' : 'transparent',
+                backgroundColor: isFavorite ? 'rgba(239, 83, 80, 0.04)' : '#ffffff',
+                boxShadow: isFavorite ? 'none' : '0 1px 3px rgba(0, 0, 0, 0.05)',
                 transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
                 '&:hover': {
-                  backgroundColor: isFavorite ? 'rgba(239, 83, 80, 0.08)' : '#f5f5f5',
-                  borderColor: isFavorite ? '#e53935' : '#bdbdbd',
-                  transform: 'scale(1.05)',
+                  backgroundColor: isFavorite ? 'rgba(239, 83, 80, 0.08)' : '#f8fafc',
+                  borderColor: isFavorite ? '#e53935' : '#cbd5e1',
+                  transform: 'translateY(-2px)',
+                  boxShadow: isFavorite ? '0 2px 8px rgba(239, 83, 80, 0.15)' : '0 4px 12px rgba(0, 0, 0, 0.08)',
                 },
                 '&:focus-visible': {
                   outline: '2px solid #1976D2',
                   outlineOffset: '2px',
                 },
                 '&:active': {
-                  transform: 'scale(0.95)',
+                  transform: 'translateY(0)',
                 },
               }}
             >
@@ -372,7 +374,7 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
                 <FavoriteBorder
                   sx={{
                     fontSize: { xs: 22, sm: 24 },
-                    color: '#9e9e9e',
+                    color: '#64748b',
                   }}
                 />
               )}
@@ -389,17 +391,19 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
             disabled={isLoading}
             sx={{
               fontSize: { xs: '15px', sm: '16px' },
-              background: 'linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%)',
+              background: '#3b82f6',
+              color: '#ffffff',
               fontWeight: 600,
               textTransform: 'none',
               padding: { xs: '12px 28px', sm: '14px 36px' },
               borderRadius: '10px',
-              boxShadow: '0 2px 8px rgba(253, 216, 53, 0.3)',
+              boxShadow: '0 2px 8px rgba(59, 130, 246, 0.2)',
               flex: 1,
               minWidth: { xs: 'auto', sm: '160px' },
               transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
               '&:hover': {
-                boxShadow: '0 4px 12px rgba(21, 121, 214, 0.4)',
+                background: '#2563eb',
+                boxShadow: '0 4px 16px rgba(59, 130, 246, 0.3)',
                 transform: 'translateY(-2px)',
               },
               '&:active': {

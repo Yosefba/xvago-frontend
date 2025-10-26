@@ -372,7 +372,9 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, checkIn, checkOut
               )}
             </Box>
           </Grid>
-
+          <Grid size={{ xs: 12 }} sx={{ order: { xs: 5, md: 4 } }}>
+            <RoomAvailability hid={hid} checkIn={checkIn} checkOut={checkOut} guests={guests} />
+          </Grid>
           {/* Amenities Section - Full Width */}
           {hotel?.amenities && hotel.amenities.length > 0 && (
             <Grid size={{ xs: 12 }} sx={{ order: { xs: 5, md: 4 } }} ref={amenitiesRef}>
@@ -380,7 +382,6 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, checkIn, checkOut
             </Grid>
           )}
         </Grid>
-        <RoomAvailability hid={hid} checkIn={checkIn} checkOut={checkOut} guests={guests} />
       </Box>
     </Box>
   );

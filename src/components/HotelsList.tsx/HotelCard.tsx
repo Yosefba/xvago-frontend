@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Card, CardContent, Box, Typography, IconButton, Chip } from '@mui/material';
 import { Heart, ChevronLeft, ChevronRight, Wifi, Car, Utensils, Accessibility, User, CreditCard } from 'lucide-react';
 import { HotelDto } from '../../types/searchResultDto';
+import HotelImageGallery from './HotelImageGallery';
 
 interface HotelCardProps {
   hotel: HotelDto;
@@ -84,150 +85,7 @@ export function HotelCard({ hotel, onClick }: HotelCardProps) {
         },
       }}
     >
-      <Box
-        sx={{ position: 'relative', width: { xs: '100%', md: 300 }, height: { xs: 250, md: 'auto' }, flexShrink: 0, overflow: 'hidden' }}
-      >
-        <img
-          src={hotel.images[currentImageIndex].replace('{size}', 'x500')}
-          alt={hotel.name}
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            transition: 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)',
-          }}
-          onMouseEnter={e => (e.currentTarget.style.transform = 'scale(1.05)')}
-          onMouseLeave={e => (e.currentTarget.style.transform = 'scale(1)')}
-        />
-
-        <IconButton
-          onClick={toggleFavorite}
-          sx={{
-            position: 'absolute',
-            top: 12,
-            left: 12,
-            backgroundColor: 'rgba(255, 255, 255, 0.95)',
-            backdropFilter: 'blur(8px)',
-            '&:hover': {
-              backgroundColor: 'white',
-              transform: 'scale(1.1)',
-            },
-            width: 36,
-            height: 36,
-            transition: 'all 0.2s ease',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-          }}
-        >
-          <Heart size={20} fill={isFavorite ? '#FF6B6B' : 'none'} color={isFavorite ? '#FF6B6B' : '#333'} />
-        </IconButton>
-
-        {/* {hotel.max_occupancy && (
-          <Chip
-            icon={<User size={14} />}
-            label={`${hotel.max_occupancy}`}
-            size="small"
-            sx={{
-              position: 'absolute',
-              top: 12,
-              right: 12,
-              backgroundColor: 'rgba(255, 255, 255, 0.95)',
-              backdropFilter: 'blur(8px)',
-              fontWeight: 600,
-              fontSize: '0.75rem',
-              boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-              '& .MuiChip-icon': {
-                marginLeft: '8px',
-              },
-            }}
-          />
-        )} */}
-
-        {/* {hotel.special_offer && (
-          <Box
-            sx={{
-              position: 'absolute',
-              top: '50%',
-              left: 0,
-              transform: 'translateY(-50%) rotate(-45deg)',
-              transformOrigin: 'left center',
-              background: 'linear-gradient(135deg, #ec4899 0%, #ef4444 100%)',
-              color: 'white',
-              padding: '4px 40px',
-              fontSize: '0.7rem',
-              fontWeight: 700,
-              textAlign: 'center',
-              boxShadow: '0 4px 12px rgba(236, 72, 153, 0.4)',
-              letterSpacing: '0.5px',
-            }}
-          >
-            {hotel.special_offer}
-          </Box>
-        )} */}
-
-        {imageCount > 1 && (
-          <>
-            <IconButton
-              onClick={prevImage}
-              sx={{
-                position: 'absolute',
-                left: 8,
-                top: '50%',
-                transform: 'translateY(-50%)',
-                backgroundColor: 'rgba(255,255,255,0.95)',
-                backdropFilter: 'blur(8px)',
-                '&:hover': {
-                  backgroundColor: 'white',
-                  transform: 'translateY(-50%) scale(1.1)',
-                },
-                width: 32,
-                height: 32,
-                transition: 'all 0.2s ease',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-              }}
-            >
-              <ChevronLeft size={20} />
-            </IconButton>
-            <IconButton
-              onClick={nextImage}
-              sx={{
-                position: 'absolute',
-                right: 8,
-                top: '50%',
-                transform: 'translateY(-50%)',
-                backgroundColor: 'rgba(255,255,255,0.95)',
-                backdropFilter: 'blur(8px)',
-                '&:hover': {
-                  backgroundColor: 'white',
-                  transform: 'translateY(-50%) scale(1.1)',
-                },
-                width: 32,
-                height: 32,
-                transition: 'all 0.2s ease',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-              }}
-            >
-              <ChevronRight size={20} />
-            </IconButton>
-            <Typography
-              sx={{
-                position: 'absolute',
-                bottom: 12,
-                right: 12,
-                backgroundColor: 'rgba(15, 23, 42, 0.85)',
-                backdropFilter: 'blur(8px)',
-                color: 'white',
-                padding: '4px 10px',
-                borderRadius: 2,
-                fontSize: '0.75rem',
-                fontWeight: 600,
-                boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
-              }}
-            >
-              {currentImageIndex + 1} / {imageCount}
-            </Typography>
-          </>
-        )}
-      </Box>
+      <HotelImageGallery hotel={hotel} isFavorite={false} onToggleFavorite={() => {}} />
 
       <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
         <CardContent sx={{ flex: 1, pb: 1, p: { xs: 2, md: 2 } }}>
@@ -411,42 +269,20 @@ export function HotelCard({ hotel, onClick }: HotelCardProps) {
               component="button"
               onClick={onClick.bind(null, hotel.hid)}
               sx={{
-                background: 'linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%)',
-                color: '#ffffff',
-                border: 'none',
+                background: 'transparent',
+                color: '#3b82f6',
+                border: '1.5px solid #e2e8f0',
                 borderRadius: 2,
                 padding: { xs: '12px 20px', sm: '10px 24px' },
-                fontWeight: 700,
+                fontWeight: 600,
                 fontSize: { xs: '0.875rem', sm: '0.9rem' },
                 cursor: 'pointer',
                 width: { xs: 'auto', sm: '100%' },
-                minWidth: { xs: '140px', sm: 'auto' },
-                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                boxShadow: '0 4px 12px rgba(59, 130, 246, 0.3)',
-                letterSpacing: '0.02em',
-                position: 'relative',
-                overflow: 'hidden',
-                '&::before': {
-                  content: '""',
-                  position: 'absolute',
-                  top: 0,
-                  left: 0,
-                  width: '100%',
-                  height: '100%',
-                  background: 'linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 100%)',
-                  opacity: 0,
-                  transition: 'opacity 0.3s ease',
-                },
+                transition: 'all 0.2s ease',
                 '&:hover': {
-                  background: 'linear-gradient(135deg, #2563eb 0%, #0891b2 100%)',
-                  boxShadow: '0 8px 24px rgba(59, 130, 246, 0.4)',
-                  transform: 'translateY(-2px)',
-                  '&::before': {
-                    opacity: 1,
-                  },
-                },
-                '&:active': {
-                  transform: 'translateY(0px)',
+                  background: '#f8fafc',
+                  borderColor: '#3b82f6',
+                  transform: 'translateY(-1px)',
                 },
               }}
             >

@@ -1,10 +1,17 @@
 export interface RoomAvailabilityDto {
-  roomsAvailable: Room[];
+  roomsAvailable: RoomDto[];
 }
 
-interface Room {
-  allotment: number;
+interface RoomDto {
   roomName: string;
-  bedding: string;
+  rates: RateDto[];
+  images: string[];
+  // Bathroom type
   bathroom: string;
+}
+
+interface RateDto {
+  allotment: number;
+  bedding: string;
+  net: string;
 }
