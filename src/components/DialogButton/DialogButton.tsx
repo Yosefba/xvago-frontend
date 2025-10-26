@@ -6,7 +6,7 @@ import { TransitionProps } from '@mui/material/transitions';
 import { DetailedButton } from './DetailedButton';
 import { HotelList } from './HotelList';
 import { PaymentFormWrapper } from './PaymentFormWrapper';
-import HotelDetail from '../HotelPage/HotelDetail';
+import HotelPage from '../HotelPage/HotelPage';
 import { LoadingOverlay } from '../common/LoadingOverlay';
 import { useBooking } from '../hooks/useBooking';
 import { useHotelsDialog } from '../hooks/useHotelsDialog';
@@ -159,7 +159,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
           )}
 
           {hotelId && !clientSecret && (
-            <HotelDetail
+            <HotelPage
               onBack={goBackFromDetail}
               onBook={book}
               checkIn={metadata.check_in}

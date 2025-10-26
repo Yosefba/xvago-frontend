@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Box, Typography, Grid, Card, Button, Divider, Skeleton, Rating, useTheme, useMediaQuery, Tabs, Tab, Paper } from '@mui/material';
 import { ApiRate, Room } from '../../types/booking-api';
 import { useParams } from 'react-router-dom';
-import { getHotelDetails } from '../../api/hotelApi';
+import { getHotelPage } from '../../api/hotelApi';
 import HotelMapPreview from './LocationMap';
 import { HotelPageDto } from '../../types/hotelPageDto';
 import { DescriptionItem, RoomOccupancyConfig } from '../../types/general';
@@ -12,7 +12,7 @@ import { RoomAvailability } from './RoomAvailability';
 import HotelAmenities from './HotelAmenities';
 import { getAmenityIcon } from '../../utils/amenityIconMapping';
 
-interface HotelDetailProps {
+interface HotelPageProps {
   onBack?: () => void;
   onBook?: (rate: ApiRate) => void;
   loading?: boolean;
@@ -21,7 +21,7 @@ interface HotelDetailProps {
   guests: RoomOccupancyConfig;
 }
 
-const HotelDetail: React.FC<HotelDetailProps> = ({ onBack, onBook, checkIn, checkOut, guests }) => {
+const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, checkIn, checkOut, guests }) => {
   const { hotelId } = useParams<{
     hotelId: string;
   }>();
@@ -47,7 +47,7 @@ const HotelDetail: React.FC<HotelDetailProps> = ({ onBack, onBook, checkIn, chec
 
     let abort = false;
     setLoading(true);
-    getHotelDetails({
+    getHotelPage({
       hid,
       checkin: checkIn,
       checkout: checkOut,
@@ -67,7 +67,7 @@ const HotelDetail: React.FC<HotelDetailProps> = ({ onBack, onBook, checkIn, chec
 
   if (loading || !hotel) {
     console.log(loading, hotel);
-    return <HotelDetailSkeleton />;
+    return <HotelPageSkeleton />;
   }
 
   const handleRoomSelect = (room: Room) => {
@@ -386,7 +386,7 @@ const HotelDetail: React.FC<HotelDetailProps> = ({ onBack, onBook, checkIn, chec
 };
 
 // Skeleton loader for better UX
-const HotelDetailSkeleton: React.FC = () => (
+const HotelPageSkeleton: React.FC = () => (
   <Box sx={{ py: 2 }}>
     <Box display="flex" alignItems="center" mb={2}>
       <Skeleton variant="circular" width={40} height={40} />
@@ -416,4 +416,4 @@ const HotelDetailSkeleton: React.FC = () => (
   </Box>
 );
 
-export default HotelDetail;
+export default HotelPage;

@@ -72,7 +72,7 @@ export const hotelsSearch = async (args: any, token?: string): Promise<SearchRes
   return await getSearchPage(searchId, 1, 20, token);
 };
 
-export const getHotelDetails = async (
+export const getHotelPage = async (
   args: { hid: number; checkin?: string; checkout?: string; guests: RoomOccupancyConfig },
   token?: string,
 ): Promise<HotelPageDto> => {
