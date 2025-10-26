@@ -26,7 +26,7 @@ const HotelAmenities: React.FC<HotelAmenitiesProps> = ({ amenities, amenitiesRef
         sx={{
           mx: { xs: 0, md: 2 },
           p: { xs: 2, sm: 3 },
-          borderRadius: 2,
+          borderRadius: { xs: 0, md: 3 },
           border: `1px solid ${theme.palette.divider}`,
           backgroundColor: theme.palette.background.paper,
           transition: 'box-shadow 0.3s ease',

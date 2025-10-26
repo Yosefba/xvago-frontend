@@ -10,6 +10,7 @@ export interface HotelListProps {
   isLoading: boolean;
   isDialogOpen?: boolean;
   scrollKey?: string;
+  onScroll?: (scrollTop: number) => void;
 }
 
 /**
@@ -19,7 +20,7 @@ export interface HotelListProps {
  * The component passes through pagination callbacks to VirtualHotelList
  * which handles the actual infinite scroll implementation.
  */
-export const HotelList = memo(function HotelList({ hotels, onLoadMore, hasMore, isLoading, isDialogOpen, scrollKey }: HotelListProps) {
+export const HotelList = memo(function HotelList({ hotels, onLoadMore, hasMore, isLoading, isDialogOpen, scrollKey, onScroll }: HotelListProps) {
   if (!hotels || hotels.length === 0) {
     return null;
   }
@@ -33,6 +34,7 @@ export const HotelList = memo(function HotelList({ hotels, onLoadMore, hasMore, 
         isLoading={isLoading}
         isDialogOpen={isDialogOpen}
         scrollKey={scrollKey}
+        onScroll={onScroll}
       />
     </Box>
   );

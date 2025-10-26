@@ -56,7 +56,6 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
         alignItems: { xs: 'stretch', md: 'center' },
         padding: { xs: '20px', sm: '24px', md: '28px 36px' },
         backgroundColor: '#fff',
-        borderRadius: '12px',
         width: '100%',
         maxWidth: '1400px',
         gap: { xs: 3, md: 2 },

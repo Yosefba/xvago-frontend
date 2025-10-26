@@ -12,6 +12,7 @@ interface VirtualHotelListProps {
   isLoading: boolean;
   isDialogOpen?: boolean;
   scrollKey?: string;
+  onScroll?: (scrollTop: number) => void;
 }
 
 const DESKTOP_ITEM_SIZE = 355;
@@ -26,6 +27,7 @@ export const VirtualHotelList = memo(function VirtualHotelList({
   isLoading,
   isDialogOpen,
   scrollKey,
+  onScroll,
 }: VirtualHotelListProps) {
   const scrollElementRef = useRef<HTMLDivElement>(null);
   const scrollPositionRestored = useRef(false);
@@ -140,6 +142,9 @@ export const VirtualHotelList = memo(function VirtualHotelList({
       // Save scroll position to sessionStorage
       saveScrollPosition(scrollTop);
 
+      // Notify parent component of scroll position
+      onScroll?.(scrollTop);
+
       // Trigger load more when near bottom
       if (hasMore && !isLoading) {
         const distanceFromBottom = scrollHeight - scrollTop - clientHeight;
@@ -151,7 +156,7 @@ export const VirtualHotelList = memo(function VirtualHotelList({
 
     scrollElement.addEventListener('scroll', handleScroll, { passive: true });
     return () => scrollElement.removeEventListener('scroll', handleScroll);
-  }, [hasMore, isLoading, onLoadMore, saveScrollPosition]);
+  }, [hasMore, isLoading, onLoadMore, saveScrollPosition, onScroll]);
 
   const virtualItems = rowVirtualizer.getVirtualItems();
   const totalSize = rowVirtualizer.getTotalSize();

@@ -68,6 +68,10 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
 
   const { clientSecret, loading: bookingLoading, error: bookingError, book, bookingRef } = useBooking();
 
+  const [showHeader, setShowHeader] = React.useState(true);
+  const lastScrollYRef = React.useRef(0);
+  const dialogContentRef = React.useRef<HTMLDivElement>(null);
+
   const handleClose = () => {
     closeDialog();
     setSelectedHotel(null);
@@ -78,6 +82,42 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
   const firstImage = (allHotels?.length > 0 ? allHotels : data?.hotels)?.[0]?.images?.[0] ?? '';
   const dialogTitle = selectedHotel?.hotel?.name || metadata.destination;
   const isFullScreen = useMediaQuery(useTheme().breakpoints.down('sm'));
+
+  const handleScroll = React.useCallback((currentScrollY: number) => {
+    const lastScrollY = lastScrollYRef.current;
+
+    // Show header when scrolling up or at the top
+    if (currentScrollY < lastScrollY || currentScrollY < 10) {
+      setShowHeader(true);
+    }
+    // Hide header when scrolling down (but only after scrolling past 100px)
+    else if (currentScrollY > lastScrollY && currentScrollY > 100) {
+      setShowHeader(false);
+    }
+
+    lastScrollYRef.current = currentScrollY;
+  }, []);
+
+  // For HotelPage and PaymentForm, attach scroll listener to DialogContent directly
+  React.useEffect(() => {
+    if (!hotelId) return; // Only for hotel detail and payment views
+
+    const dialogContent = dialogContentRef.current;
+    if (!dialogContent) return;
+
+    const onScroll = () => {
+      handleScroll(dialogContent.scrollTop);
+    };
+
+    dialogContent.addEventListener('scroll', onScroll, { passive: true });
+    return () => dialogContent.removeEventListener('scroll', onScroll);
+  }, [hotelId, handleScroll]);
+
+  // Reset header visibility when dialog opens or hotelId changes
+  React.useEffect(() => {
+    setShowHeader(true);
+    lastScrollYRef.current = 0;
+  }, [open, hotelId]);
 
   return (
     <>
@@ -122,6 +162,9 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
             py: 1.5,
             zIndex: 10,
             pointerEvents: 'none',
+            transform: showHeader ? 'translateY(0)' : 'translateY(-100%)',
+            opacity: showHeader ? 1 : 0,
+            transition: 'transform 0.3s ease-in-out, opacity 0.3s ease-in-out',
           }}
         >
           {hotelId ? (
@@ -214,6 +257,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
         </Box>
 
         <DialogContent
+          ref={dialogContentRef}
           sx={{
             p: { xs: 0 },
             flex: 1,
@@ -233,6 +277,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
               isLoading={loadingMore}
               isDialogOpen={open}
               scrollKey={`${chatId}-${messageId}`}
+              onScroll={handleScroll}
             />
           )}
 

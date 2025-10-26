@@ -144,7 +144,7 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, checkIn, checkOut
         sx={{
           maxWidth: '1400px',
           margin: '0 auto',
-          px: { xs: 1, sm: 2, md: 3 },
+          px: { xs: 0, sm: 2, md: 3 },
           py: { xs: 2, md: 8 },
         }}
       >
@@ -158,8 +158,7 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, checkIn, checkOut
           >
             <Box
               sx={{
-                borderRadius: { xs: 0, md: 4 },
-                mx: { xs: -1, md: 0 },
+                borderRadius: { xs: 0, md: 8 },
                 my: { xs: -2, md: 0 },
                 overflow: 'hidden',
                 boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
@@ -177,7 +176,7 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, checkIn, checkOut
           <Grid size={{ xs: 12 }} sx={{ order: { xs: 2, md: 2 } }}>
             <Box
               sx={{
-                borderRadius: '16px',
+                borderRadius: { xs: 0, md: 3 },
                 overflow: 'hidden',
                 boxShadow: '0 1px 3px rgba(0, 0, 0, 0.06)',
               }}
@@ -200,7 +199,7 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, checkIn, checkOut
               elevation={0}
               sx={{
                 p: { xs: 2, sm: 2.5, md: 3 },
-                borderRadius: '12px',
+                borderRadius: { xs: 0, md: 3 },
                 border: '1px solid rgba(0, 0, 0, 0.05)',
                 backgroundColor: '#ffffff',
                 boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)',
@@ -276,7 +275,7 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, checkIn, checkOut
               {/* Map Preview */}
               <Box
                 sx={{
-                  borderRadius: '16px',
+                  borderRadius: { xs: 0, md: 3 },
                   overflow: 'hidden',
                   boxShadow: '0 2px 12px rgba(0, 0, 0, 0.06)',
                   transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
@@ -293,7 +292,7 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, checkIn, checkOut
                 <Box
                   sx={{
                     p: 2.5,
-                    borderRadius: '12px',
+                    borderRadius: { xs: 0, md: 3 },
                     border: '1px solid rgba(0, 0, 0, 0.05)',
                     backgroundColor: '#ffffff',
                     boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)',
