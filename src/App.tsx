@@ -26,7 +26,31 @@ function App() {
                                     }
                                 />
                                 <Route
-                                    path="/chats/:chatId?/:messageId?/:hotelId?"
+                                    path="/chats/:chatId"
+                                    element={
+                                        <ChatProvider>
+                                            <ChatPage />
+                                        </ChatProvider>
+                                    }
+                                />
+                                <Route
+                                    path="/chats/:chatId/:messageId/hotels"
+                                    element={
+                                        <ChatProvider>
+                                            <ChatPage />
+                                        </ChatProvider>
+                                    }
+                                />
+                                <Route
+                                    path="/chats/:chatId/:messageId/hotels/:hotelId"
+                                    element={
+                                        <ChatProvider>
+                                            <ChatPage />
+                                        </ChatProvider>
+                                    }
+                                />
+                                <Route
+                                    path="/chats/:chatId/:messageId/hotels/:hotelId/payment"
                                     element={
                                         <ChatProvider>
                                             <ChatPage />

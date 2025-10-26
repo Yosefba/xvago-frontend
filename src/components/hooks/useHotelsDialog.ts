@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useMemo, useState, useCallback } from 'react';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { hotelsSearch, getSearchPage } from '../../api/hotelApi';
 import { getHotelDetailsResponse } from '../../types/responses';
 import { SearchResultDto, HotelDto } from '../../types/searchResultDto';
@@ -26,13 +26,22 @@ interface UseHotelsDialogParams {
  * - Opening/closing the dialog
  * - Fetching hotel data when the dialog opens
  * - Infinite scroll pagination with getSearchPage
- * - Navigation between hotel list, detail, and payment views
- * - Preserving the last viewed hotel when reopening
+ * - Navigation between hotel list, detail, and payment views using URL-based routing
  */
 export function useHotelsDialog({ chatId, messageId, id, metadata, initialData }: UseHotelsDialogParams) {
-  const open = useMemo(() => messageId === id, [messageId, id]);
+  const location = useLocation();
   const navigate = useNavigate();
   const { hotelId } = useParams<{ hotelId?: string }>();
+
+  // Determine if dialog is open based on URL pattern
+  const open = useMemo(() => {
+    return location.pathname.includes(`/${id}/hotels`);
+  }, [location.pathname, id]);
+
+  // Determine if we're on the payment page
+  const isPaymentPage = useMemo(() => {
+    return location.pathname.endsWith('/payment');
+  }, [location.pathname]);
 
   const [allHotels, setAllHotels] = useState<HotelDto[]>(initialData?.hotels || []);
   const [pagination, setPagination] = useState(initialData?.pagination);
@@ -40,9 +49,6 @@ export function useHotelsDialog({ chatId, messageId, id, metadata, initialData }
   const [selectedHotel, setSelectedHotel] = useState<getHotelDetailsResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
-
-  const lastOpenedHotelRef = useRef<string | undefined>(undefined);
-  const prevHotelIdRef = useRef<string | undefined>(hotelId);
 
   // Sync with initialData when it changes (e.g., different message selected)
   useEffect(() => {
@@ -102,43 +108,38 @@ export function useHotelsDialog({ chatId, messageId, id, metadata, initialData }
     }
   }, [searchId, pagination, loadingMore]);
 
-  // Detect when hotelId changes from defined to undefined (navigating back)
-  useEffect(() => {
-    if (prevHotelIdRef.current && !hotelId && messageId) {
-      lastOpenedHotelRef.current = undefined;
-    }
-    prevHotelIdRef.current = hotelId;
-  }, [hotelId, messageId]);
-
   const openDialog = useCallback(() => {
     if (!chatId) return;
-
-    const previousHotel = lastOpenedHotelRef.current;
-    navigate(`/chats/${chatId}/${id}`);
-
-    if (previousHotel) {
-      navigate(`/chats/${chatId}/${id}/${previousHotel}`, { replace: false });
-    }
+    navigate(`/chats/${chatId}/${id}/hotels`);
   }, [chatId, id, navigate]);
 
   const closeDialog = useCallback(() => {
     if (!chatId) return;
-
-    // Store the hotelId if closing from a detail view
-    if (hotelId) {
-      lastOpenedHotelRef.current = hotelId;
-    }
     navigate(`/chats/${chatId}`);
-  }, [chatId, hotelId, navigate]);
+  }, [chatId, navigate]);
 
   const goBackFromDetail = useCallback(() => {
-    lastOpenedHotelRef.current = undefined;
-    navigate(-1);
-  }, [navigate]);
+    if (!chatId) return;
+    navigate(`/chats/${chatId}/${id}/hotels`);
+  }, [chatId, id, navigate]);
 
   const goBackFromPayment = useCallback(() => {
-    navigate(-1);
-  }, [navigate]);
+    if (!chatId || !hotelId) return;
+    navigate(`/chats/${chatId}/${id}/hotels/${hotelId}`);
+  }, [chatId, id, hotelId, navigate]);
+
+  const navigateToHotelDetail = useCallback(
+    (selectedHotelId: string) => {
+      if (!chatId) return;
+      navigate(`/chats/${chatId}/${id}/hotels/${selectedHotelId}`);
+    },
+    [chatId, id, navigate],
+  );
+
+  const navigateToPayment = useCallback(() => {
+    if (!chatId || !hotelId) return;
+    navigate(`/chats/${chatId}/${id}/hotels/${hotelId}/payment`);
+  }, [chatId, id, hotelId, navigate]);
 
   const hasMore = pagination ? pagination.page < pagination.totalPages : false;
 
@@ -152,9 +153,12 @@ export function useHotelsDialog({ chatId, messageId, id, metadata, initialData }
     closeDialog,
     goBackFromDetail,
     goBackFromPayment,
+    navigateToHotelDetail,
+    navigateToPayment,
     setSelectedHotel,
     loadMoreHotels,
     loadingMore,
     hasMore,
+    isPaymentPage,
   };
 }

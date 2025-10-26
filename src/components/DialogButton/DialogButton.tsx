@@ -60,13 +60,15 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
     closeDialog,
     goBackFromDetail,
     goBackFromPayment,
+    navigateToPayment,
     setSelectedHotel,
     loadMoreHotels,
     loadingMore,
     hasMore,
+    isPaymentPage,
   } = useHotelsDialog({ chatId, messageId, id, metadata, initialData: data });
 
-  const { clientSecret, loading: bookingLoading, error: bookingError, prebook, bookingRef } = useBooking();
+  const { prebookId, clientSecret, loading: bookingLoading, error: bookingError, prebook, initializePayment, bookingRef } = useBooking();
 
   const [showHeader, setShowHeader] = React.useState(true);
   const lastScrollYRef = React.useRef(0);
@@ -77,7 +79,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
     setSelectedHotel(null);
   };
 
-  const handleBack = clientSecret ? goBackFromPayment : goBackFromDetail;
+  const handleBack = isPaymentPage ? goBackFromPayment : goBackFromDetail;
 
   const firstImage = (allHotels?.length > 0 ? allHotels : data?.hotels)?.[0]?.images?.[0] ?? '';
   const dialogTitle = selectedHotel?.hotel?.name || metadata.destination;
@@ -118,6 +120,15 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
     setShowHeader(true);
     lastScrollYRef.current = 0;
   }, [open, hotelId]);
+
+  // Initialize payment when navigating to payment page
+  React.useEffect(() => {
+    if (isPaymentPage && prebookId && !clientSecret) {
+      initializePayment(prebookId).catch((err) => {
+        console.error('Failed to initialize payment:', err);
+      });
+    }
+  }, [isPaymentPage, prebookId, clientSecret, initializePayment]);
 
   return (
     <>
@@ -281,18 +292,35 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
             />
           )}
 
-          {hotelId && !clientSecret && (
+          {hotelId && !isPaymentPage && (
             <HotelPage
               onBack={goBackFromDetail}
               onBook={prebook}
+              onPaymentReady={navigateToPayment}
               checkIn={metadata.check_in}
               checkOut={metadata.check_out}
               guests={metadata.guests}
             />
           )}
 
-          {hotelId && clientSecret && (
-            <PaymentFormWrapper clientSecret={clientSecret} onBack={goBackFromPayment} onSuccess={handleClose} bookingRef={bookingRef} />
+          {hotelId && isPaymentPage && (
+            <>
+              {!clientSecret && bookingLoading && (
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    minHeight: '400px',
+                  }}
+                >
+                  <LoadingOverlay open={true} />
+                </Box>
+              )}
+              {clientSecret && (
+                <PaymentFormWrapper clientSecret={clientSecret} onBack={goBackFromPayment} onSuccess={handleClose} bookingRef={bookingRef} />
+              )}
+            </>
           )}
         </DialogContent>
 

@@ -14,14 +14,15 @@ import { getAmenityIcon } from '../../utils/amenityIconMapping';
 
 interface HotelPageProps {
   onBack?: () => void;
-  onBook?: (rate: any) => void;
+  onBook?: (rate: any) => Promise<any>;
+  onPaymentReady?: () => void;
   loading?: boolean;
   checkIn: string;
   checkOut: string;
   guests: RoomOccupancyConfig;
 }
 
-const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, checkIn, checkOut, guests }) => {
+const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, onPaymentReady, checkIn, checkOut, guests }) => {
   const { hotelId } = useParams<{
     hotelId: string;
   }>();
@@ -367,10 +368,16 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, checkIn, checkOut
               checkIn={checkIn}
               checkOut={checkOut}
               guests={guests}
-              onBook={(hash, roomName, price) => {
-                // Pass the hash to the booking handler
+              onBook={async (hash, roomName, price) => {
+                // Call the prebook API
                 if (onBook) {
-                  onBook({ hash } as any);
+                  try {
+                    await onBook({ hash });
+                    // After successful prebook, navigate to payment
+                    onPaymentReady?.();
+                  } catch (error) {
+                    console.error('Booking failed:', error);
+                  }
                 }
               }}
             />
