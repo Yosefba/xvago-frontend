@@ -2,6 +2,7 @@ import axios from 'axios';
 import { SearchResultChatDto, SearchResultDto } from '../types/searchResultDto';
 import { HotelPageDto } from '../types/hotelPageDto';
 import { RoomOccupancyConfig, SearchResponse, SearchStatus } from '../types/general';
+import { RoomAvailabilityDto } from '../types/RoomAvailabilityDto';
 
 export const startHotelsSearch = async (args: any, token?: string): Promise<string> => {
   const headers: Record<string, string> = {};
@@ -84,5 +85,20 @@ export const getHotelDetails = async (
   });
 
   console.log(resp.data, args);
+  return resp.data;
+};
+
+export const getRoomAvailability = async (
+  args: { hid: number; checkin: string; checkout: string; guests: RoomOccupancyConfig },
+  token?: string,
+): Promise<RoomAvailabilityDto> => {
+  const headers: Record<string, string> = {};
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+
+  const resp = await axios.post<RoomAvailabilityDto>(`${import.meta.env.VITE_REACT_APP_API_URL}/api/hotels/hotel-rooms`, args, {
+    headers,
+    withCredentials: true,
+  });
+
   return resp.data;
 };

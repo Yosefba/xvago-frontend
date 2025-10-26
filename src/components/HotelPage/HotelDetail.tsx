@@ -8,6 +8,7 @@ import { HotelPageDto } from '../../types/hotelPageDto';
 import { DescriptionItem, RoomOccupancyConfig } from '../../types/general';
 import ImageGallery from './ImageGallery';
 import HotelPageHeader from './HotelPageHeader';
+import { RoomAvailability } from './RoomAvailability';
 import HotelAmenities from './HotelAmenities';
 import { getAmenityIcon } from '../../utils/amenityIconMapping';
 
@@ -30,6 +31,7 @@ const HotelDetail: React.FC<HotelDetailProps> = ({ onBack, onBook, checkIn, chec
   const [selectedRoom, setSelectedRoom] = useState<Room | undefined>();
   const [hotel, setHotel] = useState<HotelPageDto>();
   const [roomsInfo, setRoomsInfo] = useState<Map<string, { description: string }>>();
+  const hid = Number(hotelId);
   const [loading, setLoading] = useState(false);
   const [selectedRate, setSelectedRate] = useState<ApiRate | undefined>();
   const [value, setValue] = useState<number>();
@@ -377,6 +379,7 @@ const HotelDetail: React.FC<HotelDetailProps> = ({ onBack, onBook, checkIn, chec
             </Grid>
           )}
         </Grid>
+        <RoomAvailability hid={hid} checkIn={checkIn} checkOut={checkOut} guests={guests} />
       </Box>
     </Box>
   );
