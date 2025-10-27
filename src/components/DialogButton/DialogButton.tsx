@@ -12,6 +12,7 @@ import { useHotelsDialog } from '../hooks/useHotelsDialog';
 import { SearchResultDto } from '../../types/searchResultDto';
 import { RoomOccupancyConfig } from '../../types/general';
 import { theme } from '../../theme/chatTheme';
+import { PaymentForm } from '../PaymentForm';
 
 interface SearchMetadata {
   text: string;
@@ -308,7 +309,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
             />
           )}
 
-          {/* {hotelId && isPaymentPage && rateHash && (
+          {hotelId && isPaymentPage && rateHash && (
             <PaymentForm
               rateHash={rateHash}
               onBack={goBackFromPayment}
@@ -316,7 +317,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
               prebook={prebook}
               createBooking={createBooking}
             />
-          )} */}
+          )}
         </DialogContent>
 
         {!hotelId && !allHotels?.length && (
