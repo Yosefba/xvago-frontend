@@ -5,7 +5,6 @@ import { useParams } from 'react-router-dom';
 import { TransitionProps } from '@mui/material/transitions';
 import { DetailedButton } from './DetailedButton';
 import { HotelList } from './HotelList';
-import { PaymentFormWrapper } from './PaymentFormWrapper';
 import HotelPage from '../HotelPage/HotelPage';
 import { LoadingOverlay } from '../common/LoadingOverlay';
 import { useBooking } from '../hooks/useBooking';
@@ -68,18 +67,29 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
     isPaymentPage,
   } = useHotelsDialog({ chatId, messageId, id, metadata, initialData: data });
 
-  const { prebookId, clientSecret, loading: bookingLoading, error: bookingError, prebook, initializePayment, bookingRef } = useBooking();
+  const { prebook, createBooking, reset } = useBooking();
+  const [rateHash, setRateHash] = React.useState<string | null>(null);
 
   const [showHeader, setShowHeader] = React.useState(true);
   const lastScrollYRef = React.useRef(0);
   const dialogContentRef = React.useRef<HTMLDivElement>(null);
 
   const handleClose = () => {
+    // Reset booking state when closing dialog
+    reset();
+    setRateHash(null);
     closeDialog();
     setSelectedHotel(null);
   };
 
-  const handleBack = isPaymentPage ? goBackFromPayment : goBackFromDetail;
+  const handleBack = isPaymentPage
+    ? () => {
+        // Reset booking state when going back from payment page
+        reset();
+        setRateHash(null);
+        goBackFromPayment();
+      }
+    : goBackFromDetail;
 
   const firstImage = (allHotels?.length > 0 ? allHotels : data?.hotels)?.[0]?.images?.[0] ?? '';
   const dialogTitle = selectedHotel?.hotel?.name || metadata.destination;
@@ -121,14 +131,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
     lastScrollYRef.current = 0;
   }, [open, hotelId]);
 
-  // Initialize payment when navigating to payment page
-  React.useEffect(() => {
-    if (isPaymentPage && prebookId && !clientSecret) {
-      initializePayment(prebookId).catch((err) => {
-        console.error('Failed to initialize payment:', err);
-      });
-    }
-  }, [isPaymentPage, prebookId, clientSecret, initializePayment]);
+  // No useEffects for prebook/createBooking - PaymentFormWrapper will handle it
 
   return (
     <>
@@ -295,36 +298,28 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
           {hotelId && !isPaymentPage && (
             <HotelPage
               onBack={goBackFromDetail}
-              onBook={prebook}
-              onPaymentReady={navigateToPayment}
+              onBook={hash => {
+                setRateHash(hash);
+                navigateToPayment();
+              }}
               checkIn={metadata.check_in}
               checkOut={metadata.check_out}
               guests={metadata.guests}
             />
           )}
 
-          {hotelId && isPaymentPage && (
-            <>
-              {!clientSecret && bookingLoading && (
-                <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    minHeight: '400px',
-                  }}
-                >
-                  <LoadingOverlay open={true} />
-                </Box>
-              )}
-              {clientSecret && (
-                <PaymentFormWrapper clientSecret={clientSecret} onBack={goBackFromPayment} onSuccess={handleClose} bookingRef={bookingRef} />
-              )}
-            </>
-          )}
+          {/* {hotelId && isPaymentPage && rateHash && (
+            <PaymentForm
+              rateHash={rateHash}
+              onBack={goBackFromPayment}
+              onSuccess={handleClose}
+              prebook={prebook}
+              createBooking={createBooking}
+            />
+          )} */}
         </DialogContent>
 
-        {!hotelId && !clientSecret && !allHotels?.length && (
+        {!hotelId && !allHotels?.length && (
           <DialogActions
             sx={{
               p: 2,
@@ -339,8 +334,6 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
           </DialogActions>
         )}
       </Dialog>
-
-      {bookingError && <Box sx={{ mt: 2, color: 'error.main', textAlign: 'center' }}>{bookingError}</Box>}
     </>
   );
 });

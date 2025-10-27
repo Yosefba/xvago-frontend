@@ -8,7 +8,7 @@ type BookingInput = { hash: string };
  * useBooking manages the hotel booking flow and Stripe payment initialization.
  * It handles:
  * - Creating a prebook with the hotel API (returns prebookId)
- * - Initializing payment intent (returns clientSecret)
+ * - Creating a booking with payment intent (returns clientSecret, bookingReference)
  * - Managing booking state and errors
  * - Providing reset functionality
  */
@@ -21,18 +21,22 @@ export const useBooking = () => {
   const [bookingRef, setBookingRef] = useState<string | null>(null);
 
   const prebook = useCallback(async (rateInput: BookingInput): Promise<PrebookResponse> => {
+    console.log('[useBooking] prebook() called with hash:', rateInput.hash);
     setLoading(true);
     setError(null);
 
     try {
       const payload = { hash: rateInput.hash };
 
+      console.log('[useBooking] Sending prebook request...');
       const response = await fetch(`${import.meta.env.VITE_REACT_APP_API_URL}/api/hotels/prebook`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
+
+      console.log('[useBooking] Prebook response status:', response.status);
 
       if (!response.ok) {
         const errorText = await response.text();
@@ -49,6 +53,7 @@ export const useBooking = () => {
       }
 
       const data: PrebookResponse = await response.json();
+      console.log('[useBooking] Prebook data received:', data);
 
       if (!data.prebookId) {
         throw new Error('Invalid prebook response: missing prebookId');
@@ -56,11 +61,12 @@ export const useBooking = () => {
 
       // Store the prebookId for payment initialization
       setPrebookId(data.prebookId);
+      console.log('[useBooking] Prebook successful, returning data');
 
       return data;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'An unexpected error occurred';
-      console.error('Prebook error:', err);
+      console.error('[useBooking] Prebook error:', err);
       setError(errorMessage);
       throw err;
     } finally {
@@ -68,21 +74,25 @@ export const useBooking = () => {
     }
   }, []);
 
-  const initializePayment = useCallback(async (prebookIdParam: string): Promise<BookingResponse> => {
+  const createBooking = useCallback(async (prebookIdParam: string): Promise<BookingResponse> => {
+    console.log('[useBooking] createBooking() called with prebookId:', prebookIdParam);
     setLoading(true);
     setError(null);
 
     try {
-      const response = await fetch(`${import.meta.env.VITE_REACT_APP_API_URL}/api/hotels/book`, {
+      console.log('[useBooking] Sending create-booking request...');
+      const response = await fetch(`${import.meta.env.VITE_REACT_APP_API_URL}/api/hotels/create-booking`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prebookId: prebookIdParam }),
       });
 
+      console.log('[useBooking] Create-booking response status:', response.status);
+
       if (!response.ok) {
         const errorText = await response.text();
-        let errorMessage = `Payment initialization failed with status ${response.status}`;
+        let errorMessage = `Booking creation failed with status ${response.status}`;
 
         try {
           const errorJson = JSON.parse(errorText);
@@ -95,16 +105,18 @@ export const useBooking = () => {
       }
 
       const data: BookingResponse = await response.json();
+      console.log('[useBooking] Create-booking data received:', data);
 
       // Store payment data
       setClientSecret(data.clientSecret);
       setPaymentIntentId(data.id);
       setBookingRef(data.bookingReference);
 
+      console.log('[useBooking] Create-booking successful, returning data');
       return data;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'An unexpected error occurred';
-      console.error('Payment initialization error:', err);
+      console.error('[useBooking] Create-booking error:', err);
       setError(errorMessage);
       throw err;
     } finally {
@@ -129,7 +141,7 @@ export const useBooking = () => {
     loading,
     error,
     prebook,
-    initializePayment,
+    createBooking,
     reset,
   };
 };
