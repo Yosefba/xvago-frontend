@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Card, CardContent, Box, Typography, IconButton, Chip } from '@mui/material';
-import { Heart, ChevronLeft, ChevronRight, Wifi, Car, Utensils, Accessibility, User, CreditCard } from 'lucide-react';
+import { Heart, ChevronLeft, ChevronRight, Wifi, Car, Utensils, Accessibility, User } from 'lucide-react';
 import { HotelDto } from '../../types/searchResultDto';
 import HotelImageGallery from './HotelImageGallery';
 
@@ -212,25 +212,33 @@ export function HotelCard({ hotel, onClick }: HotelCardProps) {
             <Typography variant="body2" sx={{ color: '#64748b', fontSize: '0.875rem', mb: 0.5 }}>
               {hotel.showBeddingType}
             </Typography>
-            {/* {hotel.meal_plan && (
+            {hotel.meal && (
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: '#10b981', mb: 0.5 }}>
                 <Utensils size={14} />
                 <Typography variant="body2" sx={{ fontSize: '0.875rem', fontWeight: 500 }}>
-                  {hotel.meal_plan}
+                  {hotel.meal}
                 </Typography>
               </Box>
-            )} */}
-            {/* {hotel.cancellation_policy && (
+            )}
+            {hotel.freeCancellation && (
               <Typography variant="body2" sx={{ color: '#10b981', fontSize: '0.875rem', mb: 0.5, fontWeight: 500 }}>
-                ✓ {hotel.cancellation_policy}
+                ✓ Free Cancellation
               </Typography>
+            )}
+            {/* {hotel.isPackage && (
+              <Chip
+                label="Package Deal"
+                size="small"
+                sx={{
+                  backgroundColor: 'rgba(147, 51, 234, 0.1)',
+                  color: '#9333ea',
+                  fontWeight: 600,
+                  fontSize: '0.75rem',
+                  height: '24px',
+                  mb: 0.5,
+                }}
+              />
             )} */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: '#64748b' }}>
-              <CreditCard size={14} />
-              <Typography variant="body2" sx={{ fontSize: '0.875rem', fontWeight: 500 }}>
-                {/* {hotel.payment_method} */}
-              </Typography>
-            </Box>
           </Box>
 
           <Box

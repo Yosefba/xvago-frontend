@@ -1,16 +1,18 @@
-import React, { useEffect, useState } from 'react';
-import { Box, Typography, Grid, Card, Button, Divider, Skeleton, Rating, useTheme, useMediaQuery, Tabs, Tab, Paper } from '@mui/material';
+import React, { useEffect, useState, useRef } from 'react';
+import { Box, Typography, Grid, Card, Button, Divider, Skeleton, Rating, useTheme, useMediaQuery, Tabs, Tab } from '@mui/material';
 
 import { useParams } from 'react-router-dom';
 import { getHotelPage } from '../../api/hotelApi';
 import HotelMapPreview from './LocationMap';
 import { HotelPageDto } from '../../types/hotelPageDto';
-import { DescriptionItem, RoomOccupancyConfig } from '../../types/general';
+import { RoomOccupancyConfig } from '../../types/general';
 import ImageGallery from './ImageGallery';
 import HotelPageHeader from './HotelPageHeader';
 import { RoomAvailability } from './RoomAvailability';
 import HotelAmenities from './HotelAmenities';
 import { getAmenityIcon } from '../../utils/amenityIconMapping';
+import HotelDescription from './HotelDescription';
+import { useScrollRestoration } from '../../hooks/useScrollRestoration';
 
 interface HotelPageProps {
   onBack?: () => void;
@@ -34,7 +36,17 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, checkIn, checkOut
   const [loading, setLoading] = useState(false);
   const [selectedRate, setSelectedRate] = useState<any | undefined>();
   const [value, setValue] = useState<number>();
-  const amenitiesRef = React.useRef<HTMLDivElement>(null);
+  const amenitiesRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Use scroll restoration hook
+  const { saveCurrentPosition } = useScrollRestoration({
+    scrollKey: `hotel-${hotelId}`,
+    containerRef,
+    isDataLoaded: !!hotel,
+    isLoading: loading,
+    scrollableParentSelector: '.scrollable',
+  });
   useEffect(() => {
     if (!hotelId) {
       setHotel(undefined);
@@ -69,16 +81,6 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, checkIn, checkOut
     return <HotelPageSkeleton />;
   }
 
-  const handleExpandRoom = (roomId: number) => {
-    setExpandedRoom(expandedRoom === roomId ? null : roomId);
-  };
-
-  const handleBooking = () => {
-    if (selectedRate) {
-      // Pass selected rate info to booking callback
-      onBook?.(selectedRate);
-    }
-  };
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
     setValue(newValue);
   };
@@ -122,6 +124,8 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, checkIn, checkOut
 
   return (
     <Box
+      ref={containerRef}
+      id="test"
       sx={{
         color: 'text.primary',
         backgroundColor: '#fafbfc',
@@ -182,83 +186,12 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, checkIn, checkOut
           </Grid>
 
           {/* Content Section - Two Column Layout */}
-          <Grid size={{ xs: 12, md: 8 }} sx={{ order: { xs: 3, md: 3 } }}>
+          <Grid size={{ xs: 12, md: 12 }} sx={{ order: { xs: 5, md: 5 } }}>
             {/* Description */}
-            <Paper
-              elevation={0}
-              sx={{
-                p: { xs: 2, sm: 2.5, md: 3 },
-                borderRadius: { xs: 0, md: 3 },
-                border: '1px solid rgba(0, 0, 0, 0.05)',
-                backgroundColor: '#ffffff',
-                boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)',
-                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-              }}
-            >
-              <Typography
-                variant="h5"
-                sx={{
-                  fontWeight: 600,
-                  mb: 2,
-                  color: '#1f2937',
-                  letterSpacing: '-0.005em',
-                  fontSize: { xs: '1.25rem', md: '1.5rem' },
-                }}
-              >
-                About this property
-              </Typography>
-
-              {Array.isArray(hotel?.description) && hotel.description.length > 0 ? (
-                hotel.description.map((d: DescriptionItem, index) => (
-                  <Box key={index} mb={2.5}>
-                    {/* Title */}
-                    <Typography
-                      variant="h6"
-                      sx={{
-                        color: '#374151',
-                        fontWeight: 600,
-                        mb: 1,
-                        fontSize: '1rem',
-                        letterSpacing: '-0.003em',
-                      }}
-                    >
-                      {d.title}
-                    </Typography>
-
-                    {/* Paragraphs */}
-                    {d.paragraphs.map((p, pIndex) => (
-                      <Typography
-                        key={pIndex}
-                        variant="body2"
-                        sx={{
-                          color: '#6b7280',
-                          lineHeight: 1.7,
-                          mb: 1,
-                          fontSize: '0.9375rem',
-                          letterSpacing: '0.2px',
-                        }}
-                      >
-                        {p}
-                      </Typography>
-                    ))}
-                  </Box>
-                ))
-              ) : (
-                <Typography
-                  variant="body2"
-                  sx={{
-                    color: '#9ca3af',
-                    lineHeight: 1.7,
-                    fontSize: '0.9375rem',
-                  }}
-                >
-                  No description available for this hotel.
-                </Typography>
-              )}
-            </Paper>
+            <HotelDescription description={hotel?.description} />
           </Grid>
 
-          {/* Sidebar - Map & Amenities Preview */}
+          {/*  Map */}
           <Grid size={{ xs: 12, md: 4 }} sx={{ order: { xs: 4, md: 3 } }}>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
               {/* Map Preview */}
@@ -275,99 +208,102 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, checkIn, checkOut
               >
                 <HotelMapPreview hotelName={hotel.name ?? ''} coordinates={[hotel.longitude, hotel.latitude]} />
               </Box>
-
-              {/* Amenities Preview */}
-              {hotel?.amenities && hotel.amenities.length > 0 && (
-                <Box
-                  sx={{
-                    p: 2.5,
-                    borderRadius: { xs: 0, md: 3 },
-                    border: '1px solid rgba(0, 0, 0, 0.05)',
-                    backgroundColor: '#ffffff',
-                    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)',
-                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                  }}
-                >
-                  <Typography
-                    variant="subtitle1"
-                    sx={{
-                      fontWeight: 600,
-                      mb: 1.5,
-                      color: '#1f2937',
-                      fontSize: '0.95rem',
-                      letterSpacing: '-0.003em',
-                    }}
-                  >
-                    Popular amenities
-                  </Typography>
-                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25, mb: 2 }}>
-                    {getPreviewAmenities(hotel?.amenities || []).map((amenity, index) => {
-                      const Icon = getAmenityIcon(amenity);
-                      return (
-                        <Box
-                          key={index}
-                          sx={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 1.25,
-                            color: '#6b7280',
-                            fontSize: '0.875rem',
-                            fontWeight: 500,
-                            transition: 'all 0.2s ease',
-                            '&:hover': {
-                              color: '#374151',
-                            },
-                          }}
-                        >
-                          <Box
-                            sx={{
-                              color: theme.palette.primary.main,
-                              flexShrink: 0,
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              transition: 'color 0.2s ease',
-                            }}
-                          >
-                            <Icon />
-                          </Box>
-                          <span>{amenity}</span>
-                        </Box>
-                      );
-                    })}
-                  </Box>
-                  <Button
-                    onClick={scrollToAmenities}
-                    fullWidth
-                    sx={{
-                      backgroundColor: '#f3f4f6',
-                      color: '#6b7280',
-                      fontWeight: 600,
-                      fontSize: '0.875rem',
-                      textTransform: 'none',
-                      borderRadius: '8px',
-                      py: 1,
-                      transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-                      border: '1px solid rgba(0, 0, 0, 0.05)',
-                      '&:hover': {
-                        backgroundColor: '#e5e7eb',
-                        color: '#374151',
-                      },
-                    }}
-                  >
-                    All amenities • {getTotalAmenitiesCount(hotel?.amenities || [])}
-                  </Button>
-                </Box>
-              )}
             </Box>
           </Grid>
-          <Grid size={{ xs: 12 }} sx={{ order: { xs: 5, md: 4 } }}>
+          <Grid size={{ xs: 12, md: 4 }} sx={{ order: { xs: 5, md: 4 } }}>
+            {/* Amenities Preview */}
+            {hotel?.amenities && hotel.amenities.length > 0 && (
+              <Box
+                sx={{
+                  p: 2.5,
+                  borderRadius: { xs: 0, md: 3 },
+                  border: '1px solid rgba(0, 0, 0, 0.05)',
+                  backgroundColor: '#ffffff',
+                  boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)',
+                  transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                }}
+              >
+                <Typography
+                  variant="subtitle1"
+                  sx={{
+                    fontWeight: 600,
+                    mb: 1.5,
+                    color: '#1f2937',
+                    fontSize: '0.95rem',
+                    letterSpacing: '-0.003em',
+                  }}
+                >
+                  Popular amenities
+                </Typography>
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25, mb: 2 }}>
+                  {getPreviewAmenities(hotel?.amenities || []).map((amenity, index) => {
+                    const Icon = getAmenityIcon(amenity);
+                    return (
+                      <Box
+                        key={index}
+                        sx={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 1.25,
+                          color: '#6b7280',
+                          fontSize: '0.875rem',
+                          fontWeight: 500,
+                          transition: 'all 0.2s ease',
+                          '&:hover': {
+                            color: '#374151',
+                          },
+                        }}
+                      >
+                        <Box
+                          sx={{
+                            color: theme.palette.primary.main,
+                            flexShrink: 0,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            transition: 'color 0.2s ease',
+                          }}
+                        >
+                          <Icon />
+                        </Box>
+                        <span>{amenity}</span>
+                      </Box>
+                    );
+                  })}
+                </Box>
+                <Button
+                  onClick={scrollToAmenities}
+                  fullWidth
+                  sx={{
+                    backgroundColor: '#f3f4f6',
+                    color: '#6b7280',
+                    fontWeight: 600,
+                    fontSize: '0.875rem',
+                    textTransform: 'none',
+                    borderRadius: '8px',
+                    py: 1,
+                    transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                    border: '1px solid rgba(0, 0, 0, 0.05)',
+                    '&:hover': {
+                      backgroundColor: '#e5e7eb',
+                      color: '#374151',
+                    },
+                  }}
+                >
+                  All amenities • {getTotalAmenitiesCount(hotel?.amenities || [])}
+                </Button>
+              </Box>
+            )}
+          </Grid>
+          <Grid size={{ xs: 12 }} sx={{ order: { xs: 4, md: 4 } }}>
             <RoomAvailability
               hid={hid}
               checkIn={checkIn}
               checkOut={checkOut}
               guests={guests}
-              onBook={(hash) => {
+              onBook={hash => {
+                // Save scroll position before navigating to payment
+                saveCurrentPosition();
                 // Store the hash and navigate to payment page immediately
                 onBook?.(hash);
               }}
@@ -375,7 +311,7 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, checkIn, checkOut
           </Grid>
           {/* Amenities Section - Full Width */}
           {hotel?.amenities && hotel.amenities.length > 0 && (
-            <Grid size={{ xs: 12 }} sx={{ order: { xs: 5, md: 4 } }} ref={amenitiesRef}>
+            <Grid size={{ xs: 12, md: 12 }} sx={{ order: { xs: 5, md: 5 } }} ref={amenitiesRef}>
               <HotelAmenities amenities={hotel.amenities} />
             </Grid>
           )}

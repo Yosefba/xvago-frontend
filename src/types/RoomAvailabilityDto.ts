@@ -14,4 +14,30 @@ interface RateDto {
   allotment: number;
   bedding: string;
   net: string;
+  /** Meal plan for this rate (e.g. "nomeal", "breakfast", "all_inclusive"). */
+  meal: string;
+  /** Whether this rate has free cancellation. */
+  freeCancellation: boolean;
+  /** Detailed cancellation policy information. */
+  cancellationPolicy: CancellationPolicyDto;
+}
+
+/** Frontend-friendly cancellation policy details */
+export interface CancellationPolicyDto {
+  /** ISO datetime string until when free cancellation is available, or null if non-refundable */
+  freeCancellationBefore: string | null;
+  /** List of cancellation penalty periods */
+  policies: CancellationPolicyPeriod[];
+}
+
+/** Individual cancellation policy period with charges */
+export interface CancellationPolicyPeriod {
+  /** ISO datetime when this policy starts (null = from now) */
+  startAt: string | null;
+  /** ISO datetime when this policy ends (null = until check-in) */
+  endAt: string | null;
+  /** Amount charged in the display currency */
+  chargeAmount: string;
+  /** Currency code for the charge */
+  currencyCode: string;
 }

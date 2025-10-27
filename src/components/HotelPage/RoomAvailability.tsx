@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { Box, Typography, Card, CardContent, Button, Skeleton, Chip, useMediaQuery, useTheme } from '@mui/material';
-import { Bed, Bath, ChevronDown, ChevronUp, Expand } from 'lucide-react';
+import { Bed, Bath, ChevronDown, ChevronUp, Expand, Utensils, CheckCircle2, Info } from 'lucide-react';
 import PhotoSwipeLightbox from 'photoswipe/lightbox';
 import 'photoswipe/style.css';
 import { getRoomAvailability } from '../../api/hotelApi';
@@ -295,9 +295,27 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
                               {room.rates[0].bedding}
                             </Typography>
                           </Box>
-                          <Typography sx={{ fontSize: '0.75rem', color: '#9ca3af' }}>
-                            {room.rates[0].allotment} room{room.rates[0].allotment !== 1 ? 's' : ''} left
-                          </Typography>
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+                            <Typography sx={{ fontSize: '0.75rem', color: '#9ca3af' }}>
+                              {room.rates[0].allotment} room{room.rates[0].allotment !== 1 ? 's' : ''} left
+                            </Typography>
+                            {room.rates[0].meal && (
+                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                <Utensils size={12} style={{ color: '#10b981' }} />
+                                <Typography sx={{ fontSize: '0.75rem', color: '#10b981', fontWeight: 500 }}>
+                                  {room.rates[0].meal}
+                                </Typography>
+                              </Box>
+                            )}
+                            {room.rates[0].freeCancellation && (
+                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                <CheckCircle2 size={12} style={{ color: '#10b981' }} />
+                                <Typography sx={{ fontSize: '0.75rem', color: '#10b981', fontWeight: 500 }}>
+                                  Free cancellation
+                                </Typography>
+                              </Box>
+                            )}
+                          </Box>
                         </Box>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, width: { xs: '100%', sm: 'auto' } }}>
                           <Box sx={{ textAlign: { xs: 'left', sm: 'right' } }}>
@@ -395,17 +413,71 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
                                 <Bed size={16} style={{ color: '#6b7280' }} />
                                 <Typography sx={{ fontSize: '0.875rem', fontWeight: 500, color: '#374151' }}>{rate.bedding}</Typography>
                               </Box>
-                              <Chip
-                                label={`${rate.allotment} left`}
-                                size="small"
-                                sx={{
-                                  backgroundColor: rate.allotment <= 3 ? 'rgba(239, 68, 68, 0.1)' : 'rgba(16, 185, 129, 0.1)',
-                                  color: rate.allotment <= 3 ? '#dc2626' : '#059669',
-                                  fontWeight: 600,
-                                  fontSize: '0.75rem',
-                                  height: 22,
-                                }}
-                              />
+                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1, flexWrap: 'wrap' }}>
+                                <Chip
+                                  label={`${rate.allotment} left`}
+                                  size="small"
+                                  sx={{
+                                    backgroundColor: rate.allotment <= 3 ? 'rgba(239, 68, 68, 0.1)' : 'rgba(16, 185, 129, 0.1)',
+                                    color: rate.allotment <= 3 ? '#dc2626' : '#059669',
+                                    fontWeight: 600,
+                                    fontSize: '0.75rem',
+                                    height: 22,
+                                  }}
+                                />
+                                {rate.meal && (
+                                  <Chip
+                                    icon={<Utensils size={12} />}
+                                    label={rate.meal}
+                                    size="small"
+                                    sx={{
+                                      backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                                      color: '#059669',
+                                      fontWeight: 500,
+                                      fontSize: '0.75rem',
+                                      height: 22,
+                                    }}
+                                  />
+                                )}
+                                {rate.freeCancellation && (
+                                  <Chip
+                                    icon={<CheckCircle2 size={12} />}
+                                    label="Free cancellation"
+                                    size="small"
+                                    sx={{
+                                      backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                                      color: '#059669',
+                                      fontWeight: 500,
+                                      fontSize: '0.75rem',
+                                      height: 22,
+                                    }}
+                                  />
+                                )}
+                              </Box>
+                              {rate.cancellationPolicy && rate.cancellationPolicy.freeCancellationBefore && (
+                                <Box
+                                  sx={{
+                                    display: 'flex',
+                                    alignItems: 'flex-start',
+                                    gap: 0.5,
+                                    backgroundColor: 'rgba(59, 130, 246, 0.05)',
+                                    padding: '6px 10px',
+                                    borderRadius: 1,
+                                    border: '1px solid rgba(59, 130, 246, 0.1)',
+                                  }}
+                                >
+                                  <Info size={14} style={{ color: '#3b82f6', marginTop: '2px', flexShrink: 0 }} />
+                                  <Typography sx={{ fontSize: '0.75rem', color: '#374151', lineHeight: 1.4 }}>
+                                    Free cancellation until {new Date(rate.cancellationPolicy.freeCancellationBefore).toLocaleDateString('en-US', {
+                                      month: 'short',
+                                      day: 'numeric',
+                                      year: 'numeric',
+                                      hour: '2-digit',
+                                      minute: '2-digit'
+                                    })}
+                                  </Typography>
+                                </Box>
+                              )}
                             </Box>
                             <Box
                               sx={{

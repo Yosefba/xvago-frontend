@@ -46,10 +46,9 @@ export interface HotelDto {
   /** Hotel name the UI may show. */
   name?: string;
 
-  /** Short list of the most important amenities (e.g. “non‑smoking”, “balcony”). */
+  /** Short list of the most important amenities (e.g. "non‑smoking", "balcony"). */
   features: string[];
 
-  /** A flag that tells the UI whether the hotel has a “bank‑guaranteed” rate. */
   isPackage: boolean;
 
   showPrice: string;
@@ -65,4 +64,10 @@ export interface HotelDto {
   starRating: number;
 
   address: string;
+
+  /** Meal plan for the cheapest rate (e.g. "nomeal", "breakfast", "all_inclusive"). */
+  meal: string;
+
+  /** Whether the cheapest rate has free cancellation. */
+  freeCancellation: boolean;
 }
