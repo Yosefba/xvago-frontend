@@ -1,18 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Box,
-  TextField,
-  Typography,
-  Paper,
-  Skeleton,
-  Alert,
-  Button,
-  CircularProgress,
-} from '@mui/material';
+import { Box, Typography, Paper, Skeleton, Alert, Button, CircularProgress, TextField } from '@mui/material';
 import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import { loadStripe, StripeElementsOptions } from '@stripe/stripe-js';
 import { PrebookResponse } from '../../types/general';
 import { BookingResponse } from '../../types/booking-api';
+import { CustomerDetailsForm } from './CustomerDetailsForm';
 
 // Initialize Stripe
 const stripePromise = loadStripe(import.meta.env.VITE_REACT_APP_STRIPE_PUBLISHABLE_KEY);
@@ -38,11 +30,7 @@ interface CheckoutFormProps {
   onPaymentSuccess: () => void;
 }
 
-const CheckoutForm: React.FC<CheckoutFormProps> = ({
-  customerDetails,
-  prebookData,
-  onPaymentSuccess,
-}) => {
+const CheckoutForm: React.FC<CheckoutFormProps> = ({ customerDetails, prebookData, onPaymentSuccess }) => {
   const stripe = useStripe();
   const elements = useElements();
   const [isProcessing, setIsProcessing] = useState(false);
@@ -134,13 +122,7 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({
   );
 };
 
-export const PaymentForm: React.FC<PaymentFormProps> = ({
-  rateHash,
-  onBack,
-  onSuccess,
-  prebook,
-  createBooking,
-}) => {
+export const PaymentForm: React.FC<PaymentFormProps> = ({ rateHash, onBack, onSuccess, prebook, createBooking }) => {
   const [customerDetails, setCustomerDetails] = useState<CustomerDetails>({
     firstName: '',
     lastName: '',
@@ -183,20 +165,14 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
     initializeBooking();
   }, [rateHash, prebook, createBooking]);
 
-  const handleInputChange = (field: keyof CustomerDetails) => (
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  const handleInputChange = (field: keyof CustomerDetails) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setCustomerDetails(prev => ({
       ...prev,
       [field]: e.target.value,
     }));
   };
 
-  const isFormValid =
-    customerDetails.firstName &&
-    customerDetails.lastName &&
-    customerDetails.email &&
-    customerDetails.phone;
+  const isFormValid = customerDetails.firstName && customerDetails.lastName && customerDetails.email && customerDetails.phone;
 
   const stripeOptions: StripeElementsOptions = {
     clientSecret,
@@ -222,91 +198,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
         px: { xs: 2, md: 3 },
       }}
     >
-      {/* Customer Details Section */}
-      <Paper
-        elevation={0}
-        sx={{
-          p: { xs: 2.5, md: 3 },
-          mb: 3,
-          borderRadius: 2,
-          border: '1px solid',
-          borderColor: 'divider',
-          backgroundColor: 'white',
-        }}
-      >
-        <Typography
-          variant="h6"
-          sx={{
-            mb: 2.5,
-            fontSize: '1.125rem',
-            fontWeight: 600,
-            color: 'text.primary',
-          }}
-        >
-          Your Details
-        </Typography>
-
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
-            <TextField
-              label="First Name"
-              value={customerDetails.firstName}
-              onChange={handleInputChange('firstName')}
-              fullWidth
-              required
-              variant="outlined"
-              sx={{
-                '& .MuiOutlinedInput-root': {
-                  borderRadius: 1.5,
-                },
-              }}
-            />
-            <TextField
-              label="Last Name"
-              value={customerDetails.lastName}
-              onChange={handleInputChange('lastName')}
-              fullWidth
-              required
-              variant="outlined"
-              sx={{
-                '& .MuiOutlinedInput-root': {
-                  borderRadius: 1.5,
-                },
-              }}
-            />
-          </Box>
-
-          <TextField
-            label="Email"
-            type="email"
-            value={customerDetails.email}
-            onChange={handleInputChange('email')}
-            fullWidth
-            required
-            variant="outlined"
-            sx={{
-              '& .MuiOutlinedInput-root': {
-                borderRadius: 1.5,
-              },
-            }}
-          />
-
-          <TextField
-            label="Phone"
-            type="tel"
-            value={customerDetails.phone}
-            onChange={handleInputChange('phone')}
-            fullWidth
-            required
-            variant="outlined"
-            sx={{
-              '& .MuiOutlinedInput-root': {
-                borderRadius: 1.5,
-              },
-            }}
-          />
-        </Box>
-      </Paper>
+      <CustomerDetailsForm customerDetails={customerDetails} onInputChange={handleInputChange} />
 
       {/* Payment Section */}
       <Paper
@@ -351,11 +243,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
           </Box>
         ) : clientSecret && isFormValid ? (
           <Elements stripe={stripePromise} options={stripeOptions}>
-            <CheckoutForm
-              customerDetails={customerDetails}
-              prebookData={prebookData}
-              onPaymentSuccess={onSuccess}
-            />
+            <CheckoutForm customerDetails={customerDetails} prebookData={prebookData} onPaymentSuccess={onSuccess} />
           </Elements>
         ) : !isFormValid ? (
           <Alert severity="info">Please fill in all your details above to continue</Alert>
@@ -428,8 +316,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
 
             {prebookData.cancellation.freeCancellationBefore && (
               <Alert severity="success" sx={{ mt: 2 }}>
-                Free cancellation until{' '}
-                {new Date(prebookData.cancellation.freeCancellationBefore).toLocaleDateString()}
+                Free cancellation until {new Date(prebookData.cancellation.freeCancellationBefore).toLocaleDateString()}
               </Alert>
             )}
           </Box>
