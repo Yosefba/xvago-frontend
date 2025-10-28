@@ -39,37 +39,43 @@ export const DetailedButton = memo(function DetailedButton({ photoPath, onOpen, 
       <ListItemButton
         onClick={onOpen}
         sx={{
-          borderRadius: { xs: 2, sm: '8px 16px 16px 8px' },
-          width: '100%',
+          borderRadius: { xs: 2, sm: 3 },
+          width: { xs: '100%', md: 500 },
           border: `1px solid ${theme.palette.divider}`,
           margin: theme.spacing(0.5, 0),
           px: 0,
           py: 0,
           alignItems: 'stretch',
-          height: { xs: 110, sm: 120, md: 130 },
-          transition: 'all 0.2s ease-in-out',
+          height: { xs: 100, sm: 110, md: 120 },
+          transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
+          bgcolor: theme.palette.background.paper,
+          boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
           '&:hover': {
             bgcolor: theme.palette.action.hover,
-            boxShadow: '0 8px 24px rgba(0,0,0,0.08), 0 2px 8px rgba(0,0,0,0.04)',
+            boxShadow: '0 6px 20px rgba(0,0,0,0.1), 0 2px 6px rgba(0,0,0,0.06)',
             transform: 'translateY(-2px)',
+            borderColor: theme.palette.divider,
           },
           '&:active': {
             transform: 'translateY(0)',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
           },
           '&:focus-visible': {
             outline: `2px solid ${theme.palette.primary.main}`,
-            outlineOffset: '-2px',
+            outlineOffset: '2px',
           },
           overflow: 'hidden',
         }}
       >
         <ListItemAvatar
           sx={{
-            minWidth: { xs: 90, sm: 110, md: 130 },
+            minWidth: { xs: 80, sm: 100, md: 120 },
+            width: { xs: 80, sm: 100, md: 120 },
             margin: 0,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
+            position: 'relative',
           }}
         >
           {imgSrc ? (
@@ -80,16 +86,14 @@ export const DetailedButton = memo(function DetailedButton({ photoPath, onOpen, 
               sx={{
                 width: '100%',
                 height: '100%',
-                borderRadius: 0,
-                bgcolor: 'grey.200',
-                maxWidth: { xs: 100, md: 130 },
-                aspectRatio: '1 / 1',
+                borderRadius: { xs: '8px 0 0 8px', sm: '12px 0 0 12px' },
+                bgcolor: 'grey.100',
                 objectFit: 'cover',
               }}
             >
               <HotelOutlined
                 sx={{
-                  fontSize: { xs: 32, sm: 40 },
+                  fontSize: { xs: 36, sm: 44, md: 48 },
                   color: 'grey.400',
                 }}
               />
@@ -101,7 +105,7 @@ export const DetailedButton = memo(function DetailedButton({ photoPath, onOpen, 
               sx={{
                 width: '100%',
                 height: '100%',
-                borderRadius: 0,
+                borderRadius: { xs: '8px 0 0 8px', sm: '12px 0 0 12px' },
               }}
             />
           )}
@@ -112,15 +116,16 @@ export const DetailedButton = memo(function DetailedButton({ photoPath, onOpen, 
             flexGrow: 1,
             display: 'flex',
             flexDirection: 'column',
-            justifyContent: 'space-around',
-            px: { xs: 1.5, sm: 2 },
-            py: 1,
+            justifyContent: 'center',
+            gap: { xs: 0.75, sm: 1 },
+            px: { xs: 1.5, sm: 2, md: 2.5 },
+            py: { xs: 1, sm: 1.5 },
             minWidth: 0,
           }}
         >
           <Typography
             variant="subtitle1"
-            fontWeight="medium"
+            fontWeight={600}
             sx={{
               lineHeight: 1.3,
               color: 'text.primary',
@@ -129,43 +134,59 @@ export const DetailedButton = memo(function DetailedButton({ photoPath, onOpen, 
               display: '-webkit-box',
               WebkitLineClamp: 2,
               WebkitBoxOrient: 'vertical',
-              fontSize: { xs: '0.875rem', sm: '1rem' },
+              fontSize: { xs: '0.875rem', sm: '0.95rem', md: '1rem' },
             }}
           >
             {label}
           </Typography>
 
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
-            <Box>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.4 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
               <Typography
                 component="span"
                 variant="caption"
                 sx={{
-                  opacity: 0.7,
-                  mr: 0.5,
-                  fontSize: { xs: '0.7rem', sm: '0.75rem' },
+                  color: 'text.secondary',
+                  fontSize: { xs: '0.7rem', sm: '0.72rem', md: '0.75rem' },
+                  fontWeight: 500,
                 }}
               >
-                Check-in
+                Check-in:
               </Typography>
-              <Typography component="span" variant="caption" fontWeight="medium" sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>
+              <Typography
+                component="span"
+                variant="caption"
+                fontWeight={600}
+                sx={{
+                  color: 'text.primary',
+                  fontSize: { xs: '0.7rem', sm: '0.72rem', md: '0.75rem' },
+                }}
+              >
                 {checkIn}
               </Typography>
             </Box>
 
-            <Box>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
               <Typography
                 component="span"
                 variant="caption"
                 sx={{
-                  opacity: 0.7,
-                  mr: 0.5,
-                  fontSize: { xs: '0.7rem', sm: '0.75rem' },
+                  color: 'text.secondary',
+                  fontSize: { xs: '0.7rem', sm: '0.72rem', md: '0.75rem' },
+                  fontWeight: 500,
                 }}
               >
-                Check-out
+                Check-out:
               </Typography>
-              <Typography component="span" variant="caption" fontWeight="medium" sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>
+              <Typography
+                component="span"
+                variant="caption"
+                fontWeight={600}
+                sx={{
+                  color: 'text.primary',
+                  fontSize: { xs: '0.7rem', sm: '0.72rem', md: '0.75rem' },
+                }}
+              >
                 {checkOut}
               </Typography>
             </Box>
@@ -177,20 +198,33 @@ export const DetailedButton = memo(function DetailedButton({ photoPath, onOpen, 
           flexItem
           sx={{
             mx: { xs: 0.5, sm: 1 },
-            my: 1,
-            borderColor: 'divider',
+            my: { xs: 1.5, sm: 2 },
+            borderColor: theme.palette.divider,
             display: { xs: 'none', sm: 'block' },
+            opacity: 0.6,
           }}
         />
         <Box
           sx={{
             display: 'flex',
             alignItems: 'center',
-            px: { xs: 1, sm: 1.5 },
+            px: { xs: 1.5, sm: 2 },
             color: 'text.secondary',
+            transition: 'color 0.2s ease',
+            '.MuiListItemButton-root:hover &': {
+              color: 'primary.main',
+            },
           }}
         >
-          <ArrowForwardIos sx={{ fontSize: { xs: 14, sm: 16 } }} />
+          <ArrowForwardIos
+            sx={{
+              fontSize: { xs: 16, sm: 18 },
+              transition: 'transform 0.2s ease',
+              '.MuiListItemButton-root:hover &': {
+                transform: 'translateX(2px)',
+              },
+            }}
+          />
         </Box>
       </ListItemButton>
     </Box>

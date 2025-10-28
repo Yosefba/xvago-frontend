@@ -102,7 +102,7 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
                   <Paper
                     elevation={0}
                     sx={{
-                      p: '10px 16px',
+                      p: '10px 8px',
                       boxShadow: 'none',
                       whiteSpace: 'pre-wrap',
                       wordBreak: 'break-word',

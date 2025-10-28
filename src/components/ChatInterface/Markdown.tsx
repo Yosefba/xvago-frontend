@@ -329,7 +329,6 @@ export const markdownComponents: Components = {
         width: '100%',
         overflowX: 'auto',
         my: { xs: 1.5, sm: 2 },
-        mx: { xs: -2, sm: 0 },
         borderRadius: { xs: 0, sm: 1 },
         border: { xs: 0, sm: 1 },
         borderColor: 'divider',
@@ -434,7 +433,6 @@ export const markdownComponents: Components = {
         height: 'auto',
         borderRadius: { xs: 0, sm: 1 },
         my: { xs: 1.5, sm: 2 },
-        mx: { xs: -2, sm: 0 },
         display: 'block',
         width: { xs: 'calc(100% + 32px)', sm: 'auto' },
       }}

@@ -165,9 +165,7 @@ export const MessageInput: React.FC = () => {
     <Container
       maxWidth="md"
       sx={{
-        position: 'sticky',
-        bottom: 20,
-        height: 'calc(120px)', // TextField height + bottom offset
+        pb: { xs: 1, md: 3 },
       }}
     >
       <AnimatePresence>
@@ -204,7 +202,7 @@ export const MessageInput: React.FC = () => {
             }}
             sx={{
               '& .MuiOutlinedInput-root': {
-                borderRadius: 3,
+                borderRadius: 4,
                 boxShadow: '0 12px 36px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.05)',
                 backgroundColor: theme => theme.palette.background.paper,
                 height: 120,
