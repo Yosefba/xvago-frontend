@@ -13,7 +13,9 @@ export const markdownComponents: Components = {
         sx={{
           lineHeight: 1.7,
           color: 'text.primary',
+          fontWeight: 450,
           fontSize: { xs: '1rem', sm: '1rem' },
+
           '&:last-child': { mb: 0 },
         }}
       >

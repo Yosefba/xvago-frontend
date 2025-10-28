@@ -115,6 +115,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded }) => {
             primary: {
               noWrap: true,
               variant: 'body2',
+              fontWeight: 450,
               color: isSelected ? 'primary' : 'text.primary',
             },
             secondary: {
