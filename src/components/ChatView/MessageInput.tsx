@@ -217,7 +217,7 @@ export const MessageInput: React.FC = () => {
                 '&.Mui-focused fieldset': { borderColor: 'rgba(0, 0, 0, 0.12)', borderWidth: '1px' },
               },
               '& .MuiInputBase-input': {
-                color: 'text.secondary',
+                color: 'text.primary',
                 fontSize: '0.95rem',
               },
             }}

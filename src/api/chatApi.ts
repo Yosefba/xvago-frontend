@@ -178,8 +178,16 @@ export const chatApi = {
                             }
                             break;
                         case 'done':
+                            // Clear status when stream completes
+                            if (onStatus) {
+                                onStatus('', undefined);
+                            }
                             return;
                         case 'error':
+                            // Clear status when error occurs
+                            if (onStatus) {
+                                onStatus('', undefined);
+                            }
                             throw new Error(parsed.errorMessage ?? 'Streaming error');
                         case 'message':
                             if (parsed.message) {
@@ -302,8 +310,16 @@ export const chatApi = {
                             }
                             break;
                         case 'done':
+                            // Clear status when stream completes
+                            if (onStatus) {
+                                onStatus('', undefined);
+                            }
                             return;
                         case 'error':
+                            // Clear status when error occurs
+                            if (onStatus) {
+                                onStatus('', undefined);
+                            }
                             throw new Error(parsed.errorMessage ?? 'Streaming error');
                         case 'message':
                             if (parsed.message) {

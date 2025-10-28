@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Box, Container, Paper, Button, Grow } from '@mui/material';
+import { Box, Container, Paper, Button, Grow, Typography } from '@mui/material';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { Components } from 'react-markdown';
 import { TbMessageCirclePlus } from 'react-icons/tb';
 import { useNavigate, useParams } from 'react-router-dom';
 import { chatApi } from '../../api/chatApi';
@@ -11,6 +12,7 @@ import { useChat } from '../../context/ChatContext';
 import { Message, MessageStatus } from '../../types/chat';
 import { CustomAssistantMessage } from './CustomAssistantMessage';
 import { StatusIndicator } from './StatusIndicator';
+import { markdownComponents } from './Markdown';
 
 const MessageList = React.memo(({ messages, loading }: { messages: Message[]; loading: boolean }) => {
   const endRef = useRef<HTMLDivElement>(null);
@@ -72,30 +74,33 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
         {messages.map((msg, index) => {
           console.log(messages);
           const key = msg.id ?? index;
+          const isUser = msg.role === 'user';
+          const isAssistant = msg.role === 'assistant';
+
           return (
             <motion.div
               key={key}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3 }}
+              transition={{ duration: 0.3, ease: 'easeOut' }}
               style={{ width: '100%' }}
             >
               <Box
                 sx={{
                   display: 'flex',
-                  justifyContent: msg.role === 'user' ? 'flex-end' : 'flex-start',
+                  justifyContent: isUser ? 'flex-end' : 'flex-start',
                 }}
               >
                 <Box
                   sx={{
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: 1,
-                    maxWidth: msg.role === 'user' ? '70%' : '100%',
+                    maxWidth: isUser ? '75%' : '100%',
+                    width: isUser ? 'auto' : '100%',
                   }}
                 >
                   <Paper
-                    elevation={1}
+                    elevation={0}
                     sx={{
                       p: '10px 16px',
                       boxShadow: 'none',
@@ -109,7 +114,7 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
                   >
                     {/* Show status indicator for streaming assistant messages */}
                     <AnimatePresence mode="wait">
-                      {msg.role === 'assistant' && msg.streamStatus && !msg.content && (
+                      {isAssistant && msg.streamStatus && !msg.content && (
                         <StatusIndicator status={msg.streamStatus.status} message={msg.streamStatus.message} />
                       )}
                     </AnimatePresence>
@@ -121,11 +126,13 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
                       })}
                     {msg.customContent && CustomAssistantMessage(msg)}
                     {msg.role !== 'tool' && msg.content && (
-                      <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>
+                      <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+                        {msg.content}
+                      </ReactMarkdown>
                     )}
                   </Paper>
                   {/* {msg.status === MessageStatus.INCOMPLETE && (
-                    <Box sx={{ display: 'flex', justifyContent: msg.role === 'user' ? 'flex-end' : 'flex-start' }}>
+                    <Box sx={{ display: 'flex', justifyContent: isUser ? 'flex-end' : 'flex-start' }}>
                       <Button
                         variant="outlined"
                         size="small"
