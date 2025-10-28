@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { Box, Button, Dialog, DialogActions, DialogContent, IconButton, Slide, useMediaQuery, useTheme } from '@mui/material';
 import { ArrowBack, Close as CloseIcon } from '@mui/icons-material';
 import { useParams } from 'react-router-dom';
@@ -12,7 +12,11 @@ import { useHotelsDialog } from '../hooks/useHotelsDialog';
 import { SearchResultDto } from '../../types/searchResultDto';
 import { RoomOccupancyConfig } from '../../types/general';
 import { theme } from '../../theme/chatTheme';
-import { PaymentForm } from '../PaymentForm';
+
+// Lazy load PaymentForm to reduce initial bundle size
+const PaymentForm = React.lazy(() =>
+  import('../PaymentForm').then(mod => ({ default: mod.PaymentForm }))
+);
 
 interface SearchMetadata {
   text: string;
@@ -310,13 +314,15 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
           )}
 
           {hotelId && isPaymentPage && rateHash && (
-            <PaymentForm
-              rateHash={rateHash}
-              onBack={goBackFromPayment}
-              onSuccess={handleClose}
-              prebook={prebook}
-              createBooking={createBooking}
-            />
+            <Suspense fallback={<LoadingOverlay open={true} />}>
+              <PaymentForm
+                rateHash={rateHash}
+                onBack={goBackFromPayment}
+                onSuccess={handleClose}
+                prebook={prebook}
+                createBooking={createBooking}
+              />
+            </Suspense>
           )}
         </DialogContent>
 

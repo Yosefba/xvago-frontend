@@ -1,13 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Box, Typography, Paper, Skeleton, Alert, Button, CircularProgress, TextField } from '@mui/material';
 import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js';
-import { loadStripe, StripeElementsOptions } from '@stripe/stripe-js';
+import { StripeElementsOptions } from '@stripe/stripe-js';
 import { PrebookResponse } from '../../types/general';
 import { BookingResponse } from '../../types/booking-api';
 import { CustomerDetailsForm } from './CustomerDetailsForm';
-
-// Initialize Stripe
-const stripePromise = loadStripe(import.meta.env.VITE_REACT_APP_STRIPE_PUBLISHABLE_KEY);
+import { stripePromise } from '../../lib/stripe';
 
 interface CustomerDetails {
   firstName: string;

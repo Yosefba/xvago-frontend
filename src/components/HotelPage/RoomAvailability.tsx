@@ -6,6 +6,7 @@ import 'photoswipe/style.css';
 import { getRoomAvailability } from '../../api/hotelApi';
 import { RoomAvailabilityDto } from '../../types/RoomAvailabilityDto';
 import { RoomOccupancyConfig } from '../../types/general';
+import BedQuestionIcon from '../shared/BedQuestionIcon';
 
 interface RoomAvailabilityProps {
   hid: number;
@@ -290,29 +291,31 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
                       >
                         <Box sx={{ flex: 1 }}>
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-                            <Bed size={16} style={{ color: '#6b7280' }} />
+                            {room.rates[0].bedding ? (
+                              <Bed size={16} style={{ color: '#6b7280' }} />
+                            ) : (
+                              <BedQuestionIcon size="small" sx={{ color: '#6b7280' }} />
+                            )}
                             <Typography sx={{ fontSize: '0.875rem', fontWeight: 500, color: '#374151' }}>
-                              {room.rates[0].bedding}
+                              {room.rates[0].bedding || 'Various bed types'}
                             </Typography>
                           </Box>
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
                             <Typography sx={{ fontSize: '0.75rem', color: '#9ca3af' }}>
                               {room.rates[0].allotment} room{room.rates[0].allotment !== 1 ? 's' : ''} left
                             </Typography>
-                            {room.rates[0].meal && (
+                            {room.rates[0].meal && room.rates[0].meal !== 'nomeal' && (
                               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                                 <Utensils size={12} style={{ color: '#10b981' }} />
                                 <Typography sx={{ fontSize: '0.75rem', color: '#10b981', fontWeight: 500 }}>
-                                  {room.rates[0].meal}
+                                  {room.rates[0].meal.charAt(0).toUpperCase() + room.rates[0].meal.slice(1)}
                                 </Typography>
                               </Box>
                             )}
                             {room.rates[0].freeCancellation && (
                               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                                 <CheckCircle2 size={12} style={{ color: '#10b981' }} />
-                                <Typography sx={{ fontSize: '0.75rem', color: '#10b981', fontWeight: 500 }}>
-                                  Free cancellation
-                                </Typography>
+                                <Typography sx={{ fontSize: '0.75rem', color: '#10b981', fontWeight: 500 }}>Free cancellation</Typography>
                               </Box>
                             )}
                           </Box>
@@ -410,8 +413,14 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
                           >
                             <Box sx={{ flex: 1 }}>
                               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-                                <Bed size={16} style={{ color: '#6b7280' }} />
-                                <Typography sx={{ fontSize: '0.875rem', fontWeight: 500, color: '#374151' }}>{rate.bedding}</Typography>
+                                {rate.bedding ? (
+                                  <Bed size={16} style={{ color: '#6b7280' }} />
+                                ) : (
+                                  <BedQuestionIcon size="small" sx={{ color: '#6b7280' }} />
+                                )}
+                                <Typography sx={{ fontSize: '0.875rem', fontWeight: 500, color: '#374151' }}>
+                                  {rate.bedding || 'Various bed types'}
+                                </Typography>
                               </Box>
                               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1, flexWrap: 'wrap' }}>
                                 <Chip
@@ -425,14 +434,14 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
                                     height: 22,
                                   }}
                                 />
-                                {rate.meal && (
+                                {rate.meal && rate.meal !== 'nomeal' && (
                                   <Chip
                                     icon={<Utensils size={12} />}
-                                    label={rate.meal}
+                                    label={rate.meal.charAt(0).toUpperCase() + rate.meal.slice(1)}
                                     size="small"
                                     sx={{
                                       backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                                      color: '#059669',
+                                      color: '#10b981',
                                       fontWeight: 500,
                                       fontSize: '0.75rem',
                                       height: 22,
@@ -468,12 +477,13 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
                                 >
                                   <Info size={14} style={{ color: '#3b82f6', marginTop: '2px', flexShrink: 0 }} />
                                   <Typography sx={{ fontSize: '0.75rem', color: '#374151', lineHeight: 1.4 }}>
-                                    Free cancellation until {new Date(rate.cancellationPolicy.freeCancellationBefore).toLocaleDateString('en-US', {
+                                    Free cancellation until{' '}
+                                    {new Date(rate.cancellationPolicy.freeCancellationBefore).toLocaleDateString('en-US', {
                                       month: 'short',
                                       day: 'numeric',
                                       year: 'numeric',
                                       hour: '2-digit',
-                                      minute: '2-digit'
+                                      minute: '2-digit',
                                     })}
                                   </Typography>
                                 </Box>
