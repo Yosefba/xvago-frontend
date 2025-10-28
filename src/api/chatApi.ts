@@ -134,6 +134,7 @@ export const chatApi = {
         onChunk: (delta: string) => void,
         onCustomData: (customData: any) => void,
         onTitle: (title: string) => void,
+        onStatus?: (status: string, message?: string) => void,
         signal?: AbortSignal,
     ): Promise<void> {
         const response = await fetch(`${http.defaults.baseURL}/chats/${chatId}/message/stream`, {
@@ -189,6 +190,12 @@ export const chatApi = {
                             if (parsed.title) {
                                 onTitle(parsed.title);
                             }
+                            break;
+                        case 'status':
+                            if (parsed.status && onStatus) {
+                                onStatus(parsed.status, parsed.statusMessage);
+                            }
+                            break;
                     }
                 }
             }
@@ -227,5 +234,104 @@ export const chatApi = {
             params: { page, limit },
         });
         return (data as any).chats;
+    },
+
+    // 6️⃣ Cancel an ongoing stream
+    async cancelStream(chatId: string): Promise<void> {
+        const response = await fetch(`${http.defaults.baseURL}/chats/${chatId}/stream/cancel`, {
+            method: 'POST',
+            headers: {
+                ...(http.defaults.headers.common as Record<string, string>),
+                'Content-Type': 'application/json',
+            },
+            credentials: 'include',
+        });
+        if (!response.ok) {
+            const err = await response.text();
+            throw new Error(`Cancel stream failed: ${err}`);
+        }
+    },
+
+    // 7️⃣ Resume a cancelled/incomplete stream
+    async resumeStream(
+        chatId: string,
+        onChunk: (delta: string) => void,
+        onCustomData: (customData: any) => void,
+        onTitle: (title: string) => void,
+        onStatus?: (status: string, message?: string) => void,
+        signal?: AbortSignal,
+    ): Promise<void> {
+        const response = await fetch(`${http.defaults.baseURL}/chats/${chatId}/message/stream`, {
+            method: 'POST',
+            headers: {
+                ...(http.defaults.headers.common as Record<string, string>),
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ content: '', resume: true }),
+            credentials: 'include',
+            signal,
+        });
+        if (!response.ok) {
+            const err = await response.text();
+            throw new Error(`Resume stream failed: ${err}`);
+        }
+
+        const reader = response.body?.getReader();
+        if (!reader) return;
+
+        const decoder = new TextDecoder('utf-8');
+        let leftover = '';
+
+        try {
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                const chunk = decoder.decode(value, { stream: true });
+
+                const { events, leftover: nextLeftover } = parseSseChunk(chunk, leftover);
+                leftover = nextLeftover;
+
+                for (const rawEvent of events) {
+                    const parsed = decodeSseEvent(rawEvent);
+                    if (!parsed) continue;
+
+                    switch (parsed.type) {
+                        case 'token':
+                            if (parsed.token) {
+                                onChunk(parsed.token);
+                            }
+                            break;
+                        case 'done':
+                            return;
+                        case 'error':
+                            throw new Error(parsed.errorMessage ?? 'Streaming error');
+                        case 'message':
+                            if (parsed.message) {
+                                onCustomData(parsed.message);
+                            }
+                            break;
+                        case 'title':
+                            if (parsed.title) {
+                                onTitle(parsed.title);
+                            }
+                            break;
+                        case 'status':
+                            if (parsed.status && onStatus) {
+                                onStatus(parsed.status, parsed.statusMessage);
+                            }
+                            break;
+                    }
+                }
+            }
+        } catch (err) {
+            if (signal?.aborted) {
+                console.log('Stream aborted by user');
+                await reader.cancel().catch(() => {});
+                return;
+            }
+            throw err;
+        } finally {
+            reader?.releaseLock();
+        }
     },
 };

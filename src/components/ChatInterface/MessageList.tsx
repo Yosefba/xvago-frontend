@@ -1,21 +1,53 @@
-import React, { useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Box, Container, Paper, Button, Grow } from '@mui/material';
-
-import { Message } from '../../types/chat';
-import { CustomAssistantMessage } from './CustomAssistantMessage';
+import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { TbMessageCirclePlus } from 'react-icons/tb';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import { chatApi } from '../../api/chatApi';
+import { useChat } from '../../context/ChatContext';
+import { Message, MessageStatus } from '../../types/chat';
+import { CustomAssistantMessage } from './CustomAssistantMessage';
+import { StatusIndicator } from './StatusIndicator';
 
 const MessageList = React.memo(({ messages, loading }: { messages: Message[]; loading: boolean }) => {
   const endRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
-
+  const { patchMessage, appendMessages, setChats } = useChat();
+  const [resuming, setResuming] = useState<string | null>(null);
+  const { chatId } = useParams<{
+    chatId: string;
+  }>();
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'instant' });
   }, [messages, loading]);
+
+  const handleContinue = async (message: Message) => {
+    console.log('continue', resuming);
+    if (!chatId || resuming) return;
+    setResuming(message.id);
+    let buffer = message.content || '';
+
+    try {
+      await chatApi.resumeStream(
+        chatId,
+        (chunk: string) => {
+          buffer += chunk;
+          patchMessage(message.id, { content: buffer });
+        },
+        customData => appendMessages([customData]),
+        title => setChats(prev => prev.map(c => (c.id === chatId ? { ...c, title } : c))),
+      );
+      patchMessage(message.id, { status: MessageStatus.COMPLETED });
+    } catch (e) {
+      console.error('❌ Resume error', e);
+    } finally {
+      setResuming(null);
+    }
+  };
+
   return (
     <Box
       sx={{
@@ -38,39 +70,79 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
         }}
       >
         {messages.map((msg, index) => {
+          console.log(messages);
           const key = msg.id ?? index;
-
           return (
-            <motion.div key={key} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
+            <motion.div
+              key={key}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3 }}
+              style={{ width: '100%' }}
+            >
               <Box
                 sx={{
                   display: 'flex',
-                  flexGrow: 1,
                   justifyContent: msg.role === 'user' ? 'flex-end' : 'flex-start',
                 }}
               >
-                <Paper
-                  elevation={1}
+                <Box
                   sx={{
-                    p: '10px 16px',
-                    maxWidth: msg.role === 'user' ? 'calc(100% - 80px)' : '100%',
-                    boxShadow: 'none',
-                    whiteSpace: 'pre-wrap',
-                    wordBreak: 'break-word',
-                    bgcolor: t => (msg.role === 'user' ? t.palette.background.default : t.palette.background.paper),
-                    borderRadius: 4,
-                    color: '#0f1315ff',
-                    fontSize: '16px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 1,
+                    maxWidth: msg.role === 'user' ? '70%' : '100%',
                   }}
                 >
-                  {msg.role === 'tool' &&
-                    CustomAssistantMessage({
-                      ...msg,
-                      customContent: { data: {}, metadata: msg.content[0].output.value },
-                    })}
-                  {msg.customContent && CustomAssistantMessage(msg)}
-                  {msg.role !== 'tool' && <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>}
-                </Paper>
+                  <Paper
+                    elevation={1}
+                    sx={{
+                      p: '10px 16px',
+                      boxShadow: 'none',
+                      whiteSpace: 'pre-wrap',
+                      wordBreak: 'break-word',
+                      bgcolor: t => (msg.role === 'user' ? t.palette.background.default : t.palette.background.paper),
+                      borderRadius: 4,
+                      color: '#0f1315ff',
+                      fontSize: '16px',
+                    }}
+                  >
+                    {/* Show status indicator for streaming assistant messages */}
+                    <AnimatePresence mode="wait">
+                      {msg.role === 'assistant' && msg.streamStatus && !msg.content && (
+                        <StatusIndicator status={msg.streamStatus.status} message={msg.streamStatus.message} />
+                      )}
+                    </AnimatePresence>
+
+                    {msg.role === 'tool' &&
+                      CustomAssistantMessage({
+                        ...msg,
+                        customContent: { data: {}, metadata: msg.content[0].output.value },
+                      })}
+                    {msg.customContent && CustomAssistantMessage(msg)}
+                    {msg.role !== 'tool' && msg.content && (
+                      <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>
+                    )}
+                  </Paper>
+                  {/* {msg.status === MessageStatus.INCOMPLETE && (
+                    <Box sx={{ display: 'flex', justifyContent: msg.role === 'user' ? 'flex-end' : 'flex-start' }}>
+                      <Button
+                        variant="outlined"
+                        size="small"
+                        startIcon={<PlayArrowIcon />}
+                        onClick={() => handleContinue(msg)}
+                        disabled={resuming === msg.id}
+                        sx={{
+                          borderRadius: 2,
+                          textTransform: 'none',
+                          fontSize: '0.875rem',
+                        }}
+                      >
+                        {resuming === msg.id ? 'Resuming...' : 'Continue'}
+                      </Button>
+                    </Box>
+                  )} */}
+                </Box>
               </Box>
             </motion.div>
           );

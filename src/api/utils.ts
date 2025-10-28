@@ -23,11 +23,12 @@ export function parseSseChunk(chunk: string, leftover: string): { events: string
  *   - {type:'token', token:string} for normal data frames
  *   - {type:'done'} when the server sends event: done
  *   - {type:'error', message:string} for error events
+ *   - {type:'status', status:string, statusMessage?:string} for status updates
  *   - null for comment lines (": …") or unknown frames
  */
 export function decodeSseEvent(
     event: string,
-): { type: string; token?: string; errorMessage?: string; message?: Message; title?: string } | null {
+): { type: string; token?: string; errorMessage?: string; message?: Message; title?: string; status?: string; statusMessage?: string } | null {
     // Remove any trailing newline characters
     const lines = event.split(/\r?\n/).filter(Boolean);
 
@@ -57,7 +58,21 @@ export function decodeSseEvent(
         }
     }
 
-    // 3️⃣  DATA event – the normal token payload
+    // 3️⃣  STATUS event – progress updates (thinking, searching, etc.)
+    if (eventName === 'status') {
+        try {
+            const payload = JSON.parse(rawData);
+            return {
+                type: 'status',
+                status: payload.status,
+                statusMessage: payload.message
+            };
+        } catch {
+            return { type: 'status', status: rawData };
+        }
+    }
+
+    // 4️⃣  DATA event – the normal token payload
     if (rawData) {
         try {
             // The server sends `{ token: "..." }`
