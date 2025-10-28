@@ -102,14 +102,13 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
                   <Paper
                     elevation={0}
                     sx={{
-                      p: '10px 8px',
+                      p: '8px 8px',
                       boxShadow: 'none',
                       whiteSpace: 'pre-wrap',
                       wordBreak: 'break-word',
                       bgcolor: t => (msg.role === 'user' ? t.palette.background.default : t.palette.background.paper),
                       borderRadius: 4,
                       color: '#0f1315ff',
-                      fontSize: '16px',
                     }}
                   >
                     {/* Show status indicator for streaming assistant messages */}

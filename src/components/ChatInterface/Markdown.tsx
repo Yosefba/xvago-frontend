@@ -62,8 +62,7 @@ export const markdownComponents: Components = {
       variant="h5"
       component="h3"
       sx={{
-        mt: { xs: 2, sm: 3 },
-        mb: { xs: 1, sm: 1.5 },
+        mb: { xs: 1 },
         fontWeight: 600,
         fontSize: { xs: '1.125rem', sm: '1.25rem' },
         color: 'text.primary',
@@ -200,12 +199,9 @@ export const markdownComponents: Components = {
   // Lists
   ul: ({ children }) => (
     <Box
-      component="ul"
       sx={{
         pl: { xs: 2.5, sm: 3 },
-        my: { xs: 1, sm: 1.5 },
         '& li': {
-          mb: 0.5,
           lineHeight: 1.7,
           fontSize: { xs: '0.9rem', sm: '0.95rem' },
           '&::marker': {
@@ -317,7 +313,7 @@ export const markdownComponents: Components = {
         border: 'none',
         borderTop: 1,
         borderColor: 'divider',
-        my: { xs: 2, sm: 3 },
+        my: { xs: 1 },
       }}
     />
   ),
@@ -328,7 +324,6 @@ export const markdownComponents: Components = {
       sx={{
         width: '100%',
         overflowX: 'auto',
-        my: { xs: 1.5, sm: 2 },
         borderRadius: { xs: 0, sm: 1 },
         border: { xs: 0, sm: 1 },
         borderColor: 'divider',
