@@ -6,6 +6,20 @@ export const theme = createTheme({
   shape: {
     borderRadius: 4,
   },
+  //@ts-ignore
+  shadows: [
+    'none',
+    '0 1px 2px rgba(0, 0, 0, 0.04)',
+    '0 2px 4px rgba(0, 0, 0, 0.06)',
+    '0 2px 8px rgba(0, 0, 0, 0.08)',
+    '0 4px 12px rgba(0, 0, 0, 0.08)',
+    '0 6px 16px rgba(0, 0, 0, 0.10)',
+    '0 8px 24px rgba(0, 0, 0, 0.10)',
+    '0 12px 32px rgba(0, 0, 0, 0.12)',
+    '0 16px 48px rgba(0, 0, 0, 0.12)',
+    '0 24px 64px rgba(0, 0, 0, 0.14)',
+    ...Array(15).fill('0 24px 64px rgba(0, 0, 0, 0.14)'),
+  ],
   palette: {
     primary: {
       main: '#3890fc', // brand blue
@@ -238,6 +252,30 @@ export const theme = createTheme({
           borderRadius: 12,
           boxShadow: '0 2px 12px rgba(0,0,0,0.03)',
           transition: 'box-shadow 0.3s ease',
+        },
+      },
+    },
+    MuiMenu: {
+      styleOverrides: {
+        paper: ({ theme }) => ({
+          border: `1px solid ${theme.palette.divider}`,
+          padding: theme.spacing(0.5),
+          boxShadow: theme.shadows[5],
+        }),
+      },
+    },
+    MuiMenuItem: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          borderRadius: 8,
+          padding: '10px 8px',
+        }),
+      },
+    },
+    MuiList: {
+      styleOverrides: {
+        root: {
+          padding: 0,
         },
       },
     },

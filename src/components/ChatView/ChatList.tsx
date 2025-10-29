@@ -19,8 +19,8 @@ import {
   MenuItem,
   ListItemIcon,
 } from '@mui/material';
-import { Add, Delete as DeleteIcon, Chat as ChatIcon, MoreVert, Edit as RenameIcon, PushPin as PinIcon } from '@mui/icons-material';
-import { useEffect, useMemo, useState } from 'react';
+import { Delete as DeleteIcon, Chat as ChatIcon, MoreVert, Edit as RenameIcon, PushPin as PinIcon } from '@mui/icons-material';
+import { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import { useChat } from '../../context/ChatContext';
 import { chatApi } from '../../api/chatApi';
 import { useNavigate } from 'react-router-dom';
@@ -57,8 +57,17 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
   /* -------------------------------------------------------------
    *  Load chats when user logs in
    * ------------------------------------------------------------- */
+  const loadedUserIdRef = useRef<string | null>(null);
+
   useEffect(() => {
-    if (!user) return; // Don't load chats if user is not logged in
+    if (!user) {
+      // Reset when user logs out
+      loadedUserIdRef.current = null;
+      return;
+    }
+
+    // Skip if we already loaded chats for this user
+    if (loadedUserIdRef.current === user.id) return;
 
     const loadChats = async () => {
       try {
@@ -66,6 +75,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
         const userChats = await chatApi.listUserChats();
         setChats(userChats);
         if (!userChats.find(c => c.id === chatId)) navigate('/');
+        loadedUserIdRef.current = user.id;
       } catch (err) {
         console.error('Failed to load chats', err);
         setError('Failed to load chats. Please try again.');
@@ -75,7 +85,8 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
       }
     };
     loadChats();
-  }, [user, setChats, chatId, navigate]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]); // Only depend on user ID to prevent unnecessary re-runs
 
   /* -------------------------------------------------------------
    *  Context menu handlers
@@ -139,7 +150,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
           selectChat(chat);
           onChatSelect?.();
         }}
-        onContextMenu={(e) => handleContextMenu(e, chat?.id)}
+        onContextMenu={e => handleContextMenu(e, chat?.id)}
         sx={{
           borderRadius: 1.5,
           marginY: 0.5,
@@ -189,7 +200,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
               className="chat-menu-button"
               edge="end"
               size="small"
-              onClick={(e) => handleContextMenu(e, chat?.id)}
+              onClick={e => handleContextMenu(e, chat?.id)}
               sx={{
                 opacity: isSelected ? 1 : 0,
                 transition: 'opacity 0.2s',
@@ -333,11 +344,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
         open={contextMenu !== null}
         onClose={handleCloseContextMenu}
         anchorReference="anchorPosition"
-        anchorPosition={
-          contextMenu !== null
-            ? { top: contextMenu.mouseY, left: contextMenu.mouseX }
-            : undefined
-        }
+        anchorPosition={contextMenu !== null ? { top: contextMenu.mouseY, left: contextMenu.mouseX } : undefined}
         slotProps={{
           paper: {
             sx: {
