@@ -36,16 +36,14 @@ const statusConfig = {
 
 export const StatusIndicator: React.FC<StatusIndicatorProps> = ({ status, message }) => {
   const config = statusConfig[status];
+
+  if (!config) return null;
+
   const Icon = config.icon;
   const displayMessage = message || config.defaultMessage;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.2 }}
-    >
+    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
       <Box
         sx={{
           display: 'flex',

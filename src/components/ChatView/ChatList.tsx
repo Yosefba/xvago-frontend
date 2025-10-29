@@ -15,37 +15,51 @@ import {
   alpha,
   Snackbar,
   Button,
+  Menu,
+  MenuItem,
+  ListItemIcon,
 } from '@mui/material';
-import { Add, Delete as DeleteIcon, Chat as ChatIcon } from '@mui/icons-material';
+import { Add, Delete as DeleteIcon, Chat as ChatIcon, MoreVert, Edit as RenameIcon, PushPin as PinIcon } from '@mui/icons-material';
 import { useEffect, useMemo, useState } from 'react';
 import { useChat } from '../../context/ChatContext';
 import { chatApi } from '../../api/chatApi';
 import { useNavigate } from 'react-router-dom';
 import { TbMessageCirclePlus } from 'react-icons/tb';
 import { Chat } from '../../types/chat';
+import { useAuth } from '../../auth/authContext';
 
 interface ChatListProps {
   /** When `false` the sidebar collapses – only the avatar & title stay visible. */
   isExpanded: boolean;
+  /** Callback when a chat is selected */
+  onChatSelect?: () => void;
 }
 
-export const ChatList: React.FC<ChatListProps> = ({ isExpanded }) => {
+export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) => {
   const theme = useTheme();
 
   const { chats, setChats, selectedChat, selectChat, deselectChat, chatId } = useChat();
+  const { user } = useAuth();
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showErrorSnack, setShowErrorSnack] = useState(false);
+  const [contextMenu, setContextMenu] = useState<{
+    mouseX: number;
+    mouseY: number;
+    chatId: string;
+  } | null>(null);
   const navigate = useNavigate();
   const sortedChats = useMemo(() => {
     console.log('resorting', chats);
     return chats.toSorted((c1, c2) => new Date(c2.finishedAt).getTime() - new Date(c1.finishedAt).getTime());
   }, [chats]);
   /* -------------------------------------------------------------
-   *  Load chats once on mount
+   *  Load chats when user logs in
    * ------------------------------------------------------------- */
   useEffect(() => {
+    if (!user) return; // Don't load chats if user is not logged in
+
     const loadChats = async () => {
       try {
         setLoading(true);
@@ -61,20 +75,52 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded }) => {
       }
     };
     loadChats();
-  }, [setChats]);
+  }, [user, setChats, chatId, navigate]);
 
   /* -------------------------------------------------------------
-   *  Delete a chat (placeholder – plug in your API)
+   *  Context menu handlers
    * ------------------------------------------------------------- */
-  const handleDeleteChat = async (chatId: string, e: React.MouseEvent) => {
-    e.stopPropagation(); // keep the ListItemButton click from firing
+  const handleContextMenu = (event: React.MouseEvent, chatId: string) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setContextMenu(
+      contextMenu === null
+        ? {
+            mouseX: event.clientX + 2,
+            mouseY: event.clientY - 6,
+            chatId,
+          }
+        : null,
+    );
+  };
+
+  const handleCloseContextMenu = () => {
+    setContextMenu(null);
+  };
+
+  const handleDeleteChat = async (chatId: string) => {
+    handleCloseContextMenu();
     try {
+      // TODO: Implement delete functionality
       // await chatApi.deleteChat(chatId);
+      console.log('Delete chat:', chatId);
     } catch (err) {
       console.error('Failed to delete chat', err);
       setError('Failed to delete chat.');
       setShowErrorSnack(true);
     }
+  };
+
+  const handleRenameChat = (chatId: string) => {
+    handleCloseContextMenu();
+    // TODO: Implement rename functionality
+    console.log('Rename chat:', chatId);
+  };
+
+  const handlePinChat = (chatId: string) => {
+    handleCloseContextMenu();
+    // TODO: Implement pin functionality
+    console.log('Pin chat:', chatId);
   };
 
   const formatDate = (dateString?: string) => {
@@ -89,7 +135,11 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded }) => {
       <ListItemButton
         key={chat?.id}
         selected={isSelected}
-        onClick={() => selectChat(chat)}
+        onClick={() => {
+          selectChat(chat);
+          onChatSelect?.();
+        }}
+        onContextMenu={(e) => handleContextMenu(e, chat?.id)}
         sx={{
           borderRadius: 1.5,
           marginY: 0.5,
@@ -99,6 +149,9 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded }) => {
 
           '&:hover': {
             backgroundColor: alpha(theme.palette.action.hover, isSelected ? 0.12 : 0.04),
+            '& .chat-menu-button': {
+              opacity: 1,
+            },
           },
           '&:focus-visible': {
             outline: `2px solid ${theme.palette.primary.main}`,
@@ -129,21 +182,24 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded }) => {
           }}
         />
 
-        {/* Delete icon – only visible when the list is expanded *and* the item is selected */}
-        {isExpanded && isSelected && (
-          <Tooltip title="Delete chat">
+        {/* Context menu icon – visible on hover or when selected */}
+        {isExpanded && (
+          <Tooltip title="More options">
             <IconButton
+              className="chat-menu-button"
               edge="end"
               size="small"
-              onClick={e => handleDeleteChat(chat?.id, e)}
+              onClick={(e) => handleContextMenu(e, chat?.id)}
               sx={{
-                color: theme.palette.error.main,
+                opacity: isSelected ? 1 : 0,
+                transition: 'opacity 0.2s',
+                color: theme.palette.text.secondary,
                 '&:hover': {
-                  backgroundColor: alpha(theme.palette.error.light, 0.12),
+                  backgroundColor: alpha(theme.palette.action.hover, 0.08),
                 },
               }}
             >
-              <DeleteIcon fontSize="small" />
+              <MoreVert fontSize="small" />
             </IconButton>
           </Tooltip>
         )}
@@ -269,6 +325,52 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded }) => {
           },
         }}
       />
+
+      {/* -------------------------------------------------
+       *   Context menu for chat actions
+       * ------------------------------------------------- */}
+      <Menu
+        open={contextMenu !== null}
+        onClose={handleCloseContextMenu}
+        anchorReference="anchorPosition"
+        anchorPosition={
+          contextMenu !== null
+            ? { top: contextMenu.mouseY, left: contextMenu.mouseX }
+            : undefined
+        }
+        slotProps={{
+          paper: {
+            sx: {
+              minWidth: 160,
+            },
+          },
+        }}
+      >
+        <MenuItem onClick={() => contextMenu && handleRenameChat(contextMenu.chatId)}>
+          <ListItemIcon>
+            <RenameIcon fontSize="small" />
+          </ListItemIcon>
+          <Typography variant="body2">Rename</Typography>
+        </MenuItem>
+        <MenuItem onClick={() => contextMenu && handlePinChat(contextMenu.chatId)}>
+          <ListItemIcon>
+            <PinIcon fontSize="small" />
+          </ListItemIcon>
+          <Typography variant="body2">Pin</Typography>
+        </MenuItem>
+        <Divider />
+        <MenuItem
+          onClick={() => contextMenu && handleDeleteChat(contextMenu.chatId)}
+          sx={{
+            color: theme.palette.error.main,
+          }}
+        >
+          <ListItemIcon>
+            <DeleteIcon fontSize="small" sx={{ color: theme.palette.error.main }} />
+          </ListItemIcon>
+          <Typography variant="body2">Delete</Typography>
+        </MenuItem>
+      </Menu>
     </Paper>
   );
 };

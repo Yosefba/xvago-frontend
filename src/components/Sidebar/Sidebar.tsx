@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   AppBar,
   Avatar,
@@ -8,6 +8,8 @@ import {
   Divider,
   Drawer,
   IconButton,
+  Menu,
+  MenuItem,
   Paper,
   Toolbar,
   Tooltip,
@@ -16,7 +18,7 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material';
-import { Login, Logout } from '@mui/icons-material';
+import { Login, Logout, MoreHoriz } from '@mui/icons-material';
 import { LuPanelRightOpen } from 'react-icons/lu';
 import { TbAlignJustified, TbMessageCirclePlus } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
@@ -50,21 +52,33 @@ interface DrawerProps {
   isExpanded: boolean;
   toggleSidebar: () => void;
   onItemClick?: () => void;
+  onChatSelect?: () => void;
 }
 
-const DrawerContent: React.FC<DrawerProps> = ({ isExpanded, toggleSidebar, onItemClick }) => {
+const DrawerContent: React.FC<DrawerProps> = ({ isExpanded, toggleSidebar, onItemClick, onChatSelect }) => {
   const theme = useTheme();
-  const { user, loading, logout } = useAuth();
+  const { user, loading, logout, openAuthModal } = useAuth();
   const navigate = useNavigate();
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const open = Boolean(anchorEl);
 
   const handleLoginClick = () => {
-    navigate('/login');
+    openAuthModal();
     onItemClick?.();
   };
 
   const handleLogoutClick = () => {
     logout();
+    setAnchorEl(null);
     onItemClick?.();
+  };
+
+  const handleMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleMenuClose = () => {
+    setAnchorEl(null);
   };
 
   return (
@@ -80,30 +94,81 @@ const DrawerContent: React.FC<DrawerProps> = ({ isExpanded, toggleSidebar, onIte
 
       <Divider />
 
-      <ChatList isExpanded={isExpanded} />
+      <ChatList isExpanded={isExpanded} onChatSelect={onChatSelect} />
 
       {/* Authentication Section */}
-      <Box sx={{ padding: theme.spacing(2), backgroundColor: theme.palette.background.default }}>
+      <Box sx={{ padding: theme.spacing(1), backgroundColor: theme.palette.background.default }}>
         {loading ? (
           <Typography>Loading...</Typography>
         ) : user ? (
           // ✅ User is logged in
           <>
             {isExpanded ? (
-              <Box display="flex" alignItems="center" gap={2}>
-                <Avatar alt={user.firstName || 'User'} sx={{ width: 32, height: 32 }} />
-                <Typography variant="body2">{user.firstName || user.email}</Typography>
-                <NavButton startIcon={<Logout />} onClick={handleLogoutClick} fullWidth>
-                  Logout
-                </NavButton>
+              <Box
+                display="flex"
+                alignItems="center"
+                gap={1.5}
+                sx={{
+                  cursor: 'pointer',
+                  '&:hover': { backgroundColor: theme.palette.action.hover },
+                  borderRadius: 4,
+                  padding: theme.spacing(1),
+                }}
+                onClick={handleMenuOpen}
+              >
+                <Avatar
+                  alt={user.firstName || 'User'}
+                  sx={{
+                    width: 30,
+                    height: 30,
+                    bgcolor: theme.palette.primary.main,
+                    fontSize: '1rem',
+                    fontWeight: 600,
+                  }}
+                >
+                  {(user.firstName || user.email || 'U').charAt(0).toUpperCase()}
+                </Avatar>
+                <Typography variant="body2" color="text.primary" sx={{ flex: 1 }}>
+                  {user.firstName || user.email}
+                </Typography>
+                <MoreHoriz fontSize="small" sx={{ color: theme.palette.text.secondary }} />
               </Box>
             ) : (
-              <Tooltip title="Logout" placement="right">
-                <IconButton onClick={handleLogoutClick} sx={{ alignSelf: 'center', color: theme.palette.text.secondary }}>
-                  <Logout />
+              <Tooltip title="Account" placement="right">
+                <IconButton onClick={handleMenuOpen} sx={{ alignSelf: 'center', color: theme.palette.text.secondary }}>
+                  <Avatar
+                    alt={user.firstName || 'User'}
+                    sx={{
+                      width: 24,
+                      height: 24,
+                      bgcolor: theme.palette.primary.main,
+                      fontSize: '0.75rem',
+                      fontWeight: 600,
+                    }}
+                  >
+                    {(user.firstName || user.email || 'U').charAt(0).toUpperCase()}
+                  </Avatar>
                 </IconButton>
               </Tooltip>
             )}
+            <Menu
+              anchorEl={anchorEl}
+              open={open}
+              onClose={handleMenuClose}
+              slotProps={{
+                paper: {
+                  sx: {
+                    width: anchorEl?.offsetWidth || 228,
+                    mt: 0.5,
+                  },
+                },
+              }}
+            >
+              <MenuItem onClick={handleLogoutClick}>
+                <Logout fontSize="small" sx={{ mr: 1 }} />
+                Logout
+              </MenuItem>
+            </Menu>
           </>
         ) : (
           // ❌ Not logged in
@@ -138,8 +203,34 @@ export const ResponsiveSidebar: React.FC<{
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const navigate = useNavigate();
   const { selectedChat } = useChat();
+  const { user, loading, logout, openAuthModal } = useAuth();
+  const [topbarAnchorEl, setTopbarAnchorEl] = useState<null | HTMLElement>(null);
+  const topbarMenuOpen = Boolean(topbarAnchorEl);
 
   const toggleSidebar = () => setIsExpanded(prev => !prev);
+
+  const handleTopbarMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
+    setTopbarAnchorEl(event.currentTarget);
+  };
+
+  const handleTopbarMenuClose = () => {
+    setTopbarAnchorEl(null);
+  };
+
+  const handleTopbarLogout = () => {
+    logout();
+    setTopbarAnchorEl(null);
+  };
+
+  const handleTopbarLogin = () => {
+    openAuthModal();
+    setTopbarAnchorEl(null);
+  };
+
+  const handleTopbarSignup = () => {
+    openAuthModal();
+    setTopbarAnchorEl(null);
+  };
 
   return (
     <AppBar
@@ -223,6 +314,91 @@ export const ResponsiveSidebar: React.FC<{
             </IconButton>
           </Tooltip>
         )}
+
+        {/* Desktop authentication menu (top-right corner) */}
+        {!isMobile && (
+          <>
+            {loading ? (
+              <Box sx={{ marginLeft: 'auto' }}>
+                <Typography variant="caption">Loading...</Typography>
+              </Box>
+            ) : user ? (
+              <>
+                <Tooltip title="Account" placement="left" sx={{ marginLeft: 'auto' }}>
+                  <IconButton onClick={handleTopbarMenuOpen}>
+                    <Avatar
+                      alt={user.firstName || 'User'}
+                      sx={{
+                        width: 32,
+                        height: 32,
+                        bgcolor: theme.palette.primary.main,
+                        fontSize: '0.9rem',
+                        fontWeight: 600,
+                      }}
+                    >
+                      {(user.firstName || user.email || 'U').charAt(0).toUpperCase()}
+                    </Avatar>
+                  </IconButton>
+                </Tooltip>
+                <Menu anchorEl={topbarAnchorEl} open={topbarMenuOpen} onClose={handleTopbarMenuClose}>
+                  <MenuItem onClick={handleTopbarLogout}>
+                    <Logout fontSize="small" sx={{ mr: 1 }} />
+                    Logout
+                  </MenuItem>
+                </Menu>
+              </>
+            ) : (
+              <Paper
+                sx={{
+                  display: 'flex',
+                  gap: 1,
+                  marginLeft: 'auto',
+                  boxShadow: '0 4px 12px rgba(0, 0, 0, .04)',
+                  borderRadius: 4,
+                  border: `1px solid ${theme.palette.divider}`,
+                  p: 0.5,
+                }}
+              >
+                <Button
+                  variant="text"
+                  onClick={handleTopbarLogin}
+                  sx={{
+                    textTransform: 'none',
+                    color: 'black',
+                    fontSize: '0.875rem',
+                    fontWeight: 500,
+                    px: 2,
+                    py: 0.5,
+                    minWidth: 'auto',
+                    '&:hover': {
+                      backgroundColor: theme.palette.action.hover,
+                    },
+                  }}
+                >
+                  Login
+                </Button>
+                <Button
+                  variant="text"
+                  onClick={handleTopbarSignup}
+                  sx={{
+                    textTransform: 'none',
+                    color: 'black',
+                    fontSize: '0.875rem',
+                    fontWeight: 500,
+                    px: 2,
+                    py: 0.5,
+                    minWidth: 'auto',
+                    '&:hover': {
+                      backgroundColor: theme.palette.action.hover,
+                    },
+                  }}
+                >
+                  Sign Up for free
+                </Button>
+              </Paper>
+            )}
+          </>
+        )}
       </Toolbar>
 
       {/* Mobile overlay when drawer open */}
@@ -263,7 +439,11 @@ export const ResponsiveSidebar: React.FC<{
           }),
         }}
       >
-        <DrawerContent isExpanded={isMobile ? true : isExpanded} toggleSidebar={toggleSidebar} />
+        <DrawerContent
+          isExpanded={isMobile ? true : isExpanded}
+          toggleSidebar={toggleSidebar}
+          onChatSelect={isMobile ? () => setIsExpanded(false) : undefined}
+        />
       </Drawer>
     </AppBar>
   );

@@ -3,7 +3,7 @@ import { Box, Typography, Grid, Card, Button, Divider, Skeleton, Rating, useThem
 
 import { useParams } from 'react-router-dom';
 import { getHotelPage } from '../../api/hotelApi';
-import HotelMapPreview from './LocationMap';
+import HotelMapPreview from './Maps/MapboxLocationMap';
 import { HotelPageDto } from '../../types/hotelPageDto';
 import { RoomOccupancyConfig } from '../../types/general';
 import ImageGallery from './ImageGallery';

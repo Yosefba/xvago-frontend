@@ -25,6 +25,10 @@ interface AuthContextValue {
   setUser: (user: User) => void;
   /** Global logout – clears cookie + local state */
   logout: () => Promise<void>;
+  /** Auth modal state */
+  showAuthModal: boolean;
+  openAuthModal: () => void;
+  closeAuthModal: () => void;
 }
 
 /** ------------------------------------------------------------------ */
@@ -35,6 +39,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true); // initial fetch
   const [error, setError] = useState<string | null>(null);
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const navigate = useNavigate();
 
   /** On mount we ask the backend for the current session (if any) */
@@ -83,11 +88,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const openAuthModal = () => setShowAuthModal(true);
+  const closeAuthModal = () => setShowAuthModal(false);
+
   const value: AuthContextValue = {
     user,
     loading,
     setUser,
     logout,
+    showAuthModal,
+    openAuthModal,
+    closeAuthModal,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

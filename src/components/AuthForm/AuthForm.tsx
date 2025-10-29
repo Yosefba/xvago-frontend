@@ -42,7 +42,11 @@ type FormValues = {
 };
 
 /** ------------------------------------------------------------------ */
-export default React.memo(function AuthForm() {
+interface AuthFormProps {
+  onSuccess?: () => void;
+}
+
+export default React.memo(function AuthForm({ onSuccess }: AuthFormProps = {}) {
   /* ----------------------- UI state ----------------------- */
   const [isNewUser, setIsNewUser] = React.useState(false);
   const navigate = useNavigate();
@@ -88,9 +92,13 @@ export default React.memo(function AuthForm() {
       const resp = await loginOrSignupWithEmail(payload);
       // Store user globally – you can also store JWT in HttpOnly cookie
       setUser(resp.user);
-      // Redirect to the original location or home page
-      const redirectTo = (location.state?.from as string) ?? "/";
-      navigate(redirectTo, { replace: true });
+      // Call onSuccess callback if provided (for modal), otherwise navigate
+      if (onSuccess) {
+        onSuccess();
+      } else {
+        const redirectTo = (location.state?.from as string) ?? "/";
+        navigate(redirectTo, { replace: true });
+      }
     } catch (err) {
       const { message, fieldErrors } = parseAxiosError(err);
       // Show a snack bar (you’ll see it in the “Snackbars” section)
@@ -116,8 +124,13 @@ export default React.memo(function AuthForm() {
     try {
       const resp = await loginWithGoogle(payload);
       setUser(resp.user);
-      const redirectTo = (location.state?.from as string) ?? "/";
-      navigate(redirectTo, { replace: true });
+      // Call onSuccess callback if provided (for modal), otherwise navigate
+      if (onSuccess) {
+        onSuccess();
+      } else {
+        const redirectTo = (location.state?.from as string) ?? "/";
+        navigate(redirectTo, { replace: true });
+      }
     } catch (err) {
       const { message } = parseAxiosError(err);
       enqueueSnackbar(message, { variant: "error" });
@@ -137,7 +150,8 @@ export default React.memo(function AuthForm() {
 
       <Box
         sx={{
-          marginTop: 8,
+          marginTop: onSuccess ? 4 : 8,
+          marginBottom: onSuccess ? 4 : 0,
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
