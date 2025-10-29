@@ -3,6 +3,7 @@ import React, { createContext, useContext, useState, useCallback, ReactNode, use
 import { Chat, Message } from '../types/chat';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../auth/authContext';
+import { chatApi } from '../api/chatApi';
 
 interface ChatContextProps {
   // ----- chats -------------------------------------------------
@@ -82,10 +83,24 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     [navigate, selectedChat],
   );
 
+  // Load chats when user logs in, clear when user logs out
   useEffect(() => {
     if (!user) {
       clear();
+      return;
     }
+
+    const loadChats = async () => {
+      try {
+        const userChats = await chatApi.listUserChats();
+        setChats(userChats);
+      } catch (err) {
+        console.error('Failed to load chats', err);
+        // Optionally expose error state via context if needed
+      }
+    };
+
+    loadChats();
   }, [user?.id]);
 
   const deselectChat = useCallback(() => {
