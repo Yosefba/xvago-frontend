@@ -127,9 +127,17 @@ export const VirtualHotelList = memo(function VirtualHotelList({
             measurementsCache: instance.measurementsCache,
           };
           scrollStateRef.current = newState;
-          saveScrollState(newState);
+
+          // Use requestIdleCallback for better Chrome performance
+          if ('requestIdleCallback' in window) {
+            requestIdleCallback(() => {
+              saveScrollState(newState);
+            });
+          } else {
+            saveScrollState(newState);
+          }
         }
-      }, 150); // Save 150ms after scrolling stops
+      }, 300); // Increased debounce time for better performance
     },
   });
 
@@ -221,7 +229,8 @@ export const VirtualHotelList = memo(function VirtualHotelList({
               top: 0,
               left: 0,
               width: '100%',
-              transform: `translateY(${virtualItem.start}px)`,
+              transform: `translate3d(0, ${virtualItem.start}px, 0)`,
+              willChange: 'transform',
             }}
           >
             <HotelCard hotel={hotels[virtualItem.index]} onClick={handleHotelClick} />

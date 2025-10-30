@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, memo } from 'react';
 import { Card, CardContent, Box, Typography, IconButton, Chip } from '@mui/material';
 import { Heart, ChevronLeft, ChevronRight, Wifi, Car, Utensils, Accessibility, User } from 'lucide-react';
 import { HotelDto } from '../../types/searchResultDto';
@@ -8,7 +8,7 @@ interface HotelCardProps {
   hotel: HotelDto;
   onClick: (hid: number) => void;
 }
-export function HotelCard({ hotel, onClick }: HotelCardProps) {
+export const HotelCard = memo(function HotelCard({ hotel, onClick }: HotelCardProps) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isFavorite, setIsFavorite] = useState(false);
   const imageCount = hotel.images.length;
@@ -301,4 +301,7 @@ export function HotelCard({ hotel, onClick }: HotelCardProps) {
       </Box>
     </Card>
   );
-}
+}, (prevProps, nextProps) => {
+  // Only re-render if the hotel ID changes
+  return prevProps.hotel.hid === nextProps.hotel.hid;
+});
