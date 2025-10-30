@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { Box, Typography, Card, CardContent, Button, Skeleton, Chip, useMediaQuery, useTheme } from '@mui/material';
-import { Bed, Bath, ChevronDown, ChevronUp, Expand, Utensils, CheckCircle2, Info } from 'lucide-react';
+import { Box, Typography, Card, Button, Skeleton, Chip, useMediaQuery, useTheme, Stack, Divider } from '@mui/material';
+import { Bed, Bath, ChevronDown, Camera, Utensils, CheckCircle2, AlertCircle } from 'lucide-react';
 import PhotoSwipeLightbox from 'photoswipe/lightbox';
 import 'photoswipe/style.css';
 import { getRoomAvailability } from '../../api/hotelApi';
@@ -88,7 +88,6 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
       const room = roomsData.roomsAvailable[roomIndex];
       const rate = room.rates[rateIndex];
 
-      console.log(rate.hash, rate.net);
       if (onBook) {
         onBook(rate.hash, room.roomName, rate.net);
       }
@@ -104,15 +103,14 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
     return (
       <Box
         sx={{
-          p: 4,
+          p: 6,
           textAlign: 'center',
-          backgroundColor: '#ffffff',
-          borderRadius: { xs: 0, md: 3 },
-          border: '1px solid rgba(0, 0, 0, 0.05)',
-          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)',
+          backgroundColor: '#fafafa',
+          borderRadius: 3,
+          border: '1px solid #e5e7eb',
         }}
       >
-        <Typography variant="h6" sx={{ color: '#6b7280', fontWeight: 500, mb: 1 }}>
+        <Typography variant="h6" sx={{ color: '#6b7280', fontWeight: 600, mb: 1 }}>
           No rooms available
         </Typography>
         <Typography variant="body2" sx={{ color: '#9ca3af' }}>
@@ -123,456 +121,538 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
   }
 
   return (
-    <Box sx={{ width: '100%', position: 'relative' }} ref={galleryRef}>
-      <Typography
-        variant="h5"
-        sx={{
-          fontWeight: 600,
-          mb: 3,
-          color: '#1f2937',
-          letterSpacing: '-0.005em',
-          fontSize: { xs: '1.25rem', md: '1.5rem' },
-          px: { xs: 2, md: 0 },
-        }}
-      >
-        Available rooms
-      </Typography>
+    <Box sx={{ width: '100%' }} ref={galleryRef}>
+      {/* Header */}
+      <Box sx={{ mb: 4, px: { xs: 2, md: 0 } }}>
+        <Typography
+          variant="h5"
+          sx={{
+            fontWeight: 600,
+            color: '#1a1a1a',
+            fontSize: { xs: '1.5rem', md: '1.75rem' },
+            mb: 0.5,
+          }}
+        >
+          Available rooms
+        </Typography>
+        <Typography variant="body2" sx={{ color: '#6b6b6b' }}>
+          {roomsData.roomsAvailable.length} {roomsData.roomsAvailable.length === 1 ? 'option' : 'options'} found
+        </Typography>
+      </Box>
 
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+      {/* Room Cards */}
+      <Stack spacing={3}>
         {roomsData.roomsAvailable.map((room, roomIndex) => {
           const isExpanded = expandedRooms.has(roomIndex);
           const hasImages = room.images && room.images.length > 0;
+          const bestRate = room.rates[0];
 
           return (
             <Card
               key={roomIndex}
               sx={{
                 borderRadius: { xs: 0, md: 3 },
-                border: '1px solid rgba(0, 0, 0, 0.06)',
+                border: '1px solid #e5e7eb',
                 backgroundColor: '#ffffff',
-                boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
-                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
+                transition: 'all 0.2s ease',
                 overflow: 'hidden',
                 '&:hover': {
-                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.08)',
-                  borderColor: 'rgba(0, 0, 0, 0.1)',
+                  boxShadow: '0 8px 24px rgba(0, 0, 0, 0.12)',
+                  transform: { xs: 'none', md: 'translateY(-2px)' },
                 },
               }}
             >
-              <CardContent
+              <Box
                 sx={{
-                  p: { xs: 2, sm: 2.5, md: 3 },
-                  '&:last-child': { pb: { xs: 2, sm: 2.5, md: 3 } },
+                  display: 'grid',
+                  gridTemplateColumns: { xs: '1fr', md: hasImages ? '280px 1fr' : '1fr' },
+                  gap: 0,
                 }}
               >
-                <Box
-                  sx={{
-                    display: 'flex',
-                    flexDirection: { xs: 'column', md: 'row' },
-                    gap: 3,
-                    mb: 3,
-                  }}
-                >
-                  {/* Room Image with PhotoSwipe */}
-                  {hasImages && (
-                    <Box
-                      sx={{
-                        position: 'relative',
-                        width: { xs: '100%', md: 280 },
-                        height: { xs: 200, md: 180 },
-                        flexShrink: 0,
-                        borderRadius: 2,
-                        overflow: 'hidden',
-                        backgroundColor: '#f3f4f6',
-                        border: '1px solid rgba(0, 0, 0, 0.05)',
-                      }}
+                {/* Image Gallery */}
+                {hasImages && (
+                  <Box
+                    sx={{
+                      position: 'relative',
+                      width: '100%',
+                      height: { xs: 220, md: 240 },
+                      overflow: 'hidden',
+                      backgroundColor: '#f5f5f5',
+                      cursor: 'zoom-in',
+                    }}
+                  >
+                    <a
+                      href={room.images[0]?.replace('{size}', '1920x1080')}
+                      data-pswp-width="1920"
+                      data-pswp-height="1080"
+                      rel="noreferrer"
+                      style={{ display: 'block', width: '100%', height: '100%' }}
                     >
-                      <a
-                        href={room.images[0]?.replace('{size}', '1920x1080')}
-                        data-pswp-width="1080"
-                        data-pswp-height="1920"
-                        rel="noreferrer"
-                        style={{ display: 'block', width: '100%', height: '100%', cursor: 'zoom-in' }}
-                      >
-                        <Box
-                          component="img"
-                          src={room.images[0]?.replace('{size}', 'x500')}
-                          alt={room.roomName}
-                          loading="lazy"
-                          sx={{
-                            width: '100%',
-                            height: '100%',
-                            objectFit: 'cover',
-                            transition: 'transform 0.3s ease',
-                            '&:hover': {
-                              transform: 'scale(1.05)',
-                            },
-                          }}
-                          onError={e => {
-                            (e.target as HTMLImageElement).src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>';
-                          }}
-                        />
-                      </a>
-
-                      {/* Zoom Indicator */}
                       <Box
+                        component="img"
+                        src={room.images[0]?.replace('{size}', 'x500')}
+                        alt={room.roomName}
+                        loading="lazy"
                         sx={{
-                          position: 'absolute',
-                          top: 8,
-                          right: 8,
-                          backgroundColor: 'rgba(0, 0, 0, 0.6)',
-                          color: '#ffffff',
-                          p: 0.75,
-                          borderRadius: 1,
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 0.5,
-                          pointerEvents: 'none',
-                          backdropFilter: 'blur(4px)',
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover',
+                          transition: 'transform 0.3s ease',
+                          '&:hover': {
+                            transform: 'scale(1.05)',
+                          },
                         }}
+                        onError={e => {
+                          (e.target as HTMLImageElement).src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>';
+                        }}
+                      />
+                    </a>
+
+                    {/* Photo Count Badge */}
+                    <Chip
+                      icon={<Camera size={14} />}
+                      label={`${room.images.length} ${room.images.length === 1 ? 'photo' : 'photos'}`}
+                      size="small"
+                      sx={{
+                        position: 'absolute',
+                        bottom: 12,
+                        left: 12,
+                        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                        backdropFilter: 'blur(8px)',
+                        fontWeight: 500,
+                        fontSize: '0.75rem',
+                        height: 28,
+                        '& .MuiChip-icon': {
+                          color: '#6b7280',
+                        },
+                      }}
+                    />
+
+                    {/* Hidden images for PhotoSwipe */}
+                    {room.images.slice(1).map((img, idx) => (
+                      <a
+                        key={idx}
+                        href={img.replace('{size}', '1920x1080')}
+                        data-pswp-width="1920"
+                        data-pswp-height="1080"
+                        rel="noreferrer"
+                        style={{ display: 'none' }}
                       >
-                        <Expand size={14} />
-                        <Typography sx={{ fontSize: '0.75rem', fontWeight: 500 }}>{room.images.length}</Typography>
-                      </Box>
+                        <img src={img.replace('{size}', 'x500')} alt={`${room.roomName} ${idx + 2}`} />
+                      </a>
+                    ))}
+                  </Box>
+                )}
 
-                      {/* Hidden images for PhotoSwipe gallery */}
-                      {room.images.slice(1).map((img, idx) => (
-                        <a key={idx} href={img.replace('{size}', 'x1920')} target="_blank" rel="noreferrer" style={{ display: 'none' }}>
-                          <img src={img.replace('{size}', 'x500')} alt={`${room.roomName} ${idx + 2}`} />
-                        </a>
-                      ))}
-                    </Box>
-                  )}
-
-                  {/* Room Info */}
-                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                {/* Room Content */}
+                <Box sx={{ p: { xs: 2.5, md: 3 } }}>
+                  {/* Room Name & Bathroom */}
+                  <Box sx={{ mb: 2.5 }}>
                     <Typography
                       variant="h6"
                       sx={{
                         fontWeight: 600,
-                        color: '#1f2937',
-                        mb: 1.5,
-                        fontSize: { xs: '1.1rem', md: '1.25rem' },
-                        letterSpacing: '-0.01em',
+                        color: '#1a1a1a',
+                        fontSize: { xs: '1.125rem', md: '1.25rem' },
+                        mb: 1,
+                        lineHeight: 1.3,
                       }}
                     >
                       {room.roomName}
                     </Typography>
 
                     {room.bathroom && (
-                      <Box
-                        sx={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 0.75,
-                          color: '#6b7280',
-                          fontSize: '0.875rem',
-                          mb: 2,
-                        }}
-                      >
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, color: '#6b6b6b' }}>
                         <Bath size={16} />
-                        <span>{room.bathroom}</span>
+                        <Typography variant="body2">{room.bathroom}</Typography>
                       </Box>
                     )}
+                  </Box>
 
-                    {!isExpanded && room.rates.length > 0 && (
+                  {/* Best Rate Preview (when collapsed) */}
+                  {!isExpanded && bestRate && (
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        flexDirection: { xs: 'column', sm: 'row' },
+                        gap: { xs: 2, sm: 3 },
+                        alignItems: { xs: 'stretch', sm: 'center' },
+                        justifyContent: 'space-between',
+                        p: 2.5,
+                        backgroundColor: '#fafafa',
+                        borderRadius: 2,
+                        border: '1px solid #e5e7eb',
+                      }}
+                    >
+                      {/* Rate Details */}
+                      <Box sx={{ flex: 1 }}>
+                        {/* Bedding */}
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+                          {bestRate.bedding ? <Bed size={18} style={{ color: '#6b7280' }} /> : <BedQuestionIcon size="small" />}
+                          <Typography variant="body2" sx={{ fontWeight: 500, color: '#374151' }}>
+                            {bestRate.bedding || 'Various bed types'}
+                          </Typography>
+                        </Box>
+
+                        {/* Amenities */}
+                        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                          {bestRate.freeCancellation && (
+                            <Chip
+                              icon={<CheckCircle2 size={12} />}
+                              label="Free cancellation"
+                              size="small"
+                              sx={{
+                                backgroundColor: '#ebf5ed',
+                                color: '#1e7e34',
+                                border: '1px solid #c3e6cb',
+                                fontWeight: 500,
+                                fontSize: '0.75rem',
+                                height: 24,
+                              }}
+                            />
+                          )}
+
+                          {bestRate.meal && bestRate.meal !== 'nomeal' && (
+                            <Chip
+                              icon={<Utensils size={12} />}
+                              label={bestRate.meal.charAt(0).toUpperCase() + bestRate.meal.slice(1)}
+                              size="small"
+                              sx={{
+                                backgroundColor: '#f0f9ff',
+                                color: '#0369a1',
+                                border: '1px solid #bae6fd',
+                                fontWeight: 500,
+                                fontSize: '0.75rem',
+                                height: 24,
+                              }}
+                            />
+                          )}
+
+                          {bestRate.allotment <= 5 && (
+                            <Chip
+                              icon={<AlertCircle size={12} />}
+                              label={`Only ${bestRate.allotment} left`}
+                              size="small"
+                              sx={{
+                                backgroundColor: '#fff3f0',
+                                color: '#d4111e',
+                                border: '1px solid #fecaca',
+                                fontWeight: 500,
+                                fontSize: '0.75rem',
+                                height: 24,
+                              }}
+                            />
+                          )}
+                        </Stack>
+                      </Box>
+
+                      {/* Price & CTA */}
                       <Box
                         sx={{
                           display: 'flex',
-                          flexDirection: { xs: 'column', sm: 'row' },
-                          alignItems: { xs: 'flex-start', sm: 'center' },
-                          justifyContent: 'space-between',
+                          flexDirection: { xs: 'row', sm: 'row' },
+                          alignItems: 'center',
+                          justifyContent: { xs: 'space-between', sm: 'flex-end' },
                           gap: 2,
-                          p: 2,
-                          backgroundColor: '#f9fafb',
-                          borderRadius: 2,
-                          border: '1px solid rgba(0, 0, 0, 0.05)',
                         }}
                       >
-                        <Box sx={{ flex: 1 }}>
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-                            {room.rates[0].bedding ? (
-                              <Bed size={16} style={{ color: '#6b7280' }} />
-                            ) : (
-                              <BedQuestionIcon size="small" sx={{ color: '#6b7280' }} />
-                            )}
-                            <Typography sx={{ fontSize: '0.875rem', fontWeight: 500, color: '#374151' }}>
-                              {room.rates[0].bedding || 'Various bed types'}
-                            </Typography>
-                          </Box>
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
-                            <Typography sx={{ fontSize: '0.75rem', color: '#9ca3af' }}>
-                              {room.rates[0].allotment} room{room.rates[0].allotment !== 1 ? 's' : ''} left
-                            </Typography>
-                            {room.rates[0].meal && room.rates[0].meal !== 'nomeal' && (
-                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                <Utensils size={12} style={{ color: '#10b981' }} />
-                                <Typography sx={{ fontSize: '0.75rem', color: '#10b981', fontWeight: 500 }}>
-                                  {room.rates[0].meal.charAt(0).toUpperCase() + room.rates[0].meal.slice(1)}
-                                </Typography>
-                              </Box>
-                            )}
-                            {room.rates[0].freeCancellation && (
-                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                <CheckCircle2 size={12} style={{ color: '#10b981' }} />
-                                <Typography sx={{ fontSize: '0.75rem', color: '#10b981', fontWeight: 500 }}>Free cancellation</Typography>
-                              </Box>
-                            )}
-                          </Box>
-                        </Box>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, width: { xs: '100%', sm: 'auto' } }}>
-                          <Box sx={{ textAlign: { xs: 'left', sm: 'right' } }}>
+                        {/* Price */}
+                        <Box sx={{ textAlign: 'right' }}>
+                          <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.5, justifyContent: 'flex-end' }}>
+                            <Typography sx={{ fontSize: '0.875rem', color: '#6b7280', fontWeight: 500 }}>EUR</Typography>
                             <Typography
                               sx={{
-                                fontSize: '1.5rem',
+                                fontSize: { xs: '1.75rem', md: '2rem' },
                                 fontWeight: 700,
-                                color: '#1f2937',
+                                color: '#1a1a1a',
+                                lineHeight: 1,
                                 letterSpacing: '-0.02em',
                               }}
                             >
-                              EUR {room.rates[0].net}
+                              {bestRate.net}
                             </Typography>
-                            <Typography sx={{ fontSize: '0.75rem', color: '#6b7280' }}>per night</Typography>
                           </Box>
-                          <Button
-                            variant="contained"
-                            size="medium"
-                            onClick={() => handleBookRate(roomIndex, 0)}
-                            disabled={!onBook}
-                            sx={{
-                              textTransform: 'none',
-                              fontWeight: 600,
-                              fontSize: '0.875rem',
-                              px: 3,
-                              py: 1.25,
-                              borderRadius: '10px',
-                              minWidth: '100px',
-                              boxShadow: '0 4px 12px rgba(56, 144, 252, 0.3)',
-                              '&:hover': {
-                                boxShadow: '0 6px 16px rgba(56, 144, 252, 0.4)',
-                              },
-                              '&:disabled': {
-                                backgroundColor: '#e5e7eb',
-                                color: '#9ca3af',
-                              },
-                            }}
-                          >
-                            Book
-                          </Button>
+                          <Typography variant="caption" sx={{ color: '#9ca3af', display: 'block', mt: 0.5 }}>
+                            per night
+                          </Typography>
                         </Box>
-                      </Box>
-                    )}
 
-                    {room.rates.length > 1 && (
+                        {/* Book Button */}
+                        <Button
+                          variant="contained"
+                          size="large"
+                          onClick={() => handleBookRate(roomIndex, 0)}
+                          disabled={!onBook}
+                          sx={{
+                            textTransform: 'none',
+                            fontWeight: 600,
+                            fontSize: '0.9375rem',
+                            px: 3,
+                            py: 1.5,
+                            borderRadius: 2,
+                            minWidth: { xs: 100, sm: 120 },
+                            backgroundColor: '#0071c2',
+                            boxShadow: 'none',
+                            '&:hover': {
+                              backgroundColor: '#005999',
+                              boxShadow: '0 4px 12px rgba(0, 113, 194, 0.3)',
+                            },
+                            '&:disabled': {
+                              backgroundColor: '#e5e7eb',
+                              color: '#9ca3af',
+                            },
+                          }}
+                        >
+                          Reserve
+                        </Button>
+                      </Box>
+                    </Box>
+                  )}
+
+                  {/* Cancellation Policy Notice */}
+                  {!isExpanded && bestRate?.cancellationPolicy?.freeCancellationBefore && (
+                    <Box
+                      sx={{
+                        mt: 2,
+                        p: 1.5,
+                        backgroundColor: '#f0f9ff',
+                        borderRadius: 1.5,
+                        border: '1px solid #bae6fd',
+                      }}
+                    >
+                      <Typography sx={{ fontSize: '0.8125rem', color: '#0369a1', lineHeight: 1.5, fontWeight: 500 }}>
+                        Free cancellation until{' '}
+                        {new Date(bestRate.cancellationPolicy.freeCancellationBefore).toLocaleDateString('en-US', {
+                          month: 'short',
+                          day: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </Typography>
+                    </Box>
+                  )}
+
+                  {/* Show More Rates Button */}
+                  {room.rates.length > 1 && (
+                    <Divider sx={{ my: 2.5 }}>
                       <Button
                         onClick={() => toggleRoomExpansion(roomIndex)}
-                        endIcon={isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+                        endIcon={
+                          <ChevronDown
+                            size={18}
+                            style={{
+                              transition: 'transform 0.2s ease',
+                              transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
+                            }}
+                          />
+                        }
                         sx={{
-                          mt: 2,
-                          color: '#3b82f6',
+                          color: '#0071c2',
                           fontWeight: 500,
                           fontSize: '0.875rem',
                           textTransform: 'none',
-                          padding: '6px 12px',
-                          '&:hover': { backgroundColor: 'rgba(59, 130, 246, 0.04)' },
+                          '&:hover': {
+                            backgroundColor: 'rgba(0, 113, 194, 0.08)',
+                          },
                         }}
                       >
                         {isExpanded ? 'Show less' : `Show all ${room.rates.length} rate options`}
                       </Button>
-                    )}
-                  </Box>
-                </Box>
+                    </Divider>
+                  )}
 
-                {/* Expanded Rates */}
-                {isExpanded && (
-                  <Box sx={{ mt: 2, pt: 2, borderTop: '1px solid rgba(0, 0, 0, 0.06)' }}>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 600, color: '#374151', mb: 2, fontSize: '0.9rem' }}>
-                      Rate options
-                    </Typography>
-                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                      {room.rates.map((rate, rateIndex) => {
-                        return (
+                  {/* Expanded Rate Options */}
+                  {isExpanded && (
+                    <Box sx={{ mt: 3 }}>
+                      <Typography variant="subtitle2" sx={{ fontWeight: 600, color: '#374151', mb: 2, fontSize: '0.9375rem' }}>
+                        All rate options
+                      </Typography>
+
+                      <Stack spacing={1.5}>
+                        {room.rates.map((rate, rateIndex) => (
                           <Box
                             key={rateIndex}
                             sx={{
-                              display: 'flex',
-                              flexDirection: { xs: 'column', sm: 'row' },
-                              alignItems: { xs: 'flex-start', sm: 'center' },
-                              justifyContent: 'space-between',
+                              display: 'grid',
+                              gridTemplateColumns: { xs: '1fr', sm: '1fr auto auto' },
                               gap: 2,
                               p: 2,
-                              backgroundColor: '#f9fafb',
+                              backgroundColor: '#fafafa',
                               borderRadius: 2,
-                              border: '1.5px solid rgba(0, 0, 0, 0.05)',
+                              border: '1px solid #e5e7eb',
                               transition: 'all 0.2s ease',
+                              alignItems: 'center',
                               '&:hover': {
-                                backgroundColor: '#f3f4f6',
-                                borderColor: 'rgba(0, 0, 0, 0.1)',
+                                borderColor: '#0071c2',
+                                backgroundColor: '#f9fafb',
                               },
                             }}
                           >
-                            <Box sx={{ flex: 1 }}>
-                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-                                {rate.bedding ? (
-                                  <Bed size={16} style={{ color: '#6b7280' }} />
-                                ) : (
-                                  <BedQuestionIcon size="small" sx={{ color: '#6b7280' }} />
-                                )}
-                                <Typography sx={{ fontSize: '0.875rem', fontWeight: 500, color: '#374151' }}>
+                            {/* Rate Details */}
+                            <Box>
+                              {/* Bedding */}
+                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+                                {rate.bedding ? <Bed size={16} style={{ color: '#6b7280' }} /> : <BedQuestionIcon size="small" />}
+                                <Typography variant="body2" sx={{ fontWeight: 500, color: '#374151' }}>
                                   {rate.bedding || 'Various bed types'}
                                 </Typography>
                               </Box>
-                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1, flexWrap: 'wrap' }}>
+
+                              {/* Amenities */}
+                              <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+                                {rate.freeCancellation && (
+                                  <Chip
+                                    icon={<CheckCircle2 size={11} />}
+                                    label="Free cancellation"
+                                    size="small"
+                                    sx={{
+                                      backgroundColor: '#ebf5ed',
+                                      color: '#1e7e34',
+                                      border: '1px solid #c3e6cb',
+                                      fontWeight: 500,
+                                      fontSize: '0.6875rem',
+                                      height: 22,
+                                    }}
+                                  />
+                                )}
+
+                                {rate.meal && rate.meal !== 'nomeal' && (
+                                  <Chip
+                                    icon={<Utensils size={11} />}
+                                    label={rate.meal.charAt(0).toUpperCase() + rate.meal.slice(1)}
+                                    size="small"
+                                    sx={{
+                                      backgroundColor: '#f0f9ff',
+                                      color: '#0369a1',
+                                      border: '1px solid #bae6fd',
+                                      fontWeight: 500,
+                                      fontSize: '0.6875rem',
+                                      height: 22,
+                                    }}
+                                  />
+                                )}
+
                                 <Chip
                                   label={`${rate.allotment} left`}
                                   size="small"
                                   sx={{
-                                    backgroundColor: rate.allotment <= 3 ? 'rgba(239, 68, 68, 0.1)' : 'rgba(16, 185, 129, 0.1)',
-                                    color: rate.allotment <= 3 ? '#dc2626' : '#059669',
-                                    fontWeight: 600,
-                                    fontSize: '0.75rem',
+                                    backgroundColor: rate.allotment <= 3 ? '#fff3f0' : '#f0fdf4',
+                                    color: rate.allotment <= 3 ? '#d4111e' : '#15803d',
+                                    border: rate.allotment <= 3 ? '1px solid #fecaca' : '1px solid #bbf7d0',
+                                    fontWeight: 500,
+                                    fontSize: '0.6875rem',
                                     height: 22,
                                   }}
                                 />
-                                {rate.meal && rate.meal !== 'nomeal' && (
-                                  <Chip
-                                    icon={<Utensils size={12} />}
-                                    label={rate.meal.charAt(0).toUpperCase() + rate.meal.slice(1)}
-                                    size="small"
-                                    sx={{
-                                      backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                                      color: '#10b981',
-                                      fontWeight: 500,
-                                      fontSize: '0.75rem',
-                                      height: 22,
-                                    }}
-                                  />
-                                )}
-                                {rate.freeCancellation && (
-                                  <Chip
-                                    icon={<CheckCircle2 size={12} />}
-                                    label="Free cancellation"
-                                    size="small"
-                                    sx={{
-                                      backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                                      color: '#059669',
-                                      fontWeight: 500,
-                                      fontSize: '0.75rem',
-                                      height: 22,
-                                    }}
-                                  />
-                                )}
-                              </Box>
-                              {rate.cancellationPolicy && rate.cancellationPolicy.freeCancellationBefore && (
-                                <Box
-                                  sx={{
-                                    display: 'flex',
-                                    alignItems: 'flex-start',
-                                    gap: 0.5,
-                                    backgroundColor: 'rgba(59, 130, 246, 0.05)',
-                                    padding: '6px 10px',
-                                    borderRadius: 1,
-                                    border: '1px solid rgba(59, 130, 246, 0.1)',
-                                  }}
-                                >
-                                  <Info size={14} style={{ color: '#3b82f6', marginTop: '2px', flexShrink: 0 }} />
-                                  <Typography sx={{ fontSize: '0.75rem', color: '#374151', lineHeight: 1.4 }}>
-                                    Free cancellation until{' '}
-                                    {new Date(rate.cancellationPolicy.freeCancellationBefore).toLocaleDateString('en-US', {
-                                      month: 'short',
-                                      day: 'numeric',
-                                      year: 'numeric',
-                                      hour: '2-digit',
-                                      minute: '2-digit',
-                                    })}
-                                  </Typography>
-                                </Box>
+                              </Stack>
+
+                              {/* Cancellation Policy */}
+                              {rate.cancellationPolicy?.freeCancellationBefore && (
+                                <Typography sx={{ fontSize: '0.75rem', color: '#6b7280', mt: 1 }}>
+                                  Free cancellation until{' '}
+                                  {new Date(rate.cancellationPolicy.freeCancellationBefore).toLocaleDateString('en-US', {
+                                    month: 'short',
+                                    day: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                  })}
+                                </Typography>
                               )}
                             </Box>
-                            <Box
-                              sx={{
-                                display: 'flex',
-                                flexDirection: { xs: 'row', sm: 'row' },
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                                gap: 2,
-                                width: { xs: '100%', sm: 'auto' },
-                              }}
-                            >
-                              <Box sx={{ textAlign: { xs: 'left', sm: 'right' } }}>
+
+                            {/* Price */}
+                            <Box sx={{ textAlign: { xs: 'left', sm: 'right' } }}>
+                              <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.5, justifyContent: { xs: 'flex-start', sm: 'flex-end' } }}>
+                                <Typography sx={{ fontSize: '0.8125rem', color: '#6b7280', fontWeight: 500 }}>EUR</Typography>
                                 <Typography
                                   sx={{
-                                    fontSize: { xs: '1.25rem', sm: '1.5rem' },
+                                    fontSize: { xs: '1.5rem', sm: '1.625rem' },
                                     fontWeight: 700,
-                                    color: '#1f2937',
+                                    color: '#1a1a1a',
+                                    lineHeight: 1,
                                     letterSpacing: '-0.02em',
                                   }}
                                 >
-                                  EUR {rate.net}
+                                  {rate.net}
                                 </Typography>
-                                <Typography sx={{ fontSize: '0.75rem', color: '#6b7280' }}>per night</Typography>
                               </Box>
-                              <Button
-                                variant="contained"
-                                size="small"
-                                onClick={() => handleBookRate(roomIndex, rateIndex)}
-                                disabled={!onBook}
-                                sx={{
-                                  textTransform: 'none',
-                                  fontWeight: 600,
-                                  fontSize: '0.875rem',
-                                  px: 2.5,
-                                  py: 1,
-                                  borderRadius: '8px',
-                                  whiteSpace: 'nowrap',
-                                  minWidth: '80px',
-                                  boxShadow: '0 4px 12px rgba(56, 144, 252, 0.3)',
-                                  '&:hover': {
-                                    boxShadow: '0 6px 16px rgba(56, 144, 252, 0.4)',
-                                  },
-                                  '&:disabled': {
-                                    backgroundColor: '#e5e7eb',
-                                    color: '#9ca3af',
-                                  },
-                                }}
-                              >
-                                Book
-                              </Button>
+                              <Typography variant="caption" sx={{ color: '#9ca3af' }}>
+                                per night
+                              </Typography>
                             </Box>
+
+                            {/* CTA */}
+                            <Button
+                              variant="contained"
+                              size="medium"
+                              onClick={() => handleBookRate(roomIndex, rateIndex)}
+                              disabled={!onBook}
+                              sx={{
+                                textTransform: 'none',
+                                fontWeight: 600,
+                                fontSize: '0.875rem',
+                                px: 2.5,
+                                py: 1.25,
+                                borderRadius: 2,
+                                minWidth: 100,
+                                backgroundColor: '#0071c2',
+                                boxShadow: 'none',
+                                justifySelf: { xs: 'stretch', sm: 'auto' },
+                                '&:hover': {
+                                  backgroundColor: '#005999',
+                                  boxShadow: '0 4px 12px rgba(0, 113, 194, 0.3)',
+                                },
+                                '&:disabled': {
+                                  backgroundColor: '#e5e7eb',
+                                  color: '#9ca3af',
+                                },
+                              }}
+                            >
+                              Reserve
+                            </Button>
                           </Box>
-                        );
-                      })}
+                        ))}
+                      </Stack>
                     </Box>
-                  </Box>
-                )}
-              </CardContent>
+                  )}
+                </Box>
+              </Box>
             </Card>
           );
         })}
-      </Box>
+      </Stack>
     </Box>
   );
 };
 
-const RoomAvailabilitySkeleton: React.FC = () => (
-  <Box sx={{ width: '100%' }}>
-    <Skeleton variant="text" width={200} height={40} sx={{ mb: 3 }} />
-    {[1, 2, 3].map(i => (
-      <Card key={i} sx={{ mb: 2, borderRadius: { xs: 0, md: 3 }, border: '1px solid rgba(0, 0, 0, 0.06)' }}>
-        <CardContent sx={{ p: 3 }}>
-          <Box sx={{ display: 'flex', gap: 3 }}>
-            <Skeleton variant="rectangular" width={280} height={180} sx={{ borderRadius: 2 }} />
-            <Box sx={{ flex: 1 }}>
-              <Skeleton variant="text" width="60%" height={32} sx={{ mb: 2 }} />
-              <Skeleton variant="text" width="40%" height={20} sx={{ mb: 1 }} />
-              <Skeleton variant="text" width="50%" height={20} sx={{ mb: 2 }} />
-              <Skeleton variant="rectangular" width="100%" height={80} sx={{ borderRadius: 2 }} />
+const RoomAvailabilitySkeleton: React.FC = () => {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+
+  return (
+    <Box sx={{ width: '100%' }}>
+      <Skeleton variant="text" width={200} height={40} sx={{ mb: 3, borderRadius: 1 }} />
+      {[1, 2, 3].map(i => (
+        <Card key={i} sx={{ mb: 3, borderRadius: { xs: 0, md: 3 }, border: '1px solid #e5e7eb', overflow: 'hidden' }}>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr', md: '280px 1fr' },
+              gap: 0,
+            }}
+          >
+            <Skeleton variant="rectangular" width="100%" height={isMobile ? 220 : 240} sx={{ flexShrink: 0 }} />
+            <Box sx={{ p: 3 }}>
+              <Skeleton variant="text" width="60%" height={32} sx={{ mb: 2, borderRadius: 1 }} />
+              <Skeleton variant="text" width="40%" height={20} sx={{ mb: 3, borderRadius: 1 }} />
+              <Skeleton variant="rectangular" width="100%" height={100} sx={{ borderRadius: 2 }} />
             </Box>
           </Box>
-        </CardContent>
-      </Card>
-    ))}
-  </Box>
-);
+        </Card>
+      ))}
+    </Box>
+  );
+};
 
 export default RoomAvailability;

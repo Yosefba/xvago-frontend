@@ -15,8 +15,8 @@ interface VirtualHotelListProps {
   onScroll?: (scrollTop: number) => void;
 }
 
-const DESKTOP_ITEM_SIZE = 355;
-const MOBILE_ITEM_SIZE = 550;
+const DESKTOP_ITEM_SIZE = 353;
+const MOBILE_ITEM_SIZE = 600;
 const OVERSCAN = 5;
 const SCROLL_THRESHOLD = 800;
 
@@ -58,27 +58,43 @@ export const VirtualHotelList = memo(function VirtualHotelList({
   const saveScrollPosition = useCallback(
     (position: number) => {
       const key = getStorageKey();
-      if (key) {
+      if (key && scrollElementRef.current) {
         try {
-          sessionStorage.setItem(key, position.toString());
+          // Calculate which item index is at the top of the viewport
+          const scrollTop = position;
+          const itemIndex = Math.floor(scrollTop / itemSize);
+          const offsetWithinItem = scrollTop % itemSize;
+
+          sessionStorage.setItem(key, JSON.stringify({
+            scrollTop: position,
+            itemIndex,
+            offsetWithinItem,
+          }));
         } catch (error) {
           console.warn('Failed to save scroll position:', error);
         }
       }
     },
-    [getStorageKey],
+    [getStorageKey, itemSize],
   );
 
-  const getSavedScrollPosition = useCallback((): number => {
+  const getSavedScrollPosition = useCallback((): { scrollTop: number; itemIndex: number; offsetWithinItem: number } | null => {
     const key = getStorageKey();
-    if (!key) return 0;
+    if (!key) return null;
 
     try {
       const saved = sessionStorage.getItem(key);
-      return saved ? parseInt(saved, 10) : 0;
+      if (!saved) return null;
+
+      const parsed = JSON.parse(saved);
+      return {
+        scrollTop: parsed.scrollTop || 0,
+        itemIndex: parsed.itemIndex || 0,
+        offsetWithinItem: parsed.offsetWithinItem || 0,
+      };
     } catch (error) {
       console.warn('Failed to get saved scroll position:', error);
-      return 0;
+      return null;
     }
   }, [getStorageKey]);
 
@@ -111,17 +127,29 @@ export const VirtualHotelList = memo(function VirtualHotelList({
     }
 
     const savedPosition = getSavedScrollPosition();
-    if (savedPosition > 0) {
-      requestAnimationFrame(() => {
-        if (scrollElementRef.current) {
-          scrollElementRef.current.scrollTop = savedPosition;
-          scrollPositionRestored.current = true;
-        }
-      });
+    if (savedPosition && savedPosition.itemIndex > 0) {
+      // Use scrollToIndex for accurate restoration
+      // Wait for virtualizer to initialize and measure items
+      const timeoutId = setTimeout(() => {
+        rowVirtualizer.scrollToIndex(savedPosition.itemIndex, {
+          align: 'start',
+          behavior: 'auto',
+        });
+
+        // Fine-tune with the offset within the item
+        requestAnimationFrame(() => {
+          if (scrollElementRef.current) {
+            scrollElementRef.current.scrollTop += savedPosition.offsetWithinItem;
+            scrollPositionRestored.current = true;
+          }
+        });
+      }, 50);
+
+      return () => clearTimeout(timeoutId);
     } else {
       scrollPositionRestored.current = true;
     }
-  }, [hotels.length, getSavedScrollPosition]);
+  }, [hotels.length, getSavedScrollPosition, rowVirtualizer]);
 
   // Reset scroll position when dialog closes
   useEffect(() => {

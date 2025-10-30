@@ -2,14 +2,14 @@ export interface RoomAvailabilityDto {
   roomsAvailable: RoomDto[];
 }
 
-interface RoomDto {
+export interface RoomDto {
   roomName: string;
   rates: RateDto[];
   images: string[];
   bathroom: string;
 }
 
-interface RateDto {
+export interface RateDto {
   hash: string;
   allotment: number;
   bedding: string;
