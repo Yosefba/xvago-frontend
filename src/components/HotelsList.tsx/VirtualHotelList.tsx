@@ -1,5 +1,5 @@
-import { useRef, useEffect, useCallback, memo, useState } from 'react';
-import { useVirtualizer } from '@tanstack/react-virtual';
+import { useRef, useEffect, useCallback, memo, useState, useMemo } from 'react';
+import { useVirtualizer, VirtualizerOptions } from '@tanstack/react-virtual';
 import { Box, CircularProgress, Typography } from '@mui/material';
 import { HotelCard } from './HotelCard';
 import { HotelDto } from '../../types/searchResultDto';
@@ -20,6 +20,11 @@ const MOBILE_ITEM_SIZE = 600;
 const OVERSCAN = 5;
 const SCROLL_THRESHOLD = 800;
 
+interface ScrollState {
+  scrollOffset: number;
+  measurementsCache: VirtualizerOptions<HTMLDivElement, Element>['initialMeasurementsCache'];
+}
+
 export const VirtualHotelList = memo(function VirtualHotelList({
   hotels,
   onLoadMore,
@@ -30,8 +35,9 @@ export const VirtualHotelList = memo(function VirtualHotelList({
   onScroll,
 }: VirtualHotelListProps) {
   const scrollElementRef = useRef<HTMLDivElement>(null);
-  const scrollPositionRestored = useRef(false);
   const navigate = useNavigate();
+  const scrollStateRef = useRef<ScrollState>({ scrollOffset: 0, measurementsCache: [] });
+  const lastScrollTime = useRef<number>(0);
 
   const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
 
@@ -43,42 +49,26 @@ export const VirtualHotelList = memo(function VirtualHotelList({
 
   const itemSize = isMobile ? MOBILE_ITEM_SIZE : DESKTOP_ITEM_SIZE;
 
-  const rowVirtualizer = useVirtualizer({
-    count: hotels.length,
-    getScrollElement: () => scrollElementRef.current,
-    estimateSize: () => itemSize,
-    overscan: OVERSCAN,
-  });
-
   // Helper functions for scroll position persistence
   const getStorageKey = useCallback(() => {
     return scrollKey ? `hotel-list-scroll-${scrollKey}` : null;
   }, [scrollKey]);
 
-  const saveScrollPosition = useCallback(
-    (position: number) => {
+  const saveScrollState = useCallback(
+    (state: ScrollState) => {
       const key = getStorageKey();
-      if (key && scrollElementRef.current) {
+      if (key) {
         try {
-          // Calculate which item index is at the top of the viewport
-          const scrollTop = position;
-          const itemIndex = Math.floor(scrollTop / itemSize);
-          const offsetWithinItem = scrollTop % itemSize;
-
-          sessionStorage.setItem(key, JSON.stringify({
-            scrollTop: position,
-            itemIndex,
-            offsetWithinItem,
-          }));
+          sessionStorage.setItem(key, JSON.stringify(state));
         } catch (error) {
-          console.warn('Failed to save scroll position:', error);
+          console.warn('Failed to save scroll state:', error);
         }
       }
     },
-    [getStorageKey, itemSize],
+    [getStorageKey],
   );
 
-  const getSavedScrollPosition = useCallback((): { scrollTop: number; itemIndex: number; offsetWithinItem: number } | null => {
+  const getSavedScrollState = useCallback((): ScrollState | null => {
     const key = getStorageKey();
     if (!key) return null;
 
@@ -88,76 +78,76 @@ export const VirtualHotelList = memo(function VirtualHotelList({
 
       const parsed = JSON.parse(saved);
       return {
-        scrollTop: parsed.scrollTop || 0,
-        itemIndex: parsed.itemIndex || 0,
-        offsetWithinItem: parsed.offsetWithinItem || 0,
+        scrollOffset: parsed.scrollOffset || 0,
+        measurementsCache: parsed.measurementsCache || [],
       };
     } catch (error) {
-      console.warn('Failed to get saved scroll position:', error);
+      console.warn('Failed to get saved scroll state:', error);
       return null;
     }
   }, [getStorageKey]);
 
-  const clearScrollPosition = useCallback(() => {
+  const clearScrollState = useCallback(() => {
     const key = getStorageKey();
     if (key) {
       try {
         sessionStorage.removeItem(key);
       } catch (error) {
-        console.warn('Failed to clear scroll position:', error);
+        console.warn('Failed to clear scroll state:', error);
       }
     }
   }, [getStorageKey]);
 
+  // Get initial scroll state from storage
+  const initialScrollState = useMemo(() => {
+    const saved = getSavedScrollState();
+    if (saved) {
+      scrollStateRef.current = saved;
+      return saved;
+    }
+    return { scrollOffset: 0, measurementsCache: [] };
+  }, [getSavedScrollState]);
+
+  const rowVirtualizer = useVirtualizer({
+    count: hotels.length,
+    getScrollElement: () => scrollElementRef.current,
+    estimateSize: () => itemSize,
+    overscan: OVERSCAN,
+    initialOffset: initialScrollState.scrollOffset,
+    initialMeasurementsCache: initialScrollState.measurementsCache,
+    onChange: (instance) => {
+      // Debounce saving scroll state (only save after scrolling stops)
+      const now = Date.now();
+      lastScrollTime.current = now;
+
+      setTimeout(() => {
+        if (lastScrollTime.current === now) {
+          const newState: ScrollState = {
+            scrollOffset: instance.scrollOffset ?? 0,
+            measurementsCache: instance.measurementsCache,
+          };
+          scrollStateRef.current = newState;
+          saveScrollState(newState);
+        }
+      }, 150); // Save 150ms after scrolling stops
+    },
+  });
+
   const handleHotelClick = useCallback(
     (hotelId: number) => {
-      // Save current scroll position before navigating
-      if (scrollElementRef.current) {
-        saveScrollPosition(scrollElementRef.current.scrollTop);
-      }
+      // Save current scroll state before navigating
+      saveScrollState(scrollStateRef.current);
       navigate(`./${hotelId}`);
     },
-    [navigate, saveScrollPosition],
+    [navigate, saveScrollState],
   );
 
-  // Restore scroll position on mount
-  useEffect(() => {
-    if (scrollPositionRestored.current || !scrollElementRef.current || hotels.length === 0) {
-      return;
-    }
-
-    const savedPosition = getSavedScrollPosition();
-    if (savedPosition && savedPosition.itemIndex > 0) {
-      // Use scrollToIndex for accurate restoration
-      // Wait for virtualizer to initialize and measure items
-      const timeoutId = setTimeout(() => {
-        rowVirtualizer.scrollToIndex(savedPosition.itemIndex, {
-          align: 'start',
-          behavior: 'auto',
-        });
-
-        // Fine-tune with the offset within the item
-        requestAnimationFrame(() => {
-          if (scrollElementRef.current) {
-            scrollElementRef.current.scrollTop += savedPosition.offsetWithinItem;
-            scrollPositionRestored.current = true;
-          }
-        });
-      }, 50);
-
-      return () => clearTimeout(timeoutId);
-    } else {
-      scrollPositionRestored.current = true;
-    }
-  }, [hotels.length, getSavedScrollPosition, rowVirtualizer]);
-
-  // Reset scroll position when dialog closes
+  // Reset scroll state when dialog closes
   useEffect(() => {
     if (isDialogOpen === false) {
-      clearScrollPosition();
-      scrollPositionRestored.current = false;
+      clearScrollState();
     }
-  }, [isDialogOpen, clearScrollPosition]);
+  }, [isDialogOpen, clearScrollState]);
 
   // Infinite scroll handler
   useEffect(() => {
@@ -166,9 +156,6 @@ export const VirtualHotelList = memo(function VirtualHotelList({
 
     const handleScroll = () => {
       const { scrollTop, scrollHeight, clientHeight } = scrollElement;
-
-      // Save scroll position to sessionStorage
-      saveScrollPosition(scrollTop);
 
       // Notify parent component of scroll position
       onScroll?.(scrollTop);
@@ -184,7 +171,7 @@ export const VirtualHotelList = memo(function VirtualHotelList({
 
     scrollElement.addEventListener('scroll', handleScroll, { passive: true });
     return () => scrollElement.removeEventListener('scroll', handleScroll);
-  }, [hasMore, isLoading, onLoadMore, saveScrollPosition, onScroll]);
+  }, [hasMore, isLoading, onLoadMore, onScroll]);
 
   const virtualItems = rowVirtualizer.getVirtualItems();
   const totalSize = rowVirtualizer.getTotalSize();
