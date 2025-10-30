@@ -39,6 +39,14 @@ export interface PrebookResponse {
     priceChanged: boolean;
   };
 
+  // Hotel information
+  hotel: {
+    name: string;
+    address: string | null;
+    starRating: number;
+    image: string | null;
+  };
+
   // Cancellation info
   cancellation: {
     freeCancellationBefore: string | null;

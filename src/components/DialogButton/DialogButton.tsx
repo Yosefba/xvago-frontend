@@ -1,8 +1,9 @@
 import React, { Suspense } from 'react';
 import { Box, Button, Dialog, DialogActions, DialogContent, IconButton, Slide, useMediaQuery, useTheme } from '@mui/material';
 import { ArrowBack, Close as CloseIcon } from '@mui/icons-material';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { TransitionProps } from '@mui/material/transitions';
+import { ErrorBoundary } from 'react-error-boundary';
 import { DetailedButton } from './DetailedButton';
 import { HotelList } from './HotelList';
 import HotelPage from '../HotelPage/HotelPage';
@@ -14,9 +15,7 @@ import { RoomOccupancyConfig } from '../../types/general';
 import { theme } from '../../theme/chatTheme';
 
 // Lazy load PaymentForm to reduce initial bundle size
-const PaymentForm = React.lazy(() =>
-  import('../PaymentForm').then(mod => ({ default: mod.PaymentForm }))
-);
+const PaymentForm = React.lazy(() => import('../PaymentForm').then(mod => ({ default: mod.PaymentForm })));
 
 interface SearchMetadata {
   text: string;
@@ -40,6 +39,34 @@ const SlideFromRight = React.forwardRef(function SlideFromRight(
 });
 
 /**
+ * Fallback UI shown when PaymentForm encounters an error
+ */
+const PaymentErrorFallback = ({ error, resetErrorBoundary }: { error: Error; resetErrorBoundary: () => void }) => (
+  <Box
+    sx={{
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
+      height: '100%',
+      p: 4,
+      textAlign: 'center',
+    }}
+  >
+    <Box sx={{ mb: 2, fontSize: '3rem' }}>⚠️</Box>
+    <Box sx={{ mb: 1, fontSize: '1.25rem', fontWeight: 600, color: 'text.primary' }}>Payment Error</Box>
+    <Box sx={{ mb: 3, color: 'text.secondary', maxWidth: 400 }}>
+      We encountered an error processing your payment. Please try again or go back to select a different room.
+    </Box>
+    <Box sx={{ display: 'flex', gap: 2 }}>
+      <Button variant="outlined" onClick={resetErrorBoundary}>
+        Try Again
+      </Button>
+    </Box>
+  </Box>
+);
+
+/**
  * DialogButton is a complex component that manages hotel search results,
  * hotel details, and payment flow in a modal dialog.
  *
@@ -54,6 +81,8 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
     messageId: string;
     hotelId?: string;
   }>();
+
+  const [searchParams] = useSearchParams();
 
   const {
     open,
@@ -73,7 +102,11 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
   } = useHotelsDialog({ chatId, messageId, id, metadata, initialData: data });
 
   const { prebook, createBooking, reset } = useBooking();
-  const [rateHash, setRateHash] = React.useState<string | null>(null);
+
+  // Get rateHash from URL params or fall back to local state
+  const rateHashFromUrl = searchParams.get('rateHash');
+  const [localRateHash, setLocalRateHash] = React.useState<string | null>(null);
+  const rateHash = rateHashFromUrl || localRateHash;
 
   const [showHeader, setShowHeader] = React.useState(true);
   const lastScrollYRef = React.useRef(0);
@@ -82,7 +115,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
   const handleClose = () => {
     // Reset booking state when closing dialog
     reset();
-    setRateHash(null);
+    setLocalRateHash(null);
     closeDialog();
     setSelectedHotel(null);
   };
@@ -91,7 +124,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
     ? () => {
         // Reset booking state when going back from payment page
         reset();
-        setRateHash(null);
+        setLocalRateHash(null);
         goBackFromPayment();
       }
     : goBackFromDetail;
@@ -135,6 +168,13 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
     setShowHeader(true);
     lastScrollYRef.current = 0;
   }, [open, hotelId]);
+
+  // Determine the current view state for clearer conditional rendering
+  const viewState = React.useMemo<'list' | 'detail' | 'payment'>(() => {
+    if (hotelId && isPaymentPage && rateHash) return 'payment';
+    if (hotelId) return 'detail';
+    return 'list';
+  }, [hotelId, isPaymentPage, rateHash]);
 
   // No useEffects for prebook/createBooking - PaymentFormWrapper will handle it
 
@@ -288,7 +328,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
         >
           {/* <LoadingOverlay open={bookingLoading || loading} /> */}
 
-          {!hotelId && (
+          {viewState === 'list' && (
             <HotelList
               hotels={allHotels}
               onLoadMore={loadMoreHotels}
@@ -300,12 +340,12 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
             />
           )}
 
-          {hotelId && !isPaymentPage && (
+          {viewState === 'detail' && (
             <HotelPage
               onBack={goBackFromDetail}
               onBook={hash => {
-                setRateHash(hash);
-                navigateToPayment();
+                setLocalRateHash(hash);
+                navigateToPayment(hash);
               }}
               checkIn={metadata.check_in}
               checkOut={metadata.check_out}
@@ -313,20 +353,32 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
             />
           )}
 
-          {hotelId && isPaymentPage && rateHash && (
-            <Suspense fallback={<LoadingOverlay open={true} />}>
-              <PaymentForm
-                rateHash={rateHash}
-                onBack={goBackFromPayment}
-                onSuccess={handleClose}
-                prebook={prebook}
-                createBooking={createBooking}
-              />
-            </Suspense>
+          {viewState === 'payment' && hotelId && (
+            <ErrorBoundary
+              FallbackComponent={PaymentErrorFallback}
+              onReset={() => {
+                // Reset booking state when error boundary resets
+                reset();
+              }}
+            >
+              <Suspense fallback={<LoadingOverlay open={true} />}>
+                <PaymentForm
+                  rateHash={rateHash!} // Safe: viewState === 'payment' guarantees rateHash is not null
+                  hotelId={hotelId}
+                  checkIn={metadata.check_in}
+                  checkOut={metadata.check_out}
+                  guests={metadata.guests}
+                  onBack={goBackFromPayment}
+                  onSuccess={handleClose}
+                  prebook={prebook}
+                  createBooking={createBooking}
+                />
+              </Suspense>
+            </ErrorBoundary>
           )}
         </DialogContent>
 
-        {!hotelId && !allHotels?.length && (
+        {viewState === 'list' && !allHotels?.length && (
           <DialogActions
             sx={{
               p: 2,

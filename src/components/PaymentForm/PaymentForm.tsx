@@ -4,8 +4,12 @@ import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-
 import { StripeElementsOptions } from '@stripe/stripe-js';
 import { PrebookResponse } from '../../types/general';
 import { BookingResponse } from '../../types/booking-api';
+import { HotelPageDto } from '../../types/hotelPageDto';
 import { CustomerDetailsForm } from './CustomerDetailsForm';
+import { HotelInfoSummary } from './HotelInfoSummary';
+import { BookingSummary } from './BookingSummary';
 import { stripePromise } from '../../lib/stripe';
+import { getHotelPage } from '../../api/hotelApi';
 
 interface CustomerDetails {
   firstName: string;
@@ -16,6 +20,10 @@ interface CustomerDetails {
 
 interface PaymentFormProps {
   rateHash: string;
+  hotelId: string;
+  checkIn: string;
+  checkOut: string;
+  guests: any;
   onBack: () => void;
   onSuccess: () => void;
   prebook: (input: { hash: string }) => Promise<PrebookResponse>;
@@ -120,7 +128,17 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ customerDetails, prebookDat
   );
 };
 
-export const PaymentForm: React.FC<PaymentFormProps> = ({ rateHash, onBack, onSuccess, prebook, createBooking }) => {
+export const PaymentForm: React.FC<PaymentFormProps> = ({
+  rateHash,
+  hotelId,
+  checkIn,
+  checkOut,
+  guests,
+  onBack,
+  onSuccess,
+  prebook,
+  createBooking,
+}) => {
   const [customerDetails, setCustomerDetails] = useState<CustomerDetails>({
     firstName: '',
     lastName: '',
@@ -128,16 +146,42 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ rateHash, onBack, onSu
     phone: '',
   });
 
+  const [hotelData, setHotelData] = useState<HotelPageDto | null>(null);
+  const [hotelLoading, setHotelLoading] = useState(true);
+  const [hotelError, setHotelError] = useState<string | null>(null);
+
   const [prebookData, setPrebookData] = useState<PrebookResponse | null>(null);
   const [clientSecret, setClientSecret] = useState<string>('');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [paymentLoading, setPaymentLoading] = useState(true);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+
+  // Fetch hotel details independently
+  useEffect(() => {
+    const fetchHotelData = async () => {
+      setHotelLoading(true);
+      setHotelError(null);
+
+      try {
+        const hid = Number(hotelId);
+        const hotel = await getHotelPage({ hid, checkin: checkIn, checkout: checkOut, guests });
+        setHotelData(hotel);
+      } catch (err) {
+        const errorMessage = err instanceof Error ? err.message : 'Failed to load hotel details';
+        console.error('[PaymentForm] Hotel fetch error:', err);
+        setHotelError(errorMessage);
+      } finally {
+        setHotelLoading(false);
+      }
+    };
+
+    fetchHotelData();
+  }, [hotelId, checkIn, checkOut, guests]);
 
   // Fetch prebook and create booking when rateHash changes
   useEffect(() => {
     const initializeBooking = async () => {
-      setLoading(true);
-      setError(null);
+      setPaymentLoading(true);
+      setPaymentError(null);
       setPrebookData(null);
       setClientSecret('');
 
@@ -154,9 +198,9 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ rateHash, onBack, onSu
       } catch (err) {
         const errorMessage = err instanceof Error ? err.message : 'Failed to initialize booking';
         console.error('[PaymentForm] Error:', err);
-        setError(errorMessage);
+        setPaymentError(errorMessage);
       } finally {
-        setLoading(false);
+        setPaymentLoading(false);
       }
     };
 
@@ -169,8 +213,6 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ rateHash, onBack, onSu
       [field]: e.target.value,
     }));
   };
-
-  const isFormValid = customerDetails.firstName && customerDetails.lastName && customerDetails.email && customerDetails.phone;
 
   const stripeOptions: StripeElementsOptions = {
     clientSecret,
@@ -190,136 +232,138 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ rateHash, onBack, onSu
   return (
     <Box
       sx={{
-        maxWidth: 600,
+        maxWidth: 1200,
         mx: 'auto',
-        py: { xs: 3, md: 4 },
+        my: { xs: 8, md: 10 },
         px: { xs: 2, md: 3 },
       }}
     >
-      <CustomerDetailsForm customerDetails={customerDetails} onInputChange={handleInputChange} />
-
-      {/* Payment Section */}
-      <Paper
-        elevation={0}
+      <Box
         sx={{
-          p: { xs: 2.5, md: 3 },
-          borderRadius: 2,
-          border: '1px solid',
-          borderColor: 'divider',
-          backgroundColor: 'white',
+          display: 'flex',
+          flexDirection: { xs: 'column', md: 'row' },
+          gap: { xs: 2, md: 3 },
+          alignItems: 'flex-start',
         }}
       >
-        <Typography
-          variant="h6"
-          sx={{
-            mb: 2.5,
-            fontSize: '1.125rem',
-            fontWeight: 600,
-            color: 'text.primary',
-          }}
-        >
-          Payment
-        </Typography>
+        {/* Right Column: Hotel Information & Booking Summary (Mobile First) */}
+        <Box sx={{ flex: { md: '1 1 42%' }, width: '100%', order: { xs: 1, md: 2 } }}>
+          {/* Hotel Information */}
+          {hotelError && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {hotelError}
+            </Alert>
+          )}
 
-        {error && (
-          <Alert severity="error" sx={{ mb: 3 }}>
-            {error}
-          </Alert>
-        )}
-
-        {loading ? (
-          <Box>
-            <Skeleton variant="rectangular" height={40} sx={{ mb: 2, borderRadius: 1 }} />
-            <Skeleton variant="rectangular" height={40} sx={{ mb: 2, borderRadius: 1 }} />
-            <Skeleton variant="rectangular" height={40} sx={{ mb: 2, borderRadius: 1 }} />
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 3 }}>
-              <CircularProgress size={16} />
-              <Typography variant="body2" color="text.secondary">
-                Preparing your booking... This may take up to 20 seconds
-              </Typography>
-            </Box>
-          </Box>
-        ) : clientSecret && isFormValid ? (
-          <Elements stripe={stripePromise} options={stripeOptions}>
-            <CheckoutForm customerDetails={customerDetails} prebookData={prebookData} onPaymentSuccess={onSuccess} />
-          </Elements>
-        ) : !isFormValid ? (
-          <Alert severity="info">Please fill in all your details above to continue</Alert>
-        ) : null}
-      </Paper>
-
-      {/* Booking Summary (if prebookData is available) */}
-      {prebookData && (
-        <Paper
-          elevation={0}
-          sx={{
-            p: { xs: 2.5, md: 3 },
-            mt: 3,
-            borderRadius: 2,
-            border: '1px solid',
-            borderColor: 'divider',
-            backgroundColor: '#fafbfc',
-          }}
-        >
-          <Typography
-            variant="subtitle2"
-            sx={{
-              mb: 1.5,
-              fontSize: '0.875rem',
-              fontWeight: 600,
-              color: 'text.secondary',
-              textTransform: 'uppercase',
-              letterSpacing: '0.05em',
-            }}
-          >
-            Booking Summary
-          </Typography>
-
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-              <Typography variant="body2" color="text.secondary">
-                Room
-              </Typography>
-              <Typography variant="body2" fontWeight={500}>
-                {prebookData.rate.roomName}
-              </Typography>
-            </Box>
-
-            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-              <Typography variant="body2" color="text.secondary">
-                Meal Plan
-              </Typography>
-              <Typography variant="body2" fontWeight={500}>
-                {prebookData.rate.meal}
-              </Typography>
-            </Box>
-
-            <Box
+          {hotelLoading ? (
+            <Paper
+              elevation={0}
               sx={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                pt: 1.5,
-                mt: 1.5,
-                borderTop: '1px solid',
+                p: { xs: 2.5, md: 3 },
+                borderRadius: 2,
+                border: '1px solid',
                 borderColor: 'divider',
+                backgroundColor: 'white',
               }}
             >
-              <Typography variant="body1" fontWeight={600}>
-                Total
-              </Typography>
-              <Typography variant="body1" fontWeight={600} color="primary">
-                {prebookData.rate.currency} {prebookData.rate.amount}
-              </Typography>
-            </Box>
+              <Skeleton variant="text" width="40%" height={20} sx={{ mb: 2 }} />
+              <Box sx={{ display: 'flex', gap: 2 }}>
+                <Skeleton variant="rectangular" width={120} height={120} sx={{ borderRadius: 2 }} />
+                <Box sx={{ flex: 1 }}>
+                  <Skeleton variant="text" width="80%" height={24} sx={{ mb: 1 }} />
+                  <Skeleton variant="text" width="60%" height={20} sx={{ mb: 1 }} />
+                  <Skeleton variant="text" width="90%" height={20} />
+                </Box>
+              </Box>
+            </Paper>
+          ) : hotelData ? (
+            <HotelInfoSummary
+              hotel={{
+                name: hotelData.name || '',
+                address: hotelData.address,
+                starRating: hotelData.starRating,
+                image: hotelData.images[0] || '',
+              }}
+            />
+          ) : null}
 
-            {prebookData.cancellation.freeCancellationBefore && (
-              <Alert severity="success" sx={{ mt: 2 }}>
-                Free cancellation until {new Date(prebookData.cancellation.freeCancellationBefore).toLocaleDateString()}
+          {/* Booking Summary */}
+          {prebookData ? (
+            <BookingSummary prebookData={prebookData} />
+          ) : paymentLoading ? (
+            <Paper
+              elevation={0}
+              sx={{
+                p: { xs: 2.5, md: 3 },
+                mt: 3,
+                borderRadius: 2,
+                border: '1px solid',
+                borderColor: 'divider',
+                backgroundColor: '#fafbfc',
+              }}
+            >
+              <Skeleton variant="text" width="40%" height={20} sx={{ mb: 2 }} />
+              <Skeleton variant="text" width="100%" height={20} sx={{ mb: 1 }} />
+              <Skeleton variant="text" width="100%" height={20} sx={{ mb: 1 }} />
+              <Skeleton variant="text" width="60%" height={24} />
+            </Paper>
+          ) : null}
+        </Box>
+
+        {/* Left Column: Customer Details & Payment (Mobile Second) */}
+        <Box sx={{ flex: { md: '1 1 58%' }, width: '100%', order: { xs: 2, md: 1 } }}>
+          <CustomerDetailsForm customerDetails={customerDetails} onInputChange={handleInputChange} />
+
+          {/* Payment Section */}
+          <Paper
+            elevation={0}
+            sx={{
+              p: { xs: 2.5, md: 3 },
+              mt: 3,
+              borderRadius: 2,
+              border: '1px solid',
+              borderColor: 'divider',
+              backgroundColor: 'white',
+            }}
+          >
+            <Typography
+              variant="h6"
+              sx={{
+                mb: 2.5,
+                fontSize: '1.125rem',
+                fontWeight: 600,
+                color: 'text.primary',
+              }}
+            >
+              Payment
+            </Typography>
+
+            {paymentError && (
+              <Alert severity="error" sx={{ mb: 3 }}>
+                {paymentError}
               </Alert>
             )}
-          </Box>
-        </Paper>
-      )}
+
+            {paymentLoading ? (
+              <Box>
+                <Skeleton variant="rectangular" height={40} sx={{ mb: 2, borderRadius: 1 }} />
+                <Skeleton variant="rectangular" height={40} sx={{ mb: 2, borderRadius: 1 }} />
+                <Skeleton variant="rectangular" height={40} sx={{ mb: 2, borderRadius: 1 }} />
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 3 }}>
+                  <CircularProgress size={16} />
+                  <Typography variant="body2" color="text.secondary">
+                    Preparing your booking... This may take up to 20 seconds
+                  </Typography>
+                </Box>
+              </Box>
+            ) : clientSecret ? (
+              <Elements stripe={stripePromise} options={stripeOptions}>
+                <CheckoutForm customerDetails={customerDetails} prebookData={prebookData} onPaymentSuccess={onSuccess} />
+              </Elements>
+            ) : null}
+          </Paper>
+        </Box>
+      </Box>
     </Box>
   );
 };

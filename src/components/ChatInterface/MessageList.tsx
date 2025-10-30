@@ -27,7 +27,6 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
   }, [messages, loading]);
 
   const handleContinue = async (message: Message) => {
-    console.log('continue', resuming);
     if (!chatId || resuming) return;
     setResuming(message.id);
     let buffer = message.content || '';
@@ -72,7 +71,6 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
         }}
       >
         {messages.map((msg, index) => {
-          console.log(messages);
           const key = msg.id ?? index;
           const isUser = msg.role === 'user';
           const isAssistant = msg.role === 'assistant';

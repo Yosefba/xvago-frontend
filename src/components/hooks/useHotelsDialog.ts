@@ -136,9 +136,10 @@ export function useHotelsDialog({ chatId, messageId, id, metadata, initialData }
     [chatId, id, navigate],
   );
 
-  const navigateToPayment = useCallback(() => {
+  const navigateToPayment = useCallback((rateHash?: string) => {
     if (!chatId || !hotelId) return;
-    navigate(`/chats/${chatId}/${id}/hotels/${hotelId}/payment`);
+    const params = rateHash ? `?rateHash=${encodeURIComponent(rateHash)}` : '';
+    navigate(`/chats/${chatId}/${id}/hotels/${hotelId}/payment${params}`);
   }, [chatId, id, hotelId, navigate]);
 
   const hasMore = pagination ? pagination.page < pagination.totalPages : false;
