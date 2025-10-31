@@ -1,7 +1,7 @@
 import React, { Suspense } from 'react';
 import { Box, Button, Dialog, DialogActions, DialogContent, IconButton, Slide, useMediaQuery, useTheme } from '@mui/material';
 import { ArrowBack, Close as CloseIcon } from '@mui/icons-material';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import { TransitionProps } from '@mui/material/transitions';
 import { ErrorBoundary } from 'react-error-boundary';
 import { DetailedButton } from './DetailedButton';
@@ -83,6 +83,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
   }>();
 
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
 
   const {
     open,
@@ -369,7 +370,10 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
                   checkOut={metadata.check_out}
                   guests={metadata.guests}
                   onBack={goBackFromPayment}
-                  onSuccess={handleClose}
+                  onSuccess={(bookingReference) => {
+                    handleClose();
+                    navigate(`/booking/${bookingReference}`);
+                  }}
                   prebook={prebook}
                   createBooking={createBooking}
                 />

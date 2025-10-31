@@ -1,5 +1,5 @@
-import { useEffect, useRef, memo, useMemo } from 'react';
-import { Box, Grid, styled } from '@mui/material';
+import { useEffect, useRef, memo, useMemo, useState } from 'react';
+import { Box, Grid, styled, Skeleton } from '@mui/material';
 import PhotoSwipeLightbox from 'photoswipe/lightbox';
 import 'photoswipe/style.css';
 
@@ -40,17 +40,75 @@ const Overlay = styled(Box)({
   transition: 'background-color 0.3s ease',
 });
 
-const StyledImage = styled('img')({
+const StyledImage = styled('img')(({ loaded }: { loaded?: boolean }) => ({
   width: '100%',
   height: '100%',
   objectFit: 'cover',
   transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+  opacity: loaded ? 1 : 0,
+  transform: loaded ? 'scale(1)' : 'scale(0.95)',
+}));
+
+const ImageWrapper = styled(Box)(({ delay }: { delay: number }) => ({
+  position: 'relative',
+  width: '100%',
+  height: '100%',
+  animation: `fadeInScale 0.6s cubic-bezier(0.4, 0, 0.2, 1) ${delay}ms forwards`,
+  opacity: 0,
+  '@keyframes fadeInScale': {
+    '0%': {
+      opacity: 0,
+      transform: 'scale(0.95) translateY(10px)',
+    },
+    '100%': {
+      opacity: 1,
+      transform: 'scale(1) translateY(0)',
+    },
+  },
+}));
+
+const StyledSkeleton = styled(Skeleton)({
+  position: 'absolute',
+  top: 0,
+  left: 0,
+  width: '100%',
+  height: '100%',
+  transform: 'none',
+  borderRadius: 0,
 });
 
 // Helper function to generate image URLs with different sizes
 const getImageUrl = (url: string, size: string): string => {
   return url.replace('{size}', size);
 };
+
+// Image component with loading state
+interface ImageWithLoadingProps {
+  src: string;
+  alt: string;
+  loading?: 'eager' | 'lazy';
+  onLoad?: () => void;
+}
+
+const ImageWithLoading = memo(({ src, alt, loading = 'lazy', onLoad }: ImageWithLoadingProps) => {
+  const [loaded, setLoaded] = useState(false);
+  const [showSkeleton, setShowSkeleton] = useState(true);
+
+  const handleLoad = () => {
+    setLoaded(true);
+    setTimeout(() => setShowSkeleton(false), 300);
+    onLoad?.();
+  };
+
+  return (
+    <>
+      {showSkeleton && <StyledSkeleton variant="rectangular" animation="wave" />}
+      <StyledImage src={src} alt={alt} loading={loading} loaded={loaded} onLoad={handleLoad} />
+    </>
+  );
+});
+
+ImageWithLoading.displayName = 'ImageWithLoading';
 
 // Main ImageGallery Component
 interface ImageGalleryProps {
@@ -61,6 +119,7 @@ interface ImageGalleryProps {
 const ImageGallery = memo(({ rawImages, hotelName = 'Hotel' }: ImageGalleryProps) => {
   const galleryRef = useRef<HTMLDivElement>(null);
   const lightboxRef = useRef<PhotoSwipeLightbox | null>(null);
+  const [imagesLoaded, setImagesLoaded] = useState<boolean[]>([]);
 
   // Memoize image URLs
   const images = useMemo(() => rawImages.map(img => getImageUrl(img, '640x400')), [rawImages]);
@@ -72,65 +131,58 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel' }: ImageGalleryProps
   const remainingPhotosDesktop = images.length - 7;
   const remainingPhotosMobile = images.length - 3;
 
+  // Initialize loaded state
+  useEffect(() => {
+    setImagesLoaded(new Array(images.length).fill(false));
+  }, [images.length]);
+
+  const handleImageLoad = (index: number) => {
+    setImagesLoaded(prev => {
+      const newState = [...prev];
+      newState[index] = true;
+      return newState;
+    });
+  };
+
   // Initialize PhotoSwipe
   useEffect(() => {
     if (!galleryRef.current) return;
 
-    // Create PhotoSwipe lightbox instance
     const lightbox = new PhotoSwipeLightbox({
       gallery: galleryRef.current,
       children: 'a',
       pswpModule: () => import('photoswipe'),
-
-      // UI options
-      showHideAnimationType: 'zoom', // Zoom in effect when opening
+      showHideAnimationType: 'zoom',
       zoom: true,
       pinchToClose: true,
       closeOnVerticalDrag: true,
-      padding: { top: 30, bottom: 120, left: 10, right: 10 }, // Extra bottom padding for thumbnails
-
-      // Appearance
+      padding: { top: 30, bottom: 120, left: 10, right: 10 },
       bgOpacity: 0.95,
       spacing: 0.12,
-
-      // Controls
       arrowKeys: true,
-      wheelToZoom: false, // Disable scroll wheel zoom
-
-      // Preload neighboring images
+      wheelToZoom: false,
       preload: [1, 2],
-
-      // Initial zoom level
       initialZoomLevel: 'fit',
       secondaryZoomLevel: 2,
       maxZoomLevel: 3,
-
-      // Click behavior
       clickToCloseNonZoomable: false,
       tapAction: point => {
         const pswp = lightboxRef.current?.pswp;
         if (!pswp || !pswp.currSlide) return;
-
         const slide = pswp.currSlide;
-
-        // Check if image is zoomed
         if (slide.currZoomLevel > slide.zoomLevels.fit) {
-          // If zoomed in, zoom out on click
           slide.zoomTo(slide.zoomLevels.fit, point, 300);
         } else {
-          // If not zoomed, zoom in on click at the clicked point
           slide.zoomTo(slide.zoomLevels.secondary || 2, point, 300);
         }
       },
-      doubleTapAction: false, // Disable double tap to prevent conflicts
+      doubleTapAction: false,
     });
 
-    // Add thumbnail navigation UI
     lightbox.on('uiRegister', () => {
       const pswp = lightboxRef.current?.pswp;
       if (!pswp) return;
 
-      // Create thumbnail container
       pswp.ui?.registerElement({
         name: 'thumbnail-strip',
         order: 9,
@@ -155,7 +207,6 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel' }: ImageGalleryProps
             z-index: 20;
           `;
 
-          // Add webkit scrollbar styles
           const style = document.createElement('style');
           style.textContent = `
             .pswp__thumbnail-strip::-webkit-scrollbar {
@@ -175,7 +226,6 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel' }: ImageGalleryProps
           el.appendChild(style);
           el.classList.add('pswp__thumbnail-strip');
 
-          // Create thumbnails
           images.forEach((imgSrc, index) => {
             const thumb = document.createElement('div');
             thumb.style.cssText = `
@@ -224,7 +274,6 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel' }: ImageGalleryProps
             el.appendChild(thumb);
           });
 
-          // Update active thumbnail on slide change
           const updateActiveThumbnail = () => {
             const thumbs = el.querySelectorAll('div[style*="width: 70px"]');
             thumbs.forEach((thumb, index) => {
@@ -232,7 +281,6 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel' }: ImageGalleryProps
                 (thumb as HTMLElement).style.border = '3px solid white';
                 (thumb as HTMLElement).style.opacity = '1';
                 (thumb as HTMLElement).style.transform = 'scale(1.1)';
-                // Scroll thumbnail into view
                 thumb.scrollIntoView({
                   behavior: 'smooth',
                   block: 'nearest',
@@ -247,12 +295,11 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel' }: ImageGalleryProps
           };
 
           pswp.on('change', updateActiveThumbnail);
-          updateActiveThumbnail(); // Set initial state
+          updateActiveThumbnail();
         },
       });
     });
 
-    // Initialize the lightbox
     lightbox.init();
     lightboxRef.current = lightbox;
 
@@ -264,7 +311,6 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel' }: ImageGalleryProps
     };
   }, [images]);
 
-  // Prepare PhotoSwipe items data
   const photoswipeItems = useMemo(() => {
     return highResImages.map((url, index) => ({
       src: url,
@@ -284,22 +330,15 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel' }: ImageGalleryProps
             backface-visibility: hidden;
             -webkit-backface-visibility: hidden;
           }
-
           .pswp--zoomed-in .pswp__img {
             cursor: grab;
           }
-
           .pswp--zoomed-in .pswp__img:active {
             cursor: grabbing;
           }
-
           .pswp:not(.pswp--zoomed-in) .pswp__img {
             cursor: zoom-in;
           }
-
-
-
-          /* Ensure only one image is visible */
           .pswp__item {
             backface-visibility: hidden;
             -webkit-backface-visibility: hidden;
@@ -309,80 +348,99 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel' }: ImageGalleryProps
 
       <Box sx={{ maxWidth: '1400px', margin: '0 auto' }} ref={galleryRef}>
         <Grid container spacing={0.5} sx={{ height: { xs: 'auto', md: 'auto' } }}>
-          {/* Main Featured Image - Left Side */}
+          {/* Main Featured Image */}
           <Grid size={{ xs: 12, md: 5 }}>
-            <ImageContainer sx={{ height: { xs: '280px', sm: '320px', md: '100%' } }}>
-              <a
-                href={photoswipeItems[0]?.src || mainImage}
-                data-pswp-width={photoswipeItems[0]?.width || 1920}
-                data-pswp-height={photoswipeItems[0]?.height || 1080}
-                target="_blank"
-                rel="noreferrer"
-                style={{ display: 'block', width: '100%', height: '100%', position: 'relative' }}
-                aria-label={`View ${hotelName} image 1 of ${images.length}`}
-              >
-                <StyledImage src={mainImage} alt={`${hotelName} - Main view`} loading="eager" />
-              </a>
-            </ImageContainer>
+            <ImageWrapper delay={0}>
+              <ImageContainer sx={{ height: { xs: '280px', sm: '320px', md: '100%' } }}>
+                <a
+                  href={photoswipeItems[0]?.src || mainImage}
+                  data-pswp-width={photoswipeItems[0]?.width || 1920}
+                  data-pswp-height={photoswipeItems[0]?.height || 1080}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ display: 'block', width: '100%', height: '100%', position: 'relative' }}
+                  aria-label={`View ${hotelName} image 1 of ${images.length}`}
+                >
+                  <ImageWithLoading src={mainImage} alt={`${hotelName} - Main view`} loading="eager" onLoad={() => handleImageLoad(0)} />
+                </a>
+              </ImageContainer>
+            </ImageWrapper>
           </Grid>
 
-          {/* Grid of Images - Right Side - 2 on mobile, 6 on desktop */}
+          {/* Grid of Images - Desktop */}
           <Grid size={{ xs: 12, md: 7 }}>
-            {/* Desktop: 6 images in 3x2 grid */}
             <Grid container spacing={0.5} sx={{ height: '100%', display: { xs: 'none', md: 'flex' } }}>
               {displayedGridImagesDesktop.map((image, index) => {
                 const imageIndex = index + 1;
                 const isLastImage = index === 5;
                 const showOverlay = isLastImage && remainingPhotosDesktop > 0;
+                const delay = (index + 1) * 80; // Staggered animation
 
                 return (
                   <Grid size={{ xs: 6, sm: 4 }} key={index}>
-                    <ImageContainer sx={{ height: { xs: '140px', sm: '180px', md: '220px' } }}>
-                      <a
-                        href={photoswipeItems[imageIndex]?.src || image}
-                        data-pswp-width={photoswipeItems[imageIndex]?.width || 1920}
-                        data-pswp-height={photoswipeItems[imageIndex]?.height || 1080}
-                        target="_blank"
-                        rel="noreferrer"
-                        style={{ display: 'block', width: '100%', height: '100%', position: 'relative' }}
-                        aria-label={
-                          showOverlay ? `View all ${images.length} photos` : `View ${hotelName} image ${imageIndex + 1} of ${images.length}`
-                        }
-                      >
-                        <StyledImage src={image} alt={`${hotelName} - Image ${imageIndex + 1}`} loading="lazy" />
-                        {showOverlay && <Overlay className="overlay">+{remainingPhotosDesktop} photos</Overlay>}
-                      </a>
-                    </ImageContainer>
+                    <ImageWrapper delay={delay}>
+                      <ImageContainer sx={{ height: { xs: '140px', sm: '180px', md: '220px' } }}>
+                        <a
+                          href={photoswipeItems[imageIndex]?.src || image}
+                          data-pswp-width={photoswipeItems[imageIndex]?.width || 1920}
+                          data-pswp-height={photoswipeItems[imageIndex]?.height || 1080}
+                          target="_blank"
+                          rel="noreferrer"
+                          style={{ display: 'block', width: '100%', height: '100%', position: 'relative' }}
+                          aria-label={
+                            showOverlay
+                              ? `View all ${images.length} photos`
+                              : `View ${hotelName} image ${imageIndex + 1} of ${images.length}`
+                          }
+                        >
+                          <ImageWithLoading
+                            src={image}
+                            alt={`${hotelName} - Image ${imageIndex + 1}`}
+                            onLoad={() => handleImageLoad(imageIndex)}
+                          />
+                          {showOverlay && <Overlay className="overlay">+{remainingPhotosDesktop} photos</Overlay>}
+                        </a>
+                      </ImageContainer>
+                    </ImageWrapper>
                   </Grid>
                 );
               })}
             </Grid>
 
-            {/* Mobile: 2 images side by side */}
+            {/* Grid of Images - Mobile */}
             <Grid container spacing={0.5} sx={{ display: { xs: 'flex', md: 'none' } }}>
               {displayedGridImagesMobile.map((image, index) => {
                 const imageIndex = index + 1;
                 const isLastImage = index === 1;
                 const showOverlay = isLastImage && remainingPhotosMobile > 0;
+                const delay = (index + 1) * 80;
 
                 return (
                   <Grid size={6} key={index}>
-                    <ImageContainer sx={{ height: '140px' }}>
-                      <a
-                        href={photoswipeItems[imageIndex]?.src || image}
-                        data-pswp-width={photoswipeItems[imageIndex]?.width || 1920}
-                        data-pswp-height={photoswipeItems[imageIndex]?.height || 1080}
-                        target="_blank"
-                        rel="noreferrer"
-                        style={{ display: 'block', width: '100%', height: '100%', position: 'relative' }}
-                        aria-label={
-                          showOverlay ? `View all ${images.length} photos` : `View ${hotelName} image ${imageIndex + 1} of ${images.length}`
-                        }
-                      >
-                        <StyledImage src={image} alt={`${hotelName} - Image ${imageIndex + 1}`} loading="lazy" />
-                        {showOverlay && <Overlay className="overlay">+{remainingPhotosMobile} photos</Overlay>}
-                      </a>
-                    </ImageContainer>
+                    <ImageWrapper delay={delay}>
+                      <ImageContainer sx={{ height: '140px' }}>
+                        <a
+                          href={photoswipeItems[imageIndex]?.src || image}
+                          data-pswp-width={photoswipeItems[imageIndex]?.width || 1920}
+                          data-pswp-height={photoswipeItems[imageIndex]?.height || 1080}
+                          target="_blank"
+                          rel="noreferrer"
+                          style={{ display: 'block', width: '100%', height: '100%', position: 'relative' }}
+                          aria-label={
+                            showOverlay
+                              ? `View all ${images.length} photos`
+                              : `View ${hotelName} image ${imageIndex + 1} of ${images.length}`
+                          }
+                        >
+                          <ImageWithLoading
+                            src={image}
+                            alt={`${hotelName} - Image ${imageIndex + 1}`}
+                            onLoad={() => handleImageLoad(imageIndex)}
+                          />
+                          {showOverlay && <Overlay className="overlay">+{remainingPhotosMobile} photos</Overlay>}
+                        </a>
+                      </ImageContainer>
+                    </ImageWrapper>
                   </Grid>
                 );
               })}
@@ -390,7 +448,7 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel' }: ImageGalleryProps
           </Grid>
         </Grid>
 
-        {/* Hidden links for remaining images (for PhotoSwipe gallery) */}
+        {/* Hidden links for remaining images */}
         {remainingPhotosDesktop > 0 && (
           <div style={{ display: 'none' }}>
             {images.slice(7).map((_, index) => {

@@ -5,6 +5,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { CookiesProvider } from 'react-cookie';
 import { ChatProvider } from './context/ChatContext';
 import ChatPage from './pages/ChatPage';
+import { BookingConfirmationPage } from './pages/BookingConfirmationPage';
 import { theme } from './theme/chatTheme';
 import AuthModal from './components/AuthForm/AuthModal';
 
@@ -53,6 +54,10 @@ function AppContent() {
                             <ChatPage />
                         </ChatProvider>
                     }
+                />
+                <Route
+                    path="/booking/:bookingReference"
+                    element={<BookingConfirmationPage />}
                 />
             </Routes>
             <AuthModal open={showAuthModal} onClose={closeAuthModal} />

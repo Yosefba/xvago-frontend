@@ -5,7 +5,7 @@ export interface DescriptionItem {
 
 export type RoomOccupancyConfig = RoomOccupancy[];
 
-interface RoomOccupancy {
+export interface RoomOccupancy {
   adults: number;
   children: number[];
 }

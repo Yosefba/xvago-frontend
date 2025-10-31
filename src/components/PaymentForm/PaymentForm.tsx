@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Box, Typography, Paper, Skeleton, Alert, Button, CircularProgress, TextField } from '@mui/material';
 import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import { StripeElementsOptions } from '@stripe/stripe-js';
-import { PrebookResponse } from '../../types/general';
-import { BookingResponse } from '../../types/booking-api';
+import { PrebookResponse, RoomOccupancyConfig } from '../../types/general';
+import { BookingResponse, Guest } from '../../types/booking-api';
+import { GuestData } from '../hooks/useBooking';
 import { HotelPageDto } from '../../types/hotelPageDto';
 import { CustomerDetailsForm } from './CustomerDetailsForm';
 import { HotelInfoSummary } from './HotelInfoSummary';
@@ -23,20 +24,158 @@ interface PaymentFormProps {
   hotelId: string;
   checkIn: string;
   checkOut: string;
-  guests: any;
+  guests: RoomOccupancyConfig;
   onBack: () => void;
-  onSuccess: () => void;
-  prebook: (input: { hash: string }) => Promise<PrebookResponse>;
-  createBooking: (prebookId: string) => Promise<BookingResponse>;
+  onSuccess: (bookingReference: string) => void;
+  prebook: (input: { hash: string; roomOccupancy: RoomOccupancyConfig }) => Promise<PrebookResponse>;
+  createBooking: (prebookId: string, guestData: GuestData) => Promise<BookingResponse>;
 }
 
 interface CheckoutFormProps {
   customerDetails: CustomerDetails;
   prebookData: PrebookResponse | null;
-  onPaymentSuccess: () => void;
+  checkIn: string;
+  checkOut: string;
+  createBooking: (prebookId: string, guestData: GuestData) => Promise<BookingResponse>;
+  onPaymentSuccess: (bookingReference: string) => void;
 }
 
-const CheckoutForm: React.FC<CheckoutFormProps> = ({ customerDetails, prebookData, onPaymentSuccess }) => {
+const CheckoutForm: React.FC<CheckoutFormProps> = ({
+  customerDetails,
+  prebookData,
+  checkIn,
+  checkOut,
+  createBooking,
+  onPaymentSuccess,
+}) => {
+  const [clientSecret, setClientSecret] = useState<string>('');
+  const [bookingReference, setBookingReference] = useState<string>('');
+  const [isCreatingBooking, setIsCreatingBooking] = useState(false);
+  const [bookingError, setBookingError] = useState<string | null>(null);
+
+  // Show Stripe payment form if we have a client secret
+  if (clientSecret && bookingReference) {
+    return (
+      <Elements
+        stripe={stripePromise}
+        options={{
+          clientSecret,
+          appearance: {
+            theme: 'stripe',
+            variables: {
+              colorPrimary: '#2563eb',
+              colorBackground: '#ffffff',
+              colorText: '#1f2937',
+              colorDanger: '#dc2626',
+              fontFamily: 'system-ui, -apple-system, sans-serif',
+              borderRadius: '8px',
+            },
+          },
+        }}
+      >
+        <StripePaymentForm
+          customerDetails={customerDetails}
+          prebookData={prebookData}
+          bookingReference={bookingReference}
+          onPaymentSuccess={onPaymentSuccess}
+        />
+      </Elements>
+    );
+  }
+
+  // Show button to create booking and initialize payment
+  const handleCreateBooking = async () => {
+    if (!prebookData) {
+      return;
+    }
+
+    if (!customerDetails.firstName || !customerDetails.lastName || !customerDetails.email || !customerDetails.phone) {
+      setBookingError('Please fill in all required fields');
+      return;
+    }
+
+    setIsCreatingBooking(true);
+    setBookingError(null);
+
+    try {
+      // Build guest data
+      const holder: Guest = {
+        firstName: customerDetails.firstName,
+        lastName: customerDetails.lastName,
+      };
+
+      const guestData: GuestData = {
+        holder,
+        email: customerDetails.email,
+        phone: customerDetails.phone,
+        checkIn,
+        checkOut,
+      };
+
+      console.log('[CheckoutForm] Creating booking...');
+      const bookingResponse = await createBooking(prebookData.prebookId, guestData);
+
+      setClientSecret(bookingResponse.clientSecret);
+      setBookingReference(bookingResponse.bookingReference);
+      console.log('[CheckoutForm] Booking created successfully');
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to create booking';
+      setBookingError(errorMessage);
+    } finally {
+      setIsCreatingBooking(false);
+    }
+  };
+
+  return (
+    <>
+      {bookingError && (
+        <Alert severity="error" sx={{ mb: 3 }}>
+          {bookingError}
+        </Alert>
+      )}
+
+      <Button
+        onClick={handleCreateBooking}
+        variant="contained"
+        fullWidth
+        size="large"
+        disabled={
+          isCreatingBooking || !customerDetails.firstName || !customerDetails.lastName || !customerDetails.email || !customerDetails.phone
+        }
+        sx={{
+          py: 1.5,
+          fontSize: '1rem',
+          fontWeight: 600,
+          textTransform: 'none',
+          borderRadius: 2,
+          backgroundColor: '#2563eb',
+          '&:hover': {
+            backgroundColor: '#1d4ed8',
+          },
+        }}
+      >
+        {isCreatingBooking ? (
+          <>
+            <CircularProgress size={20} sx={{ mr: 1, color: 'white' }} />
+            Creating Booking...
+          </>
+        ) : (
+          `Continue to Payment`
+        )}
+      </Button>
+    </>
+  );
+};
+
+// Separate component for Stripe payment form that uses Stripe hooks
+interface StripePaymentFormProps {
+  customerDetails: CustomerDetails;
+  prebookData: PrebookResponse | null;
+  bookingReference: string;
+  onPaymentSuccess: (bookingReference: string) => void;
+}
+
+const StripePaymentForm: React.FC<StripePaymentFormProps> = ({ customerDetails, prebookData, bookingReference, onPaymentSuccess }) => {
   const stripe = useStripe();
   const elements = useElements();
   const [isProcessing, setIsProcessing] = useState(false);
@@ -53,10 +192,12 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ customerDetails, prebookDat
     setPaymentError(null);
 
     try {
+      console.log('[StripePaymentForm] Confirming payment...');
+
       const { error } = await stripe.confirmPayment({
         elements,
         confirmParams: {
-          return_url: `${window.location.origin}/booking-success`,
+          return_url: `${window.location.origin}/booking/${bookingReference}`,
           payment_method_data: {
             billing_details: {
               name: `${customerDetails.firstName} ${customerDetails.lastName}`,
@@ -73,10 +214,11 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({ customerDetails, prebookDat
         setIsProcessing(false);
       } else {
         // Payment successful
-        onPaymentSuccess();
+        onPaymentSuccess(bookingReference);
       }
     } catch (err) {
-      setPaymentError('An unexpected error occurred');
+      const errorMessage = err instanceof Error ? err.message : 'An unexpected error occurred';
+      setPaymentError(errorMessage);
       setIsProcessing(false);
     }
   };
@@ -151,7 +293,6 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
   const [hotelError, setHotelError] = useState<string | null>(null);
 
   const [prebookData, setPrebookData] = useState<PrebookResponse | null>(null);
-  const [clientSecret, setClientSecret] = useState<string>('');
   const [paymentLoading, setPaymentLoading] = useState(true);
   const [paymentError, setPaymentError] = useState<string | null>(null);
 
@@ -177,56 +318,35 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
     fetchHotelData();
   }, [hotelId, checkIn, checkOut, guests]);
 
-  // Fetch prebook and create booking when rateHash changes
+  // Fetch prebook when the page loads
   useEffect(() => {
-    const initializeBooking = async () => {
+    const initializePrebook = async () => {
       setPaymentLoading(true);
       setPaymentError(null);
       setPrebookData(null);
-      setClientSecret('');
 
       try {
         console.log('[PaymentForm] Starting prebook for hash:', rateHash);
-        const prebookResponse = await prebook({ hash: rateHash });
+        const prebookResponse = await prebook({ hash: rateHash, roomOccupancy: guests });
         setPrebookData(prebookResponse);
-
-        console.log('[PaymentForm] Creating booking with prebookId:', prebookResponse.prebookId);
-        const bookingResponse = await createBooking(prebookResponse.prebookId);
-        setClientSecret(bookingResponse.clientSecret);
-
-        console.log('[PaymentForm] Booking initialized successfully');
+        console.log('[PaymentForm] Prebook successful');
       } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : 'Failed to initialize booking';
-        console.error('[PaymentForm] Error:', err);
+        const errorMessage = err instanceof Error ? err.message : 'Failed to load booking details';
+        console.error('[PaymentForm] Prebook error:', err);
         setPaymentError(errorMessage);
       } finally {
         setPaymentLoading(false);
       }
     };
 
-    initializeBooking();
-  }, [rateHash, prebook, createBooking]);
+    initializePrebook();
+  }, [rateHash, guests, prebook]);
 
   const handleInputChange = (field: keyof CustomerDetails) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setCustomerDetails(prev => ({
       ...prev,
       [field]: e.target.value,
     }));
-  };
-
-  const stripeOptions: StripeElementsOptions = {
-    clientSecret,
-    appearance: {
-      theme: 'stripe',
-      variables: {
-        colorPrimary: '#2563eb',
-        colorBackground: '#ffffff',
-        colorText: '#1f2937',
-        colorDanger: '#dc2626',
-        fontFamily: 'system-ui, -apple-system, sans-serif',
-        borderRadius: '8px',
-      },
-    },
   };
 
   return (
@@ -356,10 +476,15 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
                   </Typography>
                 </Box>
               </Box>
-            ) : clientSecret ? (
-              <Elements stripe={stripePromise} options={stripeOptions}>
-                <CheckoutForm customerDetails={customerDetails} prebookData={prebookData} onPaymentSuccess={onSuccess} />
-              </Elements>
+            ) : prebookData ? (
+              <CheckoutForm
+                customerDetails={customerDetails}
+                prebookData={prebookData}
+                checkIn={checkIn}
+                checkOut={checkOut}
+                createBooking={createBooking}
+                onPaymentSuccess={onSuccess}
+              />
             ) : null}
           </Paper>
         </Box>

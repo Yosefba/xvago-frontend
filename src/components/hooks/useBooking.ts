@@ -1,8 +1,19 @@
 import { useState, useCallback } from 'react';
-import { PrebookResponse } from '../../types/general';
-import { BookingResponse } from '../../types/booking-api';
+import { PrebookResponse, RoomOccupancyConfig } from '../../types/general';
+import { BookingResponse, CreateBookingRequest, Guest } from '../../types/booking-api';
 
-type BookingInput = { hash: string };
+type BookingInput = {
+  hash: string;
+  roomOccupancy: RoomOccupancyConfig;
+};
+
+export interface GuestData {
+  holder: Guest;
+  email: string;
+  phone: string;
+  checkIn: string;
+  checkOut: string;
+}
 
 /**
  * useBooking manages the hotel booking flow and Stripe payment initialization.
@@ -26,7 +37,10 @@ export const useBooking = () => {
     setError(null);
 
     try {
-      const payload = { hash: rateInput.hash };
+      const payload = {
+        hash: rateInput.hash,
+        roomOccupancy: rateInput.roomOccupancy,
+      };
 
       console.log('[useBooking] Sending prebook request...');
       const response = await fetch(`${import.meta.env.VITE_REACT_APP_API_URL}/api/hotels/prebook`, {
@@ -74,18 +88,27 @@ export const useBooking = () => {
     }
   }, []);
 
-  const createBooking = useCallback(async (prebookIdParam: string): Promise<BookingResponse> => {
+  const createBooking = useCallback(async (prebookIdParam: string, guestData: GuestData): Promise<BookingResponse> => {
     console.log('[useBooking] createBooking() called with prebookId:', prebookIdParam);
     setLoading(true);
     setError(null);
 
     try {
+      const payload: CreateBookingRequest = {
+        prebookId: prebookIdParam,
+        holder: guestData.holder,
+        email: guestData.email,
+        phone: guestData.phone,
+        checkIn: guestData.checkIn,
+        checkOut: guestData.checkOut,
+      };
+
       console.log('[useBooking] Sending create-booking request...');
       const response = await fetch(`${import.meta.env.VITE_REACT_APP_API_URL}/api/hotels/create-booking`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prebookId: prebookIdParam }),
+        body: JSON.stringify(payload),
       });
 
       console.log('[useBooking] Create-booking response status:', response.status);

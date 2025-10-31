@@ -9,6 +9,7 @@ import { RoomOccupancyConfig } from '../../types/general';
 import ImageGallery from './ImageGallery';
 import HotelPageHeader from './HotelPageHeader';
 import { RoomAvailability } from './RoomAvailability';
+import { OccupancyPicker } from './OccupancyPicker';
 import HotelAmenities from './HotelAmenities';
 import { getAmenityIcon } from '../../utils/amenityIconMapping';
 import HotelDescription from './HotelDescription';
@@ -296,6 +297,7 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, checkIn, checkOut
             )}
           </Grid>
           <Grid size={{ xs: 12 }} sx={{ order: { xs: 4, md: 4 } }}>
+            <OccupancyPicker value={guests} onChange={() => {}} />
             <RoomAvailability
               hid={hid}
               checkIn={checkIn}
