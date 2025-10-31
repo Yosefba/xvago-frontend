@@ -124,19 +124,41 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
     <Box sx={{ width: '100%' }} ref={galleryRef}>
       {/* Header */}
       <Box sx={{ mb: 4, px: { xs: 2, md: 0 } }}>
-        <Typography
-          variant="h5"
-          sx={{
-            fontWeight: 600,
-            color: '#1a1a1a',
-            fontSize: { xs: '1.5rem', md: '1.75rem' },
-            mb: 0.5,
-          }}
-        >
-          Available rooms
-        </Typography>
-        <Typography variant="body2" sx={{ color: '#6b6b6b' }}>
-          {roomsData.roomsAvailable.length} {roomsData.roomsAvailable.length === 1 ? 'option' : 'options'} found
+        <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 2, mb: 0.5 }}>
+          <Typography
+            variant="h5"
+            sx={{
+              fontWeight: 700,
+              color: '#0f172a',
+              fontSize: { xs: '1.5rem', md: '1.875rem' },
+              letterSpacing: '-0.02em',
+            }}
+          >
+            Available rooms
+          </Typography>
+          <Box
+            sx={{
+              px: 1.5,
+              py: 0.5,
+              backgroundColor: '#f0f9ff',
+              borderRadius: 1.5,
+              border: '1px solid #bae6fd',
+            }}
+          >
+            <Typography
+              variant="caption"
+              sx={{
+                color: '#0369a1',
+                fontWeight: 600,
+                fontSize: '0.8125rem',
+              }}
+            >
+              {roomsData.roomsAvailable.length} {roomsData.roomsAvailable.length === 1 ? 'option' : 'options'}
+            </Typography>
+          </Box>
+        </Box>
+        <Typography variant="body2" sx={{ color: '#64748b', fontSize: '0.9375rem' }}>
+          Select a room that best suits your needs
         </Typography>
       </Box>
 
@@ -151,15 +173,32 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
             <Card
               key={roomIndex}
               sx={{
+                position: 'relative',
                 borderRadius: { xs: 0, md: 3 },
-                border: '1px solid #e5e7eb',
+                border: '1px solid rgba(148, 163, 184, 0.1)',
                 backgroundColor: '#ffffff',
-                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
-                transition: 'all 0.2s ease',
+                background: 'linear-gradient(to bottom, #ffffff 0%, #fafafa 100%)',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
+                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                 overflow: 'hidden',
+                '&::before': {
+                  content: '""',
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: '3px',
+                  background: 'linear-gradient(90deg, #06b6d4 0%, #3b82f6 50%, #8b5cf6 100%)',
+                  opacity: 0,
+                  transition: 'opacity 0.3s ease',
+                },
                 '&:hover': {
-                  boxShadow: '0 8px 24px rgba(0, 0, 0, 0.12)',
+                  boxShadow: '0 12px 40px rgba(59, 130, 246, 0.15)',
+                  borderColor: 'rgba(59, 130, 246, 0.3)',
                   transform: { xs: 'none', md: 'translateY(-2px)' },
+                  '&::before': {
+                    opacity: 1,
+                  },
                 },
               }}
             >
@@ -180,6 +219,14 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
                       overflow: 'hidden',
                       backgroundColor: '#f5f5f5',
                       cursor: 'zoom-in',
+                      '&::after': {
+                        content: '""',
+                        position: 'absolute',
+                        inset: 0,
+                        background: 'linear-gradient(to top, rgba(0,0,0,0.15) 0%, transparent 40%)',
+                        pointerEvents: 'none',
+                        opacity: 0.6,
+                      },
                     }}
                   >
                     <a
@@ -198,9 +245,10 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
                           width: '100%',
                           height: '100%',
                           objectFit: 'cover',
-                          transition: 'transform 0.3s ease',
+                          transition: 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), filter 0.3s ease',
                           '&:hover': {
-                            transform: 'scale(1.05)',
+                            transform: 'scale(1.08)',
+                            filter: 'brightness(1.05)',
                           },
                         }}
                         onError={e => {
@@ -219,12 +267,22 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
                         bottom: 12,
                         left: 12,
                         backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                        backdropFilter: 'blur(8px)',
-                        fontWeight: 500,
+                        backdropFilter: 'blur(12px)',
+                        fontWeight: 600,
                         fontSize: '0.75rem',
-                        height: 28,
+                        height: 30,
+                        borderRadius: 2,
+                        border: '1px solid rgba(0, 0, 0, 0.05)',
+                        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
+                        zIndex: 2,
+                        transition: 'all 0.2s ease',
                         '& .MuiChip-icon': {
                           color: '#6b7280',
+                        },
+                        '&:hover': {
+                          backgroundColor: 'rgba(255, 255, 255, 1)',
+                          transform: 'translateY(-2px)',
+                          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
                         },
                       }}
                     />
@@ -248,24 +306,38 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
                 {/* Room Content */}
                 <Box sx={{ p: { xs: 2.5, md: 3 } }}>
                   {/* Room Name & Bathroom */}
-                  <Box sx={{ mb: 2.5 }}>
+                  <Box sx={{ mb: 3 }}>
                     <Typography
                       variant="h6"
                       sx={{
-                        fontWeight: 600,
-                        color: '#1a1a1a',
-                        fontSize: { xs: '1.125rem', md: '1.25rem' },
-                        mb: 1,
+                        fontWeight: 700,
+                        color: '#0f172a',
+                        fontSize: { xs: '1.25rem', md: '1.375rem' },
+                        mb: 1.5,
                         lineHeight: 1.3,
+                        letterSpacing: '-0.01em',
                       }}
                     >
                       {room.roomName}
                     </Typography>
 
                     {room.bathroom && (
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, color: '#6b6b6b' }}>
-                        <Bath size={16} />
-                        <Typography variant="body2">{room.bathroom}</Typography>
+                      <Box
+                        sx={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 0.75,
+                          px: 1.5,
+                          py: 0.75,
+                          backgroundColor: '#f8fafc',
+                          borderRadius: 1.5,
+                          border: '1px solid #e2e8f0',
+                        }}
+                      >
+                        <Bath size={16} style={{ color: '#64748b' }} />
+                        <Typography variant="body2" sx={{ color: '#475569', fontWeight: 500 }}>
+                          {room.bathroom}
+                        </Typography>
                       </Box>
                     )}
                   </Box>
@@ -280,9 +352,11 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
                         alignItems: { xs: 'stretch', sm: 'center' },
                         justifyContent: 'space-between',
                         p: 2.5,
-                        backgroundColor: '#fafafa',
-                        borderRadius: 2,
-                        border: '1px solid #e5e7eb',
+                        backgroundColor: 'rgba(255, 255, 255, 0.6)',
+                        borderRadius: 2.5,
+                        border: '1px solid rgba(148, 163, 184, 0.15)',
+                        backdropFilter: 'blur(10px)',
+                        boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)',
                       }}
                     >
                       {/* Rate Details */}
@@ -306,9 +380,16 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
                                 backgroundColor: '#ebf5ed',
                                 color: '#1e7e34',
                                 border: '1px solid #c3e6cb',
-                                fontWeight: 500,
+                                fontWeight: 600,
                                 fontSize: '0.75rem',
-                                height: 24,
+                                height: 26,
+                                borderRadius: 1.5,
+                                transition: 'all 0.2s ease',
+                                '&:hover': {
+                                  backgroundColor: '#d4edda',
+                                  transform: 'translateY(-1px)',
+                                  boxShadow: '0 2px 8px rgba(30, 126, 52, 0.2)',
+                                },
                               }}
                             />
                           )}
@@ -322,9 +403,16 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
                                 backgroundColor: '#f0f9ff',
                                 color: '#0369a1',
                                 border: '1px solid #bae6fd',
-                                fontWeight: 500,
+                                fontWeight: 600,
                                 fontSize: '0.75rem',
-                                height: 24,
+                                height: 26,
+                                borderRadius: 1.5,
+                                transition: 'all 0.2s ease',
+                                '&:hover': {
+                                  backgroundColor: '#e0f2fe',
+                                  transform: 'translateY(-1px)',
+                                  boxShadow: '0 2px 8px rgba(3, 105, 161, 0.2)',
+                                },
                               }}
                             />
                           )}
@@ -338,9 +426,15 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
                                 backgroundColor: '#fff3f0',
                                 color: '#d4111e',
                                 border: '1px solid #fecaca',
-                                fontWeight: 500,
+                                fontWeight: 600,
                                 fontSize: '0.75rem',
-                                height: 24,
+                                height: 26,
+                                borderRadius: 1.5,
+                                animation: 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                                '@keyframes pulse': {
+                                  '0%, 100%': { opacity: 1 },
+                                  '50%': { opacity: 0.8 },
+                                },
                               }}
                             />
                           )}
@@ -360,20 +454,43 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
                         {/* Price */}
                         <Box sx={{ textAlign: 'right' }}>
                           <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.5, justifyContent: 'flex-end' }}>
-                            <Typography sx={{ fontSize: '0.875rem', color: '#6b7280', fontWeight: 500 }}>EUR</Typography>
                             <Typography
                               sx={{
-                                fontSize: { xs: '1.75rem', md: '2rem' },
+                                fontSize: '0.875rem',
+                                color: '#6b7280',
+                                fontWeight: 500,
+                                letterSpacing: '0.05em',
+                                textTransform: 'uppercase',
+                              }}
+                            >
+                              EUR
+                            </Typography>
+                            <Typography
+                              sx={{
+                                fontSize: { xs: '1.875rem', md: '2.125rem' },
                                 fontWeight: 700,
-                                color: '#1a1a1a',
+                                color: '#0f172a',
                                 lineHeight: 1,
-                                letterSpacing: '-0.02em',
+                                letterSpacing: '-0.03em',
+                                background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
+                                WebkitBackgroundClip: 'text',
+                                WebkitTextFillColor: 'transparent',
+                                backgroundClip: 'text',
                               }}
                             >
                               {bestRate.net}
                             </Typography>
                           </Box>
-                          <Typography variant="caption" sx={{ color: '#9ca3af', display: 'block', mt: 0.5 }}>
+                          <Typography
+                            variant="caption"
+                            sx={{
+                              color: '#94a3b8',
+                              display: 'block',
+                              mt: 0.5,
+                              fontSize: '0.8125rem',
+                              fontWeight: 500,
+                            }}
+                          >
                             per night
                           </Typography>
                         </Box>
@@ -388,19 +505,40 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
                             textTransform: 'none',
                             fontWeight: 600,
                             fontSize: '0.9375rem',
-                            px: 3,
-                            py: 1.5,
-                            borderRadius: 2,
-                            minWidth: { xs: 100, sm: 120 },
+                            px: 4,
+                            py: 1.75,
+                            borderRadius: 2.5,
+                            minWidth: { xs: 100, sm: 130 },
                             backgroundColor: '#0071c2',
-                            boxShadow: 'none',
+                            boxShadow: '0 2px 8px rgba(0, 113, 194, 0.2)',
+                            position: 'relative',
+                            overflow: 'hidden',
+                            transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                            '&::before': {
+                              content: '""',
+                              position: 'absolute',
+                              top: 0,
+                              left: '-100%',
+                              width: '100%',
+                              height: '100%',
+                              background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent)',
+                              transition: 'left 0.5s ease',
+                            },
                             '&:hover': {
                               backgroundColor: '#005999',
-                              boxShadow: '0 4px 12px rgba(0, 113, 194, 0.3)',
+                              boxShadow: '0 8px 20px rgba(0, 113, 194, 0.35)',
+                              transform: 'translateY(-2px)',
+                              '&::before': {
+                                left: '100%',
+                              },
+                            },
+                            '&:active': {
+                              transform: 'translateY(0)',
                             },
                             '&:disabled': {
                               backgroundColor: '#e5e7eb',
                               color: '#9ca3af',
+                              boxShadow: 'none',
                             },
                           }}
                         >
@@ -414,13 +552,26 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
                   {!isExpanded && bestRate?.cancellationPolicy?.freeCancellationBefore && (
                     <Box
                       sx={{
-                        mt: 2,
-                        p: 1.5,
-                        backgroundColor: '#f0f9ff',
-                        borderRadius: 1.5,
-                        border: '1px solid #bae6fd',
+                        mt: 2.5,
+                        p: 2,
+                        backgroundColor: 'rgba(240, 249, 255, 0.6)',
+                        borderRadius: 2,
+                        border: '1px solid rgba(186, 230, 253, 0.5)',
+                        backdropFilter: 'blur(10px)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1.5,
                       }}
                     >
+                      <Box
+                        sx={{
+                          width: 8,
+                          height: 8,
+                          borderRadius: '50%',
+                          backgroundColor: '#0369a1',
+                          flexShrink: 0,
+                        }}
+                      />
                       <Typography sx={{ fontSize: '0.8125rem', color: '#0369a1', lineHeight: 1.5, fontWeight: 500 }}>
                         Free cancellation until{' '}
                         {new Date(bestRate.cancellationPolicy.freeCancellationBefore).toLocaleDateString('en-US', {
@@ -435,25 +586,30 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
 
                   {/* Show More Rates Button */}
                   {room.rates.length > 1 && (
-                    <Divider sx={{ my: 2.5 }}>
+                    <Divider sx={{ my: 3 }}>
                       <Button
                         onClick={() => toggleRoomExpansion(roomIndex)}
                         endIcon={
                           <ChevronDown
                             size={18}
                             style={{
-                              transition: 'transform 0.2s ease',
+                              transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                               transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
                             }}
                           />
                         }
                         sx={{
                           color: '#0071c2',
-                          fontWeight: 500,
+                          fontWeight: 600,
                           fontSize: '0.875rem',
                           textTransform: 'none',
+                          px: 2.5,
+                          py: 1,
+                          borderRadius: 2,
+                          transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
                           '&:hover': {
                             backgroundColor: 'rgba(0, 113, 194, 0.08)',
+                            transform: 'translateY(-1px)',
                           },
                         }}
                       >
@@ -477,15 +633,34 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
                               display: 'grid',
                               gridTemplateColumns: { xs: '1fr', sm: '1fr auto auto' },
                               gap: 2,
-                              p: 2,
-                              backgroundColor: '#fafafa',
-                              borderRadius: 2,
-                              border: '1px solid #e5e7eb',
-                              transition: 'all 0.2s ease',
+                              p: 2.5,
+                              backgroundColor: 'rgba(255, 255, 255, 0.5)',
+                              borderRadius: 2.5,
+                              border: '1px solid rgba(148, 163, 184, 0.15)',
+                              backdropFilter: 'blur(10px)',
+                              transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                               alignItems: 'center',
+                              position: 'relative',
+                              overflow: 'hidden',
+                              '&::before': {
+                                content: '""',
+                                position: 'absolute',
+                                left: 0,
+                                top: 0,
+                                bottom: 0,
+                                width: '3px',
+                                backgroundColor: '#0071c2',
+                                opacity: 0,
+                                transition: 'opacity 0.3s ease',
+                              },
                               '&:hover': {
-                                borderColor: '#0071c2',
-                                backgroundColor: '#f9fafb',
+                                borderColor: 'rgba(59, 130, 246, 0.4)',
+                                backgroundColor: 'rgba(255, 255, 255, 0.8)',
+                                boxShadow: '0 4px 16px rgba(0, 113, 194, 0.1)',
+                                transform: 'translateX(4px)',
+                                '&::before': {
+                                  opacity: 1,
+                                },
                               },
                             }}
                           >
@@ -510,9 +685,10 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
                                       backgroundColor: '#ebf5ed',
                                       color: '#1e7e34',
                                       border: '1px solid #c3e6cb',
-                                      fontWeight: 500,
+                                      fontWeight: 600,
                                       fontSize: '0.6875rem',
-                                      height: 22,
+                                      height: 24,
+                                      borderRadius: 1.5,
                                     }}
                                   />
                                 )}
@@ -526,9 +702,10 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
                                       backgroundColor: '#f0f9ff',
                                       color: '#0369a1',
                                       border: '1px solid #bae6fd',
-                                      fontWeight: 500,
+                                      fontWeight: 600,
                                       fontSize: '0.6875rem',
-                                      height: 22,
+                                      height: 24,
+                                      borderRadius: 1.5,
                                     }}
                                   />
                                 )}
@@ -540,9 +717,10 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
                                     backgroundColor: rate.allotment <= 3 ? '#fff3f0' : '#f0fdf4',
                                     color: rate.allotment <= 3 ? '#d4111e' : '#15803d',
                                     border: rate.allotment <= 3 ? '1px solid #fecaca' : '1px solid #bbf7d0',
-                                    fontWeight: 500,
+                                    fontWeight: 600,
                                     fontSize: '0.6875rem',
-                                    height: 22,
+                                    height: 24,
+                                    borderRadius: 1.5,
                                   }}
                                 />
                               </Stack>
@@ -592,20 +770,26 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
                                 textTransform: 'none',
                                 fontWeight: 600,
                                 fontSize: '0.875rem',
-                                px: 2.5,
-                                py: 1.25,
-                                borderRadius: 2,
-                                minWidth: 100,
+                                px: 3,
+                                py: 1.5,
+                                borderRadius: 2.5,
+                                minWidth: 110,
                                 backgroundColor: '#0071c2',
-                                boxShadow: 'none',
+                                boxShadow: '0 2px 8px rgba(0, 113, 194, 0.2)',
                                 justifySelf: { xs: 'stretch', sm: 'auto' },
+                                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                                 '&:hover': {
                                   backgroundColor: '#005999',
-                                  boxShadow: '0 4px 12px rgba(0, 113, 194, 0.3)',
+                                  boxShadow: '0 6px 16px rgba(0, 113, 194, 0.3)',
+                                  transform: 'translateY(-2px)',
+                                },
+                                '&:active': {
+                                  transform: 'translateY(0)',
                                 },
                                 '&:disabled': {
                                   backgroundColor: '#e5e7eb',
                                   color: '#9ca3af',
+                                  boxShadow: 'none',
                                 },
                               }}
                             >
