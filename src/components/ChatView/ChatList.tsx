@@ -15,8 +15,20 @@ import {
   Menu,
   MenuItem,
   ListItemIcon,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
 } from '@mui/material';
-import { Delete as DeleteIcon, Chat as ChatIcon, MoreVert, Edit as RenameIcon, PushPin as PinIcon } from '@mui/icons-material';
+import {
+  Delete as DeleteIcon,
+  Chat as ChatIcon,
+  MoreVert,
+  Edit as RenameIcon,
+  PushPin as PinIcon,
+  PushPinOutlined as UnpinIcon,
+} from '@mui/icons-material';
 import { useMemo, useState } from 'react';
 import { useChat } from '../../context/ChatContext';
 import { TbMessageCirclePlus } from 'react-icons/tb';
@@ -32,7 +44,7 @@ interface ChatListProps {
 export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) => {
   const theme = useTheme();
 
-  const { chats, selectedChat, selectChat, deselectChat } = useChat();
+  const { chats, selectedChat, selectChat, deselectChat, pinChat, deleteChat, renameChat } = useChat();
 
   const [error, setError] = useState<string | null>(null);
   const [showErrorSnack, setShowErrorSnack] = useState(false);
@@ -41,9 +53,20 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
     mouseY: number;
     chatId: string;
   } | null>(null);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [chatToDelete, setChatToDelete] = useState<string | null>(null);
+  const [renameDialogOpen, setRenameDialogOpen] = useState(false);
+  const [chatToRename, setChatToRename] = useState<string | null>(null);
+  const [newChatTitle, setNewChatTitle] = useState('');
 
   const sortedChats = useMemo(() => {
-    return chats.toSorted((c1, c2) => new Date(c2.finishedAt).getTime() - new Date(c1.finishedAt).getTime());
+    return chats.toSorted((c1, c2) => {
+      // First, sort by pin status (pinned chats come first)
+      if (c1.isPinned && !c2.isPinned) return -1;
+      if (!c1.isPinned && c2.isPinned) return 1;
+      // Then sort by finishedAt date (most recent first)
+      return new Date(c2.finishedAt).getTime() - new Date(c1.finishedAt).getTime();
+    });
   }, [chats]);
 
   /* -------------------------------------------------------------
@@ -67,12 +90,19 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
     setContextMenu(null);
   };
 
-  const handleDeleteChat = async (chatId: string) => {
+  const handleDeleteChat = (chatId: string) => {
     handleCloseContextMenu();
+    setChatToDelete(chatId);
+    setDeleteConfirmOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!chatToDelete) return;
+
     try {
-      // TODO: Implement delete functionality
-      // await chatApi.deleteChat(chatId);
-      console.log('Delete chat:', chatId);
+      await deleteChat(chatToDelete);
+      setDeleteConfirmOpen(false);
+      setChatToDelete(null);
     } catch (err) {
       console.error('Failed to delete chat', err);
       setError('Failed to delete chat.');
@@ -82,14 +112,43 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
 
   const handleRenameChat = (chatId: string) => {
     handleCloseContextMenu();
-    // TODO: Implement rename functionality
-    console.log('Rename chat:', chatId);
+    const chat = chats.find(c => c.id === chatId);
+    if (chat) {
+      setChatToRename(chatId);
+      setNewChatTitle(chat.title);
+      setRenameDialogOpen(true);
+    }
   };
 
-  const handlePinChat = (chatId: string) => {
+  const confirmRename = async () => {
+    if (!chatToRename || !newChatTitle.trim()) return;
+
+    try {
+      await renameChat(chatToRename, newChatTitle.trim());
+      setRenameDialogOpen(false);
+      setChatToRename(null);
+      setNewChatTitle('');
+    } catch (err) {
+      console.error('Failed to rename chat', err);
+      setError('Failed to rename chat.');
+      setShowErrorSnack(true);
+    }
+  };
+
+  const handlePinChat = async (chatId: string) => {
     handleCloseContextMenu();
-    // TODO: Implement pin functionality
-    console.log('Pin chat:', chatId);
+    const chat = chats.find(c => c.id === chatId);
+    if (!chat) return;
+
+    const newPinStatus = !chat.isPinned;
+
+    try {
+      await pinChat(chatId, newPinStatus);
+    } catch (err) {
+      console.error('Failed to pin/unpin chat', err);
+      setError(`Failed to ${newPinStatus ? 'pin' : 'unpin'} chat.`);
+      setShowErrorSnack(true);
+    }
   };
 
   const formatDate = (dateString?: string) => {
@@ -129,6 +188,21 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
         }}
         aria-selected={isSelected}
       >
+        {/* Pin indicator – visible if pinned */}
+        {chat.isPinned && (
+          <Box
+            sx={{
+              mr: 0.75,
+              display: 'flex',
+              alignItems: 'center',
+              color: theme.palette.text.secondary,
+              opacity: 0.7,
+            }}
+          >
+            <PinIcon fontSize="small" sx={{ fontSize: 16 }} />
+          </Box>
+        )}
+
         {/* Text ------------------------------------------------------ */}
         <ListItemText
           primary={chat?.title || 'Untitled chat'}
@@ -292,9 +366,15 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
         </MenuItem>
         <MenuItem onClick={() => contextMenu && handlePinChat(contextMenu.chatId)}>
           <ListItemIcon>
-            <PinIcon fontSize="small" />
+            {chats.find(c => c.id === contextMenu?.chatId)?.isPinned ? (
+              <UnpinIcon fontSize="small" />
+            ) : (
+              <PinIcon fontSize="small" />
+            )}
           </ListItemIcon>
-          <Typography variant="body2">Pin</Typography>
+          <Typography variant="body2">
+            {chats.find(c => c.id === contextMenu?.chatId)?.isPinned ? 'Unpin' : 'Pin'}
+          </Typography>
         </MenuItem>
         <Divider />
         <MenuItem
@@ -309,6 +389,59 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
           <Typography variant="body2">Delete</Typography>
         </MenuItem>
       </Menu>
+
+      {/* -------------------------------------------------
+       *   Delete confirmation dialog
+       * ------------------------------------------------- */}
+      <Dialog open={deleteConfirmOpen} onClose={() => setDeleteConfirmOpen(false)}>
+        <DialogTitle>Delete chat?</DialogTitle>
+        <DialogContent>
+          <Typography>Are you sure you want to delete this chat? This action cannot be undone.</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDeleteConfirmOpen(false)} color="inherit">
+            Cancel
+          </Button>
+          <Button onClick={confirmDelete} color="error" variant="contained">
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* -------------------------------------------------
+       *   Rename dialog
+       * ------------------------------------------------- */}
+      <Dialog open={renameDialogOpen} onClose={() => setRenameDialogOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>Rename chat</DialogTitle>
+        <DialogContent>
+          <TextField
+            autoFocus
+            margin="dense"
+            label="Chat title"
+            type="text"
+            fullWidth
+            value={newChatTitle}
+            onChange={e => setNewChatTitle(e.target.value)}
+            onKeyDown={e => {
+              if (e.key === 'Enter' && newChatTitle.trim()) {
+                confirmRename();
+              }
+            }}
+            inputProps={{
+              maxLength: 200,
+            }}
+            helperText={`${newChatTitle.length}/200 characters`}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setRenameDialogOpen(false)} color="inherit">
+            Cancel
+          </Button>
+          <Button onClick={confirmRename} variant="contained" disabled={!newChatTitle.trim()}>
+            Rename
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Paper>
   );
 };

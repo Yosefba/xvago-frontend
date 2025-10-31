@@ -350,4 +350,21 @@ export const chatApi = {
             reader?.releaseLock();
         }
     },
+
+    // 8️⃣ Pin/Unpin a chat
+    async togglePinChat(chatId: string, isPinned: boolean): Promise<{ id: string; isPinned: boolean }> {
+        const { data } = await http.patch<{ id: string; isPinned: boolean }>(`/chats/${chatId}/pin`, { isPinned });
+        return data;
+    },
+
+    // 9️⃣ Delete a chat
+    async deleteChat(chatId: string): Promise<void> {
+        await http.delete(`/chats/${chatId}`);
+    },
+
+    // 🔟 Rename a chat
+    async renameChat(chatId: string, title: string): Promise<{ id: string; title: string }> {
+        const { data } = await http.patch<{ id: string; title: string }>(`/chats/${chatId}/rename`, { title });
+        return data;
+    },
 };

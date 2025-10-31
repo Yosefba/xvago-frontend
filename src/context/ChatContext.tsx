@@ -35,6 +35,11 @@ interface ChatContextProps {
   // ----- helper ------------------------------------------------
   isChatSelected: boolean;
   isFresh: Set<string>;
+
+  // ----- chat management ---------------------------------------
+  pinChat: (chatId: string, isPinned: boolean) => Promise<void>;
+  deleteChat: (chatId: string) => Promise<void>;
+  renameChat: (chatId: string, title: string) => Promise<void>;
 }
 
 const ChatContext = createContext<ChatContextProps | undefined>(undefined);
@@ -130,6 +135,62 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setChats([]);
   };
 
+  // ----- Chat management methods ----------------------------------------
+
+  const pinChat = useCallback(
+    async (chatId: string, isPinned: boolean) => {
+      try {
+        await chatApi.togglePinChat(chatId, isPinned);
+        // Update local state
+        setChats(prev => prev.map(chat => (chat.id === chatId ? { ...chat, isPinned } : chat)));
+        // Update selected chat if it's the one being pinned
+        if (selectedChat?.id === chatId) {
+          setSelectedChat(prev => (prev ? { ...prev, isPinned } : prev));
+        }
+      } catch (error) {
+        console.error('Failed to pin/unpin chat', error);
+        throw error;
+      }
+    },
+    [selectedChat],
+  );
+
+  const deleteChat = useCallback(
+    async (chatId: string) => {
+      try {
+        await chatApi.deleteChat(chatId);
+        // Remove from local state
+        setChats(prev => prev.filter(chat => chat.id !== chatId));
+        // If the deleted chat was selected, deselect it
+        if (selectedChat?.id === chatId) {
+          deselectChat();
+        }
+      } catch (error) {
+        console.error('Failed to delete chat', error);
+        throw error;
+      }
+    },
+    [selectedChat, deselectChat],
+  );
+
+  const renameChat = useCallback(
+    async (chatId: string, title: string) => {
+      try {
+        await chatApi.renameChat(chatId, title);
+        // Update local state
+        setChats(prev => prev.map(chat => (chat.id === chatId ? { ...chat, title } : chat)));
+        // Update selected chat if it's the one being renamed
+        if (selectedChat?.id === chatId) {
+          setSelectedChat(prev => (prev ? { ...prev, title } : prev));
+        }
+      } catch (error) {
+        console.error('Failed to rename chat', error);
+        throw error;
+      }
+    },
+    [selectedChat],
+  );
+
   return (
     <ChatContext.Provider
       value={{
@@ -149,6 +210,9 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         isChatSelected: !!selectedChat,
         isFresh,
         setIsFresh,
+        pinChat,
+        deleteChat,
+        renameChat,
       }}
     >
       {children}

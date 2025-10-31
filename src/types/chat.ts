@@ -5,6 +5,7 @@ export interface Chat {
   createdAt: string; // ISO string
   finishedAt: string;
   messages?: Message[];
+  isPinned?: boolean; // Whether the chat is pinned to the top
 }
 
 export interface customContent {
