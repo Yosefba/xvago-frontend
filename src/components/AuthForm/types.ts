@@ -50,3 +50,27 @@ export interface AuthResponse {
     lastName: string;
   };
 }
+
+/** ------------------- OTP SCHEMAS ------------------- */
+export const otpEmailSchema = z.object({
+  email: z.string().email({ message: "Invalid email address" }),
+});
+
+export const otpCodeSchema = z.object({
+  code: z
+    .string()
+    .length(6, { message: "Code must be 6 digits" })
+    .regex(/^\d+$/, { message: "Code must contain only numbers" }),
+});
+
+export const otpNameSchema = z.object({
+  firstName: z.string().min(1, { message: "First name is required" }),
+  lastName: z.string().min(1, { message: "Last name is required" }),
+});
+
+/** ------------------- OTP TYPES ------------------- */
+export type OTPStep = "email" | "code" | "name";
+
+export type OTPEmailPayload = z.infer<typeof otpEmailSchema>;
+export type OTPCodePayload = z.infer<typeof otpCodeSchema>;
+export type OTPNamePayload = z.infer<typeof otpNameSchema>;

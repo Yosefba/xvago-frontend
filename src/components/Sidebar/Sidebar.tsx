@@ -18,7 +18,7 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material';
-import { Login, Logout, MoreHoriz } from '@mui/icons-material';
+import { Login, Logout, MoreHoriz, CalendarMonth } from '@mui/icons-material';
 import { LuPanelRightOpen } from 'react-icons/lu';
 import { TbAlignJustified, TbMessageCirclePlus } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
@@ -81,6 +81,11 @@ const DrawerContent: React.FC<DrawerProps> = ({ isExpanded, toggleSidebar, onIte
     setAnchorEl(null);
   };
 
+  const handleMyBookingsClick = () => {
+    navigate('/my-bookings');
+    onItemClick?.();
+  };
+
   return (
     <>
       <DrawerHeader sx={{ backgroundColor: theme.palette.background.default, pl: 2 }}>
@@ -95,6 +100,33 @@ const DrawerContent: React.FC<DrawerProps> = ({ isExpanded, toggleSidebar, onIte
       <Divider />
 
       <ChatList isExpanded={isExpanded} onChatSelect={onChatSelect} />
+
+      <Divider />
+
+      {/* My Bookings Section */}
+      <Box sx={{ padding: theme.spacing(1), backgroundColor: theme.palette.background.default }}>
+        {isExpanded ? (
+          <NavButton
+            startIcon={<CalendarMonth />}
+            onClick={handleMyBookingsClick}
+            fullWidth
+            sx={{ color: theme.palette.text.primary }}
+          >
+            My Bookings
+          </NavButton>
+        ) : (
+          <Tooltip title="My Bookings" placement="right">
+            <IconButton
+              onClick={handleMyBookingsClick}
+              sx={{ alignSelf: 'center', color: theme.palette.text.secondary }}
+            >
+              <CalendarMonth />
+            </IconButton>
+          </Tooltip>
+        )}
+      </Box>
+
+      <Divider />
 
       {/* Authentication Section */}
       <Box sx={{ padding: theme.spacing(1), backgroundColor: theme.palette.background.default }}>

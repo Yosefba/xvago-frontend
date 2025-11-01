@@ -33,5 +33,32 @@ export const loginWithGoogle = async (payload: GooglePayload): Promise<AuthRespo
   return data;
 };
 
+/** ----------------- OTP PASSWORDLESS ----------------- */
+export const sendOTP = async (email: string): Promise<{ message: string }> => {
+  const { data } = await api.post("/api/auth/otp/send", { email });
+  return data;
+};
+
+export const verifyOTP = async (
+  email: string,
+  code: string
+): Promise<{ isNewUser: boolean; user?: AuthResponse["user"] }> => {
+  const { data } = await api.post("/api/auth/otp/verify", { email, code });
+  return data;
+};
+
+export const completeSignup = async (
+  email: string,
+  firstName: string,
+  lastName: string
+): Promise<AuthResponse> => {
+  const { data } = await api.post<AuthResponse>("/api/auth/otp/complete", {
+    email,
+    firstName,
+    lastName,
+  });
+  return data;
+};
+
 /** Re‑export the axios instance for advanced use‑cases */
 export default api;
