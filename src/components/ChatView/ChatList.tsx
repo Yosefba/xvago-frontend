@@ -26,8 +26,8 @@ import {
   Chat as ChatIcon,
   MoreVert,
   Edit as RenameIcon,
-  PushPin as PinIcon,
   PushPinOutlined as UnpinIcon,
+  PushPin as PinIcon,
 } from '@mui/icons-material';
 import { useMemo, useState } from 'react';
 import { useChat } from '../../context/ChatContext';
@@ -59,14 +59,14 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
   const [chatToRename, setChatToRename] = useState<string | null>(null);
   const [newChatTitle, setNewChatTitle] = useState('');
 
-  const sortedChats = useMemo(() => {
-    return chats.toSorted((c1, c2) => {
-      // First, sort by pin status (pinned chats come first)
-      if (c1.isPinned && !c2.isPinned) return -1;
-      if (!c1.isPinned && c2.isPinned) return 1;
-      // Then sort by finishedAt date (most recent first)
-      return new Date(c2.finishedAt).getTime() - new Date(c1.finishedAt).getTime();
-    });
+  const { pinnedChats, unpinnedChats } = useMemo(() => {
+    const pinned = chats.filter(c => c.isPinned).toSorted((c1, c2) =>
+      new Date(c2.finishedAt).getTime() - new Date(c1.finishedAt).getTime()
+    );
+    const unpinned = chats.filter(c => !c.isPinned).toSorted((c1, c2) =>
+      new Date(c2.finishedAt).getTime() - new Date(c1.finishedAt).getTime()
+    );
+    return { pinnedChats: pinned, unpinnedChats: unpinned };
   }, [chats]);
 
   /* -------------------------------------------------------------
@@ -188,21 +188,6 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
         }}
         aria-selected={isSelected}
       >
-        {/* Pin indicator – visible if pinned */}
-        {chat.isPinned && (
-          <Box
-            sx={{
-              mr: 0.75,
-              display: 'flex',
-              alignItems: 'center',
-              color: theme.palette.text.secondary,
-              opacity: 0.7,
-            }}
-          >
-            <PinIcon fontSize="small" sx={{ fontSize: 16 }} />
-          </Box>
-        )}
-
         {/* Text ------------------------------------------------------ */}
         <ListItemText
           primary={chat?.title || 'Untitled chat'}
@@ -305,7 +290,91 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
         }}
       >
         {chats?.length ? (
-          sortedChats.map(c => renderChatRow(c))
+          <>
+            {/* Pinned section */}
+            {pinnedChats.length > 0 && (
+              <Box
+                sx={{
+                  opacity: 0,
+                  transform: 'translateY(-4px)',
+                  animation: 'fadeInSlide 0.3s ease-out forwards',
+                  '@keyframes fadeInSlide': {
+                    to: {
+                      opacity: 1,
+                      transform: 'translateY(0)',
+                    },
+                  },
+                }}
+              >
+                {isExpanded && (
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      display: 'block',
+                      px: 1.5,
+                      pt: 0.5,
+                      pb: 0.5,
+                      color: theme.palette.text.secondary,
+                      fontWeight: 500,
+                      fontSize: '0.7rem',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.05em',
+                    }}
+                  >
+                    Pinned
+                  </Typography>
+                )}
+                {pinnedChats.map(c => renderChatRow(c))}
+              </Box>
+            )}
+
+            {/* Divider between sections */}
+            {pinnedChats.length > 0 && unpinnedChats.length > 0 && (
+              <Divider
+                sx={{
+                  my: 1,
+                  opacity: 0.5,
+                }}
+              />
+            )}
+
+            {/* Unpinned section */}
+            {unpinnedChats.length > 0 && (
+              <Box
+                sx={{
+                  opacity: 0,
+                  transform: 'translateY(-4px)',
+                  animation: 'fadeInSlide 0.3s ease-out 0.05s forwards',
+                  '@keyframes fadeInSlide': {
+                    to: {
+                      opacity: 1,
+                      transform: 'translateY(0)',
+                    },
+                  },
+                }}
+              >
+                {isExpanded && pinnedChats.length > 0 && (
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      display: 'block',
+                      px: 1.5,
+                      pt: 0.5,
+                      pb: 0.5,
+                      color: theme.palette.text.secondary,
+                      fontWeight: 500,
+                      fontSize: '0.7rem',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.05em',
+                    }}
+                  >
+                    All Chats
+                  </Typography>
+                )}
+                {unpinnedChats.map(c => renderChatRow(c))}
+              </Box>
+            )}
+          </>
         ) : (
           // Empty state -------------------------------------------------
           <Box
