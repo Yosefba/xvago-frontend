@@ -12,12 +12,14 @@ import {
   Skeleton,
   useTheme,
   useMediaQuery,
+  Button,
 } from '@mui/material';
-import { CalendarMonth, Hotel, History, ViewList } from '@mui/icons-material';
+import { CalendarMonth, Hotel, History, ViewList, BookmarkBorder } from '@mui/icons-material';
 import { useBookings } from '../../hooks/useBookings';
 import { BookingCard } from './BookingCard';
 import { Pagination } from './Pagination';
 import { BookingsSearch } from './BookingsSearch';
+import { useNavigate } from 'react-router-dom';
 
 type FilterType = 'all' | 'upcoming' | 'current' | 'past';
 
@@ -37,6 +39,7 @@ const TABS: TabConfig[] = [
 export function BookingsList() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const navigate = useNavigate();
   const [filter, setFilter] = useState<FilterType>('upcoming');
   const [page, setPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
@@ -74,7 +77,7 @@ export function BookingsList() {
         <Skeleton variant="rectangular" width="100%" height={48} sx={{ mb: 3, borderRadius: 1 }} />
         <Grid container spacing={3}>
           {[1, 2, 3].map((i) => (
-            <Grid size={{ xs: 12, md: 6, lg: 4 }} key={i}>
+            <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={i}>
               <Skeleton variant="rectangular" width="100%" height={400} sx={{ borderRadius: 2 }} />
             </Grid>
           ))}
@@ -201,21 +204,41 @@ export function BookingsList() {
         >
           <Box
             sx={{
-              fontSize: '4rem',
-              mb: 2,
-              opacity: 0.5,
+              display: 'flex',
+              justifyContent: 'center',
+              mb: 3,
             }}
           >
-            📋
+            <BookmarkBorder
+              sx={{
+                fontSize: '5rem',
+                color: 'text.disabled',
+              }}
+            />
           </Box>
-          <Typography variant="h5" fontWeight={600} gutterBottom color="text.secondary">
+          <Typography variant="h5" fontWeight={600} gutterBottom color="text.primary">
             No bookings found
           </Typography>
-          <Typography variant="body1" color="text.secondary">
+          <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
             {searchQuery
               ? 'Try adjusting your search terms or filters.'
               : 'Your bookings will appear here once you make a reservation.'}
           </Typography>
+          {!searchQuery && (
+            <Button
+              variant="contained"
+              size="large"
+              onClick={() => navigate('/')}
+              sx={{
+                textTransform: 'none',
+                px: 4,
+                py: 1.5,
+                fontWeight: 600,
+              }}
+            >
+              Start Planning Your Trip
+            </Button>
+          )}
         </Paper>
       ) : (
         <>

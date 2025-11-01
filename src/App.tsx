@@ -3,12 +3,10 @@ import { ThemeProvider, CssBaseline } from '@mui/material';
 import { AuthProvider, useAuth } from './auth/authContext';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { CookiesProvider } from 'react-cookie';
-import { ChatProvider } from './context/ChatContext';
-import ChatPage from './pages/ChatPage';
 import { BookingConfirmationPage } from './pages/BookingConfirmationPage';
-import { MyBookingsPage } from './pages/MyBookingsPage';
 import { theme } from './theme/chatTheme';
 import AuthModal from './components/AuthForm/AuthModal';
+import { AppLayoutWrapper } from './layouts/AppLayoutWrapper';
 
 function AppContent() {
   const { showAuthModal, closeAuthModal } = useAuth();
@@ -16,48 +14,10 @@ function AppContent() {
   return (
     <>
       <Routes>
-        <Route
-          path="/"
-          element={
-            <ChatProvider>
-              <ChatPage />
-            </ChatProvider>
-          }
-        />
-        <Route
-          path="/chats/:chatId"
-          element={
-            <ChatProvider>
-              <ChatPage />
-            </ChatProvider>
-          }
-        />
-        <Route
-          path="/chats/:chatId/:messageId/hotels"
-          element={
-            <ChatProvider>
-              <ChatPage />
-            </ChatProvider>
-          }
-        />
-        <Route
-          path="/chats/:chatId/:messageId/hotels/:hotelId"
-          element={
-            <ChatProvider>
-              <ChatPage />
-            </ChatProvider>
-          }
-        />
-        <Route
-          path="/chats/:chatId/:messageId/hotels/:hotelId/payment"
-          element={
-            <ChatProvider>
-              <ChatPage />
-            </ChatProvider>
-          }
-        />
+        {/* Routes with persistent sidebar */}
+        <Route path="/*" element={<AppLayoutWrapper />} />
+        {/* Routes without sidebar */}
         <Route path="/booking/:bookingReference" element={<BookingConfirmationPage />} />
-        <Route path="/my-bookings" element={<MyBookingsPage />} />
       </Routes>
       <AuthModal open={showAuthModal} onClose={closeAuthModal} />
     </>

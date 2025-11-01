@@ -230,11 +230,21 @@ export default DrawerContent;
 export const ResponsiveSidebar: React.FC<{
   isExpanded: boolean;
   setIsExpanded: React.Dispatch<React.SetStateAction<boolean>>;
-}> = ({ isExpanded, setIsExpanded }) => {
+  pageTitle?: string;
+}> = ({ isExpanded, setIsExpanded, pageTitle }) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const navigate = useNavigate();
-  const { selectedChat } = useChat();
+
+  // Make chat context optional - only use it if available
+  let selectedChat = null;
+  try {
+    const chatContext = useChat();
+    selectedChat = chatContext.selectedChat;
+  } catch (e) {
+    // No ChatProvider, that's ok
+  }
+
   const { user, loading, logout, openAuthModal } = useAuth();
   const [topbarAnchorEl, setTopbarAnchorEl] = useState<null | HTMLElement>(null);
   const topbarMenuOpen = Boolean(topbarAnchorEl);
@@ -334,7 +344,7 @@ export const ResponsiveSidebar: React.FC<{
               whiteSpace: 'nowrap',
             }}
           >
-            {selectedChat?.title || 'New Chat'}
+            {pageTitle || selectedChat?.title || 'New Chat'}
           </Typography>
         </Box>
 

@@ -1,5 +1,4 @@
 // src/pages/MyBookingsPage.tsx
-import React from 'react';
 import { Box, Container } from '@mui/material';
 import { BookingsList } from '../components/Bookings/BookingsList';
 
@@ -7,9 +6,11 @@ export function MyBookingsPage() {
   return (
     <Box
       sx={{
-        minHeight: '100vh',
-        bgcolor: 'background.default',
         py: { xs: 3, md: 5 },
+        px: { xs: 2, sm: 3, md: 4 },
+        mt: 8,
+        overflowY: 'auto',
+        flex: 1,
       }}
     >
       <Container maxWidth="xl">

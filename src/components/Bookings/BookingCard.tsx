@@ -74,10 +74,14 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
       <CardMedia
         component="img"
         height="200"
-        image={booking.hotel.images[0].replace('{size}', 'x500') || '/placeholder.jpg'}
+        image={booking.hotel.images?.[0]?.replace('{size}', 'x500') || '/placeholder.jpg'}
         alt={booking.hotel.name}
         sx={{
           objectFit: 'cover',
+          bgcolor: 'action.hover',
+        }}
+        onError={(e: any) => {
+          e.target.src = '/placeholder.jpg';
         }}
       />
 
@@ -93,7 +97,7 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
         </Typography>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-          <Rating value={booking.hotel.starRating} readOnly size="small" />
+          <Rating value={booking.hotel.starRating || 0} readOnly size="small" />
         </Box>
 
         <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.5, mb: 2 }}>
@@ -160,13 +164,13 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
         <Box
           sx={{
             p: 1.5,
-            bgcolor: 'primary.50',
+            bgcolor: theme => theme.palette.mode === 'light' ? 'rgba(25, 118, 210, 0.08)' : 'rgba(144, 202, 249, 0.16)',
             borderRadius: 1.5,
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
             border: 1,
-            borderColor: 'primary.100',
+            borderColor: theme => theme.palette.mode === 'light' ? 'rgba(25, 118, 210, 0.2)' : 'rgba(144, 202, 249, 0.3)',
           }}
         >
           <Typography variant="body2" color="text.secondary">
