@@ -19,28 +19,25 @@ export const ChatView = () => {
         display: 'flex',
         flexDirection: 'column',
         position: 'relative',
+        overflow: 'hidden',
       }}
     >
-      {/* Header */}
-      {/* <Paper elevation={1} sx={{ p: 2 }}>
-        <Typography variant="h6">{selectedChat.title || 'Untitled chat'}</Typography>
-      </Paper> */}
-
       {/* Scrollable message list container */}
       <Box
         sx={{
           flex: 1,
           overflow: 'auto',
-          padding: '0 calc((100% - 1000px) / 2)',
+          display: 'flex',
+          flexDirection: 'column',
+          minHeight: 0,
         }}
         className="scrollable"
       >
         <MessageList messages={messages} loading={false} />
       </Box>
 
-      {/* Fixed input area at bottom */}
+      {/* Input area - transitions from middle to bottom */}
       <MessageInput />
-      {/* Global overlay while we fetch the whole history */}
     </Box>
   );
 };
