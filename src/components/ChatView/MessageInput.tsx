@@ -1,7 +1,10 @@
 // src/components/MessageInput.tsx
-import { TextField, IconButton, Box, InputAdornment } from '@mui/material';
+import { TextField, IconButton, Box, InputAdornment, Chip } from '@mui/material';
 import SendIcon from '@mui/icons-material/Send';
 import PauseIcon from '@mui/icons-material/Pause';
+import AttachFileIcon from '@mui/icons-material/AttachFile';
+import PsychologyIcon from '@mui/icons-material/Psychology';
+import SearchIcon from '@mui/icons-material/Search';
 import { useState, useCallback, useRef, memo } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { chatApi } from '../../api/chatApi';
@@ -9,6 +12,7 @@ import { useChat } from '../../context/ChatContext';
 import { MessageStatus } from '../../types/chat';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
+import { CornerUpRight, Forward } from 'lucide-react';
 
 /**
  * MessageInput Component
@@ -157,7 +161,7 @@ export const MessageInput: React.FC = memo(() => {
   }, [text, chatId, createAndSelectChat, appendMessages, patchMessage, chats, setChats, setIsFresh]);
 
   /** --------------------------------------------------------------
-   *  Press Enter (without Shift) → send
+   *  Press Enter (without Shift) → send
    * -------------------------------------------------------------- */
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -195,6 +199,7 @@ export const MessageInput: React.FC = memo(() => {
         sx={{
           width: '100%',
           maxWidth: '768px',
+          position: 'relative',
         }}
       >
         <TextField
@@ -210,15 +215,30 @@ export const MessageInput: React.FC = memo(() => {
             input: {
               endAdornment: (
                 <InputAdornment position="end">
+                  {/* <IconButton edge="end" size="small" aria-label="Attach file" sx={{ mr: 0.5, color: 'text.secondary' }}>
+                    <AttachFileIcon fontSize="small" />
+                  </IconButton> */}
                   <IconButton
                     edge="end"
-                    color="primary"
                     onClick={sending ? handlePause : handleSend}
                     disabled={!sending && !text.trim()}
-                    size="large"
+                    size="small"
                     aria-label={sending ? 'Pause stream' : 'Send message'}
+                    sx={{
+                      backgroundColor: sending || text.trim() ? 'primary.main' : 'action.disabledBackground',
+                      color: 'white',
+                      width: 32,
+                      height: 32,
+                      '&:hover': {
+                        backgroundColor: sending || text.trim() ? 'primary.dark' : 'action.disabledBackground',
+                      },
+                      '&.Mui-disabled': {
+                        backgroundColor: 'action.disabledBackground',
+                        color: 'rgba(255, 255, 255, 1)',
+                      },
+                    }}
                   >
-                    {sending ? <PauseIcon /> : <SendIcon />}
+                    {sending ? <PauseIcon fontSize="small" /> : <Forward />}
                   </IconButton>
                 </InputAdornment>
               ),
@@ -226,20 +246,26 @@ export const MessageInput: React.FC = memo(() => {
           }}
           sx={{
             '& .MuiOutlinedInput-root': {
-              borderRadius: 4,
-              boxShadow: '0 12px 36px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.05)',
+              borderRadius: '28px', // More pill-shaped
+              boxShadow: '0 2px 8px rgba(0,0,0,0.06)', // Softer, minimal shadow
               backgroundColor: theme => theme.palette.background.paper,
-              minHeight: { xs: 56, sm: 80, md: 120 },
+              minHeight: { xs: 56, sm: 56, md: 56 }, // Consistent height
               alignItems: 'flex-start',
+              paddingLeft: '16px',
+              paddingRight: '12px',
+              paddingTop: '12px',
+              paddingBottom: '48px', // Space for chips at bottom
+              position: 'relative',
               '& fieldset': {
-                borderColor: 'rgba(0, 0, 0, 0.12)',
+                borderColor: 'rgba(0, 0, 0, 0.08)',
+                borderWidth: '1px',
               },
               '&:hover fieldset': {
-                borderColor: 'rgba(0, 0, 0, 0.23)',
+                borderColor: 'rgba(0, 0, 0, 0.15)',
               },
               '&.Mui-focused fieldset': {
-                borderColor: 'primary.main',
-                borderWidth: '2px',
+                borderColor: 'rgba(0, 0, 0, 0.2)',
+                borderWidth: '1px',
               },
               '&.Mui-disabled': {
                 backgroundColor: 'action.disabledBackground',
@@ -247,16 +273,71 @@ export const MessageInput: React.FC = memo(() => {
             },
             '& .MuiInputBase-input': {
               color: 'text.primary',
-              fontSize: { xs: '0.9rem', sm: '0.95rem', md: '1rem' },
+              fontSize: { xs: '0.9rem', sm: '0.95rem', md: '0.95rem' },
               lineHeight: 1.5,
-              py: { xs: 1.5, sm: 2, md: 2.5 },
+              py: { xs: 1, sm: 1, md: 1 },
+              px: 1,
+              '&::placeholder': {
+                color: 'text.disabled',
+                opacity: 0.6,
+              },
             },
             '& .MuiInputAdornment-root': {
-              alignSelf: 'flex-end',
-              mb: { xs: 0.5, sm: 1, md: 1.5 },
+              alignSelf: 'center',
+              marginTop: '0 !important',
             },
           }}
         />
+
+        {/* Action chips positioned at bottom inside input */}
+        <Box
+          sx={{
+            position: 'absolute',
+            bottom: 12,
+            left: 28,
+            display: 'flex',
+            gap: 1,
+            pointerEvents: 'none',
+            '& > *': {
+              pointerEvents: 'auto',
+            },
+          }}
+        >
+          {/* <Chip
+            icon={<PsychologyIcon sx={{ fontSize: '1.1rem' }} />}
+            label="DeepThink"
+            size="small"
+            variant="outlined"
+            sx={{
+              height: 28,
+              borderRadius: 2,
+              fontSize: '0.813rem',
+              fontWeight: 500,
+              borderColor: 'rgba(0, 0, 0, 0.12)',
+              backgroundColor: 'background.paper',
+              '&:hover': {
+                backgroundColor: 'rgba(0, 0, 0, 0.04)',
+              },
+            }}
+          />
+          <Chip
+            icon={<SearchIcon sx={{ fontSize: '1.1rem' }} />}
+            label="Search"
+            size="small"
+            variant="outlined"
+            sx={{
+              height: 28,
+              borderRadius: 2,
+              fontSize: '0.813rem',
+              fontWeight: 500,
+              borderColor: 'rgba(0, 0, 0, 0.12)',
+              backgroundColor: 'background.paper',
+              '&:hover': {
+                backgroundColor: 'rgba(0, 0, 0, 0.04)',
+              },
+            }}
+          /> */}
+        </Box>
       </Box>
     </Box>
   );

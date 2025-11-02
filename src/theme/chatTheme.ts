@@ -46,7 +46,7 @@ export const theme = createTheme({
     action: {
       hover: alpha('#3890fc', 0.08), // tiny hover overlay
       selected: alpha('#3890fc', 0.12),
-      disabledBackground: alpha('#3890fc', 0.04),
+      disabledBackground: alpha('#3890fc', 0.25),
       disabled: '#9e9e9e',
     },
     grey: {
