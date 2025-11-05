@@ -13,6 +13,7 @@ import { MessageStatus } from '../../types/chat';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { CornerUpRight, Forward } from 'lucide-react';
+import { useAutocomplete } from '../../hooks/useAutocomplete';
 
 /**
  * MessageInput Component
@@ -32,6 +33,9 @@ export const MessageInput: React.FC = memo(() => {
   const abortControllerRef = useRef<AbortController | null>(null);
   const navigate = useNavigate();
   const { chatId, setChats, appendMessages, patchMessage, chats, setIsFresh } = useChat();
+
+  // Autocomplete hook with debouncing
+  const { suggestions, isLoading: autoLoading, clearSuggestions } = useAutocomplete(text);
 
   /** --------------------------------------------------------------
    *  Helper – creates a brand‑new chat, updates the global store and
@@ -65,11 +69,23 @@ export const MessageInput: React.FC = memo(() => {
   }, [chatId]);
 
   /** --------------------------------------------------------------
+   *  Handle suggestion click - autocomplete the text
+   * -------------------------------------------------------------- */
+  const handleSuggestionClick = useCallback(
+    (suggestion: string) => {
+      setText(suggestion);
+      clearSuggestions();
+    },
+    [clearSuggestions],
+  );
+
+  /** --------------------------------------------------------------
    *  Main "send" flow – optimistic UI + streaming assistant
    * -------------------------------------------------------------- */
   const handleSend = useCallback(async () => {
     if (!text.trim()) return;
     setSending(true);
+    clearSuggestions();
 
     // Create an AbortController for this stream
     const abortController = new AbortController();
@@ -158,7 +174,7 @@ export const MessageInput: React.FC = memo(() => {
       abortControllerRef.current = null;
       setIsFresh(prev => new Set(prev).difference(new Set([targetChatId])));
     }
-  }, [text, chatId, createAndSelectChat, appendMessages, patchMessage, chats, setChats, setIsFresh]);
+  }, [text, chatId, createAndSelectChat, appendMessages, patchMessage, chats, setChats, setIsFresh, clearSuggestions]);
 
   /** --------------------------------------------------------------
    *  Press Enter (without Shift) → send
@@ -200,6 +216,19 @@ export const MessageInput: React.FC = memo(() => {
           width: '100%',
           maxWidth: '768px',
           position: 'relative',
+          display: 'flex',
+          flexDirection: 'column',
+          borderRadius: '28px',
+          boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+          backgroundColor: theme => theme.palette.background.paper,
+          border: '1px solid rgba(0, 0, 0, 0.08)',
+          transition: 'border-color 0.2s ease',
+          '&:hover': {
+            borderColor: 'rgba(0, 0, 0, 0.15)',
+          },
+          '&:focus-within': {
+            borderColor: 'rgba(0, 0, 0, 0.2)',
+          },
         }}
       >
         <TextField
@@ -215,9 +244,6 @@ export const MessageInput: React.FC = memo(() => {
             input: {
               endAdornment: (
                 <InputAdornment position="end">
-                  {/* <IconButton edge="end" size="small" aria-label="Attach file" sx={{ mr: 0.5, color: 'text.secondary' }}>
-                    <AttachFileIcon fontSize="small" />
-                  </IconButton> */}
                   <IconButton
                     edge="end"
                     onClick={sending ? handlePause : handleSend}
@@ -246,26 +272,14 @@ export const MessageInput: React.FC = memo(() => {
           }}
           sx={{
             '& .MuiOutlinedInput-root': {
-              borderRadius: '28px', // More pill-shaped
-              boxShadow: '0 2px 8px rgba(0,0,0,0.06)', // Softer, minimal shadow
-              backgroundColor: theme => theme.palette.background.paper,
-              minHeight: { xs: 56, sm: 56, md: 56 }, // Consistent height
+              minHeight: { xs: 56, sm: 56, md: 56 },
               alignItems: 'flex-start',
-              paddingLeft: '16px',
+              paddingLeft: '20px',
               paddingRight: '12px',
               paddingTop: '12px',
-              paddingBottom: '48px', // Space for chips at bottom
-              position: 'relative',
+              paddingBottom: '12px',
               '& fieldset': {
-                borderColor: 'rgba(0, 0, 0, 0.08)',
-                borderWidth: '1px',
-              },
-              '&:hover fieldset': {
-                borderColor: 'rgba(0, 0, 0, 0.15)',
-              },
-              '&.Mui-focused fieldset': {
-                borderColor: 'rgba(0, 0, 0, 0.2)',
-                borderWidth: '1px',
+                border: 'none',
               },
               '&.Mui-disabled': {
                 backgroundColor: 'action.disabledBackground',
@@ -289,54 +303,53 @@ export const MessageInput: React.FC = memo(() => {
           }}
         />
 
-        {/* Action chips positioned at bottom inside input */}
-        <Box
-          sx={{
-            position: 'absolute',
-            bottom: 12,
-            left: 28,
-            display: 'flex',
-            gap: 1,
-            pointerEvents: 'none',
-            '& > *': {
-              pointerEvents: 'auto',
-            },
-          }}
-        >
-          {/* <Chip
-            icon={<PsychologyIcon sx={{ fontSize: '1.1rem' }} />}
-            label="DeepThink"
-            size="small"
-            variant="outlined"
-            sx={{
-              height: 28,
-              borderRadius: 2,
-              fontSize: '0.813rem',
-              fontWeight: 500,
-              borderColor: 'rgba(0, 0, 0, 0.12)',
-              backgroundColor: 'background.paper',
-              '&:hover': {
-                backgroundColor: 'rgba(0, 0, 0, 0.04)',
-              },
-            }}
-          />
-          <Chip
-            icon={<SearchIcon sx={{ fontSize: '1.1rem' }} />}
-            label="Search"
-            size="small"
-            variant="outlined"
-            sx={{
-              height: 28,
-              borderRadius: 2,
-              fontSize: '0.813rem',
-              fontWeight: 500,
-              borderColor: 'rgba(0, 0, 0, 0.12)',
-              backgroundColor: 'background.paper',
-              '&:hover': {
-                backgroundColor: 'rgba(0, 0, 0, 0.04)',
-              },
-            }}
-          /> */}
+        {/* Autocomplete suggestions - inside border container */}
+        <Box minHeight={40}>
+          {suggestions.length > 0 && !sending && (
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                gap: 1,
+                px: 1.5,
+                pb: 1,
+              }}
+            >
+              {suggestions.map((suggestion, index) => (
+                <Chip
+                  key={index}
+                  label={suggestion}
+                  size="small"
+                  onClick={() => handleSuggestionClick(suggestion)}
+                  sx={{
+                    height: 32,
+                    borderRadius: 2.5,
+                    fontSize: '0.8rem',
+                    fontWeight: 500,
+                    backgroundColor: 'rgba(0, 0, 0, 0.05)',
+                    color: 'text.secondary',
+                    border: '1px solid rgba(0, 0, 0, 0.1)',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease',
+                    '&:hover': {
+                      backgroundColor: 'primary.main',
+                      color: 'white',
+                      borderColor: 'primary.main',
+                      transform: 'translateY(-1px)',
+                      boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                    },
+                    '& .MuiChip-label': {
+                      px: 2,
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                    },
+                  }}
+                />
+              ))}
+            </Box>
+          )}
         </Box>
       </Box>
     </Box>

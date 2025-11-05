@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { SearchResultChatDto, SearchResultDto } from '../types/searchResultDto';
+import { SearchResultChatDto, SearchResultDto, HotelFilters, AvailableFilters } from '../types/searchResultDto';
 import { HotelPageDto } from '../types/hotelPageDto';
 import { RoomOccupancyConfig, SearchResponse, SearchStatus } from '../types/general';
 import { RoomAvailabilityDto } from '../types/RoomAvailabilityDto';
@@ -49,13 +49,19 @@ export const waitForSearchCompletion = async (searchId: string, token?: string):
   }
 };
 
-export const getSearchPage = async (searchId: string, page: number, pageSize: number = 20, token?: string): Promise<SearchResultDto> => {
+export const getSearchPage = async (
+  searchId: string,
+  page: number,
+  pageSize: number = 20,
+  filters?: HotelFilters,
+  token?: string
+): Promise<SearchResultDto> => {
   const headers: Record<string, string> = {};
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
   const resultsResp = await axios.post<SearchResultDto>(
     `${import.meta.env.VITE_REACT_APP_API_URL}/api/hotels/chat-search/results`,
-    { searchId, page, pageSize },
+    { searchId, page, pageSize, filters },
     {
       headers,
       withCredentials: true,
@@ -65,11 +71,27 @@ export const getSearchPage = async (searchId: string, page: number, pageSize: nu
   return resultsResp.data;
 };
 
+export const getAvailableFilters = async (searchId: string, token?: string): Promise<AvailableFilters> => {
+  const headers: Record<string, string> = {};
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+
+  const resp = await axios.post<AvailableFilters>(
+    `${import.meta.env.VITE_REACT_APP_API_URL}/api/hotels/chat-search/filters`,
+    { searchId },
+    {
+      headers,
+      withCredentials: true,
+    },
+  );
+
+  return resp.data;
+};
+
 // Main function that maintains backward compatibility
 export const hotelsSearch = async (args: any, token?: string): Promise<SearchResultDto> => {
   const searchId = await startHotelsSearch(args, token);
   await waitForSearchCompletion(searchId, token);
-  return await getSearchPage(searchId, 1, 20, token);
+  return await getSearchPage(searchId, 1, 20, undefined, token);
 };
 
 export const getHotelPage = async (

@@ -367,4 +367,10 @@ export const chatApi = {
         const { data } = await http.patch<{ id: string; title: string }>(`/chats/${chatId}/rename`, { title });
         return data;
     },
+
+    // 🔀 Autocomplete suggestions
+    async getAutocompleteSuggestions(query: string): Promise<{ query: string; suggestions: string[] }> {
+        const { data } = await http.post<{ query: string; suggestions: string[] }>('/autocomplete', { query });
+        return data;
+    },
 };

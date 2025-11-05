@@ -1,7 +1,33 @@
 import { RoomOccupancyConfig } from './general';
 
 /* --------------------------------------------------------------
- * Overall response – what the UI will call “search results”.
+ * Filter types for hotel search
+ * -------------------------------------------------------------- */
+export interface HotelFilters {
+  kind?: string;
+  minStarRating?: string;
+  maxStarRating?: string;
+  minPrice?: string;
+  maxPrice?: string;
+  freeCancellation?: string;
+  mealPlans?: string;
+  features?: string;
+  maxDistanceToCenter?: string;
+}
+
+export interface AvailableFilters {
+  kinds: string[];
+  starRatings: number[];
+  priceRange: {
+    min: number;
+    max: number;
+  };
+  mealPlans: string[];
+  features: string[];
+}
+
+/* --------------------------------------------------------------
+ * Overall response – what the UI will call "search results".
  * -------------------------------------------------------------- */
 export interface SearchResultDto {
   /** Total number of hotels that match the query (for pagination). */
@@ -17,6 +43,21 @@ export interface SearchResultDto {
   };
 
   searchId: string;
+
+  /** Applied filters information (optional, returned by backend) */
+  appliedFilters?: {
+    kind?: string[];
+    starRating?: { min: number; max: number };
+    priceRange?: { min: number; max: number };
+    freeCancellation?: boolean;
+    mealPlans?: string[];
+    features?: string[];
+    hasFilters: boolean;
+    activeFilterCount: number;
+  };
+
+  /** Warning message if some filters couldn't be applied */
+  warning?: string;
 }
 
 export interface SearchResultChatDto {

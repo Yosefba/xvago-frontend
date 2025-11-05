@@ -1,6 +1,5 @@
 import React, { Suspense } from 'react';
 import { Box, Button, Dialog, DialogActions, DialogContent, IconButton, Slide, useMediaQuery, useTheme } from '@mui/material';
-import { ArrowBack, Close as CloseIcon } from '@mui/icons-material';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import { TransitionProps } from '@mui/material/transitions';
 import { ErrorBoundary } from 'react-error-boundary';
@@ -13,6 +12,7 @@ import { useHotelsDialog } from '../hooks/useHotelsDialog';
 import { SearchResultDto } from '../../types/searchResultDto';
 import { RoomOccupancyConfig } from '../../types/general';
 import { theme } from '../../theme/chatTheme';
+import { ArrowLeft, X } from 'lucide-react';
 
 // Lazy load PaymentForm to reduce initial bundle size
 const PaymentForm = React.lazy(() => import('../PaymentForm').then(mod => ({ default: mod.PaymentForm })));
@@ -100,6 +100,15 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
     loadingMore,
     hasMore,
     isPaymentPage,
+    // Filter-related
+    filters,
+    updateFilter,
+    clearFilters,
+    hasFilters,
+    activeFilterCount,
+    availableFilters,
+    loadingFilters,
+    applyingFilters,
   } = useHotelsDialog({ chatId, messageId, id, metadata, initialData: data });
 
   const { prebook, createBooking, reset } = useBooking();
@@ -194,7 +203,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
         onClose={handleClose}
         fullScreen={isFullScreen}
         fullWidth
-        maxWidth="lg"
+        maxWidth="xl"
         hideBackdrop={isFullScreen}
         TransitionComponent={SlideFromRight}
         sx={{
@@ -234,7 +243,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
                 pointerEvents: 'auto',
                 backgroundColor: 'rgba(255, 255, 255, 0.85)',
                 backdropFilter: 'blur(8px)',
-                color: 'text.secondary',
+                color: 'text.primary',
                 border: '1px solid',
                 borderColor: 'rgba(0, 0, 0, 0.08)',
                 boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
@@ -250,7 +259,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
                 },
               }}
             >
-              <ArrowBack fontSize="small" />
+              <ArrowLeft size={20} />
             </IconButton>
           ) : (
             <Box sx={{ width: 40 }} />
@@ -277,7 +286,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
               sx={{
                 fontSize: { xs: '0.875rem', sm: '0.9375rem' },
                 fontWeight: 500,
-                color: 'text.secondary',
+                color: 'text.primary',
                 letterSpacing: '0.01em',
                 display: 'block',
                 overflow: 'hidden',
@@ -296,7 +305,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
               pointerEvents: 'auto',
               backgroundColor: 'rgba(255, 255, 255, 0.85)',
               backdropFilter: 'blur(8px)',
-              color: 'text.secondary',
+              color: 'text.primary',
               border: '1px solid',
               borderColor: 'rgba(0, 0, 0, 0.08)',
               boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
@@ -312,7 +321,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
               },
             }}
           >
-            <CloseIcon fontSize="small" />
+            <X size={20} />
           </IconButton>
         </Box>
 
@@ -338,6 +347,15 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
               isDialogOpen={open}
               scrollKey={`${chatId}-${messageId}`}
               onScroll={handleScroll}
+              // Filter props
+              filters={filters}
+              availableFilters={availableFilters}
+              loadingFilters={loadingFilters}
+              applyingFilters={applyingFilters}
+              activeFilterCount={activeFilterCount}
+              hasFilters={hasFilters}
+              onFilterChange={updateFilter}
+              onClearFilters={clearFilters}
             />
           )}
 
@@ -370,7 +388,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
                   checkOut={metadata.check_out}
                   guests={metadata.guests}
                   onBack={goBackFromPayment}
-                  onSuccess={(bookingReference) => {
+                  onSuccess={bookingReference => {
                     handleClose();
                     navigate(`/booking/${bookingReference}`);
                   }}

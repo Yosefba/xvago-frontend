@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState, useCallback } from 'react';
+import { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
-import { hotelsSearch, getSearchPage } from '../../api/hotelApi';
+import { hotelsSearch, getSearchPage, getAvailableFilters } from '../../api/hotelApi';
 import { getHotelDetailsResponse } from '../../types/responses';
-import { SearchResultDto, HotelDto } from '../../types/searchResultDto';
+import { SearchResultDto, HotelDto, AvailableFilters } from '../../types/searchResultDto';
+import { useFilters } from '../../hooks/useFilters';
 
 interface SearchMetadata {
   text: string;
@@ -50,6 +51,15 @@ export function useHotelsDialog({ chatId, messageId, id, metadata, initialData }
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
 
+  // Filter management
+  const { filters, updateFilter, removeFilter, clearFilters, hasFilters, activeFilterCount } = useFilters();
+  const [availableFilters, setAvailableFilters] = useState<AvailableFilters | null>(null);
+  const [loadingFilters, setLoadingFilters] = useState(false);
+  const [applyingFilters, setApplyingFilters] = useState(false);
+
+  // Debounce timer ref for filter changes
+  const filterDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   // Sync with initialData when it changes (e.g., different message selected)
   useEffect(() => {
     if (initialData && initialData.hotels?.length > 0) {
@@ -88,6 +98,67 @@ export function useHotelsDialog({ chatId, messageId, id, metadata, initialData }
     };
   }, [open, allHotels.length, metadata]);
 
+  // Fetch available filters when searchId is available
+  useEffect(() => {
+    if (!searchId || !open) return;
+
+    let isMounted = true;
+    setLoadingFilters(true);
+
+    getAvailableFilters(searchId)
+      .then((filters) => {
+        if (isMounted) {
+          setAvailableFilters(filters);
+        }
+      })
+      .catch((error) => {
+        console.error('Failed to fetch available filters:', error);
+      })
+      .finally(() => {
+        if (isMounted) {
+          setLoadingFilters(false);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [searchId, open]);
+
+  // Apply filters with debouncing
+  useEffect(() => {
+    if (!searchId || !open) return;
+
+    // Clear any existing timeout
+    if (filterDebounceRef.current) {
+      clearTimeout(filterDebounceRef.current);
+    }
+
+    // Debounce filter changes (300ms for most filters, immediate for checkboxes)
+    const shouldDebounce = filters.minPrice || filters.maxPrice;
+    const debounceTime = shouldDebounce ? 300 : 0;
+
+    filterDebounceRef.current = setTimeout(async () => {
+      setApplyingFilters(true);
+
+      try {
+        const result = await getSearchPage(searchId, 1, 20, filters);
+        setAllHotels(result.hotels);
+        setPagination(result.pagination);
+      } catch (error) {
+        console.error('Failed to apply filters:', error);
+      } finally {
+        setApplyingFilters(false);
+      }
+    }, debounceTime);
+
+    return () => {
+      if (filterDebounceRef.current) {
+        clearTimeout(filterDebounceRef.current);
+      }
+    };
+  }, [filters, searchId, open]);
+
   // Load more hotels for infinite scroll
   const loadMoreHotels = useCallback(async () => {
     if (!searchId || !pagination || loadingMore) return;
@@ -97,7 +168,7 @@ export function useHotelsDialog({ chatId, messageId, id, metadata, initialData }
 
     try {
       const nextPage = pagination.page + 1;
-      const result = await getSearchPage(searchId, nextPage);
+      const result = await getSearchPage(searchId, nextPage, 20, filters);
 
       setAllHotels((prev) => [...prev, ...result.hotels]);
       setPagination(result.pagination);
@@ -106,7 +177,7 @@ export function useHotelsDialog({ chatId, messageId, id, metadata, initialData }
     } finally {
       setLoadingMore(false);
     }
-  }, [searchId, pagination, loadingMore]);
+  }, [searchId, pagination, loadingMore, filters]);
 
   const openDialog = useCallback(() => {
     if (!chatId) return;
@@ -161,5 +232,15 @@ export function useHotelsDialog({ chatId, messageId, id, metadata, initialData }
     loadingMore,
     hasMore,
     isPaymentPage,
+    // Filter-related
+    filters,
+    updateFilter,
+    removeFilter,
+    clearFilters,
+    hasFilters,
+    activeFilterCount,
+    availableFilters,
+    loadingFilters,
+    applyingFilters,
   };
 }
