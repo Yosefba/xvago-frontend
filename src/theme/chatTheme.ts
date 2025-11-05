@@ -22,89 +22,320 @@ export const theme = createTheme({
   ],
   palette: {
     primary: {
-      main: '#3890fc', // brand blue
-      light: '#e0f2ff', // soft tint for hover / selected
-      dark: '#2176c9', // pressed / strong CTA
-      contrastText: '#ffffff', // white text on primary
+      main: '#3890fc',
+      light: '#e0f2ff',
+      dark: '#2176c9',
+      contrastText: '#ffffff',
     },
     secondary: {
-      main: '#7e8792', // muted slate gray
+      main: '#7e8792',
       light: '#cdd4dd',
       dark: '#58606b',
       contrastText: '#ffffff',
     },
+    // Semantic colors for alerts, notifications, and feedback
+    success: {
+      main: '#10b981',
+      light: '#d1fae5',
+      dark: '#059669',
+      contrastText: '#ffffff',
+    },
+    warning: {
+      main: '#f59e0b',
+      light: '#fef3c7',
+      dark: '#d97706',
+      contrastText: '#ffffff',
+    },
+    error: {
+      main: '#ef4444',
+      light: '#fee2e2',
+      dark: '#dc2626',
+      contrastText: '#ffffff',
+    },
+    info: {
+      main: '#3b82f6',
+      light: '#dbeafe',
+      dark: '#2563eb',
+      contrastText: '#ffffff',
+    },
+    // Travel-specific accent colors
+    accent: {
+      main: '#ff6b35', // warm orange for deals/urgent CTAs
+      light: '#ffe5dc',
+      dark: '#e85a2a',
+      contrastText: '#ffffff',
+    },
+    deal: {
+      main: '#10b981', // price drops, special offers
+      light: '#d1fae5',
+      dark: '#059669',
+      contrastText: '#ffffff',
+    },
+    premium: {
+      main: '#8b5cf6', // loyalty tiers, premium features
+      light: '#ede9fe',
+      dark: '#7c3aed',
+      contrastText: '#ffffff',
+    },
+    // Backgrounds
     background: {
-      default: '#f5f7fa', // page background
-      paper: '#ffffff', // cards, dialogs, sheets
+      default: '#f5f7fa',
+      paper: '#ffffff',
+      elevated: '#fafbfc', // for cards that need subtle elevation
     },
+    // Text hierarchy
     text: {
-      primary: '#333333',
-      secondary: '#666666',
-      disabled: '#9e9e9e',
+      primary: '#1a1a1a',
+      secondary: '#4d4d4d',
+      disabled: '#a3a3a3',
+      hint: '#6b7280',
     },
-    // Optional extra shades for subtle UI states
+    // Action states
     action: {
-      hover: alpha('#3890fc', 0.08), // tiny hover overlay
-      selected: alpha('#3890fc', 0.12),
-      disabledBackground: alpha('#3890fc', 0.25),
-      disabled: '#9e9e9e',
+      active: '#3890fc',
+      hover: 'rgba(56, 144, 252, 0.08)',
+      hoverOpacity: 0.08,
+      selected: 'rgba(56, 144, 252, 0.12)',
+      selectedOpacity: 0.12,
+      disabled: '#a3a3a3',
+      disabledBackground: 'rgba(56, 144, 252, 0.25)',
+      disabledOpacity: 0.38,
+      focus: 'rgba(56, 144, 252, 0.12)',
+      focusOpacity: 0.12,
+      activatedOpacity: 0.12,
     },
+    // Comprehensive grey scale
     grey: {
+      50: '#fafbfc',
       100: '#f5f7fa',
-      200: '#e0e0e0',
-      300: '#c2c2c2',
-      400: '#a3a3a3',
-      500: '#858585',
+      200: '#e5e7eb',
+      300: '#d1d5db',
+      400: '#9ca3af',
+      500: '#6b7280',
+      600: '#4b5563',
+      700: '#374151',
+      800: '#1f2937',
+      900: '#111827',
     },
+    // Dividers and borders
+    divider: 'rgba(0, 0, 0, 0.12)',
+
+    // Common colors for consistent usage
+    common: {
+      black: '#000000',
+      white: '#ffffff',
+    },
+
+    // Mode for theme switching
+    mode: 'light',
   },
 
   // ===== TYPOGRAPHY =====
   // Clean, modern fonts are key to a sleek look.
+  // ===== TYPOGRAPHY =====
+  // Clean, modern fonts are key to a sleek look.
   typography: {
-    fontFamily:
-      'ui-sans-serif, -apple-system, system-ui, Segoe UI, Helvetica, Apple Color Emoji, Arial, sans-serif, Segoe UI Emoji, Segoe UI Symbol',
+    // Professional font stack with optimal rendering
+    fontFamily: '"Inter", ui-sans-serif, -apple-system, system-ui, "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif',
+
+    // ===== DISPLAY HEADERS =====
+    // Hero sections, landing page statements
     h1: {
       fontWeight: 700,
-      fontSize: '3.5rem',
+      fontSize: '3rem', // 48px - more practical than 56px
       lineHeight: 1.1,
-      letterSpacing: '-0.02em',
+      letterSpacing: '-0.025em',
+      color: '#0f172a',
+      '@media (min-width:600px)': {
+        fontSize: '3.5rem', // 56px on larger screens
+      },
+      '@media (max-width:599px)': {
+        fontSize: '2.25rem', // 36px on mobile
+      },
     },
+
+    // Section headers, destination names
     h2: {
-      fontWeight: 600,
-      fontSize: '2.5rem',
-      lineHeight: 1.2,
+      fontWeight: 700,
+      fontSize: '2.25rem', // 36px
+      lineHeight: 1.15,
+      letterSpacing: '-0.02em',
+      color: '#0f172a',
+      '@media (max-width:599px)': {
+        fontSize: '1.875rem', // 30px on mobile
+      },
     },
+
+    // Card titles, hotel names, flight routes
     h3: {
-      fontWeight: 600,
-      fontSize: '2rem',
-    },
-    h4: {
-      fontWeight: 600,
-      fontSize: '1.5rem',
-    },
-    h5: {
-      fontWeight: 500,
-      fontSize: '1.25rem',
-    },
-    h6: {
-      fontWeight: 500,
-      fontSize: '1rem',
-    },
-    body1: {
-      fontSize: '1rem',
-      lineHeight: 1.6,
+      fontWeight: 700,
+      fontSize: '1.75rem', // 28px - perfect for prices & property names
+      lineHeight: 1.2,
+      letterSpacing: '-0.015em',
       color: '#1e293b',
     },
-    body2: {
-      fontSize: '0.875rem',
-      lineHeight: 1.5,
-      color: 'oklch(0.45 0.01 262.67)',
-      lineHeightStep: '1.25rem',
-    },
-    button: {
-      textTransform: 'none',
+
+    // Subsection headers
+    h4: {
       fontWeight: 600,
-      letterSpacing: '0.02em',
+      fontSize: '1.375rem', // 22px
+      lineHeight: 1.3,
+      letterSpacing: '-0.01em',
+      color: '#1e293b',
+    },
+
+    // Small headers, amenity categories
+    h5: {
+      fontWeight: 600,
+      fontSize: '1.125rem', // 18px
+      lineHeight: 1.4,
+      color: '#334155',
+    },
+
+    // Tiny headers, form labels (bold)
+    h6: {
+      fontWeight: 600,
+      fontSize: '1rem', // 16px
+      lineHeight: 1.5,
+      color: '#334155',
+    },
+
+    // ===== BODY TEXT =====
+    // Primary content, descriptions
+    body1: {
+      fontSize: '1rem', // 16px
+      lineHeight: 1.65,
+      color: '#334155',
+      letterSpacing: '0.001em',
+    },
+
+    // Secondary content, fine print
+    body2: {
+      fontSize: '0.875rem', // 14px
+      lineHeight: 1.6,
+      color: '#64748b',
+      letterSpacing: '0.002em',
+    },
+
+    // ===== SUBTITLES =====
+    // Supporting headlines, property descriptions preview
+    subtitle1: {
+      fontSize: '1.125rem', // 18px
+      fontWeight: 500,
+      lineHeight: 1.55,
+      color: '#475569',
+      letterSpacing: '0.001em',
+    },
+
+    // Smaller supporting text, card metadata
+    subtitle2: {
+      fontSize: '0.9375rem', // 15px
+      fontWeight: 500,
+      lineHeight: 1.5,
+      color: '#64748b',
+      letterSpacing: '0.002em',
+    },
+
+    // ===== SPECIALIZED STYLES =====
+    // Buttons, CTAs
+    button: {
+      fontSize: '0.9375rem', // 15px
+      fontWeight: 600,
+      letterSpacing: '0.025em',
+      textTransform: 'none',
+      lineHeight: 1.5,
+    },
+
+    // Small labels, image credits, legal text
+    caption: {
+      fontSize: '0.75rem', // 12px
+      lineHeight: 1.5,
+      color: '#94a3b8',
+      letterSpacing: '0.01em',
+    },
+
+    // Labels above content: "FEATURED", "BEST DEAL", categories
+    overline: {
+      fontSize: '0.75rem', // 12px
+      fontWeight: 700,
+      letterSpacing: '0.1em',
+      textTransform: 'uppercase',
+      lineHeight: 1.5,
+      color: '#64748b',
+    },
+
+    // ===== CUSTOM VARIANTS FOR OTA =====
+    // Add these as custom variants in your theme
+
+    // For pricing display (use with Typography variant="price")
+    price: {
+      fontSize: '2rem', // 32px
+      fontWeight: 700,
+      lineHeight: 1.2,
+      letterSpacing: '-0.02em',
+      color: '#0f172a',
+    },
+
+    // Small price variant (list views, cards)
+    priceSmall: {
+      fontSize: '1.5rem', // 24px
+      fontWeight: 700,
+      lineHeight: 1.3,
+      letterSpacing: '-0.015em',
+      color: '#0f172a',
+    },
+
+    // Old/crossed-out prices
+    priceStrike: {
+      fontSize: '1.25rem', // 20px
+      fontWeight: 500,
+      lineHeight: 1.4,
+      color: '#94a3b8',
+      textDecoration: 'line-through',
+    },
+
+    // Destination names in search results
+    destination: {
+      fontSize: '1.5rem', // 24px
+      fontWeight: 600,
+      lineHeight: 1.3,
+      letterSpacing: '-0.01em',
+      color: '#1e293b',
+    },
+
+    // Date ranges, duration displays
+    dateTime: {
+      fontSize: '0.9375rem', // 15px
+      fontWeight: 500,
+      lineHeight: 1.5,
+      color: '#475569',
+      letterSpacing: '0.005em',
+    },
+
+    // Review scores, ratings
+    rating: {
+      fontSize: '1.125rem', // 18px
+      fontWeight: 700,
+      lineHeight: 1.4,
+      color: '#0f172a',
+    },
+
+    // Promotional badges text
+    badge: {
+      fontSize: '0.75rem', // 12px
+      fontWeight: 700,
+      letterSpacing: '0.05em',
+      textTransform: 'uppercase',
+      lineHeight: 1,
+    },
+
+    // Property/flight codes (PNR, confirmation numbers)
+    code: {
+      fontSize: '0.875rem', // 14px
+      fontWeight: 600,
+      fontFamily: '"Roboto Mono", "Courier New", monospace',
+      letterSpacing: '0.05em',
+      color: '#334155',
     },
   },
 

@@ -281,9 +281,6 @@ export const MessageInput: React.FC = memo(() => {
               '& fieldset': {
                 border: 'none',
               },
-              '&.Mui-disabled': {
-                backgroundColor: 'action.disabledBackground',
-              },
             },
             '& .MuiInputBase-input': {
               color: 'text.primary',

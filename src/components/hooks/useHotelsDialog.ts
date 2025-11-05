@@ -4,13 +4,24 @@ import { hotelsSearch, getSearchPage, getAvailableFilters } from '../../api/hote
 import { getHotelDetailsResponse } from '../../types/responses';
 import { SearchResultDto, HotelDto, AvailableFilters } from '../../types/searchResultDto';
 import { useFilters } from '../../hooks/useFilters';
+import { RoomOccupancyConfig } from '../../types/general';
 
 interface SearchMetadata {
+  component: 'dialogButton';
   text: string;
-  destination: string;
   check_in: string;
   check_out: string;
-  guests: any;
+  destination: string;
+  guests: RoomOccupancyConfig;
+  numberOfNights: number;
+  numberOfGuests: number;
+  summery: string;
+  hotel_name?: string; // Optional: only for find_hotel_by_name
+  destinationPhoto?: {
+    previewURL: string;
+    webformatURL: string;
+    largeImageURL: string;
+  };
 }
 
 interface UseHotelsDialogParams {
@@ -77,14 +88,14 @@ export function useHotelsDialog({ chatId, messageId, id, metadata, initialData }
     setLoading(true);
 
     hotelsSearch(metadata)
-      .then((result) => {
+      .then(result => {
         if (isMounted) {
           setAllHotels(result.hotels);
           setPagination(result.pagination);
           setSearchId(result.searchId);
         }
       })
-      .catch((error) => {
+      .catch(error => {
         console.error('Failed to fetch hotels:', error);
       })
       .finally(() => {
@@ -106,12 +117,12 @@ export function useHotelsDialog({ chatId, messageId, id, metadata, initialData }
     setLoadingFilters(true);
 
     getAvailableFilters(searchId)
-      .then((filters) => {
+      .then(filters => {
         if (isMounted) {
           setAvailableFilters(filters);
         }
       })
-      .catch((error) => {
+      .catch(error => {
         console.error('Failed to fetch available filters:', error);
       })
       .finally(() => {
@@ -170,7 +181,7 @@ export function useHotelsDialog({ chatId, messageId, id, metadata, initialData }
       const nextPage = pagination.page + 1;
       const result = await getSearchPage(searchId, nextPage, 20, filters);
 
-      setAllHotels((prev) => [...prev, ...result.hotels]);
+      setAllHotels(prev => [...prev, ...result.hotels]);
       setPagination(result.pagination);
     } catch (error) {
       console.error('Failed to load more hotels:', error);
@@ -207,11 +218,14 @@ export function useHotelsDialog({ chatId, messageId, id, metadata, initialData }
     [chatId, id, navigate],
   );
 
-  const navigateToPayment = useCallback((rateHash?: string) => {
-    if (!chatId || !hotelId) return;
-    const params = rateHash ? `?rateHash=${encodeURIComponent(rateHash)}` : '';
-    navigate(`/chats/${chatId}/${id}/hotels/${hotelId}/payment${params}`);
-  }, [chatId, id, hotelId, navigate]);
+  const navigateToPayment = useCallback(
+    (rateHash?: string) => {
+      if (!chatId || !hotelId) return;
+      const params = rateHash ? `?rateHash=${encodeURIComponent(rateHash)}` : '';
+      navigate(`/chats/${chatId}/${id}/hotels/${hotelId}/payment${params}`);
+    },
+    [chatId, id, hotelId, navigate],
+  );
 
   const hasMore = pagination ? pagination.page < pagination.totalPages : false;
 

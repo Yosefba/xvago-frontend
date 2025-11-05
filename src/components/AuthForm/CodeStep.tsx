@@ -28,12 +28,14 @@ export default function CodeStep({
   const [countdown, setCountdown] = useState(60);
   const [canResend, setCanResend] = useState(false);
   const [isResending, setIsResending] = useState(false);
+  const [lastSubmittedCode, setLastSubmittedCode] = useState("");
 
   const {
     handleSubmit,
     control,
     formState: { errors },
     watch,
+    setValue,
   } = useForm<OTPCodePayload>({
     resolver: zodResolver(otpCodeSchema),
     defaultValues: { code: "" },
@@ -52,26 +54,49 @@ export default function CodeStep({
   }, [countdown]);
 
   const handleFormSubmit: SubmitHandler<OTPCodePayload> = async (data) => {
-    await onSubmit(data.code);
+    const submittedCode = data.code;
+    setLastSubmittedCode(submittedCode);
+    try {
+      await onSubmit(submittedCode);
+    } catch (error) {
+      // Clear the OTP input on error for better UX
+      setValue("code", "", { shouldValidate: false });
+      // Reset lastSubmittedCode so the user can resubmit
+      setLastSubmittedCode("");
+      throw error;
+    }
   };
 
   const handleResend = async () => {
     setIsResending(true);
     try {
       await onResend();
+      // Clear the input and reset state when a new code is sent
+      setValue("code", "", { shouldValidate: false });
+      setLastSubmittedCode("");
       setCountdown(60);
       setCanResend(false);
+    } catch (error) {
+      // If resend fails, allow trying again
+      setCanResend(true);
+      throw error;
     } finally {
       setIsResending(false);
     }
   };
 
-  // Auto-submit when code is complete
+  // Auto-submit when code is complete (only if not already submitting and code is different from last submitted)
   useEffect(() => {
-    if (codeValue.length === 6 && !errors.code) {
+    if (
+      codeValue.length === 6 &&
+      !errors.code &&
+      !isSubmitting &&
+      codeValue !== lastSubmittedCode
+    ) {
       handleSubmit(handleFormSubmit)();
     }
-  }, [codeValue]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [codeValue, errors.code, isSubmitting, lastSubmittedCode]);
 
   return (
     <Box
@@ -87,49 +112,79 @@ export default function CodeStep({
       <IconButton
         onClick={onBack}
         disabled={isSubmitting}
+        size="small"
         sx={{
           alignSelf: "flex-start",
-          ml: -1,
+          ml: -0.5,
+          color: "text.secondary",
+          "&:hover": {
+            bgcolor: "action.hover",
+          },
         }}
         aria-label="Go back to email entry"
       >
-        <ArrowBackIcon />
+        <ArrowBackIcon fontSize="small" />
       </IconButton>
 
       <Box
         sx={{
           display: "flex",
           justifyContent: "center",
-          mb: 1,
+          mb: 2,
+          mt: 1,
         }}
       >
         <Box
           sx={{
-            width: 64,
-            height: 64,
+            width: 56,
+            height: 56,
             borderRadius: "50%",
-            bgcolor: "primary.main",
+            bgcolor: "rgba(0, 0, 0, 0.04)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            color: "white",
+            color: "text.secondary",
           }}
         >
-          <LockIcon sx={{ fontSize: 32 }} />
+          <LockIcon sx={{ fontSize: 28 }} />
         </Box>
       </Box>
 
-      <Typography variant="h5" align="center" fontWeight={600}>
+      <Typography
+        variant="h5"
+        align="center"
+        sx={{
+          fontWeight: 600,
+          fontSize: { xs: "1.25rem", sm: "1.5rem" },
+          color: "text.primary",
+          mb: 1,
+        }}
+      >
         Check your email
       </Typography>
 
-      <Typography variant="body2" align="center" color="text.secondary">
+      <Typography
+        variant="body2"
+        align="center"
+        sx={{
+          color: "text.secondary",
+          fontSize: "0.875rem",
+        }}
+      >
         We sent a 6-digit code to
         <br />
-        <strong>{email}</strong>
+        <Box
+          component="span"
+          sx={{
+            color: "text.primary",
+            fontWeight: 500,
+          }}
+        >
+          {email}
+        </Box>
       </Typography>
 
-      <Box sx={{ mt: 2, mb: 1 }}>
+      <Box sx={{ mt: 3, mb: 1 }}>
         <Controller
           name="code"
           control={control}
@@ -137,7 +192,7 @@ export default function CodeStep({
             <OTPInput
               value={field.value}
               onChange={field.onChange}
-              disabled={isSubmitting}
+              disabled={isSubmitting || attemptsLeft === 0}
               error={!!errors.code}
             />
           )}
@@ -145,10 +200,13 @@ export default function CodeStep({
         {errors.code && (
           <Typography
             variant="caption"
-            color="error"
             align="center"
             display="block"
-            sx={{ mt: 1 }}
+            sx={{
+              mt: 1.5,
+              color: "error.main",
+              fontSize: "0.75rem",
+            }}
           >
             {errors.code.message}
           </Typography>
@@ -156,7 +214,19 @@ export default function CodeStep({
       </Box>
 
       {attemptsLeft < 3 && (
-        <Alert severity="warning" sx={{ mt: 1 }}>
+        <Alert
+          severity={attemptsLeft === 0 ? "error" : "warning"}
+          sx={{
+            mt: 1,
+            bgcolor: attemptsLeft === 0 ? "error.light" : "warning.light",
+            color: attemptsLeft === 0 ? "error.dark" : "warning.dark",
+            "& .MuiAlert-icon": {
+              color: attemptsLeft === 0 ? "error.main" : "warning.main",
+            },
+            fontSize: "0.875rem",
+            py: 0.75,
+          }}
+        >
           {attemptsLeft > 0
             ? `${attemptsLeft} attempt${attemptsLeft !== 1 ? "s" : ""} remaining`
             : "Maximum attempts reached. Please request a new code."}
@@ -168,25 +238,48 @@ export default function CodeStep({
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          gap: 1,
-          mt: 2,
+          gap: 0.5,
+          mt: 3,
         }}
       >
         {canResend ? (
           <Button
             onClick={handleResend}
-            disabled={isResending || attemptsLeft === 0}
+            disabled={isResending}
             variant="text"
+            size="small"
+            sx={{
+              textTransform: "none",
+              fontWeight: 500,
+              fontSize: "0.875rem",
+              color: "primary.main",
+              "&:hover": {
+                bgcolor: "action.hover",
+              },
+            }}
           >
             {isResending ? "Sending..." : "Resend code"}
           </Button>
         ) : (
-          <Typography variant="body2" color="text.secondary">
+          <Typography
+            variant="body2"
+            sx={{
+              color: "text.secondary",
+              fontSize: "0.875rem",
+              py: 0.5,
+            }}
+          >
             Resend code in {countdown}s
           </Typography>
         )}
 
-        <Typography variant="caption" color="text.secondary">
+        <Typography
+          variant="caption"
+          sx={{
+            color: "text.disabled",
+            fontSize: "0.75rem",
+          }}
+        >
           Didn't receive it? Check your spam folder
         </Typography>
       </Box>

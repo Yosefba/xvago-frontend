@@ -467,8 +467,8 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
                             </Typography>
                             <Typography
                               sx={{
-                                fontSize: { xs: '1.875rem', md: '2.125rem' },
-                                fontWeight: 700,
+                                fontSize: { xs: '1.375rem', md: '1.675rem' },
+                                fontWeight: 600,
                                 color: '#0f172a',
                                 lineHeight: 1,
                                 letterSpacing: '-0.03em',
@@ -741,7 +741,14 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
 
                             {/* Price */}
                             <Box sx={{ textAlign: { xs: 'left', sm: 'right' } }}>
-                              <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.5, justifyContent: { xs: 'flex-start', sm: 'flex-end' } }}>
+                              <Box
+                                sx={{
+                                  display: 'flex',
+                                  alignItems: 'baseline',
+                                  gap: 0.5,
+                                  justifyContent: { xs: 'flex-start', sm: 'flex-end' },
+                                }}
+                              >
                                 <Typography sx={{ fontSize: '0.8125rem', color: '#6b7280', fontWeight: 500 }}>EUR</Typography>
                                 <Typography
                                   sx={{

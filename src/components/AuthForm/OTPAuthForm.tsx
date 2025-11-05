@@ -73,6 +73,7 @@ export default function OTPAuthForm({ onSuccess }: OTPAuthFormProps = {}) {
       }
 
       enqueueSnackbar(message, { variant: "error" });
+      throw err; // Re-throw to allow CodeStep to clear the input
     } finally {
       setIsSubmitting(false);
     }

@@ -18,11 +18,21 @@ import { ArrowLeft, X } from 'lucide-react';
 const PaymentForm = React.lazy(() => import('../PaymentForm').then(mod => ({ default: mod.PaymentForm })));
 
 interface SearchMetadata {
+  component: 'dialogButton';
   text: string;
-  destination: string;
   check_in: string;
   check_out: string;
+  destination: string;
   guests: RoomOccupancyConfig;
+  numberOfNights: number;
+  numberOfGuests: number;
+  summery: string;
+  hotel_name?: string; // Optional: only for find_hotel_by_name
+  destinationPhoto?: {
+    previewURL: string;
+    webformatURL: string;
+    largeImageURL: string;
+  };
 }
 
 interface DialogButtonProps {
@@ -139,7 +149,8 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
       }
     : goBackFromDetail;
 
-  const firstImage = (allHotels?.length > 0 ? allHotels : data?.hotels)?.[0]?.images?.[0] ?? '';
+  const firstImage =
+    metadata.destinationPhoto?.webformatURL || ((allHotels?.length > 0 ? allHotels : data?.hotels)?.[0]?.images?.[0] ?? '');
   const dialogTitle = selectedHotel?.hotel?.name || metadata.destination;
   const isFullScreen = useMediaQuery(useTheme().breakpoints.down('sm'));
 

@@ -1,19 +1,6 @@
 // src/components/Bookings/BookingsList.tsx
 import React, { useState, useCallback } from 'react';
-import {
-  Box,
-  Typography,
-  Tabs,
-  Tab,
-  Grid,
-  CircularProgress,
-  Alert,
-  Paper,
-  Skeleton,
-  useTheme,
-  useMediaQuery,
-  Button,
-} from '@mui/material';
+import { Box, Typography, Tabs, Tab, Grid, CircularProgress, Alert, Paper, Skeleton, useTheme, useMediaQuery, Button } from '@mui/material';
 import { CalendarMonth, Hotel, History, ViewList, BookmarkBorder } from '@mui/icons-material';
 import { useBookings } from '../../hooks/useBookings';
 import { BookingCard } from './BookingCard';
@@ -58,11 +45,16 @@ export function BookingsList() {
   const getCount = (filterType: FilterType): number => {
     if (!summary) return 0;
     switch (filterType) {
-      case 'upcoming': return summary.upcoming;
-      case 'current': return summary.current;
-      case 'past': return summary.past;
-      case 'all': return summary.total;
-      default: return 0;
+      case 'upcoming':
+        return summary.upcoming;
+      case 'current':
+        return summary.current;
+      case 'past':
+        return summary.past;
+      case 'all':
+        return summary.total;
+      default:
+        return 0;
     }
   };
 
@@ -76,7 +68,7 @@ export function BookingsList() {
         </Box>
         <Skeleton variant="rectangular" width="100%" height={48} sx={{ mb: 3, borderRadius: 1 }} />
         <Grid container spacing={3}>
-          {[1, 2, 3].map((i) => (
+          {[1, 2, 3].map(i => (
             <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={i}>
               <Skeleton variant="rectangular" width="100%" height={400} sx={{ borderRadius: 2 }} />
             </Grid>
@@ -149,7 +141,7 @@ export function BookingsList() {
             },
           }}
         >
-          {TABS.map((tab) => (
+          {TABS.map(tab => (
             <Tab
               key={tab.value}
               value={tab.value}
@@ -220,9 +212,7 @@ export function BookingsList() {
             No bookings found
           </Typography>
           <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
-            {searchQuery
-              ? 'Try adjusting your search terms or filters.'
-              : 'Your bookings will appear here once you make a reservation.'}
+            {searchQuery ? 'Try adjusting your search terms or filters.' : 'Your bookings will appear here once you make a reservation.'}
           </Typography>
           {!searchQuery && (
             <Button
@@ -243,7 +233,7 @@ export function BookingsList() {
       ) : (
         <>
           <Grid container spacing={3}>
-            {bookings.map((booking) => (
+            {bookings.map(booking => (
               <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={booking.bookingReference}>
                 <BookingCard booking={booking} onUpdate={refetch} />
               </Grid>
@@ -269,11 +259,7 @@ export function BookingsList() {
       {/* Pagination */}
       {pagination && pagination.totalPages > 1 && (
         <Box sx={{ mt: 4 }}>
-          <Pagination
-            current={pagination.page}
-            total={pagination.totalPages}
-            onChange={setPage}
-          />
+          <Pagination current={pagination.page} total={pagination.totalPages} onChange={setPage} />
         </Box>
       )}
     </Box>

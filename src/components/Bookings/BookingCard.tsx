@@ -135,7 +135,7 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
         <Box
           sx={{
             p: 1.5,
-            bgcolor: 'action.hover',
+            bgcolor: theme.palette.background.default,
             borderRadius: 1.5,
             mb: 2,
           }}
@@ -164,16 +164,16 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
         <Box
           sx={{
             p: 1.5,
-            bgcolor: theme => theme.palette.mode === 'light' ? 'rgba(25, 118, 210, 0.08)' : 'rgba(144, 202, 249, 0.16)',
+            bgcolor: theme.palette.background.default,
             borderRadius: 1.5,
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
             border: 1,
-            borderColor: theme => theme.palette.mode === 'light' ? 'rgba(25, 118, 210, 0.2)' : 'rgba(144, 202, 249, 0.3)',
+            borderColor: theme.palette.divider,
           }}
         >
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="text.primary" fontWeight={500}>
             Total Amount:
           </Typography>
           <Typography variant="h6" fontWeight={700} color="primary.main">
@@ -199,7 +199,7 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
             Booking Details
           </Button>
           <Collapse in={expanded}>
-            <Box sx={{ mt: 1, p: 1.5, bgcolor: 'action.hover', borderRadius: 1 }}>
+            <Box sx={{ mt: 1, p: 1.5, bgcolor: theme.palette.background.default, borderRadius: 1 }}>
               <Typography variant="caption" color="text.secondary">
                 Booking Reference:
               </Typography>

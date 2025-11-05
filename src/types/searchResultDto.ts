@@ -68,10 +68,17 @@ export interface SearchResultChatDto {
     check_out: string;
     destination: string;
     guests: RoomOccupancyConfig;
-    tool: 'find_hotels_by_destination';
+    numberOfNights: number;
+    numberOfGuests: number;
     summery: string;
+    hotel_name?: string; // Optional: only for find_hotel_by_name
+    destinationPhoto?: {
+      previewURL: string;
+      webformatURL: string;
+      largeImageURL: string;
+    };
   };
-  data: SearchResultDto;
+  data: SearchResultDto | null;
 }
 
 /* --------------------------------------------------------------
