@@ -115,7 +115,7 @@ export const VirtualHotelList = memo(function VirtualHotelList({
     overscan: OVERSCAN,
     initialOffset: initialScrollState.scrollOffset,
     initialMeasurementsCache: initialScrollState.measurementsCache,
-    onChange: (instance) => {
+    onChange: instance => {
       // Debounce saving scroll state (only save after scrolling stops)
       const now = Date.now();
       lastScrollTime.current = now;

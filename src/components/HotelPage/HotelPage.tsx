@@ -14,6 +14,7 @@ import HotelAmenities from './HotelAmenities';
 import { getAmenityIcon } from '../../utils/amenityIconMapping';
 import HotelDescription from './HotelDescription';
 import { useScrollRestoration } from '../../hooks/useScrollRestoration';
+import DatePicker from './DatePicker';
 
 interface HotelPageProps {
   onBack?: () => void;
@@ -288,6 +289,7 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, checkIn, checkOut
             )}
           </Grid>
           <Grid size={{ xs: 12 }} sx={{ order: { xs: 4, md: 4 } }}>
+            <DatePicker />
             <OccupancyPicker value={guests} onChange={() => {}} />
             <RoomAvailability
               hid={hid}
