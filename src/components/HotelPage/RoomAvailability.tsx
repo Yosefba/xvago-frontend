@@ -134,7 +134,7 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
               letterSpacing: '-0.02em',
             }}
           >
-            Available rooms
+            Select your room
           </Typography>
           <Box
             sx={{

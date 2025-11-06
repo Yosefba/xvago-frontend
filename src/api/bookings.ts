@@ -85,11 +85,21 @@ export interface GetBookingsResponse {
   summary: BookingsSummary;
 }
 
+export interface CancelBookingResponse {
+  success: boolean;
+  bookingReference: string;
+  status: string;
+  refund: {
+    amount: string;
+    currency: string;
+    status: 'processed' | 'pending_manual_review' | 'not_applicable';
+  };
+  message: string;
+}
+
 // ============== API FUNCTIONS ==============
 
-export async function getUserBookings(
-  params: GetBookingsParams = {}
-): Promise<GetBookingsResponse> {
+export async function getUserBookings(params: GetBookingsParams = {}): Promise<GetBookingsResponse> {
   const queryParams = new URLSearchParams();
 
   if (params.filter) queryParams.append('filter', params.filter);
@@ -99,15 +109,14 @@ export async function getUserBookings(
   if (params.sortBy) queryParams.append('sortBy', params.sortBy);
   if (params.sortOrder) queryParams.append('sortOrder', params.sortOrder);
 
-  const { data } = await http.get<GetBookingsResponse>(
-    `/bookings/my-bookings?${queryParams.toString()}`
-  );
+  const { data } = await http.get<GetBookingsResponse>(`/bookings/my-bookings?${queryParams.toString()}`);
 
   return data;
 }
 
-export async function cancelBooking(bookingReference: string): Promise<void> {
-  await http.post(`/bookings/${bookingReference}/cancel`);
+export async function cancelBooking(bookingReference: string): Promise<CancelBookingResponse> {
+  const { data } = await http.post<CancelBookingResponse>(`/bookings/${bookingReference}/cancel`);
+  return data;
 }
 
 export async function downloadReceipt(bookingReference: string): Promise<Blob> {

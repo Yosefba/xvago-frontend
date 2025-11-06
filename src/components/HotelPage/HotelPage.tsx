@@ -129,7 +129,6 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, checkIn, checkOut
       id="test"
       sx={{
         color: 'text.primary',
-        backgroundColor: '#fafbfc',
         minHeight: '100vh',
       }}
     >
@@ -168,22 +167,14 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, checkIn, checkOut
 
           {/* Hotel Header - Full Width */}
           <Grid size={{ xs: 12 }} sx={{ order: { xs: 2, md: 2 } }}>
-            <Box
-              sx={{
-                borderRadius: { xs: 0, md: 3 },
-                overflow: 'hidden',
-                boxShadow: '0 1px 3px rgba(0, 0, 0, 0.06)',
-              }}
-            >
-              <HotelPageHeader
-                address={hotel.address}
-                name={hotel.name ?? ''}
-                rating={hotel.starRating}
-                distanceFromCenter=""
-                distanceFromLandmark=""
-                priceFrom={parseInt('0')}
-              />
-            </Box>
+            <HotelPageHeader
+              address={hotel.address}
+              name={hotel.name ?? ''}
+              rating={hotel.starRating}
+              distanceFromCenter=""
+              distanceFromLandmark=""
+              priceFrom={parseInt('0')}
+            />
           </Grid>
 
           {/* Content Section - Two Column Layout */}

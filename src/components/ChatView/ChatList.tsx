@@ -60,12 +60,12 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
   const [newChatTitle, setNewChatTitle] = useState('');
 
   const { pinnedChats, unpinnedChats } = useMemo(() => {
-    const pinned = chats.filter(c => c.isPinned).toSorted((c1, c2) =>
-      new Date(c2.finishedAt).getTime() - new Date(c1.finishedAt).getTime()
-    );
-    const unpinned = chats.filter(c => !c.isPinned).toSorted((c1, c2) =>
-      new Date(c2.finishedAt).getTime() - new Date(c1.finishedAt).getTime()
-    );
+    const pinned = chats
+      .filter(c => c.isPinned)
+      .toSorted((c1, c2) => new Date(c2.finishedAt).getTime() - new Date(c1.finishedAt).getTime());
+    const unpinned = chats
+      .filter(c => !c.isPinned)
+      .toSorted((c1, c2) => new Date(c2.finishedAt).getTime() - new Date(c1.finishedAt).getTime());
     return { pinnedChats: pinned, unpinnedChats: unpinned };
   }, [chats]);
 
@@ -170,15 +170,19 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
         onContextMenu={e => handleContextMenu(e, chat?.id)}
         sx={{
           borderRadius: 1.5,
-          marginY: 0.5,
-          px: 1.1,
-          py: 0.75,
+          marginY: 0.25,
+          px: 1,
+          py: 0.5,
           backgroundColor: isSelected ? alpha(theme.palette.primary.main, 0.08) : 'transparent',
 
           '&:hover': {
             backgroundColor: alpha(theme.palette.action.hover, isSelected ? 0.12 : 0.04),
+            color: theme.palette.text.primary,
             '& .chat-menu-button': {
               opacity: 1,
+            },
+            '& .MuiListItemText-primary': {
+              color: theme.palette.text.primary,
             },
           },
           '&:focus-visible': {
@@ -195,9 +199,10 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
           slotProps={{
             primary: {
               noWrap: true,
-              variant: 'body2',
-              fontWeight: 450,
-              color: isSelected ? 'primary' : 'text.primary',
+              variant: 'subtitle2',
+              fontWeight: 430,
+              fontSize: '.875rem',
+              color: 'text.secondary',
             },
             secondary: {
               variant: 'caption',
@@ -242,13 +247,12 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
    * ------------------------------------------------------------- */
   return (
     <Paper
-      elevation={0}
       sx={{
-        height: '100vh',
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
         backgroundColor: theme.palette.background.default,
+        borderRadius: 0,
       }}
     >
       {/* -------------------------------------------------
@@ -259,6 +263,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
           display: 'flex',
           alignItems: 'center',
           justifyContent: isExpanded ? 'space-between' : 'flex-end',
+          backgroundColor: theme.palette.background.default,
           p: 2,
         }}
       >
@@ -279,7 +284,6 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
           </Typography>
         </Button>
       </Box>
-      <Divider />
       <List
         className="scrollable hidden-bar"
         sx={{
@@ -435,15 +439,9 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
         </MenuItem>
         <MenuItem onClick={() => contextMenu && handlePinChat(contextMenu.chatId)}>
           <ListItemIcon>
-            {chats.find(c => c.id === contextMenu?.chatId)?.isPinned ? (
-              <UnpinIcon fontSize="small" />
-            ) : (
-              <PinIcon fontSize="small" />
-            )}
+            {chats.find(c => c.id === contextMenu?.chatId)?.isPinned ? <UnpinIcon fontSize="small" /> : <PinIcon fontSize="small" />}
           </ListItemIcon>
-          <Typography variant="body2">
-            {chats.find(c => c.id === contextMenu?.chatId)?.isPinned ? 'Unpin' : 'Pin'}
-          </Typography>
+          <Typography variant="body2">{chats.find(c => c.id === contextMenu?.chatId)?.isPinned ? 'Unpin' : 'Pin'}</Typography>
         </MenuItem>
         <Divider />
         <MenuItem

@@ -1,10 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Box, Container, Paper, Button, Grow, Typography } from '@mui/material';
-import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Components } from 'react-markdown';
 import { TbMessageCirclePlus } from 'react-icons/tb';
 import { useNavigate, useParams } from 'react-router-dom';
 import { chatApi } from '../../api/chatApi';
@@ -162,9 +160,8 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
             height: 36,
             border: '1px solid',
             borderColor: 'divider',
-            borderRadius: 2,
             boxShadow: '0 2px 4px 0 rgba(0,0,0,.05)',
-            mb: 5,
+            mb: 1,
             px: 2,
             '& .MuiButton-startIcon': {
               marginRight: 0.5,

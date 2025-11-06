@@ -42,7 +42,7 @@ export const FilterSidebar = memo(function FilterSidebar({
 }: FilterSidebarProps) {
   return (
     <Paper
-      elevation={0}
+      elevation={2}
       sx={{
         width: 280,
         minWidth: 280,
@@ -52,6 +52,8 @@ export const FilterSidebar = memo(function FilterSidebar({
         overflowY: 'auto',
         p: 3,
         position: 'relative',
+        borderRadius: 0,
+        backgroundColor: theme => theme.palette.background.elevated,
       }}
     >
       {/* Header */}

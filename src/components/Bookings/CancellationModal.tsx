@@ -1,6 +1,6 @@
 // src/components/Bookings/CancellationModal.tsx
 import React, { useState } from 'react';
-import { Booking, cancelBooking } from '../../api/bookings';
+import { Booking, cancelBooking, CancelBookingResponse } from '../../api/bookings';
 import { formatDate } from '../../utils/dateHelpers';
 
 interface CancellationModalProps {
@@ -14,16 +14,22 @@ export function CancellationModal({ booking, onClose, onSuccess }: CancellationM
   const cost = booking.cancellation.currentCancellationCost;
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [successResponse, setSuccessResponse] = useState<CancelBookingResponse | null>(null);
 
   const handleCancel = async () => {
     setIsProcessing(true);
     setError(null);
     try {
-      await cancelBooking(booking.bookingReference);
-      onSuccess();
-      onClose();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to cancel booking');
+      const response = await cancelBooking(booking.bookingReference);
+      setSuccessResponse(response);
+      // Wait 3 seconds to show success message before closing
+      setTimeout(() => {
+        onSuccess();
+        onClose();
+      }, 3000);
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.error || err.message || 'Failed to cancel booking. Please contact support.';
+      setError(errorMessage);
     } finally {
       setIsProcessing(false);
     }
@@ -126,40 +132,63 @@ export function CancellationModal({ booking, onClose, onSuccess }: CancellationM
           </div>
         )}
 
-        <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
-          <button
-            onClick={onClose}
-            disabled={isProcessing}
-            style={{
-              padding: '10px 20px',
-              borderRadius: '8px',
-              border: '1px solid #d1d5db',
-              backgroundColor: 'white',
-              color: '#374151',
-              fontWeight: 500,
-              cursor: isProcessing ? 'not-allowed' : 'pointer',
-              opacity: isProcessing ? 0.5 : 1,
-            }}
-          >
-            Keep Booking
-          </button>
-          <button
-            onClick={handleCancel}
-            disabled={isProcessing}
-            style={{
-              padding: '10px 20px',
-              borderRadius: '8px',
-              border: 'none',
-              backgroundColor: isFree ? '#10b981' : '#ef4444',
-              color: 'white',
-              fontWeight: 500,
-              cursor: isProcessing ? 'not-allowed' : 'pointer',
-              opacity: isProcessing ? 0.5 : 1,
-            }}
-          >
-            {isProcessing ? 'Processing...' : 'Confirm Cancellation'}
-          </button>
-        </div>
+        {successResponse && (
+          <div style={{ marginBottom: '16px', padding: '16px', backgroundColor: '#d1fae5', borderRadius: '8px', border: '2px solid #10b981' }}>
+            <h3 style={{ margin: '0 0 12px 0', color: '#065f46', fontSize: '1.125rem', fontWeight: 600 }}>
+              ✓ Booking Cancelled Successfully!
+            </h3>
+            <div style={{ color: '#065f46' }}>
+              <p style={{ margin: '4px 0', fontWeight: 500 }}>
+                Refund Amount: {successResponse.refund.amount} {successResponse.refund.currency}
+              </p>
+              <p style={{ margin: '4px 0', fontSize: '0.875rem' }}>
+                Status: {successResponse.refund.status === 'processed' ? 'Processed' :
+                         successResponse.refund.status === 'pending_manual_review' ? 'Pending Manual Review' :
+                         'Not Applicable'}
+              </p>
+              <p style={{ margin: '12px 0 4px 0', fontSize: '0.875rem', lineHeight: '1.5' }}>
+                {successResponse.message}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {!successResponse && (
+          <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
+            <button
+              onClick={onClose}
+              disabled={isProcessing}
+              style={{
+                padding: '10px 20px',
+                borderRadius: '8px',
+                border: '1px solid #d1d5db',
+                backgroundColor: 'white',
+                color: '#374151',
+                fontWeight: 500,
+                cursor: isProcessing ? 'not-allowed' : 'pointer',
+                opacity: isProcessing ? 0.5 : 1,
+              }}
+            >
+              Keep Booking
+            </button>
+            <button
+              onClick={handleCancel}
+              disabled={isProcessing}
+              style={{
+                padding: '10px 20px',
+                borderRadius: '8px',
+                border: 'none',
+                backgroundColor: isFree ? '#10b981' : '#ef4444',
+                color: 'white',
+                fontWeight: 500,
+                cursor: isProcessing ? 'not-allowed' : 'pointer',
+                opacity: isProcessing ? 0.5 : 1,
+              }}
+            >
+              {isProcessing ? 'Processing...' : 'Confirm Cancellation'}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -25,8 +25,9 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/authContext';
 import { useChat } from '../../context/ChatContext';
 import { ChatList } from '../ChatView/ChatList';
+import { CalendarDays } from 'lucide-react';
 
-const DrawerHeader = styled('div')(({ theme }) => ({
+const DrawerHeader = styled(Box)(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
   padding: theme.spacing(0, 1),
@@ -92,41 +93,32 @@ const DrawerContent: React.FC<DrawerProps> = ({ isExpanded, toggleSidebar, onIte
         <img src="/assets/pXvago-nbg.png" alt="Xvago Logo" style={{ width: '140px' }} />
         <Tooltip title="Collapse menu" placement="right">
           <IconButton onClick={toggleSidebar}>
-            <LuPanelRightOpen color={theme.palette.text.secondary} size={20} />
+            <LuPanelRightOpen color={theme.palette.text.secondary} size={22} />
           </IconButton>
         </Tooltip>
       </DrawerHeader>
 
-      <Divider />
-
       <ChatList isExpanded={isExpanded} onChatSelect={onChatSelect} />
-
-      <Divider />
 
       {/* My Bookings Section */}
       <Box sx={{ padding: theme.spacing(1), backgroundColor: theme.palette.background.default }}>
         {isExpanded ? (
           <NavButton
-            startIcon={<CalendarMonth />}
+            startIcon={<CalendarDays size={20} />}
             onClick={handleMyBookingsClick}
             fullWidth
-            sx={{ color: theme.palette.text.primary }}
+            sx={{ color: theme.palette.text.secondary }}
           >
             My Bookings
           </NavButton>
         ) : (
           <Tooltip title="My Bookings" placement="right">
-            <IconButton
-              onClick={handleMyBookingsClick}
-              sx={{ alignSelf: 'center', color: theme.palette.text.secondary }}
-            >
+            <IconButton onClick={handleMyBookingsClick} sx={{ alignSelf: 'center', color: theme.palette.text.secondary }}>
               <CalendarMonth />
             </IconButton>
           </Tooltip>
         )}
       </Box>
-
-      <Divider />
 
       {/* Authentication Section */}
       <Box sx={{ padding: theme.spacing(1), backgroundColor: theme.palette.background.default }}>
@@ -463,7 +455,6 @@ export const ResponsiveSidebar: React.FC<{
         sx={{
           '& .MuiDrawer-paper': {
             boxSizing: 'border-box',
-            backgroundColor: theme => theme.palette.background.default,
             border: 'none',
             transition: theme.transitions.create('width', {
               easing: theme.transitions.easing.sharp,

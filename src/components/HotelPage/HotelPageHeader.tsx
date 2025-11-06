@@ -50,12 +50,15 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       sx={{
+        borderRadius: { xs: 0, md: 3 },
+        boxShadow: 1,
         display: 'flex',
         flexDirection: { xs: 'column', md: 'row' },
         justifyContent: 'space-between',
         alignItems: { xs: 'stretch', md: 'center' },
         padding: { xs: '20px', sm: '24px', md: '28px 36px' },
-        backgroundColor: '#fff',
+        border: '1px solid',
+        borderColor: 'divider',
         width: '100%',
         maxWidth: '1400px',
         gap: { xs: 3, md: 2 },
@@ -382,37 +385,28 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
           </Tooltip>
 
           <Button
-            variant="contained"
             onClick={e => {
               e.stopPropagation();
               onShowRooms?.();
             }}
             aria-label="Show available rooms"
             disabled={isLoading}
+            variant="text"
             sx={{
               fontSize: { xs: '15px', sm: '16px' },
-              background: '#3b82f6',
-              color: '#ffffff',
               fontWeight: 600,
+              color: t => t.palette.text.primary,
               textTransform: 'none',
               padding: { xs: '12px 28px', sm: '14px 36px' },
-              borderRadius: '10px',
-              boxShadow: '0 2px 8px rgba(59, 130, 246, 0.2)',
-              flex: 1,
               minWidth: { xs: 'auto', sm: '160px' },
               transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+              boxShadow: 1,
+              border: '1px solid',
+              borderColor: 'divider',
               '&:hover': {
-                background: '#2563eb',
-                boxShadow: '0 4px 16px rgba(59, 130, 246, 0.3)',
-                transform: 'translateY(-2px)',
+                color: t => t.palette.primary.main,
               },
-              '&:active': {
-                transform: 'translateY(0)',
-              },
-              '&:focus-visible': {
-                outline: '2px solid #1976D2',
-                outlineOffset: '2px',
-              },
+
               '&.Mui-disabled': {
                 backgroundColor: '#e0e0e0',
                 color: '#9e9e9e',

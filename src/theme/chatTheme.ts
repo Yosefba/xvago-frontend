@@ -410,9 +410,9 @@ export const theme = createTheme({
           },
         },
         outlinedPrimary: {
-          borderWidth: 2,
+          borderWidth: 1,
           '&:hover': {
-            borderWidth: 2,
+            borderWidth: 1,
             backgroundColor: 'rgba(56, 144, 252, 0.04)',
           },
         },
