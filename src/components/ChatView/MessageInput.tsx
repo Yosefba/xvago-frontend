@@ -1,8 +1,5 @@
 // src/components/MessageInput.tsx
-import { IconButton, Box, Chip, Tooltip, Typography } from '@mui/material';
-import PauseIcon from '@mui/icons-material/Pause';
-import MicIcon from '@mui/icons-material/Mic';
-import CloseIcon from '@mui/icons-material/Close';
+import { Box } from '@mui/material';
 import { useState, useCallback, useRef, memo } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { chatApi } from '../../api/chatApi';
@@ -10,9 +7,11 @@ import { useChat } from '../../context/ChatContext';
 import { MessageStatus } from '../../types/chat';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { ArrowUp } from 'lucide-react';
 import { useAutocomplete } from '../../hooks/useAutocomplete';
 import { useVoiceRecorder } from '../../hooks/useVoiceRecorder';
+import { RecordingView } from './RecordingView';
+import { TextInputView } from './TextInputView';
+import { AutocompleteSuggestions } from './AutocompleteSuggestions';
 
 /**
  * MessageInput Component
@@ -189,7 +188,7 @@ export const MessageInput: React.FC = memo(() => {
    *  Press Enter (without Shift) → send
    * -------------------------------------------------------------- */
   const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent<HTMLDivElement>) => {
+    (e: React.KeyboardEvent) => {
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
         void handleSend();
@@ -321,14 +320,6 @@ export const MessageInput: React.FC = memo(() => {
     }
   }, [recordingState, stopRecording, startRecording, handleVoiceSend]);
 
-  /** --------------------------------------------------------------
-   *  Format recording duration (seconds to MM:SS)
-   * -------------------------------------------------------------- */
-  const formatDuration = (seconds: number): string => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  };
 
   return (
     <Box
@@ -375,312 +366,32 @@ export const MessageInput: React.FC = memo(() => {
         {/* Input Area */}
         <AnimatePresence mode="wait">
           {recordingState === 'recording' ? (
-            <motion.div
-              key="recording"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              style={{ width: '100%' }}
-            >
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 1.5,
-                  p: 1.5,
-                }}
-              >
-                {/* Cancel Button */}
-                <motion.div
-                  initial={{ scale: 0, opacity: 0 }}
-                  animate={{
-                    scale: 1,
-                    opacity: 1,
-                    transition: {
-                      type: 'spring',
-                      stiffness: 300,
-                      damping: 25,
-                      delay: 0.05,
-                    },
-                  }}
-                >
-                  <IconButton
-                    onClick={cancelRecording}
-                    size="small"
-                    sx={{
-                      p: 1.25,
-                      borderRadius: '12px',
-                      color: 'text.secondary',
-                      transition: 'background-color 0.2s ease',
-                      '&:hover': {
-                        backgroundColor: 'rgba(0, 0, 0, 0.06)',
-                      },
-                    }}
-                    aria-label="Cancel recording"
-                  >
-                    <CloseIcon sx={{ width: 20, height: 20 }} />
-                  </IconButton>
-                </motion.div>
-
-                {/* Recording Waveform Indicator */}
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.1 }}
-                  style={{
-                    flex: 1,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    paddingLeft: '8px',
-                  }}
-                >
-                  {[...Array(20)].map((_, i) => (
-                    <motion.div
-                      key={i}
-                      animate={{
-                        height: [8, Math.random() * 24 + 8, 8],
-                      }}
-                      transition={{
-                        duration: 0.8,
-                        repeat: Infinity,
-                        delay: i * 0.05,
-                        ease: 'easeInOut',
-                      }}
-                      style={{
-                        width: '4px',
-                        height: 8,
-                        backgroundColor: '#ef4444',
-                        borderRadius: '9999px',
-                      }}
-                    />
-                  ))}
-                  <Typography
-                    sx={{
-                      ml: 1,
-                      fontSize: '0.875rem',
-                      color: 'text.secondary',
-                      minWidth: 40,
-                    }}
-                  >
-                    {formatDuration(recordingDuration)}
-                  </Typography>
-                </motion.div>
-
-                {/* Send Button */}
-                <motion.div
-                  initial={{ scale: 0, opacity: 0 }}
-                  animate={{
-                    scale: 1,
-                    opacity: 1,
-                    transition: {
-                      type: 'spring',
-                      stiffness: 300,
-                      damping: 25,
-                      delay: 0.05,
-                    },
-                  }}
-                >
-                  <IconButton
-                    onClick={handleVoiceClick}
-                    size="small"
-                    sx={{
-                      p: 1.25,
-                      borderRadius: '12px',
-                      backgroundColor: 'rgba(0, 0, 0, 0.9)',
-                      color: 'white',
-                      transition: 'all 0.2s ease',
-                      '&:hover': {
-                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
-                        transform: 'scale(1.05)',
-                      },
-                      '&:active': {
-                        transform: 'scale(0.95)',
-                      },
-                    }}
-                    aria-label="Send voice message"
-                  >
-                    <ArrowUp size={20} />
-                  </IconButton>
-                </motion.div>
-              </Box>
-            </motion.div>
+            <RecordingView
+              recordingDuration={recordingDuration}
+              onCancel={cancelRecording}
+              onSend={handleVoiceClick}
+            />
           ) : (
-            <motion.div
-              key="input"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              style={{ width: '100%' }}
-            >
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'flex-end',
-                  gap: 1,
-                  p: 1,
-                }}
-              >
-                {/* Text Input */}
-                <Box
-                  sx={{
-                    flex: 1,
-                    minHeight: { xs: 44, sm: 44, md: 44 },
-                    maxHeight: 128,
-                    overflow: 'auto',
-                  }}
-                >
-                  <Box
-                    component="textarea"
-                    value={text}
-                    onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setText(e.target.value)}
-                    onKeyDown={handleKeyDown}
-                    disabled={sending}
-                    placeholder="Message Xvago"
-                    rows={1}
-                    sx={{
-                      width: '100%',
-                      resize: 'none',
-                      backgroundColor: 'transparent',
-                      outline: 'none',
-                      border: 'none',
-                      color: 'text.primary',
-                      fontSize: { xs: '0.9rem', sm: '0.95rem', md: '0.95rem' },
-                      lineHeight: 1.5,
-                      py: 1.5,
-                      px: 1,
-                      fontFamily: 'inherit',
-                      '&::placeholder': {
-                        color: 'text.disabled',
-                        opacity: 0.6,
-                      },
-                      '&:disabled': {
-                        color: 'text.disabled',
-                      },
-                    }}
-                  />
-                </Box>
-
-                {/* Voice/Send Button */}
-                <AnimatePresence mode="wait">
-                  {!text.trim() && !sending ? (
-                    <motion.div
-                      key="voice"
-                      initial={{ scale: 0.8, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      exit={{ scale: 0.8, opacity: 0 }}
-                      transition={{ duration: 0.15 }}
-                    >
-                      <Tooltip title={recordingError || 'Send voice message'}>
-                        <IconButton
-                          onClick={handleVoiceClick}
-                          disabled={recordingState === 'processing'}
-                          size="small"
-                          sx={{
-                            p: 1.25,
-                            borderRadius: '12px',
-                            color: 'text.secondary',
-                            transition: 'background-color 0.2s ease',
-                            '&:hover': {
-                              backgroundColor: 'rgba(0, 0, 0, 0.06)',
-                            },
-                          }}
-                          aria-label="Start voice recording"
-                        >
-                          <MicIcon sx={{ width: 20, height: 20 }} />
-                        </IconButton>
-                      </Tooltip>
-                    </motion.div>
-                  ) : (
-                    <motion.div
-                      key="send"
-                      initial={{ scale: 0.8, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      exit={{ scale: 0.8, opacity: 0 }}
-                      transition={{ duration: 0.15 }}
-                    >
-                      <IconButton
-                        onClick={sending ? handlePause : handleSend}
-                        disabled={!sending && !text.trim()}
-                        size="small"
-                        sx={{
-                          p: 1.25,
-                          borderRadius: '12px',
-                          backgroundColor: sending || text.trim() ? 'rgba(0, 0, 0, 0.9)' : 'rgba(0, 0, 0, 0.3)',
-                          color: 'white',
-                          transition: 'all 0.2s ease',
-                          '&:hover': {
-                            backgroundColor: sending || text.trim() ? 'rgba(0, 0, 0, 0.8)' : 'rgba(0, 0, 0, 0.3)',
-                            transform: 'scale(1.05)',
-                          },
-                          '&:active': {
-                            transform: 'scale(0.95)',
-                          },
-                          '&.Mui-disabled': {
-                            backgroundColor: 'rgba(0, 0, 0, 0.3)',
-                            color: 'white',
-                          },
-                        }}
-                        aria-label={sending ? 'Pause stream' : 'Send message'}
-                      >
-                        {sending ? <PauseIcon sx={{ width: 20, height: 20 }} /> : <ArrowUp size={20} />}
-                      </IconButton>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </Box>
-            </motion.div>
+            <TextInputView
+              text={text}
+              sending={sending}
+              recordingState={recordingState}
+              recordingError={recordingError}
+              onTextChange={setText}
+              onKeyDown={handleKeyDown}
+              onSend={handleSend}
+              onPause={handlePause}
+              onVoiceClick={handleVoiceClick}
+            />
           )}
         </AnimatePresence>
 
         {/* Autocomplete suggestions - inside border container */}
-        <Box minHeight={40}>
-          {suggestions.length > 0 && !sending && (
-            <Box
-              sx={{
-                display: 'flex',
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                gap: 1,
-                px: 1.5,
-                pb: 1,
-              }}
-            >
-              {suggestions.map((suggestion, index) => (
-                <Chip
-                  key={index}
-                  label={suggestion}
-                  size="small"
-                  onClick={() => handleSuggestionClick(suggestion)}
-                  sx={{
-                    height: 32,
-                    borderRadius: 2.5,
-                    fontSize: '0.8rem',
-                    fontWeight: 500,
-                    backgroundColor: 'rgba(0, 0, 0, 0.05)',
-                    color: 'text.secondary',
-                    border: '1px solid rgba(0, 0, 0, 0.1)',
-                    cursor: 'pointer',
-                    transition: 'all 0.2s ease',
-                    '&:hover': {
-                      backgroundColor: 'primary.main',
-                      color: 'white',
-                      borderColor: 'primary.main',
-                      transform: 'translateY(-1px)',
-                      boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
-                    },
-                    '& .MuiChip-label': {
-                      px: 2,
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                    },
-                  }}
-                />
-              ))}
-            </Box>
-          )}
-        </Box>
+        <AutocompleteSuggestions
+          suggestions={suggestions}
+          sending={sending}
+          onSuggestionClick={handleSuggestionClick}
+        />
       </Box>
     </Box>
   );

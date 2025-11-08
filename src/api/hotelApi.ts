@@ -54,7 +54,7 @@ export const getSearchPage = async (
   page: number,
   pageSize: number = 20,
   filters?: HotelFilters,
-  token?: string
+  token?: string,
 ): Promise<SearchResultDto> => {
   const headers: Record<string, string> = {};
   if (token) headers['Authorization'] = `Bearer ${token}`;
@@ -106,7 +106,6 @@ export const getHotelPage = async (
     withCredentials: true,
   });
 
-  console.log(resp.data, args);
   return resp.data;
 };
 

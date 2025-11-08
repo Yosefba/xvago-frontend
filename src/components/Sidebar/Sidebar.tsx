@@ -336,7 +336,7 @@ export const ResponsiveSidebar: React.FC<{
               whiteSpace: 'nowrap',
             }}
           >
-            {pageTitle || selectedChat?.title || 'New Chat'}
+            {pageTitle || selectedChat?.title}
           </Typography>
         </Box>
 

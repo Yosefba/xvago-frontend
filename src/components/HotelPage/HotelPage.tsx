@@ -57,14 +57,12 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBook }) => {
     }
 
     const hid = Number(hotelId);
-    if (Number.isNaN(hid) || !checkIn || !checkOut) return;
+    if (Number.isNaN(hid)) return;
 
     let abort = false;
     setLoading(true);
     getHotelPage({
       hid,
-      checkin: checkIn,
-      checkout: checkOut,
       guests,
     })
       .then(r => {
@@ -77,7 +75,7 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBook }) => {
     return () => {
       abort = true;
     };
-  }, [hotelId, checkIn, checkOut]);
+  }, [hotelId]);
 
   if (loading || !hotel) {
     console.log(loading, hotel);
