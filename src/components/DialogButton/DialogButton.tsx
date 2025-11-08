@@ -13,6 +13,7 @@ import { SearchResultDto } from '../../types/searchResultDto';
 import { RoomOccupancyConfig } from '../../types/general';
 import { theme } from '../../theme/chatTheme';
 import { ArrowLeft, X } from 'lucide-react';
+import { useSearch } from '../../context/SearchContext';
 
 // Lazy load PaymentForm to reduce initial bundle size
 const PaymentForm = React.lazy(() => import('../PaymentForm').then(mod => ({ default: mod.PaymentForm })));
@@ -94,6 +95,32 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
 
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { updateSearchParams } = useSearch();
+
+  // Store the base search params from metadata (original search)
+  // This can be updated from the hotel list when pickers are added there
+  const baseSearchParamsRef = React.useRef({
+    checkIn: metadata.check_in ? new Date(metadata.check_in) : null,
+    checkOut: metadata.check_out ? new Date(metadata.check_out) : null,
+    guests: metadata.guests,
+  });
+
+  // Function to update base search params (useful for hotel list pickers in the future)
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const updateBaseSearchParams = React.useCallback((params: {
+    dateRange?: { checkIn: Date | null; checkOut: Date | null };
+    occupancy?: RoomOccupancyConfig;
+  }) => {
+    if (params.dateRange) {
+      baseSearchParamsRef.current.checkIn = params.dateRange.checkIn;
+      baseSearchParamsRef.current.checkOut = params.dateRange.checkOut;
+    }
+    if (params.occupancy) {
+      baseSearchParamsRef.current.guests = params.occupancy;
+    }
+    // Also update the SearchContext
+    updateSearchParams(params);
+  }, [updateSearchParams]);
 
   const {
     open,
@@ -196,6 +223,33 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
     if (hotelId) return 'detail';
     return 'list';
   }, [hotelId, isPaymentPage, rateHash]);
+
+  // Reset to base search params when dialog opens or when navigating between views
+  const resetToBaseSearch = React.useCallback(() => {
+    updateSearchParams({
+      dateRange: {
+        checkIn: baseSearchParamsRef.current.checkIn,
+        checkOut: baseSearchParamsRef.current.checkOut,
+      },
+      occupancy: baseSearchParamsRef.current.guests,
+    });
+  }, [updateSearchParams]);
+
+  // Sync metadata with SearchContext when dialog opens
+  React.useEffect(() => {
+    if (open) {
+      resetToBaseSearch();
+    }
+  }, [open, resetToBaseSearch]);
+
+  // Reset search params when navigating back to list or when hotelId changes
+  // This ensures that manual changes on one hotel page don't carry over to another
+  React.useEffect(() => {
+    if (open && viewState !== 'payment') {
+      // Reset when switching between hotels or going back to list
+      resetToBaseSearch();
+    }
+  }, [hotelId, viewState, open, resetToBaseSearch]);
 
   // No useEffects for prebook/createBooking - PaymentFormWrapper will handle it
 
@@ -366,6 +420,9 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
               hasFilters={hasFilters}
               onFilterChange={updateFilter}
               onClearFilters={clearFilters}
+              // TODO: When adding DatePicker/OccupancyPicker to HotelList in the future,
+              // call updateBaseSearchParams() when user changes dates/occupancy
+              // This will update the base params so changes persist across hotel navigation
             />
           )}
 
@@ -376,9 +433,6 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
                 setLocalRateHash(hash);
                 navigateToPayment(hash);
               }}
-              checkIn={metadata.check_in}
-              checkOut={metadata.check_out}
-              guests={metadata.guests}
             />
           )}
 

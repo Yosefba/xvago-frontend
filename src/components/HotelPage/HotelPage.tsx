@@ -5,7 +5,6 @@ import { useParams } from 'react-router-dom';
 import { getHotelPage } from '../../api/hotelApi';
 import HotelMapPreview from './Maps/MapboxLocationMap';
 import { HotelPageDto } from '../../types/hotelPageDto';
-import { RoomOccupancyConfig } from '../../types/general';
 import ImageGallery from './ImageGallery';
 import HotelPageHeader from './HotelPageHeader';
 import { RoomAvailability } from './RoomAvailability';
@@ -15,17 +14,19 @@ import { getAmenityIcon } from '../../utils/amenityIconMapping';
 import HotelDescription from './HotelDescription';
 import { useScrollRestoration } from '../../hooks/useScrollRestoration';
 import DatePicker from './DatePicker';
+import { useSearch } from '../../context/SearchContext';
 
 interface HotelPageProps {
   onBack?: () => void;
   onBook?: (hash: string) => void;
   loading?: boolean;
-  checkIn: string;
-  checkOut: string;
-  guests: RoomOccupancyConfig;
 }
 
-const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, checkIn, checkOut, guests }) => {
+const HotelPage: React.FC<HotelPageProps> = ({ onBook }) => {
+  const { occupancy, getCheckInString, getCheckOutString } = useSearch();
+  const checkIn = getCheckInString() ?? '';
+  const checkOut = getCheckOutString() ?? '';
+  const guests = occupancy;
   const { hotelId } = useParams<{
     hotelId: string;
   }>();
@@ -203,7 +204,7 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, checkIn, checkOut
               </Box>
             </Box>
           </Grid>
-          <Grid size={{ xs: 12, md: 4 }} sx={{ order: { xs: 5, md: 4 } }}>
+          <Grid size={{ xs: 12, md: 4 }} sx={{ order: { xs: 4, md: 4 } }}>
             {/* Amenities Preview */}
             {hotel?.amenities && hotel.amenities.length > 0 && (
               <Box
@@ -289,8 +290,21 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBack, onBook, checkIn, checkOut
             )}
           </Grid>
           <Grid size={{ xs: 12 }} sx={{ order: { xs: 4, md: 4 } }}>
-            <DatePicker />
-            <OccupancyPicker value={guests} onChange={() => {}} />
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: { xs: 'column', md: 'row' },
+                gap: 2,
+                mb: 3,
+              }}
+            >
+              <Box sx={{ flex: { xs: '1 1 auto', md: '1 1 60%' } }}>
+                <DatePicker />
+              </Box>
+              <Box sx={{ flex: { xs: '1 1 auto', md: '1 1 40%' } }}>
+                <OccupancyPicker />
+              </Box>
+            </Box>
             <RoomAvailability
               hid={hid}
               checkIn={checkIn}

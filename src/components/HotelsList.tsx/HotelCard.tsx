@@ -102,14 +102,13 @@ export const HotelCard = memo(
                 <Typography variant="body2" sx={{ color: '#64748b', mb: 0.5, fontSize: '0.875rem' }}>
                   {hotel.address}
                 </Typography>
-                {/* <Typography variant="body2" sx={{ color: '#94a3b8', fontSize: '0.875rem' }}>
-                {hotel.distance_from_center}km from the Prague center
-              </Typography>
-              {hotel.distance_description && (
-                <Typography variant="body2" sx={{ color: '#94a3b8', fontSize: '0.875rem' }}>
-                  {hotel.distance_description}
-                </Typography>
-              )} */}
+                {hotel.distanceToCenter && (
+                  <Typography variant="body2" sx={{ color: '#94a3b8', fontSize: '0.875rem' }}>
+                    {hotel.distanceToCenter < 1000
+                      ? `${hotel.distanceToCenter}m from city center`
+                      : `${(hotel.distanceToCenter / 1000).toFixed(1)}km from city center`}
+                  </Typography>
+                )}
               </Box>
 
               <Box

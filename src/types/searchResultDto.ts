@@ -94,6 +94,9 @@ export interface HotelDto {
   /** Hotel name the UI may show. */
   name?: string;
 
+  /** Hotel type/kind (e.g., "hotel", "apartment", "resort"). */
+  kind?: string;
+
   /** Short list of the most important amenities (e.g. "non‑smoking", "balcony"). */
   features: string[];
 
@@ -112,6 +115,9 @@ export interface HotelDto {
   starRating: number;
 
   address: string;
+
+  /** Distance to city center in meters (optional). */
+  distanceToCenter?: number;
 
   /** Meal plan for the cheapest rate (e.g. "nomeal", "breakfast", "all_inclusive"). */
   meal: string;

@@ -2,10 +2,9 @@ import React, { useState } from 'react';
 import { Box, Typography, Paper, IconButton, Button, Popover, Select, MenuItem, Divider, useMediaQuery, useTheme } from '@mui/material';
 import { People, ChildCare, Add, Remove, Close, ExpandMore } from '@mui/icons-material';
 import { RoomOccupancy, RoomOccupancyConfig } from '../../types/general';
+import { useSearch } from '../../context/SearchContext';
 
 interface OccupancyPickerProps {
-  value: RoomOccupancyConfig;
-  onChange: (config: RoomOccupancyConfig) => void;
   maxRooms?: number;
   maxAdultsPerRoom?: number;
   maxChildrenPerRoom?: number;
@@ -15,15 +14,15 @@ interface OccupancyPickerProps {
 /**
  * OccupancyPicker - A complete room occupancy selector
  * Allows users to configure multiple rooms with adults and children
+ * Now uses SearchContext for global state management
  */
 export const OccupancyPicker: React.FC<OccupancyPickerProps> = ({
-  value,
-  onChange,
   maxRooms = 5,
   maxAdultsPerRoom = 10,
   maxChildrenPerRoom = 6,
   maxChildAge = 17,
 }) => {
+  const { occupancy: value, setOccupancy: onChange } = useSearch();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);

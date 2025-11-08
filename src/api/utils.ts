@@ -20,6 +20,7 @@ export function parseSseChunk(chunk: string, leftover: string): { events: string
 /**
  * Extract the useful payload from a single SSE event.
  * Returns:
+ *   - {type:'transcription', transcription:string} for voice message transcription
  *   - {type:'token', token:string} for normal data frames
  *   - {type:'done'} when the server sends event: done
  *   - {type:'error', message:string} for error events
@@ -28,7 +29,7 @@ export function parseSseChunk(chunk: string, leftover: string): { events: string
  */
 export function decodeSseEvent(
     event: string,
-): { type: string; token?: string; errorMessage?: string; message?: Message; title?: string; status?: string; statusMessage?: string } | null {
+): { type: string; token?: string; errorMessage?: string; message?: Message; title?: string; status?: string; statusMessage?: string; transcription?: string } | null {
     // Remove any trailing newline characters
     const lines = event.split(/\r?\n/).filter(Boolean);
 
@@ -72,7 +73,20 @@ export function decodeSseEvent(
         }
     }
 
-    // 4️⃣  DATA event – the normal token payload
+    // 4️⃣  TRANSCRIPTION event – voice message transcription
+    if (eventName === 'transcription') {
+        try {
+            const payload = JSON.parse(rawData);
+            return {
+                type: 'transcription',
+                transcription: payload.text || payload.transcription
+            };
+        } catch {
+            return { type: 'transcription', transcription: rawData };
+        }
+    }
+
+    // 5️⃣  DATA event – the normal token payload
     if (rawData) {
         try {
             // The server sends `{ token: "..." }`
