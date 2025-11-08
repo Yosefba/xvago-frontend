@@ -1,0 +1,6 @@
+name = "orange-sun-a60d"
+compatibility_date = "2025-11-08"
+main = "src/index.js"
+
+# For Pages deployments (if using Cloudflare Pages)
+pages_build_output_dir = "dist"
