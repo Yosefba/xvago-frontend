@@ -4,6 +4,7 @@ import { Box, Typography, Button, Badge, IconButton, Divider, Fab } from '@mui/m
 import CloseIcon from '@mui/icons-material/Close';
 import ClearIcon from '@mui/icons-material/Clear';
 import { HotelFilters, AvailableFilters } from '../../types/searchResultDto';
+import { HotelNameFilter } from './HotelNameFilter';
 import { PriceRangeFilter } from './PriceRangeFilter';
 import { StarRatingFilter } from './StarRatingFilter';
 import { PropertyTypeFilter } from './PropertyTypeFilter';
@@ -201,6 +202,10 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
             >
               {availableFilters ? (
                 <>
+                  {/* Hotel Name Search */}
+                  <HotelNameFilter filters={filters} onFilterChange={onFilterChange} />
+                  <Divider sx={{ my: 3 }} />
+
                   {/* Property Type */}
                   {availableFilters.kinds.length > 0 && (
                     <>

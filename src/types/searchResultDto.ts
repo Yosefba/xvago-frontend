@@ -4,6 +4,7 @@ import { RoomOccupancyConfig } from './general';
  * Filter types for hotel search
  * -------------------------------------------------------------- */
 export interface HotelFilters {
+  hotelName?: string;
   kind?: string;
   minStarRating?: string;
   maxStarRating?: string;

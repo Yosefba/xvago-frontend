@@ -3,6 +3,7 @@ import { Box, Typography, Button, Divider, Skeleton, Paper, Badge } from '@mui/m
 import FilterListIcon from '@mui/icons-material/FilterList';
 import ClearIcon from '@mui/icons-material/Clear';
 import { HotelFilters, AvailableFilters } from '../../types/searchResultDto';
+import { HotelNameFilter } from './HotelNameFilter';
 import { PriceRangeFilter } from './PriceRangeFilter';
 import { StarRatingFilter } from './StarRatingFilter';
 import { PropertyTypeFilter } from './PropertyTypeFilter';
@@ -112,6 +113,10 @@ export const FilterSidebar = memo(function FilterSidebar({
         </>
       ) : availableFilters ? (
         <>
+          {/* Hotel Name Search */}
+          <HotelNameFilter filters={filters} onFilterChange={onFilterChange} />
+          <Divider sx={{ my: 3 }} />
+
           {/* Property Type */}
           {availableFilters.kinds.length > 0 && (
             <>
