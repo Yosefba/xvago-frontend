@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Box, Typography, Paper, Fade, Slide, alpha, useTheme } from '@mui/material';
 import { Info } from 'lucide-react';
 
 interface DescriptionItem {
@@ -11,6 +12,7 @@ interface HotelDescriptionProps {
 }
 
 const HotelDescription: React.FC<HotelDescriptionProps> = ({ description }) => {
+  const theme = useTheme();
   const [visibleSections, setVisibleSections] = useState<Set<number>>(new Set());
   const [activeSection, setActiveSection] = useState<number>(0);
   const [isSticky, setIsSticky] = useState(false);
@@ -78,153 +80,350 @@ const HotelDescription: React.FC<HotelDescriptionProps> = ({ description }) => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [description]);
 
-  const mockDescription: DescriptionItem[] = description || [
-    {
-      title: 'Welcome to Paradise',
-      paragraphs: [
-        'Experience luxury redefined in our five-star resort nestled in the heart of paradise. Every corner of our property has been designed with your comfort and delight in mind.',
-        'From the moment you arrive, our dedicated staff ensures your stay is nothing short of extraordinary.',
-      ],
-    },
-    {
-      title: 'World-Class Amenities',
-      paragraphs: [
-        'Indulge in our state-of-the-art spa, Olympic-sized infinity pool, and fully-equipped fitness center. Our facilities are designed to cater to both relaxation and recreation.',
-        'Enjoy complimentary high-speed WiFi throughout the property, 24-hour room service, and concierge services to make your stay seamless.',
-      ],
-    },
-    {
-      title: 'Culinary Excellence',
-      paragraphs: [
-        'Savor internationally-inspired cuisine at our award-winning restaurants. Our master chefs use only the finest locally-sourced ingredients to create unforgettable dining experiences.',
-        'From casual poolside dining to elegant fine dining, we offer diverse culinary options to satisfy every palate.',
-      ],
-    },
-    {
-      title: 'Prime Location',
-      paragraphs: [
-        "Situated just minutes from the city's main attractions, our hotel offers the perfect balance of tranquility and accessibility.",
-        'Explore nearby beaches, shopping districts, and cultural landmarks, all within easy reach of our property.',
-      ],
-    },
-  ];
+  const displayDescription = description;
 
-  const displayDescription = mockDescription;
+  if (!displayDescription || displayDescription.length === 0) {
+    return null;
+  }
 
   return (
-    <div
+    <Paper
       ref={containerRef}
-      className="relative rounded-none md:rounded-3xl bg-gray-50 border border-gray-200 overflow-hidden transition-all duration-300"
+      elevation={0}
+      sx={{
+        position: 'relative',
+        borderRadius: { xs: 0, md: 3 },
+        border: `1px solid ${alpha(theme.palette.primary.main, 0.1)}`,
+        borderColor: 'divider',
+        overflow: 'hidden',
+        transition: 'all 0.3s',
+      }}
     >
-      {/* Main Header with gradient */}
-      <div
+      {/* Main Header with glossy gradient */}
+      <Box
         ref={headerRef}
-        className={`relative p-4 sm:p-6 md:p-8 bg-gradient-to-br from-indigo-500 via-purple-500 to-purple-600 overflow-hidden transition-all duration-300 ${
-          isSticky ? 'shadow-2xl' : ''
-        }`}
+        sx={{
+          position: 'relative',
+          p: { xs: 2, sm: 3, md: 3 },
+          background: `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.08)} 0%, ${alpha(
+            theme.palette.secondary.main,
+            0.03,
+          )} 50%, ${alpha(theme.palette.primary.main, 0.1)} 100%)`,
+          backdropFilter: 'blur(10px)',
+          overflow: 'hidden',
+          transition: 'all 0.3s',
+          boxShadow: isSticky ? 20 : `0 2px 12px ${alpha(theme.palette.primary.main, 0.04)}`,
+          borderBottom: `1px solid ${alpha(theme.palette.primary.main, 0.06)}`,
+          '&::before': {
+            content: '""',
+            position: 'absolute',
+            inset: 0,
+            background: `radial-gradient(circle at 30% 20%, ${alpha(theme.palette.common.white, 0.2)} 0%, transparent 50%)`,
+            pointerEvents: 'none',
+          },
+          '&::after': {
+            content: '""',
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            height: '50%',
+            background: `linear-gradient(180deg, ${alpha(theme.palette.common.white, 0.08)} 0%, transparent 100%)`,
+            pointerEvents: 'none',
+          },
+        }}
       >
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.15),transparent_50%)]"></div>
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_50%,rgba(255,255,255,0.1),transparent_50%)]"></div>
-
-        <h2 className="relative text-xl sm:text-2xl md:text-3xl font-bold text-white tracking-tight flex items-center gap-2 sm:gap-3">
-          <Info size={24} className="sm:w-7 sm:h-7 flex-shrink-0 drop-shadow-lg" strokeWidth={2.5} />
-          <span className="drop-shadow-lg">About This Hotel</span>
-        </h2>
-      </div>
+        <Typography
+          variant="h4"
+          sx={{
+            position: 'relative',
+            fontWeight: 700,
+            letterSpacing: '-0.025em',
+            display: 'flex',
+            alignItems: 'center',
+            gap: { xs: 1, sm: 1.5 },
+            filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.1))',
+          }}
+        >
+          About This Hotel
+        </Typography>
+      </Box>
 
       {/* Sticky Dynamic Header */}
-      <div
-        className={`sticky top-0 z-10 transition-all duration-300 ${
-          isSticky ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-full pointer-events-none'
-        }`}
-      >
-        <div className="bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600 px-4 sm:px-6 md:px-8 py-3 sm:py-4 shadow-lg backdrop-blur-sm">
-          <div className="flex items-center gap-3 sm:gap-4">
-            <div className="flex-1">
-              <h3 className="text-sm sm:text-base md:text-lg font-semibold text-white tracking-tight truncate">
+      <Slide direction="down" in={isSticky} mountOnEnter unmountOnExit>
+        <Box
+          sx={{
+            position: 'sticky',
+            top: 0,
+            zIndex: 10,
+            background: `linear-gradient(90deg, ${alpha(theme.palette.primary.main, 0.15)} 0%, ${alpha(
+              theme.palette.secondary.main,
+              0.15,
+            )} 50%, ${alpha(theme.palette.primary.main, 0.15)} 100%)`,
+            backdropFilter: 'blur(8px)',
+            px: { xs: 2, sm: 3, md: 4 },
+            py: { xs: 1.5, sm: 2 },
+            boxShadow: 2,
+          }}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1.5, sm: 2 } }}>
+            <Box sx={{ flex: 1 }}>
+              <Typography
+                variant="h6"
+                sx={{
+                  fontSize: { xs: '0.875rem', sm: '1rem', md: '1.125rem' },
+                  fontWeight: 600,
+                  color: theme.palette.primary.main,
+                  letterSpacing: '-0.025em',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
                 {displayDescription[activeSection]?.title}
-              </h3>
-            </div>
-            <div className="flex items-center gap-1.5 sm:gap-2">
+              </Typography>
+            </Box>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
               {displayDescription.map((_, index) => (
-                <div
+                <Box
                   key={index}
-                  className={`transition-all duration-300 rounded-full ${
-                    index === activeSection
-                      ? 'w-6 sm:w-8 h-1.5 sm:h-2 bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]'
-                      : 'w-1.5 sm:w-2 h-1.5 sm:h-2 bg-white/40 hover:bg-white/60'
-                  }`}
+                  sx={{
+                    transition: 'all 0.3s',
+                    borderRadius: '100px',
+                    width: index === activeSection ? { xs: 24, sm: 32 } : { xs: 6, sm: 8 },
+                    height: { xs: 6, sm: 8 },
+                    bgcolor: index === activeSection ? theme.palette.primary.main : alpha(theme.palette.primary.main, 0.3),
+                    boxShadow: index === activeSection ? `0 0 8px ${alpha(theme.palette.primary.main, 0.6)}` : 'none',
+                    '&:hover': {
+                      bgcolor: index === activeSection ? theme.palette.primary.main : alpha(theme.palette.primary.main, 0.5),
+                    },
+                  }}
                 />
               ))}
-            </div>
-          </div>
-        </div>
-      </div>
+            </Box>
+          </Box>
+        </Box>
+      </Slide>
 
       {/* Content */}
-      <div className="p-4 sm:p-6 md:p-8">
+      <Box sx={{ p: { xs: 2, sm: 3, md: 4 } }}>
         {Array.isArray(displayDescription) && displayDescription.length > 0 ? (
-          <div className="flex flex-col gap-4 sm:gap-6">
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 2, sm: 3 } }}>
             {displayDescription.map((d: DescriptionItem, index) => (
-              <div
+              <Box
                 key={index}
-                ref={el => {
+                ref={(el: HTMLDivElement | null) => {
                   sectionRefs.current[index] = el;
                 }}
-                className={`transition-all duration-700 ease-out ${
-                  visibleSections.has(index) ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-                }`}
               >
-                {/* Section Card */}
-                <div className="group relative p-4 sm:p-5 md:p-6 rounded-xl sm:rounded-2xl bg-white border border-gray-200 shadow-sm hover:shadow-xl hover:border-indigo-200 hover:-translate-y-1 transition-all duration-300 overflow-hidden">
-                  {/* Animated left border */}
-                  <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-indigo-500 via-purple-500 to-purple-600 scale-y-0 group-hover:scale-y-100 transition-transform duration-500 origin-top"></div>
+                <Fade in={visibleSections.has(index)} timeout={700} style={{ transitionDelay: visibleSections.has(index) ? '0ms' : '0ms' }}>
+                  <Box>
+                    {/* Section Card */}
+                    <Paper
+                      elevation={1}
+                      sx={{
+                        position: 'relative',
+                        p: { xs: 2, sm: 2.5, md: 3 },
+                        borderRadius: { xs: 2, sm: 3 },
+                        border: 1,
+                        borderColor: 'divider',
+                        overflow: 'hidden',
+                        transition: 'all 0.3s',
+                        '&:hover': {
+                          boxShadow: 6,
+                          borderColor: alpha(theme.palette.primary.main, 0.3),
+                          transform: 'translateY(-4px)',
+                          '& .animated-border': {
+                            scaleY: 1,
+                          },
+                          '& .background-glow': {
+                            opacity: 1,
+                          },
+                          '& .dot-ping': {
+                            opacity: 0.75,
+                          },
+                        },
+                      }}
+                    >
+                      {/* Animated left border */}
+                      <Box
+                        className="animated-border"
+                        sx={{
+                          position: 'absolute',
+                          top: 0,
+                          left: 0,
+                          width: 4,
+                          height: '100%',
+                          background: `linear-gradient(180deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`,
+                          transformOrigin: 'top',
+                          transform: 'scaleY(0)',
+                          transition: 'transform 0.5s',
+                        }}
+                      />
 
-                  {/* Background glow effect on hover */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-indigo-50/0 via-purple-50/0 to-indigo-50/0 group-hover:from-indigo-50/50 group-hover:via-purple-50/30 group-hover:to-indigo-50/50 transition-all duration-500 opacity-0 group-hover:opacity-100"></div>
+                      {/* Background glow effect on hover */}
+                      <Box
+                        className="background-glow"
+                        sx={{
+                          position: 'absolute',
+                          inset: 0,
+                          background: `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.05)} 0%, ${alpha(
+                            theme.palette.secondary.main,
+                            0.05,
+                          )} 100%)`,
+                          opacity: 0,
+                          transition: 'opacity 0.5s',
+                        }}
+                      />
 
-                  <div className="relative">
-                    {/* Section Title */}
-                    <h3 className="text-base sm:text-lg md:text-xl font-semibold text-gray-800 mb-3 sm:mb-4 tracking-tight flex items-center gap-2 sm:gap-3">
-                      <span className="relative flex-shrink-0">
-                        <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-indigo-500 block shadow-[0_0_0_3px_rgba(99,102,241,0.2)] sm:shadow-[0_0_0_4px_rgba(99,102,241,0.2)] group-hover:shadow-[0_0_0_6px_rgba(99,102,241,0.3)] transition-all duration-300"></span>
-                        <span className="absolute inset-0 w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-indigo-400 animate-ping opacity-0 group-hover:opacity-75"></span>
-                      </span>
-                      {d.title}
-                    </h3>
+                      <Box sx={{ position: 'relative' }}>
+                        {/* Section Title */}
+                        <Typography
+                          variant="h6"
+                          sx={{
+                            fontSize: { xs: '1rem', sm: '1.125rem', md: '1.25rem' },
+                            fontWeight: 600,
+                            color: 'text.primary',
+                            mb: { xs: 1.5, sm: 2 },
+                            letterSpacing: '-0.025em',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: { xs: 1, sm: 1.5 },
+                          }}
+                        >
+                          <Box sx={{ position: 'relative', flexShrink: 0 }}>
+                            <Box
+                              sx={{
+                                width: { xs: 6, sm: 8 },
+                                height: { xs: 6, sm: 8 },
+                                borderRadius: '50%',
+                                bgcolor: theme.palette.primary.main,
+                                boxShadow: `0 0 0 ${theme.spacing(0.5)} ${alpha(theme.palette.primary.main, 0.2)}`,
+                                transition: 'box-shadow 0.3s',
+                                '.MuiPaper-root:hover &': {
+                                  boxShadow: `0 0 0 ${theme.spacing(0.75)} ${alpha(theme.palette.primary.main, 0.3)}`,
+                                },
+                              }}
+                            />
+                            <Box
+                              className="dot-ping"
+                              sx={{
+                                position: 'absolute',
+                                inset: 0,
+                                width: { xs: 6, sm: 8 },
+                                height: { xs: 6, sm: 8 },
+                                borderRadius: '50%',
+                                bgcolor: alpha(theme.palette.primary.light, 0.6),
+                                opacity: 0,
+                                transition: 'opacity 0.3s',
+                                animation: 'ping 1s cubic-bezier(0, 0, 0.2, 1) infinite',
+                                '@keyframes ping': {
+                                  '75%, 100%': {
+                                    transform: 'scale(2)',
+                                    opacity: 0,
+                                  },
+                                },
+                              }}
+                            />
+                          </Box>
+                          {d.title}
+                        </Typography>
 
-                    {/* Paragraphs */}
-                    <div className="flex flex-col gap-2.5 sm:gap-3 pl-3 sm:pl-5">
-                      {d.paragraphs.map((p, pIndex) => (
-                        <p key={pIndex} className="text-gray-600 leading-relaxed text-sm sm:text-[0.9375rem] md:text-base tracking-wide">
-                          {p}
-                        </p>
-                      ))}
-                    </div>
-                  </div>
-                </div>
+                        {/* Paragraphs */}
+                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 1.25, sm: 1.5 }, pl: { xs: 1.5, sm: 2.5 } }}>
+                          {d.paragraphs.map((p, pIndex) => (
+                            <Typography
+                              key={pIndex}
+                              variant="body1"
+                              sx={{
+                                color: 'text.secondary',
+                                lineHeight: 1.7,
+                                fontSize: { xs: '0.875rem', sm: '0.9375rem', md: '1rem' },
+                                letterSpacing: '0.01em',
+                              }}
+                            >
+                              {p}
+                            </Typography>
+                          ))}
+                        </Box>
+                      </Box>
+                    </Paper>
 
-                {/* Elegant divider between sections */}
-                {index < displayDescription.length - 1 && (
-                  <div className="flex items-center gap-3 sm:gap-4 my-4 sm:my-5">
-                    <div className="flex-1 h-px bg-gradient-to-r from-transparent via-gray-300 to-gray-300 opacity-60"></div>
-                    <div className="relative">
-                      <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 opacity-60"></div>
-                      <div className="absolute inset-0 w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-gradient-to-br from-indigo-400 to-purple-500 blur-sm opacity-40"></div>
-                    </div>
-                    <div className="flex-1 h-px bg-gradient-to-l from-transparent via-gray-300 to-gray-300 opacity-60"></div>
-                  </div>
-                )}
-              </div>
+                    {/* Elegant divider between sections */}
+                    {index < displayDescription.length - 1 && (
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1.5, sm: 2 }, my: { xs: 2, sm: 2.5 } }}>
+                        <Box
+                          sx={{
+                            flex: 1,
+                            height: '1px',
+                            background: `linear-gradient(90deg, transparent, ${alpha(theme.palette.divider, 0.6)}, ${alpha(
+                              theme.palette.divider,
+                              0.6,
+                            )})`,
+                          }}
+                        />
+                        <Box sx={{ position: 'relative' }}>
+                          <Box
+                            sx={{
+                              width: { xs: 6, sm: 8 },
+                              height: { xs: 6, sm: 8 },
+                              borderRadius: '50%',
+                              background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`,
+                              opacity: 0.6,
+                            }}
+                          />
+                          <Box
+                            sx={{
+                              position: 'absolute',
+                              inset: 0,
+                              width: { xs: 6, sm: 8 },
+                              height: { xs: 6, sm: 8 },
+                              borderRadius: '50%',
+                              background: `linear-gradient(135deg, ${alpha(theme.palette.primary.light, 0.8)} 0%, ${alpha(
+                                theme.palette.secondary.light,
+                                0.8,
+                              )} 100%)`,
+                              filter: 'blur(4px)',
+                              opacity: 0.4,
+                            }}
+                          />
+                        </Box>
+                        <Box
+                          sx={{
+                            flex: 1,
+                            height: '1px',
+                            background: `linear-gradient(270deg, transparent, ${alpha(theme.palette.divider, 0.6)}, ${alpha(
+                              theme.palette.divider,
+                              0.6,
+                            )})`,
+                          }}
+                        />
+                      </Box>
+                    )}
+                  </Box>
+                </Fade>
+              </Box>
             ))}
-          </div>
+          </Box>
         ) : (
-          <div className="p-6 sm:p-8 text-center rounded-xl sm:rounded-2xl bg-white border-2 border-dashed border-gray-300">
-            <p className="text-gray-400 leading-relaxed text-sm sm:text-[0.9375rem]">No description available for this hotel.</p>
-          </div>
+          <Paper
+            variant="outlined"
+            sx={{
+              p: { xs: 3, sm: 4 },
+              textAlign: 'center',
+              borderRadius: { xs: 2, sm: 3 },
+              borderStyle: 'dashed',
+              borderWidth: 2,
+              borderColor: 'divider',
+            }}
+          >
+            <Typography variant="body2" sx={{ color: 'text.disabled', fontSize: { xs: '0.875rem', sm: '0.9375rem' } }}>
+              No description available for this hotel.
+            </Typography>
+          </Paper>
         )}
-      </div>
-    </div>
+      </Box>
+    </Paper>
   );
 };
 

@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Box, Button, Popover, Typography, IconButton, Stack, Paper, Chip } from '@mui/material';
-import { ChevronLeft, ChevronRight, CalendarToday, TrendingFlat } from '@mui/icons-material';
+import { ChevronLeft, ChevronRight, CalendarToday, TrendingFlat, History } from '@mui/icons-material';
 import { useSearch } from '../../context/SearchContext';
 
 interface OTADatePickerProps {
@@ -8,12 +8,27 @@ interface OTADatePickerProps {
   desktop?: boolean;
 }
 
+interface RecentSearch {
+  checkIn: string;
+  checkOut: string;
+  timestamp: number;
+}
+
+const RECENT_SEARCHES_KEY = 'ota_recent_searches';
+const MAX_RECENT = 3;
+
 const OTADatePicker: React.FC<OTADatePickerProps> = ({ compact = false, desktop = false }) => {
   const { dateRange, setDateRange } = useSearch();
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectingCheckOut, setSelectingCheckOut] = useState(false);
   const [hoveredDate, setHoveredDate] = useState<Date | null>(null);
+  const [recentSearches, setRecentSearches] = useState<RecentSearch[]>([]);
+
+  // Touch gesture state
+  const touchStartX = useRef(0);
+  const touchEndX = useRef(0);
+  const calendarRef = useRef<HTMLDivElement>(null);
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     setAnchorEl(event.currentTarget);
@@ -25,6 +40,59 @@ const OTADatePicker: React.FC<OTADatePickerProps> = ({ compact = false, desktop 
   };
 
   const open = Boolean(anchorEl);
+
+  // Load recent searches on mount
+  useEffect(() => {
+    const stored = localStorage.getItem(RECENT_SEARCHES_KEY);
+    if (stored) {
+      try {
+        setRecentSearches(JSON.parse(stored));
+      } catch (e) {
+        console.error('Failed to parse recent searches');
+      }
+    }
+  }, []);
+
+  // Save to recent searches when both dates are selected
+  useEffect(() => {
+    if (dateRange.checkIn && dateRange.checkOut) {
+      const newSearch: RecentSearch = {
+        checkIn: dateRange.checkIn.toISOString(),
+        checkOut: dateRange.checkOut.toISOString(),
+        timestamp: Date.now(),
+      };
+
+      setRecentSearches(prev => {
+        // Remove duplicates and limit to MAX_RECENT
+        const filtered = prev.filter(s => !(s.checkIn === newSearch.checkIn && s.checkOut === newSearch.checkOut));
+        const updated = [newSearch, ...filtered].slice(0, MAX_RECENT);
+        localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(updated));
+        return updated;
+      });
+    }
+  }, [dateRange.checkIn, dateRange.checkOut]);
+
+  // Touch gesture handlers
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    touchEndX.current = e.touches[0].clientX;
+  };
+
+  const handleTouchEnd = () => {
+    const diff = touchStartX.current - touchEndX.current;
+    const threshold = 50;
+
+    if (Math.abs(diff) > threshold) {
+      if (diff > 0) {
+        changeMonth(1); // Swipe left = next month
+      } else {
+        changeMonth(-1); // Swipe right = previous month
+      }
+    }
+  };
 
   const getDaysInMonth = (date: Date): Date[] => {
     const year = date.getFullYear();
@@ -73,9 +141,7 @@ const OTADatePicker: React.FC<OTADatePickerProps> = ({ compact = false, desktop 
     if (!dateRange.checkIn || date.getTime() === 0) return false;
     const endDate = dateRange.checkOut || hoveredDate;
     if (!endDate) return false;
-    const start = dateRange.checkIn;
-    const end = endDate;
-    return date > start && date < end;
+    return date > dateRange.checkIn && date < endDate;
   };
 
   const isSelected = (date: Date): boolean => {
@@ -118,11 +184,12 @@ const OTADatePicker: React.FC<OTADatePickerProps> = ({ compact = false, desktop 
     setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + offset, 1));
   };
 
-  const calculateNights = (): number | null => {
-    if (!dateRange.checkIn || !dateRange.checkOut) return null;
-    const diffTime = Math.abs(dateRange.checkOut.getTime() - dateRange.checkIn.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    return diffDays;
+  const calculateNights = (checkIn?: Date | null, checkOut?: Date | null): number | null => {
+    const ci = checkIn || dateRange.checkIn;
+    const co = checkOut || dateRange.checkOut;
+    if (!ci || !co) return null;
+    const diffTime = Math.abs(co.getTime() - ci.getTime());
+    return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
   };
 
   const getQuickSelectDates = () => {
@@ -163,6 +230,14 @@ const OTADatePicker: React.FC<OTADatePickerProps> = ({ compact = false, desktop 
     }
   };
 
+  const handleRecentSearchClick = (search: RecentSearch) => {
+    setDateRange({
+      checkIn: new Date(search.checkIn),
+      checkOut: new Date(search.checkOut),
+    });
+    setTimeout(handleClose, 250);
+  };
+
   const renderCalendar = (monthOffset: number = 0) => {
     const displayMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + monthOffset, 1);
     const days = getDaysInMonth(displayMonth);
@@ -170,18 +245,20 @@ const OTADatePicker: React.FC<OTADatePickerProps> = ({ compact = false, desktop 
 
     return (
       <Box sx={{ flex: 1 }}>
-        <Typography variant="subtitle2" fontWeight={600} fontSize="0.938rem" color="text.primary" sx={{ mb: 2, textAlign: 'center' }}>
-          {displayMonth.toLocaleDateString('en-US', {
-            month: 'long',
-            year: 'numeric',
-          })}
-        </Typography>
+        {desktop && (
+          <Typography variant="subtitle2" fontWeight={600} fontSize="0.938rem" color="text.primary" sx={{ mb: 2, textAlign: 'center' }}>
+            {displayMonth.toLocaleDateString('en-US', {
+              month: 'long',
+              year: 'numeric',
+            })}
+          </Typography>
+        )}
 
         <Box
           sx={{
             display: 'grid',
             gridTemplateColumns: 'repeat(7, 1fr)',
-            gap: 0.5,
+            gap: desktop ? 0.5 : compact ? 0.25 : 0.5,
             mb: 1.5,
           }}
         >
@@ -193,7 +270,7 @@ const OTADatePicker: React.FC<OTADatePickerProps> = ({ compact = false, desktop 
               align="center"
               sx={{
                 py: 0.5,
-                fontSize: '0.75rem',
+                fontSize: desktop ? '0.75rem' : compact ? '0.656rem' : '0.688rem',
                 fontWeight: 600,
                 textTransform: 'uppercase',
                 letterSpacing: '0.02em',
@@ -209,7 +286,7 @@ const OTADatePicker: React.FC<OTADatePickerProps> = ({ compact = false, desktop 
           sx={{
             display: 'grid',
             gridTemplateColumns: 'repeat(7, 1fr)',
-            gap: 0.5,
+            gap: desktop ? 0.5 : compact ? 0.25 : 0.5,
           }}
         >
           {days.map((date, index) => {
@@ -231,30 +308,28 @@ const OTADatePicker: React.FC<OTADatePickerProps> = ({ compact = false, desktop 
                 disabled={isEmpty || isPast}
                 sx={{
                   minWidth: 0,
-                  width: desktop ? 44 : 38,
-                  height: desktop ? 44 : 38,
+                  width: desktop ? 44 : compact ? 34 : 38,
+                  height: desktop ? 44 : compact ? 34 : 38,
                   p: 0,
-                  borderRadius: isCheckIn ? '8px 0 0 8px' : isCheckOut ? '0 8px 8px 0' : 1.5,
+                  borderRadius: isCheckIn ? '8px 0 0 8px' : isCheckOut ? '0 8px 8px 0' : desktop ? 1.5 : 1,
                   backgroundColor: selected ? 'rgba(37, 99, 235, 1)' : inRange ? 'rgba(37, 99, 235, 0.08)' : 'transparent',
                   color: selected
                     ? '#ffffff'
                     : isPast
                     ? 'rgba(0, 0, 0, 0.2)'
-                    : weekend && !selected
+                    : weekend && !selected && desktop
                     ? 'rgba(37, 99, 235, 0.7)'
                     : 'text.primary',
-                  fontSize: '0.875rem',
-                  fontWeight: selected || isToday ? 600 : weekend ? 500 : 400,
+                  fontSize: compact ? '0.813rem' : '0.875rem',
+                  fontWeight: selected || isToday ? 600 : weekend && desktop ? 500 : 400,
                   transition: 'all 0.15s ease-in-out',
-                  position: 'relative',
                   border: isToday && !selected ? '1px solid rgba(37, 99, 235, 0.3)' : 'none',
                   '&:hover:not(.Mui-disabled)': {
                     backgroundColor: selected ? 'rgba(37, 99, 235, 0.9)' : inRange ? 'rgba(37, 99, 235, 0.12)' : 'rgba(0, 0, 0, 0.04)',
-                    transform: selected ? 'none' : 'scale(1.08)',
+                    transform: selected ? 'none' : desktop ? 'scale(1.08)' : 'scale(1.05)',
                   },
                   '&.Mui-disabled': {
                     opacity: 0,
-                    cursor: 'not-allowed',
                   },
                 }}
               >
@@ -360,24 +435,14 @@ const OTADatePicker: React.FC<OTADatePickerProps> = ({ compact = false, desktop 
             },
           }}
         >
-          <Paper
-            elevation={0}
-            sx={{
-              p: 3,
-              width: 720,
-              backgroundColor: 'background.paper',
-            }}
-          >
-            {/* Header with navigation */}
+          <Paper elevation={0} sx={{ p: 3, width: 720, backgroundColor: 'background.paper' }}>
             <Stack direction="row" alignItems="center" justifyContent="space-between" mb={3}>
               <IconButton
                 size="medium"
                 onClick={() => changeMonth(-1)}
                 sx={{
                   color: 'text.secondary',
-                  '&:hover': {
-                    backgroundColor: 'rgba(0, 0, 0, 0.04)',
-                  },
+                  '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' },
                 }}
               >
                 <ChevronLeft />
@@ -399,48 +464,84 @@ const OTADatePicker: React.FC<OTADatePickerProps> = ({ compact = false, desktop 
                 onClick={() => changeMonth(1)}
                 sx={{
                   color: 'text.secondary',
-                  '&:hover': {
-                    backgroundColor: 'rgba(0, 0, 0, 0.04)',
-                  },
+                  '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' },
                 }}
               >
                 <ChevronRight />
               </IconButton>
             </Stack>
 
-            {/* Two month calendars side by side */}
             <Stack direction="row" spacing={3} mb={3}>
               {renderCalendar(0)}
               {renderCalendar(1)}
             </Stack>
 
-            {/* Quick select options */}
-            <Box
-              sx={{
-                pt: 3,
-                borderTop: '1px solid rgba(0, 0, 0, 0.06)',
-              }}
-            >
-              <Typography variant="caption" color="text.secondary" sx={{ mb: 1.5, display: 'block', fontSize: '0.75rem', fontWeight: 600 }}>
-                Quick select
-              </Typography>
-              <Stack direction="row" spacing={1} flexWrap="wrap" gap={1}>
-                {getQuickSelectDates().map((option, index) => (
-                  <Chip
-                    key={index}
-                    label={option.label}
-                    onClick={() => handleQuickSelect(option)}
-                    sx={{
-                      backgroundColor: 'rgba(0, 0, 0, 0.03)',
-                      fontSize: '0.813rem',
-                      fontWeight: 500,
-                      '&:hover': {
-                        backgroundColor: 'rgba(37, 99, 235, 0.08)',
-                        color: 'primary.main',
-                      },
-                    }}
-                  />
-                ))}
+            <Box sx={{ pt: 3, borderTop: '1px solid rgba(0, 0, 0, 0.06)' }}>
+              <Stack direction="row" spacing={3}>
+                <Box sx={{ flex: 1 }}>
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    sx={{ mb: 1.5, display: 'block', fontSize: '0.75rem', fontWeight: 600 }}
+                  >
+                    Quick select
+                  </Typography>
+                  <Stack direction="row" spacing={1} flexWrap="wrap" gap={1}>
+                    {getQuickSelectDates().map((option, index) => (
+                      <Chip
+                        key={index}
+                        label={option.label}
+                        onClick={() => handleQuickSelect(option)}
+                        sx={{
+                          backgroundColor: 'rgba(0, 0, 0, 0.03)',
+                          fontSize: '0.813rem',
+                          fontWeight: 500,
+                          '&:hover': {
+                            backgroundColor: 'rgba(37, 99, 235, 0.08)',
+                            color: 'primary.main',
+                          },
+                        }}
+                      />
+                    ))}
+                  </Stack>
+                </Box>
+
+                {recentSearches.length > 0 && (
+                  <Box sx={{ flex: 1 }}>
+                    <Typography
+                      variant="caption"
+                      color="text.secondary"
+                      sx={{ mb: 1.5, display: 'block', fontSize: '0.75rem', fontWeight: 600 }}
+                    >
+                      <History sx={{ fontSize: 14, mr: 0.5, verticalAlign: 'middle' }} />
+                      Recent searches
+                    </Typography>
+                    <Stack spacing={0.75}>
+                      {recentSearches.map((search, index) => {
+                        const ci = new Date(search.checkIn);
+                        const co = new Date(search.checkOut);
+                        const nights = calculateNights(ci, co);
+                        return (
+                          <Chip
+                            key={index}
+                            label={`${formatDate(ci)} - ${formatDate(co)} (${nights}n)`}
+                            onClick={() => handleRecentSearchClick(search)}
+                            size="small"
+                            sx={{
+                              backgroundColor: 'rgba(0, 0, 0, 0.03)',
+                              fontSize: '0.75rem',
+                              justifyContent: 'flex-start',
+                              '&:hover': {
+                                backgroundColor: 'rgba(37, 99, 235, 0.08)',
+                                color: 'primary.main',
+                              },
+                            }}
+                          />
+                        );
+                      })}
+                    </Stack>
+                  </Box>
+                )}
               </Stack>
             </Box>
           </Paper>
@@ -449,7 +550,7 @@ const OTADatePicker: React.FC<OTADatePickerProps> = ({ compact = false, desktop 
     );
   }
 
-  // Original compact/mobile view
+  // Compact/Mobile view with swipe gestures
   return (
     <Box>
       <Button
@@ -568,27 +669,20 @@ const OTADatePicker: React.FC<OTADatePickerProps> = ({ compact = false, desktop 
               onClick={() => changeMonth(-1)}
               sx={{
                 color: 'text.secondary',
-                '&:hover': {
-                  backgroundColor: 'rgba(0, 0, 0, 0.04)',
-                },
+                '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' },
               }}
             >
               <ChevronLeft fontSize="small" />
             </IconButton>
             <Typography variant="subtitle2" fontWeight={600} fontSize="0.875rem" color="text.primary">
-              {currentMonth.toLocaleDateString('en-US', {
-                month: 'long',
-                year: 'numeric',
-              })}
+              {currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
             </Typography>
             <IconButton
               size="small"
               onClick={() => changeMonth(1)}
               sx={{
                 color: 'text.secondary',
-                '&:hover': {
-                  backgroundColor: 'rgba(0, 0, 0, 0.04)',
-                },
+                '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' },
               }}
             >
               <ChevronRight fontSize="small" />
@@ -596,93 +690,17 @@ const OTADatePicker: React.FC<OTADatePickerProps> = ({ compact = false, desktop 
           </Stack>
 
           <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(7, 1fr)',
-              gap: compact ? 0.25 : 0.5,
-              mb: 1.5,
-            }}
+            ref={calendarRef}
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+            sx={{ touchAction: 'pan-y' }}
           >
-            {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(day => (
-              <Typography
-                key={day}
-                variant="caption"
-                color="text.secondary"
-                align="center"
-                sx={{
-                  py: 0.5,
-                  fontSize: compact ? '0.656rem' : '0.688rem',
-                  fontWeight: 600,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.02em',
-                  opacity: 0.6,
-                }}
-              >
-                {day}
-              </Typography>
-            ))}
-          </Box>
-
-          <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(7, 1fr)',
-              gap: compact ? 0.25 : 0.5,
-            }}
-          >
-            {getDaysInMonth(currentMonth).map((date, index) => {
-              const isEmpty = date.getTime() === 0;
-              const selected = isSelected(date);
-              const inRange = isInRange(date);
-              const isCheckIn = dateRange.checkIn?.toDateString() === date.toDateString();
-              const isCheckOut = dateRange.checkOut?.toDateString() === date.toDateString();
-              const isPast = isPastDate(date);
-              const isToday = !isEmpty && date.toDateString() === new Date().toDateString();
-
-              return (
-                <Button
-                  key={index}
-                  onClick={() => handleDateClick(date)}
-                  onMouseEnter={() => setHoveredDate(date)}
-                  onMouseLeave={() => setHoveredDate(null)}
-                  disabled={isEmpty || isPast}
-                  sx={{
-                    minWidth: 0,
-                    width: compact ? 34 : 38,
-                    height: compact ? 34 : 38,
-                    p: 0,
-                    borderRadius: isCheckIn ? '6px 0 0 6px' : isCheckOut ? '0 6px 6px 0' : 1,
-                    backgroundColor: selected ? 'rgba(37, 99, 235, 1)' : inRange ? 'rgba(37, 99, 235, 0.08)' : 'transparent',
-                    color: selected ? '#ffffff' : isPast ? 'rgba(0, 0, 0, 0.2)' : 'text.primary',
-                    fontSize: compact ? '0.813rem' : '0.875rem',
-                    fontWeight: selected || isToday ? 600 : 400,
-                    transition: 'all 0.15s ease-in-out',
-                    position: 'relative',
-                    border: isToday && !selected ? '1px solid rgba(37, 99, 235, 0.3)' : 'none',
-                    '&:hover:not(.Mui-disabled)': {
-                      backgroundColor: selected ? 'rgba(37, 99, 235, 0.9)' : inRange ? 'rgba(37, 99, 235, 0.12)' : 'rgba(0, 0, 0, 0.04)',
-                      transform: selected ? 'none' : 'scale(1.05)',
-                    },
-                    '&.Mui-disabled': {
-                      opacity: 0,
-                      cursor: 'not-allowed',
-                    },
-                  }}
-                >
-                  {isEmpty ? '' : date.getDate()}
-                </Button>
-              );
-            })}
+            {renderCalendar()}
           </Box>
 
           {selectingCheckOut && dateRange.checkIn && (
-            <Box
-              sx={{
-                mt: 2,
-                pt: 2,
-                borderTop: '1px solid rgba(0, 0, 0, 0.06)',
-              }}
-            >
+            <Box sx={{ mt: 2, pt: 2, borderTop: '1px solid rgba(0, 0, 0, 0.06)' }}>
               <Typography
                 variant="caption"
                 color="text.secondary"
@@ -696,6 +714,44 @@ const OTADatePicker: React.FC<OTADatePickerProps> = ({ compact = false, desktop 
               >
                 Select check-out date
               </Typography>
+            </Box>
+          )}
+
+          {recentSearches.length > 0 && (
+            <Box sx={{ mt: 2, pt: 2, borderTop: '1px solid rgba(0, 0, 0, 0.06)' }}>
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                sx={{ mb: 1, display: 'flex', alignItems: 'center', fontSize: '0.688rem', fontWeight: 600 }}
+              >
+                <History sx={{ fontSize: 12, mr: 0.5 }} />
+                Recent
+              </Typography>
+              <Stack spacing={0.5}>
+                {recentSearches.map((search, index) => {
+                  const ci = new Date(search.checkIn);
+                  const co = new Date(search.checkOut);
+                  const nights = calculateNights(ci, co);
+                  return (
+                    <Chip
+                      key={index}
+                      label={`${formatDate(ci)} - ${formatDate(co)} (${nights}n)`}
+                      onClick={() => handleRecentSearchClick(search)}
+                      size="small"
+                      sx={{
+                        backgroundColor: 'rgba(0, 0, 0, 0.03)',
+                        fontSize: '0.688rem',
+                        height: 24,
+                        justifyContent: 'flex-start',
+                        '&:hover': {
+                          backgroundColor: 'rgba(37, 99, 235, 0.08)',
+                          color: 'primary.main',
+                        },
+                      }}
+                    />
+                  );
+                })}
+              </Stack>
             </Box>
           )}
         </Paper>

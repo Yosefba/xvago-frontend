@@ -253,6 +253,9 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
         flexDirection: 'column',
         backgroundColor: theme.palette.background.default,
         borderRadius: 0,
+        flex: 1,
+        minHeight: 0,
+        boxShadow: 'none',
       }}
     >
       {/* -------------------------------------------------
@@ -291,6 +294,8 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
           overflowY: 'auto',
           px: 1,
           py: 0.5,
+          display: 'flex',
+          flexDirection: 'column',
         }}
       >
         {chats?.length ? (
@@ -383,17 +388,140 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
           // Empty state -------------------------------------------------
           <Box
             sx={{
-              mt: 4,
+              flex: 1,
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
               textAlign: 'center',
-              color: theme.palette.text.disabled,
+              px: 3,
             }}
           >
-            <ChatIcon fontSize="large" sx={{ mb: 1 }} />
-            <Typography variant="body2">{isExpanded ? 'No chats yet – start one!' : 'No chats'}</Typography>
+            <Box
+              sx={{
+                flex: 1,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                textAlign: 'center',
+                px: 3,
+                maxWidth: 500,
+              }}
+            >
+              {/* Animated icon container with gradient border */}
+              <Box
+                sx={{
+                  position: 'relative',
+                  width: isExpanded ? 100 : 70,
+                  height: isExpanded ? 100 : 70,
+                  mb: 3,
+                  transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+                  '&::before': {
+                    content: '""',
+                    position: 'absolute',
+                    inset: -3,
+                    borderRadius: '30% 70% 70% 30% / 30% 30% 70% 70%',
+                    background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
+                    opacity: 0.15,
+                    animation: 'morph 8s ease-in-out infinite',
+                  },
+                  '@keyframes morph': {
+                    '0%, 100%': {
+                      borderRadius: '30% 70% 70% 30% / 30% 30% 70% 70%',
+                    },
+                    '25%': {
+                      borderRadius: '58% 42% 75% 25% / 76% 46% 54% 24%',
+                    },
+                    '50%': {
+                      borderRadius: '50% 50% 33% 67% / 55% 27% 73% 45%',
+                    },
+                    '75%': {
+                      borderRadius: '33% 67% 58% 42% / 63% 68% 32% 37%',
+                    },
+                  },
+                }}
+              >
+                <Box
+                  sx={{
+                    width: '100%',
+                    height: '100%',
+                    borderRadius: '24px',
+                    background: `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.1)} 0%, ${alpha(
+                      theme.palette.secondary.main,
+                      0.1,
+                    )} 100%)`,
+                    backdropFilter: 'blur(10px)',
+                    border: `1px solid ${alpha(theme.palette.primary.main, 0.1)}`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+                    boxShadow: `0 8px 32px ${alpha(theme.palette.primary.main, 0.12)}`,
+                    '&:hover': {
+                      transform: 'translateY(-4px)',
+                      boxShadow: `0 16px 48px ${alpha(theme.palette.primary.main, 0.2)}`,
+                    },
+                  }}
+                >
+                  <ChatIcon
+                    sx={{
+                      fontSize: isExpanded ? 48 : 36,
+                      background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
+                      backgroundClip: 'text',
+                      WebkitBackgroundClip: 'text',
+                      WebkitTextFillColor: 'transparent',
+                      transition: 'all 0.3s ease',
+                    }}
+                  />
+                </Box>
+              </Box>
+
+              {isExpanded && (
+                <Box
+                  sx={{
+                    animation: 'fadeInUp 0.6s ease-out',
+                    '@keyframes fadeInUp': {
+                      from: {
+                        opacity: 0,
+                        transform: 'translateY(20px)',
+                      },
+                      to: {
+                        opacity: 1,
+                        transform: 'translateY(0)',
+                      },
+                    },
+                  }}
+                >
+                  <Typography
+                    variant="h5"
+                    sx={{
+                      fontWeight: 700,
+                      background: `linear-gradient(135deg, ${theme.palette.text.primary}, ${alpha(theme.palette.text.primary, 0.7)})`,
+                      backgroundClip: 'text',
+                      WebkitBackgroundClip: 'text',
+                      WebkitTextFillColor: 'transparent',
+                      mb: 1.5,
+                      letterSpacing: '-0.02em',
+                    }}
+                  >
+                    No chats yet
+                  </Typography>
+                  <Typography
+                    variant="body1"
+                    sx={{
+                      color: alpha(theme.palette.text.secondary, 0.8),
+                      maxWidth: 280,
+                      lineHeight: 1.6,
+                      fontSize: '0.95rem',
+                      fontWeight: 400,
+                    }}
+                  >
+                    Start a new conversation to get started
+                  </Typography>
+                </Box>
+              )}
+            </Box>
           </Box>
         )}
       </List>

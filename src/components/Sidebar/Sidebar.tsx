@@ -88,8 +88,8 @@ const DrawerContent: React.FC<DrawerProps> = ({ isExpanded, toggleSidebar, onIte
   };
 
   return (
-    <>
-      <DrawerHeader sx={{ backgroundColor: theme.palette.background.default, pl: 2 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', backgroundColor: theme.palette.background.default }}>
+      <DrawerHeader sx={{ pl: 2 }}>
         <img src="/assets/pXvago-nbg.png" alt="Xvago Logo" style={{ width: '140px' }} />
         <Tooltip title="Collapse menu" placement="right">
           <IconButton onClick={toggleSidebar}>
@@ -101,7 +101,7 @@ const DrawerContent: React.FC<DrawerProps> = ({ isExpanded, toggleSidebar, onIte
       <ChatList isExpanded={isExpanded} onChatSelect={onChatSelect} />
 
       {/* My Bookings Section */}
-      <Box sx={{ padding: theme.spacing(1), backgroundColor: theme.palette.background.default }}>
+      <Box sx={{ padding: theme.spacing(1) }}>
         {isExpanded ? (
           <NavButton
             startIcon={<CalendarDays size={20} />}
@@ -121,7 +121,7 @@ const DrawerContent: React.FC<DrawerProps> = ({ isExpanded, toggleSidebar, onIte
       </Box>
 
       {/* Authentication Section */}
-      <Box sx={{ padding: theme.spacing(1), backgroundColor: theme.palette.background.default }}>
+      <Box sx={{ padding: theme.spacing(1) }}>
         {loading ? (
           <Typography>Loading...</Typography>
         ) : user ? (
@@ -213,7 +213,7 @@ const DrawerContent: React.FC<DrawerProps> = ({ isExpanded, toggleSidebar, onIte
           </>
         )}
       </Box>
-    </>
+    </Box>
   );
 };
 
@@ -279,9 +279,9 @@ export const ResponsiveSidebar: React.FC<{
         {/* Menu toggle */}
         {!isMobile ? (
           <Tooltip title="Collapse menu" placement="right">
-            <IconButton color="primary" aria-label="open drawer" edge="start" onClick={toggleSidebar} sx={{ mr: 2 }}>
+            <Box aria-label="open drawer" onClick={toggleSidebar} sx={{ mr: 2, cursor: 'pointer' }}>
               <img src="/assets/image.png" alt="Xvago Logo" style={{ width: '40px' }} />
-            </IconButton>
+            </Box>
           </Tooltip>
         ) : (
           <Tooltip title={isExpanded ? 'Collapse menu' : 'Open menu'} placement="right">
