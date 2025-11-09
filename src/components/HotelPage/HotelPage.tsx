@@ -161,7 +161,7 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBook }) => {
                 },
               }}
             >
-              {hotel?.images && <ImageGallery rawImages={hotel.images} hotelName={hotel.name ?? 'Hotel'} />}
+              {hotel?.images && <ImageGallery rawImages={hotel.images} hotelName={hotel.name ?? 'Hotel'} hotelHid={hid} />}
             </Box>
           </Grid>
 

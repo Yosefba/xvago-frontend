@@ -8,6 +8,7 @@ import { theme } from './theme/chatTheme';
 import AuthModal from './components/AuthForm/AuthModal';
 import { AppLayoutWrapper } from './layouts/AppLayoutWrapper';
 import { SearchProvider } from './context/SearchContext';
+import { FavoritesProvider } from './context/FavoritesContext';
 
 function AppContent() {
   const { showAuthModal, closeAuthModal } = useAuth();
@@ -32,9 +33,11 @@ function App() {
       <CookiesProvider>
         <BrowserRouter>
           <AuthProvider>
-            <SearchProvider>
-              <AppContent />
-            </SearchProvider>
+            <FavoritesProvider>
+              <SearchProvider>
+                <AppContent />
+              </SearchProvider>
+            </FavoritesProvider>
           </AuthProvider>
         </BrowserRouter>
       </CookiesProvider>

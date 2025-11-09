@@ -18,14 +18,14 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material';
-import { Login, Logout, MoreHoriz, CalendarMonth } from '@mui/icons-material';
+import { Login, Logout, MoreHoriz, CalendarMonth, Favorite } from '@mui/icons-material';
 import { LuPanelRightOpen } from 'react-icons/lu';
 import { TbAlignJustified, TbMessageCirclePlus } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/authContext';
 import { useChat } from '../../context/ChatContext';
 import { ChatList } from '../ChatView/ChatList';
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, Heart } from 'lucide-react';
 
 const DrawerHeader = styled(Box)(({ theme }) => ({
   display: 'flex',
@@ -87,6 +87,11 @@ const DrawerContent: React.FC<DrawerProps> = ({ isExpanded, toggleSidebar, onIte
     onItemClick?.();
   };
 
+  const handleMyFavoritesClick = () => {
+    navigate('/my-favorites');
+    onItemClick?.();
+  };
+
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', backgroundColor: theme.palette.background.default }}>
       <DrawerHeader sx={{ pl: 2 }}>
@@ -115,6 +120,26 @@ const DrawerContent: React.FC<DrawerProps> = ({ isExpanded, toggleSidebar, onIte
           <Tooltip title="My Bookings" placement="right">
             <IconButton onClick={handleMyBookingsClick} sx={{ alignSelf: 'center', color: theme.palette.text.secondary }}>
               <CalendarMonth />
+            </IconButton>
+          </Tooltip>
+        )}
+      </Box>
+
+      {/* My Favorites Section */}
+      <Box sx={{ padding: theme.spacing(1) }}>
+        {isExpanded ? (
+          <NavButton
+            startIcon={<Heart size={20} />}
+            onClick={handleMyFavoritesClick}
+            fullWidth
+            sx={{ color: theme.palette.text.secondary }}
+          >
+            My Favorites
+          </NavButton>
+        ) : (
+          <Tooltip title="My Favorites" placement="right">
+            <IconButton onClick={handleMyFavoritesClick} sx={{ alignSelf: 'center', color: theme.palette.text.secondary }}>
+              <Favorite />
             </IconButton>
           </Tooltip>
         )}

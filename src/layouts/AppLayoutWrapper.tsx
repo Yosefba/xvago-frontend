@@ -4,6 +4,7 @@ import { MainLayout } from './MainLayout';
 import { ChatProvider } from '../context/ChatContext';
 import ChatPage from '../pages/ChatPage';
 import { MyBookingsPage } from '../pages/MyBookingsPage';
+import { MyFavoritesPage } from '../pages/MyFavoritesPage';
 
 /**
  * Wrapper component that provides ChatContext to all chat routes.
@@ -14,6 +15,9 @@ const ChatLayoutWrapper: React.FC = () => {
   const getPageTitle = () => {
     if (location.pathname.startsWith('/my-bookings')) {
       return 'My Bookings';
+    }
+    if (location.pathname.startsWith('/my-favorites')) {
+      return 'My Favorites';
     }
     return undefined; // ChatPage will use the chat title
   };
@@ -42,6 +46,7 @@ export const AppLayoutWrapper: React.FC = () => {
         <Route path="/chats/:chatId/:messageId/hotels/:hotelId" element={<ChatPage />} />
         <Route path="/chats/:chatId/:messageId/hotels/:hotelId/payment" element={<ChatPage />} />
         <Route path="/my-bookings" element={<MyBookingsPage />} />
+        <Route path="/my-favorites" element={<MyFavoritesPage />} />
       </Route>
     </Routes>
   );

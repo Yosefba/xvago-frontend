@@ -1,8 +1,9 @@
-import { useState, memo } from 'react';
+import { memo } from 'react';
 import { Card, CardContent, Box, Typography, IconButton, Chip } from '@mui/material';
 import { Heart, ChevronLeft, ChevronRight, Wifi, Car, Utensils, Accessibility, User } from 'lucide-react';
 import { HotelDto } from '../../types/searchResultDto';
 import HotelImageGallery from './HotelImageGallery';
+import { useFavorites } from '../../context/FavoritesContext';
 
 interface HotelCardProps {
   hotel: HotelDto;
@@ -10,11 +11,10 @@ interface HotelCardProps {
 }
 export const HotelCard = memo(
   function HotelCard({ hotel, onClick }: HotelCardProps) {
-    const [isFavorite, setIsFavorite] = useState(false);
+    const { isFavorite, toggleFavorite } = useFavorites();
 
-    const toggleFavorite = (e: React.MouseEvent) => {
-      e.stopPropagation();
-      setIsFavorite(!isFavorite);
+    const handleToggleFavorite = async () => {
+      await toggleFavorite(hotel.hid);
     };
 
     const getAmenityIcon = (amenity: string) => {
@@ -74,7 +74,7 @@ export const HotelCard = memo(
           },
         }}
       >
-        <HotelImageGallery hotel={hotel} isFavorite={false} onToggleFavorite={() => {}} />
+        <HotelImageGallery hotel={hotel} isFavorite={isFavorite(hotel.hid)} onToggleFavorite={handleToggleFavorite} />
 
         <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
           <CardContent sx={{ flex: 1, pb: 1, p: { xs: 2, md: 2 } }}>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Box, Typography, Chip, IconButton, Button, Tooltip } from '@mui/material';
-import { Star, Favorite, FavoriteBorder, Info } from '@mui/icons-material';
+import { Star, Info } from '@mui/icons-material';
 
 interface HotelCardProps {
   name: string;
@@ -14,8 +14,6 @@ interface HotelCardProps {
   loyaltyPoints?: number;
   onShowMap?: () => void;
   onShowRooms?: () => void;
-  onFavorite?: () => void;
-  isFavorited?: boolean;
   isLoading?: boolean;
 }
 
@@ -31,17 +29,9 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
   loyaltyPoints,
   onShowMap,
   onShowRooms,
-  onFavorite,
-  isFavorited = false,
   isLoading = false,
 }) => {
-  const [isFavorite, setIsFavorite] = useState(isFavorited);
   const [isHovered, setIsHovered] = useState(false);
-
-  const handleFavoriteClick = () => {
-    setIsFavorite(!isFavorite);
-    onFavorite?.();
-  };
 
   return (
     <Box
@@ -325,65 +315,6 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
             order: { xs: 1, sm: 2 },
           }}
         >
-          <Tooltip title={isFavorite ? 'Remove from favorites' : 'Add to favorites'} arrow>
-            <IconButton
-              onClick={e => {
-                e.stopPropagation();
-                handleFavoriteClick();
-              }}
-              aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-              aria-pressed={isFavorite}
-              sx={{
-                width: { xs: 48, sm: 52 },
-                height: { xs: 48, sm: 52 },
-                border: '1.5px solid',
-                borderColor: isFavorite ? '#ef5350' : '#e2e8f0',
-                borderRadius: '10px',
-                backgroundColor: isFavorite ? 'rgba(239, 83, 80, 0.04)' : '#ffffff',
-                boxShadow: isFavorite ? 'none' : '0 1px 3px rgba(0, 0, 0, 0.05)',
-                transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-                '&:hover': {
-                  backgroundColor: isFavorite ? 'rgba(239, 83, 80, 0.08)' : '#f8fafc',
-                  borderColor: isFavorite ? '#e53935' : '#cbd5e1',
-                  transform: 'translateY(-2px)',
-                  boxShadow: isFavorite ? '0 2px 8px rgba(239, 83, 80, 0.15)' : '0 4px 12px rgba(0, 0, 0, 0.08)',
-                },
-                '&:focus-visible': {
-                  outline: '2px solid #1976D2',
-                  outlineOffset: '2px',
-                },
-                '&:active': {
-                  transform: 'translateY(0)',
-                },
-              }}
-            >
-              {isFavorite ? (
-                <Favorite
-                  sx={{
-                    fontSize: { xs: 22, sm: 24 },
-                    color: '#ef5350',
-                    animation: 'heartbeat 0.3s ease',
-                    '@keyframes heartbeat': {
-                      '0%, 100%': {
-                        transform: 'scale(1)',
-                      },
-                      '50%': {
-                        transform: 'scale(1.2)',
-                      },
-                    },
-                  }}
-                />
-              ) : (
-                <FavoriteBorder
-                  sx={{
-                    fontSize: { xs: 22, sm: 24 },
-                    color: '#64748b',
-                  }}
-                />
-              )}
-            </IconButton>
-          </Tooltip>
-
           <Button
             onClick={e => {
               e.stopPropagation();

@@ -1,7 +1,9 @@
 import { useEffect, useRef, memo, useMemo, useState } from 'react';
-import { Box, Grid, styled, Skeleton } from '@mui/material';
+import { Box, Grid, styled, Skeleton, IconButton, Tooltip } from '@mui/material';
+import { Favorite, FavoriteBorder } from '@mui/icons-material';
 import PhotoSwipeLightbox from 'photoswipe/lightbox';
 import 'photoswipe/style.css';
+import { useFavorites } from '../../context/FavoritesContext';
 
 // Styled Components
 const ImageContainer = styled(Box)({
@@ -114,12 +116,24 @@ ImageWithLoading.displayName = 'ImageWithLoading';
 interface ImageGalleryProps {
   rawImages: string[];
   hotelName?: string;
+  hotelHid?: number;
 }
 
-const ImageGallery = memo(({ rawImages, hotelName = 'Hotel' }: ImageGalleryProps) => {
+const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGalleryProps) => {
   const galleryRef = useRef<HTMLDivElement>(null);
   const lightboxRef = useRef<PhotoSwipeLightbox | null>(null);
   const [imagesLoaded, setImagesLoaded] = useState<boolean[]>([]);
+  const { isFavorite, toggleFavorite } = useFavorites();
+
+  const isFavorited = hotelHid ? isFavorite(hotelHid) : false;
+
+  const handleFavoriteClick = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (hotelHid) {
+      await toggleFavorite(hotelHid);
+    }
+  };
 
   // Memoize image URLs
   const images = useMemo(() => rawImages.map(img => getImageUrl(img, '640x400')), [rawImages]);
@@ -363,6 +377,69 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel' }: ImageGalleryProps
                 >
                   <ImageWithLoading src={mainImage} alt={`${hotelName} - Main view`} loading="eager" onLoad={() => handleImageLoad(0)} />
                 </a>
+                {/* Favorite Button */}
+                {hotelHid && (
+                  <Tooltip title={isFavorited ? 'Remove from favorites' : 'Add to favorites'} arrow>
+                    <IconButton
+                      onClick={handleFavoriteClick}
+                      aria-label={isFavorited ? 'Remove from favorites' : 'Add to favorites'}
+                      aria-pressed={isFavorited}
+                      sx={{
+                        position: 'absolute',
+                        bottom: 16,
+                        left: 16,
+                        width: { xs: 48, sm: 52 },
+                        height: { xs: 48, sm: 52 },
+                        border: '1.5px solid',
+                        borderColor: isFavorited ? '#ef5350' : 'rgba(255, 255, 255, 0.8)',
+                        borderRadius: '10px',
+                        backgroundColor: isFavorited ? 'rgba(239, 83, 80, 0.95)' : 'rgba(255, 255, 255, 0.95)',
+                        backdropFilter: 'blur(10px)',
+                        boxShadow: isFavorited ? '0 4px 12px rgba(239, 83, 80, 0.3)' : '0 4px 12px rgba(0, 0, 0, 0.15)',
+                        transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                        zIndex: 10,
+                        '&:hover': {
+                          backgroundColor: isFavorited ? 'rgba(239, 83, 80, 1)' : 'rgba(255, 255, 255, 1)',
+                          borderColor: isFavorited ? '#e53935' : '#cbd5e1',
+                          transform: 'translateY(-2px)',
+                          boxShadow: isFavorited ? '0 6px 16px rgba(239, 83, 80, 0.4)' : '0 6px 16px rgba(0, 0, 0, 0.2)',
+                        },
+                        '&:focus-visible': {
+                          outline: '2px solid #1976D2',
+                          outlineOffset: '2px',
+                        },
+                        '&:active': {
+                          transform: 'translateY(0)',
+                        },
+                      }}
+                    >
+                      {isFavorited ? (
+                        <Favorite
+                          sx={{
+                            fontSize: { xs: 22, sm: 24 },
+                            color: '#ffffff',
+                            animation: 'heartbeat 0.3s ease',
+                            '@keyframes heartbeat': {
+                              '0%, 100%': {
+                                transform: 'scale(1)',
+                              },
+                              '50%': {
+                                transform: 'scale(1.2)',
+                              },
+                            },
+                          }}
+                        />
+                      ) : (
+                        <FavoriteBorder
+                          sx={{
+                            fontSize: { xs: 22, sm: 24 },
+                            color: '#64748b',
+                          }}
+                        />
+                      )}
+                    </IconButton>
+                  </Tooltip>
+                )}
               </ImageContainer>
             </ImageWrapper>
           </Grid>
