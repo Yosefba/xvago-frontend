@@ -1,22 +1,67 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { Box, Typography } from '@mui/material';
 import { Camera, ZoomIn } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import PhotoSwipeLightbox from 'photoswipe/lightbox';
 
 interface RoomImageProps {
   images: string[];
   roomName: string;
 }
 
-export const RoomImage: React.FC<RoomImageProps> = React.memo(({ images, roomName }) => {
-  const [isHovered, setIsHovered] = useState(false);
+// PhotoSwipe config (constant, never changes)
+const PHOTOSWIPE_CONFIG = {
+  children: 'a' as const,
+  pswpModule: () => import('photoswipe'),
+  padding: { top: 50, bottom: 50, left: 50, right: 50 },
+  bgOpacity: 0.96,
+  loop: true,
+  zoom: true,
+  showHideAnimationType: 'fade' as const,
+};
 
-  if (!images || images.length === 0) {
-    return null;
-  }
+export const RoomImage: React.FC<RoomImageProps> = React.memo(
+  ({ images, roomName }) => {
+    const [isHovered, setIsHovered] = useState(false);
+    const galleryRef = useRef<HTMLDivElement>(null);
+    const lightboxRef = useRef<PhotoSwipeLightbox | null>(null);
+
+    // Memoize event handlers
+    const handleMouseEnter = useCallback(() => setIsHovered(true), []);
+    const handleMouseLeave = useCallback(() => setIsHovered(false), []);
+    const handleImageError = useCallback((e: React.SyntheticEvent<HTMLImageElement>) => {
+      e.currentTarget.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>';
+    }, []);
+
+    // Memoize additional images list
+    const additionalImages = useMemo(() => images.slice(1), [images]);
+
+    // Initialize PhotoSwipe for this room only
+    useEffect(() => {
+      if (!galleryRef.current) return;
+
+      lightboxRef.current = new PhotoSwipeLightbox({
+        gallery: galleryRef.current,
+        ...PHOTOSWIPE_CONFIG,
+      });
+
+      lightboxRef.current.init();
+
+      return () => {
+        if (lightboxRef.current) {
+          lightboxRef.current.destroy();
+          lightboxRef.current = null;
+        }
+      };
+    }, []);
+
+    if (!images || images.length === 0) {
+      return null;
+    }
 
   return (
     <Box
+      ref={galleryRef}
       sx={{
         position: 'relative',
         width: '100%',
@@ -25,8 +70,8 @@ export const RoomImage: React.FC<RoomImageProps> = React.memo(({ images, roomNam
         backgroundColor: '#fafafa',
         cursor: 'zoom-in',
       }}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
     >
       <motion.div
         initial={{ opacity: 0, scale: 1.05 }}
@@ -54,9 +99,7 @@ export const RoomImage: React.FC<RoomImageProps> = React.memo(({ images, roomNam
               transform: isHovered ? 'scale(1.06)' : 'scale(1)',
               filter: isHovered ? 'brightness(0.95)' : 'brightness(1)',
             }}
-            onError={e => {
-              (e.target as HTMLImageElement).src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>';
-            }}
+            onError={handleImageError}
           />
         </a>
       </motion.div>
@@ -155,7 +198,7 @@ export const RoomImage: React.FC<RoomImageProps> = React.memo(({ images, roomNam
       </motion.div>
 
       {/* Hidden images for PhotoSwipe */}
-      {images.slice(1).map((img, idx) => (
+      {additionalImages.map((img, idx) => (
         <a
           key={idx}
           href={img.replace('{size}', '1920x1080')}
@@ -169,6 +212,15 @@ export const RoomImage: React.FC<RoomImageProps> = React.memo(({ images, roomNam
       ))}
     </Box>
   );
-});
+  },
+  // Custom comparison: only re-render if images or roomName actually changed
+  (prevProps, nextProps) => {
+    return (
+      prevProps.roomName === nextProps.roomName &&
+      prevProps.images.length === nextProps.images.length &&
+      prevProps.images[0] === nextProps.images[0]
+    );
+  },
+);
 
 RoomImage.displayName = 'RoomImage';

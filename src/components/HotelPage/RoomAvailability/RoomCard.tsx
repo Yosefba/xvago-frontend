@@ -206,6 +206,17 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
       </motion.div>
     );
   },
+  // Custom comparison: prevent unnecessary re-renders
+  (prevProps, nextProps) => {
+    return (
+      prevProps.roomName === nextProps.roomName &&
+      prevProps.bathroom === nextProps.bathroom &&
+      prevProps.images === nextProps.images &&
+      prevProps.rates === nextProps.rates &&
+      prevProps.onBook === nextProps.onBook &&
+      prevProps.index === nextProps.index
+    );
+  },
 );
 
 RoomCard.displayName = 'RoomCard';

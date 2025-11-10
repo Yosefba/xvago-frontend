@@ -1,6 +1,5 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Box, Typography, Stack, Skeleton, Card, useMediaQuery, useTheme } from '@mui/material';
-import PhotoSwipeLightbox from 'photoswipe/lightbox';
 import 'photoswipe/style.css';
 import { getRoomAvailability } from '../../api/hotelApi';
 import { RoomAvailabilityDto } from '../../types/RoomAvailabilityDto';
@@ -22,8 +21,6 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
   const [loading, setLoading] = useState(true);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
-  const lightboxRef = useRef<PhotoSwipeLightbox | null>(null);
-  const galleryRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!hid || !checkIn || !checkOut) return;
@@ -43,31 +40,6 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
       abort = true;
     };
   }, [hid, checkIn, checkOut, guests]);
-
-  // Initialize PhotoSwipe
-  useEffect(() => {
-    if (!galleryRef.current || !roomsData?.roomsAvailable) return;
-
-    lightboxRef.current = new PhotoSwipeLightbox({
-      gallery: galleryRef.current,
-      children: 'a',
-      pswpModule: () => import('photoswipe'),
-      padding: { top: 50, bottom: 50, left: 50, right: 50 },
-      bgOpacity: 0.96,
-      loop: true,
-      zoom: true,
-      showHideAnimationType: 'fade',
-    });
-
-    lightboxRef.current.init();
-
-    return () => {
-      if (lightboxRef.current) {
-        lightboxRef.current.destroy();
-        lightboxRef.current = null;
-      }
-    };
-  }, [roomsData]);
 
   if (loading) {
     return <RoomAvailabilitySkeleton />;
@@ -117,7 +89,7 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
   }
 
   return (
-    <Box sx={{ width: '100%' }} ref={galleryRef}>
+    <Box sx={{ width: '100%' }}>
       <RoomHeader roomCount={roomsData.roomsAvailable.length} />
 
       <Stack spacing={{ xs: 3, md: 4 }}>

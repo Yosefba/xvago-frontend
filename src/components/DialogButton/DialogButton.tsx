@@ -95,7 +95,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
 
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { updateSearchParams } = useSearch();
+  const { updateSearchParams, occupancy } = useSearch();
 
   // Store the base search params from metadata (original search)
   // This can be updated from the hotel list when pickers are added there
@@ -450,7 +450,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
                   hotelId={hotelId}
                   checkIn={metadata.check_in}
                   checkOut={metadata.check_out}
-                  guests={metadata.guests}
+                  guests={occupancy}
                   onBack={goBackFromPayment}
                   onSuccess={bookingReference => {
                     handleClose();

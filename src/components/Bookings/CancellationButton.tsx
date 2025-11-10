@@ -1,7 +1,8 @@
 // src/components/Bookings/CancellationButton.tsx
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Button, Box, Typography } from '@mui/material';
 import { CancelOutlined } from '@mui/icons-material';
+import { motion } from 'framer-motion';
 import { Booking } from '../../api/bookings';
 import { CancellationModal } from './CancellationModal';
 
@@ -17,30 +18,53 @@ export function CancellationButton({ booking, onSuccess }: CancellationButtonPro
   const cost = booking.cancellation.currentCancellationCost;
   const daysLeft = booking.cancellation.daysUntilDeadline;
 
-  const getButtonColor = (): 'success' | 'warning' | 'error' => {
-    if (isFree && daysLeft && daysLeft <= 3) return 'warning';
-    if (isFree) return 'success';
-    return 'error';
+  const getButtonStyles = () => {
+    if (isFree && daysLeft && daysLeft <= 3) {
+      return {
+        bgcolor: '#fef3c7',
+        color: '#92400e',
+        borderColor: '#fbbf24',
+        hoverBgcolor: '#fde68a',
+      };
+    }
+    if (isFree) {
+      return {
+        bgcolor: '#d1fae5',
+        color: '#065f46',
+        borderColor: '#10b981',
+        hoverBgcolor: '#a7f3d0',
+      };
+    }
+    return {
+      bgcolor: '#fee2e2',
+      color: '#991b1b',
+      borderColor: '#f87171',
+      hoverBgcolor: '#fecaca',
+    };
   };
 
-  const buttonLabel = isFree
-    ? 'Cancel for Free'
-    : `Cancel (${cost} ${booking.currency})`;
+  const buttonLabel = isFree ? 'Cancel for Free' : `Cancel (${cost} ${booking.currency})`;
+
+  const styles = getButtonStyles();
 
   return (
     <>
       <Button
-        variant="contained"
-        color={getButtonColor()}
+        variant="outlined"
         size="small"
         startIcon={<CancelOutlined />}
         onClick={() => setShowModal(true)}
         sx={{
           textTransform: 'none',
           fontWeight: 600,
-          boxShadow: 2,
+          fontSize: '0.875rem',
+          px: 2,
+          bgcolor: styles.bgcolor,
+          color: styles.color,
+          borderColor: styles.borderColor,
           '&:hover': {
-            boxShadow: 4,
+            bgcolor: styles.hoverBgcolor,
+            borderColor: styles.borderColor,
           },
         }}
       >
@@ -51,9 +75,10 @@ export function CancellationButton({ booking, onSuccess }: CancellationButtonPro
               component="span"
               variant="caption"
               sx={{
-                ml: 0.5,
-                opacity: 0.9,
-                fontSize: '0.7rem',
+                ml: 0.75,
+                opacity: 0.8,
+                fontSize: '0.6875rem',
+                fontWeight: 500,
               }}
             >
               ({daysLeft} day{daysLeft === 1 ? '' : 's'} left)
@@ -62,13 +87,7 @@ export function CancellationButton({ booking, onSuccess }: CancellationButtonPro
         </Box>
       </Button>
 
-      {showModal && (
-        <CancellationModal
-          booking={booking}
-          onClose={() => setShowModal(false)}
-          onSuccess={onSuccess}
-        />
-      )}
+      {showModal && <CancellationModal booking={booking} onClose={() => setShowModal(false)} onSuccess={onSuccess} />}
     </>
   );
 }
