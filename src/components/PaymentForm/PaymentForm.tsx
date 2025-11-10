@@ -38,6 +38,9 @@ interface CheckoutFormProps {
   checkOut: string;
   createBooking: (prebookId: string, guestData: GuestData) => Promise<BookingResponse>;
   onPaymentSuccess: (bookingReference: string) => void;
+  onDetailsLock: () => void;
+  isDetailsLocked: boolean;
+  resetTrigger: number;
 }
 
 const CheckoutForm: React.FC<CheckoutFormProps> = ({
@@ -47,11 +50,21 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({
   checkOut,
   createBooking,
   onPaymentSuccess,
+  onDetailsLock,
+  isDetailsLocked,
+  resetTrigger,
 }) => {
   const [clientSecret, setClientSecret] = useState<string>('');
   const [bookingReference, setBookingReference] = useState<string>('');
   const [isCreatingBooking, setIsCreatingBooking] = useState(false);
   const [bookingError, setBookingError] = useState<string | null>(null);
+
+  // Reset payment state when resetTrigger changes (when details are unlocked)
+  useEffect(() => {
+    setClientSecret('');
+    setBookingReference('');
+    setBookingError(null);
+  }, [resetTrigger]);
 
   // Show Stripe payment form if we have a client secret
   if (clientSecret && bookingReference) {
@@ -117,6 +130,10 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({
 
       setClientSecret(bookingResponse.clientSecret);
       setBookingReference(bookingResponse.bookingReference);
+
+      // Lock customer details after successful booking creation
+      onDetailsLock();
+
       console.log('[CheckoutForm] Booking created successfully');
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to create booking';
@@ -140,7 +157,11 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({
         fullWidth
         size="large"
         disabled={
-          isCreatingBooking || !customerDetails.firstName || !customerDetails.lastName || !customerDetails.email || !customerDetails.phone
+          isCreatingBooking ||
+          !customerDetails.firstName ||
+          !customerDetails.lastName ||
+          !customerDetails.email ||
+          !customerDetails.phone
         }
         sx={{
           py: 1.5,
@@ -296,6 +317,10 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
   const [paymentLoading, setPaymentLoading] = useState(true);
   const [paymentError, setPaymentError] = useState<string | null>(null);
 
+  // State for locking/unlocking customer details
+  const [isDetailsLocked, setIsDetailsLocked] = useState(false);
+  const [resetTrigger, setResetTrigger] = useState(0);
+
   // Fetch hotel details independently
   useEffect(() => {
     const fetchHotelData = async () => {
@@ -347,6 +372,16 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
       ...prev,
       [field]: e.target.value,
     }));
+  };
+
+  const handleDetailsLock = () => {
+    setIsDetailsLocked(true);
+  };
+
+  const handleDetailsEdit = () => {
+    setIsDetailsLocked(false);
+    // Increment reset trigger to clear payment state in CheckoutForm
+    setResetTrigger(prev => prev + 1);
   };
 
   return (
@@ -432,7 +467,12 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
 
         {/* Left Column: Customer Details & Payment (Mobile Second) */}
         <Box sx={{ flex: { md: '1 1 58%' }, width: '100%', order: { xs: 2, md: 1 } }}>
-          <CustomerDetailsForm customerDetails={customerDetails} onInputChange={handleInputChange} />
+          <CustomerDetailsForm
+            customerDetails={customerDetails}
+            onInputChange={handleInputChange}
+            locked={isDetailsLocked}
+            onEdit={handleDetailsEdit}
+          />
 
           {/* Payment Section */}
           <Paper
@@ -484,6 +524,9 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
                 checkOut={checkOut}
                 createBooking={createBooking}
                 onPaymentSuccess={onSuccess}
+                onDetailsLock={handleDetailsLock}
+                isDetailsLocked={isDetailsLocked}
+                resetTrigger={resetTrigger}
               />
             ) : null}
           </Paper>

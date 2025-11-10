@@ -27,8 +27,10 @@ interface AuthContextValue {
   logout: () => Promise<void>;
   /** Auth modal state */
   showAuthModal: boolean;
-  openAuthModal: () => void;
+  openAuthModal: (redirectPath?: string) => void;
   closeAuthModal: () => void;
+  /** Path to redirect to after successful login */
+  redirectAfterLogin: string | null;
 }
 
 /** ------------------------------------------------------------------ */
@@ -40,6 +42,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true); // initial fetch
   const [error, setError] = useState<string | null>(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [redirectAfterLogin, setRedirectAfterLogin] = useState<string | null>(null);
   const navigate = useNavigate();
 
   /** On mount we ask the backend for the current session (if any) */
@@ -88,8 +91,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const openAuthModal = () => setShowAuthModal(true);
-  const closeAuthModal = () => setShowAuthModal(false);
+  const openAuthModal = (redirectPath?: string) => {
+    if (redirectPath) {
+      setRedirectAfterLogin(redirectPath);
+    }
+    setShowAuthModal(true);
+  };
+
+  const closeAuthModal = () => {
+    setShowAuthModal(false);
+    // Clear redirect path when modal is closed
+    setRedirectAfterLogin(null);
+  };
 
   const value: AuthContextValue = {
     user,
@@ -99,6 +112,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     showAuthModal,
     openAuthModal,
     closeAuthModal,
+    redirectAfterLogin,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

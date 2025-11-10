@@ -3,7 +3,9 @@ import React from 'react';
 import { Modal, Box, IconButton } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import { GoogleOAuthProvider } from '@react-oauth/google';
+import { useNavigate } from 'react-router-dom';
 import AuthForm from './AuthForm';
+import { useAuth } from '../../auth/authContext';
 
 interface AuthModalProps {
   open: boolean;
@@ -11,6 +13,17 @@ interface AuthModalProps {
 }
 
 export default function AuthModal({ open, onClose }: AuthModalProps) {
+  const navigate = useNavigate();
+  const { redirectAfterLogin } = useAuth();
+
+  const handleSuccess = () => {
+    onClose();
+    // If there's a redirect path, navigate to it
+    if (redirectAfterLogin) {
+      navigate(redirectAfterLogin);
+    }
+  };
+
   return (
     <Modal
       open={open}
@@ -50,7 +63,7 @@ export default function AuthModal({ open, onClose }: AuthModalProps) {
           <CloseIcon />
         </IconButton>
         <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
-          <AuthForm onSuccess={onClose} />
+          <AuthForm onSuccess={handleSuccess} />
         </GoogleOAuthProvider>
       </Box>
     </Modal>

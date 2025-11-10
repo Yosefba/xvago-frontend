@@ -105,45 +105,49 @@ const DrawerContent: React.FC<DrawerProps> = ({ isExpanded, toggleSidebar, onIte
 
       <ChatList isExpanded={isExpanded} onChatSelect={onChatSelect} />
 
-      {/* My Bookings Section */}
-      <Box sx={{ paddingX: theme.spacing(1) }}>
-        {isExpanded ? (
-          <NavButton
-            startIcon={<CalendarDays size={20} />}
-            onClick={handleMyBookingsClick}
-            fullWidth
-            sx={{ color: theme.palette.text.secondary, paddingY: theme.spacing(1.5), m: 0 }}
-          >
-            My Bookings
-          </NavButton>
-        ) : (
-          <Tooltip title="My Bookings" placement="right">
-            <IconButton onClick={handleMyBookingsClick} sx={{ alignSelf: 'center', color: theme.palette.text.secondary }}>
-              <CalendarMonth />
-            </IconButton>
-          </Tooltip>
-        )}
-      </Box>
+      {/* My Bookings Section - Only show when logged in */}
+      {user && (
+        <Box sx={{ paddingX: theme.spacing(1) }}>
+          {isExpanded ? (
+            <NavButton
+              startIcon={<CalendarDays size={20} />}
+              onClick={handleMyBookingsClick}
+              fullWidth
+              sx={{ color: theme.palette.text.secondary, paddingY: theme.spacing(1.5), m: 0 }}
+            >
+              My Bookings
+            </NavButton>
+          ) : (
+            <Tooltip title="My Bookings" placement="right">
+              <IconButton onClick={handleMyBookingsClick} sx={{ alignSelf: 'center', color: theme.palette.text.secondary }}>
+                <CalendarMonth />
+              </IconButton>
+            </Tooltip>
+          )}
+        </Box>
+      )}
 
-      {/* My Favorites Section */}
-      <Box sx={{ paddingX: theme.spacing(1) }}>
-        {isExpanded ? (
-          <NavButton
-            startIcon={<Heart size={20} />}
-            onClick={handleMyFavoritesClick}
-            fullWidth
-            sx={{ color: theme.palette.text.secondary, paddingY: theme.spacing(1.5), m: 0 }}
-          >
-            My Favorites
-          </NavButton>
-        ) : (
-          <Tooltip title="My Favorites" placement="right">
-            <IconButton onClick={handleMyFavoritesClick} sx={{ alignSelf: 'center', color: theme.palette.text.secondary }}>
-              <Favorite />
-            </IconButton>
-          </Tooltip>
-        )}
-      </Box>
+      {/* My Favorites Section - Only show when logged in */}
+      {user && (
+        <Box sx={{ paddingX: theme.spacing(1) }}>
+          {isExpanded ? (
+            <NavButton
+              startIcon={<Heart size={20} />}
+              onClick={handleMyFavoritesClick}
+              fullWidth
+              sx={{ color: theme.palette.text.secondary, paddingY: theme.spacing(1.5), m: 0 }}
+            >
+              My Favorites
+            </NavButton>
+          ) : (
+            <Tooltip title="My Favorites" placement="right">
+              <IconButton onClick={handleMyFavoritesClick} sx={{ alignSelf: 'center', color: theme.palette.text.secondary }}>
+                <Favorite />
+              </IconButton>
+            </Tooltip>
+          )}
+        </Box>
+      )}
 
       {/* Authentication Section */}
       <Box sx={{ padding: theme.spacing(1) }}>
