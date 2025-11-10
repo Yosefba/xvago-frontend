@@ -37,7 +37,6 @@ export const waitForSearchCompletion = async (searchId: string, token?: string):
   // Then poll with exponential backoff
   let delay = 500;
   while (true) {
-    console.log('oh no');
     await new Promise(resolve => setTimeout(resolve, delay));
     status = await checkStatus();
 
