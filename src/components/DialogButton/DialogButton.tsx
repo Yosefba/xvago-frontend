@@ -95,7 +95,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
 
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { updateSearchParams, occupancy } = useSearch();
+  const { updateSearchParams, occupancy, getCheckInString, getCheckOutString } = useSearch();
 
   // Store the base search params from metadata (original search)
   // This can be updated from the hotel list when pickers are added there
@@ -242,13 +242,24 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
     }
   }, [open, resetToBaseSearch]);
 
+  // Track previous viewState to avoid unnecessary resets
+  const prevViewStateRef = React.useRef<'list' | 'detail' | 'payment'>('list');
+
   // Reset search params when navigating back to list or when hotelId changes
   // This ensures that manual changes on one hotel page don't carry over to another
   React.useEffect(() => {
-    if (open && viewState !== 'payment') {
-      // Reset when switching between hotels or going back to list
+    const prevViewState = prevViewStateRef.current;
+    prevViewStateRef.current = viewState;
+
+    if (!open) return;
+
+    // Only reset when:
+    // 1. Switching between different hotels (hotelId changed while in detail view)
+    // 2. Going back to list from detail (but NOT from payment to detail)
+    if (viewState === 'list' && prevViewState === 'detail') {
       resetToBaseSearch();
     }
+    // Note: We do NOT reset when going from payment to detail, preserving user's changes
   }, [hotelId, viewState, open, resetToBaseSearch]);
 
   // No useEffects for prebook/createBooking - PaymentFormWrapper will handle it
@@ -448,8 +459,8 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
                 <PaymentForm
                   rateHash={rateHash!} // Safe: viewState === 'payment' guarantees rateHash is not null
                   hotelId={hotelId}
-                  checkIn={metadata.check_in}
-                  checkOut={metadata.check_out}
+                  checkIn={getCheckInString() || metadata.check_in}
+                  checkOut={getCheckOutString() || metadata.check_out}
                   guests={occupancy}
                   onBack={goBackFromPayment}
                   onSuccess={bookingReference => {

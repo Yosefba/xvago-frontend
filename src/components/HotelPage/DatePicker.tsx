@@ -75,6 +75,7 @@ const OTADatePicker: React.FC<OTADatePickerProps> = ({ compact = false, desktop 
   // Touch gesture handlers
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX;
+    touchEndX.current = e.touches[0].clientX;
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
@@ -85,6 +86,8 @@ const OTADatePicker: React.FC<OTADatePickerProps> = ({ compact = false, desktop 
     const diff = touchStartX.current - touchEndX.current;
     const threshold = 50;
 
+    // Only trigger swipe if there was significant horizontal movement
+    // This prevents interfering with button taps
     if (Math.abs(diff) > threshold) {
       if (diff > 0) {
         changeMonth(1); // Swipe left = next month
@@ -92,6 +95,10 @@ const OTADatePicker: React.FC<OTADatePickerProps> = ({ compact = false, desktop 
         changeMonth(-1); // Swipe right = previous month
       }
     }
+
+    // Reset values
+    touchStartX.current = 0;
+    touchEndX.current = 0;
   };
 
   const getDaysInMonth = (date: Date): Date[] => {
