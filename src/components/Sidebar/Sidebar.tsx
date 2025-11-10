@@ -94,8 +94,8 @@ const DrawerContent: React.FC<DrawerProps> = ({ isExpanded, toggleSidebar, onIte
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', backgroundColor: theme.palette.background.default }}>
-      <DrawerHeader sx={{ pl: 2 }}>
-        <img src="/assets/pXvago-nbg.png" alt="Xvago Logo" style={{ width: '140px' }} />
+      <DrawerHeader sx={{ pl: 3 }}>
+        <img src="/assets/Xvago.png" alt="Xvago Logo" style={{ width: '160px' }} />
         <Tooltip title="Collapse menu" placement="right">
           <IconButton onClick={toggleSidebar}>
             <LuPanelRightOpen color={theme.palette.text.secondary} size={22} />
@@ -106,13 +106,13 @@ const DrawerContent: React.FC<DrawerProps> = ({ isExpanded, toggleSidebar, onIte
       <ChatList isExpanded={isExpanded} onChatSelect={onChatSelect} />
 
       {/* My Bookings Section */}
-      <Box sx={{ padding: theme.spacing(1) }}>
+      <Box sx={{ paddingX: theme.spacing(1) }}>
         {isExpanded ? (
           <NavButton
             startIcon={<CalendarDays size={20} />}
             onClick={handleMyBookingsClick}
             fullWidth
-            sx={{ color: theme.palette.text.secondary }}
+            sx={{ color: theme.palette.text.secondary, paddingY: theme.spacing(1.5), m: 0 }}
           >
             My Bookings
           </NavButton>
@@ -126,13 +126,13 @@ const DrawerContent: React.FC<DrawerProps> = ({ isExpanded, toggleSidebar, onIte
       </Box>
 
       {/* My Favorites Section */}
-      <Box sx={{ padding: theme.spacing(1) }}>
+      <Box sx={{ paddingX: theme.spacing(1) }}>
         {isExpanded ? (
           <NavButton
             startIcon={<Heart size={20} />}
             onClick={handleMyFavoritesClick}
             fullWidth
-            sx={{ color: theme.palette.text.secondary }}
+            sx={{ color: theme.palette.text.secondary, paddingY: theme.spacing(1.5), m: 0 }}
           >
             My Favorites
           </NavButton>
@@ -305,7 +305,7 @@ export const ResponsiveSidebar: React.FC<{
         {!isMobile ? (
           <Tooltip title="Collapse menu" placement="right">
             <Box aria-label="open drawer" onClick={toggleSidebar} sx={{ mr: 2, cursor: 'pointer' }}>
-              <img src="/assets/image.png" alt="Xvago Logo" style={{ width: '40px' }} />
+              <img src="/assets/Xvago-o.png" alt="Xvago Logo" style={{ width: '32px' }} />
             </Box>
           </Tooltip>
         ) : (
@@ -464,7 +464,7 @@ export const ResponsiveSidebar: React.FC<{
       {isMobile && isExpanded && (
         <Backdrop
           open
-          transitionDuration={300}
+          transitionDuration={200}
           sx={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: theme.zIndex.drawer - 1 }}
           onClick={() => setIsExpanded(false)}
         />
@@ -475,7 +475,7 @@ export const ResponsiveSidebar: React.FC<{
         variant={isMobile ? 'temporary' : 'persistent'}
         open={isExpanded}
         onClose={() => setIsExpanded(false)}
-        transitionDuration={300}
+        transitionDuration={isMobile ? 200 : 300}
         ModalProps={{ keepMounted: true }}
         sx={{
           '& .MuiDrawer-paper': {
@@ -501,6 +501,7 @@ export const ResponsiveSidebar: React.FC<{
           isExpanded={isMobile ? true : isExpanded}
           toggleSidebar={toggleSidebar}
           onChatSelect={isMobile ? () => setIsExpanded(false) : undefined}
+          onItemClick={isMobile ? () => setIsExpanded(false) : undefined}
         />
       </Drawer>
     </AppBar>

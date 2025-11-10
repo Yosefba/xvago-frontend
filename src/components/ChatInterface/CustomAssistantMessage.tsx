@@ -2,10 +2,11 @@ import { Message } from '../../types/chat';
 import { DialogButton } from '../DialogButton/DialogButton';
 
 export const CustomAssistantMessage = (msg: Message) => {
-  if (!msg.customContent) return null;
-  switch (msg.customContent.metadata.component) {
+  if (!msg.content.component) return null;
+  console.log('CustomAssistantMessage', msg);
+  switch (msg.content.component) {
     case 'dialogButton':
-      return <DialogButton id={msg.id} data={msg.customContent.data} metadata={msg.customContent.metadata} />;
+      return <DialogButton id={msg.id} data={msg.content} metadata={msg.content} />;
     default:
       'this should never happen';
   }

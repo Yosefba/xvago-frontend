@@ -72,7 +72,6 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
           const key = msg.id ?? index;
           const isUser = msg.role === 'user';
           const isAssistant = msg.role === 'assistant';
-
           return (
             <motion.div
               key={key}
@@ -114,13 +113,8 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
                       )}
                     </AnimatePresence>
 
-                    {msg.role === 'tool' &&
-                      CustomAssistantMessage({
-                        ...msg,
-                        customContent: { data: {}, metadata: msg.content[0].output.value },
-                      })}
-                    {msg.customContent && CustomAssistantMessage(msg)}
-                    {msg.role !== 'tool' && msg.content && (
+                    {msg.content && typeof msg.content === 'object' && msg.content !== null && CustomAssistantMessage(msg)}
+                    {msg.content && typeof msg.content === 'string' && (
                       <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
                         {msg.content}
                       </ReactMarkdown>

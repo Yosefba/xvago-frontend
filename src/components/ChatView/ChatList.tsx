@@ -169,26 +169,10 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
         }}
         onContextMenu={e => handleContextMenu(e, chat?.id)}
         sx={{
-          borderRadius: 1.5,
+          borderRadius: 3,
           marginY: 0.25,
           px: 1,
           py: 0.5,
-          backgroundColor: isSelected ? alpha(theme.palette.primary.main, 0.08) : 'transparent',
-
-          '&:hover': {
-            backgroundColor: alpha(theme.palette.action.hover, isSelected ? 0.12 : 0.04),
-            color: theme.palette.text.primary,
-            '& .chat-menu-button': {
-              opacity: 1,
-            },
-            '& .MuiListItemText-primary': {
-              color: theme.palette.text.primary,
-            },
-          },
-          '&:focus-visible': {
-            outline: `2px solid ${theme.palette.primary.main}`,
-            outlineOffset: '2px',
-          },
         }}
         aria-selected={isSelected}
       >
