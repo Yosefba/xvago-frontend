@@ -19,7 +19,7 @@ import { useSearch } from '../../context/SearchContext';
 const PaymentForm = React.lazy(() => import('../PaymentForm').then(mod => ({ default: mod.PaymentForm })));
 
 interface SearchMetadata {
-  component: 'dialogButton';
+  component: '60ca7d1876f175e9e61c55003b551cb8';
   text: string;
   check_in: string;
   check_out: string;
@@ -107,20 +107,20 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
 
   // Function to update base search params (useful for hotel list pickers in the future)
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const updateBaseSearchParams = React.useCallback((params: {
-    dateRange?: { checkIn: Date | null; checkOut: Date | null };
-    occupancy?: RoomOccupancyConfig;
-  }) => {
-    if (params.dateRange) {
-      baseSearchParamsRef.current.checkIn = params.dateRange.checkIn;
-      baseSearchParamsRef.current.checkOut = params.dateRange.checkOut;
-    }
-    if (params.occupancy) {
-      baseSearchParamsRef.current.guests = params.occupancy;
-    }
-    // Also update the SearchContext
-    updateSearchParams(params);
-  }, [updateSearchParams]);
+  const updateBaseSearchParams = React.useCallback(
+    (params: { dateRange?: { checkIn: Date | null; checkOut: Date | null }; occupancy?: RoomOccupancyConfig }) => {
+      if (params.dateRange) {
+        baseSearchParamsRef.current.checkIn = params.dateRange.checkIn;
+        baseSearchParamsRef.current.checkOut = params.dateRange.checkOut;
+      }
+      if (params.occupancy) {
+        baseSearchParamsRef.current.guests = params.occupancy;
+      }
+      // Also update the SearchContext
+      updateSearchParams(params);
+    },
+    [updateSearchParams],
+  );
 
   const {
     open,

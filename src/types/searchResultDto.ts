@@ -63,7 +63,7 @@ export interface SearchResultDto {
 
 export interface SearchResultChatDto {
   metadata: {
-    component: 'dialogButton';
+    component: '60ca7d1876f175e9e61c55003b551cb8';
     text: string;
     check_in: string;
     check_out: string;
