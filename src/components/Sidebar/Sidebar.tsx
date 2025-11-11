@@ -304,7 +304,7 @@ export const ResponsiveSidebar: React.FC<{
         borderRadius: 0,
       }}
     >
-      <Toolbar sx={{ position: 'sticky' }} style={{ paddingLeft: '4px' }}>
+      <Toolbar sx={{ position: 'sticky', mx: { xs: 2, md: 0 } }} style={{ padding: 0 }}>
         {/* Menu toggle */}
         {!isMobile ? (
           <Tooltip title="Open menu" placement="right">
@@ -397,7 +397,7 @@ export const ResponsiveSidebar: React.FC<{
               </Box>
             ) : user ? (
               <>
-                <Tooltip title="Account" placement="left" sx={{ marginLeft: 'auto' }}>
+                <Tooltip title="Account" placement="left" sx={{ marginLeft: 'auto', mr: 1 }}>
                   <IconButton onClick={handleTopbarMenuOpen}>
                     <Avatar
                       alt={user.firstName || 'User'}
@@ -424,12 +424,12 @@ export const ResponsiveSidebar: React.FC<{
               <Paper
                 sx={{
                   display: 'flex',
-                  gap: 1,
                   marginLeft: 'auto',
                   boxShadow: '0 4px 12px rgba(0, 0, 0, .04)',
                   borderRadius: 4,
                   border: `1px solid ${theme.palette.divider}`,
                   p: 0.5,
+                  mr: 2,
                 }}
               >
                 <Button
