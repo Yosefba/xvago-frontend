@@ -94,8 +94,8 @@ const DrawerContent: React.FC<DrawerProps> = ({ isExpanded, toggleSidebar, onIte
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', backgroundColor: theme.palette.background.default }}>
-      <DrawerHeader sx={{ pl: 3 }}>
-        <img src="/assets/Xvago.png" alt="Xvago Logo" style={{ width: '160px' }} />
+      <DrawerHeader>
+        <img src="/assets/Xvago.png" alt="Xvago Logo" style={{ width: '120px' }} />
         <Tooltip title="Collapse menu" placement="right">
           <IconButton onClick={toggleSidebar}>
             <LuPanelRightOpen color={theme.palette.text.secondary} size={22} />
@@ -304,13 +304,21 @@ export const ResponsiveSidebar: React.FC<{
         borderRadius: 0,
       }}
     >
-      <Toolbar sx={{ position: 'sticky' }}>
+      <Toolbar sx={{ position: 'sticky' }} style={{ paddingLeft: '4px' }}>
         {/* Menu toggle */}
         {!isMobile ? (
-          <Tooltip title="Collapse menu" placement="right">
-            <Box aria-label="open drawer" onClick={toggleSidebar} sx={{ mr: 2, cursor: 'pointer' }}>
-              <img src="/assets/Xvago-o.png" alt="Xvago Logo" style={{ width: '32px' }} />
-            </Box>
+          <Tooltip title="Open menu" placement="right">
+            <IconButton
+              onClick={toggleSidebar}
+              sx={{
+                p: 0,
+                ':hover': {
+                  backgroundColor: 'transparent',
+                },
+              }}
+            >
+              <img src="/assets/Xvago-X.svg" alt="Xvago Logo" style={{ width: '50px', height: '50px', display: 'block' }} />
+            </IconButton>
           </Tooltip>
         ) : (
           <Tooltip title={isExpanded ? 'Collapse menu' : 'Open menu'} placement="right">
@@ -324,19 +332,21 @@ export const ResponsiveSidebar: React.FC<{
         {!isMobile && (
           <Paper
             sx={{
+              display: 'flex',
+              alignItems: 'center',
               boxShadow: '0 4px 12px rgba(0, 0, 0, .04)',
-              borderRadius: 4,
+              borderRadius: 6,
               border: `1px solid ${theme.palette.divider}`,
             }}
           >
             <Tooltip title={isExpanded ? 'Collapse menu' : 'Open menu'} placement="right">
               <IconButton onClick={toggleSidebar}>
-                <TbAlignJustified color="black" />
+                <TbAlignJustified color="black" size={20} />
               </IconButton>
             </Tooltip>
             <Tooltip title="New chat" placement="right">
               <IconButton onClick={() => navigate('/')}>
-                <TbMessageCirclePlus color="black" />
+                <TbMessageCirclePlus color="black" size={20} />
               </IconButton>
             </Tooltip>
           </Paper>

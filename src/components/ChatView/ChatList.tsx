@@ -251,7 +251,8 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
           alignItems: 'center',
           justifyContent: isExpanded ? 'space-between' : 'flex-end',
           backgroundColor: theme.palette.background.default,
-          p: 2,
+          px: 2,
+          py: 1,
         }}
       >
         <Button
