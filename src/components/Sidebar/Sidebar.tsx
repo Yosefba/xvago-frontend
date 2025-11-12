@@ -102,9 +102,6 @@ const DrawerContent: React.FC<DrawerProps> = ({ isExpanded, toggleSidebar, onIte
           </IconButton>
         </Tooltip>
       </DrawerHeader>
-
-      <ChatList isExpanded={isExpanded} onChatSelect={onChatSelect} />
-
       {/* My Bookings Section - Only show when logged in */}
       {user && (
         <Box sx={{ paddingX: theme.spacing(1) }}>
@@ -148,6 +145,8 @@ const DrawerContent: React.FC<DrawerProps> = ({ isExpanded, toggleSidebar, onIte
           )}
         </Box>
       )}
+
+      <ChatList isExpanded={isExpanded} onChatSelect={onChatSelect} />
 
       {/* Authentication Section */}
       <Box sx={{ padding: theme.spacing(1) }}>

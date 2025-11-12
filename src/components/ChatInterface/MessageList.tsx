@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Box, Container, Paper, Button, Grow, Typography } from '@mui/material';
+import { Box, Container, Paper, Button, Grow, Typography, alpha } from '@mui/material';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { TbMessageCirclePlus } from 'react-icons/tb';
@@ -54,7 +54,6 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
         display: 'flex',
         flexDirection: 'column',
         position: 'relative',
-        mt: 10,
         alignItems: 'center',
       }}
     >
@@ -101,7 +100,7 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
                       boxShadow: 'none',
                       whiteSpace: 'pre-wrap',
                       wordBreak: 'break-word',
-                      bgcolor: t => (msg.role === 'user' ? t.palette.background.default : t.palette.background.paper),
+                      bgcolor: t => (msg.role === 'user' ? alpha(t.palette.primary.main, 0.11) : t.palette.background.paper),
                       borderRadius: 4,
                       color: '#0f1315ff',
                     }}

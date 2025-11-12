@@ -29,7 +29,6 @@ export function MyBookingsPage() {
         sx={{
           flex: 1,
           overflow: 'auto',
-          mt: 8,
         }}
       >
         <Box>

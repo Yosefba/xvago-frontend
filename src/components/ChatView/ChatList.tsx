@@ -250,17 +250,16 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
           display: 'flex',
           alignItems: 'center',
           justifyContent: isExpanded ? 'space-between' : 'flex-end',
-          backgroundColor: theme.palette.background.default,
           px: 2,
           py: 1,
         }}
       >
         <Button
           onClick={deselectChat}
+          variant="outlined"
           sx={{
-            boxShadow: '0 2px 4px 0 rgba(0,0,0,.05)',
+            boxShadow: 1,
             height: 40,
-            border: '1px solid', // Subtle border for definition
             borderColor: 'divider', // Uses theme’s divider color
             transition: 'all 0.2s ease-in-out',
             width: '100%',

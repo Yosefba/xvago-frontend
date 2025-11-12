@@ -24,7 +24,6 @@ const HotelAmenities: React.FC<HotelAmenitiesProps> = ({ amenities, amenitiesRef
       <Paper
         elevation={0}
         sx={{
-          mx: { xs: 0, md: 2 },
           p: { xs: 2, sm: 3 },
           borderRadius: { xs: 0, md: 3 },
           border: `1px solid ${theme.palette.divider}`,

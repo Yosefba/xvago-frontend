@@ -51,6 +51,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children, pageTitle }) =
                 flexDirection: 'column',
                 minHeight: 0,
                 overflow: 'hidden',
+                mt: 8,
               }}
             >
               {children}

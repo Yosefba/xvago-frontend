@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { Box, Typography, Grid, Card, Button, Divider, Skeleton, Rating, useTheme, useMediaQuery, Tabs, Tab } from '@mui/material';
+import { Box, Typography, Grid, Card, Button, Divider, Skeleton, Rating, useTheme } from '@mui/material';
 
 import { useParams } from 'react-router-dom';
 import { getHotelPage } from '../../api/hotelApi';
@@ -31,14 +31,9 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBook }) => {
     hotelId: string;
   }>();
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
-  const [expandedRoom, setExpandedRoom] = useState<number | null>(null);
   const [hotel, setHotel] = useState<HotelPageDto>();
-  const [roomsInfo, setRoomsInfo] = useState<Map<string, { description: string }>>();
   const hid = Number(hotelId);
   const [loading, setLoading] = useState(false);
-  const [selectedRate, setSelectedRate] = useState<any | undefined>();
-  const [value, setValue] = useState<number>();
   const amenitiesRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -82,10 +77,6 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBook }) => {
     return <HotelPageSkeleton />;
   }
 
-  const handleChange = (event: React.SyntheticEvent, newValue: number) => {
-    setValue(newValue);
-  };
-
   const scrollToAmenities = () => {
     amenitiesRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -125,12 +116,13 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBook }) => {
 
   return (
     <Box
-      ref={containerRef}
-      id="test"
       sx={{
-        color: 'text.primary',
-        minHeight: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        flex: 1,
+        overflow: 'auto',
       }}
+      ref={containerRef}
     >
       {/* Main Container */}
       <Box

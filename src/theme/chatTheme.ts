@@ -79,7 +79,7 @@ export const theme = createTheme({
     },
     // Backgrounds
     background: {
-      default: '#f5f7fa',
+      default: '#f9fafb',
       paper: '#ffffff',
       elevated: '#fafbfc', // for cards that need subtle elevation
     },
@@ -411,6 +411,7 @@ export const theme = createTheme({
         },
         outlinedPrimary: {
           borderWidth: 1,
+          backgroundColor: '#ffffff',
           '&:hover': {
             borderWidth: 1,
             backgroundColor: 'rgba(56, 144, 252, 0.04)',
