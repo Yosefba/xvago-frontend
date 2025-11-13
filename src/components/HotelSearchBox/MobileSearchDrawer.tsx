@@ -1,6 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { Box, TextField, Typography, InputAdornment, IconButton, CircularProgress, Grow } from '@mui/material';
-import { Search, Close } from '@mui/icons-material';
+import {
+  Box,
+  TextField,
+  Typography,
+  InputAdornment,
+  IconButton,
+  CircularProgress,
+  Grow,
+  Alert,
+  Divider,
+  alpha,
+} from '@mui/material';
+import { Search, Close, History, Clear, ErrorOutline } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { Drawer } from 'vaul';
 import { SearchOption } from './types';
@@ -13,7 +24,11 @@ interface MobileSearchDrawerProps {
   onInputChange: (value: string) => void;
   options: SearchOption[];
   loading: boolean;
+  error: string | null;
+  recentSearches: SearchOption[];
   onReset: () => void;
+  onSaveToRecentSearches?: (option: SearchOption) => void;
+  onClearRecentSearches?: () => void;
 }
 
 export const MobileSearchDrawer: React.FC<MobileSearchDrawerProps> = ({
@@ -23,7 +38,11 @@ export const MobileSearchDrawer: React.FC<MobileSearchDrawerProps> = ({
   onInputChange,
   options,
   loading,
+  error,
+  recentSearches,
   onReset,
+  onSaveToRecentSearches,
+  onClearRecentSearches,
 }) => {
   const navigate = useNavigate();
   const [viewportHeight, setViewportHeight] = useState<number>(window.visualViewport?.height || window.innerHeight);
@@ -45,20 +64,20 @@ export const MobileSearchDrawer: React.FC<MobileSearchDrawerProps> = ({
     };
   }, []);
 
-  const destinations = options.filter(opt => opt.type === 'destination');
-  const hotels = options.filter(opt => opt.type === 'hotel');
+  const displayOptions = inputValue ? options : recentSearches;
+  const destinations = displayOptions.filter(opt => opt.type === 'destination');
+  const hotels = displayOptions.filter(opt => opt.type === 'hotel');
 
-  const handleHotelClick = (hotel: SearchOption) => {
-    if (hotel.type === 'hotel') {
-      navigate(`/hotels/${hotel.hid}`);
+  const handleOptionClick = (option: SearchOption) => {
+    // Save to recent searches
+    onSaveToRecentSearches?.(option);
+
+    // Navigate if it's a hotel
+    if (option.type === 'hotel') {
+      navigate(`/hotels/${option.hid}`);
       onOpenChange(false);
       onReset();
     }
-  };
-
-  const handleDestinationClick = () => {
-    onOpenChange(false);
-    onReset();
   };
 
   return (
@@ -137,7 +156,10 @@ export const MobileSearchDrawer: React.FC<MobileSearchDrawerProps> = ({
             </Typography>
             <IconButton
               size="small"
-              onClick={() => onOpenChange(false)}
+              onClick={() => {
+                onOpenChange(false);
+                onReset();
+              }}
               sx={{
                 color: 'text.secondary',
                 '&:hover': {
@@ -151,24 +173,32 @@ export const MobileSearchDrawer: React.FC<MobileSearchDrawerProps> = ({
           </Box>
 
           {/* Search input */}
-          <Box sx={{ flexShrink: 0, px: 2, pt: 2, pb: 1 }}>
+          <Box sx={{ flexShrink: 0, px: 2, pb: 2 }}>
             <TextField
               value={inputValue}
               onChange={e => onInputChange(e.target.value)}
-              placeholder="Search hotels and destinations..."
+              placeholder={loading ? 'Searching...' : error ? 'Try searching again...' : 'Search hotels and destinations...'}
               size="medium"
               autoFocus
               fullWidth
+              error={!!error}
               slotProps={{
                 input: {
                   startAdornment: (
                     <InputAdornment position="start">
-                      <Search fontSize="small" sx={{ color: 'text.secondary' }} />
+                      <Search
+                        fontSize="small"
+                        sx={{
+                          color: error ? 'error.main' : 'text.secondary',
+                          transition: 'color 0.2s',
+                        }}
+                      />
                     </InputAdornment>
                   ),
                   endAdornment: (
                     <>
-                      {loading && <CircularProgress color="inherit" size={20} sx={{ mr: 1, color: 'text.secondary' }} />}
+                      {loading && <CircularProgress color="primary" size={20} sx={{ mr: 1 }} />}
+                      {error && !loading && <ErrorOutline fontSize="small" sx={{ color: 'error.main', mr: 1 }} />}
                       {inputValue && (
                         <Grow in={!!inputValue} timeout={300}>
                           <IconButton
@@ -177,9 +207,10 @@ export const MobileSearchDrawer: React.FC<MobileSearchDrawerProps> = ({
                             edge="end"
                             sx={{
                               padding: '4px',
-                              transition: 'color 0.2s',
+                              transition: 'all 0.2s',
                               '&:hover': {
                                 color: 'error.main',
+                                backgroundColor: (theme: any) => alpha(theme.palette.error.main, 0.1),
                               },
                             }}
                           >
@@ -195,82 +226,185 @@ export const MobileSearchDrawer: React.FC<MobileSearchDrawerProps> = ({
                 '& .MuiOutlinedInput-root': {
                   backgroundColor: 'background.paper',
                   borderRadius: 3,
-                  transition: 'all 0.2s',
+                  transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                  '& fieldset': {
+                    borderColor: 'divider',
+                    borderWidth: '1.5px',
+                  },
                   '&:hover fieldset': {
                     borderColor: 'primary.main',
+                    borderWidth: '1.5px',
                   },
-                  '&.Mui-focused fieldset': {
-                    borderColor: 'primary.main',
-                    borderWidth: '2px',
+                  '&.Mui-focused': {
+                    boxShadow: (theme: any) =>
+                      `0 0 0 3px ${alpha(theme.palette.primary.main, 0.12)}, 0 4px 12px ${alpha(
+                        theme.palette.primary.main,
+                        0.15
+                      )}`,
+                    '& fieldset': {
+                      borderColor: 'primary.main',
+                      borderWidth: '2px',
+                    },
                   },
                 },
               }}
             />
           </Box>
 
-          {inputValue.length < 2 ? (
-            <Box sx={{ textAlign: 'center', py: 6, color: 'text.secondary' }}>
-              <Search sx={{ fontSize: 48, mb: 2, opacity: 0.3 }} />
-              <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                Type at least 2 characters to search
-              </Typography>
-            </Box>
-          ) : options.length === 0 && !loading ? (
-            <Box sx={{ textAlign: 'center', py: 6, color: 'text.secondary' }}>
-              <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                No results found
-              </Typography>
-              <Typography variant="caption" sx={{ mt: 1, display: 'block' }}>
-                Try searching with different keywords
-              </Typography>
-            </Box>
-          ) : (
-            <Box overflow={'auto'}>
-              {hotels.length > 0 && (
-                <Box sx={{ mb: 3 }}>
-                  <Typography
-                    variant="overline"
-                    sx={{
-                      color: 'text.secondary',
-                      fontWeight: 700,
-                      fontSize: '0.75rem',
-                      letterSpacing: '0.8px',
-                      px: 1,
-                      pb: 1,
-                      display: 'block',
-                    }}
-                  >
-                    Hotels ({hotels.length})
-                  </Typography>
-                  {hotels.map(hotel => (
-                    <SearchResultItem key={`hotel-${hotel.id}`} option={hotel} onClick={() => handleHotelClick(hotel)} />
-                  ))}
-                </Box>
-              )}
-
-              {destinations.length > 0 && (
-                <Box>
-                  <Typography
-                    variant="overline"
-                    sx={{
-                      color: 'text.secondary',
-                      fontWeight: 700,
-                      fontSize: '0.75rem',
-                      letterSpacing: '0.8px',
-                      px: 1,
-                      pb: 1,
-                      display: 'block',
-                    }}
-                  >
-                    Destinations ({destinations.length})
-                  </Typography>
-                  {destinations.map(dest => (
-                    <SearchResultItem key={`dest-${dest.id}`} option={dest} onClick={handleDestinationClick} />
-                  ))}
-                </Box>
-              )}
+          {/* Error State */}
+          {error && (
+            <Box sx={{ px: 2, pb: 2 }}>
+              <Alert
+                severity="error"
+                icon={<ErrorOutline />}
+                sx={{
+                  borderRadius: 2,
+                  '& .MuiAlert-message': {
+                    fontSize: '0.875rem',
+                  },
+                }}
+              >
+                {error}
+              </Alert>
             </Box>
           )}
+
+          {/* Results/Empty States */}
+          <Box sx={{ flex: 1, overflow: 'auto', px: 2 }}>
+            {!inputValue && recentSearches.length === 0 ? (
+              <Box sx={{ textAlign: 'center', py: 6, color: 'text.secondary' }}>
+                <History sx={{ fontSize: 48, mb: 2, opacity: 0.3 }} />
+                <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                  No recent searches
+                </Typography>
+                <Typography variant="caption" sx={{ mt: 1, display: 'block' }}>
+                  Start typing to search for hotels
+                </Typography>
+              </Box>
+            ) : inputValue.length < 2 ? (
+              <Box sx={{ textAlign: 'center', py: 6, color: 'text.secondary' }}>
+                <Search sx={{ fontSize: 48, mb: 2, opacity: 0.3 }} />
+                <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                  Type at least 2 characters to search
+                </Typography>
+              </Box>
+            ) : displayOptions.length === 0 && !loading && !error ? (
+              <Box sx={{ textAlign: 'center', py: 6, color: 'text.secondary' }}>
+                <Search sx={{ fontSize: 48, mb: 2, opacity: 0.3 }} />
+                <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                  No results found
+                </Typography>
+                <Typography variant="caption" sx={{ mt: 1, display: 'block' }}>
+                  Try searching with different keywords
+                </Typography>
+              </Box>
+            ) : (
+              <>
+                {/* Recent Searches Header */}
+                {!inputValue && recentSearches.length > 0 && (
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      mb: 2,
+                      mt: 1,
+                    }}
+                  >
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                      <History sx={{ fontSize: 18, color: 'text.secondary' }} />
+                      <Typography
+                        variant="overline"
+                        sx={{
+                          color: 'text.secondary',
+                          fontWeight: 700,
+                          fontSize: '0.75rem',
+                          letterSpacing: '0.8px',
+                        }}
+                      >
+                        Recent Searches
+                      </Typography>
+                    </Box>
+                    {onClearRecentSearches && (
+                      <IconButton
+                        size="small"
+                        onClick={onClearRecentSearches}
+                        sx={{
+                          padding: 0.5,
+                          '&:hover': {
+                            color: 'error.main',
+                          },
+                        }}
+                      >
+                        <Clear sx={{ fontSize: 16 }} />
+                      </IconButton>
+                    )}
+                  </Box>
+                )}
+
+                {/* Hotels Section */}
+                {hotels.length > 0 && (
+                  <Box sx={{ mb: 3 }}>
+                    {inputValue && (
+                      <Typography
+                        variant="overline"
+                        sx={{
+                          color: 'text.secondary',
+                          fontWeight: 700,
+                          fontSize: '0.75rem',
+                          letterSpacing: '0.8px',
+                          pb: 1,
+                          display: 'block',
+                        }}
+                      >
+                        Hotels ({hotels.length})
+                      </Typography>
+                    )}
+                    {hotels.map(hotel => (
+                      <SearchResultItem
+                        key={`hotel-${hotel.id}`}
+                        option={hotel}
+                        onClick={() => handleOptionClick(hotel)}
+                        isRecent={!inputValue}
+                      />
+                    ))}
+                  </Box>
+                )}
+
+                {/* Divider between sections */}
+                {hotels.length > 0 && destinations.length > 0 && <Divider sx={{ my: 2 }} />}
+
+                {/* Destinations Section */}
+                {destinations.length > 0 && (
+                  <Box sx={{ mb: 3 }}>
+                    {inputValue && (
+                      <Typography
+                        variant="overline"
+                        sx={{
+                          color: 'text.secondary',
+                          fontWeight: 700,
+                          fontSize: '0.75rem',
+                          letterSpacing: '0.8px',
+                          pb: 1,
+                          display: 'block',
+                        }}
+                      >
+                        Destinations ({destinations.length})
+                      </Typography>
+                    )}
+                    {destinations.map(dest => (
+                      <SearchResultItem
+                        key={`dest-${dest.id}`}
+                        option={dest}
+                        onClick={() => handleOptionClick(dest)}
+                        isRecent={!inputValue}
+                      />
+                    ))}
+                  </Box>
+                )}
+              </>
+            )}
+          </Box>
         </Drawer.Content>
       </Drawer.Portal>
     </Drawer.Root>
