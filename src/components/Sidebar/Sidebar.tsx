@@ -26,6 +26,7 @@ import { useAuth } from '../../auth/authContext';
 import { useChat } from '../../context/ChatContext';
 import { ChatList } from '../ChatView/ChatList';
 import { CalendarDays, Heart } from 'lucide-react';
+import { HotelSearchBox } from '../HotelSearchBox/HotelSearchBox';
 
 const DrawerHeader = styled(Box)(({ theme }) => ({
   display: 'flex',
@@ -351,7 +352,7 @@ export const ResponsiveSidebar: React.FC<{
           </Paper>
         )}
 
-        {/* Centered chat title */}
+        {/* Centered search box with optional title */}
         <Box
           sx={{
             display: 'flex',
@@ -362,20 +363,7 @@ export const ResponsiveSidebar: React.FC<{
             textAlign: 'center',
           }}
         >
-          <Typography
-            variant="h6"
-            noWrap
-            sx={{
-              fontWeight: 500,
-              color: theme.palette.text.primary,
-              fontSize: '1rem',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {pageTitle || selectedChat?.title}
-          </Typography>
+          <HotelSearchBox title={pageTitle || selectedChat?.title} />
         </Box>
 
         {/* Mobile new‑chat button */}
