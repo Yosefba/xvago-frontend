@@ -1,12 +1,91 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { http } from '../../api/client';
 import { SearchOption, SuggestResponse } from './types';
+
+const RECENT_SEARCHES_KEY = 'hotel_recent_searches';
+const MAX_RECENT_SEARCHES = 5;
+
+interface RecentSearch {
+  id: string;
+  name: string;
+  type: 'hotel' | 'destination';
+  timestamp: number;
+}
 
 export const useHotelSearch = () => {
   const [inputValue, setInputValue] = useState('');
   const [options, setOptions] = useState<SearchOption[]>([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [recentSearches, setRecentSearches] = useState<SearchOption[]>([]);
+
   const debounceTimerRef = useRef<number | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  // Load recent searches from localStorage on mount
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(RECENT_SEARCHES_KEY);
+      if (stored) {
+        const parsed: RecentSearch[] = JSON.parse(stored);
+        const searches: SearchOption[] = parsed.map(item => ({
+          id: item.id,
+          name: item.name,
+          type: item.type,
+          ...(item.type === 'hotel' ? { hid: item.id, region_id: '', regionName: '' } : { countryCode: '' }),
+        })) as SearchOption[];
+        setRecentSearches(searches);
+      }
+    } catch (err) {
+      console.error('Error loading recent searches:', err);
+    }
+  }, []);
+
+  // Save to recent searches
+  const saveToRecentSearches = useCallback((option: SearchOption) => {
+    try {
+      const stored = localStorage.getItem(RECENT_SEARCHES_KEY);
+      let searches: RecentSearch[] = stored ? JSON.parse(stored) : [];
+
+      // Remove if already exists
+      searches = searches.filter(s => s.id !== option.id);
+
+      // Add to beginning
+      searches.unshift({
+        id: option.type === 'hotel' ? option.hid : option.id,
+        name: option.name,
+        type: option.type,
+        timestamp: Date.now(),
+      });
+
+      // Keep only MAX_RECENT_SEARCHES
+      searches = searches.slice(0, MAX_RECENT_SEARCHES);
+
+      localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(searches));
+
+      // Update state
+      const updatedSearches: SearchOption[] = searches.map(item => ({
+        id: item.id,
+        name: item.name,
+        type: item.type,
+        ...(item.type === 'hotel' ? { hid: item.id, region_id: '', regionName: '' } : { countryCode: '' }),
+      })) as SearchOption[];
+
+      setRecentSearches(updatedSearches);
+    } catch (err) {
+      console.error('Error saving recent search:', err);
+    }
+  }, []);
+
+  // Clear recent searches
+  const clearRecentSearches = useCallback(() => {
+    try {
+      localStorage.removeItem(RECENT_SEARCHES_KEY);
+      setRecentSearches([]);
+    } catch (err) {
+      console.error('Error clearing recent searches:', err);
+    }
+  }, []);
 
   useEffect(() => {
     // Clear previous timer
@@ -14,20 +93,39 @@ export const useHotelSearch = () => {
       clearTimeout(debounceTimerRef.current);
     }
 
+    // Cancel previous request
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+
+    // Reset error
+    setError(null);
+
     // Don't search if input is too short
     if (inputValue.length < 2) {
       setOptions([]);
+      setLoading(false);
       return;
     }
 
     // Debounce the search
-    debounceTimerRef.current = setTimeout(async () => {
+    debounceTimerRef.current = window.setTimeout(async () => {
       setLoading(true);
+
+      // Create new abort controller
+      abortControllerRef.current = new AbortController();
+
       try {
-        const response = await http.post<SuggestResponse>('/hotels/suggest', {
-          query: inputValue,
-          language: 'en',
-        });
+        const response = await http.post<SuggestResponse>(
+          '/hotels/suggest',
+          {
+            query: inputValue,
+            language: 'en',
+          },
+          {
+            signal: abortControllerRef.current.signal,
+          }
+        );
 
         if (response.data.success) {
           const { destinations, hotels } = response.data.data;
@@ -38,10 +136,19 @@ export const useHotelSearch = () => {
           ];
 
           setOptions(mappedOptions);
+          setError(null);
+        } else {
+          setOptions([]);
+          setError('Failed to fetch suggestions');
         }
-      } catch (error) {
-        console.error('Error fetching suggestions:', error);
+      } catch (err: any) {
+        if (err.name === 'AbortError' || err.name === 'CanceledError') {
+          // Request was cancelled, don't show error
+          return;
+        }
+        console.error('Error fetching suggestions:', err);
         setOptions([]);
+        setError(err.response?.data?.message || 'Failed to fetch suggestions. Please try again.');
       } finally {
         setLoading(false);
       }
@@ -51,19 +158,28 @@ export const useHotelSearch = () => {
       if (debounceTimerRef.current) {
         clearTimeout(debounceTimerRef.current);
       }
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
     };
   }, [inputValue]);
 
-  const resetSearch = () => {
+  const resetSearch = useCallback(() => {
     setInputValue('');
     setOptions([]);
-  };
+    setError(null);
+    setLoading(false);
+  }, []);
 
   return {
     inputValue,
     setInputValue,
     options,
     loading,
+    error,
+    recentSearches,
     resetSearch,
+    saveToRecentSearches,
+    clearRecentSearches,
   };
 };
