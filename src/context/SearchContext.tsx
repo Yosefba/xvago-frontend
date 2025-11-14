@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useState, ReactNode, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { RoomOccupancyConfig } from '../types/general';
+import { SearchOption } from '../components/HotelSearchBox/types';
 
 interface DateRange {
   checkIn: Date | null;
@@ -15,10 +17,15 @@ interface SearchContextProps {
   occupancy: RoomOccupancyConfig;
   setOccupancy: (config: RoomOccupancyConfig) => void;
 
+  // Selected destination
+  selectedDestination: SearchOption | null;
+  setSelectedDestination: (destination: SearchOption | null) => void;
+
   // Helper methods
   getCheckInString: () => string | null;
   getCheckOutString: () => string | null;
   resetSearch: () => void;
+  performSearch: () => void;
 
   // Batch update - useful for syncing with external search params
   updateSearchParams: (params: { dateRange?: DateRange; occupancy?: RoomOccupancyConfig }) => void;
@@ -40,6 +47,7 @@ const getDefaultCheckOut = (): Date => {
 };
 
 export const SearchProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const navigate = useNavigate();
   const [dateRange, setDateRange] = useState<DateRange>({
     checkIn: getDefaultCheckIn(),
     checkOut: getDefaultCheckOut(),
@@ -48,6 +56,8 @@ export const SearchProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   const [occupancy, setOccupancy] = useState<RoomOccupancyConfig>([
     { adults: 2, children: [] },
   ]);
+
+  const [selectedDestination, setSelectedDestination] = useState<SearchOption | null>(null);
 
   const getCheckInString = useCallback((): string | null => {
     if (!dateRange.checkIn) return null;
@@ -71,7 +81,19 @@ export const SearchProvider: React.FC<{ children: ReactNode }> = ({ children }) 
       checkOut: getDefaultCheckOut(),
     });
     setOccupancy([{ adults: 2, children: [] }]);
+    setSelectedDestination(null);
   }, []);
+
+  const performSearch = useCallback(() => {
+    if (!selectedDestination) return;
+
+    // Navigate based on destination type
+    if (selectedDestination.type === 'hotel') {
+      navigate(`/hotels/${selectedDestination.hid}`);
+    } else {
+      navigate(`/hotels/${selectedDestination.country_name}/${encodeURI(selectedDestination.name)}/${selectedDestination.id}`);
+    }
+  }, [selectedDestination, navigate]);
 
   const updateSearchParams = useCallback((params: { dateRange?: DateRange; occupancy?: RoomOccupancyConfig }) => {
     if (params.dateRange !== undefined) {
@@ -89,9 +111,12 @@ export const SearchProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         setDateRange,
         occupancy,
         setOccupancy,
+        selectedDestination,
+        setSelectedDestination,
         getCheckInString,
         getCheckOutString,
         resetSearch,
+        performSearch,
         updateSearchParams,
       }}
     >

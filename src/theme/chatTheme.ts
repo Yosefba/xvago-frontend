@@ -22,7 +22,7 @@ export const theme = createTheme({
   ],
   palette: {
     primary: {
-      main: '#3890fc',
+      main: '#405de6',
       light: '#e0f2ff',
       dark: '#2176c9',
       contrastText: '#ffffff',

@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Box, Typography, Grid, Card, Button, Divider, Skeleton, Rating, useTheme } from '@mui/material';
 
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { getHotelPage } from '../../api/hotelApi';
 import HotelMapPreview from './Maps/MapboxLocationMap';
 import { HotelPageDto } from '../../types/hotelPageDto';
@@ -30,6 +30,8 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBook }) => {
   const { hotelId } = useParams<{
     hotelId: string;
   }>();
+  const navigate = useNavigate();
+  const location = useLocation();
   const theme = useTheme();
   const [hotel, setHotel] = useState<HotelPageDto>();
   const hid = Number(hotelId);
@@ -303,8 +305,15 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBook }) => {
               onBook={hash => {
                 // Save scroll position before navigating to payment
                 saveCurrentPosition();
-                // Store the hash and navigate to payment page immediately
-                onBook?.(hash);
+
+                // If onBook callback is provided (dialog flow), use it
+                if (onBook) {
+                  onBook(hash);
+                } else {
+                  // Otherwise, construct payment URL from current route (standalone flow)
+                  const params = new URLSearchParams({ rateHash: hash });
+                  navigate(`${location.pathname}/payment?${params.toString()}`);
+                }
               }}
             />
           </Grid>

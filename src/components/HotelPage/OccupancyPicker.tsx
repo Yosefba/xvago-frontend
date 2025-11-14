@@ -6,20 +6,266 @@ import { useSearch } from '../../context/SearchContext';
 
 interface OccupancyPickerProps {
   maxRooms?: number;
-  maxAdultsPerRoom?: number;
-  maxChildrenPerRoom?: number;
+  maxGuestsPerRoom?: number;
   maxChildAge?: number;
 }
+
+interface CounterProps {
+  label: string;
+  value: number;
+  onIncrement: () => void;
+  onDecrement: () => void;
+  disabled?: { increment: boolean; decrement: boolean };
+  icon: React.ReactNode;
+}
+
+interface ChildAgeSelectorProps {
+  age: number;
+  childIndex: number;
+  maxChildAge: number;
+  onAgeChange: (age: number) => void;
+  onRemove: () => void;
+}
+
+interface RoomCardProps {
+  room: RoomOccupancy;
+  roomIndex: number;
+  canRemove: boolean;
+  maxGuestsPerRoom: number;
+  maxChildAge: number;
+  onAdultsChange: (delta: number) => void;
+  onAddChild: () => void;
+  onRemoveChild: (childIndex: number) => void;
+  onChildAgeChange: (childIndex: number, age: number) => void;
+  onRemoveRoom: () => void;
+}
+
+interface TriggerButtonProps {
+  summaryText: string;
+  isOpen: boolean;
+  onClick: (event: React.MouseEvent<HTMLElement>) => void;
+}
+
+const Counter: React.FC<CounterProps> = ({ label, value, onIncrement, onDecrement, disabled, icon }) => (
+  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+      {icon}
+      <Typography variant="body2" sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>
+        {label}
+      </Typography>
+    </Box>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+      <IconButton
+        size="small"
+        onClick={onDecrement}
+        disabled={disabled?.decrement}
+        sx={{
+          border: '1px solid',
+          borderColor: 'rgba(0, 0, 0, 0.12)',
+          backgroundColor: 'white',
+          '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' },
+          '&.Mui-disabled': { opacity: 0.3 },
+        }}
+      >
+        <Remove sx={{ fontSize: '1rem' }} />
+      </IconButton>
+      <Typography variant="body2" sx={{ minWidth: '32px', textAlign: 'center', fontSize: '0.9375rem', fontWeight: 500 }}>
+        {value}
+      </Typography>
+      <IconButton
+        size="small"
+        onClick={onIncrement}
+        disabled={disabled?.increment}
+        sx={{
+          border: '1px solid',
+          borderColor: 'rgba(0, 0, 0, 0.12)',
+          backgroundColor: 'white',
+          '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' },
+          '&.Mui-disabled': { opacity: 0.3 },
+        }}
+      >
+        <Add sx={{ fontSize: '1rem' }} />
+      </IconButton>
+    </Box>
+  </Box>
+);
+
+const ChildAgeSelector: React.FC<ChildAgeSelectorProps> = ({ age, childIndex, maxChildAge, onAgeChange, onRemove }) => (
+  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, pl: 4 }}>
+    <Typography variant="caption" sx={{ fontSize: '0.75rem', color: 'text.disabled', minWidth: '60px' }}>
+      Child {childIndex + 1} age
+    </Typography>
+    <Select
+      value={age}
+      onChange={(e) => onAgeChange(Number(e.target.value))}
+      size="small"
+      sx={{
+        flex: 1,
+        backgroundColor: 'white',
+        fontSize: '0.875rem',
+        '& .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(0, 0, 0, 0.12)' },
+      }}
+    >
+      {Array.from({ length: maxChildAge + 1 }, (_, i) => i).map((ageOption) => (
+        <MenuItem key={ageOption} value={ageOption}>
+          {ageOption} {ageOption === 1 ? 'year' : 'years'}
+        </MenuItem>
+      ))}
+    </Select>
+    <IconButton
+      size="small"
+      onClick={onRemove}
+      sx={{ color: 'text.disabled', '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)', color: 'error.main' } }}
+    >
+      <Close sx={{ fontSize: '1rem' }} />
+    </IconButton>
+  </Box>
+);
+
+const RoomCard: React.FC<RoomCardProps> = ({
+  room,
+  roomIndex,
+  canRemove,
+  maxGuestsPerRoom,
+  maxChildAge,
+  onAdultsChange,
+  onAddChild,
+  onRemoveChild,
+  onChildAgeChange,
+  onRemoveRoom,
+}) => {
+  const totalGuests = room.adults + room.children.length;
+  const canAddAdult = totalGuests < maxGuestsPerRoom;
+  const canAddChild = totalGuests < maxGuestsPerRoom;
+  const canRemoveAdult = room.adults > 1;
+
+  return (
+    <Paper
+      elevation={0}
+      sx={{
+        p: 2,
+        mb: 2,
+        borderRadius: 1.5,
+        border: '1px solid',
+        borderColor: 'rgba(0, 0, 0, 0.08)',
+        backgroundColor: '#fafbfc',
+      }}
+    >
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+        <Typography variant="subtitle2" sx={{ fontSize: '0.875rem', fontWeight: 600, color: 'text.secondary' }}>
+          Room {roomIndex + 1}
+        </Typography>
+        {canRemove && (
+          <Button
+            size="small"
+            onClick={onRemoveRoom}
+            sx={{
+              minWidth: 'auto',
+              px: 1.5,
+              py: 0.5,
+              fontSize: '0.75rem',
+              fontWeight: 500,
+              color: 'error.main',
+              textTransform: 'none',
+              '&:hover': { backgroundColor: 'error.50' },
+            }}
+          >
+            Remove
+          </Button>
+        )}
+      </Box>
+
+      <Counter
+        label="Adults"
+        value={room.adults}
+        onIncrement={() => onAdultsChange(1)}
+        onDecrement={() => onAdultsChange(-1)}
+        disabled={{ increment: !canAddAdult, decrement: !canRemoveAdult }}
+        icon={<People sx={{ fontSize: '1.125rem', color: 'text.disabled' }} />}
+      />
+
+      <Counter
+        label="Children"
+        value={room.children.length}
+        onIncrement={onAddChild}
+        onDecrement={() => onRemoveChild(room.children.length - 1)}
+        disabled={{ increment: !canAddChild, decrement: room.children.length === 0 }}
+        icon={<ChildCare sx={{ fontSize: '1rem', color: 'text.disabled' }} />}
+      />
+
+      {room.children.length > 0 && (
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+          {room.children.map((age, childIndex) => (
+            <ChildAgeSelector
+              key={childIndex}
+              age={age}
+              childIndex={childIndex}
+              maxChildAge={maxChildAge}
+              onAgeChange={(age) => onChildAgeChange(childIndex, age)}
+              onRemove={() => onRemoveChild(childIndex)}
+            />
+          ))}
+        </Box>
+      )}
+    </Paper>
+  );
+};
+
+const TriggerButton: React.FC<TriggerButtonProps> = ({ summaryText, isOpen, onClick }) => (
+  <Paper
+    elevation={0}
+    sx={{
+      p: 2,
+      borderRadius: 2,
+      border: '1px solid',
+      borderColor: isOpen ? 'primary.main' : 'rgba(0, 0, 0, 0.08)',
+      backgroundColor: '#fafbfc',
+      cursor: 'pointer',
+      transition: 'all 0.2s ease',
+      '&:hover': {
+        borderColor: 'rgba(0, 0, 0, 0.2)',
+        backgroundColor: '#f5f6f7',
+      },
+    }}
+    onClick={onClick}
+  >
+    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <Box>
+        <Typography
+          variant="caption"
+          sx={{
+            fontSize: '0.75rem',
+            fontWeight: 500,
+            color: 'text.disabled',
+            textTransform: 'uppercase',
+            letterSpacing: '0.5px',
+          }}
+        >
+          Guests & Rooms
+        </Typography>
+        <Typography variant="body1" sx={{ mt: 0.5, fontSize: '0.9375rem', fontWeight: 500, color: 'text.primary' }}>
+          {summaryText}
+        </Typography>
+      </Box>
+      <ExpandMore
+        sx={{
+          color: 'text.disabled',
+          transition: 'transform 0.2s ease',
+          transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+        }}
+      />
+    </Box>
+  </Paper>
+);
 
 /**
  * OccupancyPicker - A complete room occupancy selector
  * Allows users to configure multiple rooms with adults and children
- * Now uses SearchContext for global state management
+ * Max 6 guests per room (adults + children combined)
  */
 export const OccupancyPicker: React.FC<OccupancyPickerProps> = ({
   maxRooms = 5,
-  maxAdultsPerRoom = 10,
-  maxChildrenPerRoom = 6,
+  maxGuestsPerRoom = 6,
   maxChildAge = 17,
 }) => {
   const { occupancy: value, setOccupancy: onChange } = useSearch();
@@ -31,13 +277,17 @@ export const OccupancyPicker: React.FC<OccupancyPickerProps> = ({
   const totalAdults = value.reduce((sum, room) => sum + room.adults, 0);
   const totalChildren = value.reduce((sum, room) => sum + room.children.length, 0);
 
-  const handleOpen = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl(event.currentTarget);
+  const getSummaryText = () => {
+    const parts = [`${value.length} ${value.length === 1 ? 'Room' : 'Rooms'}`];
+    parts.push(`${totalAdults} ${totalAdults === 1 ? 'Adult' : 'Adults'}`);
+    if (totalChildren > 0) {
+      parts.push(`${totalChildren} ${totalChildren === 1 ? 'Child' : 'Children'}`);
+    }
+    return parts.join(', ');
   };
 
-  const handleClose = () => {
-    setAnchorEl(null);
-  };
+  const handleOpen = (event: React.MouseEvent<HTMLElement>) => setAnchorEl(event.currentTarget);
+  const handleClose = () => setAnchorEl(null);
 
   const updateRoom = (roomIndex: number, updates: Partial<RoomOccupancy>) => {
     const newConfig = [...value];
@@ -47,13 +297,20 @@ export const OccupancyPicker: React.FC<OccupancyPickerProps> = ({
 
   const changeAdults = (roomIndex: number, delta: number) => {
     const room = value[roomIndex];
-    const newAdults = Math.max(1, Math.min(maxAdultsPerRoom, room.adults + delta));
+    const totalGuests = room.adults + room.children.length;
+    const newAdults = room.adults + delta;
+
+    if (newAdults < 1) return;
+    if (delta > 0 && totalGuests >= maxGuestsPerRoom) return;
+
     updateRoom(roomIndex, { adults: newAdults });
   };
 
   const addChild = (roomIndex: number) => {
     const room = value[roomIndex];
-    if (room.children.length < maxChildrenPerRoom) {
+    const totalGuests = room.adults + room.children.length;
+
+    if (totalGuests < maxGuestsPerRoom) {
       updateRoom(roomIndex, { children: [...room.children, 0] });
     }
   };
@@ -83,90 +340,16 @@ export const OccupancyPicker: React.FC<OccupancyPickerProps> = ({
     }
   };
 
-  const getSummaryText = () => {
-    const parts = [`${value.length} ${value.length === 1 ? 'Room' : 'Rooms'}`];
-    parts.push(`${totalAdults} ${totalAdults === 1 ? 'Adult' : 'Adults'}`);
-    if (totalChildren > 0) {
-      parts.push(`${totalChildren} ${totalChildren === 1 ? 'Child' : 'Children'}`);
-    }
-    return parts.join(', ');
-  };
-
   return (
     <>
-      {/* Trigger Button */}
-      <Paper
-        elevation={0}
-        sx={{
-          p: 2,
-          borderRadius: 2,
-          border: '1px solid',
-          borderColor: open ? 'primary.main' : 'rgba(0, 0, 0, 0.08)',
-          backgroundColor: '#fafbfc',
-          cursor: 'pointer',
-          transition: 'all 0.2s ease',
-          '&:hover': {
-            borderColor: 'rgba(0, 0, 0, 0.2)',
-            backgroundColor: '#f5f6f7',
-          },
-        }}
-        onClick={handleOpen}
-      >
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}
-        >
-          <Box>
-            <Typography
-              variant="caption"
-              sx={{
-                fontSize: '0.75rem',
-                fontWeight: 500,
-                color: 'text.disabled',
-                textTransform: 'uppercase',
-                letterSpacing: '0.5px',
-              }}
-            >
-              Guests & Rooms
-            </Typography>
-            <Typography
-              variant="body1"
-              sx={{
-                mt: 0.5,
-                fontSize: '0.9375rem',
-                fontWeight: 500,
-                color: 'text.primary',
-              }}
-            >
-              {getSummaryText()}
-            </Typography>
-          </Box>
-          <ExpandMore
-            sx={{
-              color: 'text.disabled',
-              transition: 'transform 0.2s ease',
-              transform: open ? 'rotate(180deg)' : 'rotate(0deg)',
-            }}
-          />
-        </Box>
-      </Paper>
+      <TriggerButton summaryText={getSummaryText()} isOpen={open} onClick={handleOpen} />
 
-      {/* Popover with room configuration */}
       <Popover
         open={open}
         anchorEl={anchorEl}
         onClose={handleClose}
-        anchorOrigin={{
-          vertical: 'bottom',
-          horizontal: 'left',
-        }}
-        transformOrigin={{
-          vertical: 'top',
-          horizontal: 'left',
-        }}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'left' }}
         slotProps={{
           paper: {
             sx: {
@@ -181,271 +364,37 @@ export const OccupancyPicker: React.FC<OccupancyPickerProps> = ({
         }}
       >
         <Box sx={{ p: 2.5 }}>
-          {/* Header */}
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              mb: 2.5,
-            }}
-          >
-            <Typography
-              variant="h6"
-              sx={{
-                fontSize: '1.125rem',
-                fontWeight: 600,
-                color: 'text.primary',
-              }}
-            >
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2.5 }}>
+            <Typography variant="h6" sx={{ fontSize: '1.125rem', fontWeight: 600, color: 'text.primary' }}>
               Select Rooms & Guests
             </Typography>
             <IconButton
               size="small"
               onClick={handleClose}
-              sx={{
-                color: 'text.disabled',
-                '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' },
-              }}
+              sx={{ color: 'text.disabled', '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' } }}
             >
               <Close fontSize="small" />
             </IconButton>
           </Box>
 
-          {/* Rooms List */}
           <Box sx={{ maxHeight: isMobile ? 'calc(85vh - 180px)' : '450px', overflowY: 'auto' }}>
             {value.map((room, roomIndex) => (
-              <Paper
+              <RoomCard
                 key={roomIndex}
-                elevation={0}
-                sx={{
-                  p: 2,
-                  mb: 2,
-                  borderRadius: 1.5,
-                  border: '1px solid',
-                  borderColor: 'rgba(0, 0, 0, 0.08)',
-                  backgroundColor: '#fafbfc',
-                }}
-              >
-                {/* Room Header */}
-                <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    mb: 2,
-                  }}
-                >
-                  <Typography
-                    variant="subtitle2"
-                    sx={{
-                      fontSize: '0.875rem',
-                      fontWeight: 600,
-                      color: 'text.secondary',
-                    }}
-                  >
-                    Room {roomIndex + 1}
-                  </Typography>
-                  {value.length > 1 && (
-                    <Button
-                      size="small"
-                      onClick={() => removeRoom(roomIndex)}
-                      sx={{
-                        minWidth: 'auto',
-                        px: 1.5,
-                        py: 0.5,
-                        fontSize: '0.75rem',
-                        fontWeight: 500,
-                        color: 'error.main',
-                        textTransform: 'none',
-                        '&:hover': { backgroundColor: 'error.50' },
-                      }}
-                    >
-                      Remove
-                    </Button>
-                  )}
-                </Box>
-
-                {/* Adults Counter */}
-                <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    mb: 2,
-                  }}
-                >
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <People sx={{ fontSize: '1.125rem', color: 'text.disabled' }} />
-                    <Typography variant="body2" sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>
-                      Adults
-                    </Typography>
-                  </Box>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <IconButton
-                      size="small"
-                      onClick={() => changeAdults(roomIndex, -1)}
-                      disabled={room.adults <= 1}
-                      sx={{
-                        border: '1px solid',
-                        borderColor: 'rgba(0, 0, 0, 0.12)',
-                        backgroundColor: 'white',
-                        '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' },
-                        '&.Mui-disabled': { opacity: 0.3 },
-                      }}
-                    >
-                      <Remove sx={{ fontSize: '1rem' }} />
-                    </IconButton>
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        minWidth: '32px',
-                        textAlign: 'center',
-                        fontSize: '0.9375rem',
-                        fontWeight: 500,
-                      }}
-                    >
-                      {room.adults}
-                    </Typography>
-                    <IconButton
-                      size="small"
-                      onClick={() => changeAdults(roomIndex, 1)}
-                      disabled={room.adults >= maxAdultsPerRoom}
-                      sx={{
-                        border: '1px solid',
-                        borderColor: 'rgba(0, 0, 0, 0.12)',
-                        backgroundColor: 'white',
-                        '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' },
-                        '&.Mui-disabled': { opacity: 0.3 },
-                      }}
-                    >
-                      <Add sx={{ fontSize: '1rem' }} />
-                    </IconButton>
-                  </Box>
-                </Box>
-
-                {/* Children Counter */}
-                <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    mb: room.children.length > 0 ? 2 : 0,
-                  }}
-                >
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <ChildCare sx={{ fontSize: '1rem', color: 'text.disabled' }} />
-                    <Typography variant="body2" sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>
-                      Children
-                    </Typography>
-                  </Box>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <IconButton
-                      size="small"
-                      onClick={() => removeChild(roomIndex, room.children.length - 1)}
-                      disabled={room.children.length === 0}
-                      sx={{
-                        border: '1px solid',
-                        borderColor: 'rgba(0, 0, 0, 0.12)',
-                        backgroundColor: 'white',
-                        '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' },
-                        '&.Mui-disabled': { opacity: 0.3 },
-                      }}
-                    >
-                      <Remove sx={{ fontSize: '1rem' }} />
-                    </IconButton>
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        minWidth: '32px',
-                        textAlign: 'center',
-                        fontSize: '0.9375rem',
-                        fontWeight: 500,
-                      }}
-                    >
-                      {room.children.length}
-                    </Typography>
-                    <IconButton
-                      size="small"
-                      onClick={() => addChild(roomIndex)}
-                      disabled={room.children.length >= maxChildrenPerRoom}
-                      sx={{
-                        border: '1px solid',
-                        borderColor: 'rgba(0, 0, 0, 0.12)',
-                        backgroundColor: 'white',
-                        '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' },
-                        '&.Mui-disabled': { opacity: 0.3 },
-                      }}
-                    >
-                      <Add sx={{ fontSize: '1rem' }} />
-                    </IconButton>
-                  </Box>
-                </Box>
-
-                {/* Children Age Selectors */}
-                {room.children.length > 0 && (
-                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                    {room.children.map((age, childIndex) => (
-                      <Box
-                        key={childIndex}
-                        sx={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 1.5,
-                          pl: 4,
-                        }}
-                      >
-                        <Typography
-                          variant="caption"
-                          sx={{
-                            fontSize: '0.75rem',
-                            color: 'text.disabled',
-                            minWidth: '60px',
-                          }}
-                        >
-                          Child {childIndex + 1} age
-                        </Typography>
-                        <Select
-                          value={age}
-                          onChange={e => updateChildAge(roomIndex, childIndex, Number(e.target.value))}
-                          size="small"
-                          sx={{
-                            flex: 1,
-                            backgroundColor: 'white',
-                            fontSize: '0.875rem',
-                            '& .MuiOutlinedInput-notchedOutline': {
-                              borderColor: 'rgba(0, 0, 0, 0.12)',
-                            },
-                          }}
-                        >
-                          {Array.from({ length: maxChildAge + 1 }, (_, i) => i).map(ageOption => (
-                            <MenuItem key={ageOption} value={ageOption}>
-                              {ageOption} {ageOption === 1 ? 'year' : 'years'}
-                            </MenuItem>
-                          ))}
-                        </Select>
-                        <IconButton
-                          size="small"
-                          onClick={() => removeChild(roomIndex, childIndex)}
-                          sx={{
-                            color: 'text.disabled',
-                            '&:hover': {
-                              backgroundColor: 'rgba(0, 0, 0, 0.04)',
-                              color: 'error.main',
-                            },
-                          }}
-                        >
-                          <Close sx={{ fontSize: '1rem' }} />
-                        </IconButton>
-                      </Box>
-                    ))}
-                  </Box>
-                )}
-              </Paper>
+                room={room}
+                roomIndex={roomIndex}
+                canRemove={value.length > 1}
+                maxGuestsPerRoom={maxGuestsPerRoom}
+                maxChildAge={maxChildAge}
+                onAdultsChange={(delta) => changeAdults(roomIndex, delta)}
+                onAddChild={() => addChild(roomIndex)}
+                onRemoveChild={(childIndex) => removeChild(roomIndex, childIndex)}
+                onChildAgeChange={(childIndex, age) => updateChildAge(roomIndex, childIndex, age)}
+                onRemoveRoom={() => removeRoom(roomIndex)}
+              />
             ))}
           </Box>
 
-          {/* Add Room Button */}
           {value.length < maxRooms && (
             <>
               <Divider sx={{ my: 2 }} />
@@ -460,10 +409,7 @@ export const OccupancyPicker: React.FC<OccupancyPickerProps> = ({
                   color: 'text.secondary',
                   fontWeight: 500,
                   textTransform: 'none',
-                  '&:hover': {
-                    borderColor: 'primary.main',
-                    backgroundColor: 'rgba(0, 0, 0, 0.02)',
-                  },
+                  '&:hover': { borderColor: 'primary.main', backgroundColor: 'rgba(0, 0, 0, 0.02)' },
                 }}
               >
                 Add Another Room
@@ -471,21 +417,11 @@ export const OccupancyPicker: React.FC<OccupancyPickerProps> = ({
             </>
           )}
 
-          {/* Done Button */}
           <Button
             fullWidth
             variant="contained"
             onClick={handleClose}
-            sx={{
-              mt: 2,
-              py: 1.25,
-              fontWeight: 500,
-              textTransform: 'none',
-              boxShadow: 'none',
-              '&:hover': {
-                boxShadow: 'none',
-              },
-            }}
+            sx={{ mt: 2, py: 1.25, fontWeight: 500, textTransform: 'none', boxShadow: 'none', '&:hover': { boxShadow: 'none' } }}
           >
             Done
           </Button>

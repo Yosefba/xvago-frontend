@@ -352,7 +352,7 @@ export const ResponsiveSidebar: React.FC<{
           </Paper>
         )}
 
-        {/* Centered search box with optional title */}
+        {/* Centered title */}
         <Box
           sx={{
             display: 'flex',
@@ -363,7 +363,20 @@ export const ResponsiveSidebar: React.FC<{
             textAlign: 'center',
           }}
         >
-          <HotelSearchBox title={pageTitle || selectedChat?.title} />
+          <Typography
+            variant="h6"
+            noWrap
+            sx={{
+              fontWeight: 500,
+              color: theme.palette.text.primary,
+              fontSize: '1rem',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {pageTitle || selectedChat?.title}
+          </Typography>
         </Box>
 
         {/* Mobile new‑chat button */}

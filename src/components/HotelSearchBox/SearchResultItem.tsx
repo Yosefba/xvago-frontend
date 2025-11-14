@@ -58,15 +58,9 @@ export const SearchResultItem: React.FC<SearchResultItemProps> = ({ option, onCl
           borderRadius: 2.5,
           background: isHotel
             ? (theme: any) =>
-                `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.15)}, ${alpha(
-                  theme.palette.primary.main,
-                  0.05
-                )})`
+                `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.15)}, ${alpha(theme.palette.primary.main, 0.05)})`
             : (theme: any) =>
-                `linear-gradient(135deg, ${alpha(theme.palette.secondary.main, 0.15)}, ${alpha(
-                  theme.palette.secondary.main,
-                  0.05
-                )})`,
+                `linear-gradient(135deg, ${alpha(theme.palette.secondary.main, 0.15)}, ${alpha(theme.palette.secondary.main, 0.05)})`,
           color: isHotel ? 'primary.main' : 'secondary.main',
           flexShrink: 0,
           transition: 'transform 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
@@ -138,9 +132,9 @@ export const SearchResultItem: React.FC<SearchResultItemProps> = ({ option, onCl
             </>
           ) : (
             <>
-              {option.countryCode && (
+              {option.country_code && (
                 <Chip
-                  label={option.countryCode}
+                  label={option.country_code}
                   size="small"
                   sx={{
                     height: 18,

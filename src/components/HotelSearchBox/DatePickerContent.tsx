@@ -1,0 +1,464 @@
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  Box,
+  Typography,
+  IconButton,
+  Button,
+  Tabs,
+  Tab,
+  Chip,
+  Stack,
+  alpha,
+} from '@mui/material';
+import { CalendarToday, ChevronLeft, ChevronRight } from '@mui/icons-material';
+
+interface DatePickerContentProps {
+  checkIn: Date | null;
+  checkOut: Date | null;
+  onDatesChange: (checkIn: Date | null, checkOut: Date | null) => void;
+  showTabs?: boolean;
+  enableTouchGestures?: boolean;
+  compact?: boolean;
+}
+
+export const DatePickerContent: React.FC<DatePickerContentProps> = ({
+  checkIn,
+  checkOut,
+  onDatesChange,
+  showTabs = true,
+  enableTouchGestures = true,
+  compact = false,
+}) => {
+  const [activeTab, setActiveTab] = useState<0 | 1>(0); // 0 = check-in, 1 = check-out
+  const [currentMonth, setCurrentMonth] = useState(new Date());
+  const [hoveredDate, setHoveredDate] = useState<Date | null>(null);
+  const [tempCheckIn, setTempCheckIn] = useState<Date | null>(checkIn);
+  const [tempCheckOut, setTempCheckOut] = useState<Date | null>(checkOut);
+
+  // Touch gesture state for swipe between months
+  const touchStartX = useRef(0);
+  const touchEndX = useRef(0);
+  const calendarRef = useRef<HTMLDivElement>(null);
+
+  // Reset temp dates when props change
+  useEffect(() => {
+    setTempCheckIn(checkIn);
+    setTempCheckOut(checkOut);
+  }, [checkIn, checkOut]);
+
+  // Notify parent of changes
+  useEffect(() => {
+    onDatesChange(tempCheckIn, tempCheckOut);
+  }, [tempCheckIn, tempCheckOut, onDatesChange]);
+
+  // Touch gesture handlers for month navigation
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (!enableTouchGestures) return;
+    touchStartX.current = e.touches[0].clientX;
+    touchEndX.current = e.touches[0].clientX;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!enableTouchGestures) return;
+    touchEndX.current = e.touches[0].clientX;
+  };
+
+  const handleTouchEnd = () => {
+    if (!enableTouchGestures) return;
+    const diff = touchStartX.current - touchEndX.current;
+    const threshold = 50;
+
+    if (Math.abs(diff) > threshold) {
+      if (diff > 0) {
+        changeMonth(1); // Swipe left = next month
+      } else {
+        changeMonth(-1); // Swipe right = previous month
+      }
+    }
+
+    touchStartX.current = 0;
+    touchEndX.current = 0;
+  };
+
+  const getDaysInMonth = (date: Date): Date[] => {
+    const year = date.getFullYear();
+    const month = date.getMonth();
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    const daysInMonth = lastDay.getDate();
+    const startingDayOfWeek = firstDay.getDay();
+
+    const days: Date[] = [];
+
+    for (let i = 0; i < startingDayOfWeek; i++) {
+      days.push(new Date(0));
+    }
+
+    for (let i = 1; i <= daysInMonth; i++) {
+      days.push(new Date(year, month, i));
+    }
+
+    return days;
+  };
+
+  const handleDateClick = (date: Date) => {
+    if (date.getTime() === 0 || isPastDate(date)) return;
+
+    if (activeTab === 0) {
+      // Selecting check-in
+      setTempCheckIn(date);
+
+      // If check-out is before new check-in, clear it
+      if (tempCheckOut && date >= tempCheckOut) {
+        setTempCheckOut(null);
+      }
+
+      // Switch to check-out tab with animation
+      if (showTabs) {
+        setTimeout(() => {
+          setActiveTab(1);
+        }, 300);
+      }
+    } else {
+      // Selecting check-out
+      if (tempCheckIn && date > tempCheckIn) {
+        setTempCheckOut(date);
+      }
+    }
+  };
+
+  const isInRange = (date: Date): boolean => {
+    if (!tempCheckIn || date.getTime() === 0) return false;
+    const endDate = tempCheckOut || hoveredDate;
+    if (!endDate) return false;
+    return date > tempCheckIn && date < endDate;
+  };
+
+  const isSelected = (date: Date): boolean => {
+    if (date.getTime() === 0) return false;
+    return (
+      tempCheckIn?.toDateString() === date.toDateString() ||
+      tempCheckOut?.toDateString() === date.toDateString()
+    );
+  };
+
+  const isPastDate = (date: Date): boolean => {
+    if (date.getTime() === 0) return false;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return date < today;
+  };
+
+  const isWeekend = (date: Date): boolean => {
+    if (date.getTime() === 0) return false;
+    const day = date.getDay();
+    return day === 0 || day === 6;
+  };
+
+  const formatDate = (date: Date | null): string => {
+    if (!date) return 'Select date';
+    return date.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+  };
+
+  const changeMonth = (offset: number) => {
+    setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + offset, 1));
+  };
+
+  const calculateNights = (): number | null => {
+    if (!tempCheckIn || !tempCheckOut) return null;
+    const diffTime = Math.abs(tempCheckOut.getTime() - tempCheckIn.getTime());
+    return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  };
+
+  const renderCalendar = () => {
+    const days = getDaysInMonth(currentMonth);
+    const weekDays = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+
+    return (
+      <Box sx={{ px: compact ? 1 : 2 }}>
+        {/* Week days header */}
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(7, 1fr)',
+            gap: 0.5,
+            mb: 1,
+          }}
+        >
+          {weekDays.map(day => (
+            <Typography
+              key={day}
+              variant="caption"
+              color="text.secondary"
+              align="center"
+              sx={{
+                py: 0.5,
+                fontSize: '0.688rem',
+                fontWeight: 600,
+                textTransform: 'uppercase',
+                letterSpacing: '0.02em',
+                opacity: 0.6,
+              }}
+            >
+              {day}
+            </Typography>
+          ))}
+        </Box>
+
+        {/* Calendar grid */}
+        <Box
+          ref={calendarRef}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(7, 1fr)',
+            gap: 0.5,
+            touchAction: enableTouchGestures ? 'pan-y' : 'auto',
+          }}
+        >
+          {days.map((date, index) => {
+            const isEmpty = date.getTime() === 0;
+            const selected = isSelected(date);
+            const inRange = isInRange(date);
+            const isCheckIn = tempCheckIn?.toDateString() === date.toDateString();
+            const isCheckOut = tempCheckOut?.toDateString() === date.toDateString();
+            const isPast = isPastDate(date);
+            const isToday = !isEmpty && date.toDateString() === new Date().toDateString();
+            const weekend = isWeekend(date);
+
+            return (
+              <Button
+                key={index}
+                onClick={() => handleDateClick(date)}
+                onMouseEnter={() => activeTab === 1 && setHoveredDate(date)}
+                onMouseLeave={() => setHoveredDate(null)}
+                disabled={isEmpty || isPast}
+                sx={{
+                  minWidth: 0,
+                  width: 44,
+                  height: 44,
+                  p: 0,
+                  borderRadius: isCheckIn ? '8px 0 0 8px' : isCheckOut ? '0 8px 8px 0' : 1,
+                  backgroundColor: selected
+                    ? 'rgba(37, 99, 235, 1)'
+                    : inRange
+                    ? 'rgba(37, 99, 235, 0.08)'
+                    : 'transparent',
+                  color: selected
+                    ? '#ffffff'
+                    : isPast
+                    ? 'rgba(0, 0, 0, 0.2)'
+                    : weekend && !selected
+                    ? 'rgba(37, 99, 235, 0.7)'
+                    : 'text.primary',
+                  fontSize: '0.875rem',
+                  fontWeight: selected || isToday ? 600 : weekend ? 500 : 400,
+                  transition: 'all 0.15s ease-in-out',
+                  border: isToday && !selected ? '1px solid rgba(37, 99, 235, 0.3)' : 'none',
+                  '&:hover:not(.Mui-disabled)': {
+                    backgroundColor: selected
+                      ? 'rgba(37, 99, 235, 0.9)'
+                      : inRange
+                      ? 'rgba(37, 99, 235, 0.12)'
+                      : 'rgba(0, 0, 0, 0.04)',
+                    transform: selected ? 'none' : 'scale(1.05)',
+                  },
+                  '&.Mui-disabled': {
+                    opacity: 0,
+                  },
+                }}
+              >
+                {isEmpty ? '' : date.getDate()}
+              </Button>
+            );
+          })}
+        </Box>
+      </Box>
+    );
+  };
+
+  const bothDatesSelected = tempCheckIn && tempCheckOut;
+
+  return (
+    <Box>
+      {/* Tabs */}
+      {showTabs && (
+        <Box sx={{ px: compact ? 1 : 2, pb: 2 }}>
+          <Tabs
+            value={activeTab}
+            onChange={(_, newValue) => setActiveTab(newValue)}
+            variant="fullWidth"
+            sx={{
+              minHeight: 48,
+              '& .MuiTabs-indicator': {
+                height: 3,
+                borderRadius: '3px 3px 0 0',
+                backgroundColor: 'primary.main',
+              },
+            }}
+          >
+            <Tab
+              label={
+                <Box sx={{ py: 0.5 }}>
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      fontSize: '0.688rem',
+                      fontWeight: 600,
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.5px',
+                    }}
+                  >
+                    Check-in
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      fontSize: '0.875rem',
+                      fontWeight: tempCheckIn ? 600 : 400,
+                      color: tempCheckIn ? 'text.primary' : 'text.secondary',
+                      mt: 0.5,
+                    }}
+                  >
+                    {formatDate(tempCheckIn)}
+                  </Typography>
+                </Box>
+              }
+              sx={{
+                textTransform: 'none',
+                px: 2,
+                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                '&.Mui-selected': {
+                  color: 'primary.main',
+                },
+              }}
+            />
+            <Tab
+              label={
+                <Box sx={{ py: 0.5 }}>
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      fontSize: '0.688rem',
+                      fontWeight: 600,
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.5px',
+                    }}
+                  >
+                    Check-out
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      fontSize: '0.875rem',
+                      fontWeight: tempCheckOut ? 600 : 400,
+                      color: tempCheckOut ? 'text.primary' : 'text.secondary',
+                      mt: 0.5,
+                    }}
+                  >
+                    {formatDate(tempCheckOut)}
+                  </Typography>
+                </Box>
+              }
+              disabled={!tempCheckIn}
+              sx={{
+                textTransform: 'none',
+                px: 2,
+                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                '&.Mui-selected': {
+                  color: 'primary.main',
+                },
+                '&.Mui-disabled': {
+                  opacity: 0.4,
+                },
+              }}
+            />
+          </Tabs>
+        </Box>
+      )}
+
+      {/* Selected dates summary */}
+      {bothDatesSelected && (
+        <Box
+          sx={{
+            px: compact ? 1 : 2,
+            pb: 2,
+          }}
+        >
+          <Stack
+            direction="row"
+            spacing={1}
+            alignItems="center"
+            justifyContent="center"
+            sx={{
+              py: 1.5,
+              px: 2,
+              backgroundColor: (theme: any) => alpha(theme.palette.primary.main, 0.08),
+              borderRadius: 2,
+            }}
+          >
+            <CalendarToday sx={{ fontSize: 16, color: 'primary.main' }} />
+            <Typography variant="body2" color="text.primary" fontWeight={500} fontSize="0.875rem">
+              {formatDate(tempCheckIn)} - {formatDate(tempCheckOut)}
+            </Typography>
+            <Chip
+              label={`${calculateNights()} ${calculateNights() === 1 ? 'night' : 'nights'}`}
+              size="small"
+              sx={{
+                backgroundColor: 'primary.main',
+                color: 'white',
+                fontWeight: 600,
+                fontSize: '0.75rem',
+                height: 24,
+              }}
+            />
+          </Stack>
+        </Box>
+      )}
+
+      {/* Calendar navigation */}
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          px: compact ? 1 : 2,
+          pb: 2,
+        }}
+      >
+        <IconButton
+          size="small"
+          onClick={() => changeMonth(-1)}
+          sx={{
+            color: 'text.secondary',
+            '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' },
+          }}
+        >
+          <ChevronLeft fontSize="small" />
+        </IconButton>
+        <Typography variant="subtitle2" fontWeight={600} fontSize="0.938rem" color="text.primary">
+          {currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+        </Typography>
+        <IconButton
+          size="small"
+          onClick={() => changeMonth(1)}
+          sx={{
+            color: 'text.secondary',
+            '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' },
+          }}
+        >
+          <ChevronRight fontSize="small" />
+        </IconButton>
+      </Box>
+
+      {/* Calendar */}
+      {renderCalendar()}
+    </Box>
+  );
+};

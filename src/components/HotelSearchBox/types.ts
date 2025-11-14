@@ -2,7 +2,8 @@ export interface Destination {
   id: string;
   name: string;
   type: string;
-  countryCode: string;
+  country_code: string;
+  country_name: string;
 }
 
 export interface Hotel {
