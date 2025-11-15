@@ -46,6 +46,7 @@ export const OccupancyPickerInput: React.FC<OccupancyPickerInputProps> = ({
         px: 2,
         borderRadius: 0,
         minHeight: 64,
+        boxShadow: 0,
         '&:hover': {
           borderColor: 'rgba(0, 0, 0, 0.2)',
           backgroundColor: '#f5f6f7',

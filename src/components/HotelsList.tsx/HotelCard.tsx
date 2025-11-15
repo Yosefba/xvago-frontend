@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { Card, CardContent, Box, Typography, IconButton, Chip } from '@mui/material';
+import { Card, CardContent, Box, Typography, IconButton, Chip, Paper } from '@mui/material';
 import { Heart, ChevronLeft, ChevronRight, Wifi, Car, Utensils, Accessibility, User } from 'lucide-react';
 import { HotelDto } from '../../types/searchResultDto';
 import HotelImageGallery from './HotelImageGallery';
@@ -40,38 +40,20 @@ export const HotelCard = memo(
     };
 
     return (
-      <Card
+      <Paper
+        variant="outlined"
         sx={{
           display: 'flex',
           flexDirection: { xs: 'column', md: 'row' },
           mb: 2,
-          borderRadius: 3,
+          borderRadius: 6,
           mx: 1,
+          borderColor: t => t.palette.divider,
           height: { xs: 'auto', md: 355 },
-          boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
-          border: '1px solid rgba(148, 163, 184, 0.1)',
           background: 'linear-gradient(to bottom, #ffffff 0%, #fafafa 100%)',
           transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
           position: 'relative',
           overflow: 'hidden',
-          '&::before': {
-            content: '""',
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            height: '2px',
-            background: 'linear-gradient(90deg, #06b6d4 0%, #3b82f6 50%, #8b5cf6 100%)',
-            opacity: 0,
-            transition: 'opacity 0.3s ease',
-          },
-          '&:hover': {
-            boxShadow: '0 12px 40px rgba(59, 130, 246, 0.15)',
-            borderColor: 'rgba(59, 130, 246, 0.3)',
-            '&::before': {
-              opacity: 1,
-            },
-          },
         }}
       >
         <HotelImageGallery hotel={hotel} isFavorite={isFavorite(hotel.hid)} onToggleFavorite={handleToggleFavorite} />
@@ -290,7 +272,7 @@ export const HotelCard = memo(
             </Box>
           </Box>
         </Box>
-      </Card>
+      </Paper>
     );
   },
   (prevProps, nextProps) => {

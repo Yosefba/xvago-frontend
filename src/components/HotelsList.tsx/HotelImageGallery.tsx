@@ -54,10 +54,10 @@ const HotelImageGallery = ({ hotel, isFavorite, onToggleFavorite }: HotelImageGa
       id={`gallery-${hotel.id}`}
       sx={{
         position: 'relative',
-        width: { xs: '100%', md: 300 },
+        width: { xs: '100%', md: 320 },
         height: { xs: 250, md: 'auto' },
-        flexShrink: 0,
         overflow: 'hidden',
+        borderRadius: 5,
       }}
     >
       <img

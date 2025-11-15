@@ -1,9 +1,15 @@
-import { useEffect, useRef, memo, useMemo, useState } from 'react';
-import { Box, Grid, styled, Skeleton, IconButton, Tooltip } from '@mui/material';
-import { Favorite, FavoriteBorder } from '@mui/icons-material';
-import PhotoSwipeLightbox from 'photoswipe/lightbox';
-import 'photoswipe/style.css';
+import { useEffect, useRef, memo, useMemo, useState, useCallback } from 'react';
+import { Box, Grid, styled, Skeleton, IconButton, Tooltip, useMediaQuery, useTheme, Chip } from '@mui/material';
+import { Close, Favorite, FavoriteBorder } from '@mui/icons-material';
 import { useFavorites } from '../../context/FavoritesContext';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { Camera } from 'lucide-react';
+
+// Dynamic import for GLightbox
+const loadGLightbox = async () => {
+  const [GLightboxModule] = await Promise.all([import('glightbox'), import('glightbox/dist/css/glightbox.min.css')]);
+  return GLightboxModule.default;
+};
 
 // Styled Components
 const ImageContainer = styled(Box)({
@@ -11,60 +17,40 @@ const ImageContainer = styled(Box)({
   width: '100%',
   height: '100%',
   overflow: 'hidden',
-  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
   cursor: 'pointer',
-  transition: 'box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+  transition: 'all 0.3s ease',
   '&:hover': {
-    boxShadow: '0 6px 20px rgba(0, 0, 0, 0.2)',
+    boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)',
   },
   '&:hover img': {
     transform: 'scale(1.05)',
-    filter: 'brightness(1.1)',
   },
-  '&:hover .overlay': {
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-  },
-});
-
-const Overlay = styled(Box)({
-  position: 'absolute',
-  top: 0,
-  left: 0,
-  right: 0,
-  bottom: 0,
-  backgroundColor: 'rgba(0, 0, 0, 0.4)',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  color: 'white',
-  fontSize: '1.5rem',
-  fontWeight: 600,
-  transition: 'background-color 0.3s ease',
 });
 
 const StyledImage = styled('img')(({ loaded }: { loaded?: boolean }) => ({
   width: '100%',
   height: '100%',
   objectFit: 'cover',
-  transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+  transition: 'all 0.4s ease',
   opacity: loaded ? 1 : 0,
-  transform: loaded ? 'scale(1)' : 'scale(0.95)',
+  transform: loaded ? 'scale(1)' : 'scale(0.98)',
 }));
 
 const ImageWrapper = styled(Box)(({ delay }: { delay: number }) => ({
   position: 'relative',
   width: '100%',
   height: '100%',
-  animation: `fadeInScale 0.6s cubic-bezier(0.4, 0, 0.2, 1) ${delay}ms forwards`,
+  animation: `fadeIn 0.3s ease ${delay}ms forwards`,
   opacity: 0,
-  '@keyframes fadeInScale': {
+  '@keyframes fadeIn': {
     '0%': {
       opacity: 0,
-      transform: 'scale(0.95) translateY(10px)',
+      transform: 'translateY(10px)',
     },
     '100%': {
       opacity: 1,
-      transform: 'scale(1) translateY(0)',
+      transform: 'translateY(0)',
     },
   },
 }));
@@ -76,43 +62,86 @@ const StyledSkeleton = styled(Skeleton)({
   width: '100%',
   height: '100%',
   transform: 'none',
-  borderRadius: 0,
+  borderRadius: '8px',
 });
 
-// Helper function to generate image URLs with different sizes
+// Helper function
 const getImageUrl = (url: string, size: string): string => {
   return url.replace('{size}', size);
 };
 
-// Image component with loading state
+// Helper to generate srcset
+const getSrcSet = (url: string): string => {
+  return `${getImageUrl(url, '320x200')} 320w, ${getImageUrl(url, '640x400')} 640w, ${getImageUrl(url, '1024x768')} 1024w`;
+};
+
+// Image with loading state using Intersection Observer
 interface ImageWithLoadingProps {
   src: string;
+  srcSet?: string;
   alt: string;
   loading?: 'eager' | 'lazy';
   onLoad?: () => void;
 }
 
-const ImageWithLoading = memo(({ src, alt, loading = 'lazy', onLoad }: ImageWithLoadingProps) => {
+const ImageWithLoading = memo(({ src, srcSet, alt, loading = 'lazy', onLoad }: ImageWithLoadingProps) => {
   const [loaded, setLoaded] = useState(false);
   const [showSkeleton, setShowSkeleton] = useState(true);
+  const [inView, setInView] = useState(loading === 'eager');
+  const imgRef = useRef<HTMLImageElement>(null);
 
-  const handleLoad = () => {
+  // Intersection Observer for lazy loading
+  useEffect(() => {
+    if (loading === 'eager' || !imgRef.current) return;
+
+    const observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            setInView(true);
+            observer.disconnect();
+          }
+        });
+      },
+      {
+        rootMargin: '50px', // Start loading 50px before element enters viewport
+        threshold: 0.01,
+      },
+    );
+
+    observer.observe(imgRef.current);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [loading]);
+
+  const handleLoad = useCallback(() => {
     setLoaded(true);
     setTimeout(() => setShowSkeleton(false), 300);
     onLoad?.();
-  };
+  }, [onLoad]);
 
   return (
     <>
       {showSkeleton && <StyledSkeleton variant="rectangular" animation="wave" />}
-      <StyledImage src={src} alt={alt} loading={loading} loaded={loaded} onLoad={handleLoad} />
+      <StyledImage
+        ref={imgRef}
+        src={inView ? src : undefined}
+        srcSet={inView && srcSet ? srcSet : undefined}
+        sizes="(max-width: 600px) 320px, (max-width: 960px) 640px, 1024px"
+        alt={alt}
+        loading={loading}
+        loaded={loaded}
+        onLoad={handleLoad}
+      />
     </>
   );
 });
 
 ImageWithLoading.displayName = 'ImageWithLoading';
 
-// Main ImageGallery Component
+// Main Component
 interface ImageGalleryProps {
   rawImages: string[];
   hotelName?: string;
@@ -120,264 +149,177 @@ interface ImageGalleryProps {
 }
 
 const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGalleryProps) => {
-  const galleryRef = useRef<HTMLDivElement>(null);
-  const lightboxRef = useRef<PhotoSwipeLightbox | null>(null);
-  const [imagesLoaded, setImagesLoaded] = useState<boolean[]>([]);
+  const lightboxRef = useRef<any>(null);
+  const galleryContainerRef = useRef<HTMLDivElement>(null);
   const { isFavorite, toggleFavorite } = useFavorites();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
   const isFavorited = hotelHid ? isFavorite(hotelHid) : false;
 
-  const handleFavoriteClick = async (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (hotelHid) {
-      await toggleFavorite(hotelHid);
-    }
-  };
+  const handleFavoriteClick = useCallback(
+    async (e: React.MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (hotelHid) {
+        await toggleFavorite(hotelHid);
+      }
+    },
+    [hotelHid, toggleFavorite],
+  );
 
-  // Memoize image URLs
   const images = useMemo(() => rawImages.map(img => getImageUrl(img, '640x400')), [rawImages]);
   const highResImages = useMemo(() => rawImages.map(img => getImageUrl(img, '1920x1080')), [rawImages]);
+  const srcSets = useMemo(() => rawImages.map(img => getSrcSet(img)), [rawImages]);
 
   const [mainImage, ...gridImages] = images;
   const displayedGridImagesDesktop = useMemo(() => gridImages.slice(0, 6), [gridImages]);
   const displayedGridImagesMobile = useMemo(() => gridImages.slice(0, 2), [gridImages]);
+  const displayedGridImages = isMobile ? displayedGridImagesMobile : displayedGridImagesDesktop;
   const remainingPhotosDesktop = images.length - 7;
-  const remainingPhotosMobile = images.length - 3;
+  const remainingPhotosMobile = images.length - 1;
+  const remainingPhotos = isMobile ? remainingPhotosMobile : remainingPhotosDesktop;
+  const visibleImagesCount = isMobile ? 1 : 7;
 
-  // Initialize loaded state
+  // Store images in ref to avoid unnecessary re-initialization
+  const imagesDataRef = useRef({ highResImages, hotelName, totalImages: images.length });
+
   useEffect(() => {
-    setImagesLoaded(new Array(images.length).fill(false));
-  }, [images.length]);
+    imagesDataRef.current = { highResImages, hotelName, totalImages: images.length };
+  }, [highResImages, hotelName, images.length]);
 
-  const handleImageLoad = (index: number) => {
-    setImagesLoaded(prev => {
-      const newState = [...prev];
-      newState[index] = true;
-      return newState;
-    });
-  };
-
-  // Initialize PhotoSwipe
   useEffect(() => {
-    if (!galleryRef.current) return;
+    let isMounted = true;
 
-    const lightbox = new PhotoSwipeLightbox({
-      gallery: galleryRef.current,
-      children: 'a',
-      pswpModule: () => import('photoswipe'),
-      showHideAnimationType: 'zoom',
-      zoom: true,
-      pinchToClose: true,
-      closeOnVerticalDrag: true,
-      padding: { top: 30, bottom: 120, left: 10, right: 10 },
-      bgOpacity: 0.95,
-      spacing: 0.12,
-      arrowKeys: true,
-      wheelToZoom: false,
-      preload: [1, 2],
-      initialZoomLevel: 'fit',
-      secondaryZoomLevel: 2,
-      maxZoomLevel: 3,
-      clickToCloseNonZoomable: false,
-      tapAction: point => {
-        const pswp = lightboxRef.current?.pswp;
-        if (!pswp || !pswp.currSlide) return;
-        const slide = pswp.currSlide;
-        if (slide.currZoomLevel > slide.zoomLevels.fit) {
-          slide.zoomTo(slide.zoomLevels.fit, point, 300);
-        } else {
-          slide.zoomTo(slide.zoomLevels.secondary || 2, point, 300);
-        }
-      },
-      doubleTapAction: false,
-    });
+    const initLightbox = async () => {
+      if (!galleryContainerRef.current) return;
 
-    lightbox.on('uiRegister', () => {
-      const pswp = lightboxRef.current?.pswp;
-      if (!pswp) return;
+      const galleryElements = galleryContainerRef.current.querySelectorAll('.glightbox-gallery');
+      if (galleryElements.length === 0) return;
 
-      pswp.ui?.registerElement({
-        name: 'thumbnail-strip',
-        order: 9,
-        isButton: false,
-        appendTo: 'root',
-        onInit: el => {
-          el.style.cssText = `
-            position: absolute;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            gap: 8px;
-            padding: 12px;
-            background: rgba(0, 0, 0, 0.7);
-            border-radius: 12px;
-            backdrop-filter: blur(10px);
-            max-width: 90%;
-            overflow-x: auto;
-            scrollbar-width: thin;
-            scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
-            z-index: 20;
-          `;
+      try {
+        const GLightbox = await loadGLightbox();
 
-          const style = document.createElement('style');
-          style.textContent = `
-            .pswp__thumbnail-strip::-webkit-scrollbar {
-              height: 6px;
-            }
-            .pswp__thumbnail-strip::-webkit-scrollbar-track {
-              background: transparent;
-            }
-            .pswp__thumbnail-strip::-webkit-scrollbar-thumb {
-              background: rgba(255, 255, 255, 0.3);
-              border-radius: 3px;
-            }
-            .pswp__thumbnail-strip::-webkit-scrollbar-thumb:hover {
-              background: rgba(255, 255, 255, 0.5);
-            }
-          `;
-          el.appendChild(style);
-          el.classList.add('pswp__thumbnail-strip');
+        if (!isMounted) return;
 
-          images.forEach((imgSrc, index) => {
-            const thumb = document.createElement('div');
-            thumb.style.cssText = `
-              width: 70px;
-              height: 70px;
-              flex-shrink: 0;
-              cursor: pointer;
-              border-radius: 6px;
-              overflow: hidden;
-              border: 3px solid transparent;
-              opacity: 0.6;
-              transition: all 0.2s ease;
-              position: relative;
-            `;
+        lightboxRef.current = GLightbox({
+          selector: '.glightbox-gallery',
+          touchNavigation: true,
+          loop: true,
+          autoplayVideos: false,
+          zoomable: true,
+          draggable: true,
+          dragToleranceX: 40,
+          dragToleranceY: 65,
+          preload: true,
+          closeButton: true,
 
-            const img = document.createElement('img');
-            img.src = imgSrc;
-            img.alt = `Thumbnail ${index + 1}`;
-            img.style.cssText = `
-              width: 100%;
-              height: 100%;
-              object-fit: cover;
-            `;
+          closeOnOutsideClick: true,
+          svg: {
+            close: renderToStaticMarkup(<Close />),
+            next: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>',
+            prev: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>',
+          },
+        });
 
-            thumb.appendChild(img);
+        // Add event listener for dynamic image injection
+        if (lightboxRef.current) {
+          lightboxRef.current.on('open', () => {
+            const currentData = imagesDataRef.current;
+            const lightboxInstance = lightboxRef.current;
 
-            thumb.addEventListener('click', e => {
-              e.stopPropagation();
-              pswp.goTo(index);
-            });
+            if (lightboxInstance && currentData.highResImages.length > visibleImagesCount) {
+              const elements = lightboxInstance.elements || [];
+              const visibleCount = elements.length;
 
-            thumb.addEventListener('mouseenter', () => {
-              if (pswp.currIndex !== index) {
-                thumb.style.opacity = '1';
-                thumb.style.transform = 'scale(1.05)';
-              }
-            });
-
-            thumb.addEventListener('mouseleave', () => {
-              if (pswp.currIndex !== index) {
-                thumb.style.opacity = '0.6';
-                thumb.style.transform = 'scale(1)';
-              }
-            });
-
-            el.appendChild(thumb);
-          });
-
-          const updateActiveThumbnail = () => {
-            const thumbs = el.querySelectorAll('div[style*="width: 70px"]');
-            thumbs.forEach((thumb, index) => {
-              if (index === pswp.currIndex) {
-                (thumb as HTMLElement).style.border = '3px solid white';
-                (thumb as HTMLElement).style.opacity = '1';
-                (thumb as HTMLElement).style.transform = 'scale(1.1)';
-                thumb.scrollIntoView({
-                  behavior: 'smooth',
-                  block: 'nearest',
-                  inline: 'center',
+              // Only inject if not already injected
+              if (visibleCount === visibleImagesCount) {
+                currentData.highResImages.slice(visibleImagesCount).forEach((highResImage, index) => {
+                  const imageIndex = index + visibleImagesCount;
+                  const slideData = {
+                    href: highResImage,
+                    type: 'image',
+                    alt: `${currentData.hotelName} - Image ${imageIndex + 1}`,
+                    title: `${currentData.hotelName} - Image ${imageIndex + 1}`,
+                    description: `Image ${imageIndex + 1} of ${currentData.totalImages}`,
+                  };
+                  lightboxInstance.insertSlide(slideData);
                 });
-              } else {
-                (thumb as HTMLElement).style.border = '3px solid transparent';
-                (thumb as HTMLElement).style.opacity = '0.6';
-                (thumb as HTMLElement).style.transform = 'scale(1)';
               }
-            });
-          };
+            }
+          });
+        }
+      } catch (error) {
+        console.error('Failed to load GLightbox:', error);
+      }
+    };
 
-          pswp.on('change', updateActiveThumbnail);
-          updateActiveThumbnail();
-        },
-      });
-    });
-
-    lightbox.init();
-    lightboxRef.current = lightbox;
+    initLightbox();
 
     return () => {
+      isMounted = false;
       if (lightboxRef.current) {
         lightboxRef.current.destroy();
         lightboxRef.current = null;
       }
     };
-  }, [images]);
-
-  const photoswipeItems = useMemo(() => {
-    return highResImages.map((url, index) => ({
-      src: url,
-      width: 1920,
-      height: 1080,
-      alt: `${hotelName} - Image ${index + 1}`,
-    }));
-  }, [highResImages, hotelName]);
+  }, []); // Only initialize once
 
   return (
     <>
       <style>
         {`
-          .pswp__img {
-            image-rendering: -webkit-optimize-contrast;
-            image-rendering: crisp-edges;
-            backface-visibility: hidden;
-            -webkit-backface-visibility: hidden;
+          .gslide-image img {
+            max-height: 90vh;
+            object-fit: contain;
           }
-          .pswp--zoomed-in .pswp__img {
-            cursor: grab;
-          }
-          .pswp--zoomed-in .pswp__img:active {
-            cursor: grabbing;
-          }
-          .pswp:not(.pswp--zoomed-in) .pswp__img {
-            cursor: zoom-in;
-          }
-          .pswp__item {
-            backface-visibility: hidden;
-            -webkit-backface-visibility: hidden;
+          .glightbox-clean .gslide-description {
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(10px);
+            padding: 12px 20px;
+            border-radius: 8px;
           }
         `}
       </style>
 
-      <Box sx={{ maxWidth: '1400px', margin: '0 auto' }} ref={galleryRef}>
-        <Grid container spacing={0.5} sx={{ height: { xs: 'auto', md: 'auto' } }}>
-          {/* Main Featured Image */}
+      <Box ref={galleryContainerRef} sx={{ maxWidth: '1400px', margin: '0 auto' }}>
+        <Grid container spacing={1}>
           <Grid size={{ xs: 12, md: 5 }}>
             <ImageWrapper delay={0}>
-              <ImageContainer sx={{ height: { xs: '280px', sm: '320px', md: '100%' } }}>
+              <ImageContainer sx={{ height: { xs: '300px', sm: '320px', md: '450px' } }}>
                 <a
-                  href={photoswipeItems[0]?.src || mainImage}
-                  data-pswp-width={photoswipeItems[0]?.width || 1920}
-                  data-pswp-height={photoswipeItems[0]?.height || 1080}
-                  target="_blank"
-                  rel="noreferrer"
-                  style={{ display: 'block', width: '100%', height: '100%', position: 'relative' }}
+                  href={highResImages[0]}
+                  className="glightbox-gallery"
+                  data-gallery="hotel-gallery"
+                  data-title={`${hotelName} - Main View`}
+                  data-description={`Image 1 of ${images.length}`}
                   aria-label={`View ${hotelName} image 1 of ${images.length}`}
                 >
-                  <ImageWithLoading src={mainImage} alt={`${hotelName} - Main view`} loading="eager" onLoad={() => handleImageLoad(0)} />
+                  <ImageWithLoading src={mainImage} srcSet={srcSets[0]} alt={`${hotelName} - Main view`} loading="eager" />
                 </a>
-                {/* Favorite Button */}
+                {isMobile && images.length > 1 && (
+                  <Chip
+                    icon={<Camera size={16} style={{ color: '#3f3f46', strokeWidth: 2 }} />}
+                    label={`1/${images.length}`}
+                    sx={{
+                      position: 'absolute',
+                      bottom: 26,
+                      right: 12,
+                      backgroundColor: 'rgba(255, 255, 255, 0.8)',
+                      backdropFilter: 'blur(8px)',
+                      color: 'text.primary',
+                      boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
+                      pointerEvents: 'none',
+                      borderRadius: 3,
+
+                      zIndex: 5,
+                      '& .MuiChip-icon': {
+                        color: 'text.primary',
+                      },
+                    }}
+                  />
+                )}
+
                 {hotelHid && (
                   <Tooltip title={isFavorited ? 'Remove from favorites' : 'Add to favorites'} arrow>
                     <IconButton
@@ -386,56 +328,27 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGa
                       aria-pressed={isFavorited}
                       sx={{
                         position: 'absolute',
-                        bottom: 16,
-                        left: 16,
-                        width: { xs: 48, sm: 52 },
-                        height: { xs: 48, sm: 52 },
-                        border: '1.5px solid',
-                        borderColor: isFavorited ? '#ef5350' : 'rgba(255, 255, 255, 0.8)',
-                        borderRadius: '10px',
-                        backgroundColor: isFavorited ? 'rgba(239, 83, 80, 0.95)' : 'rgba(255, 255, 255, 0.95)',
+                        top: { xs: 12, md: 'auto' },
+                        bottom: { xs: 'auto', md: 20 },
+                        left: { xs: 'auto', md: 16 },
+                        right: { xs: 12, md: 'auto' },
+                        width: 40,
+                        height: 40,
+                        backgroundColor: 'rgba(255, 255, 255, 0.8)',
                         backdropFilter: 'blur(10px)',
-                        boxShadow: isFavorited ? '0 4px 12px rgba(239, 83, 80, 0.3)' : '0 4px 12px rgba(0, 0, 0, 0.15)',
-                        transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
+                        transition: 'all 0.2s ease',
                         zIndex: 10,
+
                         '&:hover': {
-                          backgroundColor: isFavorited ? 'rgba(239, 83, 80, 1)' : 'rgba(255, 255, 255, 1)',
-                          borderColor: isFavorited ? '#e53935' : '#cbd5e1',
-                          transform: 'translateY(-2px)',
-                          boxShadow: isFavorited ? '0 6px 16px rgba(239, 83, 80, 0.4)' : '0 6px 16px rgba(0, 0, 0, 0.2)',
-                        },
-                        '&:focus-visible': {
-                          outline: '2px solid #1976D2',
-                          outlineOffset: '2px',
-                        },
-                        '&:active': {
-                          transform: 'translateY(0)',
+                          backgroundColor: 'rgba(255, 255, 255, 0.8)',
                         },
                       }}
                     >
                       {isFavorited ? (
-                        <Favorite
-                          sx={{
-                            fontSize: { xs: 22, sm: 24 },
-                            color: '#ffffff',
-                            animation: 'heartbeat 0.3s ease',
-                            '@keyframes heartbeat': {
-                              '0%, 100%': {
-                                transform: 'scale(1)',
-                              },
-                              '50%': {
-                                transform: 'scale(1.2)',
-                              },
-                            },
-                          }}
-                        />
+                        <Favorite sx={{ fontSize: 22, color: '#e53935' }} />
                       ) : (
-                        <FavoriteBorder
-                          sx={{
-                            fontSize: { xs: 22, sm: 24 },
-                            color: '#64748b',
-                          }}
-                        />
+                        <FavoriteBorder sx={{ fontSize: 22, color: 'text.secondary' }} />
                       )}
                     </IconButton>
                   </Tooltip>
@@ -444,107 +357,66 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGa
             </ImageWrapper>
           </Grid>
 
-          {/* Grid of Images - Desktop */}
-          <Grid size={{ xs: 12, md: 7 }}>
-            <Grid container spacing={0.5} sx={{ height: '100%', display: { xs: 'none', md: 'flex' } }}>
-              {displayedGridImagesDesktop.map((image, index) => {
-                const imageIndex = index + 1;
-                const isLastImage = index === 5;
-                const showOverlay = isLastImage && remainingPhotosDesktop > 0;
-                const delay = (index + 1) * 80; // Staggered animation
+          {!isMobile && (
+            <Grid size={{ xs: 12, md: 7 }}>
+              <Grid container spacing={1}>
+                {displayedGridImages.map((image, index) => {
+                  const imageIndex = index + 1;
+                  const isLastImage = index === 5;
+                  const showOverlay = isLastImage && remainingPhotos > 0;
+                  const delay = (index + 1) * 60;
 
-                return (
-                  <Grid size={{ xs: 6, sm: 4 }} key={index}>
-                    <ImageWrapper delay={delay}>
-                      <ImageContainer sx={{ height: { xs: '140px', sm: '180px', md: '220px' } }}>
-                        <a
-                          href={photoswipeItems[imageIndex]?.src || image}
-                          data-pswp-width={photoswipeItems[imageIndex]?.width || 1920}
-                          data-pswp-height={photoswipeItems[imageIndex]?.height || 1080}
-                          target="_blank"
-                          rel="noreferrer"
-                          style={{ display: 'block', width: '100%', height: '100%', position: 'relative' }}
-                          aria-label={
-                            showOverlay
-                              ? `View all ${images.length} photos`
-                              : `View ${hotelName} image ${imageIndex + 1} of ${images.length}`
-                          }
-                        >
-                          <ImageWithLoading
-                            src={image}
-                            alt={`${hotelName} - Image ${imageIndex + 1}`}
-                            onLoad={() => handleImageLoad(imageIndex)}
-                          />
-                          {showOverlay && <Overlay className="overlay">+{remainingPhotosDesktop} photos</Overlay>}
-                        </a>
-                      </ImageContainer>
-                    </ImageWrapper>
-                  </Grid>
-                );
-              })}
+                  return (
+                    <Grid size={{ xs: 6, md: 4 }} key={index}>
+                      <ImageWrapper delay={delay}>
+                        <ImageContainer sx={{ height: { xs: '140px', md: '220px' } }}>
+                          <a
+                            href={highResImages[imageIndex]}
+                            className="glightbox-gallery"
+                            data-gallery="hotel-gallery"
+                            data-title={`${hotelName} - Image ${imageIndex + 1}`}
+                            data-description={`Image ${imageIndex + 1} of ${images.length}`}
+                            aria-label={
+                              showOverlay
+                                ? `View all ${images.length} photos`
+                                : `View ${hotelName} image ${imageIndex + 1} of ${images.length}`
+                            }
+                          >
+                            <ImageWithLoading src={image} srcSet={srcSets[imageIndex]} alt={`${hotelName} - Image ${imageIndex + 1}`} />
+                          </a>
+                          {showOverlay && (
+                            <Chip
+                              icon={<Camera size={18} style={{ color: '#3f3f46', strokeWidth: 2 }} />}
+                              label={`+${remainingPhotos} photos`}
+                              sx={{
+                                position: 'absolute',
+                                bottom: 16,
+                                right: 16,
+                                backgroundColor: 'rgba(255, 255, 255, 0.8)',
+                                backdropFilter: 'blur(8px)',
+                                color: 'text.secondary',
+                                fontSize: '0.9rem',
+                                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
+                                pointerEvents: 'none',
+                                borderRadius: 3,
+                                zIndex: 5,
+                                '& .MuiChip-icon': {
+                                  color: 'text.secondary',
+                                },
+                              }}
+                            />
+                          )}
+                        </ImageContainer>
+                      </ImageWrapper>
+                    </Grid>
+                  );
+                })}
+              </Grid>
             </Grid>
-
-            {/* Grid of Images - Mobile */}
-            <Grid container spacing={0.5} sx={{ display: { xs: 'flex', md: 'none' } }}>
-              {displayedGridImagesMobile.map((image, index) => {
-                const imageIndex = index + 1;
-                const isLastImage = index === 1;
-                const showOverlay = isLastImage && remainingPhotosMobile > 0;
-                const delay = (index + 1) * 80;
-
-                return (
-                  <Grid size={6} key={index}>
-                    <ImageWrapper delay={delay}>
-                      <ImageContainer sx={{ height: '140px' }}>
-                        <a
-                          href={photoswipeItems[imageIndex]?.src || image}
-                          data-pswp-width={photoswipeItems[imageIndex]?.width || 1920}
-                          data-pswp-height={photoswipeItems[imageIndex]?.height || 1080}
-                          target="_blank"
-                          rel="noreferrer"
-                          style={{ display: 'block', width: '100%', height: '100%', position: 'relative' }}
-                          aria-label={
-                            showOverlay
-                              ? `View all ${images.length} photos`
-                              : `View ${hotelName} image ${imageIndex + 1} of ${images.length}`
-                          }
-                        >
-                          <ImageWithLoading
-                            src={image}
-                            alt={`${hotelName} - Image ${imageIndex + 1}`}
-                            onLoad={() => handleImageLoad(imageIndex)}
-                          />
-                          {showOverlay && <Overlay className="overlay">+{remainingPhotosMobile} photos</Overlay>}
-                        </a>
-                      </ImageContainer>
-                    </ImageWrapper>
-                  </Grid>
-                );
-              })}
-            </Grid>
-          </Grid>
+          )}
         </Grid>
 
-        {/* Hidden links for remaining images */}
-        {remainingPhotosDesktop > 0 && (
-          <div style={{ display: 'none' }}>
-            {images.slice(7).map((_, index) => {
-              const imageIndex = index + 7;
-              return (
-                <a
-                  key={imageIndex}
-                  href={photoswipeItems[imageIndex]?.src || highResImages[imageIndex]}
-                  data-pswp-width={photoswipeItems[imageIndex]?.width || 1920}
-                  data-pswp-height={photoswipeItems[imageIndex]?.height || 1080}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Hidden image {imageIndex + 1}
-                </a>
-              );
-            })}
-          </div>
-        )}
+        {/* Remaining images are dynamically injected into lightbox on open to optimize initial DOM size */}
       </Box>
     </>
   );

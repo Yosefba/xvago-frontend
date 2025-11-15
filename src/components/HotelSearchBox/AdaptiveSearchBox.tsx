@@ -119,7 +119,7 @@ export const AdaptiveSearchBox: React.FC<AdaptiveSearchBoxProps> = ({
           {/* Mobile: Just the input field that opens drawer */}
           <Box onClick={handleMobileInputClick} sx={{ height: '100%' }}>
             <SearchInput
-              value=""
+              value={inputValue}
               onChange={onInputChange}
               loading={loading}
               error={error}

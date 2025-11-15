@@ -96,7 +96,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { updateSearchParams, occupancy, getCheckInString, getCheckOutString } = useSearch();
-
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   // Store the base search params from metadata (original search)
   // This can be updated from the hotel list when pickers are added there
   const baseSearchParamsRef = React.useRef({
@@ -374,30 +374,33 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
             </Box>
           </Box>
 
-          <IconButton
-            onClick={handleClose}
-            sx={{
-              pointerEvents: 'auto',
-              backgroundColor: 'rgba(255, 255, 255, 0.85)',
-              backdropFilter: 'blur(8px)',
-              color: 'text.primary',
-              border: '1px solid',
-              borderColor: 'rgba(0, 0, 0, 0.08)',
-              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
-              transition: 'all 0.2s ease-in-out',
-              '&:hover': {
-                backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                borderColor: 'rgba(0, 0, 0, 0.12)',
-                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.08)',
-                transform: 'translateY(-1px)',
-              },
-              '&:active': {
-                transform: 'translateY(0)',
-              },
-            }}
-          >
-            <X size={20} />
-          </IconButton>
+          {viewState !== 'list' ||
+            (isMobile && (
+              <IconButton
+                onClick={handleClose}
+                sx={{
+                  pointerEvents: 'auto',
+                  backgroundColor: 'rgba(255, 255, 255, 0.85)',
+                  backdropFilter: 'blur(8px)',
+                  color: 'text.primary',
+                  border: '1px solid',
+                  borderColor: 'rgba(0, 0, 0, 0.08)',
+                  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
+                  transition: 'all 0.2s ease-in-out',
+                  '&:hover': {
+                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                    borderColor: 'rgba(0, 0, 0, 0.12)',
+                    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.08)',
+                    transform: 'translateY(-1px)',
+                  },
+                  '&:active': {
+                    transform: 'translateY(0)',
+                  },
+                }}
+              >
+                <X size={20} />
+              </IconButton>
+            ))}
         </Box>
 
         <DialogContent

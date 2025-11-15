@@ -15,6 +15,7 @@ import HotelDescription from './HotelDescription';
 import { useScrollRestoration } from '../../hooks/useScrollRestoration';
 import DatePicker from './DatePicker';
 import { useSearch } from '../../context/SearchContext';
+import { AdaptiveDatePicker, AdaptiveOccupancyPicker } from '../HotelSearchBox';
 
 interface HotelPageProps {
   onBack?: () => void;
@@ -157,10 +158,8 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBook }) => {
             >
               {hotel?.images && <ImageGallery rawImages={hotel.images} hotelName={hotel.name ?? 'Hotel'} hotelHid={hid} />}
             </Box>
-          </Grid>
 
-          {/* Hotel Header - Full Width */}
-          <Grid size={{ xs: 12 }} sx={{ order: { xs: 2, md: 2 } }}>
+            {/* Hotel Header - Full Width */}
             <HotelPageHeader
               address={hotel.address}
               name={hotel.name ?? ''}
@@ -290,11 +289,36 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBook }) => {
                 mb: 3,
               }}
             >
-              <Box sx={{ flex: { xs: '1 1 auto', md: '1 1 60%' } }}>
-                <DatePicker />
-              </Box>
-              <Box sx={{ flex: { xs: '1 1 auto', md: '1 1 40%' } }}>
-                <OccupancyPicker />
+              <Box
+                sx={{
+                  flex: { xs: '1 1 auto', md: '1 1 60%' },
+                  display: 'flex',
+                  flexDirection: { xs: 'column', md: 'row' },
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  borderRadius: 3,
+                  overflow: 'hidden',
+                  mx: { xs: 1, md: 0 },
+                }}
+              >
+                <Box
+                  sx={{
+                    flex: 1,
+                    borderRight: t => ({ xs: 'none', md: `1px solid ${t.palette.divider}` }),
+                    borderBottom: t => ({ xs: `1px solid ${t.palette.divider}`, md: 'none' }),
+
+                    borderColor: 'divider',
+                  }}
+                >
+                  <AdaptiveDatePicker />
+                </Box>
+                <Box
+                  sx={{
+                    flex: 1,
+                  }}
+                >
+                  <AdaptiveOccupancyPicker />
+                </Box>
               </Box>
             </Box>
             <RoomAvailability

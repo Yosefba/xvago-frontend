@@ -40,19 +40,20 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       sx={{
-        borderRadius: { xs: 0, md: 3 },
-        boxShadow: 1,
+        position: 'relative',
+        borderRadius: { xs: 6, md: 3 },
         display: 'flex',
         flexDirection: { xs: 'column', md: 'row' },
         justifyContent: 'space-between',
         alignItems: { xs: 'stretch', md: 'center' },
         padding: { xs: '20px', sm: '24px', md: '28px 36px' },
-        border: '1px solid',
         borderColor: 'divider',
         width: '100%',
         maxWidth: '1400px',
         gap: { xs: 3, md: 2 },
         transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+        mt: { xs: -2.5, md: 2 },
+        backgroundColor: t => t.palette.background.paper,
       }}
     >
       <Box sx={{ flex: 1 }}>

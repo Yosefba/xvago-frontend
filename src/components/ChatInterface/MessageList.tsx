@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Box, Container, Paper, Button, Grow, Typography, alpha } from '@mui/material';
+import { Box, Container, Paper, Button, Grow, Typography, alpha, IconButton, Tooltip } from '@mui/material';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { TbMessageCirclePlus } from 'react-icons/tb';
+import { TbMessageCirclePlus, TbCopy, TbCheck } from 'react-icons/tb';
 import { useNavigate, useParams } from 'react-router-dom';
 import { chatApi } from '../../api/chatApi';
 import { useChat } from '../../context/ChatContext';
@@ -17,6 +17,7 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
   const navigate = useNavigate();
   const { patchMessage, appendMessages, setChats } = useChat();
   const [resuming, setResuming] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const { chatId } = useParams<{
     chatId: string;
   }>();
@@ -44,6 +45,32 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
       console.error('❌ Resume error', e);
     } finally {
       setResuming(null);
+    }
+  };
+
+  const handleCopy = async (message: Message) => {
+    const textToCopy = typeof message.content === 'string' ? message.content : JSON.stringify(message.content);
+    try {
+      // Try modern clipboard API first
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(textToCopy);
+      } else {
+        // Fallback for browsers that don't support clipboard API
+        const textArea = document.createElement('textarea');
+        textArea.value = textToCopy;
+        textArea.style.position = 'fixed';
+        textArea.style.left = '-999999px';
+        textArea.style.top = '-999999px';
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        document.execCommand('copy');
+        textArea.remove();
+      }
+      setCopiedId(message.id);
+      setTimeout(() => setCopiedId(null), 2000);
+    } catch (err) {
+      console.error('Failed to copy:', err);
     }
   };
 
@@ -96,7 +123,7 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
                   <Paper
                     elevation={0}
                     sx={{
-                      p: '8px 8px',
+                      p: '8px 12px',
                       boxShadow: 'none',
                       whiteSpace: 'pre-wrap',
                       wordBreak: 'break-word',
@@ -119,6 +146,28 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
                       </ReactMarkdown>
                     )}
                   </Paper>
+                  {isUser && (
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 0.5 }}>
+                      <Tooltip title={'Copy'} arrow>
+                        <IconButton
+                          size="small"
+                          onClick={() => handleCopy(msg)}
+                          sx={{
+                            opacity: 0.5,
+                            transition: 'opacity 0.2s',
+                            '&:hover': {
+                              opacity: 0.7,
+                            },
+                            color: 'text.secondary',
+                            py: 0.5,
+                            px: 0.75,
+                          }}
+                        >
+                          {copiedId === msg.id ? <TbCheck size={16} /> : <TbCopy size={16} />}
+                        </IconButton>
+                      </Tooltip>
+                    </Box>
+                  )}
                   {/* {msg.status === MessageStatus.INCOMPLETE && (
                     <Box sx={{ display: 'flex', justifyContent: isUser ? 'flex-end' : 'flex-start' }}>
                       <Button
