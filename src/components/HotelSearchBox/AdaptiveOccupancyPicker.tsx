@@ -15,7 +15,7 @@ interface AdaptiveOccupancyPickerProps {
 export const AdaptiveOccupancyPicker: React.FC<AdaptiveOccupancyPickerProps> = ({
   placeholder = 'Select guests',
   maxRooms = 5,
-  maxGuestsPerRoom = 6,
+  maxGuestsPerRoom = 10,
   maxChildAge = 17,
 }) => {
   const { occupancy, setOccupancy } = useSearch();

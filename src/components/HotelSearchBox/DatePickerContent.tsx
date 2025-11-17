@@ -1,15 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  Box,
-  Typography,
-  IconButton,
-  Button,
-  Tabs,
-  Tab,
-  Chip,
-  Stack,
-  alpha,
-} from '@mui/material';
+import { Box, Typography, IconButton, Button, Tabs, Tab, Chip, Stack, alpha } from '@mui/material';
 import { CalendarToday, ChevronLeft, ChevronRight } from '@mui/icons-material';
 
 interface DatePickerContentProps {
@@ -90,12 +80,19 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
 
     const days: Date[] = [];
 
+    // Add empty days at the beginning
     for (let i = 0; i < startingDayOfWeek; i++) {
       days.push(new Date(0));
     }
 
+    // Add actual days of the month
     for (let i = 1; i <= daysInMonth; i++) {
       days.push(new Date(year, month, i));
+    }
+
+    // Pad to 42 days (6 weeks) to ensure consistent calendar height
+    while (days.length < 42) {
+      days.push(new Date(0));
     }
 
     return days;
@@ -121,8 +118,22 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
       }
     } else {
       // Selecting check-out
-      if (tempCheckIn && date > tempCheckIn) {
-        setTempCheckOut(date);
+      if (tempCheckIn && date < tempCheckIn) {
+        // If selected date is before check-in, assign it to check-in and reset checkout
+        setTempCheckIn(date);
+        setTempCheckOut(null);
+      } else {
+        // Date is not before check-in
+        if (tempCheckOut) {
+          // If checkout is already selected, assign date to check-in and reset checkout
+          setTempCheckIn(date);
+          setTempCheckOut(null);
+        } else {
+          // If checkout is not selected, assign date to checkout
+          if (tempCheckIn && date > tempCheckIn) {
+            setTempCheckOut(date);
+          }
+        }
       }
     }
   };
@@ -136,10 +147,7 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
 
   const isSelected = (date: Date): boolean => {
     if (date.getTime() === 0) return false;
-    return (
-      tempCheckIn?.toDateString() === date.toDateString() ||
-      tempCheckOut?.toDateString() === date.toDateString()
-    );
+    return tempCheckIn?.toDateString() === date.toDateString() || tempCheckOut?.toDateString() === date.toDateString();
   };
 
   const isPastDate = (date: Date): boolean => {
@@ -245,11 +253,7 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
                   height: 44,
                   p: 0,
                   borderRadius: isCheckIn ? '8px 0 0 8px' : isCheckOut ? '0 8px 8px 0' : 1,
-                  backgroundColor: selected
-                    ? 'rgba(37, 99, 235, 1)'
-                    : inRange
-                    ? 'rgba(37, 99, 235, 0.08)'
-                    : 'transparent',
+                  backgroundColor: selected ? 'rgba(37, 99, 235, 1)' : inRange ? 'rgba(37, 99, 235, 0.08)' : 'transparent',
                   color: selected
                     ? '#ffffff'
                     : isPast
@@ -262,15 +266,13 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
                   transition: 'all 0.15s ease-in-out',
                   border: isToday && !selected ? '1px solid rgba(37, 99, 235, 0.3)' : 'none',
                   '&:hover:not(.Mui-disabled)': {
-                    backgroundColor: selected
-                      ? 'rgba(37, 99, 235, 0.9)'
-                      : inRange
-                      ? 'rgba(37, 99, 235, 0.12)'
-                      : 'rgba(0, 0, 0, 0.04)',
+                    backgroundColor: selected ? 'rgba(37, 99, 235, 0.9)' : inRange ? 'rgba(37, 99, 235, 0.12)' : 'rgba(0, 0, 0, 0.04)',
                     transform: selected ? 'none' : 'scale(1.05)',
                   },
                   '&.Mui-disabled': {
-                    opacity: 0,
+                    // Only hide empty placeholder dates, show past dates with disabled styling
+                    opacity: isEmpty ? 0 : 1,
+                    color: t => (isEmpty ? 'transparent' : t.palette.action.disabledBackground),
                   },
                 }}
               >

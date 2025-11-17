@@ -131,15 +131,17 @@ export const MobileDatePickerDrawer: React.FC<MobileDatePickerDrawerProps> = ({ 
               pb: 2,
             }}
           >
-            <Typography
-              variant="h6"
-              sx={{
-                fontSize: '1.25rem',
-                fontWeight: 600,
-              }}
-            >
-              Select Dates
-            </Typography>
+            <Drawer.Title asChild>
+              <Typography
+                variant="h6"
+                sx={{
+                  fontSize: '1.25rem',
+                  fontWeight: 600,
+                }}
+              >
+                Select Dates
+              </Typography>
+            </Drawer.Title>
             <IconButton
               size="small"
               onClick={handleCancel}

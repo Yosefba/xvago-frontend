@@ -16,6 +16,7 @@ import { useScrollRestoration } from '../../hooks/useScrollRestoration';
 import DatePicker from './DatePicker';
 import { useSearch } from '../../context/SearchContext';
 import { AdaptiveDatePicker, AdaptiveOccupancyPicker } from '../HotelSearchBox';
+import HotelMetapolicies from './HotelMetapolicies';
 
 interface HotelPageProps {
   onBack?: () => void;
@@ -39,6 +40,8 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBook }) => {
   const [loading, setLoading] = useState(false);
   const amenitiesRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  const searchId = new URLSearchParams(location.search).get('searchId') || undefined;
 
   // Use scroll restoration hook
   const { saveCurrentPosition } = useScrollRestoration({
@@ -326,6 +329,7 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBook }) => {
               checkIn={checkIn}
               checkOut={checkOut}
               guests={guests}
+              searchId={searchId}
               onBook={hash => {
                 // Save scroll position before navigating to payment
                 saveCurrentPosition();
@@ -341,9 +345,16 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBook }) => {
               }}
             />
           </Grid>
+          {/* Hotel Policies Section - Full Width */}
+          {hotel?.metapolicies?.hasAnyPolicies && (
+            <Grid size={{ xs: 12, md: 12 }} sx={{ order: { xs: 6, md: 6 } }}>
+              <HotelMetapolicies metapolicies={hotel.metapolicies} />
+            </Grid>
+          )}
+
           {/* Amenities Section - Full Width */}
           {hotel?.amenities && hotel.amenities.length > 0 && (
-            <Grid size={{ xs: 12, md: 12 }} sx={{ order: { xs: 5, md: 5 } }} ref={amenitiesRef}>
+            <Grid size={{ xs: 12, md: 12 }} sx={{ order: { xs: 7, md: 7 } }} ref={amenitiesRef}>
               <HotelAmenities amenities={hotel.amenities} />
             </Grid>
           )}

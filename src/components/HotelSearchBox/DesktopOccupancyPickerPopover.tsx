@@ -22,7 +22,7 @@ export const DesktopOccupancyPickerPopover: React.FC<DesktopOccupancyPickerPopov
   onClose,
   onApply,
   maxRooms = 5,
-  maxGuestsPerRoom = 6,
+  maxGuestsPerRoom = 10,
   maxChildAge = 17,
 }) => {
   // Local state for temporary changes

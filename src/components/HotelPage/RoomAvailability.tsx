@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { Box, Typography, Stack, Skeleton, Card, useMediaQuery, useTheme } from '@mui/material';
-import 'photoswipe/style.css';
 import { getRoomAvailability } from '../../api/hotelApi';
 import { RoomAvailabilityDto } from '../../types/RoomAvailabilityDto';
 import { RoomOccupancyConfig } from '../../types/general';
@@ -13,10 +12,11 @@ interface RoomAvailabilityProps {
   checkIn: string;
   checkOut: string;
   guests: RoomOccupancyConfig;
+  searchId?: string;
   onBook?: (hash: string, roomName: string, price: string) => void;
 }
 
-export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn, checkOut, guests, onBook }) => {
+export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn, checkOut, guests, searchId, onBook }) => {
   const [roomsData, setRoomsData] = useState<RoomAvailabilityDto | null>(null);
   const [loading, setLoading] = useState(true);
   const theme = useTheme();
@@ -28,7 +28,7 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
     let abort = false;
     setLoading(true);
 
-    getRoomAvailability({ hid, checkin: checkIn, checkout: checkOut, guests })
+    getRoomAvailability({ hid, checkin: checkIn, checkout: checkOut, guests, searchId })
       .then(data => {
         if (abort) return;
         setRoomsData(data);
@@ -39,7 +39,7 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
     return () => {
       abort = true;
     };
-  }, [hid, checkIn, checkOut, guests]);
+  }, [hid, checkIn, checkOut, guests, searchId]);
 
   if (loading) {
     return <RoomAvailabilitySkeleton />;

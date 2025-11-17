@@ -109,7 +109,7 @@ export const getHotelPage = async (
 };
 
 export const getRoomAvailability = async (
-  args: { hid: number; checkin: string; checkout: string; guests: RoomOccupancyConfig },
+  args: { hid: number; checkin: string; checkout: string; guests: RoomOccupancyConfig; searchId?: string },
   token?: string,
 ): Promise<RoomAvailabilityDto> => {
   const headers: Record<string, string> = {};

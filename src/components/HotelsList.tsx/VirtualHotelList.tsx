@@ -13,6 +13,7 @@ interface VirtualHotelListProps {
   isDialogOpen?: boolean;
   scrollKey?: string;
   onScroll?: (scrollTop: number) => void;
+  searchId?: string;
 }
 
 const DESKTOP_ITEM_SIZE = 353;
@@ -33,6 +34,7 @@ export const VirtualHotelList = memo(function VirtualHotelList({
   isDialogOpen,
   scrollKey,
   onScroll,
+  searchId,
 }: VirtualHotelListProps) {
   const scrollElementRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
@@ -145,9 +147,10 @@ export const VirtualHotelList = memo(function VirtualHotelList({
     (hotelId: number) => {
       // Save current scroll state before navigating
       saveScrollState(scrollStateRef.current);
-      navigate(`./${hotelId}`);
+      const url = searchId ? `./${hotelId}?searchId=${searchId}` : `./${hotelId}`;
+      navigate(url);
     },
-    [navigate, saveScrollState],
+    [navigate, saveScrollState, searchId],
   );
 
   // Reset scroll state when dialog closes

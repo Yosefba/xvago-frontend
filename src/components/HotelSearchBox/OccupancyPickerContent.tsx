@@ -1,13 +1,5 @@
 import React from 'react';
-import {
-  Box,
-  Typography,
-  IconButton,
-  Button,
-  Select,
-  MenuItem,
-  Paper,
-} from '@mui/material';
+import { Box, Typography, IconButton, Button, Select, MenuItem, Paper } from '@mui/material';
 import { People, ChildCare, Add, Remove, Close } from '@mui/icons-material';
 import { RoomOccupancy } from '../../types/general';
 
@@ -22,6 +14,7 @@ interface OccupancyPickerContentProps {
 
 interface CounterProps {
   label: string;
+  caption?: string;
   value: number;
   onIncrement: () => void;
   onDecrement: () => void;
@@ -53,31 +46,38 @@ interface RoomCardProps {
   variant?: 'mobile' | 'desktop';
 }
 
-const Counter: React.FC<CounterProps> = ({
-  label,
-  value,
-  onIncrement,
-  onDecrement,
-  disabled,
-  icon,
-  variant = 'desktop'
-}) => {
+const Counter: React.FC<CounterProps> = ({ label, caption, value, onIncrement, onDecrement, disabled, icon, variant = 'desktop' }) => {
   const isMobile = variant === 'mobile';
 
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: isMobile ? 2.5 : 2 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: isMobile ? 1.5 : 1 }}>
         {icon}
-        <Typography
-          variant="body1"
-          sx={{
-            fontSize: isMobile ? '0.9375rem' : '0.875rem',
-            fontWeight: isMobile ? 500 : 'normal',
-            color: isMobile ? 'text.primary' : 'text.secondary'
-          }}
-        >
-          {label}
-        </Typography>
+        <Box>
+          <Typography
+            variant="body1"
+            sx={{
+              fontSize: isMobile ? '0.9375rem' : '0.875rem',
+              fontWeight: isMobile ? 500 : 'normal',
+              color: isMobile ? 'text.primary' : 'text.secondary',
+            }}
+          >
+            {label}
+          </Typography>
+          {caption && (
+            <Typography
+              variant="caption"
+              sx={{
+                fontSize: isMobile ? '0.6875rem' : '0.6875rem',
+                color: 'text.disabled',
+                display: 'block',
+                mt: 0.25,
+              }}
+            >
+              {caption}
+            </Typography>
+          )}
+        </Box>
       </Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: isMobile ? 1.5 : 1 }}>
         <IconButton
@@ -86,9 +86,7 @@ const Counter: React.FC<CounterProps> = ({
           disabled={disabled?.decrement}
           sx={{
             border: isMobile ? '1.5px solid' : '1px solid',
-            borderColor: disabled?.decrement
-              ? 'rgba(0, 0, 0, 0.08)'
-              : isMobile ? 'rgba(0, 0, 0, 0.15)' : 'rgba(0, 0, 0, 0.12)',
+            borderColor: disabled?.decrement ? 'rgba(0, 0, 0, 0.08)' : isMobile ? 'rgba(0, 0, 0, 0.15)' : 'rgba(0, 0, 0, 0.12)',
             backgroundColor: 'white',
             width: isMobile ? 36 : 32,
             height: isMobile ? 36 : 32,
@@ -122,9 +120,7 @@ const Counter: React.FC<CounterProps> = ({
           disabled={disabled?.increment}
           sx={{
             border: isMobile ? '1.5px solid' : '1px solid',
-            borderColor: disabled?.increment
-              ? 'rgba(0, 0, 0, 0.08)'
-              : isMobile ? 'rgba(0, 0, 0, 0.15)' : 'rgba(0, 0, 0, 0.12)',
+            borderColor: disabled?.increment ? 'rgba(0, 0, 0, 0.08)' : isMobile ? 'rgba(0, 0, 0, 0.15)' : 'rgba(0, 0, 0, 0.12)',
             backgroundColor: 'white',
             width: isMobile ? 36 : 32,
             height: isMobile ? 36 : 32,
@@ -151,7 +147,7 @@ const ChildAgeSelector: React.FC<ChildAgeSelectorProps> = ({
   maxChildAge,
   onAgeChange,
   onRemove,
-  variant = 'desktop'
+  variant = 'desktop',
 }) => {
   const isMobile = variant === 'mobile';
 
@@ -178,8 +174,18 @@ const ChildAgeSelector: React.FC<ChildAgeSelectorProps> = ({
       </Typography>
       <Select
         value={age}
-        onChange={(e) => onAgeChange(Number(e.target.value))}
+        onChange={e => onAgeChange(Number(e.target.value))}
         size="small"
+        MenuProps={{
+          disablePortal: true,
+          disableEnforceFocus: isMobile,
+          disableAutoFocus: isMobile,
+          slotProps: {
+            root: {
+              style: { zIndex: isMobile ? 1501 : 1300 },
+            },
+          },
+        }}
         sx={{
           flex: 1,
           backgroundColor: 'white',
@@ -196,7 +202,7 @@ const ChildAgeSelector: React.FC<ChildAgeSelectorProps> = ({
           },
         }}
       >
-        {Array.from({ length: maxChildAge + 1 }, (_, i) => i).map((ageOption) => (
+        {Array.from({ length: maxChildAge + 1 }, (_, i) => i).map(ageOption => (
           <MenuItem key={ageOption} value={ageOption}>
             {ageOption} {ageOption === 1 ? 'year' : 'years'}
           </MenuItem>
@@ -233,9 +239,11 @@ const RoomCard: React.FC<RoomCardProps> = ({
   variant = 'desktop',
 }) => {
   const isMobile = variant === 'mobile';
+  const maxAdults = 6;
+  const maxChildren = 4;
   const totalGuests = room.adults + room.children.length;
-  const canAddAdult = totalGuests < maxGuestsPerRoom;
-  const canAddChild = totalGuests < maxGuestsPerRoom;
+  const canAddAdult = totalGuests < maxGuestsPerRoom && room.adults < maxAdults;
+  const canAddChild = totalGuests < maxGuestsPerRoom && room.children.length < maxChildren;
   const canRemoveAdult = room.adults > 1;
 
   return (
@@ -286,6 +294,7 @@ const RoomCard: React.FC<RoomCardProps> = ({
 
       <Counter
         label="Adults"
+        caption="Ages 18 or above"
         value={room.adults}
         onIncrement={() => onAdultsChange(1)}
         onDecrement={() => onAdultsChange(-1)}
@@ -296,6 +305,7 @@ const RoomCard: React.FC<RoomCardProps> = ({
 
       <Counter
         label="Children"
+        caption="Ages 0-17"
         value={room.children.length}
         onIncrement={onAddChild}
         onDecrement={() => onRemoveChild(room.children.length - 1)}
@@ -312,7 +322,7 @@ const RoomCard: React.FC<RoomCardProps> = ({
               age={age}
               childIndex={childIndex}
               maxChildAge={maxChildAge}
-              onAgeChange={(age) => onChildAgeChange(childIndex, age)}
+              onAgeChange={age => onChildAgeChange(childIndex, age)}
               onRemove={() => onRemoveChild(childIndex)}
               variant={variant}
             />
@@ -327,11 +337,13 @@ export const OccupancyPickerContent: React.FC<OccupancyPickerContentProps> = ({
   occupancy,
   onOccupancyChange,
   maxRooms = 5,
-  maxGuestsPerRoom = 6,
+  maxGuestsPerRoom = 10,
   maxChildAge = 17,
   variant = 'desktop',
 }) => {
   const isMobile = variant === 'mobile';
+  const maxAdults = 6;
+  const maxChildren = 4;
 
   const updateRoom = (roomIndex: number, updates: Partial<RoomOccupancy>) => {
     const newConfig = [...occupancy];
@@ -344,7 +356,7 @@ export const OccupancyPickerContent: React.FC<OccupancyPickerContentProps> = ({
     const totalGuests = room.adults + room.children.length;
     const newAdults = room.adults + delta;
 
-    if (newAdults < 1) return;
+    if (newAdults < 1 || newAdults > maxAdults) return;
     if (delta > 0 && totalGuests >= maxGuestsPerRoom) return;
 
     updateRoom(roomIndex, { adults: newAdults });
@@ -354,7 +366,7 @@ export const OccupancyPickerContent: React.FC<OccupancyPickerContentProps> = ({
     const room = occupancy[roomIndex];
     const totalGuests = room.adults + room.children.length;
 
-    if (totalGuests < maxGuestsPerRoom) {
+    if (totalGuests < maxGuestsPerRoom && room.children.length < maxChildren) {
       updateRoom(roomIndex, { children: [...room.children, 0] });
     }
   };
@@ -394,9 +406,9 @@ export const OccupancyPickerContent: React.FC<OccupancyPickerContentProps> = ({
           canRemove={occupancy.length > 1}
           maxGuestsPerRoom={maxGuestsPerRoom}
           maxChildAge={maxChildAge}
-          onAdultsChange={(delta) => changeAdults(roomIndex, delta)}
+          onAdultsChange={delta => changeAdults(roomIndex, delta)}
           onAddChild={() => addChild(roomIndex)}
-          onRemoveChild={(childIndex) => removeChild(roomIndex, childIndex)}
+          onRemoveChild={childIndex => removeChild(roomIndex, childIndex)}
           onChildAgeChange={(childIndex, age) => updateChildAge(roomIndex, childIndex, age)}
           onRemoveRoom={() => removeRoom(roomIndex)}
           variant={variant}

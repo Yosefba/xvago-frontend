@@ -24,6 +24,17 @@ export interface HotelPageDto {
   starRating: number;
 
   address: string;
+
+  /** Processed metapolicies from backend - only present when hasAnyPolicies is true */
+  metapolicies?: ProcessedMetapolicies;
+}
+
+export interface ProcessedMetapolicies {
+  policies: Array<{
+    type: string;        // e.g., "parking", "internet", "meal"
+    description: string; // Pre-formatted text ready to display
+  }>;
+  hasAnyPolicies: boolean;
 }
 
 interface AmenityGroup {

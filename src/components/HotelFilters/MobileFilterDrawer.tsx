@@ -130,9 +130,11 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
             >
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                 <Filter />
-                <Typography variant="h6" fontWeight={600}>
-                  Filters
-                </Typography>
+                <Drawer.Title asChild>
+                  <Typography variant="h6" fontWeight={600}>
+                    Filters
+                  </Typography>
+                </Drawer.Title>
                 {activeFilterCount > 0 && (
                   <Badge
                     badgeContent={activeFilterCount}

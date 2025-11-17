@@ -133,15 +133,17 @@ export const MobileSearchDrawer: React.FC<MobileSearchDrawerProps> = ({
               pb: 2,
             }}
           >
-            <Typography
-              variant="h6"
-              sx={{
-                fontSize: '1.25rem',
-                fontWeight: 600,
-              }}
-            >
-              Search Hotels
-            </Typography>
+            <Drawer.Title asChild>
+              <Typography
+                variant="h6"
+                sx={{
+                  fontSize: '1.25rem',
+                  fontWeight: 600,
+                }}
+              >
+                Search Hotels
+              </Typography>
+            </Drawer.Title>
             <IconButton
               size="small"
               onClick={() => {

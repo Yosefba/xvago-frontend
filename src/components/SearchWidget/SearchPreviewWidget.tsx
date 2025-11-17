@@ -109,7 +109,7 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({}) => {
             }}
           >
             <Box sx={{ flex: { xs: 1, md: 'auto' } }}>
-              <AdaptiveOccupancyPicker placeholder="Select guests" maxRooms={5} maxGuestsPerRoom={6} maxChildAge={17} />
+              <AdaptiveOccupancyPicker placeholder="Select guests" maxRooms={5} maxGuestsPerRoom={10} maxChildAge={17} />
             </Box>
             {isMobile && (
               <Button

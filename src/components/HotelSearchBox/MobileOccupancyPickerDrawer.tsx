@@ -23,7 +23,7 @@ export const MobileOccupancyPickerDrawer: React.FC<MobileOccupancyPickerDrawerPr
   open,
   onOpenChange,
   maxRooms = 5,
-  maxGuestsPerRoom = 6,
+  maxGuestsPerRoom = 10,
   maxChildAge = 17,
 }) => {
   const { occupancy, setOccupancy } = useSearch();
@@ -118,16 +118,18 @@ export const MobileOccupancyPickerDrawer: React.FC<MobileOccupancyPickerDrawerPr
             }}
           >
             <Box>
-              <Typography
-                variant="h6"
-                sx={{
-                  fontSize: '1.375rem',
-                  fontWeight: 600,
-                  color: 'text.primary',
-                }}
-              >
-                Guests & Rooms
-              </Typography>
+              <Drawer.Title asChild>
+                <Typography
+                  variant="h6"
+                  sx={{
+                    fontSize: '1.375rem',
+                    fontWeight: 600,
+                    color: 'text.primary',
+                  }}
+                >
+                  Guests & Rooms
+                </Typography>
+              </Drawer.Title>
               <Typography
                 variant="body2"
                 sx={{

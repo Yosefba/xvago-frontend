@@ -256,6 +256,7 @@ export const RegionSearchPage = () => {
           isLoading={loadingMore}
           isDialogOpen={true}
           scrollKey={`region-${regionId}`}
+          searchId={searchId}
           filters={filters}
           availableFilters={availableFilters}
           loadingFilters={loadingFilters}

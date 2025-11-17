@@ -13,6 +13,7 @@ export interface HotelListProps {
   isDialogOpen?: boolean;
   scrollKey?: string;
   onScroll?: (scrollTop: number) => void;
+  searchId?: string;
   // Filter props
   filters?: HotelFilters;
   availableFilters?: AvailableFilters | null;
@@ -41,6 +42,7 @@ export const HotelList = memo(function HotelList({
   isDialogOpen,
   scrollKey,
   onScroll,
+  searchId,
   // Filter props
   filters = {},
   availableFilters = null,
@@ -98,6 +100,7 @@ export const HotelList = memo(function HotelList({
           isDialogOpen={isDialogOpen}
           scrollKey={scrollKey}
           onScroll={onScroll}
+          searchId={searchId}
         />
       </Box>
     </Box>

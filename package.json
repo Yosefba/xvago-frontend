@@ -32,6 +32,7 @@
     "axios": "^1.11.0",
     "date-fns": "^2.30.0",
     "dayjs": "^1.11.19",
+    "embla-carousel-react": "^8.6.0",
     "framer-motion": "^12.23.12",
     "glightbox": "^3.3.1",
     "install": "^0.13.0",

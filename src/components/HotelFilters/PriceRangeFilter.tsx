@@ -9,24 +9,13 @@ interface PriceRangeFilterProps {
   onFilterChange: (key: keyof HotelFilters, value: string) => void;
 }
 
-export const PriceRangeFilter = memo(function PriceRangeFilter({
-  filters,
-  minPrice,
-  maxPrice,
-  onFilterChange,
-}: PriceRangeFilterProps) {
+export const PriceRangeFilter = memo(function PriceRangeFilter({ filters, minPrice, maxPrice, onFilterChange }: PriceRangeFilterProps) {
   // Local state for smooth slider movement
-  const [localRange, setLocalRange] = useState<number[]>([
-    Number(filters.minPrice) || minPrice,
-    Number(filters.maxPrice) || maxPrice,
-  ]);
+  const [localRange, setLocalRange] = useState<number[]>([Number(filters.minPrice) || minPrice, Number(filters.maxPrice) || maxPrice]);
 
   // Sync local state with filter changes from outside
   useEffect(() => {
-    setLocalRange([
-      Number(filters.minPrice) || minPrice,
-      Number(filters.maxPrice) || maxPrice,
-    ]);
+    setLocalRange([Number(filters.minPrice) || minPrice, Number(filters.maxPrice) || maxPrice]);
   }, [filters.minPrice, filters.maxPrice, minPrice, maxPrice]);
 
   const handleSliderChange = (_event: Event, newValue: number | number[]) => {
@@ -68,7 +57,7 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({
           valueLabelDisplay="auto"
           min={minPrice}
           max={maxPrice}
-          valueLabelFormat={(value) => `$${value}`}
+          valueLabelFormat={value => `€${value}`}
           sx={{
             '& .MuiSlider-thumb': {
               transition: 'none', // Smooth slider movement
@@ -84,7 +73,7 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({
           value={localRange[0]}
           onChange={handleMinInputChange}
           InputProps={{
-            startAdornment: <InputAdornment position="start">$</InputAdornment>,
+            startAdornment: <InputAdornment position="start">€</InputAdornment>,
           }}
           inputProps={{
             min: minPrice,
@@ -101,7 +90,7 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({
           value={localRange[1]}
           onChange={handleMaxInputChange}
           InputProps={{
-            startAdornment: <InputAdornment position="start">$</InputAdornment>,
+            startAdornment: <InputAdornment position="start">€</InputAdornment>,
           }}
           inputProps={{
             min: localRange[0],
@@ -112,7 +101,7 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({
       </Box>
 
       <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>
-        ${minPrice} - ${maxPrice}
+        €{minPrice} - €{maxPrice}
       </Typography>
     </Box>
   );
