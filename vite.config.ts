@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-// import mkcert from 'vite-plugin-mkcert'
+// import mkcert from 'vite-plugin-mkcert';
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -15,9 +15,9 @@ export default defineConfig({
     ],
   },
   server: {
-    host: true
+    host: true,
   },
   preview: {
-    host: true
-  }
+    host: true,
+  },
 });

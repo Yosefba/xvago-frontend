@@ -165,11 +165,13 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
                 >
                   Free cancellation until{' '}
                   <Box component="span" sx={{ fontWeight: 600, color: '#18181b' }}>
-                    {new Date(cancellationPolicy.freeCancellationBefore).toLocaleDateString('en-US', {
+                    {new Date(cancellationPolicy.freeCancellationBefore).toLocaleString('en-US', {
                       month: 'short',
                       day: 'numeric',
                       hour: '2-digit',
                       minute: '2-digit',
+                      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, // User's timezone
+                      timeZoneName: 'shortGeneric',
                     })}
                   </Box>
                 </Typography>
@@ -228,7 +230,7 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
                     letterSpacing: '-0.03em',
                   }}
                 >
-                  {price}
+                  {Number(price) ?? price}
                 </Typography>
               </Box>
               <Typography

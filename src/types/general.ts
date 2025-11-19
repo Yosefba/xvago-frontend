@@ -25,6 +25,12 @@ export interface SearchResponse {
   message: string;
 }
 
+export interface TaxNotIncluded {
+  name: string;
+  amount: string;
+  currency: string;
+}
+
 export interface PrebookResponse {
   // Unique ID to retrieve cached rate
   prebookId: string;
@@ -37,6 +43,7 @@ export interface PrebookResponse {
     meal: string;
     hasBreakfast: boolean;
     priceChanged: boolean;
+    taxesNotIncluded: TaxNotIncluded[];
   };
 
   // Hotel information
