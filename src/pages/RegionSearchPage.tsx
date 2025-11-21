@@ -24,6 +24,7 @@ export const RegionSearchPage = () => {
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [totalHotels, setTotalHotels] = useState<number>();
 
   // Filter management
   const { filters, updateFilter, clearFilters, hasFilters, activeFilterCount } = useFilters();
@@ -85,6 +86,7 @@ export const RegionSearchPage = () => {
           setAllHotels(result.hotels);
           setPagination(result.pagination);
           setSearchId(result.searchId);
+          setTotalHotels(result.total);
         }
       })
       .catch(error => {
@@ -219,9 +221,7 @@ export const RegionSearchPage = () => {
     return (
       <Container maxWidth="xl" sx={{ py: 4 }}>
         <Box sx={{ textAlign: 'center' }}>
-          <Typography variant="h6">
-            No hotels found in {regionName}
-          </Typography>
+          <Typography variant="h6">No hotels found in {regionName}</Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
             Try adjusting your search dates or filters
           </Typography>
@@ -234,15 +234,10 @@ export const RegionSearchPage = () => {
   return (
     <Container maxWidth="xl" sx={{ py: 2, height: 'calc(100vh - 80px)' }}>
       {/* Header */}
-      <Box sx={{ mb: 2 }}>
-        <Typography variant="h5" component="h1" gutterBottom>
-          Hotels in {regionName}, {countryName}
-        </Typography>
-        {pagination && (
-          <Typography variant="body2" color="text.secondary">
-            {pagination.page * pagination.pageSize > allHotels.length
-              ? allHotels.length
-              : allHotels.length} of {pagination.pageSize * pagination.totalPages} hotels
+      <Box paddingLeft={3}>
+        {totalHotels && (
+          <Typography variant="h6" color="text.primary">
+            {totalHotels} hotels
           </Typography>
         )}
       </Box>

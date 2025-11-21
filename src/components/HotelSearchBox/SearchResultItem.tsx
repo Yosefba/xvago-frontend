@@ -132,9 +132,9 @@ export const SearchResultItem: React.FC<SearchResultItemProps> = ({ option, onCl
             </>
           ) : (
             <>
-              {option.country_code && (
+              {option.country_name && (
                 <Chip
-                  label={option.country_code}
+                  label={option.country_name}
                   size="small"
                   sx={{
                     height: 18,
@@ -149,15 +149,6 @@ export const SearchResultItem: React.FC<SearchResultItemProps> = ({ option, onCl
                   }}
                 />
               )}
-              <Typography
-                variant="caption"
-                sx={{
-                  color: 'text.secondary',
-                  fontSize: '0.75rem',
-                }}
-              >
-                Destination
-              </Typography>
             </>
           )}
         </Box>

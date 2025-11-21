@@ -10,6 +10,13 @@ interface RecentSearch {
   name: string;
   type: 'hotel' | 'destination';
   timestamp: number;
+  // Destination-specific fields
+  country_code?: string;
+  country_name?: string;
+  // Hotel-specific fields
+  hid?: string;
+  region_id?: string;
+  regionName?: string;
 }
 
 export const useHotelSearch = () => {
@@ -32,7 +39,16 @@ export const useHotelSearch = () => {
           id: item.id,
           name: item.name,
           type: item.type,
-          ...(item.type === 'hotel' ? { hid: item.id, region_id: '', regionName: '' } : { countryCode: '' }),
+          ...(item.type === 'hotel'
+            ? {
+                hid: item.hid || item.id,
+                region_id: item.region_id || '',
+                regionName: item.regionName || ''
+              }
+            : {
+                country_code: item.country_code || '',
+                country_name: item.country_name || ''
+              }),
         })) as SearchOption[];
         setRecentSearches(searches);
       }
@@ -51,12 +67,24 @@ export const useHotelSearch = () => {
       searches = searches.filter(s => s.id !== option.id);
 
       // Add to beginning
-      searches.unshift({
+      const recentSearch: RecentSearch = {
         id: option.type === 'hotel' ? option.hid : option.id,
         name: option.name,
         type: option.type,
         timestamp: Date.now(),
-      });
+      };
+
+      // Add type-specific fields
+      if (option.type === 'hotel') {
+        recentSearch.hid = option.hid;
+        recentSearch.region_id = option.region_id;
+        recentSearch.regionName = option.regionName;
+      } else {
+        recentSearch.country_code = option.country_code;
+        recentSearch.country_name = option.country_name;
+      }
+
+      searches.unshift(recentSearch);
 
       // Keep only MAX_RECENT_SEARCHES
       searches = searches.slice(0, MAX_RECENT_SEARCHES);
@@ -68,7 +96,16 @@ export const useHotelSearch = () => {
         id: item.id,
         name: item.name,
         type: item.type,
-        ...(item.type === 'hotel' ? { hid: item.id, region_id: '', regionName: '' } : { countryCode: '' }),
+        ...(item.type === 'hotel'
+          ? {
+              hid: item.hid || item.id,
+              region_id: item.region_id || '',
+              regionName: item.regionName || ''
+            }
+          : {
+              country_code: item.country_code || '',
+              country_name: item.country_name || ''
+            }),
       })) as SearchOption[];
 
       setRecentSearches(updatedSearches);

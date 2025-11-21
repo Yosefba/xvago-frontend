@@ -8,7 +8,7 @@ import { MyFavoritesPage } from '../pages/MyFavoritesPage';
 import { ProtectedRoute } from '../components/ProtectedRoute/ProtectedRoute';
 import HotelPage from '../components/HotelPage/HotelPage';
 import { RegionSearchPage } from '../pages/RegionSearchPage';
-import { RegionPaymentPage } from '../pages/RegionPaymentPage';
+import { PaymentPage } from '../pages/PaymentPage';
 
 /**
  * Wrapper component that provides ChatContext to all chat routes.
@@ -58,9 +58,10 @@ export const AppLayoutWrapper: React.FC = () => {
           }
         />
         <Route path="/hotels/:hotelId" element={<HotelPage />} />
+        <Route path="/hotels/:hotelId/payment" element={<PaymentPage />} />
         <Route path="/hotels/:countryName/:regionName/:regionId" element={<RegionSearchPage />} />
         <Route path="/hotels/:countryName/:regionName/:regionId/:hotelId" element={<HotelPage />} />
-        <Route path="/hotels/:countryName/:regionName/:regionId/:hotelId/payment" element={<RegionPaymentPage />} />
+        <Route path="/hotels/:countryName/:regionName/:regionId/:hotelId/payment" element={<PaymentPage />} />
 
         <Route
           path="/my-favorites"

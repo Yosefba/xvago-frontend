@@ -1,6 +1,5 @@
 import React from 'react';
 import { Box, Paper, Typography, useTheme, useMediaQuery, alpha, Stack, Container, Divider, Button } from '@mui/material';
-import { Search, CalendarToday, People, Close } from '@mui/icons-material';
 import { useSearch } from '../../context/SearchContext';
 import { AdaptiveDatePicker, AdaptiveOccupancyPicker, HotelSearchBox, MobileDatePickerDrawer } from '../HotelSearchBox';
 
@@ -9,40 +8,7 @@ interface SearchPreviewWidgetProps {}
 export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({}) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
-  const { dateRange, occupancy, selectedDestination, performSearch } = useSearch();
-
-  // Format date for display
-  const formatDate = (date: Date | null): string => {
-    if (!date) return 'Select';
-    return date.toLocaleDateString('en-US', {
-      day: 'numeric',
-      month: 'short',
-    });
-  };
-
-  // Format date range for display
-  const formatDateRange = (): string => {
-    if (!dateRange.checkIn || !dateRange.checkOut) return 'Select dates';
-    return `${formatDate(dateRange.checkIn)} - ${formatDate(dateRange.checkOut)}`;
-  };
-
-  // Calculate total guests
-  const getTotalGuests = (): number => {
-    return occupancy.reduce((sum, room) => sum + room.adults + room.children.length, 0);
-  };
-
-  // Format occupancy for display
-  const formatOccupancy = (): string => {
-    const totalGuests = getTotalGuests();
-    const roomCount = occupancy.length;
-    return `${totalGuests} Guest${totalGuests !== 1 ? 's' : ''}, ${roomCount} Room${roomCount !== 1 ? 's' : ''}`;
-  };
-
-  // Get display text for selected destination
-  const getDestinationText = (): string => {
-    if (!selectedDestination) return '';
-    return selectedDestination.name;
-  };
+  const { selectedDestination, performSearch } = useSearch();
 
   // Handle search button click
   const handleSearch = () => {
@@ -51,7 +17,6 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({}) => {
     }
   };
 
-  // Compact mobile view
   return (
     <Container
       sx={{

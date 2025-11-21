@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { Box, IconButton, Typography } from '@mui/material';
+import React, { useState, useCallback, useEffect, useMemo } from 'react';
+import { Box, IconButton } from '@mui/material';
 import { Heart, ChevronLeft, ChevronRight } from 'lucide-react';
-import PhotoSwipeLightbox from 'photoswipe/lightbox';
-import 'photoswipe/style.css';
+import useEmblaCarousel from 'embla-carousel-react';
 import { HotelDto } from '../../types/searchResultDto';
 
 interface HotelImageGalleryProps {
@@ -10,48 +9,65 @@ interface HotelImageGalleryProps {
   isFavorite: boolean;
   onToggleFavorite: () => void;
 }
-const HotelImageGallery = ({ hotel, isFavorite, onToggleFavorite }: HotelImageGalleryProps) => {
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+
+const HotelImageGallery = React.memo(({ hotel, isFavorite, onToggleFavorite }: HotelImageGalleryProps) => {
+  const [emblaRef, emblaApi] = useEmblaCarousel({
+    loop: true,
+    skipSnaps: false,
+  });
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+
   const imageCount = hotel.images?.length || 0;
+  const images = useMemo(() => hotel.images || [], [hotel.images]);
+
+  const onSelect = useCallback(() => {
+    if (!emblaApi) return;
+    setSelectedIndex(emblaApi.selectedScrollSnap());
+  }, [emblaApi]);
 
   useEffect(() => {
-    if (imageCount <= 1) return;
+    if (!emblaApi) return;
 
-    const lightbox = new PhotoSwipeLightbox({
-      gallery: `#gallery-${hotel.id}`,
-      children: 'a',
-      pswpModule: () => import('photoswipe'),
-    });
-
-    lightbox.init();
+    onSelect();
+    emblaApi.on('select', onSelect);
+    emblaApi.on('reInit', onSelect);
 
     return () => {
-      lightbox.destroy();
+      emblaApi.off('select', onSelect);
+      emblaApi.off('reInit', onSelect);
     };
-  }, [hotel.id, imageCount]);
+  }, [emblaApi, onSelect]);
 
-  const nextImage = (e: any) => {
+  const scrollPrev = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
-    setCurrentImageIndex(prev => (prev + 1) % imageCount);
-  };
+    emblaApi?.scrollPrev();
+  }, [emblaApi]);
 
-  const prevImage = (e: any) => {
+  const scrollNext = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
-    setCurrentImageIndex(prev => (prev - 1 + imageCount) % imageCount);
-  };
+    emblaApi?.scrollNext();
+  }, [emblaApi]);
 
-  const toggleFavorite = (e: any) => {
+  const scrollTo = useCallback((index: number) => (e: React.MouseEvent) => {
+    e.stopPropagation();
+    emblaApi?.scrollTo(index);
+  }, [emblaApi]);
+
+  const toggleFavorite = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
     onToggleFavorite?.();
-  };
+  }, [onToggleFavorite]);
 
-  if (!hotel.images || imageCount === 0) {
+  const handleMouseEnter = useCallback(() => setIsHovered(true), []);
+  const handleMouseLeave = useCallback(() => setIsHovered(false), []);
+
+  if (!images.length) {
     return null;
   }
 
   return (
     <Box
-      id={`gallery-${hotel.id}`}
       sx={{
         position: 'relative',
         width: { xs: '100%', md: 320 },
@@ -59,20 +75,35 @@ const HotelImageGallery = ({ hotel, isFavorite, onToggleFavorite }: HotelImageGa
         overflow: 'hidden',
         borderRadius: 5,
       }}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
     >
-      <img
-        src={hotel.images[currentImageIndex].replace('{size}', 'x500')}
-        alt={hotel.name}
-        loading="lazy"
-        style={{
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          transition: 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)',
-        }}
-        onMouseEnter={e => (e.currentTarget.style.transform = 'scale(1.05)')}
-        onMouseLeave={e => (e.currentTarget.style.transform = 'scale(1)')}
-      />
+      <div ref={emblaRef} style={{ overflow: 'hidden', height: '100%' }}>
+        <div style={{ display: 'flex', height: '100%' }}>
+          {images.map((image, index) => (
+            <div
+              key={index}
+              style={{
+                flex: '0 0 100%',
+                minWidth: 0,
+                position: 'relative',
+                overflow: 'hidden',
+              }}
+            >
+              <img
+                src={image.replace('{size}', 'x500')}
+                alt={`${hotel.name} - Image ${index + 1}`}
+                loading="lazy"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                }}
+              />
+            </div>
+          ))}
+        </div>
+      </div>
 
       <IconButton
         onClick={toggleFavorite}
@@ -90,7 +121,7 @@ const HotelImageGallery = ({ hotel, isFavorite, onToggleFavorite }: HotelImageGa
           height: 36,
           transition: 'all 0.2s ease',
           boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-          zIndex: 1,
+          zIndex: 2,
         }}
       >
         <Heart size={20} fill={isFavorite ? '#FF6B6B' : 'none'} color={isFavorite ? '#FF6B6B' : '#333'} />
@@ -99,7 +130,7 @@ const HotelImageGallery = ({ hotel, isFavorite, onToggleFavorite }: HotelImageGa
       {imageCount > 1 && (
         <>
           <IconButton
-            onClick={prevImage}
+            onClick={scrollPrev}
             sx={{
               position: 'absolute',
               left: 8,
@@ -107,6 +138,7 @@ const HotelImageGallery = ({ hotel, isFavorite, onToggleFavorite }: HotelImageGa
               transform: 'translateY(-50%)',
               backgroundColor: 'rgba(255,255,255,0.95)',
               backdropFilter: 'blur(8px)',
+              opacity: { xs: 1, md: isHovered ? 1 : 0 },
               '&:hover': {
                 backgroundColor: 'white',
                 transform: 'translateY(-50%) scale(1.1)',
@@ -115,13 +147,13 @@ const HotelImageGallery = ({ hotel, isFavorite, onToggleFavorite }: HotelImageGa
               height: 32,
               transition: 'all 0.2s ease',
               boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-              zIndex: 1,
+              zIndex: 2,
             }}
           >
             <ChevronLeft size={20} />
           </IconButton>
           <IconButton
-            onClick={nextImage}
+            onClick={scrollNext}
             sx={{
               position: 'absolute',
               right: 8,
@@ -129,6 +161,7 @@ const HotelImageGallery = ({ hotel, isFavorite, onToggleFavorite }: HotelImageGa
               transform: 'translateY(-50%)',
               backgroundColor: 'rgba(255,255,255,0.95)',
               backdropFilter: 'blur(8px)',
+              opacity: { xs: 1, md: isHovered ? 1 : 0 },
               '&:hover': {
                 backgroundColor: 'white',
                 transform: 'translateY(-50%) scale(1.1)',
@@ -137,33 +170,50 @@ const HotelImageGallery = ({ hotel, isFavorite, onToggleFavorite }: HotelImageGa
               height: 32,
               transition: 'all 0.2s ease',
               boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-              zIndex: 1,
+              zIndex: 2,
             }}
           >
             <ChevronRight size={20} />
           </IconButton>
-          <Typography
+
+          <Box
             sx={{
               position: 'absolute',
               bottom: 12,
-              right: 12,
-              backgroundColor: 'rgba(15, 23, 42, 0.85)',
-              backdropFilter: 'blur(8px)',
-              color: 'white',
-              padding: '4px 10px',
-              borderRadius: 2,
-              fontSize: '0.75rem',
-              fontWeight: 600,
-              boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
-              zIndex: 1,
+              left: '50%',
+              transform: 'translateX(-50%)',
+              display: 'flex',
+              gap: 1,
+              zIndex: 2,
             }}
           >
-            {currentImageIndex + 1} / {imageCount}
-          </Typography>
+            {images.map((_, index) => (
+              <Box
+                key={index}
+                onClick={scrollTo(index)}
+                sx={{
+                  width: selectedIndex === index ? 24 : 8,
+                  height: 8,
+                  borderRadius: 4,
+                  backgroundColor: selectedIndex === index
+                    ? 'rgba(255, 255, 255, 0.95)'
+                    : 'rgba(255, 255, 255, 0.5)',
+                  cursor: 'pointer',
+                  transition: 'all 0.3s ease',
+                  boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+                  '&:hover': {
+                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                  },
+                }}
+              />
+            ))}
+          </Box>
         </>
       )}
     </Box>
   );
-};
+});
+
+HotelImageGallery.displayName = 'HotelImageGallery';
 
 export default HotelImageGallery;
