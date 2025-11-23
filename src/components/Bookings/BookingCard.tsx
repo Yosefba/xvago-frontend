@@ -1,8 +1,8 @@
 // src/components/Bookings/BookingCard.tsx
-import { useState } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { Card, Box, Typography, Button, Divider, Stack, Rating, Chip, useMediaQuery, useTheme } from '@mui/material';
 import { Download, NightsStay, Hotel as HotelIcon, People, Restaurant, LocationOn, CalendarToday } from '@mui/icons-material';
-import { Booking, downloadReceipt } from '../../api/bookings';
+import { Booking, downloadVoucher } from '../../api/bookings';
 import { formatDate } from '../../utils/dateHelpers';
 import { StatusBadge } from './StatusBadge';
 import { CancellationButton } from './CancellationButton';
@@ -12,228 +12,344 @@ interface BookingCardProps {
   onUpdate: () => void;
 }
 
+// Extracted sub-components for reusability
+const HotelImage = ({ imageUrl, hotelName, onError }: { imageUrl: string; hotelName: string; onError: () => void }) => {
+  const theme = useTheme();
+
+  return (
+    <Box
+      component="img"
+      src={imageUrl}
+      alt={hotelName}
+      onError={onError}
+      sx={{
+        width: '100%',
+        height: '100%',
+        objectFit: 'cover',
+        transition: theme.transitions.create('transform', {
+          duration: theme.transitions.duration.complex,
+        }),
+        '&:hover': {
+          transform: 'scale(1.05)',
+        },
+      }}
+    />
+  );
+};
+
+const HotelInfo = ({ booking }: { booking: Booking }) => {
+  const theme = useTheme();
+
+  return (
+    <Box>
+      <Typography
+        variant="h6"
+        sx={{
+          fontWeight: 600,
+          color: theme.palette.text.primary,
+          mb: 1,
+        }}
+      >
+        {booking.hotel.name}
+      </Typography>
+
+      {booking.hotel.starRating > 0 && (
+        <Box sx={{ mb: 1.5 }}>
+          <Rating value={booking.hotel.starRating} readOnly size="small" />
+        </Box>
+      )}
+
+      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.5 }}>
+        <LocationOn
+          sx={{
+            fontSize: '1rem',
+            color: theme.palette.text.disabled,
+            mt: 0.2,
+          }}
+        />
+        <Typography
+          variant="body2"
+          sx={{
+            color: theme.palette.text.secondary,
+            lineHeight: 1.5,
+          }}
+        >
+          {booking.hotel.address}
+        </Typography>
+      </Box>
+    </Box>
+  );
+};
+
+const DateInfo = ({ checkIn, checkOut }: { checkIn: string; checkOut: string }) => {
+  const theme = useTheme();
+
+  return (
+    <Stack spacing={1.5}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+        <Typography variant="body2" color="text.secondary" fontWeight={theme.typography.fontWeightMedium}>
+          Check-in
+        </Typography>
+        <Typography variant="body2" fontWeight={600} color="text.primary">
+          {formatDate(checkIn)}
+        </Typography>
+      </Box>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+        <Typography variant="body2" color="text.secondary" fontWeight={theme.typography.fontWeightMedium}>
+          Check-out
+        </Typography>
+        <Typography variant="body2" fontWeight={600} color="text.primary">
+          {formatDate(checkOut)}
+        </Typography>
+      </Box>
+    </Stack>
+  );
+};
+
+const RoomInfo = ({ room }: { room: Booking['room'] }) => {
+  const theme = useTheme();
+
+  return (
+    <Box
+      sx={{
+        p: 2,
+        bgcolor: theme.palette.background.elevated,
+        borderRadius: theme.shape.borderRadius,
+      }}
+    >
+      <Typography variant="body2" fontWeight={600} color="text.primary" sx={{ mb: room.mealPlan ? 0.5 : 0 }}>
+        {room.name}
+      </Typography>
+      {room.mealPlan && (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+          <Restaurant sx={{ fontSize: '0.875rem', color: theme.palette.text.disabled }} />
+          <Typography variant="caption" color="text.secondary">
+            {room.mealPlan}
+          </Typography>
+        </Box>
+      )}
+    </Box>
+  );
+};
+
+const BookingStats = ({
+  numberOfNights,
+  numberOfRooms,
+  numberOfGuests,
+}: {
+  numberOfNights: number;
+  numberOfRooms: number;
+  numberOfGuests: number;
+}) => {
+  const stats = useMemo(
+    () => [
+      { icon: NightsStay, label: `${numberOfNights} night${numberOfNights > 1 ? 's' : ''}` },
+      { icon: HotelIcon, label: `${numberOfRooms} room${numberOfRooms > 1 ? 's' : ''}` },
+      { icon: People, label: `${numberOfGuests} guest${numberOfGuests > 1 ? 's' : ''}` },
+    ],
+    [numberOfNights, numberOfRooms, numberOfGuests],
+  );
+
+  return (
+    <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+      {stats.map((stat, index) => (
+        <Chip key={index} icon={<stat.icon />} label={stat.label} size="small" variant="outlined" />
+      ))}
+    </Box>
+  );
+};
+
+const PriceBox = ({
+  totalAmount,
+  currency,
+  variant = 'default',
+}: {
+  totalAmount: number | string;
+  currency: string;
+  variant?: 'default' | 'compact';
+}) => {
+  const theme = useTheme();
+
+  return (
+    <Box
+      sx={{
+        p: 2,
+        bgcolor: theme.palette.background.elevated,
+        borderRadius: theme.shape.borderRadius,
+        ...(variant === 'compact'
+          ? {
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }
+          : {
+              textAlign: 'right',
+              minWidth: 180,
+            }),
+      }}
+    >
+      <Typography
+        variant={variant === 'compact' ? 'body2' : 'caption'}
+        color="text.secondary"
+        fontWeight={theme.typography.fontWeightMedium}
+        sx={{ display: 'block', mb: variant === 'compact' ? 0 : 0.5 }}
+      >
+        Total Amount
+      </Typography>
+      <Typography variant={variant === 'compact' ? 'h6' : 'h5'} fontWeight={theme.typography.fontWeightBold} color="text.primary">
+        {totalAmount} {currency}
+      </Typography>
+    </Box>
+  );
+};
+
+const BookingReference = ({ reference, variant = 'default' }: { reference: string; variant?: 'default' | 'inline' }) => {
+  const theme = useTheme();
+
+  return (
+    <Box
+      sx={{
+        ...(variant === 'default'
+          ? {
+              mt: 2,
+              pt: 2,
+              borderTop: `1px solid ${theme.palette.divider}`,
+            }
+          : {}),
+      }}
+    >
+      <Typography
+        variant="caption"
+        color="text.disabled"
+        sx={{ mr: variant === 'inline' ? 1 : 0, display: variant === 'inline' ? 'inline' : 'block', mb: variant === 'default' ? 0.5 : 0 }}
+      >
+        {variant === 'inline' ? 'Ref:' : 'Booking Reference'}
+      </Typography>
+      <Typography
+        variant={variant === 'default' ? 'body2' : 'caption'}
+        fontWeight={600}
+        color="text.secondary"
+        sx={{ fontFamily: 'monospace', display: 'inline' }}
+      >
+        {reference}
+      </Typography>
+    </Box>
+  );
+};
+
+const ActionButtons = ({
+  booking,
+  onUpdate,
+  downloading,
+  onDownload,
+}: {
+  booking: Booking;
+  onUpdate: () => void;
+  downloading: boolean;
+  onDownload: () => void;
+}) => (
+  <Stack direction="row" spacing={1} flexWrap="wrap">
+    {booking.actions.canCancel && <CancellationButton booking={booking} onSuccess={onUpdate} />}
+    {booking.actions.canDownloadConfirmation && (
+      <Button
+        variant="outlined"
+        size="small"
+        startIcon={<Download />}
+        onClick={onDownload}
+        disabled={downloading}
+        sx={{ textTransform: 'none' }}
+      >
+        {downloading ? 'Downloading...' : 'Confirmation'}
+      </Button>
+    )}
+  </Stack>
+);
+
 export function BookingCard({ booking, onUpdate }: BookingCardProps) {
   const [downloading, setDownloading] = useState(false);
   const [imageError, setImageError] = useState(false);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
-  const handleDownloadReceipt = async () => {
+  const handleDownloadReceipt = useCallback(async () => {
     try {
       setDownloading(true);
-      const blob = await downloadReceipt(booking.bookingReference);
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `receipt-${booking.bookingReference}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
+      const data = await downloadVoucher(booking.bookingReference);
+      // Open the voucher URL in a new tab
+      window.open(data.voucherUrl, '_blank');
     } catch (error) {
-      console.error('Failed to download receipt:', error);
-      alert('Failed to download receipt. Please try again.');
+      console.error('Failed to download confirmation:', error);
+      alert('Failed to download confirmation. Please try again.');
     } finally {
       setDownloading(false);
     }
-  };
+  }, [booking.bookingReference]);
 
-  const imageUrl = booking.hotel.images?.[0]?.replace('{size}', 'x500') || '/placeholder.jpg';
+  const handleImageError = useCallback(() => setImageError(true), []);
+
+  const imageUrl = useMemo(() => booking.hotel.images?.[0]?.replace('{size}', 'x500') || '/placeholder.jpg', [booking.hotel.images]);
+
+  const cardStyles = useMemo(
+    () => ({
+      bgcolor: theme.palette.background.paper,
+      border: `1px solid ${theme.palette.divider}`,
+      borderRadius: 2,
+      overflow: 'hidden',
+      transition: theme.transitions.create(['box-shadow'], {
+        duration: theme.transitions.duration.standard,
+      }),
+      '&:hover': {
+        boxShadow: theme.shadows[8],
+      },
+    }),
+    [theme],
+  );
 
   // Mobile/Vertical Layout
   if (isMobile) {
     return (
-      <Card
-        elevation={0}
-        sx={{
-          bgcolor: '#fff',
-          border: '1px solid #e4e4e7',
-          borderRadius: 2,
-          overflow: 'hidden',
-          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-          '&:hover': {
-            boxShadow: '0 8px 24px rgba(0,0,0,0.08)',
-          },
-        }}
-      >
+      <Card elevation={0} sx={cardStyles}>
         {/* Image */}
-        <Box sx={{ position: 'relative', overflow: 'hidden' }}>
-          <Box
-            component="img"
-            src={imageError ? '/placeholder.jpg' : imageUrl}
-            alt={booking.hotel.name}
-            onError={() => setImageError(true)}
-            sx={{
-              width: '100%',
-              height: 200,
-              objectFit: 'cover',
-              transition: 'transform 0.3s ease',
-              '&:hover': {
-                transform: 'scale(1.05)',
-              },
-            }}
-          />
-          <Box sx={{ position: 'absolute', top: 12, left: 12 }}>
+        <Box sx={{ position: 'relative', overflow: 'hidden', height: 200 }}>
+          <HotelImage imageUrl={imageError ? '/placeholder.jpg' : imageUrl} hotelName={booking.hotel.name} onError={handleImageError} />
+          <Box sx={{ position: 'absolute', top: theme.spacing(1.5), left: theme.spacing(1.5) }}>
             <StatusBadge booking={booking} />
           </Box>
         </Box>
 
         {/* Content */}
         <Box sx={{ p: 2.5 }}>
-          {/* Hotel Info */}
-          <Typography
-            variant="h6"
-            sx={{
-              fontWeight: 600,
-              fontSize: '1.125rem',
-              color: '#18181b',
-              mb: 1,
-            }}
-          >
-            {booking.hotel.name}
-          </Typography>
-
-          {booking.hotel.starRating > 0 && (
-            <Box sx={{ mb: 1.5 }}>
-              <Rating value={booking.hotel.starRating} readOnly size="small" />
-            </Box>
-          )}
-
-          <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.5, mb: 2 }}>
-            <LocationOn sx={{ fontSize: '1rem', color: '#a1a1aa', mt: 0.2 }} />
-            <Typography variant="body2" sx={{ color: '#71717a', fontSize: '0.875rem', lineHeight: 1.5 }}>
-              {booking.hotel.address}
-            </Typography>
+          <Box sx={{ mb: 2 }}>
+            <HotelInfo booking={booking} />
           </Box>
 
-          <Divider sx={{ my: 2 }} />
+          <Divider />
 
-          {/* Dates */}
-          <Stack spacing={1.5} sx={{ mb: 2 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-              <Typography variant="body2" sx={{ color: '#71717a', fontWeight: 500 }}>
-                Check-in
-              </Typography>
-              <Typography variant="body2" sx={{ fontWeight: 600, color: '#18181b' }}>
-                {formatDate(booking.checkIn)}
-              </Typography>
-            </Box>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-              <Typography variant="body2" sx={{ color: '#71717a', fontWeight: 500 }}>
-                Check-out
-              </Typography>
-              <Typography variant="body2" sx={{ fontWeight: 600, color: '#18181b' }}>
-                {formatDate(booking.checkOut)}
-              </Typography>
-            </Box>
-          </Stack>
-
-          <Divider sx={{ my: 2 }} />
-
-          {/* Room Info */}
-          <Box
-            sx={{
-              p: 2,
-              bgcolor: '#f9fafb',
-              borderRadius: 1.5,
-              mb: 2,
-              border: '1px solid #f3f4f6',
-            }}
-          >
-            <Typography variant="body2" sx={{ fontWeight: 600, color: '#18181b', mb: 0.5 }}>
-              {booking.room.name}
-            </Typography>
-            {booking.room.mealPlan && (
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                <Restaurant sx={{ fontSize: '0.875rem', color: '#a1a1aa' }} />
-                <Typography variant="caption" sx={{ color: '#71717a' }}>
-                  {booking.room.mealPlan}
-                </Typography>
-              </Box>
-            )}
+          <Box sx={{ my: 2 }}>
+            <DateInfo checkIn={booking.checkIn} checkOut={booking.checkOut} />
           </Box>
 
-          {/* Stats */}
-          <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2 }}>
-            <Chip
-              icon={<NightsStay />}
-              label={`${booking.numberOfNights} night${booking.numberOfNights > 1 ? 's' : ''}`}
-              size="small"
-              variant="outlined"
-              sx={{ borderColor: '#e4e4e7', color: '#52525b' }}
-            />
-            <Chip
-              icon={<HotelIcon />}
-              label={`${booking.numberOfRooms} room${booking.numberOfRooms > 1 ? 's' : ''}`}
-              size="small"
-              variant="outlined"
-              sx={{ borderColor: '#e4e4e7', color: '#52525b' }}
-            />
-            <Chip
-              icon={<People />}
-              label={`${booking.numberOfGuests} guest${booking.numberOfGuests > 1 ? 's' : ''}`}
-              size="small"
-              variant="outlined"
-              sx={{ borderColor: '#e4e4e7', color: '#52525b' }}
+          <Divider />
+
+          <Box sx={{ my: 2 }}>
+            <RoomInfo room={booking.room} />
+          </Box>
+
+          <Box sx={{ mb: 2 }}>
+            <BookingStats
+              numberOfNights={booking.numberOfNights}
+              numberOfRooms={booking.numberOfRooms}
+              numberOfGuests={booking.numberOfGuests}
             />
           </Box>
 
-          {/* Price */}
-          <Box
-            sx={{
-              p: 2,
-              bgcolor: '#f9fafb',
-              borderRadius: 1.5,
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              mb: 2,
-              border: '1px solid #f3f4f6',
-            }}
-          >
-            <Typography variant="body2" sx={{ color: '#71717a', fontWeight: 500 }}>
-              Total Amount
-            </Typography>
-            <Typography variant="h6" sx={{ fontWeight: 700, color: '#18181b' }}>
-              {booking.totalAmount} {booking.currency}
-            </Typography>
+          <Box sx={{ mb: 2 }}>
+            <PriceBox totalAmount={booking.totalAmount} currency={booking.currency} variant="compact" />
           </Box>
 
-          {/* Actions */}
-          <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ gap: 1 }}>
-            {booking.actions.canCancel && <CancellationButton booking={booking} onSuccess={onUpdate} />}
-            {booking.actions.canDownloadReceipt && (
-              <Button
-                variant="outlined"
-                size="small"
-                startIcon={<Download />}
-                onClick={handleDownloadReceipt}
-                disabled={downloading}
-                sx={{
-                  textTransform: 'none',
-                  borderColor: '#e4e4e7',
-                  color: '#52525b',
-                  transition: 'all 0.2s ease',
-                  '&:hover': {
-                    borderColor: '#d4d4d8',
-                    bgcolor: '#f9fafb',
-                  },
-                }}
-              >
-                {downloading ? 'Downloading...' : 'Receipt'}
-              </Button>
-            )}
-          </Stack>
+          <ActionButtons booking={booking} onUpdate={onUpdate} downloading={downloading} onDownload={handleDownloadReceipt} />
 
-          {/* Booking Reference */}
-          <Box sx={{ mt: 2, pt: 2, borderTop: '1px solid #f3f4f6' }}>
-            <Typography variant="caption" sx={{ color: '#a1a1aa', display: 'block', mb: 0.5 }}>
-              Booking Reference
-            </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 600, color: '#52525b', fontFamily: 'monospace' }}>
-              {booking.bookingReference}
-            </Typography>
-          </Box>
+          <BookingReference reference={booking.bookingReference} />
         </Box>
       </Card>
     );
@@ -241,38 +357,11 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
 
   // Desktop/Horizontal Layout
   return (
-    <Card
-      elevation={0}
-      sx={{
-        bgcolor: '#fff',
-        border: '1px solid #e4e4e7',
-        borderRadius: 2,
-        overflow: 'hidden',
-        display: 'flex',
-        transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-        '&:hover': {
-          boxShadow: '0 12px 32px rgba(0,0,0,0.1)',
-        },
-      }}
-    >
+    <Card elevation={0} sx={{ ...cardStyles, display: 'flex' }}>
       {/* Image Section */}
       <Box sx={{ position: 'relative', width: 280, flexShrink: 0, overflow: 'hidden' }}>
-        <Box
-          component="img"
-          src={imageError ? '/placeholder.jpg' : imageUrl}
-          alt={booking.hotel.name}
-          onError={() => setImageError(true)}
-          sx={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            transition: 'transform 0.5s ease',
-            '&:hover': {
-              transform: 'scale(1.1)',
-            },
-          }}
-        />
-        <Box sx={{ position: 'absolute', top: 12, left: 12 }}>
+        <HotelImage imageUrl={imageError ? '/placeholder.jpg' : imageUrl} hotelName={booking.hotel.name} onError={handleImageError} />
+        <Box sx={{ position: 'absolute', top: theme.spacing(1.5), left: theme.spacing(1.5) }}>
           <StatusBadge booking={booking} />
         </Box>
       </Box>
@@ -282,45 +371,10 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
         {/* Header Row */}
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
           <Box sx={{ flex: 1, mr: 2 }}>
-            <Typography
-              variant="h6"
-              sx={{
-                fontWeight: 600,
-                fontSize: '1.25rem',
-                color: '#18181b',
-                mb: 0.5,
-              }}
-            >
-              {booking.hotel.name}
-            </Typography>
-            {booking.hotel.starRating > 0 && <Rating value={booking.hotel.starRating} readOnly size="small" sx={{ mb: 1 }} />}
-            <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.5 }}>
-              <LocationOn sx={{ fontSize: '1rem', color: '#a1a1aa', mt: 0.2 }} />
-              <Typography variant="body2" sx={{ color: '#71717a', fontSize: '0.875rem', lineHeight: 1.5 }}>
-                {booking.hotel.address}
-              </Typography>
-            </Box>
+            <HotelInfo booking={booking} />
           </Box>
 
-          {/* Price Box */}
-          <Box
-            sx={{
-              minWidth: 180,
-              p: 2,
-              bgcolor: '#f9fafb',
-              borderRadius: 1.5,
-              border: '1px solid #f3f4f6',
-              textAlign: 'right',
-              transition: 'all 0.2s ease',
-            }}
-          >
-            <Typography variant="caption" sx={{ color: '#71717a', display: 'block', mb: 0.5 }}>
-              Total Amount
-            </Typography>
-            <Typography variant="h5" sx={{ fontWeight: 700, color: '#18181b' }}>
-              {booking.totalAmount} {booking.currency}
-            </Typography>
-          </Box>
+          <PriceBox totalAmount={booking.totalAmount} currency={booking.currency} />
         </Box>
 
         {/* Info Grid */}
@@ -332,131 +386,56 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
             mb: 2,
           }}
         >
-          {/* Dates */}
-          <Box>
-            <Box
-              sx={{
-                p: 2,
-                bgcolor: '#f9fafb',
-                borderRadius: 1.5,
-                border: '1px solid #f3f4f6',
-                height: '100%',
-              }}
-            >
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
-                <CalendarToday sx={{ fontSize: '1rem', color: '#a1a1aa' }} />
-                <Typography variant="body2" sx={{ fontWeight: 600, color: '#18181b' }}>
-                  Dates
-                </Typography>
-              </Box>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                <Typography variant="caption" sx={{ color: '#71717a' }}>
+          {/* Dates with Icon */}
+          <Box
+            sx={{
+              p: 2,
+              bgcolor: theme.palette.background.elevated,
+              borderRadius: theme.shape.borderRadius,
+            }}
+          >
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+              <CalendarToday sx={{ fontSize: '1rem', color: theme.palette.text.disabled }} />
+              <Typography variant="body2" fontWeight={600} color="text.primary">
+                Dates
+              </Typography>
+            </Box>
+            <Stack spacing={1}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                <Typography variant="caption" color="text.secondary">
                   Check-in
                 </Typography>
-                <Typography variant="caption" sx={{ fontWeight: 600, color: '#18181b' }}>
+                <Typography variant="caption" fontWeight={600} color="text.primary">
                   {formatDate(booking.checkIn)}
                 </Typography>
               </Box>
               <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                <Typography variant="caption" sx={{ color: '#71717a' }}>
+                <Typography variant="caption" color="text.secondary">
                   Check-out
                 </Typography>
-                <Typography variant="caption" sx={{ fontWeight: 600, color: '#18181b' }}>
+                <Typography variant="caption" fontWeight={600} color="text.primary">
                   {formatDate(booking.checkOut)}
                 </Typography>
               </Box>
-            </Box>
+            </Stack>
           </Box>
 
           {/* Room Info */}
-          <Box>
-            <Box
-              sx={{
-                p: 2,
-                bgcolor: '#f9fafb',
-                borderRadius: 1.5,
-                border: '1px solid #f3f4f6',
-                height: '100%',
-              }}
-            >
-              <Typography variant="body2" sx={{ fontWeight: 600, color: '#18181b', mb: 1 }}>
-                {booking.room.name}
-              </Typography>
-              {booking.room.mealPlan && (
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                  <Restaurant sx={{ fontSize: '0.875rem', color: '#a1a1aa' }} />
-                  <Typography variant="caption" sx={{ color: '#71717a' }}>
-                    {booking.room.mealPlan}
-                  </Typography>
-                </Box>
-              )}
-            </Box>
-          </Box>
+          <RoomInfo room={booking.room} />
         </Box>
 
         {/* Stats and Actions Row */}
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 'auto' }}>
-          {/* Stats */}
-          <Box sx={{ display: 'flex', gap: 1 }}>
-            <Chip
-              icon={<NightsStay />}
-              label={`${booking.numberOfNights} night${booking.numberOfNights > 1 ? 's' : ''}`}
-              size="small"
-              variant="outlined"
-              sx={{ borderColor: '#e4e4e7', color: '#52525b' }}
-            />
-            <Chip
-              icon={<HotelIcon />}
-              label={`${booking.numberOfRooms} room${booking.numberOfRooms > 1 ? 's' : ''}`}
-              size="small"
-              variant="outlined"
-              sx={{ borderColor: '#e4e4e7', color: '#52525b' }}
-            />
-            <Chip
-              icon={<People />}
-              label={`${booking.numberOfGuests} guest${booking.numberOfGuests > 1 ? 's' : ''}`}
-              size="small"
-              variant="outlined"
-              sx={{ borderColor: '#e4e4e7', color: '#52525b' }}
-            />
-          </Box>
+          <BookingStats
+            numberOfNights={booking.numberOfNights}
+            numberOfRooms={booking.numberOfRooms}
+            numberOfGuests={booking.numberOfGuests}
+          />
 
-          {/* Actions */}
-          <Stack direction="row" spacing={1}>
-            {booking.actions.canCancel && <CancellationButton booking={booking} onSuccess={onUpdate} />}
-            {booking.actions.canDownloadReceipt && (
-              <Button
-                variant="outlined"
-                size="small"
-                startIcon={<Download />}
-                onClick={handleDownloadReceipt}
-                disabled={downloading}
-                sx={{
-                  textTransform: 'none',
-                  borderColor: '#e4e4e7',
-                  color: '#52525b',
-                  transition: 'all 0.2s ease',
-                  '&:hover': {
-                    borderColor: '#d4d4d8',
-                    bgcolor: '#f9fafb',
-                  },
-                }}
-              >
-                {downloading ? 'Downloading...' : 'Receipt'}
-              </Button>
-            )}
-          </Stack>
+          <ActionButtons booking={booking} onUpdate={onUpdate} downloading={downloading} onDownload={handleDownloadReceipt} />
         </Box>
 
-        {/* Booking Reference at bottom */}
-        <Box sx={{ mt: 2, pt: 2, borderTop: '1px solid #f3f4f6' }}>
-          <Typography variant="caption" sx={{ color: '#a1a1aa', mr: 1 }}>
-            Ref:
-          </Typography>
-          <Typography variant="caption" sx={{ fontWeight: 600, color: '#52525b', fontFamily: 'monospace' }}>
-            {booking.bookingReference}
-          </Typography>
-        </Box>
+        <BookingReference reference={booking.bookingReference} variant="inline" />
       </Box>
     </Card>
   );

@@ -95,19 +95,14 @@ export function BookingsList() {
             <Button
               key={tab.value}
               onClick={() => handleFilterChange(tab.value)}
+              variant={filter === tab.value ? 'contained' : 'outlined'}
               sx={{
                 px: { xs: 1, sm: 2 },
                 py: 1,
                 fontSize: { xs: '0.875rem', sm: '0.9375rem' },
-                bgcolor: filter === tab.value ? '#2563eb' : '#fff',
-                color: filter === tab.value ? '#fff' : '#52525b',
-                border: filter === tab.value ? 'none' : '1px solid #e4e4e7',
                 transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
                 whiteSpace: 'nowrap',
                 minWidth: 'fit-content',
-                '&:hover': {
-                  bgcolor: filter === tab.value ? '#1d4ed8' : '#f4f4f5',
-                },
               }}
             >
               {tab.label}
@@ -131,9 +126,10 @@ export function BookingsList() {
                 textAlign: 'center',
                 py: { xs: 8, md: 12 },
                 px: 3,
-                bgcolor: '#fff',
+                bgcolor: 'background.paper',
                 borderRadius: 3,
-                border: '1px solid #e4e4e7',
+                border: 1,
+                borderColor: 'divider',
               }}
             >
               <motion.div
@@ -150,18 +146,18 @@ export function BookingsList() {
                     display: 'inline-flex',
                     p: 3,
                     borderRadius: '50%',
-                    bgcolor: '#f4f4f5',
+                    bgcolor: 'action.hover',
                     mb: 3,
                   }}
                 >
-                  <HotelIcon sx={{ fontSize: '2.5rem', color: '#a1a1aa' }} />
+                  <HotelIcon sx={{ fontSize: '2.5rem', color: 'text.disabled' }} />
                 </Box>
               </motion.div>
               <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.3 }}>
-                <Typography variant="h6" fontWeight={600} gutterBottom sx={{ color: '#18181b', mb: 1 }}>
+                <Typography variant="h6" fontWeight={600} gutterBottom sx={{ mb: 1 }}>
                   {searchQuery ? 'No bookings found' : 'No bookings yet'}
                 </Typography>
-                <Typography variant="body2" sx={{ color: '#71717a', mb: 4, maxWidth: 400, mx: 'auto' }}>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 4, maxWidth: 400, mx: 'auto' }}>
                   {searchQuery
                     ? "Try adjusting your search terms or filters to find what you're looking for."
                     : 'Your hotel reservations will appear here once you complete a booking.'}
@@ -171,7 +167,6 @@ export function BookingsList() {
                     variant="contained"
                     size="large"
                     onClick={() => navigate('/')}
-                    disableElevation
                     sx={{
                       textTransform: 'none',
                       px: 4,
@@ -179,12 +174,9 @@ export function BookingsList() {
                       fontWeight: 600,
                       fontSize: '0.9375rem',
                       borderRadius: 2,
-                      bgcolor: '#2563eb',
                       transition: 'all 0.2s ease',
                       '&:hover': {
-                        bgcolor: '#1d4ed8',
                         transform: 'translateY(-2px)',
-                        boxShadow: '0 4px 12px rgba(37, 99, 235, 0.3)',
                       },
                       '&:active': {
                         transform: 'translateY(0)',

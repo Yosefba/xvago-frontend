@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { Box, Typography, Grid, Card, Button, Divider, Skeleton, Rating, useTheme } from '@mui/material';
 
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { getHotelPage } from '../../api/hotelApi';
+import { getHotelPage, getRoomAvailability } from '../../api/hotelApi';
 import HotelMapPreview from './Maps/MapboxLocationMap';
 import { HotelPageDto } from '../../types/hotelPageDto';
 import ImageGallery from './ImageGallery';
@@ -38,8 +38,11 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBook }) => {
   const [hotel, setHotel] = useState<HotelPageDto>();
   const hid = Number(hotelId);
   const [loading, setLoading] = useState(false);
+  const [roomPrice, setRoomPrice] = useState<number | null>(null);
+  const [roomPriceLoading, setRoomPriceLoading] = useState(false);
   const amenitiesRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const roomsRef = useRef<HTMLDivElement>(null);
 
   const searchId = new URLSearchParams(location.search).get('searchId') || undefined;
 
@@ -78,13 +81,66 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBook }) => {
     };
   }, [hotelId]);
 
+  // Fetch room price separately for header
+  useEffect(() => {
+    if (!hid || !checkIn || !checkOut || Number.isNaN(hid)) return;
+
+    let abort = false;
+    setRoomPriceLoading(true);
+    setRoomPrice(null);
+
+    getRoomAvailability({ hid, checkin: checkIn, checkout: checkOut, guests, searchId })
+      .then(data => {
+        if (abort) return;
+        // Get the first room's first rate price
+        const firstRoom = data?.roomsAvailable?.[0];
+        const firstRate = firstRoom?.rates?.[0];
+        if (firstRate?.net) {
+          const price = parseFloat(firstRate.net);
+          setRoomPrice(isNaN(price) ? null : price);
+        }
+      })
+      .catch(err => console.error('Failed to fetch room price:', err))
+      .finally(() => !abort && setRoomPriceLoading(false));
+
+    return () => {
+      abort = true;
+    };
+  }, [hid, checkIn, checkOut, guests, searchId]);
+
   if (loading || !hotel) {
     console.log(loading, hotel);
     return <HotelPageSkeleton />;
   }
 
   const scrollToAmenities = () => {
-    amenitiesRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (amenitiesRef.current && containerRef.current) {
+      const container = containerRef.current;
+      const target = amenitiesRef.current;
+      const containerTop = container.getBoundingClientRect().top;
+      const targetTop = target.getBoundingClientRect().top;
+      const offset = targetTop - containerTop + container.scrollTop;
+
+      container.scrollTo({
+        top: offset,
+        behavior: 'smooth',
+      });
+    }
+  };
+
+  const scrollToRooms = () => {
+    if (roomsRef.current && containerRef.current) {
+      const container = containerRef.current;
+      const target = roomsRef.current;
+      const containerTop = container.getBoundingClientRect().top;
+      const targetTop = target.getBoundingClientRect().top;
+      const offset = targetTop - containerTop + container.scrollTop;
+
+      container.scrollTo({
+        top: offset,
+        behavior: 'smooth',
+      });
+    }
   };
 
   const getPreviewAmenities = (amenities: any[]) => {
@@ -169,7 +225,9 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBook }) => {
               rating={hotel.starRating}
               distanceFromCenter=""
               distanceFromLandmark=""
-              priceFrom={parseInt('0')}
+              priceFrom={roomPrice}
+              isPriceLoading={roomPriceLoading}
+              onShowRooms={scrollToRooms}
             />
           </Grid>
 
@@ -283,7 +341,7 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBook }) => {
               </Box>
             )}
           </Grid>
-          <Grid size={{ xs: 12 }} sx={{ order: { xs: 4, md: 4 } }}>
+          <Grid size={{ xs: 12 }} sx={{ order: { xs: 4, md: 4 } }} ref={roomsRef}>
             <Box
               sx={{
                 display: 'flex',

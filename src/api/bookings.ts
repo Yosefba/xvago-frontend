@@ -42,7 +42,7 @@ export interface Cancellation {
 
 export interface BookingActions {
   canCancel: boolean;
-  canDownloadReceipt: boolean;
+  canDownloadConfirmation: boolean;
 }
 
 export interface Booking {
@@ -119,9 +119,20 @@ export async function cancelBooking(bookingReference: string): Promise<CancelBoo
   return data;
 }
 
+export interface VoucherResponse {
+  voucherUrl: string;
+  expiresIn: number;
+  generatedAt: string;
+}
+
 export async function downloadReceipt(bookingReference: string): Promise<Blob> {
   const { data } = await http.get(`/bookings/${bookingReference}/receipt`, {
     responseType: 'blob',
   });
+  return data;
+}
+
+export async function downloadVoucher(bookingReference: string): Promise<VoucherResponse> {
+  const { data } = await http.get<VoucherResponse>(`/bookings/${bookingReference}/voucher`);
   return data;
 }

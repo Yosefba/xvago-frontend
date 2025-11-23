@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { Card, CardContent, Box, Typography, IconButton, Chip, Paper } from '@mui/material';
+import { Card, CardContent, Box, Typography, IconButton, Chip, Paper, Button } from '@mui/material';
 import { Heart, ChevronLeft, ChevronRight, Wifi, Car, Utensils, Accessibility, User } from 'lucide-react';
 import { HotelDto } from '../../types/searchResultDto';
 import HotelImageGallery from './HotelImageGallery';
@@ -73,7 +73,7 @@ export const HotelCard = memo(
               <Box sx={{ flex: 1 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}>
                   {[...Array(hotel.starRating)].map((_, i) => (
-                    <Typography key={i} sx={{ color: '#3b82f6', fontSize: '0.9rem', textShadow: '0 1px 2px rgba(59, 130, 246, 0.3)' }}>
+                    <Typography key={i} sx={{ color: 'primary.main', fontSize: '1.1rem', textShadow: '0 1px 2px rgba(59, 130, 246, 0.3)' }}>
                       ★
                     </Typography>
                   ))}
@@ -246,29 +246,22 @@ export const HotelCard = memo(
                   {/* for {hotel.price_for_nights} nights for {hotel.price_for_guests} guests */}
                 </Typography>
               </Box>
-              <Box
+              <Button
                 component="button"
                 onClick={onClick.bind(null, hotel.hid)}
+                variant="contained"
                 sx={{
-                  background: 'transparent',
-                  color: '#3b82f6',
-                  border: '1.5px solid #e2e8f0',
-                  borderRadius: 2,
+                  borderRadius: 4,
                   padding: { xs: '12px 20px', sm: '10px 24px' },
                   fontWeight: 600,
                   fontSize: { xs: '0.875rem', sm: '0.9rem' },
                   cursor: 'pointer',
                   width: { xs: 'auto', sm: '100%' },
                   transition: 'all 0.2s ease',
-                  '&:hover': {
-                    background: '#f8fafc',
-                    borderColor: '#3b82f6',
-                    transform: 'translateY(-1px)',
-                  },
                 }}
               >
                 Show all rooms
-              </Box>
+              </Button>
             </Box>
           </Box>
         </Box>

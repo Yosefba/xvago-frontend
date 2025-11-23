@@ -29,26 +29,19 @@ export function FavoriteHotelCard({ favorite, onRemove }: FavoriteHotelCardProps
     <Card
       sx={{
         display: 'flex',
-        flexDirection: { xs: 'column', md: 'row' },
-        borderRadius: 3,
-        boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
-        border: '1px solid rgba(148, 163, 184, 0.1)',
-        background: 'linear-gradient(to bottom, #ffffff 0%, #fafafa 100%)',
-        transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+        flexDirection: 'column',
         cursor: 'pointer',
-        '&:hover': {
-          boxShadow: '0 12px 40px rgba(59, 130, 246, 0.15)',
-          borderColor: 'rgba(59, 130, 246, 0.3)',
-          transform: 'translateY(-2px)',
-        },
+        transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+
+        minHeight: 440,
       }}
       onClick={handleCardClick}
     >
       <Box
         sx={{
           position: 'relative',
-          width: { xs: '100%', md: 300 },
-          height: { xs: 250, md: 'auto' },
+          width: '100%',
+          height: 250,
           flexShrink: 0,
           overflow: 'hidden',
         }}
@@ -71,33 +64,32 @@ export function FavoriteHotelCard({ favorite, onRemove }: FavoriteHotelCardProps
               position: 'absolute',
               top: 12,
               left: 12,
-              backgroundColor: 'rgba(255, 255, 255, 0.95)',
+              bgcolor: 'background.paper',
               backdropFilter: 'blur(8px)',
               '&:hover': {
-                backgroundColor: 'white',
+                bgcolor: 'background.paper',
                 transform: 'scale(1.1)',
               },
               width: 40,
               height: 40,
               transition: 'all 0.2s ease',
-              boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
               zIndex: 1,
             }}
           >
-            <Favorite sx={{ fontSize: 22, color: '#ef5350' }} />
+            <Favorite sx={{ fontSize: 22, color: 'error.main' }} />
           </IconButton>
         </Tooltip>
       </Box>
 
       <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-        <CardContent sx={{ flex: 1, p: { xs: 2, md: 3 } }}>
+        <CardContent sx={{ flex: 1, p: 2 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 1 }}>
             {[...Array(hotel.starRating)].map((_, i) => (
               <Star
                 key={i}
                 sx={{
                   fontSize: 18,
-                  color: '#3b82f6',
+                  color: 'primary.main',
                 }}
               />
             ))}
@@ -107,31 +99,30 @@ export function FavoriteHotelCard({ favorite, onRemove }: FavoriteHotelCardProps
             variant="h5"
             sx={{
               fontWeight: 700,
-              color: '#0f172a',
+              color: 'text.primary',
               mb: 1,
-              letterSpacing: '-0.01em',
             }}
           >
             {hotel.name}
           </Typography>
 
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 1 }}>
-            <LocationOn sx={{ fontSize: 18, color: '#64748b' }} />
-            <Typography variant="body2" sx={{ color: '#64748b', fontSize: '0.875rem' }}>
+            <LocationOn sx={{ fontSize: 18, color: 'text.secondary' }} />
+            <Typography variant="body2" color="text.secondary">
               {hotel.address}
             </Typography>
           </Box>
 
           {hotel.region && (
-            <Typography variant="body2" sx={{ color: '#94a3b8', fontSize: '0.875rem' }}>
+            <Typography variant="body2" color="text.secondary">
               {hotel.region.name}, {hotel.region.countryCode}
             </Typography>
           )}
 
           <Typography
             variant="caption"
+            color="text.secondary"
             sx={{
-              color: '#94a3b8',
               mt: 2,
               display: 'block',
             }}

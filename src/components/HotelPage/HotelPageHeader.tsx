@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Box, Typography, Chip, IconButton, Button, Tooltip } from '@mui/material';
+import { Box, Typography, Chip, IconButton, Button, Tooltip, Skeleton } from '@mui/material';
 import { Star, Info } from '@mui/icons-material';
 
 interface HotelCardProps {
@@ -9,12 +9,13 @@ interface HotelCardProps {
   isEcoCertified?: boolean;
   distanceFromCenter: string;
   distanceFromLandmark: string;
-  priceFrom: number;
+  priceFrom: number | null;
   currency?: string;
   loyaltyPoints?: number;
   onShowMap?: () => void;
   onShowRooms?: () => void;
   isLoading?: boolean;
+  isPriceLoading?: boolean;
 }
 
 const HotelPageHeader: React.FC<HotelCardProps> = ({
@@ -30,8 +31,31 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
   onShowMap,
   onShowRooms,
   isLoading = false,
+  isPriceLoading = false,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
+
+  const getCurrencySymbol = (currencyCode: string) => {
+    const symbols: Record<string, string> = {
+      EUR: '€',
+      USD: '$',
+      GBP: '£',
+      JPY: '¥',
+      CHF: 'CHF',
+      CAD: 'CA$',
+      AUD: 'A$',
+    };
+    return symbols[currencyCode] || currencyCode;
+  };
+
+  const formatPrice = (price: number, currencyCode: string) => {
+    const symbol = getCurrencySymbol(currencyCode);
+    const formattedNumber = price.toLocaleString('en-US', {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    });
+    return { symbol, formattedNumber };
+  };
 
   return (
     <Box
@@ -46,11 +70,11 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
         flexDirection: { xs: 'column', md: 'row' },
         justifyContent: 'space-between',
         alignItems: { xs: 'stretch', md: 'center' },
-        padding: { xs: '20px', sm: '24px', md: '28px 36px' },
+        padding: { xs: '24px 20px', sm: '28px 24px', md: '32px 40px' },
         borderColor: 'divider',
         width: '100%',
         maxWidth: '1400px',
-        gap: { xs: 3, md: 2 },
+        gap: { xs: 3.5, md: 3 },
         transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
         mt: { xs: -2.5, md: 2 },
         backgroundColor: t => t.palette.background.paper,
@@ -191,7 +215,7 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
             tabIndex={0}
             sx={{
               fontSize: { xs: '14px', sm: '15px' },
-              color: '#1976D2',
+              color: 'primary.main',
               cursor: 'pointer',
               textDecoration: 'none',
               background: 'none',
@@ -202,10 +226,10 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
               transition: 'all 0.2s ease',
               position: 'relative',
               '&:hover': {
-                color: '#1565C0',
+                color: 'primary.main',
               },
               '&:focus-visible': {
-                outline: '2px solid #1976D2',
+                outline: '2px solid primary.main',
                 outlineOffset: '2px',
                 borderRadius: '2px',
               },
@@ -216,7 +240,7 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
                 left: 0,
                 width: '0%',
                 height: '2px',
-                backgroundColor: '#1976D2',
+                backgroundColor: 'primary.main',
                 transition: 'width 0.2s ease',
               },
               '&:hover::after': {
@@ -242,78 +266,152 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
       <Box
         sx={{
           display: 'flex',
-          flexDirection: { xs: 'column', sm: 'row' },
-          alignItems: { xs: 'stretch', sm: 'center' },
-          gap: { xs: 2, sm: 2.5 },
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: { xs: 1.5, sm: 3 },
+          flexWrap: { xs: 'nowrap', sm: 'nowrap' },
         }}
       >
         <Box
           sx={{
             textAlign: { xs: 'left', sm: 'right' },
-            order: { xs: 2, sm: 1 },
+            order: { xs: 1, sm: 1 },
+            minWidth: { sm: '200px' },
+            flex: { xs: '0 1 auto', sm: '0 0 auto' },
           }}
         >
-          <Typography
-            component="div"
-            sx={{
-              fontSize: { xs: '20px', sm: '22px', md: '24px' },
-              fontWeight: 700,
-              color: '#1a1a1a',
-              mb: 0.5,
-              lineHeight: 1.2,
-              letterSpacing: '-0.02em',
-            }}
-          >
-            from {currency} {priceFrom.toLocaleString()}
-          </Typography>
-          {loyaltyPoints && (
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: { xs: 'flex-start', sm: 'flex-end' },
-                gap: 0.5,
-              }}
-            >
-              <Typography
+          {isPriceLoading ? (
+            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: { xs: 'flex-start', sm: 'flex-end' }, gap: 0.5 }}>
+              <Skeleton
+                variant="text"
+                width={180}
+                height={32}
                 sx={{
-                  fontSize: { xs: '13px', sm: '14px' },
-                  color: '#616161',
+                  borderRadius: 1,
+                  transform: 'none',
+                }}
+              />
+              {loyaltyPoints && (
+                <Skeleton
+                  variant="text"
+                  width={120}
+                  height={20}
+                  sx={{
+                    borderRadius: 1,
+                    transform: 'none',
+                  }}
+                />
+              )}
+            </Box>
+          ) : priceFrom !== null ? (
+            <>
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: { xs: 0.25, sm: 0.5 },
+                  alignItems: { xs: 'flex-start', sm: 'flex-end' },
                 }}
               >
-                You will get <strong style={{ color: '#1a1a1a' }}>{loyaltyPoints}</strong>
-              </Typography>
-              <Tooltip title="Loyalty points you'll earn from this booking" arrow>
-                <IconButton
-                  size="small"
-                  aria-label="Loyalty points information"
+                <Typography
                   sx={{
-                    width: 20,
-                    height: 20,
-                    color: '#1976D2',
-                    transition: 'transform 0.2s ease',
-                    '&:hover': {
-                      transform: 'scale(1.1)',
-                      backgroundColor: 'rgba(25, 118, 210, 0.08)',
-                    },
-                    '&:focus-visible': {
-                      outline: '2px solid #1976D2',
-                      outlineOffset: '2px',
-                    },
+                    fontSize: { xs: '11px', sm: '13px' },
+                    color: '#666',
+                    fontWeight: 500,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.5px',
+                    lineHeight: 1,
                   }}
                 >
-                  <Info sx={{ fontSize: 18 }} />
-                </IconButton>
-              </Tooltip>
-            </Box>
-          )}
+                  From
+                </Typography>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'baseline',
+                    gap: 0.5,
+                  }}
+                >
+                  <Typography
+                    component="span"
+                    sx={{
+                      fontSize: { xs: '24px', sm: '32px', md: '36px' },
+                      fontWeight: 700,
+                      color: '#1a1a1a',
+                      lineHeight: 1,
+                      letterSpacing: '-0.02em',
+                    }}
+                  >
+                    {formatPrice(priceFrom, currency).symbol}
+                  </Typography>
+                  <Typography
+                    component="span"
+                    sx={{
+                      fontSize: { xs: '24px', sm: '32px', md: '36px' },
+                      fontWeight: 700,
+                      color: '#1a1a1a',
+                      lineHeight: 1,
+                      letterSpacing: '-0.02em',
+                    }}
+                  >
+                    {formatPrice(priceFrom, currency).formattedNumber}
+                  </Typography>
+                </Box>
+              </Box>
+              {loyaltyPoints && (
+                <Box
+                  sx={{
+                    display: { xs: 'none', sm: 'flex' },
+                    alignItems: 'center',
+                    justifyContent: { xs: 'flex-start', sm: 'flex-end' },
+                    gap: 0.5,
+                    mt: 0.5,
+                  }}
+                >
+                  <Typography
+                    sx={{
+                      fontSize: { xs: '13px', sm: '14px' },
+                      color: '#616161',
+                    }}
+                  >
+                    Earn <strong style={{ color: '#1a1a1a' }}>{loyaltyPoints}</strong> points
+                  </Typography>
+                  <Tooltip title="Loyalty points you'll earn from this booking" arrow>
+                    <IconButton
+                      size="small"
+                      aria-label="Loyalty points information"
+                      sx={{
+                        width: 20,
+                        height: 20,
+                        color: '#1976D2',
+                        transition: 'transform 0.2s ease',
+                        '&:hover': {
+                          transform: 'scale(1.1)',
+                          backgroundColor: 'rgba(25, 118, 210, 0.08)',
+                        },
+                        '&:focus-visible': {
+                          outline: '2px solid #1976D2',
+                          outlineOffset: '2px',
+                        },
+                      }}
+                    >
+                      <Info sx={{ fontSize: 18 }} />
+                    </IconButton>
+                  </Tooltip>
+                </Box>
+              )}
+            </>
+          ) : null}
         </Box>
 
         <Box
           sx={{
             display: 'flex',
             gap: 1.5,
-            order: { xs: 1, sm: 2 },
+            order: { xs: 2, sm: 2 },
+            alignItems: 'center',
+            flex: { xs: '0 0 auto', sm: '0 0 auto' },
           }}
         >
           <Button
@@ -323,25 +421,19 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
             }}
             aria-label="Show available rooms"
             disabled={isLoading}
-            variant="text"
+            variant="contained"
             sx={{
-              fontSize: { xs: '15px', sm: '16px' },
-              fontWeight: 600,
-              color: t => t.palette.text.primary,
-              textTransform: 'none',
-              padding: { xs: '12px 28px', sm: '14px 36px' },
-              minWidth: { xs: 'auto', sm: '160px' },
+              fontSize: { xs: '14px', sm: '16px' },
+              padding: { xs: '12px 20px', sm: '16px 40px' },
+              minWidth: { xs: 'auto', sm: '180px' },
               transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-              boxShadow: 1,
-              border: '1px solid',
-              borderColor: 'divider',
-              '&:hover': {
-                color: t => t.palette.primary.main,
-              },
-
+              boxShadow: 3,
+              borderRadius: 4,
               '&.Mui-disabled': {
-                backgroundColor: '#e0e0e0',
+                backgroundColor: '#f5f5f5',
                 color: '#9e9e9e',
+                borderColor: '#e0e0e0',
+                boxShadow: 'none',
               },
             }}
           >

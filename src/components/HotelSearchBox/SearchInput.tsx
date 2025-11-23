@@ -90,7 +90,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({
       sx={{
         '& .MuiOutlinedInput-root': {
           minHeight: 60,
-          borderRadius: 4,
+          borderRadius: 8,
           backgroundColor: 'background.paper',
           cursor: 'pointer',
           height: '100%',

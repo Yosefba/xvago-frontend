@@ -12,6 +12,7 @@ interface DatePickerInputProps {
   size?: 'small' | 'medium';
   inputRef?: React.RefObject<HTMLInputElement | null>;
   readOnly?: boolean;
+  sx?: any;
 }
 
 export const DatePickerInput: React.FC<DatePickerInputProps> = ({
@@ -23,6 +24,7 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
   size = 'medium',
   inputRef,
   readOnly = false,
+  sx,
 }) => {
   const formatDate = (date: Date | null): string => {
     if (!date) return '';
@@ -70,6 +72,7 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
           boxShadow: (theme: any) =>
             `0 0 0 3px ${alpha(theme.palette.primary.main, 0.12)}, 0 4px 12px ${alpha(theme.palette.primary.main, 0.15)}`,
         },
+        ...sx,
       }}
     >
       {isEmpty ? (

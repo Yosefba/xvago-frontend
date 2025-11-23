@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/authContext';
 import { UserMenu } from './UserMenu';
 import { AuthButtons } from './AuthButtons';
+import { SearchPreviewWidget } from '../SearchWidget';
 
 interface TopBarProps {
   /** Title to display in the center */
@@ -38,7 +39,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onMenuToggle, onNewChat }
         borderRadius: 0,
       }}
     >
-      <Toolbar sx={{ position: 'sticky', mx: { xs: 2, md: 0 } }} style={{ padding: 0 }}>
+      <Toolbar sx={{ position: 'sticky', mx: { xs: 2, md: 0 }, minHeight: 68 }} style={{ padding: 0 }}>
         {/* Left: Logo/Menu toggle */}
         {!isMobile ? (
           <Tooltip title="Open menu" placement="right">
@@ -86,7 +87,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onMenuToggle, onNewChat }
           </Paper>
         )}
 
-        {/* Center: Title */}
+        {/* Center: Title or Search Widget */}
         <Box
           sx={{
             display: 'flex',
@@ -97,20 +98,38 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onMenuToggle, onNewChat }
             textAlign: 'center',
           }}
         >
-          <Typography
-            variant="h6"
-            noWrap
-            sx={{
-              fontWeight: 500,
-              color: theme.palette.text.primary,
-              fontSize: '1rem',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {title}
-          </Typography>
+          {title ? (
+            <Typography
+              variant="h6"
+              noWrap
+              sx={{
+                fontWeight: 500,
+                color: theme.palette.text.primary,
+                fontSize: '1rem',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {title}
+            </Typography>
+          ) : (
+            <Box
+              sx={{
+                width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                paddingY: 1,
+                '& .MuiContainer-root': {
+                  padding: 0,
+                  maxWidth: '800px',
+                },
+              }}
+            >
+              <SearchPreviewWidget size={isMobile ? 'mobile-compact' : 'medium'} />
+            </Box>
+          )}
         </Box>
 
         {/* Mobile: New chat button */}

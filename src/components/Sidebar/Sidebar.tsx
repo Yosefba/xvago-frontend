@@ -50,8 +50,9 @@ export const ResponsiveSidebar: React.FC<{
         ModalProps={{ keepMounted: true }}
         sx={{
           '& .MuiDrawer-paper': {
+            backgroundColor: t => t.palette.background.default,
             boxSizing: 'border-box',
-            border: 'none',
+            border: t => `1px solid divider`,
             transition: theme.transitions.create('width', {
               easing: theme.transitions.easing.sharp,
               duration: theme.transitions.duration.enteringScreen,

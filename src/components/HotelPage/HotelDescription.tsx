@@ -105,32 +105,9 @@ const HotelDescription: React.FC<HotelDescriptionProps> = ({ description }) => {
         sx={{
           position: 'relative',
           p: { xs: 2, sm: 3, md: 3 },
-          background: `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.08)} 0%, ${alpha(
-            theme.palette.secondary.main,
-            0.03,
-          )} 50%, ${alpha(theme.palette.primary.main, 0.1)} 100%)`,
-          backdropFilter: 'blur(10px)',
+
           overflow: 'hidden',
           transition: 'all 0.3s',
-          boxShadow: isSticky ? 20 : `0 2px 12px ${alpha(theme.palette.primary.main, 0.04)}`,
-          borderBottom: `1px solid ${alpha(theme.palette.primary.main, 0.06)}`,
-          '&::before': {
-            content: '""',
-            position: 'absolute',
-            inset: 0,
-            background: `radial-gradient(circle at 30% 20%, ${alpha(theme.palette.common.white, 0.2)} 0%, transparent 50%)`,
-            pointerEvents: 'none',
-          },
-          '&::after': {
-            content: '""',
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            height: '50%',
-            background: `linear-gradient(180deg, ${alpha(theme.palette.common.white, 0.08)} 0%, transparent 100%)`,
-            pointerEvents: 'none',
-          },
         }}
       >
         <Typography

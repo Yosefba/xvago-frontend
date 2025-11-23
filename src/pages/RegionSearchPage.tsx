@@ -26,8 +26,10 @@ export const RegionSearchPage = () => {
   const [error, setError] = useState<string | null>(null);
   const [totalHotels, setTotalHotels] = useState<number>();
 
-  // Filter management
-  const { filters, updateFilter, clearFilters, hasFilters, activeFilterCount } = useFilters();
+  // Filter management with URL synchronization
+  const { filters, updateFilter, clearFilters, hasFilters, activeFilterCount } = useFilters({
+    syncWithUrl: true,
+  });
   const [availableFilters, setAvailableFilters] = useState<AvailableFilters | null>(null);
   const [loadingFilters, setLoadingFilters] = useState(false);
   const [applyingFilters, setApplyingFilters] = useState(false);
@@ -216,52 +218,37 @@ export const RegionSearchPage = () => {
     );
   }
 
-  // No results
-  if (allHotels.length === 0) {
-    return (
-      <Container maxWidth="xl" sx={{ py: 4 }}>
-        <Box sx={{ textAlign: 'center' }}>
-          <Typography variant="h6">No hotels found in {regionName}</Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-            Try adjusting your search dates or filters
-          </Typography>
-        </Box>
-      </Container>
-    );
-  }
-
   // Results view
   return (
-    <Container maxWidth="xl" sx={{ py: 2, height: 'calc(100vh - 80px)' }}>
-      {/* Header */}
-      <Box paddingLeft={3}>
-        {totalHotels && (
-          <Typography variant="h6" color="text.primary">
-            {totalHotels} hotels
-          </Typography>
-        )}
-      </Box>
-
+    <Box
+      sx={{
+        flex: 1,
+        overflow: 'auto',
+        display: 'flex',
+        flexDirection: 'column',
+        minHeight: 0,
+      }}
+      className="scrollable"
+    >
       {/* Hotel List */}
-      <Box sx={{ height: 'calc(100% - 80px)' }}>
-        <HotelList
-          hotels={allHotels}
-          onLoadMore={loadMoreHotels}
-          hasMore={hasMore}
-          isLoading={loadingMore}
-          isDialogOpen={true}
-          scrollKey={`region-${regionId}`}
-          searchId={searchId}
-          filters={filters}
-          availableFilters={availableFilters}
-          loadingFilters={loadingFilters}
-          applyingFilters={applyingFilters}
-          activeFilterCount={activeFilterCount}
-          hasFilters={hasFilters}
-          onFilterChange={updateFilter}
-          onClearFilters={clearFilters}
-        />
-      </Box>
-    </Container>
+      <HotelList
+        hotels={allHotels}
+        onLoadMore={loadMoreHotels}
+        hasMore={hasMore}
+        isLoading={loadingMore}
+        isDialogOpen={true}
+        scrollKey={`region-${regionId}`}
+        searchId={searchId}
+        filters={filters}
+        availableFilters={availableFilters}
+        loadingFilters={loadingFilters}
+        applyingFilters={applyingFilters}
+        activeFilterCount={activeFilterCount}
+        hasFilters={hasFilters}
+        onFilterChange={updateFilter}
+        onClearFilters={clearFilters}
+        sx={{ paddingTop: 2 }}
+      />
+    </Box>
   );
 };

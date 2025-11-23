@@ -36,7 +36,7 @@ export const DrawerContent: React.FC<DrawerContentProps> = ({ isExpanded, toggle
   };
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', backgroundColor: theme.palette.background.default }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       {/* Header */}
       <DrawerHeader>
         <img src="/assets/Xvago.png" alt="Xvago Logo" style={{ width: '120px' }} />
@@ -50,8 +50,18 @@ export const DrawerContent: React.FC<DrawerContentProps> = ({ isExpanded, toggle
       {/* Navigation Items - Only show when logged in */}
       {user && (
         <Box sx={{ paddingX: theme.spacing(1) }}>
-          <NavItem icon={<CalendarDays size={20} />} label="My Bookings" onClick={() => handleNavigation('/my-bookings')} isExpanded={isExpanded} />
-          <NavItem icon={<Heart size={20} />} label="My Favorites" onClick={() => handleNavigation('/my-favorites')} isExpanded={isExpanded} />
+          <NavItem
+            icon={<CalendarDays size={20} />}
+            label="My Bookings"
+            onClick={() => handleNavigation('/my-bookings')}
+            isExpanded={isExpanded}
+          />
+          <NavItem
+            icon={<Heart size={20} />}
+            label="My Favorites"
+            onClick={() => handleNavigation('/my-favorites')}
+            isExpanded={isExpanded}
+          />
         </Box>
       )}
 

@@ -21,8 +21,10 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
     const [isExpanded, setIsExpanded] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
     const hasImages = images && images.length > 0;
-    const bestRate = rates[0];
-    const hasMultipleRates = rates.length > 1;
+    const initialDisplayCount = 2;
+    const visibleRates = rates.slice(0, initialDisplayCount);
+    const hiddenRates = rates.slice(initialDisplayCount);
+    const hasMoreRates = rates.length > initialDisplayCount;
 
     const toggleExpansion = useCallback(() => {
       setIsExpanded(prev => !prev);
@@ -48,19 +50,19 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
           onMouseLeave={() => setIsHovered(false)}
           sx={{
             position: 'relative',
-            borderRadius: { xs: 0, md: 3 },
-            border: '1.5px solid',
-            borderColor: isHovered ? '#d4d4d8' : '#e4e4e7',
+            borderRadius: { xs: 0, md: 4 },
+            border: '1px solid divider',
             backgroundColor: '#ffffff',
-            boxShadow: isHovered ? '0 8px 24px rgba(0, 0, 0, 0.08)' : '0 2px 8px rgba(0, 0, 0, 0.03)',
+            boxShadow: 1,
             transition: 'all 0.35s cubic-bezier(0.22, 0.61, 0.36, 1)',
             overflow: 'hidden',
+            p: { xs: 0, md: 2 },
           }}
         >
           <Box
             sx={{
               display: 'grid',
-              gridTemplateColumns: { xs: '1fr', md: hasImages ? '300px 1fr' : '1fr' },
+              gridTemplateColumns: { xs: '1fr', md: hasImages ? '320px 1fr' : '1fr' },
               gap: 0,
             }}
           >
@@ -68,12 +70,12 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
             {hasImages && <RoomImage images={images} roomName={roomName} />}
 
             {/* Room Content */}
-            <Box sx={{ p: { xs: 3, md: 4 } }}>
+            <Box sx={{ px: { xs: 2, md: 3 }, py: { xs: 3, md: 1 } }}>
               {/* Header with multiple rates badge */}
               <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', mb: 0.5 }}>
                 <RoomInfo roomName={roomName} bathroom={bathroom} />
 
-                {hasMultipleRates && (
+                {rates.length > 1 && (
                   <motion.div
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
@@ -99,28 +101,71 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
                 )}
               </Box>
 
-              {/* Best Rate (when collapsed) */}
-              {!isExpanded && bestRate && (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.4, delay: 0.15 }}
-                >
-                  <RateOption
-                    bedding={bestRate.bedding}
-                    meal={bestRate.meal}
-                    allotment={bestRate.allotment}
-                    freeCancellation={bestRate.freeCancellation}
-                    cancellationPolicy={bestRate.cancellationPolicy}
-                    price={bestRate.net}
-                    onBook={() => handleBookRate(0)}
-                    isDisabled={!onBook}
-                  />
-                </motion.div>
-              )}
+              {/* Always visible rates (first 2) */}
+              <Stack spacing={2} sx={{ mt: 2 }}>
+                {visibleRates.map((rate, rateIndex) => (
+                  <motion.div
+                    key={rateIndex}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, delay: 0.15 + rateIndex * 0.08 }}
+                  >
+                    <RateOption
+                      bedding={rate.bedding}
+                      meal={rate.meal}
+                      allotment={rate.allotment}
+                      freeCancellation={rate.freeCancellation}
+                      cancellationPolicy={rate.cancellationPolicy}
+                      price={rate.net}
+                      onBook={() => handleBookRate(rateIndex)}
+                      isDisabled={!onBook}
+                      index={rateIndex}
+                    />
+                  </motion.div>
+                ))}
+              </Stack>
+
+              {/* Expanded additional rates */}
+              <AnimatePresence>
+                {isExpanded && hiddenRates.length > 0 && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.35, ease: [0.22, 0.61, 0.36, 1] }}
+                    style={{ overflow: 'hidden' }}
+                  >
+                    <Stack spacing={2} sx={{ mt: 2 }}>
+                      {hiddenRates.map((rate, index) => {
+                        const rateIndex = initialDisplayCount + index;
+                        return (
+                          <motion.div
+                            key={rateIndex}
+                            initial={{ opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.3, delay: index * 0.05 }}
+                          >
+                            <RateOption
+                              bedding={rate.bedding}
+                              meal={rate.meal}
+                              allotment={rate.allotment}
+                              freeCancellation={rate.freeCancellation}
+                              cancellationPolicy={rate.cancellationPolicy}
+                              price={rate.net}
+                              onBook={() => handleBookRate(rateIndex)}
+                              isDisabled={!onBook}
+                              index={rateIndex}
+                            />
+                          </motion.div>
+                        );
+                      })}
+                    </Stack>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               {/* Show More Rates Button */}
-              {hasMultipleRates && (
+              {hasMoreRates && (
                 <Box sx={{ mt: 3 }}>
                   <Box
                     sx={{
@@ -133,10 +178,7 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
                     onClick={toggleExpansion}
                     fullWidth
                     endIcon={
-                      <motion.div
-                        animate={{ rotate: isExpanded ? 180 : 0 }}
-                        transition={{ duration: 0.35, ease: [0.22, 0.61, 0.36, 1] }}
-                      >
+                      <motion.div animate={{ rotate: isExpanded ? 180 : 0 }} transition={{ duration: 0.35, ease: [0.22, 0.61, 0.36, 1] }}>
                         <ChevronDown size={18} strokeWidth={2.5} />
                       </motion.div>
                     }
@@ -156,7 +198,6 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
                         backgroundColor: '#f4f4f5',
                         borderColor: '#d4d4d8',
                         color: '#18181b',
-                        transform: 'translateY(-1px)',
                         boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
                       },
                       '&:active': {
@@ -164,42 +205,10 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
                       },
                     }}
                   >
-                    {isExpanded ? 'Show fewer options' : `Compare all ${rates.length} rate options`}
+                    {isExpanded ? 'Show less' : `View ${hiddenRates.length} more ${hiddenRates.length === 1 ? 'option' : 'options'}`}
                   </Button>
                 </Box>
               )}
-
-              {/* Expanded Rate Options */}
-              <AnimatePresence>
-                {isExpanded && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.35, ease: [0.22, 0.61, 0.36, 1] }}
-                    style={{ overflow: 'hidden' }}
-                  >
-                    <Box sx={{ mt: 3 }}>
-                      <Stack spacing={2}>
-                        {rates.map((rate, rateIndex) => (
-                          <RateOption
-                            key={rateIndex}
-                            bedding={rate.bedding}
-                            meal={rate.meal}
-                            allotment={rate.allotment}
-                            freeCancellation={rate.freeCancellation}
-                            cancellationPolicy={rate.cancellationPolicy}
-                            price={rate.net}
-                            onBook={() => handleBookRate(rateIndex)}
-                            isDisabled={!onBook}
-                            index={rateIndex}
-                          />
-                        ))}
-                      </Stack>
-                    </Box>
-                  </motion.div>
-                )}
-              </AnimatePresence>
             </Box>
           </Box>
         </Card>

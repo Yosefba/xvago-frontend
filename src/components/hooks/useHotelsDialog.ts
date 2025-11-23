@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { hotelsSearch, getSearchPage, getAvailableFilters } from '../../api/hotelApi';
 import { getHotelDetailsResponse } from '../../types/responses';
-import { SearchResultDto, HotelDto, AvailableFilters } from '../../types/searchResultDto';
+import { SearchResultDto, HotelDto, AvailableFilters, HotelFilters } from '../../types/searchResultDto';
 import { useFilters } from '../../hooks/useFilters';
 import { RoomOccupancyConfig } from '../../types/general';
 
@@ -61,15 +61,22 @@ export function useHotelsDialog({ chatId, messageId, id, metadata, initialData }
   const [selectedHotel, setSelectedHotel] = useState<getHotelDetailsResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [initialLoadComplete, setInitialLoadComplete] = useState(!!initialData?.hotels?.length);
 
-  // Filter management
-  const { filters, updateFilter, removeFilter, clearFilters, hasFilters, activeFilterCount } = useFilters();
+  // Filter management with URL synchronization
+  // Note: readFromUrlOnInit is false to prevent loading stale filters from previous dialog sessions
+  const { filters, updateFilter, removeFilter, clearFilters, hasFilters, activeFilterCount } = useFilters({
+    syncWithUrl: true,
+    readFromUrlOnInit: false
+  });
   const [availableFilters, setAvailableFilters] = useState<AvailableFilters | null>(null);
   const [loadingFilters, setLoadingFilters] = useState(false);
   const [applyingFilters, setApplyingFilters] = useState(false);
 
   // Debounce timer ref for filter changes
   const filterDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Track the previous filters to detect actual changes (not just initialization)
+  const prevFiltersRef = useRef<HotelFilters>({});
 
   // Sync with initialData when it changes (e.g., different message selected)
   useEffect(() => {
@@ -77,12 +84,31 @@ export function useHotelsDialog({ chatId, messageId, id, metadata, initialData }
       setAllHotels(initialData.hotels);
       setPagination(initialData.pagination);
       setSearchId(initialData.searchId);
+      setInitialLoadComplete(true);
+      // Reset filter tracking when loading new data
+      prevFiltersRef.current = {};
     }
   }, [initialData]);
 
+  // Reset filter tracking when dialog opens/closes
+  useEffect(() => {
+    if (!open) {
+      prevFiltersRef.current = {};
+      // Reset initial load flag when dialog closes
+      setInitialLoadComplete(false);
+    } else {
+      // Reset tracking when dialog opens
+      prevFiltersRef.current = {};
+    }
+  }, [open]);
+
   // Fetch hotels only once when we first open the dialog and don't have data
   useEffect(() => {
-    if (!open || allHotels.length > 0) return;
+    // Only fetch if:
+    // 1. Dialog is open
+    // 2. We haven't completed the initial load yet
+    // This prevents re-fetching when filters return empty results
+    if (!open || initialLoadComplete) return;
 
     let isMounted = true;
     setLoading(true);
@@ -93,6 +119,7 @@ export function useHotelsDialog({ chatId, messageId, id, metadata, initialData }
           setAllHotels(result.hotels);
           setPagination(result.pagination);
           setSearchId(result.searchId);
+          setInitialLoadComplete(true);
         }
       })
       .catch(error => {
@@ -107,7 +134,7 @@ export function useHotelsDialog({ chatId, messageId, id, metadata, initialData }
     return () => {
       isMounted = false;
     };
-  }, [open, allHotels.length, metadata]);
+  }, [open, initialLoadComplete, metadata]);
 
   // Fetch available filters when searchId is available
   useEffect(() => {
@@ -140,6 +167,22 @@ export function useHotelsDialog({ chatId, messageId, id, metadata, initialData }
   useEffect(() => {
     if (!searchId || !open) return;
 
+    // Check if filters actually changed
+    const filtersChanged = JSON.stringify(filters) !== JSON.stringify(prevFiltersRef.current);
+
+    if (!filtersChanged) {
+      return;
+    }
+
+    const hasActiveFilters = Object.keys(filters).length > 0;
+
+    // Skip if this is just initialization (going from empty to empty)
+    const wasEmpty = Object.keys(prevFiltersRef.current).length === 0;
+    if (!hasActiveFilters && wasEmpty) {
+      prevFiltersRef.current = filters;
+      return;
+    }
+
     // Clear any existing timeout
     if (filterDebounceRef.current) {
       clearTimeout(filterDebounceRef.current);
@@ -156,6 +199,9 @@ export function useHotelsDialog({ chatId, messageId, id, metadata, initialData }
         const result = await getSearchPage(searchId, 1, 20, filters);
         setAllHotels(result.hotels);
         setPagination(result.pagination);
+
+        // Update previous filters
+        prevFiltersRef.current = filters;
       } catch (error) {
         console.error('Failed to apply filters:', error);
       } finally {

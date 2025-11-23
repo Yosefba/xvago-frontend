@@ -1,8 +1,93 @@
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { HotelFilters } from '../types/searchResultDto';
 
-export function useFilters(initialFilters: HotelFilters = {}) {
-  const [filters, setFilters] = useState<HotelFilters>(initialFilters);
+interface UseFiltersOptions {
+  initialFilters?: HotelFilters;
+  syncWithUrl?: boolean;
+  readFromUrlOnInit?: boolean; // Whether to read filters from URL on initialization (default: true)
+}
+
+// Type guard to check if the options is UseFiltersOptions
+function isUseFiltersOptions(options: UseFiltersOptions | HotelFilters): options is UseFiltersOptions {
+  return 'syncWithUrl' in options || 'initialFilters' in options || 'readFromUrlOnInit' in options;
+}
+
+export function useFilters(options: UseFiltersOptions | HotelFilters = {}) {
+  // Support both old API (just filters object) and new API (options object)
+  const parsedOptions: UseFiltersOptions = isUseFiltersOptions(options)
+    ? options
+    : { initialFilters: options, syncWithUrl: false };
+
+  const { initialFilters = {}, syncWithUrl = false, readFromUrlOnInit = true } = parsedOptions;
+
+  const [searchParams, setSearchParams] = syncWithUrl ? useSearchParams() : [null, null];
+
+  // Initialize filters from URL params if syncing
+  const getInitialFilters = (): HotelFilters => {
+    if (syncWithUrl && readFromUrlOnInit && searchParams) {
+      const filtersFromUrl: HotelFilters = {};
+
+      const kind = searchParams.get('kind');
+      if (kind) filtersFromUrl.kind = kind;
+
+      const minStarRating = searchParams.get('minStarRating');
+      if (minStarRating) filtersFromUrl.minStarRating = minStarRating;
+
+      const maxStarRating = searchParams.get('maxStarRating');
+      if (maxStarRating) filtersFromUrl.maxStarRating = maxStarRating;
+
+      const minPrice = searchParams.get('minPrice');
+      if (minPrice) filtersFromUrl.minPrice = minPrice;
+
+      const maxPrice = searchParams.get('maxPrice');
+      if (maxPrice) filtersFromUrl.maxPrice = maxPrice;
+
+      const freeCancellation = searchParams.get('freeCancellation');
+      if (freeCancellation) filtersFromUrl.freeCancellation = freeCancellation;
+
+      const mealPlans = searchParams.get('mealPlans');
+      if (mealPlans) filtersFromUrl.mealPlans = mealPlans;
+
+      const features = searchParams.get('features');
+      if (features) filtersFromUrl.features = features;
+
+      const maxDistanceToCenter = searchParams.get('maxDistanceToCenter');
+      if (maxDistanceToCenter) filtersFromUrl.maxDistanceToCenter = maxDistanceToCenter;
+
+      const hotelName = searchParams.get('hotelName');
+      if (hotelName) filtersFromUrl.hotelName = hotelName;
+
+      const hasFiltersInUrl = Object.keys(filtersFromUrl).length > 0;
+      return hasFiltersInUrl ? filtersFromUrl : initialFilters;
+    }
+    return initialFilters;
+  };
+
+  const [filters, setFilters] = useState<HotelFilters>(getInitialFilters);
+
+  // Sync filters to URL params whenever they change
+  useEffect(() => {
+    if (syncWithUrl && setSearchParams) {
+      setSearchParams(currentParams => {
+        const newParams = new URLSearchParams(currentParams);
+
+        // Remove all filter params first
+        const filterKeys = ['hotelName', 'kind', 'minStarRating', 'maxStarRating', 'minPrice', 'maxPrice',
+                           'freeCancellation', 'mealPlans', 'features', 'maxDistanceToCenter'];
+        filterKeys.forEach(key => newParams.delete(key));
+
+        // Add current filter values
+        Object.entries(filters).forEach(([key, value]) => {
+          if (value !== undefined && value !== null && value !== '') {
+            newParams.set(key, String(value));
+          }
+        });
+
+        return newParams;
+      }, { replace: true }); // Use replace to avoid cluttering history
+    }
+  }, [filters, syncWithUrl, setSearchParams]);
 
   const updateFilter = useCallback(<K extends keyof HotelFilters>(
     key: K,

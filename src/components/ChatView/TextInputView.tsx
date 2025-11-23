@@ -28,13 +28,7 @@ export const TextInputView: React.FC<TextInputViewProps> = ({
   onVoiceClick,
 }) => {
   return (
-    <motion.div
-      key="input"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      style={{ width: '100%' }}
-    >
+    <motion.div key="input" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ width: '100%' }}>
       <Box
         sx={{
           display: 'flex',
@@ -67,10 +61,7 @@ export const TextInputView: React.FC<TextInputViewProps> = ({
             px: { xs: 0.5, sm: 1 },
             fontFamily: 'inherit',
             overflow: 'auto',
-            '&::placeholder': {
-              color: 'text.disabled',
-              opacity: 0.6,
-            },
+
             '&:disabled': {
               color: 'text.disabled',
             },

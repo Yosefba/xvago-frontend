@@ -10,10 +10,7 @@ interface AdaptiveDatePickerProps {
   size?: 'small' | 'medium';
 }
 
-export const AdaptiveDatePicker: React.FC<AdaptiveDatePickerProps> = ({
-  placeholder = 'Select dates',
-  size = 'medium',
-}) => {
+export const AdaptiveDatePicker: React.FC<AdaptiveDatePickerProps> = ({ placeholder = 'Select dates', size = 'medium' }) => {
   const { dateRange, setDateRange } = useSearch();
   const { checkIn, checkOut } = dateRange;
   const [isOpen, setIsOpen] = useState(false);
@@ -65,13 +62,7 @@ export const AdaptiveDatePicker: React.FC<AdaptiveDatePickerProps> = ({
         <>
           {/* Mobile: Just the input field that opens drawer */}
           <Box onClick={handleMobileInputClick}>
-            <DatePickerInput
-              checkIn={checkIn}
-              checkOut={checkOut}
-              placeholder={placeholder}
-              size={size}
-              readOnly
-            />
+            <DatePickerInput checkIn={checkIn} checkOut={checkOut} placeholder={placeholder} size={size} readOnly />
           </Box>
 
           {/* Mobile Drawer */}

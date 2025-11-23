@@ -77,8 +77,8 @@ export function FavoritesList() {
   }
 
   return (
-    <Box>
-      <Typography
+    <Box mt={2}>
+      {/* <Typography
         variant="h4"
         sx={{
           mb: 4,
@@ -87,11 +87,11 @@ export function FavoritesList() {
         }}
       >
         My Favorite Hotels ({favorites.length})
-      </Typography>
+      </Typography> */}
 
       <Grid container spacing={3}>
         {favorites.map(favorite => (
-          <Grid item xs={12} key={favorite.favoriteId}>
+          <Grid key={favorite.favoriteId} size={{ xs: 12, md: 4 }}>
             <FavoriteHotelCard favorite={favorite} onRemove={() => handleRemoveFavorite(favorite.hotelHid)} />
           </Grid>
         ))}

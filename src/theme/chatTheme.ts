@@ -23,129 +23,116 @@ export const theme = createTheme({
   palette: {
     primary: {
       main: '#405de6',
-      light: '#e0f2ff',
-      dark: '#2176c9',
+      light: '#7c8aed',
+      dark: '#2e42a5',
       contrastText: '#ffffff',
     },
     secondary: {
-      main: '#7e8792',
-      light: '#cdd4dd',
-      dark: '#58606b',
+      main: '#833ab4',
+      light: '#a863d4',
+      dark: '#5e2a84',
       contrastText: '#ffffff',
     },
-    // Semantic colors for alerts, notifications, and feedback
     success: {
       main: '#10b981',
-      light: '#d1fae5',
+      light: '#6ee7b7',
       dark: '#059669',
       contrastText: '#ffffff',
     },
     warning: {
       main: '#f59e0b',
-      light: '#fef3c7',
+      light: '#fbbf24',
       dark: '#d97706',
-      contrastText: '#ffffff',
+      contrastText: '#000000',
     },
     error: {
-      main: '#ef4444',
-      light: '#fee2e2',
-      dark: '#dc2626',
+      main: '#e1306c',
+      light: '#f687b3',
+      dark: '#c13584',
       contrastText: '#ffffff',
     },
     info: {
-      main: '#3b82f6',
-      light: '#dbeafe',
-      dark: '#2563eb',
+      main: '#5851db',
+      light: '#8b85f1',
+      dark: '#405de6',
       contrastText: '#ffffff',
     },
-    // Travel-specific accent colors
     accent: {
-      main: '#ff6b35', // warm orange for deals/urgent CTAs
-      light: '#ffe5dc',
-      dark: '#e85a2a',
+      main: '#f56040',
+      light: '#ff8a65',
+      dark: '#e53935',
       contrastText: '#ffffff',
     },
     deal: {
-      main: '#10b981', // price drops, special offers
-      light: '#d1fae5',
+      main: '#10b981',
+      light: '#6ee7b7',
       dark: '#059669',
       contrastText: '#ffffff',
     },
     premium: {
-      main: '#8b5cf6', // loyalty tiers, premium features
-      light: '#ede9fe',
-      dark: '#7c3aed',
+      main: '#833ab4',
+      light: '#a863d4',
+      dark: '#5e2a84',
       contrastText: '#ffffff',
     },
-    // Backgrounds
     background: {
-      default: '#f9fafb',
+      default: '#fafafa',
       paper: '#ffffff',
-      elevated: '#fafbfc', // for cards that need subtle elevation
+      elevated: '#f5f5f5',
     },
-    // Text hierarchy
     text: {
-      primary: '#1a1a1a',
-      secondary: '#4d4d4d',
-      disabled: '#a3a3a3',
-      hint: '#6b7280',
+      primary: '#262626',
+      secondary: '#616161',
+      disabled: '#c7c7c7',
+      hint: '#8e8e8e',
     },
-    // Action states
     action: {
-      active: '#3890fc',
-      hover: 'rgba(56, 144, 252, 0.08)',
+      active: '#405de6',
+      hover: 'rgba(64, 93, 230, 0.08)',
       hoverOpacity: 0.08,
-      selected: 'rgba(56, 144, 252, 0.12)',
+      selected: 'rgba(64, 93, 230, 0.12)',
       selectedOpacity: 0.12,
-      disabled: '#a3a3a3',
-      disabledBackground: 'rgba(56, 144, 252, 0.25)',
+      disabled: '#c7c7c7',
+      disabledBackground: 'rgba(64, 93, 230, 0.12)',
       disabledOpacity: 0.38,
-      focus: 'rgba(56, 144, 252, 0.12)',
+      focus: 'rgba(64, 93, 230, 0.12)',
       focusOpacity: 0.12,
       activatedOpacity: 0.12,
     },
-    // Comprehensive grey scale
     grey: {
-      50: '#fafbfc',
-      100: '#f5f7fa',
-      200: '#e5e7eb',
-      300: '#d1d5db',
-      400: '#9ca3af',
-      500: '#6b7280',
-      600: '#4b5563',
-      700: '#374151',
-      800: '#1f2937',
-      900: '#111827',
+      '50': '#fafafa',
+      '100': '#f5f5f5',
+      '200': '#eeeeee',
+      '300': '#e0e0e0',
+      '400': '#bdbdbd',
+      '500': '#9e9e9e',
+      '600': '#757575',
+      '700': '#616161',
+      '800': '#424242',
+      '900': '#262626',
     },
-    // Dividers and borders
     divider: 'rgba(0, 0, 0, 0.12)',
-
-    // Common colors for consistent usage
     common: {
       black: '#000000',
       white: '#ffffff',
     },
-
-    // Mode for theme switching
     mode: 'light',
   },
 
   // ===== TYPOGRAPHY =====
-  // Clean, modern fonts are key to a sleek look.
-  // ===== TYPOGRAPHY =====
-  // Clean, modern fonts are key to a sleek look.
+  // Instagram's modern, clean aesthetic with system fonts
   typography: {
-    // Professional font stack with optimal rendering
-    fontFamily: '"Inter", ui-sans-serif, -apple-system, system-ui, "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif',
+    // Instagram-style font stack (they use system fonts for performance)
+    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
 
     // ===== DISPLAY HEADERS =====
     // Hero sections, landing page statements
     h1: {
-      fontWeight: 700,
-      fontSize: '3rem', // 48px - more practical than 56px
-      lineHeight: 1.1,
-      letterSpacing: '-0.025em',
-      color: '#0f172a',
+      fontWeight: 600, // Instagram uses semi-bold, not super heavy
+      fontSize: '3rem', // 48px
+      lineHeight: 1.2,
+      letterSpacing: '-0.02em',
+      color: '#262626', // Instagram's primary text
       '@media (min-width:600px)': {
         fontSize: '3.5rem', // 56px on larger screens
       },
@@ -156,11 +143,11 @@ export const theme = createTheme({
 
     // Section headers, destination names
     h2: {
-      fontWeight: 700,
+      fontWeight: 600,
       fontSize: '2.25rem', // 36px
-      lineHeight: 1.15,
-      letterSpacing: '-0.02em',
-      color: '#0f172a',
+      lineHeight: 1.25,
+      letterSpacing: '-0.015em',
+      color: '#262626',
       '@media (max-width:599px)': {
         fontSize: '1.875rem', // 30px on mobile
       },
@@ -168,20 +155,20 @@ export const theme = createTheme({
 
     // Card titles, hotel names, flight routes
     h3: {
-      fontWeight: 700,
-      fontSize: '1.75rem', // 28px - perfect for prices & property names
-      lineHeight: 1.2,
-      letterSpacing: '-0.015em',
-      color: '#1e293b',
+      fontWeight: 600,
+      fontSize: '1.75rem', // 28px
+      lineHeight: 1.3,
+      letterSpacing: '-0.01em',
+      color: '#262626',
     },
 
     // Subsection headers
     h4: {
       fontWeight: 600,
       fontSize: '1.375rem', // 22px
-      lineHeight: 1.3,
-      letterSpacing: '-0.01em',
-      color: '#1e293b',
+      lineHeight: 1.35,
+      letterSpacing: '-0.005em',
+      color: '#262626',
     },
 
     // Small headers, amenity categories
@@ -189,7 +176,7 @@ export const theme = createTheme({
       fontWeight: 600,
       fontSize: '1.125rem', // 18px
       lineHeight: 1.4,
-      color: '#334155',
+      color: '#262626',
     },
 
     // Tiny headers, form labels (bold)
@@ -197,52 +184,54 @@ export const theme = createTheme({
       fontWeight: 600,
       fontSize: '1rem', // 16px
       lineHeight: 1.5,
-      color: '#334155',
+      color: '#262626',
     },
 
     // ===== BODY TEXT =====
     // Primary content, descriptions
     body1: {
-      fontSize: '1rem', // 16px
-      lineHeight: 1.65,
-      color: '#334155',
-      letterSpacing: '0.001em',
+      fontSize: '1rem', // 16px (Instagram's standard)
+      lineHeight: 1.5, // Instagram uses tighter line-height
+      color: '#262626',
+      letterSpacing: '0',
+      fontWeight: 400,
     },
 
     // Secondary content, fine print
     body2: {
       fontSize: '0.875rem', // 14px
-      lineHeight: 1.6,
-      color: '#64748b',
-      letterSpacing: '0.002em',
+      lineHeight: 1.43,
+      color: '#8e8e8e', // Instagram's grey text
+      letterSpacing: '0',
+      fontWeight: 400,
     },
 
     // ===== SUBTITLES =====
     // Supporting headlines, property descriptions preview
     subtitle1: {
       fontSize: '1.125rem', // 18px
-      fontWeight: 500,
-      lineHeight: 1.55,
-      color: '#475569',
-      letterSpacing: '0.001em',
+      fontWeight: 400, // Instagram uses regular weight for subtitles
+      lineHeight: 1.5,
+      color: '#8e8e8e',
+      letterSpacing: '0',
     },
 
     // Smaller supporting text, card metadata
     subtitle2: {
       fontSize: '0.9375rem', // 15px
-      fontWeight: 500,
-      lineHeight: 1.5,
-      color: '#64748b',
-      letterSpacing: '0.002em',
+      fontWeight: 400,
+      lineHeight: 1.47,
+      color: '#8e8e8e',
+      letterSpacing: '0',
     },
 
     // ===== SPECIALIZED STYLES =====
     // Buttons, CTAs
     button: {
-      fontSize: '0.9375rem', // 15px
-      fontWeight: 600,
-      letterSpacing: '0.025em',
-      textTransform: 'none',
+      fontSize: '0.875rem', // 14px (Instagram button size)
+      fontWeight: 600, // Semi-bold for emphasis
+      letterSpacing: '0',
+      textTransform: 'none', // Instagram never uses uppercase buttons
       lineHeight: 1.5,
     },
 
@@ -250,18 +239,19 @@ export const theme = createTheme({
     caption: {
       fontSize: '0.75rem', // 12px
       lineHeight: 1.5,
-      color: '#94a3b8',
-      letterSpacing: '0.01em',
+      color: '#8e8e8e',
+      letterSpacing: '0',
+      fontWeight: 400,
     },
 
     // Labels above content: "FEATURED", "BEST DEAL", categories
     overline: {
-      fontSize: '0.75rem', // 12px
-      fontWeight: 700,
-      letterSpacing: '0.1em',
+      fontSize: '0.6875rem', // 11px (Instagram uses smaller overlines)
+      fontWeight: 600,
+      letterSpacing: '0.08em',
       textTransform: 'uppercase',
-      lineHeight: 1.5,
-      color: '#64748b',
+      lineHeight: 1.45,
+      color: '#8e8e8e',
     },
 
     // ===== CUSTOM VARIANTS FOR OTA =====
@@ -270,27 +260,27 @@ export const theme = createTheme({
     // For pricing display (use with Typography variant="price")
     price: {
       fontSize: '2rem', // 32px
-      fontWeight: 700,
-      lineHeight: 1.2,
-      letterSpacing: '-0.02em',
-      color: '#0f172a',
+      fontWeight: 600,
+      lineHeight: 1.25,
+      letterSpacing: '-0.015em',
+      color: '#262626',
     },
 
     // Small price variant (list views, cards)
     priceSmall: {
       fontSize: '1.5rem', // 24px
-      fontWeight: 700,
+      fontWeight: 600,
       lineHeight: 1.3,
-      letterSpacing: '-0.015em',
-      color: '#0f172a',
+      letterSpacing: '-0.01em',
+      color: '#262626',
     },
 
     // Old/crossed-out prices
     priceStrike: {
       fontSize: '1.25rem', // 20px
-      fontWeight: 500,
+      fontWeight: 400,
       lineHeight: 1.4,
-      color: '#94a3b8',
+      color: '#c7c7c7', // Instagram's disabled grey
       textDecoration: 'line-through',
     },
 
@@ -299,31 +289,31 @@ export const theme = createTheme({
       fontSize: '1.5rem', // 24px
       fontWeight: 600,
       lineHeight: 1.3,
-      letterSpacing: '-0.01em',
-      color: '#1e293b',
+      letterSpacing: '-0.008em',
+      color: '#262626',
     },
 
     // Date ranges, duration displays
     dateTime: {
       fontSize: '0.9375rem', // 15px
-      fontWeight: 500,
-      lineHeight: 1.5,
-      color: '#475569',
-      letterSpacing: '0.005em',
+      fontWeight: 400,
+      lineHeight: 1.47,
+      color: '#8e8e8e',
+      letterSpacing: '0',
     },
 
     // Review scores, ratings
     rating: {
       fontSize: '1.125rem', // 18px
-      fontWeight: 700,
+      fontWeight: 600,
       lineHeight: 1.4,
-      color: '#0f172a',
+      color: '#262626',
     },
 
     // Promotional badges text
     badge: {
-      fontSize: '0.75rem', // 12px
-      fontWeight: 700,
+      fontSize: '0.6875rem', // 11px (Instagram badge size)
+      fontWeight: 600,
       letterSpacing: '0.05em',
       textTransform: 'uppercase',
       lineHeight: 1,
@@ -331,11 +321,11 @@ export const theme = createTheme({
 
     // Property/flight codes (PNR, confirmation numbers)
     code: {
-      fontSize: '0.875rem', // 14px
-      fontWeight: 600,
-      fontFamily: '"Roboto Mono", "Courier New", monospace',
-      letterSpacing: '0.05em',
-      color: '#334155',
+      fontSize: '0.8125rem', // 13px
+      fontWeight: 500,
+      fontFamily: '"SF Mono", "Monaco", "Inconsolata", "Roboto Mono", "Courier New", monospace',
+      letterSpacing: '0.02em',
+      color: '#262626',
     },
   },
 

@@ -202,9 +202,10 @@ export const RoomImage: React.FC<RoomImageProps> = React.memo(
           sx={{
             position: 'relative',
             width: '100%',
-            height: { xs: 240, md: 260 },
+            height: { xs: 240, md: 300 },
             overflow: 'hidden',
             backgroundColor: '#fafafa',
+            borderRadius: { xs: 0, md: 4 },
           }}
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}

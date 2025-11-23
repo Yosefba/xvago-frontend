@@ -10,9 +10,9 @@ export function getBookingStatusText(booking: Booking): string {
 }
 
 export function shouldShowCancellationWarning(booking: Booking): boolean {
-  return booking.cancellation.isCancellable &&
-         booking.cancellation.daysUntilDeadline !== null &&
-         booking.cancellation.daysUntilDeadline <= 7;
+  return (
+    booking.cancellation.isCancellable && booking.cancellation.daysUntilDeadline !== null && booking.cancellation.daysUntilDeadline <= 7
+  );
 }
 
 export function getCancellationButtonText(booking: Booking): string {

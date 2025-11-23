@@ -14,6 +14,7 @@ interface VirtualHotelListProps {
   scrollKey?: string;
   onScroll?: (scrollTop: number) => void;
   searchId?: string;
+  sx: any;
 }
 
 const DESKTOP_ITEM_SIZE = 353;
@@ -35,6 +36,7 @@ export const VirtualHotelList = memo(function VirtualHotelList({
   scrollKey,
   onScroll,
   searchId,
+  sx,
 }: VirtualHotelListProps) {
   const scrollElementRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
@@ -194,11 +196,11 @@ export const VirtualHotelList = memo(function VirtualHotelList({
   return (
     <Box
       ref={scrollElementRef}
-      pt={8}
       sx={{
         height: '100%',
         overflow: 'auto',
         position: 'relative',
+        paddingX: { xs: 0, md: 5 },
         WebkitOverflowScrolling: 'touch',
         '&::-webkit-scrollbar': {
           ...(!isMobile && { width: '8px' }),
@@ -213,6 +215,7 @@ export const VirtualHotelList = memo(function VirtualHotelList({
             background: 'rgba(0, 0, 0, 0.3)',
           },
         },
+        ...sx,
       }}
     >
       <Box

@@ -235,7 +235,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
-        backgroundColor: theme.palette.background.default,
+        backgroundColor: 'inherit',
         borderRadius: 0,
         flex: 1,
         minHeight: 0,

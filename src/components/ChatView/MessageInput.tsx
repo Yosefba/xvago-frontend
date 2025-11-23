@@ -327,7 +327,6 @@ export const MessageInput: React.FC = memo(() => {
         flex: chatId ? '0 0 auto' : 1,
         px: { xs: 2, sm: 3, md: 4 },
         pb: chatId ? { xs: 2, sm: 2.5, md: 3 } : 0,
-        pt: chatId ? { xs: 1, sm: 1.5, md: 2 } : 0,
       }}
     >
       <Box
@@ -340,15 +339,16 @@ export const MessageInput: React.FC = memo(() => {
           mass: 1,
         }}
         sx={{
+          overflow: 'hidden',
           width: '100%',
-          maxWidth: '768px',
+          maxWidth: '900px',
           position: 'relative',
           display: 'flex',
           flexDirection: 'column',
-          borderRadius: '28px',
-          boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+          borderRadius: 8,
+          boxShadow: 3,
           backgroundColor: theme => theme.palette.background.paper,
-          border: '1px solid rgba(0, 0, 0, 0.08)',
+          border: t => `1px solid ${t.palette.divider}`,
           transition: 'border-color 0.2s ease',
           '&:hover': {
             borderColor: 'rgba(0, 0, 0, 0.15)',

@@ -303,7 +303,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
             alignItems: 'center',
             justifyContent: 'space-between',
             px: { xs: 1, md: 2 },
-            py: 1.5,
+            py: { xs: 1.5, md: 2 },
             zIndex: 10,
             pointerEvents: 'none',
             transform: showHeader ? 'translateY(0)' : 'translateY(-100%)',
@@ -337,7 +337,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
               <ArrowLeft size={20} />
             </IconButton>
           ) : (
-            <Box sx={{ width: 40 }} />
+            <Box sx={{ width: 40, height: 40 }} />
           )}
 
           <Box
@@ -374,39 +374,41 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
             </Box>
           </Box>
 
-          {viewState !== 'list' ||
-            (isMobile && (
-              <IconButton
-                onClick={handleClose}
-                sx={{
-                  pointerEvents: 'auto',
-                  backgroundColor: 'rgba(255, 255, 255, 0.85)',
-                  backdropFilter: 'blur(8px)',
-                  color: 'text.primary',
-                  border: '1px solid',
-                  borderColor: 'rgba(0, 0, 0, 0.08)',
-                  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
-                  transition: 'all 0.2s ease-in-out',
-                  '&:hover': {
-                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                    borderColor: 'rgba(0, 0, 0, 0.12)',
-                    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.08)',
-                    transform: 'translateY(-1px)',
-                  },
-                  '&:active': {
-                    transform: 'translateY(0)',
-                  },
-                }}
-              >
-                <X size={20} />
-              </IconButton>
-            ))}
+          {viewState === 'payment' || (viewState === 'detail' && !isMobile) || (viewState === 'list' && isMobile) ? (
+            <IconButton
+              onClick={handleClose}
+              sx={{
+                pointerEvents: 'auto',
+                backgroundColor: 'rgba(255, 255, 255, 0.85)',
+                backdropFilter: 'blur(8px)',
+                color: 'text.primary',
+                border: '1px solid',
+                borderColor: 'rgba(0, 0, 0, 0.08)',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
+                transition: 'all 0.2s ease-in-out',
+                '&:hover': {
+                  backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                  borderColor: 'rgba(0, 0, 0, 0.12)',
+                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.08)',
+                  transform: 'translateY(-1px)',
+                },
+                '&:active': {
+                  transform: 'translateY(0)',
+                },
+              }}
+            >
+              <X size={20} />
+            </IconButton>
+          ) : (
+            <Box sx={{ width: 40, height: 40 }} />
+          )}
         </Box>
 
         <DialogContent
           ref={dialogContentRef}
           sx={{
-            p: { xs: 0 },
+            px: { xs: 0 },
+            py: 0,
             flex: 1,
             overflow: 'auto',
             display: 'flex',
@@ -422,6 +424,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
               onLoadMore={loadMoreHotels}
               hasMore={hasMore}
               isLoading={loadingMore}
+              initialLoading={loading}
               isDialogOpen={open}
               scrollKey={`${chatId}-${messageId}`}
               onScroll={handleScroll}
@@ -434,6 +437,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
               hasFilters={hasFilters}
               onFilterChange={updateFilter}
               onClearFilters={clearFilters}
+              sx={{ paddingTop: { xs: 8, md: 8 } }}
               // TODO: When adding DatePicker/OccupancyPicker to HotelList in the future,
               // call updateBaseSearchParams() when user changes dates/occupancy
               // This will update the base params so changes persist across hotel navigation

@@ -54,7 +54,7 @@ export const FilterSidebar = memo(function FilterSidebar({
         p: 3,
         position: 'relative',
         borderRadius: 0,
-        backgroundColor: theme => theme.palette.background.elevated,
+        backgroundColor: theme => theme.palette.background.default,
       }}
     >
       {/* Header */}
