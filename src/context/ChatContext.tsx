@@ -1,5 +1,5 @@
 // src/context/ChatContext.tsx
-import React, { createContext, useContext, useState, useCallback, ReactNode, useEffect } from 'react';
+import React, { createContext, useContext, useState, useCallback, ReactNode, useEffect, useRef } from 'react';
 import { Chat, Message } from '../types/chat';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../auth/authContext';
@@ -16,6 +16,7 @@ interface ChatContextProps {
   selectedChat?: Chat;
   selectChat: (chat: Chat) => void;
   deselectChat: () => void;
+  createAndSelectNewChat: () => Promise<string>;
 
   // ----- messages ---------------------------------------------
   messages: Message[];
@@ -45,48 +46,91 @@ interface ChatContextProps {
 const ChatContext = createContext<ChatContextProps | undefined>(undefined);
 
 export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const { chatId, messageId } = useParams<{ chatId?: string; messageId?: string }>();
+  const { chatId } = useParams<{ chatId?: string }>();
   const [chats, setChats] = useState<Chat[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [isFresh, setIsFresh] = useState<Set<string>>(new Set());
   const [selectedChat, setSelectedChat] = useState<Chat | undefined>(undefined);
+  const selectedChatRef = useRef<Chat | undefined>(undefined);
+  const isNavigatingRef = useRef(false);
 
   const navigate = useNavigate();
   const { user } = useAuth();
 
+  // Keep ref in sync with state
   useEffect(() => {
+    selectedChatRef.current = selectedChat;
+  }, [selectedChat]);
+
+  useEffect(() => {
+    // Skip if this is a programmatic navigation (state already set)
+    if (isNavigatingRef.current) {
+      isNavigatingRef.current = false;
+      return;
+    }
+
+    // Handle URL-driven navigation (refresh, direct link, back/forward)
     if (!chatId) {
       setSelectedChat(undefined);
+      setMessages([]);
       return;
     }
 
     const chat = chats.find(c => c.id === chatId);
     if (!chat) return;
 
-    setSelectedChat(chat);
-
-    if (messageId !== undefined) {
-    } else {
-      navigate(`/chats/${chat.id}`, { replace: true });
+    // Clear messages when switching to a different chat (unless it's fresh)
+    if (selectedChatRef.current?.id !== chat.id && !isFresh.has(chat.id)) {
+      setMessages([]);
     }
-  }, [chatId, chats, navigate, messageId]);
 
-  useEffect(() => {
-    if (!chatId) setMessages([]);
-  }, [chatId]);
+    setSelectedChat(chat);
+  }, [chatId, chats, isFresh]);
 
   const selectChat = useCallback(
     (chat: Chat) => {
-      if (selectedChat?.id !== chat.id) {
+      // Set flag to prevent useEffect from running
+      isNavigatingRef.current = true;
+
+      // Clear messages if switching to a different chat (unless it's fresh)
+      if (selectedChatRef.current?.id !== chat.id && !isFresh.has(chat.id)) {
         setMessages([]);
       }
 
+      // Set selectedChat state
       setSelectedChat(chat);
+
+      // Navigate to the chat
       navigate(`/chats/${chat.id}`, { replace: false });
     },
-    [navigate, selectedChat],
+    [navigate, isFresh],
   );
+
+  const createAndSelectNewChat = useCallback(async (): Promise<string> => {
+    // Create new chat via API
+    const newChat = await chatApi.createChat();
+
+    // Set flag to prevent useEffect from running
+    isNavigatingRef.current = true;
+
+    // Add to chats array
+    setChats(prev => [...prev, newChat]);
+
+    // Mark as fresh (actively streaming)
+    setIsFresh(prev => new Set(prev).add(newChat.id));
+
+    // Clear messages for new chat
+    setMessages([]);
+
+    // Set as selected chat
+    setSelectedChat(newChat);
+
+    // Navigate to the new chat
+    navigate(`/chats/${newChat.id}`);
+
+    return newChat.id;
+  }, [navigate]);
 
   // Load chats when user logs in, clear when user logs out
   useEffect(() => {
@@ -200,6 +244,7 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         selectedChat,
         selectChat,
         deselectChat,
+        createAndSelectNewChat,
         messages,
         appendMessages,
         prependMessages,

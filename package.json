@@ -10,7 +10,6 @@
     "preview": "vite preview --port 5173"
   },
   "dependencies": {
-    "@ai-sdk/deepinfra": "^0.2.15",
     "@emotion/react": "^11.11.1",
     "@emotion/styled": "^11.11.0",
     "@fontsource/inter": "^5.2.8",
@@ -28,13 +27,13 @@
     "@types/leaflet": "^1.9.20",
     "@types/mapbox-gl": "^3.4.1",
     "@types/react-syntax-highlighter": "^15.5.11",
-    "ai": "^4.3.16",
     "axios": "^1.11.0",
     "date-fns": "^2.30.0",
     "dayjs": "^1.11.19",
     "embla-carousel-react": "^8.6.0",
     "framer-motion": "^12.23.12",
     "glightbox": "^3.3.1",
+    "i18n-iso-countries": "^7.14.0",
     "install": "^0.13.0",
     "jwt-decode": "^4.0.0",
     "leaflet": "^1.9.4",
@@ -59,10 +58,10 @@
     "react-window": "^1.8.11",
     "remark-gfm": "^4.0.1",
     "socket.io-client": "^4.8.1",
-    "swiper": "^11.2.10",
     "uuid": "^11.1.0",
     "vaul": "^1.1.2",
-    "yup": "^1.7.0"
+    "yup": "^1.7.0",
+    "zod": "^4.1.13"
   },
   "devDependencies": {
     "@eslint/js": "^9.9.1",

@@ -186,7 +186,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
               variant: 'subtitle2',
               fontWeight: 430,
               fontSize: '.875rem',
-              color: 'text.secondary',
+              color: 'text.primary',
             },
             secondary: {
               variant: 'caption',
@@ -304,11 +304,11 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
                     variant="caption"
                     sx={{
                       display: 'block',
-                      px: 1.5,
+                      px: 1,
                       pt: 0.5,
                       pb: 0.5,
                       color: theme.palette.text.secondary,
-                      fontWeight: 500,
+                      fontWeight: 600,
                       fontSize: '0.7rem',
                       textTransform: 'uppercase',
                       letterSpacing: '0.05em',
@@ -321,20 +321,11 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
               </Box>
             )}
 
-            {/* Divider between sections */}
-            {pinnedChats.length > 0 && unpinnedChats.length > 0 && (
-              <Divider
-                sx={{
-                  my: 1,
-                  opacity: 0.5,
-                }}
-              />
-            )}
-
             {/* Unpinned section */}
             {unpinnedChats.length > 0 && (
               <Box
                 sx={{
+                  pt: 1,
                   opacity: 0,
                   transform: 'translateY(-4px)',
                   animation: 'fadeInSlide 0.3s ease-out 0.05s forwards',
@@ -351,11 +342,11 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
                     variant="caption"
                     sx={{
                       display: 'block',
-                      px: 1.5,
+                      px: 1,
                       pt: 0.5,
                       pb: 0.5,
                       color: theme.palette.text.secondary,
-                      fontWeight: 500,
+                      fontWeight: 600,
                       fontSize: '0.7rem',
                       textTransform: 'uppercase',
                       letterSpacing: '0.05em',

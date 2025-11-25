@@ -8,10 +8,7 @@ interface HotelNameFilterProps {
   onFilterChange: (key: keyof HotelFilters, value: string) => void;
 }
 
-export const HotelNameFilter = memo(function HotelNameFilter({
-  filters,
-  onFilterChange,
-}: HotelNameFilterProps) {
+export const HotelNameFilter = memo(function HotelNameFilter({ filters, onFilterChange }: HotelNameFilterProps) {
   const [localValue, setLocalValue] = useState(filters.hotelName || '');
 
   // Sync local state with filter changes from outside
@@ -52,11 +49,6 @@ export const HotelNameFilter = memo(function HotelNameFilter({
               <SearchIcon sx={{ color: 'text.secondary', fontSize: 20 }} />
             </InputAdornment>
           ),
-        }}
-        sx={{
-          '& .MuiOutlinedInput-root': {
-            borderRadius: 2,
-          },
         }}
       />
     </Box>

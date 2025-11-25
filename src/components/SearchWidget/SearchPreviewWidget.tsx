@@ -146,7 +146,7 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
       showIcons: false,
       showCaptions: true,
       fontSize: '0.85rem',
-      captionFontSize: '0.7rem',
+      captionFontSize: '0.8rem',
       iconSize: 14,
       padding: 2,
       borderRadius: 8,
@@ -239,10 +239,10 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
             sx={{
               p: 0,
               border: '1px solid',
-              borderColor: 'divider',
+              borderColor: 'grey.300',
               borderRadius: config.borderRadius,
               backgroundColor: activeTab !== null ? 'background.default' : 'background.paper',
-              boxShadow: activeTab !== null ? 0 : 3,
+              boxShadow: activeTab !== null ? 0 : 2,
               transition: 'background-color 300ms, box-shadow 300ms',
               overflow: 'hidden',
             }}
@@ -254,7 +254,7 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
                   position: 'absolute',
                   height: config.height,
                   background: 'rgba(255, 255, 255, 0.9)',
-                  borderRadius: config.borderRadius - 1,
+                  borderRadius: config.borderRadius,
                   transition: 'all 300ms cubic-bezier(0.4, 0, 0.2, 1)',
                   boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.08)',
                   ...pillStyle,
@@ -308,7 +308,6 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
                           sx={{
                             fontSize: config.captionFontSize,
                             fontWeight: 600,
-                            letterSpacing: '0.5px',
                           }}
                         >
                           {tab.caption}
@@ -409,7 +408,6 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
                           sx={{
                             fontSize: config.captionFontSize,
                             fontWeight: 600,
-                            letterSpacing: '0.5px',
                           }}
                         >
                           {tab.caption}
@@ -468,7 +466,7 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
                   }px))`,
                   transition: 'transform 300ms cubic-bezier(0.4, 0, 0.2, 1)',
                   zIndex: 2400,
-                  width: { xs: '90vw', sm: '80vw', md: '700px', lg: '800px' },
+                  width: { xs: '90vw', sm: '80vw', md: '500px', lg: '500px' },
                   maxWidth: '95vw',
                 }}
               >
@@ -477,7 +475,7 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
                   sx={{
                     p: config.padding,
 
-                    borderRadius: 4,
+                    borderRadius: 8,
                     boxShadow: '0 12px 48px rgba(0, 0, 0, 0.15)',
                   }}
                 >

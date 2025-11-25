@@ -206,20 +206,6 @@ const HotelDescription: React.FC<HotelDescriptionProps> = ({ description }) => {
                         borderColor: 'divider',
                         overflow: 'hidden',
                         transition: 'all 0.3s',
-                        '&:hover': {
-                          boxShadow: 6,
-                          borderColor: alpha(theme.palette.primary.main, 0.3),
-                          transform: 'translateY(-4px)',
-                          '& .animated-border': {
-                            scaleY: 1,
-                          },
-                          '& .background-glow': {
-                            opacity: 1,
-                          },
-                          '& .dot-ping': {
-                            opacity: 0.75,
-                          },
-                        },
                       }}
                     >
                       {/* Animated left border */}
@@ -313,10 +299,7 @@ const HotelDescription: React.FC<HotelDescriptionProps> = ({ description }) => {
                               key={pIndex}
                               variant="body1"
                               sx={{
-                                color: 'text.secondary',
                                 lineHeight: 1.7,
-                                fontSize: { xs: '0.875rem', sm: '0.9375rem', md: '1rem' },
-                                letterSpacing: '0.01em',
                               }}
                             >
                               {p}

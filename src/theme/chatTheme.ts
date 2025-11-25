@@ -122,215 +122,232 @@ export const theme = createTheme({
   // ===== TYPOGRAPHY =====
   // Instagram's modern, clean aesthetic with system fonts
   typography: {
-    // Instagram-style font stack (they use system fonts for performance)
-    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+    fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
 
     // ===== DISPLAY HEADERS =====
-    // Hero sections, landing page statements
+    // Hero sections, main landing statements
     h1: {
-      fontWeight: 600, // Instagram uses semi-bold, not super heavy
+      fontWeight: 800, // Extra Bold - for strong visual impact
       fontSize: '3rem', // 48px
-      lineHeight: 1.2,
+      lineHeight: 1.15, // Tight for display impact
       letterSpacing: '-0.02em',
-      color: '#262626', // Instagram's primary text
-      '@media (min-width:600px)': {
-        fontSize: '3.5rem', // 56px on larger screens
+      color: '#484848', // Airbnb primary text (warmer than pure black)
+      '@media (min-width:1280px)': {
+        fontSize: '4rem', // 64px on desktop
+      },
+      '@media (min-width:960px) and (max-width:1279px)': {
+        fontSize: '3.5rem', // 56px on tablet
       },
       '@media (max-width:599px)': {
-        fontSize: '2.25rem', // 36px on mobile
+        fontSize: '2.5rem', // 40px on mobile
+        letterSpacing: '-0.015em',
       },
     },
 
-    // Section headers, destination names
+    // Section headers, destination names, property titles
     h2: {
-      fontWeight: 600,
-      fontSize: '2.25rem', // 36px
-      lineHeight: 1.25,
+      fontWeight: 700, // Bold
+      fontSize: '2rem', // 32px
+      lineHeight: 1.2,
       letterSpacing: '-0.015em',
-      color: '#262626',
+      color: '#484848',
+      '@media (min-width:960px)': {
+        fontSize: '2.5rem', // 40px on larger screens
+      },
       '@media (max-width:599px)': {
-        fontSize: '1.875rem', // 30px on mobile
+        fontSize: '1.75rem', // 28px on mobile
       },
     },
 
-    // Card titles, hotel names, flight routes
+    // Card headers, subsection titles
     h3: {
-      fontWeight: 600,
-      fontSize: '1.75rem', // 28px
-      lineHeight: 1.3,
+      fontWeight: 600, // Semi-bold - Airbnb's preferred UI weight
+      fontSize: '1.5rem', // 24px
+      lineHeight: 1.25,
       letterSpacing: '-0.01em',
-      color: '#262626',
+      color: '#484848',
+      '@media (max-width:599px)': {
+        fontSize: '1.375rem', // 22px on mobile
+      },
     },
 
-    // Subsection headers
+    // Component headers, form section titles
     h4: {
       fontWeight: 600,
-      fontSize: '1.375rem', // 22px
-      lineHeight: 1.35,
+      fontSize: '1.25rem', // 20px
+      lineHeight: 1.3,
       letterSpacing: '-0.005em',
-      color: '#262626',
+      color: '#484848',
     },
 
-    // Small headers, amenity categories
+    // Small headers, list item titles
     h5: {
       fontWeight: 600,
       fontSize: '1.125rem', // 18px
-      lineHeight: 1.4,
-      color: '#262626',
+      lineHeight: 1.35,
+      letterSpacing: '0',
+      color: '#484848',
     },
 
-    // Tiny headers, form labels (bold)
+    // Tiny headers, emphasized labels
     h6: {
       fontWeight: 600,
       fontSize: '1rem', // 16px
-      lineHeight: 1.5,
-      color: '#262626',
+      lineHeight: 1.4,
+      letterSpacing: '0',
+      color: '#484848',
     },
 
     // ===== BODY TEXT =====
-    // Primary content, descriptions
+    // Primary content, descriptions - optimized Book weight
     body1: {
-      fontSize: '1rem', // 16px (Instagram's standard)
-      lineHeight: 1.5, // Instagram uses tighter line-height
-      color: '#262626',
+      fontSize: '1rem', // 16px (standard UI size)
+      lineHeight: 1.5, // Balanced readability
+      color: '#484848',
       letterSpacing: '0',
-      fontWeight: 400,
+      fontWeight: 400, // Book weight - carefully balanced
     },
 
-    // Secondary content, fine print
+    // Secondary content, metadata, helper text
     body2: {
       fontSize: '0.875rem', // 14px
       lineHeight: 1.43,
-      color: '#8e8e8e', // Instagram's grey text
+      color: '#767676', // Airbnb's secondary grey
       letterSpacing: '0',
       fontWeight: 400,
     },
 
     // ===== SUBTITLES =====
-    // Supporting headlines, property descriptions preview
+    // Supporting headlines, intro paragraphs
     subtitle1: {
       fontSize: '1.125rem', // 18px
-      fontWeight: 400, // Instagram uses regular weight for subtitles
+      fontWeight: 400,
       lineHeight: 1.5,
-      color: '#8e8e8e',
+      color: '#484848',
       letterSpacing: '0',
     },
 
-    // Smaller supporting text, card metadata
+    // Card descriptions, list metadata
     subtitle2: {
-      fontSize: '0.9375rem', // 15px
-      fontWeight: 400,
-      lineHeight: 1.47,
-      color: '#8e8e8e',
+      fontSize: '0.875rem', // 14px
+      fontWeight: 500, // Medium for subtle emphasis
+      lineHeight: 1.43,
+      color: '#767676',
       letterSpacing: '0',
     },
 
     // ===== SPECIALIZED STYLES =====
-    // Buttons, CTAs
+    // Buttons, CTAs - Airbnb uses Book weight for buttons
     button: {
-      fontSize: '0.875rem', // 14px (Instagram button size)
+      fontSize: '0.875rem', // 14px
       fontWeight: 600, // Semi-bold for emphasis
-      letterSpacing: '0',
-      textTransform: 'none', // Instagram never uses uppercase buttons
+      letterSpacing: '0.02em', // Slight spacing for clarity
+      textTransform: 'none', // Airbnb never uses all-caps
       lineHeight: 1.5,
     },
 
-    // Small labels, image credits, legal text
+    // Fine print, image credits, legal text
     caption: {
       fontSize: '0.75rem', // 12px
       lineHeight: 1.5,
-      color: '#8e8e8e',
+      color: '#767676',
       letterSpacing: '0',
       fontWeight: 400,
     },
 
-    // Labels above content: "FEATURED", "BEST DEAL", categories
+    // Category labels, tags, badges
     overline: {
-      fontSize: '0.6875rem', // 11px (Instagram uses smaller overlines)
-      fontWeight: 600,
-      letterSpacing: '0.08em',
+      fontSize: '0.625rem', // 10px (small but legible)
+      fontWeight: 700, // Bold for small sizes
+      letterSpacing: '0.1em', // Wide spacing for readability
       textTransform: 'uppercase',
-      lineHeight: 1.45,
-      color: '#8e8e8e',
+      lineHeight: 1.6,
+      color: '#767676',
     },
 
-    // ===== CUSTOM VARIANTS FOR OTA =====
-    // Add these as custom variants in your theme
-
-    // For pricing display (use with Typography variant="price")
+    // Large pricing display (detail pages)
     price: {
-      fontSize: '2rem', // 32px
+      fontSize: '1.75rem', // 28px
       fontWeight: 600,
-      lineHeight: 1.25,
-      letterSpacing: '-0.015em',
-      color: '#262626',
+      lineHeight: 1.2,
+      letterSpacing: '-0.01em',
+      color: '#484848',
     },
 
-    // Small price variant (list views, cards)
+    // Small price variant (cards, list views)
     priceSmall: {
-      fontSize: '1.5rem', // 24px
+      fontSize: '1.25rem', // 20px
       fontWeight: 600,
       lineHeight: 1.3,
-      letterSpacing: '-0.01em',
-      color: '#262626',
+      letterSpacing: '-0.005em',
+      color: '#484848',
     },
 
-    // Old/crossed-out prices
+    // Crossed-out/original prices
     priceStrike: {
-      fontSize: '1.25rem', // 20px
+      fontSize: '1rem', // 16px
       fontWeight: 400,
       lineHeight: 1.4,
-      color: '#c7c7c7', // Instagram's disabled grey
+      color: '#b0b0b0', // Light grey for deemphasized content
       textDecoration: 'line-through',
     },
 
-    // Destination names in search results
+    // Featured destination names
     destination: {
       fontSize: '1.5rem', // 24px
       fontWeight: 600,
-      lineHeight: 1.3,
+      lineHeight: 1.25,
       letterSpacing: '-0.008em',
-      color: '#262626',
+      color: '#484848',
     },
 
-    // Date ranges, duration displays
+    // Date ranges, check-in/out times
     dateTime: {
-      fontSize: '0.9375rem', // 15px
+      fontSize: '0.875rem', // 14px
       fontWeight: 400,
-      lineHeight: 1.47,
-      color: '#8e8e8e',
+      lineHeight: 1.43,
+      color: '#484848',
       letterSpacing: '0',
     },
 
-    // Review scores, ratings
+    // Review scores, star ratings
     rating: {
-      fontSize: '1.125rem', // 18px
+      fontSize: '0.875rem', // 14px
       fontWeight: 600,
-      lineHeight: 1.4,
-      color: '#262626',
+      lineHeight: 1.43,
+      color: '#484848',
     },
 
-    // Promotional badges text
+    // Promotional badges, status labels
     badge: {
-      fontSize: '0.6875rem', // 11px (Instagram badge size)
-      fontWeight: 600,
-      letterSpacing: '0.05em',
+      fontSize: '0.625rem', // 10px
+      fontWeight: 700,
+      letterSpacing: '0.08em',
       textTransform: 'uppercase',
-      lineHeight: 1,
+      lineHeight: 1.2,
     },
 
-    // Property/flight codes (PNR, confirmation numbers)
-    code: {
+    // Confirmation codes, property IDs
+    propertyCode: {
       fontSize: '0.8125rem', // 13px
       fontWeight: 500,
-      fontFamily: '"SF Mono", "Monaco", "Inconsolata", "Roboto Mono", "Courier New", monospace',
+      fontFamily: '"SF Mono", "Monaco", "Roboto Mono", monospace',
       letterSpacing: '0.02em',
-      color: '#262626',
+      color: '#484848',
+    },
+
+    // Form labels with subtle emphasis
+    label: {
+      fontSize: '0.75rem', // 12px
+      fontWeight: 600,
+      letterSpacing: '0.02em',
+      lineHeight: 1.5,
+      color: '#484848',
+      textTransform: 'uppercase',
     },
   },
 
   // ===== COMPONENT DEFAULTS =====
-  // This is where the "advanced" and "sleek" feel really comes to life.
   components: {
     MuiCssBaseline: {
       styleOverrides: theme => ({
@@ -444,17 +461,123 @@ export const theme = createTheme({
         variant: 'outlined',
       },
     },
+
     MuiOutlinedInput: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           borderRadius: 12,
+          backgroundColor: theme.palette.background.paper,
+          transition: 'all 0.2s ease-in-out',
+          // Start with a transparent shadow for smooth transition
+          boxShadow: '0 0 0 0 rgba(0, 0, 0, 0)',
           '&:hover .MuiOutlinedInput-notchedOutline': {
-            borderColor: '#3890fc', // primary.main on hover
+            borderColor: theme.palette.primary.main,
           },
-          '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-            borderColor: '#3890fc',
+          '&:hover fieldset': {
+            transition: 'border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+            borderColor: '#d4d4d8',
+          },
+          '&.Mui-focused': {
+            borderColor: theme.palette.primary.main,
             borderWidth: 2,
           },
+          '&.Mui-disabled': {
+            backgroundColor: theme.palette.grey[50],
+            '& .MuiOutlinedInput-notchedOutline': {
+              borderColor: theme.palette.grey[200],
+            },
+          },
+        }),
+        notchedOutline: ({ theme }) => ({
+          borderColor: theme.palette.grey[400],
+          transition: 'border-color 0.2s ease-in-out, border-width 0.2s ease-in-out',
+        }),
+        input: ({ theme }) => ({
+          padding: '14px 8px',
+          fontSize: '0.9375rem',
+          color: theme.palette.text.primary,
+          '&::placeholder': {
+            color: theme.palette.text.secondary,
+            opacity: 0.7,
+          },
+        }),
+      },
+    },
+    MuiFilledInput: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          borderRadius: '12px 12px 0 0',
+          backgroundColor: theme.palette.grey[100],
+          transition: 'all 0.2s ease-in-out',
+          '&:hover': {
+            backgroundColor: theme.palette.grey[200],
+          },
+          '&.Mui-focused': {
+            backgroundColor: theme.palette.grey[100],
+            boxShadow: theme.shadows[2],
+          },
+          '&:before': {
+            borderBottom: `1px solid ${theme.palette.grey[300]}`,
+          },
+          '&:after': {
+            borderBottom: `2px solid ${theme.palette.primary.main}`,
+          },
+          '&.Mui-disabled': {
+            backgroundColor: theme.palette.grey[50],
+          },
+        }),
+        input: ({ theme }) => ({
+          padding: '24px 16px 8px 16px',
+          fontSize: '0.9375rem',
+          color: theme.palette.text.primary,
+        }),
+      },
+    },
+    MuiInput: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          fontSize: '0.9375rem',
+          transition: 'all 0.2s ease-in-out',
+          '&:before': {
+            borderBottom: `1px solid ${theme.palette.grey[300]}`,
+          },
+          '&:hover:not(.Mui-disabled):before': {
+            borderBottom: `2px solid ${theme.palette.grey[400]}`,
+          },
+          '&:after': {
+            borderBottom: `2px solid ${theme.palette.primary.main}`,
+          },
+          '&.Mui-focused': {
+            boxShadow: `0 2px 0 0 rgba(56, 144, 252, 0.1)`,
+          },
+        }),
+        input: ({ theme }) => ({
+          padding: '8px 0 8px 0',
+          color: theme.palette.text.primary,
+        }),
+      },
+    },
+    MuiInputLabel: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          color: theme.palette.text.secondary,
+          fontSize: '0.9375rem',
+          '&.Mui-focused': {
+            color: theme.palette.primary.main,
+          },
+        }),
+        outlined: {
+          transform: 'translate(16px, 16px) scale(1)',
+          '&.MuiInputLabel-shrink': {
+            transform: 'translate(14px, -9px) scale(0.75)',
+          },
+        },
+      },
+    },
+    MuiSelect: {
+      styleOverrides: {
+        outlined: {
+          borderRadius: 12,
         },
       },
     },

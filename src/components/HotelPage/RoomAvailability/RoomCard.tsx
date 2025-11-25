@@ -112,7 +112,7 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
                   >
                     <RateOption
                       bedding={rate.bedding}
-                      meal={rate.meal}
+                      showMeal={rate.showMeal}
                       allotment={rate.allotment}
                       freeCancellation={rate.freeCancellation}
                       cancellationPolicy={rate.cancellationPolicy}
@@ -147,7 +147,7 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
                           >
                             <RateOption
                               bedding={rate.bedding}
-                              meal={rate.meal}
+                              showMeal={rate.showMeal}
                               allotment={rate.allotment}
                               freeCancellation={rate.freeCancellation}
                               cancellationPolicy={rate.cancellationPolicy}
@@ -166,46 +166,32 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
 
               {/* Show More Rates Button */}
               {hasMoreRates && (
-                <Box sx={{ mt: 3 }}>
-                  <Box
-                    sx={{
-                      height: '1px',
-                      background: 'linear-gradient(90deg, transparent 0%, #e4e4e7 20%, #e4e4e7 80%, transparent 100%)',
-                      mb: 3,
-                    }}
-                  />
+                <Box sx={{ mt: 3, display: 'flex', justifyContent: 'center' }}>
                   <Button
                     onClick={toggleExpansion}
-                    fullWidth
-                    endIcon={
-                      <motion.div animate={{ rotate: isExpanded ? 180 : 0 }} transition={{ duration: 0.35, ease: [0.22, 0.61, 0.36, 1] }}>
-                        <ChevronDown size={18} strokeWidth={2.5} />
-                      </motion.div>
-                    }
+                    variant="text"
                     sx={{
-                      color: '#3f3f46',
-                      fontWeight: 600,
-                      fontSize: '0.9375rem',
-                      textTransform: 'none',
                       px: 3,
-                      py: 1.5,
-                      borderRadius: 2,
-                      backgroundColor: '#fafafa',
-                      border: '1px solid #e4e4e7',
-                      letterSpacing: '-0.01em',
+                      border: '1px solid',
+                      borderColor: 'divider',
                       transition: 'all 0.25s cubic-bezier(0.22, 0.61, 0.36, 1)',
-                      '&:hover': {
-                        backgroundColor: '#f4f4f5',
-                        borderColor: '#d4d4d8',
-                        color: '#18181b',
-                        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
-                      },
-                      '&:active': {
-                        transform: 'translateY(0)',
-                      },
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1,
                     }}
                   >
                     {isExpanded ? 'Show less' : `View ${hiddenRates.length} more ${hiddenRates.length === 1 ? 'option' : 'options'}`}
+                    <motion.div
+                      animate={{ rotate: isExpanded ? 180 : 0 }}
+                      transition={{ duration: 0.35, ease: [0.22, 0.61, 0.36, 1] }}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        height: 18, // match icon size
+                      }}
+                    >
+                      <ChevronDown size={18} strokeWidth={2.5} />
+                    </motion.div>
                   </Button>
                 </Box>
               )}

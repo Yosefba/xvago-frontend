@@ -185,11 +185,11 @@ export const HotelCard = memo(
               <Typography variant="body2" sx={{ color: '#64748b', fontSize: '0.875rem', mb: 0.5, textTransform: 'capitalize' }}>
                 {hotel.showBeddingType}
               </Typography>
-              {hotel.meal && (
+              {hotel.showMeal && (
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: t => t.palette.deal.dark, mb: 0.5 }}>
                   <Utensils size={14} />
-                  <Typography variant="body2" sx={{ fontSize: '0.875rem', fontWeight: 500, textTransform: 'capitalize', color: 'inherit' }}>
-                    {hotel.meal}
+                  <Typography variant="body2" sx={{ fontSize: '0.875rem', fontWeight: 500, color: 'inherit' }}>
+                    {hotel.showMeal}
                   </Typography>
                 </Box>
               )}

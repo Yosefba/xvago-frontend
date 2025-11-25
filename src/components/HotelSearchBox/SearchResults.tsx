@@ -134,12 +134,7 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
             </Typography>
           )}
           {hotels.map(hotel => (
-            <SearchResultItem
-              key={`hotel-${hotel.id}`}
-              option={hotel}
-              onClick={() => onOptionClick(hotel)}
-              isRecent={!inputValue}
-            />
+            <SearchResultItem key={`hotel-${hotel.id}`} option={hotel} onClick={() => onOptionClick(hotel)} isRecent={!inputValue} />
           ))}
         </Box>
       )}
@@ -166,12 +161,7 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
             </Typography>
           )}
           {destinations.map(dest => (
-            <SearchResultItem
-              key={`dest-${dest.id}`}
-              option={dest}
-              onClick={() => onOptionClick(dest)}
-              isRecent={!inputValue}
-            />
+            <SearchResultItem key={`dest-${dest.id}`} option={dest} onClick={() => onOptionClick(dest)} isRecent={!inputValue} />
           ))}
         </Box>
       )}

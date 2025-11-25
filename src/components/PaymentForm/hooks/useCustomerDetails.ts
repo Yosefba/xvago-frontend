@@ -5,11 +5,14 @@ export interface CustomerDetails {
   lastName: string;
   email: string;
   phone: string;
+  nationality: string;
+  nationalityName?: string;
 }
 
 interface UseCustomerDetailsReturn {
   customerDetails: CustomerDetails;
   handleInputChange: (field: keyof CustomerDetails) => (e: React.ChangeEvent<HTMLInputElement>) => void;
+  handleNationalityChange: (countryCode: string, countryName: string) => void;
   isDetailsLocked: boolean;
   lockDetails: () => void;
   unlockDetails: () => void;
@@ -25,6 +28,8 @@ export const useCustomerDetails = (): UseCustomerDetailsReturn => {
     lastName: '',
     email: '',
     phone: '',
+    nationality: '',
+    nationalityName: '',
   });
 
   const [isDetailsLocked, setIsDetailsLocked] = useState(false);
@@ -36,6 +41,14 @@ export const useCustomerDetails = (): UseCustomerDetailsReturn => {
       [field]: e.target.value,
     }));
   };
+
+  const handleNationalityChange = useCallback((countryCode: string, countryName: string) => {
+    setCustomerDetails(prev => ({
+      ...prev,
+      nationality: countryCode,
+      nationalityName: countryName,
+    }));
+  }, []);
 
   // Memoize lockDetails to prevent unnecessary re-renders and effect triggers
   const lockDetails = useCallback(() => {
@@ -52,6 +65,7 @@ export const useCustomerDetails = (): UseCustomerDetailsReturn => {
   return {
     customerDetails,
     handleInputChange,
+    handleNationalityChange,
     isDetailsLocked,
     lockDetails,
     unlockDetails,

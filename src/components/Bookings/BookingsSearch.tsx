@@ -51,14 +51,7 @@ export function BookingsSearch({ onSearch }: BookingsSearchProps) {
         InputProps={{
           startAdornment: (
             <InputAdornment position="start">
-              <motion.div
-                animate={{
-                  scale: isFocused ? 1.2 : 1,
-                }}
-                transition={{ duration: 0.2 }}
-              >
-                <Search sx={{ color: isFocused ? '#2563eb' : '#a1a1aa', fontSize: '1.25rem' }} />
-              </motion.div>
+              <Search sx={{ color: isFocused ? 'primary.main' : '#a1a1aa', fontSize: '1.25rem' }} />
             </InputAdornment>
           ),
           endAdornment: (
@@ -94,8 +87,6 @@ export function BookingsSearch({ onSearch }: BookingsSearchProps) {
         }}
         sx={{
           '& .MuiOutlinedInput-root': {
-            bgcolor: '#fff',
-            borderRadius: 2,
             transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
             '& fieldset': {
               borderColor: '#e4e4e7',
@@ -105,17 +96,8 @@ export function BookingsSearch({ onSearch }: BookingsSearchProps) {
               borderColor: '#d4d4d8',
             },
             '&.Mui-focused fieldset': {
-              borderColor: '#2563eb',
+              borderColor: t => t.palette.primary.main,
               borderWidth: '2px',
-            },
-          },
-          '& .MuiOutlinedInput-input': {
-            color: '#18181b',
-            transition: 'color 0.2s ease',
-            '&::placeholder': {
-              color: '#a1a1aa',
-              opacity: 1,
-              transition: 'opacity 0.2s ease',
             },
           },
         }}

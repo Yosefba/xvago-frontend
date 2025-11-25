@@ -8,7 +8,7 @@ import { CancellationPolicyDto } from '../../../types/RoomAvailabilityDto';
 
 interface RateOptionProps {
   bedding?: string;
-  meal?: string;
+  showMeal?: string;
   allotment: number;
   freeCancellation: boolean;
   cancellationPolicy: CancellationPolicyDto;
@@ -19,7 +19,7 @@ interface RateOptionProps {
 }
 
 export const RateOption: React.FC<RateOptionProps> = React.memo(
-  ({ bedding, meal, allotment, freeCancellation, cancellationPolicy, price, onBook, isDisabled, index = 0 }) => {
+  ({ bedding, showMeal, allotment, freeCancellation, cancellationPolicy, price, onBook, isDisabled, index = 0 }) => {
     const [isHovered, setIsHovered] = useState(false);
     const isLowAvailability = allotment <= 3;
     const isVeryLowAvailability = allotment <= 2;
@@ -118,7 +118,7 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
                 </motion.div>
               )}
 
-              {meal && meal !== 'nomeal' && (
+              {showMeal && (
                 <motion.div
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
@@ -144,7 +144,7 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
                         color: theme.palette.text.secondary,
                       }}
                     >
-                      {meal.charAt(0).toUpperCase() + meal.slice(1).replace('_', ' ')}
+                      {showMeal}
                     </Typography>
                   </Box>
                 </motion.div>

@@ -63,7 +63,7 @@ const HotelInfo = ({ booking }: { booking: Booking }) => {
         <LocationOn
           sx={{
             fontSize: '1rem',
-            color: theme.palette.text.disabled,
+            color: theme.palette.text.secondary,
             mt: 0.2,
           }}
         />
@@ -220,7 +220,6 @@ const BookingReference = ({ reference, variant = 'default' }: { reference: strin
     >
       <Typography
         variant="caption"
-        color="text.disabled"
         sx={{ mr: variant === 'inline' ? 1 : 0, display: variant === 'inline' ? 'inline' : 'block', mb: variant === 'default' ? 0.5 : 0 }}
       >
         {variant === 'inline' ? 'Ref:' : 'Booking Reference'}
@@ -359,7 +358,7 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
   return (
     <Card elevation={0} sx={{ ...cardStyles, display: 'flex' }}>
       {/* Image Section */}
-      <Box sx={{ position: 'relative', width: 280, flexShrink: 0, overflow: 'hidden' }}>
+      <Box sx={{ position: 'relative', width: 320, flexShrink: 0, overflow: 'hidden' }}>
         <HotelImage imageUrl={imageError ? '/placeholder.jpg' : imageUrl} hotelName={booking.hotel.name} onError={handleImageError} />
         <Box sx={{ position: 'absolute', top: theme.spacing(1.5), left: theme.spacing(1.5) }}>
           <StatusBadge booking={booking} />
@@ -395,7 +394,7 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
             }}
           >
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
-              <CalendarToday sx={{ fontSize: '1rem', color: theme.palette.text.disabled }} />
+              <CalendarToday sx={{ fontSize: '1rem', color: theme.palette.text.primary }} />
               <Typography variant="body2" fontWeight={600} color="text.primary">
                 Dates
               </Typography>

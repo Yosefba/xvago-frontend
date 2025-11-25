@@ -1,6 +1,6 @@
 // src/components/Bookings/CancellationButton.tsx
 import { useState } from 'react';
-import { Button, Box, Typography } from '@mui/material';
+import { Button, Box, Typography, alpha, useTheme } from '@mui/material';
 import { CancelOutlined } from '@mui/icons-material';
 import { motion } from 'framer-motion';
 import { Booking } from '../../api/bookings';
@@ -13,58 +13,42 @@ interface CancellationButtonProps {
 
 export function CancellationButton({ booking, onSuccess }: CancellationButtonProps) {
   const [showModal, setShowModal] = useState(false);
+  const theme = useTheme();
 
   const isFree = booking.cancellation.isCancellable;
   const cost = booking.cancellation.currentCancellationCost;
   const daysLeft = booking.cancellation.daysUntilDeadline;
 
-  const getButtonStyles = () => {
+  const getButtonColor = () => {
     if (isFree && daysLeft && daysLeft <= 3) {
-      return {
-        bgcolor: '#fef3c7',
-        color: '#92400e',
-        borderColor: '#fbbf24',
-        hoverBgcolor: '#fde68a',
-      };
+      return 'warning';
     }
     if (isFree) {
-      return {
-        bgcolor: '#d1fae5',
-        color: '#065f46',
-        borderColor: '#10b981',
-        hoverBgcolor: '#a7f3d0',
-      };
+      return 'success';
     }
-    return {
-      bgcolor: '#fee2e2',
-      color: '#991b1b',
-      borderColor: '#f87171',
-      hoverBgcolor: '#fecaca',
-    };
+    return 'error';
   };
 
   const buttonLabel = isFree ? 'Cancel for Free' : `Cancel (${cost} ${booking.currency})`;
-
-  const styles = getButtonStyles();
+  const buttonColor = getButtonColor();
 
   return (
     <>
       <Button
         variant="outlined"
         size="small"
-        startIcon={<CancelOutlined />}
+        color={buttonColor}
+        startIcon={<CancelOutlined sx={{ color: theme.palette[buttonColor].dark }} />}
         onClick={() => setShowModal(true)}
         sx={{
           textTransform: 'none',
           fontWeight: 600,
           fontSize: '0.875rem',
           px: 2,
-          bgcolor: styles.bgcolor,
-          color: styles.color,
-          borderColor: styles.borderColor,
+          color: theme.palette[buttonColor].dark,
           '&:hover': {
-            bgcolor: styles.hoverBgcolor,
-            borderColor: styles.borderColor,
+            bgcolor: alpha(theme.palette[buttonColor].main, 0.15),
+            borderColor: theme.palette[buttonColor].main,
           },
         }}
       >
@@ -76,7 +60,7 @@ export function CancellationButton({ booking, onSuccess }: CancellationButtonPro
               variant="caption"
               sx={{
                 ml: 0.75,
-                opacity: 0.8,
+                opacity: 0.7,
                 fontSize: '0.6875rem',
                 fontWeight: 500,
               }}

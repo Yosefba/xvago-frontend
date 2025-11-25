@@ -27,11 +27,14 @@ export interface HotelPageDto {
 
   /** Processed metapolicies from backend - only present when hasAnyPolicies is true */
   metapolicies?: ProcessedMetapolicies;
+
+  /** Additional information about the hotel */
+  extraInfo?: any;
 }
 
 export interface ProcessedMetapolicies {
   policies: Array<{
-    type: string;        // e.g., "parking", "internet", "meal"
+    type: string; // e.g., "parking", "internet", "meal"
     description: string; // Pre-formatted text ready to display
   }>;
   hasAnyPolicies: boolean;

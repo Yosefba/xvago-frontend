@@ -16,6 +16,8 @@ export interface RateDto {
   net: string;
   /** Meal plan for this rate (e.g. "nomeal", "breakfast", "all_inclusive"). */
   meal: string;
+  /** Translated meal plan for display */
+  showMeal: string;
   /** Whether this rate has free cancellation. */
   freeCancellation: boolean;
   /** Detailed cancellation policy information. */

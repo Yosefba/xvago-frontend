@@ -4,17 +4,22 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import PersonIcon from '@mui/icons-material/Person';
 import EmailIcon from '@mui/icons-material/Email';
 import PhoneIcon from '@mui/icons-material/Phone';
+import PublicIcon from '@mui/icons-material/Public';
+import { NationalityPicker } from '../NationalityPicker';
 
 interface CustomerDetails {
   firstName: string;
   lastName: string;
   email: string;
   phone: string;
+  nationality: string;
+  nationalityName?: string;
 }
 
 interface CustomerDetailsFormProps {
   customerDetails: CustomerDetails;
   onInputChange: (field: keyof CustomerDetails) => (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onNationalityChange?: (countryCode: string, countryName: string) => void;
   locked?: boolean;
   onEdit?: () => void;
 }
@@ -22,8 +27,9 @@ interface CustomerDetailsFormProps {
 export const CustomerDetailsForm: React.FC<CustomerDetailsFormProps> = ({
   customerDetails,
   onInputChange,
+  onNationalityChange,
   locked = false,
-  onEdit
+  onEdit,
 }) => {
   // Render locked summary view
   if (locked) {
@@ -89,6 +95,18 @@ export const CustomerDetailsForm: React.FC<CustomerDetailsFormProps> = ({
               </Typography>
             </Box>
           </Box>
+
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <PublicIcon sx={{ fontSize: '1.25rem', color: 'text.secondary' }} />
+            <Box>
+              <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', fontSize: '0.75rem' }}>
+                Country/Region
+              </Typography>
+              <Typography variant="body1" sx={{ fontWeight: 500 }}>
+                {customerDetails.nationalityName || customerDetails.nationality || 'Not specified'}
+              </Typography>
+            </Box>
+          </Box>
         </Box>
 
         {onEdit && (
@@ -150,11 +168,6 @@ export const CustomerDetailsForm: React.FC<CustomerDetailsFormProps> = ({
             fullWidth
             required
             variant="outlined"
-            sx={{
-              '& .MuiOutlinedInput-root': {
-                borderRadius: 1.5,
-              },
-            }}
           />
           <TextField
             label="Last Name"
@@ -163,11 +176,6 @@ export const CustomerDetailsForm: React.FC<CustomerDetailsFormProps> = ({
             fullWidth
             required
             variant="outlined"
-            sx={{
-              '& .MuiOutlinedInput-root': {
-                borderRadius: 1.5,
-              },
-            }}
           />
         </Box>
 
@@ -179,11 +187,6 @@ export const CustomerDetailsForm: React.FC<CustomerDetailsFormProps> = ({
           fullWidth
           required
           variant="outlined"
-          sx={{
-            '& .MuiOutlinedInput-root': {
-              borderRadius: 1.5,
-            },
-          }}
         />
 
         <TextField
@@ -194,12 +197,18 @@ export const CustomerDetailsForm: React.FC<CustomerDetailsFormProps> = ({
           fullWidth
           required
           variant="outlined"
-          sx={{
-            '& .MuiOutlinedInput-root': {
-              borderRadius: 1.5,
-            },
-          }}
         />
+
+        {/* <NationalityPicker
+          value={customerDetails.nationality}
+          onChange={(code, name) => {
+            if (onNationalityChange) {
+              onNationalityChange(code, name);
+            }
+          }}
+          label="Country/Region"
+          required
+        /> */}
       </Box>
     </Paper>
   );

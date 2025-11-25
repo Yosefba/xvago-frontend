@@ -7,7 +7,7 @@ import HotelMapPreview from './Maps/MapboxLocationMap';
 import { HotelPageDto } from '../../types/hotelPageDto';
 import ImageGallery from './ImageGallery';
 import HotelPageHeader from './HotelPageHeader';
-import { RoomAvailability } from './RoomAvailability';
+import { RoomAvailability, RoomAvailabilitySkeleton } from './RoomAvailability';
 import { OccupancyPicker } from './OccupancyPicker';
 import HotelAmenities from './HotelAmenities';
 import { getAmenityIcon } from '../../utils/amenityIconMapping';
@@ -406,7 +406,7 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBook }) => {
           {/* Hotel Policies Section - Full Width */}
           {hotel?.metapolicies?.hasAnyPolicies && (
             <Grid size={{ xs: 12, md: 12 }} sx={{ order: { xs: 6, md: 6 } }}>
-              <HotelMetapolicies metapolicies={hotel.metapolicies} />
+              <HotelMetapolicies metapolicies={hotel.metapolicies} extraInfo={hotel.extraInfo} />
             </Grid>
           )}
 
@@ -422,35 +422,166 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBook }) => {
   );
 };
 
-// Skeleton loader for better UX
-const HotelPageSkeleton: React.FC = () => (
-  <Box sx={{ py: 2 }}>
-    <Box display="flex" alignItems="center" mb={2}>
-      <Skeleton variant="circular" width={40} height={40} />
-      <Skeleton width={150} height={30} sx={{ ml: 1 }} />
+// Skeleton loader for better UX - matches actual HotelPage structure
+const HotelPageSkeleton: React.FC = () => {
+  return (
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        flex: 1,
+        overflow: 'auto',
+      }}
+    >
+      {/* Main Container */}
+      <Box
+        sx={{
+          maxWidth: '1400px',
+          margin: '0 auto',
+          px: { xs: 0, sm: 2, md: 3 },
+          py: { xs: 2, md: 8 },
+        }}
+      >
+        <Grid container spacing={{ xs: 2, md: 3 }}>
+          {/* Hotel Media & Header - Full Width */}
+          <Grid size={{ xs: 12 }} sx={{ order: { xs: 1, md: 1 } }}>
+            {/* Image Gallery Skeleton */}
+            <Box
+              sx={{
+                borderRadius: { xs: 0, md: 8 },
+                my: { xs: -2, md: 0 },
+                overflow: 'hidden',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
+              }}
+            >
+              <Skeleton variant="rectangular" width="100%" height={450} sx={{ backgroundColor: '#fafafa' }} />
+            </Box>
+
+            {/* Hotel Header Skeleton */}
+            <Box sx={{ pt: { xs: 3, md: 4 }, pb: 2 }}>
+              {/* Star Rating */}
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+                <Skeleton variant="rectangular" width={100} height={20} sx={{ borderRadius: 1, backgroundColor: '#fafafa' }} />
+              </Box>
+
+              {/* Hotel Name */}
+              <Skeleton variant="text" width="70%" height={42} sx={{ mb: 1.5, borderRadius: 1.5, backgroundColor: '#fafafa' }} />
+
+              {/* Address */}
+              <Skeleton variant="text" width="50%" height={24} sx={{ mb: 3, borderRadius: 1, backgroundColor: '#fafafa' }} />
+
+              {/* Price and Button Section */}
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: 2,
+                }}
+              >
+                <Box>
+                  <Skeleton variant="text" width={120} height={36} sx={{ borderRadius: 1.5, backgroundColor: '#fafafa' }} />
+                  <Skeleton variant="text" width={80} height={20} sx={{ borderRadius: 1, backgroundColor: '#fafafa', mt: 0.5 }} />
+                </Box>
+                <Skeleton variant="rectangular" width={140} height={44} sx={{ borderRadius: 2, backgroundColor: '#fafafa' }} />
+              </Box>
+            </Box>
+          </Grid>
+
+          {/* Description Section */}
+          <Grid size={{ xs: 12, md: 12 }} sx={{ order: { xs: 5, md: 5 } }}>
+            <Box sx={{ mb: 3 }}>
+              <Skeleton variant="text" width={200} height={32} sx={{ mb: 2, borderRadius: 1.5, backgroundColor: '#fafafa' }} />
+              <Skeleton variant="text" width="100%" height={20} sx={{ mb: 1, borderRadius: 1, backgroundColor: '#fafafa' }} />
+              <Skeleton variant="text" width="95%" height={20} sx={{ mb: 1, borderRadius: 1, backgroundColor: '#fafafa' }} />
+              <Skeleton variant="text" width="85%" height={20} sx={{ borderRadius: 1, backgroundColor: '#fafafa' }} />
+            </Box>
+          </Grid>
+
+          {/* Map Preview */}
+          <Grid size={{ xs: 12, md: 4 }} sx={{ order: { xs: 4, md: 3 } }}>
+            <Box
+              sx={{
+                borderRadius: { xs: 0, md: 3 },
+                overflow: 'hidden',
+                boxShadow: '0 2px 12px rgba(0, 0, 0, 0.06)',
+              }}
+            >
+              <Skeleton variant="rectangular" width="100%" height={300} sx={{ backgroundColor: '#fafafa' }} />
+            </Box>
+          </Grid>
+
+          {/* Amenities Preview Card */}
+          <Grid size={{ xs: 12, md: 4 }} sx={{ order: { xs: 4, md: 4 } }}>
+            <Box
+              sx={{
+                p: 2.5,
+                borderRadius: { xs: 0, md: 3 },
+                border: '1px solid rgba(0, 0, 0, 0.05)',
+                backgroundColor: '#ffffff',
+                boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)',
+              }}
+            >
+              <Skeleton variant="text" width={160} height={24} sx={{ mb: 1.5, borderRadius: 1, backgroundColor: '#fafafa' }} />
+              {[1, 2, 3, 4, 5].map(i => (
+                <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 1.25 }}>
+                  <Skeleton variant="circular" width={20} height={20} sx={{ flexShrink: 0, backgroundColor: '#fafafa' }} />
+                  <Skeleton variant="text" width={`${60 + (i * 5)}%`} height={18} sx={{ borderRadius: 1, backgroundColor: '#fafafa' }} />
+                </Box>
+              ))}
+              <Skeleton variant="rectangular" width="100%" height={40} sx={{ borderRadius: 2, backgroundColor: '#fafafa', mt: 2 }} />
+            </Box>
+          </Grid>
+
+          {/* Date/Occupancy Pickers & Room Availability */}
+          <Grid size={{ xs: 12 }} sx={{ order: { xs: 4, md: 4 } }}>
+            {/* Date/Occupancy Pickers */}
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: { xs: 'column', md: 'row' },
+                gap: 2,
+                mb: 3,
+              }}
+            >
+              <Box
+                sx={{
+                  flex: { xs: '1 1 auto', md: '1 1 60%' },
+                  display: 'flex',
+                  flexDirection: { xs: 'column', md: 'row' },
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  borderRadius: 3,
+                  overflow: 'hidden',
+                  mx: { xs: 1, md: 0 },
+                }}
+              >
+                <Box
+                  sx={{
+                    flex: 1,
+                    p: 2,
+                    borderRight: t => ({ xs: 'none', md: `1px solid ${t.palette.divider}` }),
+                    borderBottom: t => ({ xs: `1px solid ${t.palette.divider}`, md: 'none' }),
+                  }}
+                >
+                  <Skeleton variant="text" width={100} height={20} sx={{ mb: 1, borderRadius: 1, backgroundColor: '#fafafa' }} />
+                  <Skeleton variant="text" width={150} height={28} sx={{ borderRadius: 1, backgroundColor: '#fafafa' }} />
+                </Box>
+                <Box sx={{ flex: 1, p: 2 }}>
+                  <Skeleton variant="text" width={100} height={20} sx={{ mb: 1, borderRadius: 1, backgroundColor: '#fafafa' }} />
+                  <Skeleton variant="text" width={120} height={28} sx={{ borderRadius: 1, backgroundColor: '#fafafa' }} />
+                </Box>
+              </Box>
+            </Box>
+
+            {/* Room Availability */}
+            <RoomAvailabilitySkeleton />
+          </Grid>
+        </Grid>
+      </Box>
     </Box>
-
-    <Skeleton variant="text" width="60%" height={40} />
-    <Skeleton variant="text" width="40%" height={20} />
-
-    <Grid container spacing={3} mt={2}>
-      <Grid size={{ xs: 12, md: 7 }}>
-        <Skeleton variant="rectangular" height={400} />
-        <Box display="flex" gap={1} mt={1}>
-          {[1, 2, 3, 4].map(i => (
-            <Skeleton key={i} variant="rectangular" width={80} height={80} />
-          ))}
-        </Box>
-      </Grid>
-      <Grid size={{ xs: 12, md: 5 }}>
-        <Skeleton variant="rectangular" height={300} />
-      </Grid>
-      <Grid size={{ xs: 12 }}>
-        <Skeleton variant="text" width="30%" height={30} />
-        <Skeleton variant="text" height={100} />
-      </Grid>
-    </Grid>
-  </Box>
-);
+  );
+};
 
 export default HotelPage;

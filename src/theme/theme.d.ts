@@ -41,6 +41,7 @@ declare module '@mui/material/Typography' {
     rating: true;
     badge: true;
     code: true;
+    propertyCode: true;
   }
 }
 
@@ -56,6 +57,8 @@ declare module '@mui/material/styles' {
     rating: React.CSSProperties;
     badge: React.CSSProperties;
     code: React.CSSProperties;
+    propertyCode: React.CSSProperties;
+    label: React.CSSProperties;
   }
 
   // Allow configuration using `createTheme`
@@ -68,5 +71,7 @@ declare module '@mui/material/styles' {
     rating?: React.CSSProperties;
     badge?: React.CSSProperties;
     code?: React.CSSProperties;
+    propertyCode?: React.CSSProperties;
+    label?: React.CSSProperties;
   }
 }

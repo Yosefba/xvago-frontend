@@ -129,8 +129,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ 
             position: 'sticky',
             top: 0,
             zIndex: 1100,
-            backgroundColor: 'background.paper',
-            borderBottom: '1px solid',
+
             borderColor: 'divider',
           }}
         >
@@ -140,6 +139,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ 
               alignItems: 'center',
               justifyContent: 'space-between',
               p: 2,
+              px: 3,
             }}
           >
             <Typography
@@ -155,11 +155,9 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ 
               edge="end"
               onClick={handleClose}
               sx={{
-                color: 'text.secondary',
-                '&:hover': {
-                  color: 'text.primary',
-                  backgroundColor: 'action.hover',
-                },
+                color: 'text.primary',
+                backgroundColor: 'background.paper',
+                boxShadow: 6,
               }}
             >
               <X />
@@ -403,9 +401,6 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ 
             zIndex: 1100,
             p: 2,
             pt: 1.5,
-            borderTop: '1px solid',
-            borderColor: 'divider',
-            backgroundColor: 'background.paper',
           }}
         >
           <Button
@@ -417,7 +412,6 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ 
             startIcon={<Search size={20} />}
             sx={{
               py: 1.75,
-              borderRadius: 3,
               textTransform: 'none',
               fontWeight: 600,
               fontSize: '1rem',

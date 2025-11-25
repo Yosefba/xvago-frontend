@@ -123,6 +123,9 @@ export interface HotelDto {
   /** Meal plan for the cheapest rate (e.g. "nomeal", "breakfast", "all_inclusive"). */
   meal: string;
 
+  /** Translated meal plan for display */
+  showMeal: string;
+
   /** Whether the cheapest rate has free cancellation. */
   freeCancellation: boolean;
 }

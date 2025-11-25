@@ -55,6 +55,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
   const {
     customerDetails,
     handleInputChange,
+    handleNationalityChange,
     isDetailsLocked,
     lockDetails,
     unlockDetails,
@@ -97,6 +98,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
           <CustomerDetailsForm
             customerDetails={customerDetails}
             onInputChange={handleInputChange}
+            onNationalityChange={handleNationalityChange}
             locked={isDetailsLocked}
             onEdit={unlockDetails}
           />

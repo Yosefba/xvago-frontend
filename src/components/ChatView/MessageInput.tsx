@@ -6,7 +6,6 @@ import { chatApi } from '../../api/chatApi';
 import { useChat } from '../../context/ChatContext';
 import { MessageStatus } from '../../types/chat';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
 import { useAutocomplete } from '../../hooks/useAutocomplete';
 import { useVoiceRecorder } from '../../hooks/useVoiceRecorder';
 import { RecordingView } from './RecordingView';
@@ -29,25 +28,13 @@ export const MessageInput: React.FC = memo(() => {
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const abortControllerRef = useRef<AbortController | null>(null);
-  const navigate = useNavigate();
-  const { chatId, setChats, appendMessages, patchMessage, chats, setIsFresh } = useChat();
+  const { chatId, setChats, appendMessages, patchMessage, chats, setIsFresh, createAndSelectNewChat } = useChat();
 
   // Autocomplete hook with debouncing
   const { suggestions, isLoading: autoLoading, clearSuggestions } = useAutocomplete(text);
 
   // Voice recorder hook
   const { recordingState, startRecording, stopRecording, cancelRecording, recordingDuration, error: recordingError } = useVoiceRecorder();
-
-  /** --------------------------------------------------------------
-   *  Helper – creates a brand‑new chat, updates the global store and
-   *  navigates the UI. Returns the newly‑created chat id.
-   * -------------------------------------------------------------- */
-  const createAndSelectChat = useCallback(async (): Promise<string> => {
-    const newChat = await chatApi.createChat();
-    setChats(prev => [...prev, newChat]); // add to the list
-    navigate(`/chats/${newChat.id}`);
-    return newChat.id;
-  }, [setChats, navigate]);
 
   /** --------------------------------------------------------------
    *  Pause/Cancel the current stream
@@ -98,7 +85,7 @@ export const MessageInput: React.FC = memo(() => {
     if (!chatId) {
       try {
         // If we are "outside" a chat page we must create one on‑the‑fly.
-        targetChatId = await createAndSelectChat();
+        targetChatId = await createAndSelectNewChat();
         isNewChat = true;
       } catch (e) {
         console.error('❌ Failed to create new chat', e);
@@ -175,7 +162,7 @@ export const MessageInput: React.FC = memo(() => {
       abortControllerRef.current = null;
       setIsFresh(prev => new Set(prev).difference(new Set([targetChatId])));
     }
-  }, [text, chatId, createAndSelectChat, appendMessages, patchMessage, chats, setChats, setIsFresh, clearSuggestions]);
+  }, [text, chatId, createAndSelectNewChat, appendMessages, patchMessage, chats, setChats, setIsFresh, clearSuggestions]);
 
   /** --------------------------------------------------------------
    *  Press Enter (without Shift) → send
@@ -206,7 +193,7 @@ export const MessageInput: React.FC = memo(() => {
       let isNewChat = false;
       if (!chatId) {
         try {
-          targetChatId = await createAndSelectChat();
+          targetChatId = await createAndSelectNewChat();
           isNewChat = true;
         } catch (e) {
           console.error('❌ Failed to create new chat', e);
@@ -297,7 +284,7 @@ export const MessageInput: React.FC = memo(() => {
         setIsFresh(prev => new Set(prev).difference(new Set([targetChatId])));
       }
     },
-    [chatId, createAndSelectChat, appendMessages, patchMessage, chats, setChats, setIsFresh],
+    [chatId, createAndSelectNewChat, appendMessages, patchMessage, chats, setChats, setIsFresh],
   );
 
   /** --------------------------------------------------------------

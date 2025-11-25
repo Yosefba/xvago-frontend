@@ -109,7 +109,7 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
   );
 };
 
-const RoomAvailabilitySkeleton: React.FC = () => {
+export const RoomAvailabilitySkeleton: React.FC = () => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
