@@ -178,6 +178,7 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBook }) => {
 
   return (
     <Box
+      className="scrollable"
       sx={{
         display: 'flex',
         flexDirection: 'column',
@@ -527,7 +528,7 @@ const HotelPageSkeleton: React.FC = () => {
               {[1, 2, 3, 4, 5].map(i => (
                 <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 1.25 }}>
                   <Skeleton variant="circular" width={20} height={20} sx={{ flexShrink: 0, backgroundColor: '#fafafa' }} />
-                  <Skeleton variant="text" width={`${60 + (i * 5)}%`} height={18} sx={{ borderRadius: 1, backgroundColor: '#fafafa' }} />
+                  <Skeleton variant="text" width={`${60 + i * 5}%`} height={18} sx={{ borderRadius: 1, backgroundColor: '#fafafa' }} />
                 </Box>
               ))}
               <Skeleton variant="rectangular" width="100%" height={40} sx={{ borderRadius: 2, backgroundColor: '#fafafa', mt: 2 }} />

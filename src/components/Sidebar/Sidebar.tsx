@@ -57,13 +57,13 @@ export const ResponsiveSidebar: React.FC<{
               easing: theme.transitions.easing.sharp,
               duration: theme.transitions.duration.enteringScreen,
             }),
-            width: 260,
+            width: { xs: 280, md: 260 },
             borderRadius: 0,
           },
           ...(isMobile && {
             display: { xs: 'block', sm: 'none' },
             '& .MuiDrawer-paper': {
-              width: 240,
+              width: 280,
               borderRadius: 0,
             },
           }),

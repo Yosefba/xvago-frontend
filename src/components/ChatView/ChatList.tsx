@@ -173,6 +173,11 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
           marginY: 0.25,
           px: 1,
           py: 0.5,
+          '&:hover .chat-menu-button': {
+            opacity: 1,
+            width: 'auto',
+            minWidth: 'auto',
+          },
         }}
         aria-selected={isSelected}
       >
@@ -209,7 +214,9 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
               onClick={e => handleContextMenu(e, chat?.id)}
               sx={{
                 opacity: isSelected ? 1 : 0,
-                transition: 'opacity 0.2s',
+                width: isSelected ? 'auto' : 0,
+                minWidth: isSelected ? 'auto' : 0,
+                transition: 'all 0.2s',
                 color: theme.palette.text.secondary,
                 '&:hover': {
                   backgroundColor: alpha(theme.palette.action.hover, 0.08),
@@ -258,21 +265,24 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
           onClick={deselectChat}
           variant="outlined"
           sx={{
-            boxShadow: 1,
             height: 40,
             borderColor: 'divider', // Uses theme’s divider color
             transition: 'all 0.2s ease-in-out',
             width: '100%',
+            bgcolor: 'grey.200',
+            '&:hover': {
+              bgcolor: 'grey.300',
+            },
           }}
         >
           <Typography variant="body2" fontWeight={600} color="textPrimary" sx={{ display: 'flex', gap: 0.5 }}>
-            <TbMessageCirclePlus size={20} />
+            <TbMessageCirclePlus size={18} />
             New chat
           </Typography>
         </Button>
       </Box>
       <List
-        className="scrollable hidden-bar"
+        className="scrollable-thin hidden-bar"
         sx={{
           flexGrow: 1,
           overflowY: 'auto',
@@ -538,13 +548,17 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
           <ListItemIcon>
             <RenameIcon fontSize="small" />
           </ListItemIcon>
-          <Typography variant="body2">Rename</Typography>
+          <Typography variant="body2" fontWeight={500}>
+            Rename
+          </Typography>
         </MenuItem>
         <MenuItem onClick={() => contextMenu && handlePinChat(contextMenu.chatId)}>
           <ListItemIcon>
             {chats.find(c => c.id === contextMenu?.chatId)?.isPinned ? <UnpinIcon fontSize="small" /> : <PinIcon fontSize="small" />}
           </ListItemIcon>
-          <Typography variant="body2">{chats.find(c => c.id === contextMenu?.chatId)?.isPinned ? 'Unpin' : 'Pin'}</Typography>
+          <Typography variant="body2" fontWeight={500}>
+            {chats.find(c => c.id === contextMenu?.chatId)?.isPinned ? 'Unpin' : 'Pin'}
+          </Typography>
         </MenuItem>
         <Divider />
         <MenuItem
@@ -556,7 +570,9 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
           <ListItemIcon>
             <DeleteIcon fontSize="small" sx={{ color: theme.palette.error.main }} />
           </ListItemIcon>
-          <Typography variant="body2">Delete</Typography>
+          <Typography variant="body2" fontWeight={500}>
+            Delete
+          </Typography>
         </MenuItem>
       </Menu>
 

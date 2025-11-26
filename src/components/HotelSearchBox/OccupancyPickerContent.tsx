@@ -58,7 +58,7 @@ const Counter: React.FC<CounterProps> = ({ label, caption, value, onIncrement, o
             variant="body1"
             sx={{
               fontSize: isMobile ? '0.9375rem' : '0.875rem',
-              fontWeight: isMobile ? 500 : 'normal',
+              fontWeight: 500,
               color: isMobile ? 'text.primary' : 'text.secondary',
             }}
           >
@@ -69,7 +69,7 @@ const Counter: React.FC<CounterProps> = ({ label, caption, value, onIncrement, o
               variant="caption"
               sx={{
                 fontSize: isMobile ? '0.6875rem' : '0.6875rem',
-                color: 'text.disabled',
+                color: 'text.hint',
                 display: 'block',
                 mt: 0.25,
               }}
@@ -85,9 +85,8 @@ const Counter: React.FC<CounterProps> = ({ label, caption, value, onIncrement, o
           onClick={onDecrement}
           disabled={disabled?.decrement}
           sx={{
-            border: isMobile ? '1.5px solid' : '1px solid',
-            borderColor: disabled?.decrement ? 'rgba(0, 0, 0, 0.08)' : isMobile ? 'rgba(0, 0, 0, 0.15)' : 'rgba(0, 0, 0, 0.12)',
-            backgroundColor: 'white',
+            border: '1px solid',
+            borderColor: disabled?.decrement ? 'rgba(0, 0, 0, 0.08)' : 'divider',
             width: isMobile ? 36 : 32,
             height: isMobile ? 36 : 32,
             '&:hover': {
@@ -119,9 +118,8 @@ const Counter: React.FC<CounterProps> = ({ label, caption, value, onIncrement, o
           onClick={onIncrement}
           disabled={disabled?.increment}
           sx={{
-            border: isMobile ? '1.5px solid' : '1px solid',
-            borderColor: disabled?.increment ? 'rgba(0, 0, 0, 0.08)' : isMobile ? 'rgba(0, 0, 0, 0.15)' : 'rgba(0, 0, 0, 0.12)',
-            backgroundColor: 'white',
+            border: '1px solid',
+            borderColor: disabled?.increment ? 'rgba(0, 0, 0, 0.08)' : 'divider',
             width: isMobile ? 36 : 32,
             height: isMobile ? 36 : 32,
             '&:hover': {
@@ -165,9 +163,9 @@ const ChildAgeSelector: React.FC<ChildAgeSelectorProps> = ({
         variant={isMobile ? 'body2' : 'caption'}
         sx={{
           fontSize: isMobile ? '0.875rem' : '0.75rem',
-          color: isMobile ? 'text.secondary' : 'text.disabled',
+          color: 'text.secondary',
           minWidth: isMobile ? '80px' : '60px',
-          fontWeight: isMobile ? 500 : 'normal',
+          fontWeight: 500,
         }}
       >
         Child {childIndex + 1} age
@@ -252,10 +250,9 @@ const RoomCard: React.FC<RoomCardProps> = ({
       sx={{
         p: isMobile ? 2.5 : 2,
         mb: isMobile ? 2.5 : 2,
-        borderRadius: isMobile ? 2 : 1.5,
+        borderRadius: isMobile ? 2 : 4,
         border: isMobile ? '1.5px solid' : '1px solid',
-        borderColor: 'rgba(0, 0, 0, 0.08)',
-        backgroundColor: '#fafbfc',
+        borderColor: 'divider',
       }}
     >
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: isMobile ? 2.5 : 2 }}>
@@ -264,7 +261,7 @@ const RoomCard: React.FC<RoomCardProps> = ({
           sx={{
             fontSize: isMobile ? '1rem' : '0.875rem',
             fontWeight: 600,
-            color: isMobile ? 'text.primary' : 'text.secondary',
+            color: 'text.primary',
           }}
         >
           Room {roomIndex + 1}
@@ -299,7 +296,7 @@ const RoomCard: React.FC<RoomCardProps> = ({
         onIncrement={() => onAdultsChange(1)}
         onDecrement={() => onAdultsChange(-1)}
         disabled={{ increment: !canAddAdult, decrement: !canRemoveAdult }}
-        icon={<People sx={{ fontSize: isMobile ? '1.25rem' : '1.125rem', color: isMobile ? 'text.secondary' : 'text.disabled' }} />}
+        icon={<People sx={{ fontSize: isMobile ? '1.25rem' : '1.125rem', color: 'text.secondary' }} />}
         variant={variant}
       />
 
@@ -310,7 +307,7 @@ const RoomCard: React.FC<RoomCardProps> = ({
         onIncrement={onAddChild}
         onDecrement={() => onRemoveChild(room.children.length - 1)}
         disabled={{ increment: !canAddChild, decrement: room.children.length === 0 }}
-        icon={<ChildCare sx={{ fontSize: isMobile ? '1.125rem' : '1rem', color: isMobile ? 'text.secondary' : 'text.disabled' }} />}
+        icon={<ChildCare sx={{ fontSize: isMobile ? '1.125rem' : '1rem', color: 'text.secondary' }} />}
         variant={variant}
       />
 
@@ -424,16 +421,15 @@ export const OccupancyPickerContent: React.FC<OccupancyPickerContentProps> = ({
           startIcon={<Add />}
           sx={{
             py: isMobile ? 1.5 : 1.25,
-            borderColor: 'rgba(0, 0, 0, 0.15)',
+            borderColor: 'divider',
             borderWidth: isMobile ? '1.5px' : '1px',
             color: isMobile ? 'text.primary' : 'text.secondary',
             fontWeight: isMobile ? 600 : 500,
             fontSize: isMobile ? '0.9375rem' : '0.875rem',
             textTransform: 'none',
-            borderRadius: isMobile ? 2 : 1.5,
+            borderRadius: isMobile ? 2 : 3,
             mb: isMobile ? 2.5 : 0,
             '&:hover': {
-              borderColor: 'primary.main',
               backgroundColor: isMobile ? 'rgba(25, 118, 210, 0.04)' : 'rgba(0, 0, 0, 0.02)',
               borderWidth: isMobile ? '1.5px' : '1px',
             },

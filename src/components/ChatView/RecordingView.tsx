@@ -23,8 +23,9 @@ export const RecordingView: React.FC<RecordingViewProps> = ({ recordingDuration,
           display: 'flex',
           alignItems: 'center',
           gap: { xs: 0.75, sm: 1 },
-          p: { xs: 1.5, sm: 2 },
-          minHeight: { xs: 52, sm: 56 },
+          px: { xs: 1.5, sm: 1.5 },
+          pb: 1,
+          minHeight: 56,
         }}
       >
         {/* Cancel Button */}
@@ -45,13 +46,9 @@ export const RecordingView: React.FC<RecordingViewProps> = ({ recordingDuration,
             onClick={onCancel}
             size="small"
             sx={{
-              p: 1,
-              borderRadius: 3,
+              borderRadius: '50%',
               color: 'text.secondary',
               transition: 'background-color 0.2s ease',
-              '&:hover': {
-                backgroundColor: 'rgba(0, 0, 0, 0.06)',
-              },
             }}
             aria-label="Cancel recording"
           >
@@ -75,7 +72,7 @@ export const RecordingView: React.FC<RecordingViewProps> = ({ recordingDuration,
           }}
         >
           {/* Responsive waveform bars - fewer on mobile */}
-          {[...Array(20)].map((_, i) => (
+          {[...Array(30)].map((_, i) => (
             <Box
               key={i}
               component={motion.div}
@@ -132,17 +129,13 @@ export const RecordingView: React.FC<RecordingViewProps> = ({ recordingDuration,
             onClick={onSend}
             size="small"
             sx={{
-              p: 1,
-              borderRadius: 3,
-              backgroundColor: 'rgba(0, 0, 0, 0.9)',
+              p: 1.25,
+              borderRadius: '50%',
+              backgroundColor: t => t.palette.primary.main,
               color: 'white',
               transition: 'all 0.2s ease',
-              '&:hover': {
-                backgroundColor: 'rgba(0, 0, 0, 0.8)',
-                transform: 'scale(1.05)',
-              },
-              '&:active': {
-                transform: 'scale(0.95)',
+              ':hover': {
+                backgroundColor: t => t.palette.primary.dark,
               },
             }}
             aria-label="Send voice message"

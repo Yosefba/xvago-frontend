@@ -328,7 +328,7 @@ export const MessageInput: React.FC = memo(() => {
         sx={{
           overflow: 'hidden',
           width: '100%',
-          maxWidth: '900px',
+          maxWidth: '600px',
           position: 'relative',
           display: 'flex',
           flexDirection: 'column',
@@ -345,27 +345,27 @@ export const MessageInput: React.FC = memo(() => {
           },
         }}
       >
-        {/* Input Area */}
+        {/* Input Area - Always visible */}
+        <TextInputView text={text} sending={sending} onTextChange={setText} onKeyDown={handleKeyDown} />
+
+        {/* Recording View or Autocomplete suggestions - swap in same row */}
         <AnimatePresence mode="wait">
           {recordingState === 'recording' ? (
             <RecordingView recordingDuration={recordingDuration} onCancel={cancelRecording} onSend={handleVoiceClick} />
           ) : (
-            <TextInputView
-              text={text}
+            <AutocompleteSuggestions
+              suggestions={suggestions}
               sending={sending}
+              text={text}
               recordingState={recordingState}
               recordingError={recordingError}
-              onTextChange={setText}
-              onKeyDown={handleKeyDown}
+              onSuggestionClick={handleSuggestionClick}
               onSend={handleSend}
               onPause={handlePause}
               onVoiceClick={handleVoiceClick}
             />
           )}
         </AnimatePresence>
-
-        {/* Autocomplete suggestions - inside border container */}
-        <AutocompleteSuggestions suggestions={suggestions} sending={sending} onSuggestionClick={handleSuggestionClick} />
       </Box>
     </Box>
   );

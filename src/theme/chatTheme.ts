@@ -111,7 +111,7 @@ export const theme = createTheme({
       '800': '#424242',
       '900': '#262626',
     },
-    divider: 'rgba(0, 0, 0, 0.12)',
+    divider: '#e0e0e0',
     common: {
       black: '#000000',
       white: '#ffffff',
@@ -349,54 +349,7 @@ export const theme = createTheme({
 
   // ===== COMPONENT DEFAULTS =====
   components: {
-    MuiCssBaseline: {
-      styleOverrides: theme => ({
-        '.scrollable::-webkit-scrollbar': {
-          width: '8px',
-          height: '8px',
-          transition: 'background-color 0.2s ease-out, scrollbar-color 0.2s ease-out',
-          [theme.breakpoints.only('xs')]: {
-            width: 0,
-          },
-        },
-
-        '.scrollable::-webkit-scrollbar-thumb': {
-          backgroundColor: theme.palette.grey[200],
-          transition: 'background-color 0.2s ease-out, scrollbar-color 0.2s ease-out',
-          borderRadius: 4,
-        },
-
-        '.scrollable.hidden-bar::-webkit-scrollbar-thumb': {
-          backgroundColor: 'transparent',
-          transition: 'background-color 0.2s ease-out, scrollbar-color 0.2s ease-out',
-          borderRadius: 4,
-        },
-
-        '.scrollable:hover::-webkit-scrollbar-thumb, \
-                 .scrollable:active::-webkit-scrollbar-thumb, \
-                 .scrollable::-webkit-scrollbar-thumb:hover': {
-          backgroundColor: theme.palette.grey[200], // any colour you like
-          transition: 'background-color 0.2s ease-out, scrollbar-color 0.2s ease-out',
-        },
-
-        /* -------------------------------------------------
-         * 4️⃣ Optional: give the track a faint background
-         *    while the container is hovered – helps the
-         *    thumb stand out.
-         * ------------------------------------------------- */
-        '.scrollable:hover::-webkit-scrollbar-thumb:hover': {
-          backgroundColor: theme.palette.grey[300],
-          transition: 'background-color 0.2s ease-out, scrollbar-color 0.2s ease-out',
-          borderRadius: 4,
-        },
-
-        '.scrollable:hover, .scrollable:active': {
-          // visible colours on hover/active
-          transition: 'background-color 0.2s ease-out, scrollbar-color 0.2s ease-out',
-          scrollbarColor: `${theme.palette.grey[200]}`,
-        },
-      }),
-    },
+    MuiCssBaseline: {},
     MuiButtonBase: {
       defaultProps: {
         disableRipple: true, // Disable ripple for a cleaner look

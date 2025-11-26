@@ -44,6 +44,7 @@ export const FilterSidebar = memo(function FilterSidebar({
   return (
     <Paper
       elevation={2}
+      className="scrollable-thin"
       sx={{
         width: 280,
         minWidth: 280,

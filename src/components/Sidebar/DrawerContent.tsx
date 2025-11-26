@@ -39,7 +39,7 @@ export const DrawerContent: React.FC<DrawerContentProps> = ({ isExpanded, toggle
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       {/* Header */}
       <DrawerHeader>
-        <img src="/assets/Xvago.png" alt="Xvago Logo" style={{ width: '120px' }} />
+        <img src="/assets/Xvago.png" alt="Xvago Logo" style={{ width: '100px' }} />
         <Tooltip title="Collapse menu" placement="right">
           <IconButton onClick={toggleSidebar}>
             <LuPanelRightOpen color={theme.palette.text.secondary} size={22} />
@@ -55,12 +55,24 @@ export const DrawerContent: React.FC<DrawerContentProps> = ({ isExpanded, toggle
             label="My Bookings"
             onClick={() => handleNavigation('/my-bookings')}
             isExpanded={isExpanded}
+            sx={{
+              color: 'text.primary',
+              '&:hover': {
+                bgcolor: 'action.hover',
+              },
+            }}
           />
           <NavItem
             icon={<Heart size={20} />}
             label="My Favorites"
             onClick={() => handleNavigation('/my-favorites')}
             isExpanded={isExpanded}
+            sx={{
+              color: 'text.primary',
+              '&:hover': {
+                bgcolor: 'action.hover',
+              },
+            }}
           />
         </Box>
       )}

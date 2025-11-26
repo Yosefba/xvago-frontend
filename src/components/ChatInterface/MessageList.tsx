@@ -158,7 +158,7 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
                             '&:hover': {
                               opacity: 0.7,
                             },
-                            color: 'text.secondary',
+                            color: 'text.primary',
                             py: 0.5,
                             px: 0.75,
                           }}

@@ -97,7 +97,7 @@ const ChildAgeSelector: React.FC<ChildAgeSelectorProps> = ({ age, childIndex, ma
     </Typography>
     <Select
       value={age}
-      onChange={(e) => onAgeChange(Number(e.target.value))}
+      onChange={e => onAgeChange(Number(e.target.value))}
       size="small"
       sx={{
         flex: 1,
@@ -106,7 +106,7 @@ const ChildAgeSelector: React.FC<ChildAgeSelectorProps> = ({ age, childIndex, ma
         '& .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(0, 0, 0, 0.12)' },
       }}
     >
-      {Array.from({ length: maxChildAge + 1 }, (_, i) => i).map((ageOption) => (
+      {Array.from({ length: maxChildAge + 1 }, (_, i) => i).map(ageOption => (
         <MenuItem key={ageOption} value={ageOption}>
           {ageOption} {ageOption === 1 ? 'year' : 'years'}
         </MenuItem>
@@ -201,7 +201,7 @@ const RoomCard: React.FC<RoomCardProps> = ({
               age={age}
               childIndex={childIndex}
               maxChildAge={maxChildAge}
-              onAgeChange={(age) => onChildAgeChange(childIndex, age)}
+              onAgeChange={age => onChildAgeChange(childIndex, age)}
               onRemove={() => onRemoveChild(childIndex)}
             />
           ))}
@@ -263,11 +263,7 @@ const TriggerButton: React.FC<TriggerButtonProps> = ({ summaryText, isOpen, onCl
  * Allows users to configure multiple rooms with adults and children
  * Max 6 guests per room (adults + children combined)
  */
-export const OccupancyPicker: React.FC<OccupancyPickerProps> = ({
-  maxRooms = 5,
-  maxGuestsPerRoom = 6,
-  maxChildAge = 17,
-}) => {
+export const OccupancyPicker: React.FC<OccupancyPickerProps> = ({ maxRooms = 5, maxGuestsPerRoom = 6, maxChildAge = 17 }) => {
   const { occupancy: value, setOccupancy: onChange } = useSearch();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -386,9 +382,9 @@ export const OccupancyPicker: React.FC<OccupancyPickerProps> = ({
                 canRemove={value.length > 1}
                 maxGuestsPerRoom={maxGuestsPerRoom}
                 maxChildAge={maxChildAge}
-                onAdultsChange={(delta) => changeAdults(roomIndex, delta)}
+                onAdultsChange={delta => changeAdults(roomIndex, delta)}
                 onAddChild={() => addChild(roomIndex)}
-                onRemoveChild={(childIndex) => removeChild(roomIndex, childIndex)}
+                onRemoveChild={childIndex => removeChild(roomIndex, childIndex)}
                 onChildAgeChange={(childIndex, age) => updateChildAge(roomIndex, childIndex, age)}
                 onRemoveRoom={() => removeRoom(roomIndex)}
               />

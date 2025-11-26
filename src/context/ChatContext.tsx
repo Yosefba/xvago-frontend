@@ -78,6 +78,34 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
 
     const chat = chats.find(c => c.id === chatId);
+
+    // If chat is not in user's chats, it might be a public/shared chat (only for non-logged-in users)
+    if (!chat && !user?.id) {
+      const minimalChat: Chat = {
+        id: chatId,
+        title: '', // Will be updated when messages load or stay as fallback
+        createdAt: new Date().toISOString(),
+        finishedAt: '',
+        isPinned: false,
+      };
+
+      // Clear messages when switching to a different chat (unless it's fresh)
+      if (selectedChatRef.current?.id !== chatId && !isFresh.has(chatId)) {
+        setMessages([]);
+      }
+
+      setSelectedChat(minimalChat);
+      return;
+    }
+
+    // If chat not found and user is logged in, they don't have access to this chat
+    if (!chat && user?.id) {
+      setSelectedChat(undefined);
+      setMessages([]);
+      return;
+    }
+
+    // At this point, chat must be defined (type guard for TypeScript)
     if (!chat) return;
 
     // Clear messages when switching to a different chat (unless it's fresh)
