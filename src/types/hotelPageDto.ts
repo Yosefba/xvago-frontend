@@ -30,6 +30,9 @@ export interface HotelPageDto {
 
   /** Additional information about the hotel */
   extraInfo?: any;
+
+  /** Points of interest near the hotel, grouped by type */
+  pointsOfInterest?: Record<string, PoiItem[]>;
 }
 
 export interface ProcessedMetapolicies {
@@ -43,4 +46,9 @@ export interface ProcessedMetapolicies {
 interface AmenityGroup {
   groupName: string;
   features: string[];
+}
+
+interface PoiItem {
+  name: string;
+  distance: number;
 }

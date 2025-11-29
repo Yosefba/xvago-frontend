@@ -13,8 +13,7 @@ const PAGE_LIMIT = 30;
  *   – returns a stable sentinel ref for the IntersectionObserver.
  */
 export const useChatHistory = (listEl: HTMLUListElement | null) => {
-  const { selectedChat, appendMessages, prependMessages, resetMessages, setLoadingHistory, loadingHistory, messages, isFresh, setIsFresh } =
-    useChat();
+  const { selectedChat, appendMessages, prependMessages, resetMessages, setLoadingHistory, loadingHistory, messages, isFresh } = useChat();
 
   const pageRef = useRef(1); // 1‑based page counter
   const loadingOlderRef = useRef(false); // prevent parallel loads
@@ -29,17 +28,17 @@ export const useChatHistory = (listEl: HTMLUListElement | null) => {
     (async () => {
       setLoadingHistory(true);
       try {
-        if (isFresh.values().find(e => e === selectedChat.id)) {
+        // Skip loading history if chat is fresh (actively streaming)
+        if (isFresh.has(selectedChat.id)) {
           return;
         }
         const fullHistory = await chatApi.getHistory(selectedChat.id);
         const sorted = fullHistory.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
 
-        // 2️⃣ Reset pagination state
-
+        // Reset pagination state
         pageRef.current = 1;
 
-        // 3️⃣ Show the first chunk (newest) at the bottom
+        // Show the first chunk (newest) at the bottom
         const initialChunk = sorted.slice(-PAGE_LIMIT);
         resetMessages();
         appendMessages(initialChunk);
@@ -49,6 +48,7 @@ export const useChatHistory = (listEl: HTMLUListElement | null) => {
         setLoadingHistory(false);
       }
     })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedChat?.id]);
 
   //  Load the next older page – used by the IntersectionObserver
@@ -85,11 +85,7 @@ export const useChatHistory = (listEl: HTMLUListElement | null) => {
     } finally {
       loadingOlderRef.current = false;
     }
-  }, [
-    selectedChat,
-    prependMessages,
-    // listEl is stable – it’s a ref passed from the component
-  ]);
+  }, [selectedChat, prependMessages, listEl]);
 
   /** -----------------------------------------------------------------
    *  IntersectionObserver – watches a sentinel element placed at the *top*

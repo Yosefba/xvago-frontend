@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Box, Typography, Button, useTheme } from '@mui/material';
-import { Bed, Utensils, Shield, Clock, Sparkles } from 'lucide-react';
+import { Box, Typography, Button, useTheme, Tooltip } from '@mui/material';
+import { Bed, Utensils, Shield, Clock, Sparkles, AlertCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
 import BedQuestionIcon from '../../shared/BedQuestionIcon';
 
@@ -9,6 +9,7 @@ import { CancellationPolicyDto } from '../../../types/RoomAvailabilityDto';
 interface RateOptionProps {
   bedding?: string;
   showMeal?: string;
+  noChildMeal?: boolean;
   allotment: number;
   freeCancellation: boolean;
   cancellationPolicy: CancellationPolicyDto;
@@ -19,7 +20,7 @@ interface RateOptionProps {
 }
 
 export const RateOption: React.FC<RateOptionProps> = React.memo(
-  ({ bedding, showMeal, allotment, freeCancellation, cancellationPolicy, price, onBook, isDisabled, index = 0 }) => {
+  ({ bedding, showMeal, noChildMeal, allotment, freeCancellation, cancellationPolicy, price, onBook, isDisabled, index = 0 }) => {
     const [isHovered, setIsHovered] = useState(false);
     const isLowAvailability = allotment <= 3;
     const isVeryLowAvailability = allotment <= 2;
@@ -124,29 +125,40 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.3, delay: 0.15 }}
                 >
-                  <Box
-                    sx={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 0.75,
-                      px: 1,
-                      py: 0.5,
-                      borderRadius: 1.5,
-                      border: t => `1px solid ${t.palette.divider}`,
-                    }}
+                  <Tooltip
+                    title={noChildMeal ? 'Child meals not included' : ''}
+                    arrow
+                    placement="top"
+                    disableHoverListener={!noChildMeal}
                   >
-                    <Utensils size={13} style={{ color: theme.palette.deal.main, strokeWidth: 2.5 }} />
-                    <Typography
+                    <Box
                       sx={{
-                        fontSize: '0.8125rem',
-                        fontWeight: 600,
-                        letterSpacing: '-0.005em',
-                        color: theme.palette.text.secondary,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 0.75,
+                        px: 1,
+                        py: 0.5,
+                        borderRadius: 1.5,
+                        border: t => `1px solid ${t.palette.divider}`,
+                        cursor: noChildMeal ? 'pointer' : 'default',
                       }}
                     >
-                      {showMeal}
-                    </Typography>
-                  </Box>
+                      <Utensils size={13} style={{ color: theme.palette.deal.main, strokeWidth: 2.5 }} />
+                      <Typography
+                        sx={{
+                          fontSize: '0.8125rem',
+                          fontWeight: 600,
+                          letterSpacing: '-0.005em',
+                          color: theme.palette.text.secondary,
+                        }}
+                      >
+                        {showMeal}
+                      </Typography>
+                      {noChildMeal && (
+                        <AlertCircle size={13} style={{ color: '#f59e0b', strokeWidth: 2.5 }} />
+                      )}
+                    </Box>
+                  </Tooltip>
                 </motion.div>
               )}
             </Box>

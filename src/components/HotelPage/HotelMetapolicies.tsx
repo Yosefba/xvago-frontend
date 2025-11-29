@@ -17,6 +17,10 @@ import {
   Clock,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import rehypeRaw from 'rehype-raw';
+import { markdownComponents } from '../ChatInterface/Markdown';
 
 // Icon mapping for policy types
 const iconMap = {
@@ -224,16 +228,30 @@ const HotelMetapolicies: React.FC<HotelMetapoliciesProps> = ({ metapolicies, ext
                 </Typography>
               </Box>
 
-              <Typography
-                variant="body2"
-                sx={{
-                  color: 'text.primary',
-                  lineHeight: 1.6,
-                  whiteSpace: 'pre-line',
-                }}
-              >
-                {typeof extraInfo === 'string' ? extraInfo : JSON.stringify(extraInfo, null, 2)}
-              </Typography>
+              {typeof extraInfo === 'string' ? (
+                <Box sx={{ '& > *:first-of-type': { mt: 0 } }}>
+                  <ReactMarkdown
+                    components={markdownComponents}
+                    remarkPlugins={[remarkGfm]}
+                    rehypePlugins={[rehypeRaw]}
+                  >
+                    {extraInfo}
+                  </ReactMarkdown>
+                </Box>
+              ) : (
+                <Typography
+                  variant="body2"
+                  component="pre"
+                  sx={{
+                    color: 'text.primary',
+                    lineHeight: 1.6,
+                    whiteSpace: 'pre-wrap',
+                    fontFamily: 'monospace',
+                  }}
+                >
+                  {JSON.stringify(extraInfo, null, 2)}
+                </Typography>
+              )}
             </Box>
           )}
         </Box>

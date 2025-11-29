@@ -240,22 +240,11 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBook }) => {
 
           {/*  Map */}
           <Grid size={{ xs: 12, md: 4 }} sx={{ order: { xs: 4, md: 3 } }}>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-              {/* Map Preview */}
-              <Box
-                sx={{
-                  borderRadius: { xs: 0, md: 3 },
-                  overflow: 'hidden',
-                  boxShadow: '0 2px 12px rgba(0, 0, 0, 0.06)',
-                  transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                  '&:hover': {
-                    boxShadow: '0 4px 16px rgba(0, 0, 0, 0.08)',
-                  },
-                }}
-              >
-                <HotelMapPreview hotelName={hotel.name ?? ''} coordinates={[hotel.longitude, hotel.latitude]} />
-              </Box>
-            </Box>
+            <HotelMapPreview
+              hotelName={hotel.name ?? ''}
+              coordinates={[hotel.longitude, hotel.latitude]}
+              pointsOfInterest={hotel.pointsOfInterest}
+            />
           </Grid>
           <Grid size={{ xs: 12, md: 4 }} sx={{ order: { xs: 4, md: 4 } }}>
             {/* Amenities Preview */}

@@ -1,5 +1,5 @@
 // src/context/ChatContext.tsx
-import React, { createContext, useContext, useState, useCallback, ReactNode, useEffect, useRef } from 'react';
+import React, { createContext, useContext, useState, useCallback, ReactNode, useEffect, useRef, useMemo } from 'react';
 import { Chat, Message } from '../types/chat';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../auth/authContext';
@@ -11,6 +11,8 @@ interface ChatContextProps {
   chatId: string | undefined;
   setChats: React.Dispatch<React.SetStateAction<Chat[]>>;
   setIsFresh: React.Dispatch<React.SetStateAction<Set<string>>>;
+  markChatAsFresh: (chatId: string) => void;
+  markChatAsNotFresh: (chatId: string) => void;
 
   // ----- selected chat -----------------------------------------
   selectedChat?: Chat;
@@ -51,114 +53,89 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [messages, setMessages] = useState<Message[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [isFresh, setIsFresh] = useState<Set<string>>(new Set());
-  const [selectedChat, setSelectedChat] = useState<Chat | undefined>(undefined);
-  const selectedChatRef = useRef<Chat | undefined>(undefined);
-  const isNavigatingRef = useRef(false);
+  const isFreshRef = useRef<Set<string>>(new Set()); // Synchronous tracking for immediate checks
+  const previousChatIdRef = useRef<string | undefined>(undefined);
 
   const navigate = useNavigate();
   const { user } = useAuth();
 
-  // Keep ref in sync with state
-  useEffect(() => {
-    selectedChatRef.current = selectedChat;
-  }, [selectedChat]);
-
-  useEffect(() => {
-    // Skip if this is a programmatic navigation (state already set)
-    if (isNavigatingRef.current) {
-      isNavigatingRef.current = false;
-      return;
-    }
-
-    // Handle URL-driven navigation (refresh, direct link, back/forward)
-    if (!chatId) {
-      setSelectedChat(undefined);
-      setMessages([]);
-      return;
-    }
+  // Derive selectedChat from chatId and chats - URL is the single source of truth
+  const selectedChat = useMemo(() => {
+    if (!chatId) return undefined;
 
     const chat = chats.find(c => c.id === chatId);
 
     // If chat is not in user's chats, it might be a public/shared chat (only for non-logged-in users)
     if (!chat && !user?.id) {
-      const minimalChat: Chat = {
+      return {
         id: chatId,
         title: '', // Will be updated when messages load or stay as fallback
         createdAt: new Date().toISOString(),
         finishedAt: '',
         isPinned: false,
       };
+    }
 
-      // Clear messages when switching to a different chat (unless it's fresh)
-      if (selectedChatRef.current?.id !== chatId && !isFresh.has(chatId)) {
-        setMessages([]);
-      }
+    return chat;
+  }, [chatId, chats, user?.id]);
 
-      setSelectedChat(minimalChat);
+  // Clear messages when switching to a different chat
+  useEffect(() => {
+    // Don't clear if it's the same chat
+    if (previousChatIdRef.current === chatId) {
       return;
     }
 
-    // If chat not found and user is logged in, they don't have access to this chat
-    if (!chat && user?.id) {
-      setSelectedChat(undefined);
-      setMessages([]);
+    // Don't clear messages if this is a fresh chat (actively being created)
+    // Use ref for synchronous check since state updates are async
+    if (chatId && isFreshRef.current.has(chatId)) {
+      previousChatIdRef.current = chatId;
       return;
     }
 
-    // At this point, chat must be defined (type guard for TypeScript)
-    if (!chat) return;
-
-    // Clear messages when switching to a different chat (unless it's fresh)
-    if (selectedChatRef.current?.id !== chat.id && !isFresh.has(chat.id)) {
-      setMessages([]);
-    }
-
-    setSelectedChat(chat);
-  }, [chatId, chats, isFresh]);
+    // Clear messages when switching chats or going to home
+    setMessages([]);
+    previousChatIdRef.current = chatId;
+  }, [chatId]);
 
   const selectChat = useCallback(
     (chat: Chat) => {
-      // Set flag to prevent useEffect from running
-      isNavigatingRef.current = true;
-
-      // Clear messages if switching to a different chat (unless it's fresh)
-      if (selectedChatRef.current?.id !== chat.id && !isFresh.has(chat.id)) {
-        setMessages([]);
-      }
-
-      // Set selectedChat state
-      setSelectedChat(chat);
-
-      // Navigate to the chat
+      // Just navigate - let the URL change handle the rest
       navigate(`/chats/${chat.id}`, { replace: false });
     },
-    [navigate, isFresh],
+    [navigate],
   );
+
+  // Helper functions to manage isFresh state and ref synchronously
+  const markChatAsFresh = useCallback((chatId: string) => {
+    isFreshRef.current = new Set(isFreshRef.current).add(chatId);
+    setIsFresh(prev => new Set(prev).add(chatId));
+  }, []);
+
+  const markChatAsNotFresh = useCallback((chatId: string) => {
+    isFreshRef.current.delete(chatId);
+    setIsFresh(prev => {
+      const next = new Set(prev);
+      next.delete(chatId);
+      return next;
+    });
+  }, []);
 
   const createAndSelectNewChat = useCallback(async (): Promise<string> => {
     // Create new chat via API
     const newChat = await chatApi.createChat();
 
-    // Set flag to prevent useEffect from running
-    isNavigatingRef.current = true;
-
     // Add to chats array
     setChats(prev => [...prev, newChat]);
 
     // Mark as fresh (actively streaming)
-    setIsFresh(prev => new Set(prev).add(newChat.id));
+    markChatAsFresh(newChat.id);
 
-    // Clear messages for new chat
-    setMessages([]);
-
-    // Set as selected chat
-    setSelectedChat(newChat);
-
-    // Navigate to the new chat
+    // Navigate to the new chat - the useEffect will handle message clearing and previousChatIdRef
     navigate(`/chats/${newChat.id}`);
 
     return newChat.id;
-  }, [navigate]);
+  }, [navigate, markChatAsFresh]);
 
   // Load chats when user logs in, clear when user logs out
   useEffect(() => {
@@ -181,10 +158,10 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, [user?.id]);
 
   const deselectChat = useCallback(() => {
-    setSelectedChat(undefined);
     setMessages([]);
+    previousChatIdRef.current = undefined;
     navigate(`/`);
-  }, [navigate, setSelectedChat, setMessages]);
+  }, [navigate]);
 
   const appendMessages = useCallback((msgs: Message[]) => {
     setMessages(prev => [...prev, ...msgs]);
@@ -202,39 +179,32 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, []);
 
   const clear = () => {
-    setSelectedChat(undefined);
     setMessages([]);
     setChats([]);
+    previousChatIdRef.current = undefined;
   };
 
   // ----- Chat management methods ----------------------------------------
 
-  const pinChat = useCallback(
-    async (chatId: string, isPinned: boolean) => {
-      try {
-        await chatApi.togglePinChat(chatId, isPinned);
-        // Update local state
-        setChats(prev => prev.map(chat => (chat.id === chatId ? { ...chat, isPinned } : chat)));
-        // Update selected chat if it's the one being pinned
-        if (selectedChat?.id === chatId) {
-          setSelectedChat(prev => (prev ? { ...prev, isPinned } : prev));
-        }
-      } catch (error) {
-        console.error('Failed to pin/unpin chat', error);
-        throw error;
-      }
-    },
-    [selectedChat],
-  );
+  const pinChat = useCallback(async (chatId: string, isPinned: boolean) => {
+    try {
+      await chatApi.togglePinChat(chatId, isPinned);
+      // Update local state (selectedChat will update automatically via useMemo)
+      setChats(prev => prev.map(chat => (chat.id === chatId ? { ...chat, isPinned } : chat)));
+    } catch (error) {
+      console.error('Failed to pin/unpin chat', error);
+      throw error;
+    }
+  }, []);
 
   const deleteChat = useCallback(
-    async (chatId: string) => {
+    async (chatIdToDelete: string) => {
       try {
-        await chatApi.deleteChat(chatId);
+        await chatApi.deleteChat(chatIdToDelete);
         // Remove from local state
-        setChats(prev => prev.filter(chat => chat.id !== chatId));
+        setChats(prev => prev.filter(chat => chat.id !== chatIdToDelete));
         // If the deleted chat was selected, deselect it
-        if (selectedChat?.id === chatId) {
+        if (chatId === chatIdToDelete) {
           deselectChat();
         }
       } catch (error) {
@@ -242,26 +212,19 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         throw error;
       }
     },
-    [selectedChat, deselectChat],
+    [chatId, deselectChat],
   );
 
-  const renameChat = useCallback(
-    async (chatId: string, title: string) => {
-      try {
-        await chatApi.renameChat(chatId, title);
-        // Update local state
-        setChats(prev => prev.map(chat => (chat.id === chatId ? { ...chat, title } : chat)));
-        // Update selected chat if it's the one being renamed
-        if (selectedChat?.id === chatId) {
-          setSelectedChat(prev => (prev ? { ...prev, title } : prev));
-        }
-      } catch (error) {
-        console.error('Failed to rename chat', error);
-        throw error;
-      }
-    },
-    [selectedChat],
-  );
+  const renameChat = useCallback(async (chatId: string, title: string) => {
+    try {
+      await chatApi.renameChat(chatId, title);
+      // Update local state (selectedChat will update automatically via useMemo)
+      setChats(prev => prev.map(chat => (chat.id === chatId ? { ...chat, title } : chat)));
+    } catch (error) {
+      console.error('Failed to rename chat', error);
+      throw error;
+    }
+  }, []);
 
   return (
     <ChatContext.Provider
@@ -283,6 +246,8 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         isChatSelected: !!selectedChat,
         isFresh,
         setIsFresh,
+        markChatAsFresh,
+        markChatAsNotFresh,
         pinChat,
         deleteChat,
         renameChat,

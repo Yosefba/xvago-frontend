@@ -15,6 +15,8 @@ import { PaymentPage } from '../pages/PaymentPage';
  * Placed inside Routes so it has access to route params.
  */
 const ChatLayoutWrapper: React.FC = () => {
+  const location = useLocation();
+
   // Determine page title based on route
   const getPageTitle = () => {
     if (location.pathname.startsWith('/my-bookings')) {

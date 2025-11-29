@@ -22,6 +22,8 @@ export interface RateDto {
   freeCancellation: boolean;
   /** Detailed cancellation policy information. */
   cancellationPolicy: CancellationPolicyDto;
+  /** Whether child meals are not included in this rate. */
+  noChildMeal: boolean;
 }
 
 /** Frontend-friendly cancellation policy details */

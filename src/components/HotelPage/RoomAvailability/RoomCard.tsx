@@ -113,6 +113,7 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
                     <RateOption
                       bedding={rate.bedding}
                       showMeal={rate.showMeal}
+                      noChildMeal={rate.noChildMeal}
                       allotment={rate.allotment}
                       freeCancellation={rate.freeCancellation}
                       cancellationPolicy={rate.cancellationPolicy}
@@ -148,6 +149,7 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
                             <RateOption
                               bedding={rate.bedding}
                               showMeal={rate.showMeal}
+                              noChildMeal={rate.noChildMeal}
                               allotment={rate.allotment}
                               freeCancellation={rate.freeCancellation}
                               cancellationPolicy={rate.cancellationPolicy}

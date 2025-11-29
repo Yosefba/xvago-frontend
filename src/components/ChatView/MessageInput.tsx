@@ -28,7 +28,7 @@ export const MessageInput: React.FC = memo(() => {
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const abortControllerRef = useRef<AbortController | null>(null);
-  const { chatId, setChats, appendMessages, patchMessage, chats, setIsFresh, createAndSelectNewChat } = useChat();
+  const { chatId, setChats, appendMessages, patchMessage, markChatAsFresh, markChatAsNotFresh, createAndSelectNewChat } = useChat();
 
   // Autocomplete hook with debouncing
   const { suggestions, isLoading: autoLoading, clearSuggestions } = useAutocomplete(text);
@@ -95,7 +95,7 @@ export const MessageInput: React.FC = memo(() => {
       }
     }
     targetChatId = targetChatId || chatId!;
-    setIsFresh(prev => new Set(prev).add(targetChatId));
+    markChatAsFresh(targetChatId);
 
     // ----- 2️⃣ Optimistically add the **user** message --------------------
     const userMessage = {
@@ -157,12 +157,15 @@ export const MessageInput: React.FC = memo(() => {
     } catch (e) {
       console.error('❌ Streaming error', e);
     } finally {
-      !isNewChat && setChats(chats.map(c => (c.id === targetChatId ? { ...c, finishedAt: new Date().toISOString() } : c)));
+      // Update finishedAt timestamp for existing chats
+      if (!isNewChat) {
+        setChats(prev => prev.map(c => (c.id === targetChatId ? { ...c, finishedAt: new Date().toISOString() } : c)));
+      }
       setSending(false);
       abortControllerRef.current = null;
-      setIsFresh(prev => new Set(prev).difference(new Set([targetChatId])));
+      markChatAsNotFresh(targetChatId);
     }
-  }, [text, chatId, createAndSelectNewChat, appendMessages, patchMessage, chats, setChats, setIsFresh, clearSuggestions]);
+  }, [text, chatId, createAndSelectNewChat, appendMessages, patchMessage, setChats, markChatAsFresh, markChatAsNotFresh, clearSuggestions]);
 
   /** --------------------------------------------------------------
    *  Press Enter (without Shift) → send
@@ -203,7 +206,7 @@ export const MessageInput: React.FC = memo(() => {
         }
       }
       targetChatId = targetChatId || chatId!;
-      setIsFresh(prev => new Set(prev).add(targetChatId));
+      markChatAsFresh(targetChatId);
 
       // ----- 2️⃣ Add placeholder for user message (will be updated with transcription)
       const userId = uuidv4();
@@ -278,13 +281,16 @@ export const MessageInput: React.FC = memo(() => {
       } catch (e) {
         console.error('❌ Voice streaming error', e);
       } finally {
-        !isNewChat && setChats(chats.map(c => (c.id === targetChatId ? { ...c, finishedAt: new Date().toISOString() } : c)));
+        // Update finishedAt timestamp for existing chats
+        if (!isNewChat) {
+          setChats(prev => prev.map(c => (c.id === targetChatId ? { ...c, finishedAt: new Date().toISOString() } : c)));
+        }
         setSending(false);
         abortControllerRef.current = null;
-        setIsFresh(prev => new Set(prev).difference(new Set([targetChatId])));
+        markChatAsNotFresh(targetChatId);
       }
     },
-    [chatId, createAndSelectNewChat, appendMessages, patchMessage, chats, setChats, setIsFresh],
+    [chatId, createAndSelectNewChat, appendMessages, patchMessage, setChats, markChatAsFresh, markChatAsNotFresh],
   );
 
   /** --------------------------------------------------------------
