@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Avatar, Box, IconButton, Menu, MenuItem, Tooltip, Typography, useTheme } from '@mui/material';
-import { Logout, MoreHoriz } from '@mui/icons-material';
+import { Logout, MoreHoriz, Settings } from '@mui/icons-material';
 import { useAuth } from '../../auth/authContext';
+import { UserSettingsDialog } from '../Profile/UserSettingsDialog';
 
 interface UserMenuProps {
   /** When true, shows full layout with name; when false, shows just avatar */
@@ -16,6 +17,7 @@ export const UserMenu: React.FC<UserMenuProps> = ({ isExpanded = true, size = 's
   const theme = useTheme();
   const { user, logout } = useAuth();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [settingsDialogOpen, setSettingsDialogOpen] = useState(false);
   const open = Boolean(anchorEl);
 
   if (!user) return null;
@@ -25,6 +27,11 @@ export const UserMenu: React.FC<UserMenuProps> = ({ isExpanded = true, size = 's
   };
 
   const handleMenuClose = () => {
+    setAnchorEl(null);
+  };
+
+  const handleOpenSettings = () => {
+    setSettingsDialogOpen(true);
     setAnchorEl(null);
   };
 
@@ -97,11 +104,20 @@ export const UserMenu: React.FC<UserMenuProps> = ({ isExpanded = true, size = 's
           },
         }}
       >
+        <MenuItem onClick={handleOpenSettings}>
+          <Settings fontSize="small" sx={{ mr: 1 }} />
+          Settings
+        </MenuItem>
         <MenuItem onClick={handleLogout}>
           <Logout fontSize="small" sx={{ mr: 1 }} />
           Logout
         </MenuItem>
       </Menu>
+
+      <UserSettingsDialog
+        open={settingsDialogOpen}
+        onClose={() => setSettingsDialogOpen(false)}
+      />
     </>
   );
 };

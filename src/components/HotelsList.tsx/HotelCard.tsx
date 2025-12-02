@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { Card, CardContent, Box, Typography, IconButton, Chip, Paper, Button } from '@mui/material';
+import { Card, CardContent, Box, Typography, IconButton, Chip, Paper, Button, Rating } from '@mui/material';
 import { Heart, ChevronLeft, ChevronRight, Wifi, Car, Utensils, Accessibility, User } from 'lucide-react';
 import { HotelDto } from '../../types/searchResultDto';
 import HotelImageGallery from './HotelImageGallery';
@@ -49,7 +49,7 @@ export const HotelCard = memo(
           borderRadius: 6,
           mx: 1,
           borderColor: t => t.palette.divider,
-          height: { xs: 'auto', md: 355 },
+          height: { xs: 'auto', md: 320 },
           background: 'linear-gradient(to bottom, #ffffff 0%, #fafafa 100%)',
           transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
           position: 'relative',
@@ -73,11 +73,15 @@ export const HotelCard = memo(
               <Box sx={{ flex: 1 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}>
                   {[...Array(hotel.starRating)].map((_, i) => (
-                    <Typography key={i} sx={{ color: 'primary.main', fontSize: '1.1rem', textShadow: '0 1px 2px rgba(59, 130, 246, 0.3)' }}>
+                    <Typography
+                      key={i}
+                      sx={{ color: '#FF8C00', fontSize: { xs: 16, sm: 18 }, textShadow: '0 1px 2px rgba(59, 130, 246, 0.3)' }}
+                    >
                       ★
                     </Typography>
                   ))}
                 </Box>
+
                 <Typography variant="h6" sx={{ fontWeight: 700, color: '#0f172a', mb: 0.5, letterSpacing: '-0.01em' }}>
                   {hotel.name}
                 </Typography>

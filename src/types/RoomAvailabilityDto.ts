@@ -7,6 +7,10 @@ export interface RoomDto {
   rates: RateDto[];
   images: string[];
   bathroom: string;
+  /** Room amenities (original values) */
+  roomAmenities: string[];
+  /** Translated room amenities for display */
+  showRoomAmenities: Array<{ value: string; name: string }>;
 }
 
 export interface RateDto {

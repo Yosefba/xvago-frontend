@@ -1,9 +1,8 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, lazy, Suspense } from 'react';
 import { Box, Typography, Grid, Card, Button, Divider, Skeleton, Rating, useTheme } from '@mui/material';
 
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { getHotelPage, getRoomAvailability } from '../../api/hotelApi';
-import HotelMapPreview from './Maps/MapboxLocationMap';
 import { HotelPageDto } from '../../types/hotelPageDto';
 import ImageGallery from './ImageGallery';
 import HotelPageHeader from './HotelPageHeader';
@@ -17,6 +16,9 @@ import DatePicker from './DatePicker';
 import { useSearch } from '../../context/SearchContext';
 import { AdaptiveDatePicker, AdaptiveOccupancyPicker } from '../HotelSearchBox';
 import HotelMetapolicies from './HotelMetapolicies';
+
+// Lazy load the map component to reduce initial bundle size
+const HotelMapPreview = lazy(() => import('./Maps/MapboxLocationMap'));
 
 interface HotelPageProps {
   onBack?: () => void;
@@ -196,7 +198,7 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBook }) => {
           py: { xs: 2, md: 8 },
         }}
       >
-        <Grid container spacing={{ xs: 2, md: 3 }}>
+        <Grid container spacing={{ xs: 2, md: 2 }} sx={{ alignItems: 'stretch' }}>
           {/* Hotel Media - Full Width */}
           <Grid
             size={{ xs: 12 }}
@@ -238,40 +240,33 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBook }) => {
             <HotelDescription description={hotel?.description} />
           </Grid>
 
-          {/*  Map */}
-          <Grid size={{ xs: 12, md: 4 }} sx={{ order: { xs: 4, md: 3 } }}>
-            <HotelMapPreview
-              hotelName={hotel.name ?? ''}
-              coordinates={[hotel.longitude, hotel.latitude]}
-              pointsOfInterest={hotel.pointsOfInterest}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, md: 4 }} sx={{ order: { xs: 4, md: 4 } }}>
-            {/* Amenities Preview */}
+          {/* Amenities Preview */}
+          <Grid size={{ xs: 12, md: 3 }} sx={{ order: { xs: 4, md: 3 } }}>
             {hotel?.amenities && hotel.amenities.length > 0 && (
               <Box
                 sx={{
                   p: 2.5,
                   borderRadius: { xs: 0, md: 3 },
-                  border: '1px solid rgba(0, 0, 0, 0.05)',
-                  backgroundColor: '#ffffff',
-                  boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)',
+                  border: '1px solid',
+                  borderColor: 'divider',
                   transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                  height: '100%',
+                  display: 'flex',
+                  flexDirection: 'column',
                 }}
               >
                 <Typography
-                  variant="subtitle1"
+                  variant="h5"
                   sx={{
                     fontWeight: 600,
                     mb: 1.5,
                     color: '#1f2937',
-                    fontSize: '0.95rem',
                     letterSpacing: '-0.003em',
                   }}
                 >
                   Popular amenities
                 </Typography>
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25, mb: 2 }}>
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25, my: 1.5, flex: 1 }}>
                   {getPreviewAmenities(hotel?.amenities || []).map((amenity, index) => {
                     const Icon = getAmenityIcon(amenity);
                     return (
@@ -330,6 +325,26 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBook }) => {
                 </Button>
               </Box>
             )}
+          </Grid>
+
+          {/*  Map */}
+          <Grid size={{ xs: 12, md: 5 }} sx={{ order: { xs: 4, md: 4 } }}>
+            <Box sx={{ height: '100%' }}>
+              <Suspense fallback={
+                <Skeleton
+                  variant="rectangular"
+                  width="100%"
+                  height="100%"
+                  sx={{ backgroundColor: '#fafafa', minHeight: 300, borderRadius: { xs: 0, md: 3 } }}
+                />
+              }>
+                <HotelMapPreview
+                  hotelName={hotel.name ?? ''}
+                  coordinates={[hotel.longitude, hotel.latitude]}
+                  pointsOfInterest={hotel.pointsOfInterest}
+                />
+              </Suspense>
+            </Box>
           </Grid>
           <Grid size={{ xs: 12 }} sx={{ order: { xs: 4, md: 4 } }} ref={roomsRef}>
             <Box
@@ -432,7 +447,7 @@ const HotelPageSkeleton: React.FC = () => {
           py: { xs: 2, md: 8 },
         }}
       >
-        <Grid container spacing={{ xs: 2, md: 3 }}>
+        <Grid container spacing={{ xs: 2, md: 3 }} sx={{ alignItems: 'stretch' }}>
           {/* Hotel Media & Header - Full Width */}
           <Grid size={{ xs: 12 }} sx={{ order: { xs: 1, md: 1 } }}>
             {/* Image Gallery Skeleton */}
@@ -489,21 +504,8 @@ const HotelPageSkeleton: React.FC = () => {
             </Box>
           </Grid>
 
-          {/* Map Preview */}
-          <Grid size={{ xs: 12, md: 4 }} sx={{ order: { xs: 4, md: 3 } }}>
-            <Box
-              sx={{
-                borderRadius: { xs: 0, md: 3 },
-                overflow: 'hidden',
-                boxShadow: '0 2px 12px rgba(0, 0, 0, 0.06)',
-              }}
-            >
-              <Skeleton variant="rectangular" width="100%" height={300} sx={{ backgroundColor: '#fafafa' }} />
-            </Box>
-          </Grid>
-
           {/* Amenities Preview Card */}
-          <Grid size={{ xs: 12, md: 4 }} sx={{ order: { xs: 4, md: 4 } }}>
+          <Grid size={{ xs: 12, md: 4 }} sx={{ order: { xs: 4, md: 3 } }}>
             <Box
               sx={{
                 p: 2.5,
@@ -511,16 +513,35 @@ const HotelPageSkeleton: React.FC = () => {
                 border: '1px solid rgba(0, 0, 0, 0.05)',
                 backgroundColor: '#ffffff',
                 boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)',
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
               }}
             >
               <Skeleton variant="text" width={160} height={24} sx={{ mb: 1.5, borderRadius: 1, backgroundColor: '#fafafa' }} />
-              {[1, 2, 3, 4, 5].map(i => (
-                <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 1.25 }}>
-                  <Skeleton variant="circular" width={20} height={20} sx={{ flexShrink: 0, backgroundColor: '#fafafa' }} />
-                  <Skeleton variant="text" width={`${60 + i * 5}%`} height={18} sx={{ borderRadius: 1, backgroundColor: '#fafafa' }} />
-                </Box>
-              ))}
-              <Skeleton variant="rectangular" width="100%" height={40} sx={{ borderRadius: 2, backgroundColor: '#fafafa', mt: 2 }} />
+              <Box sx={{ flex: 1, mb: 2 }}>
+                {[1, 2, 3, 4, 5].map(i => (
+                  <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 1.25 }}>
+                    <Skeleton variant="circular" width={20} height={20} sx={{ flexShrink: 0, backgroundColor: '#fafafa' }} />
+                    <Skeleton variant="text" width={`${60 + i * 5}%`} height={18} sx={{ borderRadius: 1, backgroundColor: '#fafafa' }} />
+                  </Box>
+                ))}
+              </Box>
+              <Skeleton variant="rectangular" width="100%" height={40} sx={{ borderRadius: 2, backgroundColor: '#fafafa' }} />
+            </Box>
+          </Grid>
+
+          {/* Map Preview */}
+          <Grid size={{ xs: 12, md: 4 }} sx={{ order: { xs: 4, md: 4 } }}>
+            <Box
+              sx={{
+                borderRadius: { xs: 0, md: 3 },
+                overflow: 'hidden',
+                boxShadow: '0 2px 12px rgba(0, 0, 0, 0.06)',
+                height: '100%',
+              }}
+            >
+              <Skeleton variant="rectangular" width="100%" height="100%" sx={{ backgroundColor: '#fafafa', minHeight: 300 }} />
             </Box>
           </Grid>
 

@@ -10,6 +10,7 @@ import { PropertyTypeFilter } from './PropertyTypeFilter';
 import { MealPlanFilter } from './MealPlanFilter';
 import { AmenitiesFilter } from './AmenitiesFilter';
 import { FreeCancellationFilter } from './FreeCancellationFilter';
+import { Filter } from 'lucide-react';
 
 interface FilterSidebarProps {
   filters: HotelFilters;
@@ -55,14 +56,13 @@ export const FilterSidebar = memo(function FilterSidebar({
         p: 3,
         position: 'relative',
         borderRadius: 0,
-        backgroundColor: theme => theme.palette.background.default,
       }}
     >
       {/* Header */}
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <FilterListIcon />
-          <Typography variant="h6" fontWeight={600}>
+          <Filter />
+          <Typography variant="h6" fontWeight={600} color={'text.primary'}>
             Filters
           </Typography>
           {activeFilterCount > 0 && (

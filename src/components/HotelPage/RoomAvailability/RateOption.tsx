@@ -42,10 +42,9 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
             gap: { xs: 2.5, sm: 3 },
             p: { xs: 2.5, md: 3 },
             backgroundColor: '#ffffff',
-            borderRadius: 2.5,
-            border: '1.5px solid',
-            borderColor: isHovered ? '#d4d4d8' : '#e4e4e7',
-            boxShadow: isHovered ? '0 4px 16px rgba(0, 0, 0, 0.06)' : '0 1px 3px rgba(0, 0, 0, 0.02)',
+            borderRadius: 4,
+            border: '1px solid',
+            borderColor: 'divider',
             transition: 'all 0.3s cubic-bezier(0.22, 0.61, 0.36, 1)',
             overflow: 'hidden',
           }}
@@ -125,12 +124,7 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.3, delay: 0.15 }}
                 >
-                  <Tooltip
-                    title={noChildMeal ? 'Child meals not included' : ''}
-                    arrow
-                    placement="top"
-                    disableHoverListener={!noChildMeal}
-                  >
+                  <Tooltip title={noChildMeal ? 'Child meals not included' : ''} arrow placement="top" disableHoverListener={!noChildMeal}>
                     <Box
                       sx={{
                         display: 'inline-flex',
@@ -154,9 +148,7 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
                       >
                         {showMeal}
                       </Typography>
-                      {noChildMeal && (
-                        <AlertCircle size={13} style={{ color: '#f59e0b', strokeWidth: 2.5 }} />
-                      )}
+                      {noChildMeal && <AlertCircle size={13} style={{ color: '#f59e0b', strokeWidth: 2.5 }} />}
                     </Box>
                   </Tooltip>
                 </motion.div>

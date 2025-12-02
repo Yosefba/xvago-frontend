@@ -54,8 +54,12 @@ const HotelInfo = ({ booking }: { booking: Booking }) => {
       </Typography>
 
       {booking.hotel.starRating > 0 && (
-        <Box sx={{ mb: 1.5 }}>
-          <Rating value={booking.hotel.starRating} readOnly size="small" />
+        <Box sx={{ mb: 1.5, flexDirection: 'row', display: 'flex' }}>
+          {[...Array(booking.hotel.starRating)].map((_, i) => (
+            <Typography key={i} sx={{ color: '#FF8C00', fontSize: { xs: 16, sm: 20 }, textShadow: '0 1px 2px rgba(59, 130, 246, 0.3)' }}>
+              ★
+            </Typography>
+          ))}
         </Box>
       )}
 

@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Card, CardContent, Typography, Dialog, DialogContent, Box, Button, useTheme, useMediaQuery } from '@mui/material';
+import { Card, CardContent, Typography, Dialog, DialogContent, Box, Button, useTheme, useMediaQuery, IconButton } from '@mui/material';
 import Map, { Marker } from 'react-map-gl/mapbox';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
+import CloseIcon from '@mui/icons-material/Close';
 import { Drawer } from 'vaul';
 
 // Replace with your Mapbox API key
@@ -131,25 +132,29 @@ const HotelMapPreview: React.FC<HotelMapPreviewProps> = ({ coordinates, pointsOf
   return (
     <>
       {/* Main Card with Desktop/Mobile Layout */}
-      <Card>
-        <CardContent sx={{ p: 2.5 }}>
+      <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column', borderRadius: { xs: 0, md: 3 }, borderColor: 'divider' }}>
+        <CardContent sx={{ p: 2.5, flex: 1, display: 'flex', flexDirection: 'column' }}>
           <Box
             sx={{
               display: 'flex',
               flexDirection: { xs: 'column', md: 'row' },
               gap: 3,
+              flex: 1,
             }}
           >
             {/* POIs Section - Desktop: left, Mobile: top */}
             {hasPointsOfInterest && (
               <Box
                 sx={{
-                  flex: { xs: '1 1 auto', md: '0 0 50%' },
+                  flex: { xs: '1 1 auto', md: '2 1 0' },
                   order: { xs: 2, md: 1 },
+                  minWidth: 0,
+                  maxWidth: { xs: '100%', md: '300px' },
+                  maxHeight: { xs: 'none', md: 300 },
                 }}
               >
                 <Typography
-                  variant="subtitle1"
+                  variant="h5"
                   sx={{
                     fontWeight: 600,
                     mb: 1.5,
@@ -163,6 +168,7 @@ const HotelMapPreview: React.FC<HotelMapPreviewProps> = ({ coordinates, pointsOf
                   sx={{
                     maxHeight: { xs: 'none', md: 300 },
                     overflow: 'hidden',
+                    my: 2,
                   }}
                 >
                   <PoiList pois={getLimitedPois()} />
@@ -179,15 +185,20 @@ const HotelMapPreview: React.FC<HotelMapPreviewProps> = ({ coordinates, pointsOf
             {/* Map Section - Desktop: right, Mobile: bottom */}
             <Box
               sx={{
-                flex: { xs: '1 1 auto', md: hasPointsOfInterest ? '0 1 50%' : '1 1 auto' },
+                flex: { xs: '1 1 auto', md: '1 1 0' },
                 order: { xs: 1, md: 2 },
+                display: 'flex',
+                flexDirection: 'column',
+                minWidth: { xs: 0, md: hasPointsOfInterest ? '125px' : 0 },
+                minHeight: { xs: '200px', md: 0 },
               }}
             >
               <Box
                 onClick={() => setMapDialogOpen(true)}
                 sx={{
-                  height: { xs: 200, md: '100%' },
-                  borderRadius: 2,
+                  height: { xs: '200px', md: '100%' },
+                  flex: 1,
+                  borderRadius: 4,
                   overflow: 'hidden',
                   border: `1px solid ${theme.palette.divider}`,
                   cursor: 'pointer',
@@ -314,6 +325,23 @@ const HotelMapPreview: React.FC<HotelMapPreviewProps> = ({ coordinates, pointsOf
       >
         <DialogContent sx={{ padding: 0, height: '100%' }}>
           <Box sx={{ height: '100%', position: 'relative' }}>
+            <IconButton
+              onClick={() => setMapDialogOpen(false)}
+              sx={{
+                position: 'absolute',
+                top: 16,
+                right: 16,
+                zIndex: 1,
+                backgroundColor: theme.palette.background.paper,
+                boxShadow: theme.shadows[2],
+                '&:hover': {
+                  backgroundColor: theme.palette.background.paper,
+                  boxShadow: theme.shadows[4],
+                },
+              }}
+            >
+              <CloseIcon />
+            </IconButton>
             <Map
               initialViewState={{
                 longitude: lng,

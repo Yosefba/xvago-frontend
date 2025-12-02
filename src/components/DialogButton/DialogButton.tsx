@@ -320,14 +320,13 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
                 backdropFilter: 'blur(8px)',
                 color: 'text.primary',
                 border: '1px solid',
-                borderColor: 'rgba(0, 0, 0, 0.08)',
-                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
+                borderColor: 'divider',
+                boxShadow: 2,
                 transition: 'all 0.2s ease-in-out',
                 '&:hover': {
                   backgroundColor: 'rgba(255, 255, 255, 0.95)',
                   borderColor: 'rgba(0, 0, 0, 0.12)',
-                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.08)',
-                  transform: 'translateY(-1px)',
+                  boxShadow: 3,
                 },
                 '&:active': {
                   transform: 'translateY(0)',
@@ -349,9 +348,9 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
               backdropFilter: 'blur(8px)',
               px: 2.5,
               py: 0.75,
-              borderRadius: 2,
+              borderRadius: 3,
               border: '1px solid',
-              borderColor: 'rgba(0, 0, 0, 0.08)',
+              borderColor: 'divider',
               boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
               maxWidth: { xs: '60%', sm: '50%', md: '40%' },
             }}
@@ -374,7 +373,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
             </Box>
           </Box>
 
-          {viewState === 'payment' || (viewState === 'detail' && !isMobile) || (viewState === 'list' && isMobile) ? (
+          {viewState === 'payment' || (viewState === 'detail' && !isMobile) || viewState === 'list' ? (
             <IconButton
               onClick={handleClose}
               sx={{
@@ -383,14 +382,13 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
                 backdropFilter: 'blur(8px)',
                 color: 'text.primary',
                 border: '1px solid',
-                borderColor: 'rgba(0, 0, 0, 0.08)',
-                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
+                borderColor: 'divider',
+                boxShadow: 2,
                 transition: 'all 0.2s ease-in-out',
                 '&:hover': {
                   backgroundColor: 'rgba(255, 255, 255, 0.95)',
                   borderColor: 'rgba(0, 0, 0, 0.12)',
-                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.08)',
-                  transform: 'translateY(-1px)',
+                  boxShadow: 3,
                 },
                 '&:active': {
                   transform: 'translateY(0)',

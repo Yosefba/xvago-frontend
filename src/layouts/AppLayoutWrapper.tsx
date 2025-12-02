@@ -1,14 +1,24 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { Route, Routes, useLocation, Outlet } from 'react-router-dom';
 import { MainLayout } from './MainLayout';
 import { ChatProvider } from '../context/ChatContext';
-import ChatPage from '../pages/ChatPage';
-import { MyBookingsPage } from '../pages/MyBookingsPage';
-import { MyFavoritesPage } from '../pages/MyFavoritesPage';
 import { ProtectedRoute } from '../components/ProtectedRoute/ProtectedRoute';
-import HotelPage from '../components/HotelPage/HotelPage';
-import { RegionSearchPage } from '../pages/RegionSearchPage';
-import { PaymentPage } from '../pages/PaymentPage';
+import { Box, CircularProgress } from '@mui/material';
+
+// Lazy load page components for better code splitting
+const ChatPage = lazy(() => import('../pages/ChatPage'));
+const MyBookingsPage = lazy(() => import('../pages/MyBookingsPage').then(m => ({ default: m.MyBookingsPage })));
+const MyFavoritesPage = lazy(() => import('../pages/MyFavoritesPage').then(m => ({ default: m.MyFavoritesPage })));
+const HotelPage = lazy(() => import('../components/HotelPage/HotelPage'));
+const RegionSearchPage = lazy(() => import('../pages/RegionSearchPage').then(m => ({ default: m.RegionSearchPage })));
+const PaymentPage = lazy(() => import('../pages/PaymentPage').then(m => ({ default: m.PaymentPage })));
+
+// Loading fallback component
+const PageLoader = () => (
+  <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+    <CircularProgress />
+  </Box>
+);
 
 /**
  * Wrapper component that provides ChatContext to all chat routes.
@@ -30,7 +40,9 @@ const ChatLayoutWrapper: React.FC = () => {
   return (
     <ChatProvider>
       <MainLayout pageTitle={getPageTitle()}>
-        <Outlet />
+        <Suspense fallback={<PageLoader />}>
+          <Outlet />
+        </Suspense>
       </MainLayout>
     </ChatProvider>
   );

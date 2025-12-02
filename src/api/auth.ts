@@ -1,6 +1,7 @@
 // src/api/auth.ts
 import axios, { AxiosError } from "axios";
 import { AuthResponse, GooglePayload, LoginPayload, SignUpPayload } from "../components/AuthForm/types";
+import { User } from "../auth/authContext";
 
 /**
  * Centralised axios instance – you can add interceptors (e.g. refresh token)
@@ -57,6 +58,14 @@ export const completeSignup = async (
     firstName,
     lastName,
   });
+  return data;
+};
+
+/** ----------------- PROFILE UPDATE ----------------- */
+export const updateProfile = async (
+  profileData: Partial<Pick<User, 'firstName' | 'lastName' | 'phone'>>
+): Promise<User> => {
+  const { data } = await api.put<User>("/api/auth/profile", profileData);
   return data;
 };
 

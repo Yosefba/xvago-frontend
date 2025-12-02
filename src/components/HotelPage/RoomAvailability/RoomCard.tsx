@@ -12,12 +12,13 @@ interface RoomCardProps {
   bathroom?: string;
   images?: string[];
   rates: RateDto[];
+  showRoomAmenities?: Array<{ value: string; name: string }>;
   onBook?: (hash: string, roomName: string, price: string) => void;
   index: number;
 }
 
 export const RoomCard: React.FC<RoomCardProps> = React.memo(
-  ({ roomName, bathroom, images, rates, onBook, index }) => {
+  ({ roomName, bathroom, images, rates, showRoomAmenities, onBook, index }) => {
     const [isExpanded, setIsExpanded] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
     const hasImages = images && images.length > 0;
@@ -73,7 +74,7 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
             <Box sx={{ px: { xs: 2, md: 3 }, py: { xs: 3, md: 1 } }}>
               {/* Header with multiple rates badge */}
               <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', mb: 0.5 }}>
-                <RoomInfo roomName={roomName} bathroom={bathroom} />
+                <RoomInfo roomName={roomName} bathroom={bathroom} showRoomAmenities={showRoomAmenities} />
 
                 {rates.length > 1 && (
                   <motion.div
@@ -210,6 +211,7 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
       prevProps.bathroom === nextProps.bathroom &&
       prevProps.images === nextProps.images &&
       prevProps.rates === nextProps.rates &&
+      prevProps.showRoomAmenities === nextProps.showRoomAmenities &&
       prevProps.onBook === nextProps.onBook &&
       prevProps.index === nextProps.index
     );

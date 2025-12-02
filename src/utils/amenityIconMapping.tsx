@@ -1,5 +1,37 @@
-import { lazy, Suspense, ComponentType } from 'react';
+import { Suspense, ComponentType } from 'react';
 import { Loader2 } from 'lucide-react';
+import {
+  Dumbbell,
+  Waves,
+  Flower2,
+  Briefcase,
+  Users,
+  Bell,
+  Sparkles,
+  Accessibility,
+  AlarmSmoke,
+  Utensils,
+  GlassWater,
+  Coffee,
+  Refrigerator,
+  Bus,
+  Car,
+  Plane,
+  BatteryCharging,
+  Wifi,
+  Tv,
+  Snowflake,
+  Lock,
+  Trophy,
+  Umbrella,
+  TreePine,
+  Music,
+  Shirt,
+  ConciergeBell,
+  Shield,
+  HeartPulse,
+  Star,
+} from 'lucide-react';
 
 // Fallback component for loading
 const LoadingFallback = () => <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />;
@@ -14,54 +46,53 @@ const getAmenityIcon = (amenity: string) => {
   };
 };
 
-// Lazy-loaded icon imports
 const iconImports = {
   // Building & Facilities
-  Gym: lazy(() => import('lucide-react').then(mod => ({ default: mod.Dumbbell }))),
-  Pool: lazy(() => import('lucide-react').then(mod => ({ default: mod.Waves }))),
-  Spa: lazy(() => import('lucide-react').then(mod => ({ default: mod.Flower2 }))),
-  Business: lazy(() => import('lucide-react').then(mod => ({ default: mod.Briefcase }))),
-  Conference: lazy(() => import('lucide-react').then(mod => ({ default: mod.Users }))),
+  Gym: Dumbbell,
+  Pool: Waves,
+  Spa: Flower2,
+  Business: Briefcase,
+  Conference: Users,
 
   // Rooms & Accommodation
-  RoomService: lazy(() => import('lucide-react').then(mod => ({ default: mod.Bell }))),
-  Cleaning: lazy(() => import('lucide-react').then(mod => ({ default: mod.Sparkles }))),
-  Family: lazy(() => import('lucide-react').then(mod => ({ default: mod.Users }))),
-  Accessibility: lazy(() => import('lucide-react').then(mod => ({ default: mod.Accessibility }))),
-  NonSmoking: lazy(() => import('lucide-react').then(mod => ({ default: mod.AlarmSmoke }))),
+  RoomService: Bell,
+  Cleaning: Sparkles,
+  Family: Users,
+  Accessibility: Accessibility,
+  NonSmoking: AlarmSmoke,
 
   // Food & Drink
-  Restaurant: lazy(() => import('lucide-react').then(mod => ({ default: mod.Utensils }))),
-  Bar: lazy(() => import('lucide-react').then(mod => ({ default: mod.GlassWater }))),
-  Breakfast: lazy(() => import('lucide-react').then(mod => ({ default: mod.Coffee }))),
-  Kitchen: lazy(() => import('lucide-react').then(mod => ({ default: mod.Refrigerator }))),
+  Restaurant: Utensils,
+  Bar: GlassWater,
+  Breakfast: Coffee,
+  Kitchen: Refrigerator,
 
   // Transportation
-  Shuttle: lazy(() => import('lucide-react').then(mod => ({ default: mod.Bus }))),
-  Parking: lazy(() => import('lucide-react').then(mod => ({ default: mod.Car }))),
-  Airport: lazy(() => import('lucide-react').then(mod => ({ default: mod.Plane }))),
-  EVCharging: lazy(() => import('lucide-react').then(mod => ({ default: mod.BatteryCharging }))),
+  Shuttle: Bus,
+  Parking: Car,
+  Airport: Plane,
+  EVCharging: BatteryCharging,
 
   // Technology
-  WiFi: lazy(() => import('lucide-react').then(mod => ({ default: mod.Wifi }))),
-  TV: lazy(() => import('lucide-react').then(mod => ({ default: mod.Tv }))),
-  AirConditioning: lazy(() => import('lucide-react').then(mod => ({ default: mod.Snowflake }))),
-  Safe: lazy(() => import('lucide-react').then(mod => ({ default: mod.Lock }))),
+  WiFi: Wifi,
+  TV: Tv,
+  AirConditioning: Snowflake,
+  Safe: Lock,
 
   // Recreation
-  Sports: lazy(() => import('lucide-react').then(mod => ({ default: mod.Trophy }))),
-  Beach: lazy(() => import('lucide-react').then(mod => ({ default: mod.Umbrella }))),
-  Garden: lazy(() => import('lucide-react').then(mod => ({ default: mod.TreePine }))),
-  Entertainment: lazy(() => import('lucide-react').then(mod => ({ default: mod.Music }))),
+  Sports: Trophy,
+  Beach: Umbrella,
+  Garden: TreePine,
+  Entertainment: Music,
 
   // Services
-  Laundry: lazy(() => import('lucide-react').then(mod => ({ default: mod.Shirt }))),
-  Concierge: lazy(() => import('lucide-react').then(mod => ({ default: mod.ConciergeBell }))),
-  Security: lazy(() => import('lucide-react').then(mod => ({ default: mod.Shield }))),
-  Medical: lazy(() => import('lucide-react').then(mod => ({ default: mod.HeartPulse }))),
+  Laundry: Shirt,
+  Concierge: ConciergeBell,
+  Security: Shield,
+  Medical: HeartPulse,
 
   // Default
-  Default: lazy(() => import('lucide-react').then(mod => ({ default: mod.Star }))),
+  Default: Star,
 };
 
 // Amenity to icon mapping

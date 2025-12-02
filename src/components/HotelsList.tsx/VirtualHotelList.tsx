@@ -17,7 +17,7 @@ interface VirtualHotelListProps {
   sx: any;
 }
 
-const DESKTOP_ITEM_SIZE = 353;
+const DESKTOP_ITEM_SIZE = 320;
 const MOBILE_ITEM_SIZE = 600;
 const OVERSCAN = 5;
 const SCROLL_THRESHOLD = 800;

@@ -100,6 +100,7 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ hid, checkIn
             bathroom={room.bathroom}
             images={room.images}
             rates={room.rates}
+            showRoomAmenities={room.showRoomAmenities}
             onBook={onBook}
             index={roomIndex}
           />

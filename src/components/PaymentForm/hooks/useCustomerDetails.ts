@@ -1,4 +1,5 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
+import { useAuth } from '../../../auth/authContext';
 
 export interface CustomerDetails {
   firstName: string;
@@ -23,6 +24,7 @@ interface UseCustomerDetailsReturn {
  * Custom hook to manage customer details state and locking behavior
  */
 export const useCustomerDetails = (): UseCustomerDetailsReturn => {
+  const { user } = useAuth();
   const [customerDetails, setCustomerDetails] = useState<CustomerDetails>({
     firstName: '',
     lastName: '',
@@ -31,6 +33,19 @@ export const useCustomerDetails = (): UseCustomerDetailsReturn => {
     nationality: '',
     nationalityName: '',
   });
+
+  // Autofill form with user details when user is logged in
+  useEffect(() => {
+    if (user) {
+      setCustomerDetails(prev => ({
+        ...prev,
+        firstName: user.firstName || prev.firstName,
+        lastName: user.lastName || prev.lastName,
+        email: user.email || prev.email,
+        phone: user.phone || prev.phone,
+      }));
+    }
+  }, [user]);
 
   const [isDetailsLocked, setIsDetailsLocked] = useState(false);
   const [resetTrigger, setResetTrigger] = useState(0);

@@ -89,7 +89,7 @@ export function FavoriteHotelCard({ favorite, onRemove }: FavoriteHotelCardProps
                 key={i}
                 sx={{
                   fontSize: 18,
-                  color: 'primary.main',
+                  color: '#FF8C00',
                 }}
               />
             ))}

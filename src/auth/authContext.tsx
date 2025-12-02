@@ -15,6 +15,7 @@ export interface User {
   email: string;
   firstName: string;
   lastName: string;
+  phone?: string;
 }
 
 /** Context value */
@@ -25,6 +26,8 @@ interface AuthContextValue {
   setUser: (user: User) => void;
   /** Global logout – clears cookie + local state */
   logout: () => Promise<void>;
+  /** Update user profile */
+  updateProfile: (profileData: Partial<Pick<User, 'firstName' | 'lastName' | 'phone'>>) => Promise<void>;
   /** Auth modal state */
   showAuthModal: boolean;
   openAuthModal: (redirectPath?: string) => void;
@@ -104,11 +107,25 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setRedirectAfterLogin(null);
   };
 
+  const updateProfile = async (
+    profileData: Partial<Pick<User, 'firstName' | 'lastName' | 'phone'>>
+  ) => {
+    try {
+      const { updateProfile: updateProfileAPI } = await import("../api/auth");
+      const updatedUser = await updateProfileAPI(profileData);
+      setUser(updatedUser);
+    } catch (error: any) {
+      console.error("Failed to update profile:", error);
+      throw error;
+    }
+  };
+
   const value: AuthContextValue = {
     user,
     loading,
     setUser,
     logout,
+    updateProfile,
     showAuthModal,
     openAuthModal,
     closeAuthModal,

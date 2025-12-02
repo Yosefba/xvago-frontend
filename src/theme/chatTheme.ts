@@ -3,6 +3,7 @@ import { Theme } from '@mui/system';
 
 export const theme = createTheme({
   // ===== COLOR PALETTE =====
+  spacing: 8,
   shape: {
     borderRadius: 4,
   },
