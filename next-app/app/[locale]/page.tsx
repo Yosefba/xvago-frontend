@@ -2,9 +2,12 @@
 
 import { Typography, Button, Box, Container } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
+import { useTranslations } from 'next-intl';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
 
 export default function Home() {
   const theme = useTheme();
+  const t = useTranslations();
 
   return (
     <Container maxWidth="md" sx={{ py: 8 }}>
@@ -21,7 +24,7 @@ export default function Home() {
         </Typography>
 
         <Typography variant="h4" color="text.secondary" textAlign="center">
-          Next.js Migration - Phase 1 Complete
+          Next.js Migration - Phase 2 Complete
         </Typography>
 
         <Box sx={{ my: 4 }}>
@@ -43,6 +46,33 @@ export default function Home() {
           <Typography variant="body1" paragraph>
             ✅ Provider structure established
           </Typography>
+          <Typography variant="body1" paragraph>
+            ✅ API client configured
+          </Typography>
+          <Typography variant="body1" paragraph>
+            ✅ Authentication context ported
+          </Typography>
+          <Typography variant="body1" paragraph>
+            ✅ Route protection middleware
+          </Typography>
+          <Typography variant="body1" paragraph>
+            ✅ i18n with next-intl
+          </Typography>
+        </Box>
+
+        <Box sx={{ p: 3, border: '1px solid', borderColor: 'divider', borderRadius: 2, width: '100%' }}>
+          <Typography variant="h6" gutterBottom>
+            {t('settings.language')}
+          </Typography>
+          <Typography variant="body2" color="text.secondary" paragraph>
+            Test the language switcher below. Translations are working!
+          </Typography>
+          <LanguageSwitcher />
+          <Box sx={{ mt: 2 }}>
+            <Typography variant="body2">
+              {t('sidebar.myBookings')} | {t('sidebar.myFavorites')} | {t('auth.login')}
+            </Typography>
+          </Box>
         </Box>
 
         <Box sx={{ display: 'flex', gap: 2 }}>
