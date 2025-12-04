@@ -2,6 +2,7 @@ import React from 'react';
 import { AppBar, Box, IconButton, Paper, Toolbar, Tooltip, Typography, useMediaQuery, useTheme } from '@mui/material';
 import { TbAlignJustified, TbMessageCirclePlus } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/authContext';
 import { UserMenu } from './UserMenu';
 import { AuthButtons } from './AuthButtons';
@@ -18,6 +19,7 @@ interface TopBarProps {
 
 export const TopBar: React.FC<TopBarProps> = ({ title, onMenuToggle, onNewChat }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const navigate = useNavigate();
   const { user, loading } = useAuth();
@@ -42,7 +44,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onMenuToggle, onNewChat }
       <Toolbar sx={{ position: 'sticky', mx: { xs: 2, md: 0 }, minHeight: 68 }} style={{ padding: 0 }}>
         {/* Left: Logo/Menu toggle */}
         {!isMobile ? (
-          <Tooltip title="Open menu" placement="right">
+          <Tooltip title={t('sidebar.openMenu')} placement="right">
             <IconButton
               onClick={onMenuToggle}
               sx={{
@@ -56,7 +58,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onMenuToggle, onNewChat }
             </IconButton>
           </Tooltip>
         ) : (
-          <Tooltip title="Menu" placement="right">
+          <Tooltip title={t('sidebar.menu')} placement="right">
             <IconButton onClick={onMenuToggle} aria-label="open drawer" edge="start">
               <TbAlignJustified color="black" />
             </IconButton>
@@ -74,12 +76,12 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onMenuToggle, onNewChat }
               border: `1px solid ${theme.palette.divider}`,
             }}
           >
-            <Tooltip title="Menu" placement="right">
+            <Tooltip title={t('sidebar.menu')} placement="right">
               <IconButton onClick={onMenuToggle}>
                 <TbAlignJustified color="black" size={20} />
               </IconButton>
             </Tooltip>
-            <Tooltip title="New chat" placement="right">
+            <Tooltip title={t('sidebar.newChat')} placement="right">
               <IconButton onClick={handleNewChat}>
                 <TbMessageCirclePlus color="black" size={20} />
               </IconButton>
@@ -134,7 +136,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onMenuToggle, onNewChat }
 
         {/* Mobile: New chat button */}
         {isMobile && (
-          <Tooltip title="New chat" placement="right" sx={{ marginLeft: 'auto' }}>
+          <Tooltip title={t('sidebar.newChat')} placement="right" sx={{ marginLeft: 'auto' }}>
             <IconButton onClick={handleNewChat}>
               <TbMessageCirclePlus color="black" />
             </IconButton>
@@ -146,7 +148,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onMenuToggle, onNewChat }
           <>
             {loading ? (
               <Box sx={{ marginLeft: 'auto' }}>
-                <Typography variant="caption">Loading...</Typography>
+                <Typography variant="caption">{t('sidebar.loading')}</Typography>
               </Box>
             ) : user ? (
               <UserMenu isExpanded={false} size="medium" sx={{ marginLeft: 'auto', mr: 1 }} />

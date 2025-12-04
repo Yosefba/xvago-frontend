@@ -113,7 +113,16 @@ export function useHotelsDialog({ chatId, messageId, id, metadata, initialData }
     let isMounted = true;
     setLoading(true);
 
-    hotelsSearch(metadata)
+    // Only send backend-supported fields
+    const searchRequest = {
+      destination: metadata.destination,
+      check_in: metadata.check_in,
+      check_out: metadata.check_out,
+      hotel_name: metadata.hotel_name,
+      guests: metadata.guests,
+    };
+
+    hotelsSearch(searchRequest)
       .then(result => {
         if (isMounted) {
           setAllHotels(result.hotels);

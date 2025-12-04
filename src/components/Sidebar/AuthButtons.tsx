@@ -1,6 +1,7 @@
 import React from 'react';
 import { Button, IconButton, Tooltip, Paper, useTheme } from '@mui/material';
 import { Login } from '@mui/icons-material';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/authContext';
 
 interface AuthButtonsProps {
@@ -14,6 +15,7 @@ interface AuthButtonsProps {
 
 export const AuthButtons: React.FC<AuthButtonsProps> = ({ isExpanded = true, variant = 'sidebar', onAuthClick }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
   const { openAuthModal } = useAuth();
 
   const handleAuthClick = () => {
@@ -36,13 +38,13 @@ export const AuthButtons: React.FC<AuthButtonsProps> = ({ isExpanded = true, var
             margin: theme.spacing(0.5, 0),
           }}
         >
-          Login / Sign Up
+          {t('auth.loginSignup')}
         </Button>
       );
     }
 
     return (
-      <Tooltip title="Login / Sign Up" placement="right">
+      <Tooltip title={t('auth.loginSignup')} placement="right">
         <IconButton onClick={handleAuthClick} sx={{ alignSelf: 'center', color: theme.palette.text.secondary }}>
           <Login />
         </IconButton>
@@ -79,7 +81,7 @@ export const AuthButtons: React.FC<AuthButtonsProps> = ({ isExpanded = true, var
           },
         }}
       >
-        Login
+        {t('auth.login')}
       </Button>
       <Button
         variant="text"
@@ -97,7 +99,7 @@ export const AuthButtons: React.FC<AuthButtonsProps> = ({ isExpanded = true, var
           },
         }}
       >
-        Sign Up for free
+        {t('auth.signUpFree')}
       </Button>
     </Paper>
   );

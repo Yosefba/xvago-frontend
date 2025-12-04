@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Box, Typography, IconButton, Button, Tabs, Tab, Chip, Stack, alpha } from '@mui/material';
+import { Box, Typography, IconButton, Button, Tabs, Tab, Chip, Stack, alpha, useTheme } from '@mui/material';
 import { CalendarToday, ChevronLeft, ChevronRight } from '@mui/icons-material';
 
 interface DatePickerContentProps {
@@ -19,6 +19,7 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
   enableTouchGestures = true,
   compact = false,
 }) => {
+  const theme = useTheme();
   const [activeTab, setActiveTab] = useState<0 | 1>(0); // 0 = check-in, 1 = check-out
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [hoveredDate, setHoveredDate] = useState<Date | null>(null);
@@ -101,38 +102,25 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
   const handleDateClick = (date: Date) => {
     if (date.getTime() === 0 || isPastDate(date)) return;
 
-    if (activeTab === 0) {
-      // Selecting check-in
+    // MUI X Pro-style logic: Simple and intuitive
+    if (!tempCheckIn || (tempCheckIn && tempCheckOut)) {
+      // No check-in selected OR both dates selected: Start fresh with new check-in
       setTempCheckIn(date);
-
-      // If check-out is before new check-in, clear it
-      if (tempCheckOut && date >= tempCheckOut) {
-        setTempCheckOut(null);
-      }
-
-      // Switch to check-out tab with animation
+      setTempCheckOut(null);
       if (showTabs) {
-        setTimeout(() => {
-          setActiveTab(1);
-        }, 300);
+        setActiveTab(1);
       }
-    } else {
-      // Selecting check-out
-      if (tempCheckIn && date < tempCheckIn) {
-        // If selected date is before check-in, assign it to check-in and reset checkout
+    } else if (tempCheckIn && !tempCheckOut) {
+      // Check-in selected, selecting check-out
+      if (date > tempCheckIn) {
+        // Valid check-out date
+        setTempCheckOut(date);
+      } else {
+        // Date is before or same as check-in: Start fresh
         setTempCheckIn(date);
         setTempCheckOut(null);
-      } else {
-        // Date is not before check-in
-        if (tempCheckOut) {
-          // If checkout is already selected, assign date to check-in and reset checkout
-          setTempCheckIn(date);
-          setTempCheckOut(null);
-        } else {
-          // If checkout is not selected, assign date to checkout
-          if (tempCheckIn && date > tempCheckIn) {
-            setTempCheckOut(date);
-          }
+        if (showTabs) {
+          setActiveTab(1);
         }
       }
     }
@@ -193,7 +181,6 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
           sx={{
             display: 'grid',
             gridTemplateColumns: 'repeat(7, 1fr)',
-            gap: 0.5,
             mb: 1,
           }}
         >
@@ -226,7 +213,7 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
           sx={{
             display: 'grid',
             gridTemplateColumns: 'repeat(7, 1fr)',
-            gap: 0.5,
+            rowGap: 0.5,
             touchAction: enableTouchGestures ? 'pan-y' : 'auto',
           }}
         >
@@ -234,45 +221,68 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
             const isEmpty = date.getTime() === 0;
             const selected = isSelected(date);
             const inRange = isInRange(date);
-            const isCheckIn = tempCheckIn?.toDateString() === date.toDateString();
-            const isCheckOut = tempCheckOut?.toDateString() === date.toDateString();
             const isPast = isPastDate(date);
             const isToday = !isEmpty && date.toDateString() === new Date().toDateString();
             const weekend = isWeekend(date);
+
+            // Determine if this is a range endpoint
+            const isCheckIn = tempCheckIn?.toDateString() === date.toDateString();
+            const isCheckOut = tempCheckOut?.toDateString() === date.toDateString();
+            const isHoveredEnd = hoveredDate?.toDateString() === date.toDateString() && tempCheckIn && !tempCheckOut;
+
+            // Calculate border radius for range endpoints
+            let borderRadius: number | string = 0;
+            if (isCheckIn && !tempCheckOut && !hoveredDate) {
+              // Only check-in selected, no range: round all corners
+              borderRadius = '50%';
+            } else if (isCheckIn) {
+              // Start of range: round left side
+              borderRadius = '50% 0 0 50%';
+            } else if (isCheckOut || isHoveredEnd) {
+              // End of range: round right side
+              borderRadius = '0 50% 50% 0';
+            }
 
             return (
               <Button
                 key={index}
                 onClick={() => handleDateClick(date)}
-                onMouseEnter={() => activeTab === 1 && setHoveredDate(date)}
+                onMouseEnter={() => tempCheckIn && !tempCheckOut && setHoveredDate(date)}
                 onMouseLeave={() => setHoveredDate(null)}
                 disabled={isEmpty || isPast}
                 sx={{
                   minWidth: 0,
-                  width: 44,
-                  height: 44,
+                  width: '100%',
+                  height: 50,
                   p: 0,
-                  borderRadius: isCheckIn ? '8px 0 0 8px' : isCheckOut ? '0 8px 8px 0' : 1,
-                  backgroundColor: selected ? 'rgba(37, 99, 235, 1)' : inRange ? 'rgba(37, 99, 235, 0.08)' : 'transparent',
+                  borderRadius,
+                  backgroundColor: selected
+                    ? theme.palette.primary.main
+                    : inRange
+                    ? alpha(theme.palette.primary.main, 0.08)
+                    : 'transparent',
                   color: selected
-                    ? '#ffffff'
+                    ? theme.palette.primary.contrastText
                     : isPast
-                    ? 'rgba(0, 0, 0, 0.2)'
+                    ? theme.palette.action.disabled
                     : weekend && !selected
-                    ? 'rgba(37, 99, 235, 0.7)'
-                    : 'text.primary',
+                    ? theme.palette.primary.light
+                    : theme.palette.text.primary,
                   fontSize: '0.875rem',
                   fontWeight: selected || isToday ? 600 : weekend ? 500 : 400,
-                  transition: 'all 0.15s ease-in-out',
-                  border: isToday && !selected ? '1px solid rgba(37, 99, 235, 0.3)' : 'none',
+                  transition: theme.transitions.create(['background-color', 'color'], {
+                    duration: theme.transitions.duration.short,
+                  }),
+                  border: isToday && !selected ? `1px solid ${alpha(theme.palette.primary.main, 0.5)}` : 'none',
                   '&:hover:not(.Mui-disabled)': {
-                    backgroundColor: selected ? 'rgba(37, 99, 235, 0.9)' : inRange ? 'rgba(37, 99, 235, 0.12)' : 'rgba(0, 0, 0, 0.04)',
-                    transform: selected ? 'none' : 'scale(1.05)',
+                    backgroundColor: selected
+                      ? theme.palette.primary.dark
+                      : inRange
+                      ? alpha(theme.palette.primary.main, 0.12)
+                      : theme.palette.action.hover,
                   },
                   '&.Mui-disabled': {
-                    // Only hide empty placeholder dates, show past dates with disabled styling
-                    opacity: isEmpty ? 0 : 1,
-                    color: t => (isEmpty ? 'transparent' : t.palette.action.disabledBackground),
+                    color: theme.palette.action.disabled,
                   },
                 }}
               >
@@ -401,7 +411,7 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
             sx={{
               py: 1.5,
               px: 2,
-              backgroundColor: (theme: any) => alpha(theme.palette.primary.main, 0.08),
+              backgroundColor: alpha(theme.palette.primary.main, 0.08),
               borderRadius: 2,
             }}
           >
@@ -413,8 +423,8 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
               label={`${calculateNights()} ${calculateNights() === 1 ? 'night' : 'nights'}`}
               size="small"
               sx={{
-                backgroundColor: 'primary.main',
-                color: 'white',
+                backgroundColor: theme.palette.primary.main,
+                color: theme.palette.primary.contrastText,
                 fontWeight: 600,
                 fontSize: '0.75rem',
                 height: 24,
@@ -439,7 +449,7 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
           onClick={() => changeMonth(-1)}
           sx={{
             color: 'text.secondary',
-            '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' },
+            '&:hover': { backgroundColor: theme.palette.action.hover },
           }}
         >
           <ChevronLeft fontSize="small" />
@@ -452,7 +462,7 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
           onClick={() => changeMonth(1)}
           sx={{
             color: 'text.secondary',
-            '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' },
+            '&:hover': { backgroundColor: theme.palette.action.hover },
           }}
         >
           <ChevronRight fontSize="small" />

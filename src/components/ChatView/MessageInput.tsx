@@ -186,6 +186,7 @@ export const MessageInput: React.FC = memo(() => {
   const handleVoiceSend = useCallback(
     async (audioFile: File) => {
       setSending(true);
+      clearSuggestions();
 
       // Create an AbortController for this stream
       const abortController = new AbortController();
@@ -290,7 +291,7 @@ export const MessageInput: React.FC = memo(() => {
         markChatAsNotFresh(targetChatId);
       }
     },
-    [chatId, createAndSelectNewChat, appendMessages, patchMessage, setChats, markChatAsFresh, markChatAsNotFresh],
+    [chatId, createAndSelectNewChat, appendMessages, patchMessage, setChats, markChatAsFresh, markChatAsNotFresh, clearSuggestions],
   );
 
   /** --------------------------------------------------------------
@@ -318,8 +319,9 @@ export const MessageInput: React.FC = memo(() => {
         justifyContent: 'center',
         alignItems: chatId ? 'flex-end' : 'center',
         flex: chatId ? '0 0 auto' : 1,
-        px: { xs: 2, sm: 3, md: 4 },
+        px: { xs: 1, sm: 3, md: 4 },
         pb: chatId ? { xs: 2, sm: 2.5, md: 3 } : 0,
+        bgcolor: 'transparent',
       }}
     >
       <Box
@@ -349,6 +351,7 @@ export const MessageInput: React.FC = memo(() => {
           '&:focus-within': {
             borderColor: 'rgba(0, 0, 0, 0.2)',
           },
+          bgcolor: 'transparent',
         }}
       >
         {/* Input Area - Always visible */}

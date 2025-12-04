@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Avatar, Box, IconButton, Menu, MenuItem, Tooltip, Typography, useTheme } from '@mui/material';
 import { Logout, MoreHoriz, Settings } from '@mui/icons-material';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/authContext';
 import { UserSettingsDialog } from '../Profile/UserSettingsDialog';
 
@@ -15,6 +16,7 @@ interface UserMenuProps {
 
 export const UserMenu: React.FC<UserMenuProps> = ({ isExpanded = true, size = 'small', sx }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
   const { user, logout } = useAuth();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [settingsDialogOpen, setSettingsDialogOpen] = useState(false);
@@ -84,7 +86,7 @@ export const UserMenu: React.FC<UserMenuProps> = ({ isExpanded = true, size = 's
         </Box>
       ) : (
         // Collapsed view: Just icon button
-        <Tooltip title="Account" placement="right">
+        <Tooltip title={t('sidebar.account')} placement="right">
           <IconButton onClick={handleMenuOpen} sx={{ alignSelf: 'center', color: theme.palette.text.secondary, ...sx }}>
             {avatar}
           </IconButton>
@@ -106,11 +108,11 @@ export const UserMenu: React.FC<UserMenuProps> = ({ isExpanded = true, size = 's
       >
         <MenuItem onClick={handleOpenSettings}>
           <Settings fontSize="small" sx={{ mr: 1 }} />
-          Settings
+          {t('auth.settings')}
         </MenuItem>
         <MenuItem onClick={handleLogout}>
           <Logout fontSize="small" sx={{ mr: 1 }} />
-          Logout
+          {t('auth.logout')}
         </MenuItem>
       </Menu>
 

@@ -4,7 +4,17 @@ import { HotelPageDto } from '../types/hotelPageDto';
 import { RoomOccupancyConfig, SearchResponse, SearchStatus } from '../types/general';
 import { RoomAvailabilityDto } from '../types/RoomAvailabilityDto';
 
-export const startHotelsSearch = async (args: any, token?: string): Promise<string> => {
+export interface ChatSearchRequest {
+  destination?: string;
+  region_id?: number;
+  region_name?: string;
+  check_in: string;
+  check_out: string;
+  hotel_name?: string;
+  guests: RoomOccupancyConfig;
+}
+
+export const startHotelsSearch = async (args: ChatSearchRequest, token?: string): Promise<string> => {
   const headers: Record<string, string> = {};
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
@@ -87,7 +97,7 @@ export const getAvailableFilters = async (searchId: string, token?: string): Pro
 };
 
 // Main function that maintains backward compatibility
-export const hotelsSearch = async (args: any, token?: string): Promise<SearchResultDto> => {
+export const hotelsSearch = async (args: ChatSearchRequest, token?: string): Promise<SearchResultDto> => {
   const searchId = await startHotelsSearch(args, token);
   await waitForSearchCompletion(searchId, token);
   return await getSearchPage(searchId, 1, 20, undefined, token);

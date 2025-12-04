@@ -2,6 +2,7 @@ import { IconButton, Box, Typography } from '@mui/material';
 import { motion } from 'framer-motion';
 import CloseIcon from '@mui/icons-material/Close';
 import { ArrowUp } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface RecordingViewProps {
   recordingDuration: number;
@@ -10,6 +11,8 @@ interface RecordingViewProps {
 }
 
 export const RecordingView: React.FC<RecordingViewProps> = ({ recordingDuration, onCancel, onSend }) => {
+  const { t } = useTranslation();
+
   const formatDuration = (seconds: number): string => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
@@ -50,7 +53,7 @@ export const RecordingView: React.FC<RecordingViewProps> = ({ recordingDuration,
               color: 'text.secondary',
               transition: 'background-color 0.2s ease',
             }}
-            aria-label="Cancel recording"
+            aria-label={t('messageInput.cancelRecording')}
           >
             <CloseIcon sx={{ width: 20, height: 20 }} />
           </IconButton>
@@ -138,7 +141,7 @@ export const RecordingView: React.FC<RecordingViewProps> = ({ recordingDuration,
                 backgroundColor: t => t.palette.primary.dark,
               },
             }}
-            aria-label="Send voice message"
+            aria-label={t('messageInput.sendVoiceMessage')}
           >
             <ArrowUp size={20} />
           </IconButton>

@@ -28,7 +28,7 @@ body {
 /* Chrome, Safari, Edge - WebKit only */
 @supports selector(::-webkit-scrollbar) {
   .scrollable::-webkit-scrollbar {
-    width: 8px;
+    width: 6px;
     height: 8px;
   }
 

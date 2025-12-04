@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import PauseIcon from '@mui/icons-material/Pause';
 import MicIcon from '@mui/icons-material/Mic';
 import { ArrowUp, Mic } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface AutocompleteSuggestionsProps {
   suggestions: string[];
@@ -28,16 +29,19 @@ export const AutocompleteSuggestions: React.FC<AutocompleteSuggestionsProps> = (
   onVoiceClick,
 }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
+
   return (
     <motion.div key="autocomplete" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ width: '100%' }}>
       <Box
         sx={{
           display: 'flex',
           alignItems: 'center',
-          gap: 1,
-          px: 1.5,
+          mr: 1.5,
+          ml: { xs: 0, md: 2 },
           pb: 1,
           minHeight: 56,
+          bgcolor: 'transparent',
         }}
       >
         {/* Suggestions */}
@@ -46,9 +50,20 @@ export const AutocompleteSuggestions: React.FC<AutocompleteSuggestionsProps> = (
             sx={{
               display: 'flex',
               flexDirection: 'row',
-              flexWrap: 'wrap',
+              flexWrap: { xs: 'nowrap', sm: 'wrap' },
               gap: 1,
               flex: 1,
+              overflowX: { xs: 'auto', sm: 'visible' },
+              overflowY: 'hidden',
+              scrollBehavior: 'smooth',
+              WebkitOverflowScrolling: 'touch',
+
+              // Hide scrollbar while maintaining functionality
+              '&::-webkit-scrollbar': {
+                display: 'none',
+              },
+              msOverflowStyle: 'none',
+              scrollbarWidth: 'none',
             }}
           >
             {suggestions.map((suggestion, index) => (
@@ -59,23 +74,26 @@ export const AutocompleteSuggestions: React.FC<AutocompleteSuggestionsProps> = (
                 onClick={() => onSuggestionClick(suggestion)}
                 sx={{
                   height: 32,
-                  borderRadius: 2.5,
+                  borderRadius: 3,
                   fontSize: '0.8rem',
                   fontWeight: 500,
-                  backgroundColor: 'rgba(0, 0, 0, 0.05)',
+                  backgroundColor: 'background.default',
                   color: 'text.secondary',
                   border: '1px solid rgba(0, 0, 0, 0.1)',
                   cursor: 'pointer',
                   transition: 'all 0.2s ease',
-                  '&:hover': {
-                    backgroundColor: 'primary.main',
-                    color: 'white',
-                    borderColor: 'primary.main',
-                    transform: 'translateY(-1px)',
-                    boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                  flexShrink: { xs: 0, sm: 1 },
+                  scrollSnapAlign: { xs: 'start', sm: 'none' },
+                  // Add left margin only to first chip
+                  '&:first-of-type': {
+                    ml: { xs: 1.5, sm: 0 },
                   },
+                  '&:last-of-type': {
+                    mr: { xs: 1, sm: 0 },
+                  },
+
                   '& .MuiChip-label': {
-                    px: 2,
+                    px: 1,
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     whiteSpace: 'nowrap',
@@ -90,7 +108,7 @@ export const AutocompleteSuggestions: React.FC<AutocompleteSuggestionsProps> = (
         {(suggestions.length === 0 || sending) && <Box sx={{ flex: 1 }} />}
 
         {/* Voice/Send Button */}
-        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', backgroundColor: 'transparent' }}>
           <AnimatePresence mode="wait">
             {!text.trim() && !sending ? (
               <motion.div
@@ -100,7 +118,7 @@ export const AutocompleteSuggestions: React.FC<AutocompleteSuggestionsProps> = (
                 exit={{ scale: 0.8, opacity: 0 }}
                 transition={{ duration: 0.15 }}
               >
-                <Tooltip title={recordingError || 'Send voice message'}>
+                <Tooltip title={recordingError || t('messageInput.sendVoiceMessage')}>
                   <IconButton
                     onClick={onVoiceClick}
                     disabled={recordingState === 'processing'}
@@ -115,7 +133,7 @@ export const AutocompleteSuggestions: React.FC<AutocompleteSuggestionsProps> = (
                         backgroundColor: 'rgba(0, 0, 0, 0.06)',
                       },
                     }}
-                    aria-label="Start voice recording"
+                    aria-label={t('messageInput.startVoiceRecording')}
                   >
                     <Mic size={20} color={theme.palette.text.secondary} />
                   </IconButton>
@@ -128,6 +146,7 @@ export const AutocompleteSuggestions: React.FC<AutocompleteSuggestionsProps> = (
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.8, opacity: 0 }}
                 transition={{ duration: 0.15 }}
+                style={{ backgroundColor: 'transparent' }}
               >
                 <IconButton
                   onClick={sending ? onPause : onSend}
@@ -136,14 +155,14 @@ export const AutocompleteSuggestions: React.FC<AutocompleteSuggestionsProps> = (
                   sx={{
                     p: 1.25,
                     borderRadius: '50%',
-                    backgroundColor: t => t.palette.primary.main,
+                    backgroundColor: theme => theme.palette.primary.main,
                     color: 'white',
                     transition: 'all 0.2s ease',
                     ':hover': {
-                      backgroundColor: t => t.palette.primary.dark,
+                      backgroundColor: theme => theme.palette.primary.dark,
                     },
                   }}
-                  aria-label={sending ? 'Pause stream' : 'Send message'}
+                  aria-label={sending ? t('messageInput.pauseStream') : t('messageInput.sendMessage')}
                 >
                   {sending ? <PauseIcon sx={{ width: 20, height: 20 }} /> : <ArrowUp size={20} />}
                 </IconButton>

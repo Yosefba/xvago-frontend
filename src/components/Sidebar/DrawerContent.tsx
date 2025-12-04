@@ -3,6 +3,7 @@ import { Box, IconButton, Tooltip, Typography, useTheme, styled } from '@mui/mat
 import { LuPanelRightOpen } from 'react-icons/lu';
 import { CalendarDays, Heart } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/authContext';
 import { ChatList } from '../ChatView/ChatList';
 import { NavItem } from './NavItem';
@@ -27,6 +28,7 @@ interface DrawerContentProps {
 
 export const DrawerContent: React.FC<DrawerContentProps> = ({ isExpanded, toggleSidebar, onItemClick, onChatSelect }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
   const { user, loading } = useAuth();
   const navigate = useNavigate();
 
@@ -40,7 +42,7 @@ export const DrawerContent: React.FC<DrawerContentProps> = ({ isExpanded, toggle
       {/* Header */}
       <DrawerHeader>
         <img src="/assets/Xvago.png" alt="Xvago Logo" style={{ width: '100px' }} />
-        <Tooltip title="Collapse menu" placement="right">
+        <Tooltip title={t('sidebar.collapseMenu')} placement="right">
           <IconButton onClick={toggleSidebar}>
             <LuPanelRightOpen color={theme.palette.text.secondary} size={22} />
           </IconButton>
@@ -52,7 +54,7 @@ export const DrawerContent: React.FC<DrawerContentProps> = ({ isExpanded, toggle
         <Box sx={{ paddingX: theme.spacing(1) }}>
           <NavItem
             icon={<CalendarDays size={20} />}
-            label="My Bookings"
+            label={t('sidebar.myBookings')}
             onClick={() => handleNavigation('/my-bookings')}
             isExpanded={isExpanded}
             sx={{
@@ -64,7 +66,7 @@ export const DrawerContent: React.FC<DrawerContentProps> = ({ isExpanded, toggle
           />
           <NavItem
             icon={<Heart size={20} />}
-            label="My Favorites"
+            label={t('sidebar.myFavorites')}
             onClick={() => handleNavigation('/my-favorites')}
             isExpanded={isExpanded}
             sx={{
@@ -84,7 +86,7 @@ export const DrawerContent: React.FC<DrawerContentProps> = ({ isExpanded, toggle
       <Box sx={{ padding: theme.spacing(1) }}>
         {loading ? (
           <Typography variant="caption" sx={{ px: 1 }}>
-            Loading...
+            {t('sidebar.loading')}
           </Typography>
         ) : user ? (
           <UserMenu isExpanded={isExpanded} />

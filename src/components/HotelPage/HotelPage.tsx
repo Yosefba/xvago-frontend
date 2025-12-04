@@ -180,7 +180,6 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBook }) => {
 
   return (
     <Box
-      className="scrollable"
       sx={{
         display: 'flex',
         flexDirection: 'column',
@@ -330,14 +329,16 @@ const HotelPage: React.FC<HotelPageProps> = ({ onBook }) => {
           {/*  Map */}
           <Grid size={{ xs: 12, md: 5 }} sx={{ order: { xs: 4, md: 4 } }}>
             <Box sx={{ height: '100%' }}>
-              <Suspense fallback={
-                <Skeleton
-                  variant="rectangular"
-                  width="100%"
-                  height="100%"
-                  sx={{ backgroundColor: '#fafafa', minHeight: 300, borderRadius: { xs: 0, md: 3 } }}
-                />
-              }>
+              <Suspense
+                fallback={
+                  <Skeleton
+                    variant="rectangular"
+                    width="100%"
+                    height="100%"
+                    sx={{ backgroundColor: '#fafafa', minHeight: 300, borderRadius: { xs: 0, md: 3 } }}
+                  />
+                }
+              >
                 <HotelMapPreview
                   hotelName={hotel.name ?? ''}
                   coordinates={[hotel.longitude, hotel.latitude]}

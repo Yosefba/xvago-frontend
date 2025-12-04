@@ -33,6 +33,7 @@ import { useMemo, useState } from 'react';
 import { useChat } from '../../context/ChatContext';
 import { TbMessageCirclePlus } from 'react-icons/tb';
 import { Chat } from '../../types/chat';
+import { useTranslation } from 'react-i18next';
 
 interface ChatListProps {
   /** When `false` the sidebar collapses – only the avatar & title stay visible. */
@@ -43,6 +44,7 @@ interface ChatListProps {
 
 export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
 
   const { chats, selectedChat, selectChat, deselectChat, pinChat, deleteChat, renameChat } = useChat();
 
@@ -105,7 +107,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
       setChatToDelete(null);
     } catch (err) {
       console.error('Failed to delete chat', err);
-      setError('Failed to delete chat.');
+      setError(t('chatList.errors.deleteFailed'));
       setShowErrorSnack(true);
     }
   };
@@ -130,7 +132,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
       setNewChatTitle('');
     } catch (err) {
       console.error('Failed to rename chat', err);
-      setError('Failed to rename chat.');
+      setError(t('chatList.errors.renameFailed'));
       setShowErrorSnack(true);
     }
   };
@@ -146,7 +148,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
       await pinChat(chatId, newPinStatus);
     } catch (err) {
       console.error('Failed to pin/unpin chat', err);
-      setError(`Failed to ${newPinStatus ? 'pin' : 'unpin'} chat.`);
+      setError(newPinStatus ? t('chatList.errors.pinFailed') : t('chatList.errors.unpinFailed'));
       setShowErrorSnack(true);
     }
   };
@@ -183,7 +185,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
       >
         {/* Text ------------------------------------------------------ */}
         <ListItemText
-          primary={chat?.title || 'Untitled chat'}
+          primary={chat?.title || t('chatList.untitledChat')}
           secondary={formatDate(chat?.finishedAt)}
           slotProps={{
             primary: {
@@ -206,7 +208,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
 
         {/* Context menu icon – visible on hover or when selected */}
         {isExpanded && (
-          <Tooltip title="More options">
+          <Tooltip title={t('chatList.moreOptions')}>
             <IconButton
               className="chat-menu-button"
               edge="end"
@@ -277,7 +279,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
         >
           <Typography variant="body2" fontWeight={600} color="textPrimary" sx={{ display: 'flex', gap: 0.5 }}>
             <TbMessageCirclePlus size={18} />
-            New chat
+            {t('chatList.newChat')}
           </Typography>
         </Button>
       </Box>
@@ -324,7 +326,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
                       letterSpacing: '0.05em',
                     }}
                   >
-                    Pinned
+                    {t('chatList.pinned')}
                   </Typography>
                 )}
                 {pinnedChats.map(c => renderChatRow(c))}
@@ -362,7 +364,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
                       letterSpacing: '0.05em',
                     }}
                   >
-                    All Chats
+                    {t('chatList.allChats')}
                   </Typography>
                 )}
                 {unpinnedChats.map(c => renderChatRow(c))}
@@ -490,7 +492,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
                       letterSpacing: '-0.02em',
                     }}
                   >
-                    No chats yet
+                    {t('chatList.emptyStateTitle')}
                   </Typography>
                   <Typography
                     variant="body1"
@@ -502,7 +504,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
                       fontWeight: 400,
                     }}
                   >
-                    Start a new conversation to get started
+                    {t('chatList.emptyStateDescription')}
                   </Typography>
                 </Box>
               )}
@@ -549,7 +551,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
             <RenameIcon fontSize="small" />
           </ListItemIcon>
           <Typography variant="body2" fontWeight={500}>
-            Rename
+            {t('chatList.contextMenu.rename')}
           </Typography>
         </MenuItem>
         <MenuItem onClick={() => contextMenu && handlePinChat(contextMenu.chatId)}>
@@ -557,7 +559,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
             {chats.find(c => c.id === contextMenu?.chatId)?.isPinned ? <UnpinIcon fontSize="small" /> : <PinIcon fontSize="small" />}
           </ListItemIcon>
           <Typography variant="body2" fontWeight={500}>
-            {chats.find(c => c.id === contextMenu?.chatId)?.isPinned ? 'Unpin' : 'Pin'}
+            {chats.find(c => c.id === contextMenu?.chatId)?.isPinned ? t('chatList.contextMenu.unpin') : t('chatList.contextMenu.pin')}
           </Typography>
         </MenuItem>
         <Divider />
@@ -571,7 +573,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
             <DeleteIcon fontSize="small" sx={{ color: theme.palette.error.main }} />
           </ListItemIcon>
           <Typography variant="body2" fontWeight={500}>
-            Delete
+            {t('chatList.contextMenu.delete')}
           </Typography>
         </MenuItem>
       </Menu>
@@ -580,16 +582,16 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
        *   Delete confirmation dialog
        * ------------------------------------------------- */}
       <Dialog open={deleteConfirmOpen} onClose={() => setDeleteConfirmOpen(false)}>
-        <DialogTitle>Delete chat?</DialogTitle>
+        <DialogTitle>{t('chatList.deleteDialog.title')}</DialogTitle>
         <DialogContent>
-          <Typography>Are you sure you want to delete this chat? This action cannot be undone.</Typography>
+          <Typography>{t('chatList.deleteDialog.description')}</Typography>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setDeleteConfirmOpen(false)} color="inherit">
-            Cancel
+            {t('chatList.deleteDialog.cancel')}
           </Button>
           <Button onClick={confirmDelete} color="error" variant="contained">
-            Delete
+            {t('chatList.deleteDialog.confirm')}
           </Button>
         </DialogActions>
       </Dialog>
@@ -598,12 +600,12 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
        *   Rename dialog
        * ------------------------------------------------- */}
       <Dialog open={renameDialogOpen} onClose={() => setRenameDialogOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>Rename chat</DialogTitle>
+        <DialogTitle>{t('chatList.renameDialog.title')}</DialogTitle>
         <DialogContent>
           <TextField
             autoFocus
             margin="dense"
-            label="Chat title"
+            label={t('chatList.renameDialog.label')}
             type="text"
             fullWidth
             value={newChatTitle}
@@ -616,15 +618,15 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
             inputProps={{
               maxLength: 200,
             }}
-            helperText={`${newChatTitle.length}/200 characters`}
+            helperText={`${newChatTitle.length}/200 ${t('chatList.renameDialog.charactersHelper')}`}
           />
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setRenameDialogOpen(false)} color="inherit">
-            Cancel
+            {t('chatList.renameDialog.cancel')}
           </Button>
           <Button onClick={confirmRename} variant="contained" disabled={!newChatTitle.trim()}>
-            Rename
+            {t('chatList.renameDialog.confirm')}
           </Button>
         </DialogActions>
       </Dialog>

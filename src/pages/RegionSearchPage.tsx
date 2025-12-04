@@ -71,15 +71,13 @@ export const RegionSearchPage = () => {
     setLoading(true);
     setError(null);
 
-    // Build search metadata with region_id
+    // Build search metadata with region_id - only send backend-supported fields
     const searchMetadata = {
       region_id: parseInt(regionId, 10),
       region_name: regionName,
       check_in: checkIn,
       check_out: checkOut,
       guests: occupancy,
-      numberOfNights: calculateNights(),
-      numberOfGuests: getTotalGuests(),
     };
 
     hotelsSearch(searchMetadata)

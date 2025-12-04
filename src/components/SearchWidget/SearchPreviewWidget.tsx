@@ -464,9 +464,14 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
                   transform: `translateX(calc(-50% + ${dropdownOffset}px - ${
                     anchorRef.current?.offsetWidth ? anchorRef.current.offsetWidth / 2 : 0
                   }px))`,
-                  transition: 'transform 300ms cubic-bezier(0.4, 0, 0.2, 1)',
+                  transition: 'transform 350ms cubic-bezier(0.25, 0.46, 0.45, 0.94), width 350ms cubic-bezier(0.25, 0.46, 0.45, 0.94)',
                   zIndex: 2400,
-                  width: { xs: '90vw', sm: '80vw', md: '500px', lg: '500px' },
+                  width: {
+                    xs: '90vw',
+                    sm: '80vw',
+                    md: activeTab === 0 ? '400px' : activeTab === 1 ? '500px' : '400px',
+                    lg: activeTab === 0 ? '400px' : activeTab === 1 ? '500px' : '400px',
+                  },
                   maxWidth: '95vw',
                 }}
               >

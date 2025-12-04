@@ -175,7 +175,6 @@ const ChildAgeSelector: React.FC<ChildAgeSelectorProps> = ({
         onChange={e => onAgeChange(Number(e.target.value))}
         size="small"
         MenuProps={{
-          disablePortal: true,
           disableEnforceFocus: isMobile,
           disableAutoFocus: isMobile,
           slotProps: {

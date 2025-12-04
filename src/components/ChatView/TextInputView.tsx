@@ -1,6 +1,7 @@
 import { Box } from '@mui/material';
 import { motion } from 'framer-motion';
 import { useRef, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface TextInputViewProps {
   text: string;
@@ -10,6 +11,7 @@ interface TextInputViewProps {
 }
 
 export const TextInputView: React.FC<TextInputViewProps> = ({ text, sending, onTextChange, onKeyDown }) => {
+  const { t } = useTranslation();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -37,7 +39,7 @@ export const TextInputView: React.FC<TextInputViewProps> = ({ text, sending, onT
           onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => onTextChange(e.target.value)}
           onKeyDown={onKeyDown}
           disabled={sending}
-          placeholder="Message Xvago"
+          placeholder={t('messageInput.placeholder')}
           rows={1}
           sx={{
             flex: 1,

@@ -1,5 +1,5 @@
 import { alpha, createTheme } from '@mui/material/styles';
-import { Theme } from '@mui/system';
+import { borderRadius, Theme } from '@mui/system';
 
 export const theme = createTheme({
   // ===== COLOR PALETTE =====
@@ -420,39 +420,36 @@ export const theme = createTheme({
       styleOverrides: {
         root: ({ theme }) => ({
           borderRadius: 12,
+
           backgroundColor: theme.palette.background.paper,
-          transition: 'all 0.2s ease-in-out',
-          // Start with a transparent shadow for smooth transition
-          boxShadow: '0 0 0 0 rgba(0, 0, 0, 0)',
-          '&:hover .MuiOutlinedInput-notchedOutline': {
-            borderColor: theme.palette.primary.main,
+          transition: theme.transitions.create(['border-color', 'box-shadow', 'background-color'], {
+            duration: theme.transitions.duration.short,
+          }),
+          '& .MuiInputBase-input': {
+            borderRadius: 12,
+            fontSize: 16,
           },
-          '&:hover fieldset': {
-            transition: 'border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-            borderColor: '#d4d4d8',
+          '& .MuiOutlinedInput-notchedOutline': {
+            borderColor: theme.palette.grey[400],
+            transition: theme.transitions.create(['border-color'], {
+              duration: theme.transitions.duration.short,
+            }),
+          },
+          '&:hover .MuiOutlinedInput-notchedOutline': {
+            borderColor: theme.palette.grey[400],
+          },
+          '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+            borderColor: theme.palette.grey[400],
+            borderWidth: 1,
           },
           '&.Mui-focused': {
-            borderColor: theme.palette.primary.main,
-            borderWidth: 2,
+            boxShadow: `0 0 0 0.2rem ${theme.palette.primary.main}33`,
           },
           '&.Mui-disabled': {
-            backgroundColor: theme.palette.grey[50],
+            backgroundColor: theme.palette.grey[100],
             '& .MuiOutlinedInput-notchedOutline': {
-              borderColor: theme.palette.grey[200],
+              borderColor: theme.palette.grey[300],
             },
-          },
-        }),
-        notchedOutline: ({ theme }) => ({
-          borderColor: theme.palette.grey[400],
-          transition: 'border-color 0.2s ease-in-out, border-width 0.2s ease-in-out',
-        }),
-        input: ({ theme }) => ({
-          padding: '14px 8px',
-          fontSize: '0.9375rem',
-          color: theme.palette.text.primary,
-          '&::placeholder': {
-            color: theme.palette.text.secondary,
-            opacity: 0.7,
           },
         }),
       },
@@ -530,8 +527,11 @@ export const theme = createTheme({
     },
     MuiSelect: {
       styleOverrides: {
-        outlined: {
+        root: {
           borderRadius: 12,
+          '&.Mui-focused': {
+            boxShadow: 'none', // Remove boxShadow for Select
+          },
         },
       },
     },
