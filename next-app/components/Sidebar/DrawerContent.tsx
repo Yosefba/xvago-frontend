@@ -38,11 +38,11 @@ export const DrawerContent: React.FC<DrawerContentProps> = ({ isExpanded, toggle
             <img src="/assets/Xvago.png" alt="Xvago Logo" className="w-[100px]" />
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button variant="ghost" size={'icon-lg'} onClick={toggleSidebar} className="h-10 w-10 ">
-                  <PanelRightOpen className="h-5 w-5" />
+                <Button variant="ghost" onClick={toggleSidebar} className="h-10 w-10 cursor-pointer rounded-full">
+                  <PanelRightOpen className="size-5.25" strokeWidth={1.5} />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent side="right">
+              <TooltipContent side="bottom">
                 <p>{t('sidebar.collapseMenu')}</p>
               </TooltipContent>
             </Tooltip>

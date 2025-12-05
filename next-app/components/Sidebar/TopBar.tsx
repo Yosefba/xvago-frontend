@@ -59,7 +59,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onMenuToggle, onNewChat }
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon" onClick={onMenuToggle} aria-label="open drawer">
-                  <TbAlignJustified className="h-5 w-5" />
+                  <TbAlignJustified className="size-5.25" strokeWidth={1.5} />
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="right">{t('sidebar.menu')}</TooltipContent>
@@ -71,16 +71,16 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onMenuToggle, onNewChat }
             <div className="flex items-center gap-1 rounded-full border bg-card shadow-sm p-1">
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button variant="ghost" onClick={onMenuToggle} className="rounded-full p-0 cursor-pointer">
-                    <TbAlignJustified className="h-20 w-20" size={20} scale={30} strokeWidth={2} />
+                  <Button variant="ghost" onClick={onMenuToggle} className="rounded-full p-0 cursor-pointer h-8 w-8">
+                    <TbAlignJustified className="size-5.25" strokeWidth={1.5} />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent side="bottom">{t('sidebar.menu')}</TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button variant="ghost" onClick={handleNewChat} className="rounded-full cursor-pointer">
-                    <TbMessageCirclePlus className="h-5 w-5" strokeWidth={2} />
+                  <Button variant="ghost" size={'icon'} onClick={handleNewChat} className="rounded-full cursor-pointer h-8 w-8 ">
+                    <TbMessageCirclePlus className="size-5.25" strokeWidth={1.5} />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent side="bottom">{t('sidebar.newChat')}</TooltipContent>
@@ -106,7 +106,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onMenuToggle, onNewChat }
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon" onClick={handleNewChat} className="ml-auto">
-                  <TbMessageCirclePlus className="h-5 w-5" />
+                  <TbMessageCirclePlus className="size-5.25" strokeWidth={1.5} />
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="right">{t('sidebar.newChat')}</TooltipContent>
