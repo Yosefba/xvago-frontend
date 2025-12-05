@@ -105,7 +105,7 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const selectChat = useCallback(
     (chat: Chat) => {
       // Just navigate - let the URL change handle the rest
-      router.push(`/${locale}/chat/${chat.id}`);
+      router.push(`/${locale}/chats/${chat.id}`);
     },
     [router, locale],
   );
@@ -136,7 +136,7 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     markChatAsFresh(newChat.id);
 
     // Navigate to the new chat - the useEffect will handle message clearing and previousChatIdRef
-    router.push(`/${locale}/chat/${newChat.id}`);
+    router.push(`/${locale}/chats/${newChat.id}`);
 
     return newChat.id;
   }, [router, locale, markChatAsFresh]);

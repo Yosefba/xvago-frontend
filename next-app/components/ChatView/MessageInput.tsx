@@ -1,0 +1,382 @@
+'use client';
+
+import { Box } from '@mui/material';
+import { useState, useCallback, useRef, memo } from 'react';
+import { v4 as uuidv4 } from 'uuid';
+import { chatApi } from '../../lib/api/chat';
+import { useChat } from '../../contexts/ChatContext';
+import { MessageStatus } from '../../types/chat';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useAutocomplete } from '../../hooks/useAutocomplete';
+import { useVoiceRecorder } from '../../hooks/useVoiceRecorder';
+import { RecordingView } from './RecordingView';
+import { TextInputView } from './TextInputView';
+import { AutocompleteSuggestions } from './AutocompleteSuggestions';
+
+/**
+ * MessageInput Component
+ *
+ * Handles message input with the following features:
+ * - Creates new chats or streams to existing ones
+ * - Optimistic UI updates
+ * - Stream cancellation support
+ * - Smooth transition from center to bottom based on message presence
+ * - Fully responsive design
+ */
+export const MessageInput: React.FC = memo(() => {
+  const [text, setText] = useState('');
+  const [sending, setSending] = useState(false);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const { chatId, setChats, appendMessages, patchMessage, markChatAsFresh, markChatAsNotFresh, createAndSelectNewChat } = useChat();
+
+  // Autocomplete hook with debouncing
+  const { suggestions, isLoading: autoLoading, clearSuggestions } = useAutocomplete(text);
+
+  // Voice recorder hook
+  const { recordingState, startRecording, stopRecording, cancelRecording, recordingDuration, error: recordingError } = useVoiceRecorder();
+
+  /** --------------------------------------------------------------
+   *  Pause/Cancel the current stream
+   * -------------------------------------------------------------- */
+  const handlePause = useCallback(async () => {
+    if (!chatId || !abortControllerRef.current) return;
+
+    try {
+      // Abort the fetch stream
+      abortControllerRef.current.abort();
+
+      // Call the cancel API endpoint
+      await chatApi.cancelStream(chatId);
+
+      setSending(false);
+      abortControllerRef.current = null;
+    } catch (e) {
+      console.error('❌ Failed to pause stream', e);
+    }
+  }, [chatId]);
+
+  /** --------------------------------------------------------------
+   *  Handle suggestion click - autocomplete the text
+   * -------------------------------------------------------------- */
+  const handleSuggestionClick = useCallback(
+    (suggestion: string) => {
+      setText(suggestion);
+      clearSuggestions();
+    },
+    [clearSuggestions],
+  );
+
+  /** --------------------------------------------------------------
+   *  Main "send" flow – optimistic UI + streaming assistant
+   * -------------------------------------------------------------- */
+  const handleSend = useCallback(async () => {
+    if (!text.trim()) return;
+    setSending(true);
+    clearSuggestions();
+
+    // Create an AbortController for this stream
+    const abortController = new AbortController();
+    abortControllerRef.current = abortController;
+
+    // ----- 1️⃣ Resolve the target chat id ---------------------------------
+    let targetChatId;
+    let isNewChat = false;
+    if (!chatId) {
+      try {
+        // If we are "outside" a chat page we must create one on‑the‑fly.
+        targetChatId = await createAndSelectNewChat();
+        isNewChat = true;
+      } catch (e) {
+        console.error('❌ Failed to create new chat', e);
+        setSending(false);
+        abortControllerRef.current = null;
+        return;
+      }
+    }
+    targetChatId = targetChatId || chatId!;
+    markChatAsFresh(targetChatId);
+
+    // ----- 2️⃣ Optimistically add the **user** message --------------------
+    const userMessage = {
+      id: uuidv4(),
+      chatId: targetChatId,
+      role: 'user' as const,
+      content: text,
+      createdAt: new Date().toISOString(),
+      status: MessageStatus.COMPLETED,
+    };
+    appendMessages([userMessage]);
+    setText('');
+
+    // ----- 3️⃣ Insert a placeholder assistant message --------------------
+    const assistantId = uuidv4();
+    const placeholder = {
+      id: assistantId,
+      chatId: targetChatId,
+      role: 'assistant' as const,
+      content: '', // will be filled by the stream
+      createdAt: new Date().toISOString(),
+      status: MessageStatus.STREAMING,
+    };
+    appendMessages([placeholder]);
+
+    // ----- 4️⃣ Stream the assistant reply --------------------------------
+    let buffer = '';
+    let hasReceivedContent = false;
+    try {
+      await chatApi.postMessageStream(
+        targetChatId,
+        userMessage.content,
+        (chunk: string) => {
+          // The API pushes a tiny chunk (e.g. a token)
+          buffer += chunk;
+          // Clear status indicator on first token
+          if (!hasReceivedContent) {
+            hasReceivedContent = true;
+            patchMessage(assistantId, { content: buffer, streamStatus: undefined });
+          } else {
+            patchMessage(assistantId, { content: buffer });
+          }
+        },
+        customData => appendMessages([customData]),
+        title => setChats(prev => prev.map(c => (c.id === targetChatId ? { ...c, title } : c))),
+        (status: string, message?: string) => {
+          // Update status indicator (only if content hasn't started streaming yet)
+          if (!hasReceivedContent) {
+            patchMessage(assistantId, {
+              streamStatus: {
+                status: status as 'thinking' | 'searching' | 'analyzing' | 'processing',
+                message,
+              },
+            });
+          }
+        },
+        abortController.signal,
+      );
+    } catch (e) {
+      console.error('❌ Streaming error', e);
+    } finally {
+      // Update finishedAt timestamp for existing chats
+      if (!isNewChat) {
+        setChats(prev => prev.map(c => (c.id === targetChatId ? { ...c, finishedAt: new Date().toISOString() } : c)));
+      }
+      setSending(false);
+      abortControllerRef.current = null;
+      markChatAsNotFresh(targetChatId);
+    }
+  }, [text, chatId, createAndSelectNewChat, appendMessages, patchMessage, setChats, markChatAsFresh, markChatAsNotFresh, clearSuggestions]);
+
+  /** --------------------------------------------------------------
+   *  Press Enter (without Shift) → send
+   * -------------------------------------------------------------- */
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        void handleSend();
+      }
+    },
+    [handleSend],
+  );
+
+  /** --------------------------------------------------------------
+   *  Send voice message – similar to handleSend but for audio
+   * -------------------------------------------------------------- */
+  const handleVoiceSend = useCallback(
+    async (audioFile: File) => {
+      setSending(true);
+      clearSuggestions();
+
+      // Create an AbortController for this stream
+      const abortController = new AbortController();
+      abortControllerRef.current = abortController;
+
+      // ----- 1️⃣ Resolve the target chat id ---------------------------------
+      let targetChatId;
+      let isNewChat = false;
+      if (!chatId) {
+        try {
+          targetChatId = await createAndSelectNewChat();
+          isNewChat = true;
+        } catch (e) {
+          console.error('❌ Failed to create new chat', e);
+          setSending(false);
+          abortControllerRef.current = null;
+          return;
+        }
+      }
+      targetChatId = targetChatId || chatId!;
+      markChatAsFresh(targetChatId);
+
+      // ----- 2️⃣ Add placeholder for user message (will be updated with transcription)
+      const userId = uuidv4();
+      const userPlaceholder = {
+        id: userId,
+        chatId: targetChatId,
+        role: 'user' as const,
+        content: '',
+        createdAt: new Date().toISOString(),
+        status: MessageStatus.STREAMING,
+        streamStatus: {
+          status: 'processing' as const,
+          message: 'Transcribing audio...',
+        },
+      };
+      appendMessages([userPlaceholder]);
+
+      // ----- 3️⃣ Insert a placeholder assistant message --------------------
+      const assistantId = uuidv4();
+      const assistantPlaceholder = {
+        id: assistantId,
+        chatId: targetChatId,
+        role: 'assistant' as const,
+        content: '',
+        createdAt: new Date().toISOString(),
+        status: MessageStatus.STREAMING,
+      };
+      appendMessages([assistantPlaceholder]);
+
+      // ----- 4️⃣ Stream the response (transcription + AI reply) ------------
+      let buffer = '';
+      let hasReceivedContent = false;
+      try {
+        await chatApi.postVoiceMessageStream(
+          targetChatId,
+          audioFile,
+          // Handle transcription (user's message)
+          (transcription: string) => {
+            patchMessage(userId, {
+              content: transcription,
+              status: MessageStatus.COMPLETED,
+              streamStatus: undefined,
+            });
+          },
+          // Handle AI response tokens
+          (chunk: string) => {
+            buffer += chunk;
+            if (!hasReceivedContent) {
+              hasReceivedContent = true;
+              patchMessage(assistantId, { content: buffer, streamStatus: undefined });
+            } else {
+              patchMessage(assistantId, { content: buffer });
+            }
+          },
+          // Handle custom data (hotel results, etc.)
+          customData => appendMessages([customData]),
+          // Handle title
+          title => setChats(prev => prev.map(c => (c.id === targetChatId ? { ...c, title } : c))),
+          // Handle status updates
+          (status: string, message?: string) => {
+            if (!hasReceivedContent) {
+              patchMessage(assistantId, {
+                streamStatus: {
+                  status: status as 'thinking' | 'searching' | 'analyzing' | 'processing',
+                  message,
+                },
+              });
+            }
+          },
+          abortController.signal,
+        );
+      } catch (e) {
+        console.error('❌ Voice streaming error', e);
+      } finally {
+        // Update finishedAt timestamp for existing chats
+        if (!isNewChat) {
+          setChats(prev => prev.map(c => (c.id === targetChatId ? { ...c, finishedAt: new Date().toISOString() } : c)));
+        }
+        setSending(false);
+        abortControllerRef.current = null;
+        markChatAsNotFresh(targetChatId);
+      }
+    },
+    [chatId, createAndSelectNewChat, appendMessages, patchMessage, setChats, markChatAsFresh, markChatAsNotFresh, clearSuggestions],
+  );
+
+  /** --------------------------------------------------------------
+   *  Handle voice recording button click
+   * -------------------------------------------------------------- */
+  const handleVoiceClick = useCallback(async () => {
+    if (recordingState === 'recording') {
+      // Stop recording and send
+      const audioFile = await stopRecording();
+      if (audioFile) {
+        await handleVoiceSend(audioFile);
+      }
+    } else if (recordingState === 'idle') {
+      // Start recording
+      await startRecording();
+    }
+  }, [recordingState, stopRecording, startRecording, handleVoiceSend]);
+
+  return (
+    <Box
+      sx={{
+        width: '100%',
+        position: 'relative',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: chatId ? 'flex-end' : 'center',
+        flex: chatId ? '0 0 auto' : 1,
+        px: { xs: 1, sm: 3, md: 4 },
+        pb: chatId ? { xs: 2, sm: 2.5, md: 3 } : 0,
+        bgcolor: 'transparent',
+      }}
+    >
+      <Box
+        component={motion.div}
+        layout
+        transition={{
+          type: 'spring',
+          damping: 25,
+          stiffness: 400,
+          mass: 1,
+        }}
+        sx={{
+          overflow: 'hidden',
+          width: '100%',
+          maxWidth: '600px',
+          position: 'relative',
+          display: 'flex',
+          flexDirection: 'column',
+          borderRadius: 8,
+          boxShadow: 3,
+          backgroundColor: theme => theme.palette.background.paper,
+          border: t => `1px solid ${t.palette.divider}`,
+          transition: 'border-color 0.2s ease',
+          '&:hover': {
+            borderColor: 'rgba(0, 0, 0, 0.15)',
+          },
+          '&:focus-within': {
+            borderColor: 'rgba(0, 0, 0, 0.2)',
+          },
+          bgcolor: 'transparent',
+        }}
+      >
+        {/* Input Area - Always visible */}
+        <TextInputView text={text} sending={sending} onTextChange={setText} onKeyDown={handleKeyDown} />
+
+        {/* Recording View or Autocomplete suggestions - swap in same row */}
+        <AnimatePresence mode="wait">
+          {recordingState === 'recording' ? (
+            <RecordingView recordingDuration={recordingDuration} onCancel={cancelRecording} onSend={handleVoiceClick} />
+          ) : (
+            <AutocompleteSuggestions
+              suggestions={suggestions}
+              sending={sending}
+              text={text}
+              recordingState={recordingState}
+              recordingError={recordingError}
+              onSuggestionClick={handleSuggestionClick}
+              onSend={handleSend}
+              onPause={handlePause}
+              onVoiceClick={handleVoiceClick}
+            />
+          )}
+        </AnimatePresence>
+      </Box>
+    </Box>
+  );
+});
+
+MessageInput.displayName = 'MessageInput';
