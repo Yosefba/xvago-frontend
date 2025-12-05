@@ -19,6 +19,11 @@ export default function RootLayout({
           href="https://api.mapbox.com/mapbox-gl-js/v3.14.0/mapbox-gl.css"
           rel="stylesheet"
         />
+        {/* GLightbox CSS */}
+        <link
+          href="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/css/glightbox.min.css"
+          rel="stylesheet"
+        />
       </head>
       <body>{children}</body>
     </html>

@@ -10,11 +10,10 @@ import { StripePaymentForm } from './StripePaymentForm';
 import { CreateBookingButton } from './CreateBookingButton';
 
 interface CheckoutFormProps {
+  rateHash: string;
   customerDetails: CustomerDetails;
   prebookData: PrebookResponse | null;
-  checkIn: string;
-  checkOut: string;
-  createBooking: (prebookId: string, guestData: GuestData) => Promise<BookingResponse>;
+  createBooking: (hash: string, prebookId: string, guestData: GuestData) => Promise<BookingResponse>;
   onPaymentSuccess: (bookingReference: string) => void;
   onDetailsLock: () => void;
   isDetailsLocked: boolean;
@@ -26,10 +25,9 @@ interface CheckoutFormProps {
  * Main checkout form that orchestrates booking creation and payment
  */
 export const CheckoutForm: React.FC<CheckoutFormProps> = ({
+  rateHash,
   customerDetails,
   prebookData,
-  checkIn,
-  checkOut,
   createBooking,
   onPaymentSuccess,
   onDetailsLock,
@@ -44,10 +42,9 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
     error,
     handleCreateBooking,
   } = useBookingCreation({
+    rateHash,
     prebookId: prebookData?.prebookId || null,
     customerDetails,
-    checkIn,
-    checkOut,
     createBooking,
     resetTrigger,
   });

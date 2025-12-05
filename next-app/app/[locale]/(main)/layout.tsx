@@ -59,7 +59,7 @@ export default function MainLayout({ children, hotel }: MainLayoutProps) {
               {children}
             </Box>
             {/* Parallel route for hotel overlay */}
-            {hotel && (
+            {/* {hotel && (
               <Box
                 sx={{
                   position: 'absolute',
@@ -76,7 +76,7 @@ export default function MainLayout({ children, hotel }: MainLayoutProps) {
               >
                 {hotel}
               </Box>
-            )}
+            )} */}
           </Box>
         </Box>
       </Box>

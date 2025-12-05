@@ -1,6 +1,7 @@
 // lib/api/hotels.ts
 import { http } from './client';
 import { RoomOccupancyConfig } from '../../types/general';
+import { RoomAvailabilityDto } from '../../types/RoomAvailabilityDto';
 
 // ============== TYPES ==============
 
@@ -176,53 +177,13 @@ export interface ProcessedMetapolicies {
   hasAnyPolicies: boolean;
 }
 
-/** Room rate details */
-export interface RoomRate {
-  net: string;
-  commission: string;
-  rateHash: string;
-  cancellationPolicy: {
-    isCancellable: boolean;
-    freeCancellationUntil?: string;
-    policies: Array<{
-      startAt: string | null;
-      endAt: string | null;
-      amountCharge: string;
-      amountShow: string;
-    }>;
-  };
-  mealPlan: string;
-  showMealPlan: string;
-  boardType: string;
-}
-
-/** Room details */
-export interface RoomDto {
-  name: string;
-  description?: string;
-  images: string[];
-  bedding: string;
-  showBedding: string;
-  maxOccupancy: number;
-  rates: RoomRate[];
-}
-
-/** Room availability response */
-export interface RoomAvailabilityDto {
-  hid: number;
-  roomsAvailable: RoomDto[];
-  checkin: string;
-  checkout: string;
-  searchId?: string;
-}
-
 // ============== API FUNCTIONS ==============
 
 /**
  * Start a hotel search and return the search ID
  */
 export async function startHotelsSearch(request: ChatSearchRequest): Promise<string> {
-  const { data } = await http.post<SearchStatus>('/api/hotels/chat-search', request);
+  const { data } = await http.post<SearchStatus>('/hotels/chat-search', request);
   return data.searchId;
 }
 
@@ -230,7 +191,7 @@ export async function startHotelsSearch(request: ChatSearchRequest): Promise<str
  * Check the status of a hotel search
  */
 export async function getSearchStatus(searchId: string): Promise<SearchStatus> {
-  const { data } = await http.post<SearchStatus>('/api/hotels/chat-search/status', { searchId });
+  const { data } = await http.post<SearchStatus>('/hotels/chat-search/status', { searchId });
   return data;
 }
 
@@ -268,7 +229,7 @@ export async function getSearchPage(
   pageSize: number = 20,
   filters?: HotelFilters,
 ): Promise<SearchResultDto> {
-  const { data } = await http.post<SearchResultDto>('/api/hotels/chat-search/results', {
+  const { data } = await http.post<SearchResultDto>('/hotels/chat-search/results', {
     searchId,
     page,
     pageSize,
@@ -281,7 +242,7 @@ export async function getSearchPage(
  * Get available filters for a search
  */
 export async function getAvailableFilters(searchId: string): Promise<AvailableFilters> {
-  const { data } = await http.post<AvailableFilters>('/api/hotels/chat-search/filters', {
+  const { data } = await http.post<AvailableFilters>('/hotels/chat-search/filters', {
     searchId,
   });
   return data;

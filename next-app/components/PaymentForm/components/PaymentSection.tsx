@@ -8,13 +8,12 @@ import { CustomerDetails } from '../hooks';
 import { CheckoutForm } from './CheckoutForm';
 
 interface PaymentSectionProps {
+  rateHash: string;
   prebookData: PrebookResponse | null;
   isLoading: boolean;
   error: string | null;
   customerDetails: CustomerDetails;
-  checkIn: string;
-  checkOut: string;
-  createBooking: (prebookId: string, guestData: GuestData) => Promise<BookingResponse>;
+  createBooking: (hash: string, prebookId: string, guestData: GuestData) => Promise<BookingResponse>;
   onPaymentSuccess: (bookingReference: string) => void;
   onDetailsLock: () => void;
   isDetailsLocked: boolean;
@@ -26,12 +25,11 @@ interface PaymentSectionProps {
  * Component for displaying the payment section with loading and error states
  */
 export const PaymentSection: React.FC<PaymentSectionProps> = ({
+  rateHash,
   prebookData,
   isLoading,
   error,
   customerDetails,
-  checkIn,
-  checkOut,
   createBooking,
   onPaymentSuccess,
   onDetailsLock,
@@ -83,10 +81,9 @@ export const PaymentSection: React.FC<PaymentSectionProps> = ({
         </Box>
       ) : prebookData ? (
         <CheckoutForm
+          rateHash={rateHash}
           customerDetails={customerDetails}
           prebookData={prebookData}
-          checkIn={checkIn}
-          checkOut={checkOut}
           createBooking={createBooking}
           onPaymentSuccess={onPaymentSuccess}
           onDetailsLock={onDetailsLock}

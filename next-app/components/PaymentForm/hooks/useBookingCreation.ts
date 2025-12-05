@@ -4,11 +4,10 @@ import { GuestData } from '@/hooks/useBooking';
 import { CustomerDetails } from './useCustomerDetails';
 
 interface UseBookingCreationParams {
+  rateHash: string;
   prebookId: string | null;
   customerDetails: CustomerDetails;
-  checkIn: string;
-  checkOut: string;
-  createBooking: (prebookId: string, guestData: GuestData) => Promise<BookingResponse>;
+  createBooking: (hash: string, prebookId: string, guestData: GuestData) => Promise<BookingResponse>;
   resetTrigger: number;
 }
 
@@ -24,10 +23,9 @@ interface UseBookingCreationReturn {
  * Custom hook to handle booking creation and payment initialization
  */
 export const useBookingCreation = ({
+  rateHash,
   prebookId,
   customerDetails,
-  checkIn,
-  checkOut,
   createBooking,
   resetTrigger,
 }: UseBookingCreationParams): UseBookingCreationReturn => {
@@ -67,12 +65,10 @@ export const useBookingCreation = ({
         holder,
         email: customerDetails.email,
         phone: customerDetails.phone,
-        checkIn,
-        checkOut,
       };
 
       console.log('[useBookingCreation] Creating booking...');
-      const bookingResponse = await createBooking(prebookId, guestData);
+      const bookingResponse = await createBooking(rateHash, prebookId, guestData);
 
       setClientSecret(bookingResponse.clientSecret);
       setBookingReference(bookingResponse.bookingReference);

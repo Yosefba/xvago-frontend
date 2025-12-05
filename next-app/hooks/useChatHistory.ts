@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useCallback, useRef } from 'react';
+import { useEffect, useCallback, useRef, useState } from 'react';
 import { useChat } from '../contexts/ChatContext';
 import { chatApi } from '../lib/api/chat';
 
@@ -15,10 +15,11 @@ const PAGE_LIMIT = 30;
  *   – returns a stable sentinel ref for the IntersectionObserver.
  */
 export const useChatHistory = (listEl: HTMLUListElement | null) => {
-  const { selectedChat, appendMessages, prependMessages, resetMessages, setLoadingHistory, loadingHistory, messages, isFresh } = useChat();
+  const { selectedChat, appendMessages, prependMessages, resetMessages, setLoadingHistory, loadingHistory, isFresh } = useChat();
 
   const pageRef = useRef(1); // 1‑based page counter
   const loadingOlderRef = useRef(false); // prevent parallel loads
+  const [sentinelNode, setSentinelNode] = useState<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!selectedChat) {
@@ -92,28 +93,32 @@ export const useChatHistory = (listEl: HTMLUListElement | null) => {
   /** -----------------------------------------------------------------
    *  IntersectionObserver – watches a sentinel element placed at the *top*
    * ----------------------------------------------------------------- */
-  const sentinelRef = useCallback(
-    (node: HTMLDivElement | null) => {
-      if (!node || !listEl) return;
+  useEffect(() => {
+    if (!sentinelNode || !listEl) return;
 
-      const observer = new IntersectionObserver(
-        entries => {
-          if (entries[0].isIntersecting && !loadingHistory) {
-            void loadOlder();
-          }
-        },
-        {
-          root: listEl,
-          rootMargin: '200px', // start loading a bit before we hit the top
-          threshold: 0,
-        },
-      );
+    const observer = new IntersectionObserver(
+      entries => {
+        if (entries[0].isIntersecting && !loadingHistory) {
+          void loadOlder();
+        }
+      },
+      {
+        root: listEl,
+        rootMargin: '200px', // start loading a bit before we hit the top
+        threshold: 0,
+      },
+    );
 
-      observer.observe(node);
-      return () => observer.disconnect();
-    },
-    [listEl, loadOlder, loadingHistory],
-  );
+    observer.observe(sentinelNode);
+
+    // Properly clean up the observer when dependencies change
+    return () => observer.disconnect();
+  }, [sentinelNode, listEl, loadOlder, loadingHistory]);
+
+  // Stable ref callback to capture the sentinel element
+  const sentinelRef = useCallback((node: HTMLDivElement | null) => {
+    setSentinelNode(node);
+  }, []);
 
   return { sentinelRef, loadingHistory };
 };

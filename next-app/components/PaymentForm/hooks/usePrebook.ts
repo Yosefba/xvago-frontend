@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react';
-import { PrebookResponse, RoomOccupancyConfig } from '@/lib/api/bookings';
+import { PrebookResponse } from '@/lib/api/bookings';
 
 interface UsePrebookParams {
   rateHash: string;
-  guests: RoomOccupancyConfig;
-  prebook: (input: { hash: string; roomOccupancy: RoomOccupancyConfig }) => Promise<PrebookResponse>;
+  prebook: (hash: string) => Promise<PrebookResponse>;
 }
 
 interface UsePrebookReturn {
@@ -18,7 +17,6 @@ interface UsePrebookReturn {
  */
 export const usePrebook = ({
   rateHash,
-  guests,
   prebook,
 }: UsePrebookParams): UsePrebookReturn => {
   const [prebookData, setPrebookData] = useState<PrebookResponse | null>(null);
@@ -33,7 +31,7 @@ export const usePrebook = ({
 
       try {
         console.log('[usePrebook] Starting prebook for hash:', rateHash);
-        const prebookResponse = await prebook({ hash: rateHash, roomOccupancy: guests });
+        const prebookResponse = await prebook(rateHash);
         setPrebookData(prebookResponse);
         console.log('[usePrebook] Prebook successful');
       } catch (err) {
@@ -46,7 +44,7 @@ export const usePrebook = ({
     };
 
     initializePrebook();
-  }, [rateHash, guests, prebook]);
+  }, [rateHash, prebook]);
 
   return { prebookData, isLoading, error };
 };

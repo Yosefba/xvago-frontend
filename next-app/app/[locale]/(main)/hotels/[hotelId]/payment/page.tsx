@@ -3,7 +3,6 @@
 import { Suspense } from 'react';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import { Box, Container, CircularProgress } from '@mui/material';
-import { useSearch } from '@/contexts/SearchContext';
 import { useBooking } from '@/hooks/useBooking';
 import { PaymentForm } from '@/components/PaymentForm';
 
@@ -11,17 +10,17 @@ import { PaymentForm } from '@/components/PaymentForm';
  * PaymentPage handles the payment flow for hotel bookings.
  * Route: /[locale]/hotels/[hotelId]/payment?rateHash=...
  * Example: /en/hotels/12345/payment?rateHash=abc123
+ *
+ * The rateHash contains all booking details (dates, occupancy, room, price).
+ * No need for SearchContext - payment page is fully shareable via URL.
  */
 function PaymentPageContent() {
   const params = useParams();
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { getCheckInString, getCheckOutString, occupancy } = useSearch();
 
   const hotelId = params?.hotelId as string;
   const rateHash = searchParams?.get('rateHash');
-  const checkIn = getCheckInString();
-  const checkOut = getCheckOutString();
 
   const { prebook, createBooking } = useBooking();
 
@@ -35,14 +34,14 @@ function PaymentPageContent() {
     router.push(`/booking/${bookingReference}`);
   };
 
-  // Validation
-  if (!rateHash || !hotelId || !checkIn || !checkOut) {
+  // Validation - only rateHash is required
+  if (!rateHash) {
     return (
       <Container maxWidth="xl" sx={{ py: 4 }}>
         <Box sx={{ textAlign: 'center' }}>
           <Box sx={{ fontSize: '3rem', mb: 2 }}>⚠️</Box>
           <Box sx={{ fontSize: '1.25rem', fontWeight: 600, color: 'text.primary' }}>
-            Missing Required Information
+            Missing Rate Information
           </Box>
           <Box sx={{ color: 'text.secondary', mt: 1 }}>
             Unable to process payment. Please return to the hotel page and try again.
@@ -62,10 +61,6 @@ function PaymentPageContent() {
       <Container maxWidth="lg" sx={{ py: 3 }}>
         <PaymentForm
           rateHash={rateHash}
-          hotelId={hotelId}
-          checkIn={checkIn}
-          checkOut={checkOut}
-          guests={occupancy}
           onBack={handleBack}
           onSuccess={handleSuccess}
           prebook={prebook}

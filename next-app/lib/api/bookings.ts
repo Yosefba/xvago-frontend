@@ -195,7 +195,6 @@ export interface PrebookResponse {
 
 export interface PrebookRequest {
   hash: string;
-  roomOccupancy: RoomOccupancyConfig;
 }
 
 export interface Guest {
@@ -204,12 +203,11 @@ export interface Guest {
 }
 
 export interface CreateBookingRequest {
+  hash: string;
   prebookId: string;
   holder: Guest;
   email: string;
   phone: string;
-  checkIn: string;
-  checkOut: string;
 }
 
 export interface BookingResponse {

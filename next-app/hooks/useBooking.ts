@@ -3,22 +3,14 @@ import {
   prebook,
   createBooking,
   PrebookResponse,
-  RoomOccupancyConfig,
   BookingResponse,
   Guest,
 } from '@/lib/api/bookings';
-
-type BookingInput = {
-  hash: string;
-  roomOccupancy: RoomOccupancyConfig;
-};
 
 export interface GuestData {
   holder: Guest;
   email: string;
   phone: string;
-  checkIn: string;
-  checkOut: string;
 }
 
 /**
@@ -37,19 +29,14 @@ export const useBooking = () => {
   const [error, setError] = useState<string | null>(null);
   const [bookingRef, setBookingRef] = useState<string | null>(null);
 
-  const prebookRate = useCallback(async (rateInput: BookingInput): Promise<PrebookResponse> => {
-    console.log('[useBooking] prebook() called with hash:', rateInput.hash);
+  const prebookRate = useCallback(async (hash: string): Promise<PrebookResponse> => {
+    console.log('[useBooking] prebook() called with hash:', hash);
     setLoading(true);
     setError(null);
 
     try {
-      const payload = {
-        hash: rateInput.hash,
-        roomOccupancy: rateInput.roomOccupancy,
-      };
-
       console.log('[useBooking] Sending prebook request...');
-      const data = await prebook(payload);
+      const data = await prebook({ hash });
       console.log('[useBooking] Prebook data received:', data);
 
       if (!data.prebookId) {
@@ -71,19 +58,18 @@ export const useBooking = () => {
     }
   }, []);
 
-  const createBookingWithPayment = useCallback(async (prebookIdParam: string, guestData: GuestData): Promise<BookingResponse> => {
-    console.log('[useBooking] createBooking() called with prebookId:', prebookIdParam);
+  const createBookingWithPayment = useCallback(async (hash: string, prebookIdParam: string, guestData: GuestData): Promise<BookingResponse> => {
+    console.log('[useBooking] createBooking() called with hash:', hash, 'prebookId:', prebookIdParam);
     setLoading(true);
     setError(null);
 
     try {
       const payload = {
+        hash,
         prebookId: prebookIdParam,
         holder: guestData.holder,
         email: guestData.email,
         phone: guestData.phone,
-        checkIn: guestData.checkIn,
-        checkOut: guestData.checkOut,
       };
 
       console.log('[useBooking] Sending create-booking request...');

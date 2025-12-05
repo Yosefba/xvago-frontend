@@ -58,6 +58,12 @@ const theme = createTheme({
       dark: '#405de6',
       contrastText: '#ffffff',
     },
+    deal: {
+      main: '#10b981',
+      light: '#6ee7b7',
+      dark: '#059669',
+      contrastText: '#ffffff',
+    },
 
     background: {
       default: '#fafafa',

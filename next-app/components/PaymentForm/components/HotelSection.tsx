@@ -1,28 +1,19 @@
 'use client';
 
 import React from 'react';
-import { Paper, Skeleton, Alert, Box } from '@mui/material';
-import { HotelPageDto } from '@/lib/api/hotels';
+import { Paper, Skeleton, Box } from '@mui/material';
+import { PrebookResponse } from '@/lib/api/bookings';
 import { HotelInfoSummary } from '../HotelInfoSummary';
 
 interface HotelSectionProps {
-  hotelData: HotelPageDto | null;
+  prebookData: PrebookResponse | null;
   isLoading: boolean;
-  error: string | null;
 }
 
 /**
  * Component for displaying hotel information with loading and error states
  */
-export const HotelSection: React.FC<HotelSectionProps> = ({ hotelData, isLoading, error }) => {
-  if (error) {
-    return (
-      <Alert severity="error" sx={{ mb: 2 }}>
-        {error}
-      </Alert>
-    );
-  }
-
+export const HotelSection: React.FC<HotelSectionProps> = ({ prebookData, isLoading }) => {
   if (isLoading) {
     return (
       <Paper
@@ -48,17 +39,17 @@ export const HotelSection: React.FC<HotelSectionProps> = ({ hotelData, isLoading
     );
   }
 
-  if (!hotelData) {
+  if (!prebookData) {
     return null;
   }
 
   return (
     <HotelInfoSummary
       hotel={{
-        name: hotelData.name || '',
-        address: hotelData.address,
-        starRating: hotelData.starRating,
-        image: hotelData.images[0] || null,
+        name: prebookData.hotel.name,
+        address: prebookData.hotel.address,
+        starRating: prebookData.hotel.starRating,
+        image: prebookData.hotel.image,
       }}
     />
   );

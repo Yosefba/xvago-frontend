@@ -2,10 +2,10 @@
 
 import React from 'react';
 import { Box } from '@mui/material';
-import { PrebookResponse, RoomOccupancyConfig, BookingResponse } from '@/lib/api/bookings';
+import { PrebookResponse, BookingResponse } from '@/lib/api/bookings';
 import { GuestData } from '@/hooks/useBooking';
 import { CustomerDetailsForm } from './CustomerDetailsForm';
-import { useHotelData, usePrebook, useCustomerDetails } from './hooks';
+import { usePrebook, useCustomerDetails } from './hooks';
 import {
   HotelSection,
   BookingSummarySection,
@@ -14,42 +14,26 @@ import {
 
 interface PaymentFormProps {
   rateHash: string;
-  hotelId: string;
-  checkIn: string;
-  checkOut: string;
-  guests: RoomOccupancyConfig;
   onBack: () => void;
   onSuccess: (bookingReference: string) => void;
-  prebook: (input: { hash: string; roomOccupancy: RoomOccupancyConfig }) => Promise<PrebookResponse>;
-  createBooking: (prebookId: string, guestData: GuestData) => Promise<BookingResponse>;
+  prebook: (hash: string) => Promise<PrebookResponse>;
+  createBooking: (hash: string, prebookId: string, guestData: GuestData) => Promise<BookingResponse>;
 }
 
 /**
  * Main payment form component
- * Orchestrates hotel data fetching, prebooking, customer details, and payment processing
+ * Orchestrates prebooking, customer details, and payment processing
  */
 export const PaymentForm: React.FC<PaymentFormProps> = ({
   rateHash,
-  hotelId,
-  checkIn,
-  checkOut,
-  guests,
   onBack,
   onSuccess,
   prebook,
   createBooking,
 }) => {
   // Custom hooks for data fetching and state management
-  const { hotelData, isLoading: hotelLoading, error: hotelError } = useHotelData({
-    hotelId,
-    checkIn,
-    checkOut,
-    guests,
-  });
-
   const { prebookData, isLoading: prebookLoading, error: prebookError } = usePrebook({
     rateHash,
-    guests,
     prebook,
   });
 
@@ -83,9 +67,8 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
         {/* Right Column: Hotel Information & Booking Summary (Mobile First) */}
         <Box sx={{ flex: { md: '1 1 42%' }, width: '100%', order: { xs: 1, md: 2 } }}>
           <HotelSection
-            hotelData={hotelData}
-            isLoading={hotelLoading}
-            error={hotelError}
+            prebookData={prebookData}
+            isLoading={prebookLoading}
           />
 
           <BookingSummarySection
@@ -105,12 +88,11 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
           />
 
           <PaymentSection
+            rateHash={rateHash}
             prebookData={prebookData}
             isLoading={prebookLoading}
             error={prebookError}
             customerDetails={customerDetails}
-            checkIn={checkIn}
-            checkOut={checkOut}
             createBooking={createBooking}
             onPaymentSuccess={onSuccess}
             onDetailsLock={lockDetails}

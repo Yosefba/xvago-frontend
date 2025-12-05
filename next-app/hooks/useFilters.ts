@@ -106,7 +106,8 @@ export function useFilters(options: UseFiltersOptions | HotelFilters = {}) {
       const newUrl = newParams.toString() ? `${pathname}?${newParams.toString()}` : pathname;
       router.replace(newUrl, { scroll: false });
     }
-  }, [filters, syncWithUrl, router, pathname, searchParams]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters, syncWithUrl, router, pathname]);
 
   const updateFilter = useCallback(<K extends keyof HotelFilters>(key: K, value: HotelFilters[K]) => {
     setFilters(prev => {
