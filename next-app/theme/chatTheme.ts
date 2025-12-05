@@ -62,6 +62,7 @@ const theme = createTheme({
     background: {
       default: '#fafafa',
       paper: '#ffffff',
+      elevated: '#f5f5f5',
     },
     text: {
       primary: '#262626',

@@ -1,17 +1,7 @@
 import React, { ReactNode } from 'react';
-import { Box, Button, IconButton, Tooltip, useTheme, styled } from '@mui/material';
-
-const StyledNavButton = styled(Button)(({ theme }) => ({
-  justifyContent: 'flex-start',
-  minWidth: 0,
-  textTransform: 'none',
-  padding: theme.spacing(1, 1.5),
-  margin: theme.spacing(0.5, 0),
-  '& .MuiButton-startIcon': {
-    margin: 0,
-    marginRight: theme.spacing(1.5),
-  },
-}));
+import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 
 interface NavItemProps {
   /** Icon to display */
@@ -22,38 +12,37 @@ interface NavItemProps {
   onClick: () => void;
   /** When true, shows full button; when false, shows icon only */
   isExpanded?: boolean;
-  /** Additional styling */
-  sx?: object;
+  /** Additional Tailwind classes */
+  className?: string;
 }
 
-export const NavItem: React.FC<NavItemProps> = ({ icon, label, onClick, isExpanded = true, sx }) => {
-  const theme = useTheme();
-
+export const NavItem: React.FC<NavItemProps> = ({ icon, label, onClick, isExpanded = true, className }) => {
   if (isExpanded) {
     return (
-      <StyledNavButton
-        startIcon={icon}
+      <Button
+        variant="ghost"
         onClick={onClick}
-        fullWidth
-        sx={{
-          color: theme.palette.text.secondary,
-          paddingY: theme.spacing(1.5),
-          m: 0,
-          ...sx,
-        }}
+        className={cn('w-full justify-start gap-3 px-3 py-6 text-muted-foreground hover:text-foreground cursor-pointer', className)}
       >
+        <span className="shrink-0">{icon}</span>
         {label}
-      </StyledNavButton>
+      </Button>
     );
   }
 
-  return (
-    <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-      <Tooltip title={label} placement="right">
-        <IconButton onClick={onClick} sx={{ color: theme.palette.text.secondary, ...sx }}>
-          {icon}
-        </IconButton>
-      </Tooltip>
-    </Box>
-  );
+  return null;
+  // <div className="flex justify-center">
+  //   <TooltipProvider>
+  //     <Tooltip>
+  //       <TooltipTrigger asChild>
+  //         <Button variant="ghost" size="icon" onClick={onClick} className={cn('text-muted-foreground hover:text-foreground', className)}>
+  //           {icon}
+  //         </Button>
+  //       </TooltipTrigger>
+  //       <TooltipContent side="right">
+  //         <p>{label}</p>
+  //       </TooltipContent>
+  //     </Tooltip>
+  //   </TooltipProvider>
+  // </div>
 };

@@ -137,9 +137,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onMenuToggle, onNewChat }
         {/* Mobile: New chat button */}
         {isMobile && (
           <Tooltip title={t('sidebar.newChat')} placement="right" sx={{ marginLeft: 'auto' }}>
-            <IconButton onClick={handleNewChat}>
-              <TbMessageCirclePlus color="black" />
-            </IconButton>
+            <IconButton onClick={handleNewChat}></IconButton>
           </Tooltip>
         )}
 

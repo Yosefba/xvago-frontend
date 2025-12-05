@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { AppBar, Box, IconButton, Paper, Toolbar, Tooltip, Typography, useMediaQuery, useTheme } from '@mui/material';
 import { TbAlignJustified, TbMessageCirclePlus } from 'react-icons/tb';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -9,6 +8,8 @@ import { useAuth } from '../../contexts/authContext';
 import { UserMenu } from './UserMenu';
 import { AuthButtons } from './AuthButtons';
 import { SearchPreviewWidget } from '../SearchWidget/SearchPreviewWidget';
+import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface TopBarProps {
   /** Title to display in the center */
@@ -20,11 +21,17 @@ interface TopBarProps {
 }
 
 export const TopBar: React.FC<TopBarProps> = ({ title, onMenuToggle, onNewChat }) => {
-  const theme = useTheme();
   const t = useTranslations();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const router = useRouter();
   const { user, loading } = useAuth();
+  const [isMobile, setIsMobile] = React.useState(false);
+
+  React.useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 640);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   const handleNewChat = () => {
     if (onNewChat) {
@@ -35,131 +42,95 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onMenuToggle, onNewChat }
   };
 
   return (
-    <AppBar
-      position="fixed"
-      sx={{
-        boxShadow: 'none',
-        zIndex: theme.zIndex.drawer - 1,
-        borderRadius: 0,
-      }}
-    >
-      <Toolbar sx={{ position: 'sticky', mx: { xs: 2, md: 0 }, minHeight: 68 }} style={{ padding: 0 }}>
-        {/* Left: Logo/Menu toggle */}
-        {!isMobile ? (
-          <Tooltip title={t('sidebar.openMenu')} placement="right">
-            <IconButton
-              onClick={onMenuToggle}
-              sx={{
-                p: 0,
-                ':hover': {
-                  backgroundColor: 'transparent',
-                },
-              }}
-            >
-              <img src="/assets/Xvago-X.svg" alt="Xvago Logo" style={{ width: '50px', height: '50px', display: 'block' }} />
-            </IconButton>
-          </Tooltip>
-        ) : (
-          <Tooltip title={t('sidebar.menu')} placement="right">
-            <IconButton onClick={onMenuToggle} aria-label="open drawer" edge="start">
-              <TbAlignJustified color="black" />
-            </IconButton>
-          </Tooltip>
-        )}
-
-        {/* Desktop: Menu & New chat controls */}
-        {!isMobile && (
-          <Paper
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              boxShadow: '0 4px 12px rgba(0, 0, 0, .04)',
-              borderRadius: 6,
-              border: `1px solid ${theme.palette.divider}`,
-            }}
-          >
-            <Tooltip title={t('sidebar.menu')} placement="right">
-              <IconButton onClick={onMenuToggle}>
-                <TbAlignJustified color="black" size={20} />
-              </IconButton>
+    <TooltipProvider>
+      <header className="fixed top-0 left-0 right-0 bg-background border-b z-40">
+        <div className="flex items-center gap-2 px-2 md:px-0 mx-auto" style={{ minHeight: '68px' }}>
+          {/* Left: Logo/Menu toggle */}
+          {!isMobile ? (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="ghost" size="icon" onClick={onMenuToggle} className="p-0 hover:bg-transparent cursor-pointer">
+                  <img src="/assets/Xvago-X.svg" alt="Xvago Logo" className="w-[50px] h-[50px] block" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">{t('sidebar.openMenu')}</TooltipContent>
             </Tooltip>
-            <Tooltip title={t('sidebar.newChat')} placement="right">
-              <IconButton onClick={handleNewChat}>
-                <TbMessageCirclePlus color="black" size={20} />
-              </IconButton>
-            </Tooltip>
-          </Paper>
-        )}
-
-        {/* Center: Title or Search Widget */}
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            flex: '1 1 auto',
-            minWidth: 0,
-            textAlign: 'center',
-          }}
-        >
-          {title ? (
-            <Typography
-              variant="h6"
-              noWrap
-              sx={{
-                fontWeight: 500,
-                color: theme.palette.text.primary,
-                fontSize: '1rem',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {title}
-            </Typography>
           ) : (
-            <Box
-              sx={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                paddingY: 1,
-                '& .MuiContainer-root': {
-                  padding: 0,
-                  maxWidth: '800px',
-                },
-              }}
-            >
-              <SearchPreviewWidget size={isMobile ? 'mobile-compact' : 'medium'} />
-            </Box>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="ghost" size="icon" onClick={onMenuToggle} aria-label="open drawer">
+                  <TbAlignJustified className="h-5 w-5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="right">{t('sidebar.menu')}</TooltipContent>
+            </Tooltip>
           )}
-        </Box>
 
-        {/* Mobile: New chat button */}
-        {isMobile && (
-          <Tooltip title={t('sidebar.newChat')} placement="right" sx={{ marginLeft: 'auto' }}>
-            <IconButton onClick={handleNewChat}>
-              <TbMessageCirclePlus color="black" />
-            </IconButton>
-          </Tooltip>
-        )}
+          {/* Desktop: Menu & New chat controls */}
+          {!isMobile && (
+            <div className="flex items-center gap-1 rounded-full border bg-card shadow-sm p-1">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="ghost" onClick={onMenuToggle} className="rounded-full p-0 cursor-pointer">
+                    <TbAlignJustified className="h-20 w-20" size={20} scale={30} strokeWidth={2} />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">{t('sidebar.menu')}</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="ghost" onClick={handleNewChat} className="rounded-full cursor-pointer">
+                    <TbMessageCirclePlus className="h-5 w-5" strokeWidth={2} />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">{t('sidebar.newChat')}</TooltipContent>
+              </Tooltip>
+            </div>
+          )}
 
-        {/* Desktop: Authentication section */}
-        {!isMobile && (
-          <>
-            {loading ? (
-              <Box sx={{ marginLeft: 'auto' }}>
-                <Typography variant="caption">{t('sidebar.loading')}</Typography>
-              </Box>
-            ) : user ? (
-              <UserMenu isExpanded={false} size="medium" sx={{ marginLeft: 'auto', mr: 1 }} />
+          {/* Center: Title or Search Widget */}
+          <div className="flex-1 flex justify-center items-center min-w-0 text-center">
+            {title ? (
+              <h1 className="font-medium text-base truncate overflow-hidden whitespace-nowrap">{title}</h1>
             ) : (
-              <AuthButtons variant="topbar" />
+              <div className="w-full flex items-center justify-center py-1">
+                <div className="w-full max-w-[800px] px-0">
+                  <SearchPreviewWidget size={isMobile ? 'mobile-compact' : 'medium'} />
+                </div>
+              </div>
             )}
-          </>
-        )}
-      </Toolbar>
-    </AppBar>
+          </div>
+
+          {/* Mobile: New chat button */}
+          {isMobile && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="ghost" size="icon" onClick={handleNewChat} className="ml-auto">
+                  <TbMessageCirclePlus className="h-5 w-5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="right">{t('sidebar.newChat')}</TooltipContent>
+            </Tooltip>
+          )}
+
+          {/* Desktop: Authentication section */}
+          {!isMobile && (
+            <>
+              {loading ? (
+                <div className="ml-auto">
+                  <span className="text-sm text-muted-foreground">{t('sidebar.loading')}</span>
+                </div>
+              ) : user ? (
+                <div className="ml-auto mr-1">
+                  <UserMenu isExpanded={false} size="medium" />
+                </div>
+              ) : (
+                <AuthButtons variant="topbar" />
+              )}
+            </>
+          )}
+        </div>
+      </header>
+    </TooltipProvider>
   );
 };

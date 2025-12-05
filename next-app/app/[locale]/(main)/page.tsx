@@ -1,13 +1,15 @@
 'use client';
 
-import { Typography, Button, Box, Container } from '@mui/material';
+import { Typography, Button, Box, Container, Chip } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { useAuth } from '@/contexts/authContext';
 
 export default function Home() {
   const theme = useTheme();
   const t = useTranslations();
+  const { user, openAuthModal, logout } = useAuth();
 
   return (
     <Container maxWidth="md" sx={{ py: 8 }}>
@@ -24,8 +26,34 @@ export default function Home() {
         </Typography>
 
         <Typography variant="h4" color="text.secondary" textAlign="center">
-          Next.js Migration - Phase 2 Complete
+          Next.js Migration - Phase 3 Complete
         </Typography>
+
+        {/* Authentication Status */}
+        <Box sx={{ p: 3, border: '1px solid', borderColor: 'divider', borderRadius: 2, width: '100%' }}>
+          <Typography variant="h6" gutterBottom>
+            Authentication Status
+          </Typography>
+          {user ? (
+            <Box>
+              <Typography variant="body1" paragraph>
+                Logged in as: <strong>{user.firstName || user.email}</strong>
+              </Typography>
+              <Button variant="outlined" color="error" onClick={logout}>
+                Logout
+              </Button>
+            </Box>
+          ) : (
+            <Box>
+              <Typography variant="body2" color="text.secondary" paragraph>
+                Not logged in
+              </Typography>
+              <Button variant="contained" color="primary" onClick={() => openAuthModal()}>
+                Login / Sign Up
+              </Button>
+            </Box>
+          )}
+        </Box>
 
         <Box sx={{ my: 4 }}>
           <Typography variant="body1" paragraph>
@@ -57,6 +85,9 @@ export default function Home() {
           </Typography>
           <Typography variant="body1" paragraph>
             ✅ i18n with next-intl
+          </Typography>
+          <Typography variant="body1" paragraph>
+            ✅ Login/Logout functionality <Chip label="NEW" color="success" size="small" />
           </Typography>
         </Box>
 

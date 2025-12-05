@@ -1,9 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Box, IconButton, Tooltip, Typography, useTheme, styled } from '@mui/material';
-import { LuPanelRightOpen } from 'react-icons/lu';
-import { CalendarDays, Heart } from 'lucide-react';
+import { PanelRightOpen, CalendarDays, Heart } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useAuth } from '../../contexts/authContext';
@@ -11,15 +9,8 @@ import { ChatList } from '../ChatView/ChatList';
 import { NavItem } from './NavItem';
 import { UserMenu } from './UserMenu';
 import { AuthButtons } from './AuthButtons';
-
-const DrawerHeader = styled(Box)(({ theme }) => ({
-  display: 'flex',
-  alignItems: 'center',
-  padding: theme.spacing(0, 1),
-  ...theme.mixins.toolbar,
-  justifyContent: 'space-between',
-  minHeight: 64,
-}));
+import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface DrawerContentProps {
   isExpanded: boolean;
@@ -29,7 +20,6 @@ interface DrawerContentProps {
 }
 
 export const DrawerContent: React.FC<DrawerContentProps> = ({ isExpanded, toggleSidebar, onItemClick, onChatSelect }) => {
-  const theme = useTheme();
   const t = useTranslations();
   const { user, loading } = useAuth();
   const router = useRouter();
@@ -40,62 +30,57 @@ export const DrawerContent: React.FC<DrawerContentProps> = ({ isExpanded, toggle
   };
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+    <div className="flex h-full flex-col">
       {/* Header */}
-      <DrawerHeader>
-        <img src="/assets/Xvago.png" alt="Xvago Logo" style={{ width: '100px' }} />
-        <Tooltip title={t('sidebar.collapseMenu')} placement="right">
-          <IconButton onClick={toggleSidebar}>
-            <LuPanelRightOpen color={theme.palette.text.secondary} size={22} />
-          </IconButton>
-        </Tooltip>
-      </DrawerHeader>
+      {isExpanded && (
+        <div className="flex min-h-16 items-center justify-between px-2">
+          <TooltipProvider>
+            <img src="/assets/Xvago.png" alt="Xvago Logo" className="w-[100px]" />
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="ghost" size={'icon-lg'} onClick={toggleSidebar} className="h-10 w-10 ">
+                  <PanelRightOpen className="h-5 w-5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="right">
+                <p>{t('sidebar.collapseMenu')}</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
+      )}
 
       {/* Navigation Items - Only show when logged in */}
       {user && (
-        <Box sx={{ paddingX: theme.spacing(1) }}>
+        <div className="px-2">
           <NavItem
             icon={<CalendarDays size={20} />}
             label={t('sidebar.myBookings')}
             onClick={() => handleNavigation('/my-bookings')}
             isExpanded={isExpanded}
-            sx={{
-              color: 'text.primary',
-              '&:hover': {
-                bgcolor: 'action.hover',
-              },
-            }}
           />
           <NavItem
             icon={<Heart size={20} />}
             label={t('sidebar.myFavorites')}
             onClick={() => handleNavigation('/my-favorites')}
             isExpanded={isExpanded}
-            sx={{
-              color: 'text.primary',
-              '&:hover': {
-                bgcolor: 'action.hover',
-              },
-            }}
           />
-        </Box>
+        </div>
       )}
 
       {/* Chat List */}
       <ChatList isExpanded={isExpanded} onChatSelect={onChatSelect} />
 
       {/* Authentication Section */}
-      <Box sx={{ padding: theme.spacing(1) }}>
+      <div className="px-2 pb-2">
         {loading ? (
-          <Typography variant="caption" sx={{ px: 1 }}>
-            {t('sidebar.loading')}
-          </Typography>
+          <p className="px-2 text-xs text-muted-foreground">{t('sidebar.loading')}</p>
         ) : user ? (
           <UserMenu isExpanded={isExpanded} />
         ) : (
           <AuthButtons isExpanded={isExpanded} variant="sidebar" onAuthClick={onItemClick} />
         )}
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 };

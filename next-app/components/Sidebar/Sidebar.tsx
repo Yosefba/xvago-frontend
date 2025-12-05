@@ -1,9 +1,9 @@
 'use client';
-
 import React from 'react';
-import { Backdrop, Drawer, useMediaQuery, useTheme } from '@mui/material';
 import { DrawerContent } from './DrawerContent';
 import { TopBar } from './TopBar';
+import { useChat } from '@/contexts/ChatContext';
+import { Drawer, DrawerContent as DrawerContentUI } from '@/components/ui/drawer';
 
 // Re-export DrawerContent as default for backwards compatibility
 export { DrawerContent as default };
@@ -13,64 +13,47 @@ export const ResponsiveSidebar: React.FC<{
   setIsExpanded: React.Dispatch<React.SetStateAction<boolean>>;
   pageTitle?: string;
 }> = ({ isExpanded, setIsExpanded, pageTitle }) => {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
 
-  // TODO: Add ChatContext support when it's ported
-  // const { selectedChat } = useChat();
+  // Make chat context optional - only use it if available
+  let selectedChat = null;
+  try {
+    const chatContext = useChat();
+    selectedChat = chatContext.selectedChat;
+  } catch (e) {
+    // No ChatProvider, that's ok
+  }
 
   const toggleSidebar = () => setIsExpanded(prev => !prev);
 
   return (
     <>
       {/* TopBar */}
-      <TopBar title={pageTitle} onMenuToggle={toggleSidebar} />
+      <TopBar title={pageTitle || selectedChat?.title} onMenuToggle={toggleSidebar} />
 
-      {/* Mobile overlay when drawer open */}
-      {isMobile && isExpanded && (
-        <Backdrop
-          open
-          transitionDuration={200}
-          sx={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: theme.zIndex.drawer - 1 }}
-          onClick={() => setIsExpanded(false)}
-        />
+      {/* Mobile: Drawer (temporary overlay) */}
+      {isMobile ? (
+        <Drawer open={isExpanded} onOpenChange={setIsExpanded} direction="left">
+          <DrawerContentUI className="w-[280px] p-0 h-full">
+            <DrawerContent
+              isExpanded={true}
+              toggleSidebar={toggleSidebar}
+              onChatSelect={() => setIsExpanded(false)}
+              onItemClick={() => setIsExpanded(false)}
+            />
+          </DrawerContentUI>
+        </Drawer>
+      ) : (
+        /* Desktop: Persistent sidebar */
+        <aside
+          className={`
+            fixed left-0 top-0 h-screen bg-background border-r transition-all duration-200 ease-in-out z-40
+            ${isExpanded ? 'w-[260px] translate-x-0' : 'w-0 -translate-x-full'}
+          `}
+        >
+          <DrawerContent isExpanded={isExpanded} toggleSidebar={toggleSidebar} />
+        </aside>
       )}
-
-      {/* Drawer – persistent on desktop, temporary on mobile */}
-      <Drawer
-        variant={isMobile ? 'temporary' : 'persistent'}
-        open={isExpanded}
-        onClose={() => setIsExpanded(false)}
-        transitionDuration={isMobile ? 200 : 300}
-        ModalProps={{ keepMounted: true }}
-        sx={{
-          '& .MuiDrawer-paper': {
-            backgroundColor: t => t.palette.background.default,
-            boxSizing: 'border-box',
-            border: t => `1px solid divider`,
-            transition: theme.transitions.create('width', {
-              easing: theme.transitions.easing.sharp,
-              duration: theme.transitions.duration.enteringScreen,
-            }),
-            width: { xs: 280, md: 260 },
-            borderRadius: 0,
-          },
-          ...(isMobile && {
-            display: { xs: 'block', sm: 'none' },
-            '& .MuiDrawer-paper': {
-              width: 280,
-              borderRadius: 0,
-            },
-          }),
-        }}
-      >
-        <DrawerContent
-          isExpanded={isMobile ? true : isExpanded}
-          toggleSidebar={toggleSidebar}
-          onChatSelect={isMobile ? () => setIsExpanded(false) : undefined}
-          onItemClick={isMobile ? () => setIsExpanded(false) : undefined}
-        />
-      </Drawer>
     </>
   );
 };

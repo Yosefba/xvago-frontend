@@ -1,11 +1,14 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Avatar, Box, IconButton, Menu, MenuItem, Tooltip, Typography, useTheme } from '@mui/material';
-import { Logout, MoreHoriz, Settings } from '@mui/icons-material';
+import { MoreHorizontal, Settings, LogOut } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useAuth } from '../../contexts/authContext';
 import { UserSettingsDialog } from '../Profile/UserSettingsDialog';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface UserMenuProps {
   /** When true, shows full layout with name; when false, shows just avatar */
@@ -13,115 +16,83 @@ interface UserMenuProps {
   /** Size variant for different contexts */
   size?: 'small' | 'medium';
   /** Additional styling */
-  sx?: object;
+  className?: string;
 }
 
-export const UserMenu: React.FC<UserMenuProps> = ({ isExpanded = true, size = 'small', sx }) => {
-  const theme = useTheme();
+export const UserMenu: React.FC<UserMenuProps> = ({ isExpanded = true, size = 'small', className }) => {
   const t = useTranslations();
   const { user, logout } = useAuth();
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [settingsDialogOpen, setSettingsDialogOpen] = useState(false);
-  const open = Boolean(anchorEl);
 
   if (!user) return null;
 
-  const handleMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-
-  const handleMenuClose = () => {
-    setAnchorEl(null);
-  };
-
   const handleOpenSettings = () => {
     setSettingsDialogOpen(true);
-    setAnchorEl(null);
   };
 
   const handleLogout = () => {
     logout();
-    setAnchorEl(null);
   };
 
   // Size configurations
-  const avatarSize = isExpanded ? 30 : size === 'medium' ? 32 : 24;
-  const avatarFontSize = isExpanded ? '1rem' : size === 'medium' ? '0.9rem' : '0.75rem';
+  const avatarSizeClass = isExpanded ? 'h-[30px] w-[30px]' : size === 'medium' ? 'h-8 w-8' : 'h-6 w-6';
+
+  const avatarTextSize = isExpanded ? 'text-base' : size === 'medium' ? 'text-sm' : 'text-xs';
 
   const avatar = (
-    <Avatar
-      alt={user.firstName || 'User'}
-      sx={{
-        width: avatarSize,
-        height: avatarSize,
-        bgcolor: theme.palette.primary.main,
-        fontSize: avatarFontSize,
-        fontWeight: 600,
-      }}
-    >
-      {(user.firstName || user.email || 'U').charAt(0).toUpperCase()}
+    <Avatar className={avatarSizeClass}>
+      <AvatarFallback className={`bg-primary text-primary-foreground font-semibold cursor-pointer ${avatarTextSize}`}>
+        {(user.firstName || user.email || 'U').charAt(0).toUpperCase()}
+      </AvatarFallback>
     </Avatar>
   );
 
   return (
     <>
-      {isExpanded ? (
-        // Expanded view: Full layout with avatar, name, and menu icon
-        <Box
-          display="flex"
-          alignItems="center"
-          gap={1.5}
-          sx={{
-            cursor: 'pointer',
-            '&:hover': { backgroundColor: theme.palette.action.hover },
-            borderRadius: 4,
-            padding: theme.spacing(1),
-            ...sx,
-          }}
-          onClick={handleMenuOpen}
-        >
-          {avatar}
-          <Typography variant="body2" color="text.primary" sx={{ flex: 1 }}>
-            {user.firstName || user.email}
-          </Typography>
-          <MoreHoriz fontSize="small" sx={{ color: theme.palette.text.secondary }} />
-        </Box>
-      ) : (
-        // Collapsed view: Just icon button
-        <Tooltip title={t('sidebar.account')} placement="right">
-          <IconButton onClick={handleMenuOpen} sx={{ alignSelf: 'center', color: theme.palette.text.secondary, ...sx }}>
-            {avatar}
-          </IconButton>
-        </Tooltip>
-      )}
+      <DropdownMenu>
+        {isExpanded ? (
+          // Expanded view: Full layout with avatar, name, and menu icon
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              className={`flex items-center gap-3 rounded-lg py-6 hover:bg-accent w-full cursor-pointer ${className}`}
+            >
+              {avatar}
+              <span className="flex-1 text-sm text-left truncate">{user.firstName || user.email}</span>
+              <MoreHorizontal className="h-4 w-4 text-muted-foreground" />
+            </Button>
+          </DropdownMenuTrigger>
+        ) : (
+          // Collapsed view: Just icon button with tooltip
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className={`text-muted-foreground ${className}`}>
+                    {avatar}
+                  </Button>
+                </DropdownMenuTrigger>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">
+                <p>{t('sidebar.account')}</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        )}
 
-      <Menu
-        anchorEl={anchorEl}
-        open={open}
-        onClose={handleMenuClose}
-        slotProps={{
-          paper: {
-            sx: {
-              width: isExpanded ? anchorEl?.offsetWidth || 228 : 200,
-              mt: 0.5,
-            },
-          },
-        }}
-      >
-        <MenuItem onClick={handleOpenSettings}>
-          <Settings fontSize="small" sx={{ mr: 1 }} />
-          {t('auth.settings')}
-        </MenuItem>
-        <MenuItem onClick={handleLogout}>
-          <Logout fontSize="small" sx={{ mr: 1 }} />
-          {t('auth.logout')}
-        </MenuItem>
-      </Menu>
+        <DropdownMenuContent align="start" className={isExpanded ? 'w-[228px]' : 'w-[200px]'}>
+          <DropdownMenuItem onClick={handleOpenSettings}>
+            <Settings className="mr-2 h-4 w-4" />
+            {t('auth.settings')}
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={handleLogout}>
+            <LogOut className="mr-2 h-4 w-4" />
+            {t('auth.logout')}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
 
-      <UserSettingsDialog
-        open={settingsDialogOpen}
-        onClose={() => setSettingsDialogOpen(false)}
-      />
+      <UserSettingsDialog open={settingsDialogOpen} onClose={() => setSettingsDialogOpen(false)} />
     </>
   );
 };
