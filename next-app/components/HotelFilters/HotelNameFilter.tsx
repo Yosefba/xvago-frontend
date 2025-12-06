@@ -1,6 +1,6 @@
 import { memo, useState, useEffect } from 'react';
-import { Box, Typography, TextField, InputAdornment } from '@mui/material';
-import SearchIcon from '@mui/icons-material/Search';
+import { Search } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 import { HotelFilters } from '@/types/searchResultDto';
 
 interface HotelNameFilterProps {
@@ -32,25 +32,13 @@ export const HotelNameFilter = memo(function HotelNameFilter({ filters, onFilter
   };
 
   return (
-    <Box>
-      <Typography variant="subtitle2" sx={{ mb: 2, fontWeight: 600 }}>
-        Hotel Name
-      </Typography>
+    <div>
+      <h3 className="text-sm font-semibold mb-2">Hotel Name</h3>
 
-      <TextField
-        fullWidth
-        size="small"
-        placeholder="Search hotel name..."
-        value={localValue}
-        onChange={handleChange}
-        InputProps={{
-          startAdornment: (
-            <InputAdornment position="start">
-              <SearchIcon sx={{ color: 'text.secondary', fontSize: 20 }} />
-            </InputAdornment>
-          ),
-        }}
-      />
-    </Box>
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+        <Input type="text" placeholder="Search hotel name..." value={localValue} onChange={handleChange} className="pl-10" />
+      </div>
+    </div>
   );
 });

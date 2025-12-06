@@ -1,8 +1,10 @@
 import { memo, useState } from 'react';
-import { Box, Typography, FormControlLabel, Checkbox, Button, Collapse } from '@mui/material';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import ExpandLessIcon from '@mui/icons-material/ExpandLess';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { HotelFilters } from '@/types/searchResultDto';
+import { CheckedState } from '@radix-ui/react-checkbox';
 
 interface AmenitiesFilterProps {
   filters: HotelFilters;
@@ -18,7 +20,7 @@ export const AmenitiesFilter = memo(function AmenitiesFilter({ filters, availabl
   const displayedFeatures = showAll ? availableFeatures : availableFeatures.slice(0, displayLimit);
   const hasMore = availableFeatures.length > displayLimit;
 
-  const handleFeatureChange = (feature: string, checked: boolean) => {
+  const handleFeatureChange = (feature: string, checked: CheckedState) => {
     let newFeatures: string[];
 
     if (checked) {
@@ -35,36 +37,39 @@ export const AmenitiesFilter = memo(function AmenitiesFilter({ filters, availabl
   };
 
   return (
-    <Box>
-      <Typography variant="subtitle2" sx={{ mb: 1.5, fontWeight: 600 }}>
-        Amenities
-      </Typography>
+    <div>
+      <h3 className="text-sm font-semibold mb-3">Amenities</h3>
 
-      {displayedFeatures.map(feature => (
-        <FormControlLabel
-          key={feature}
-          control={
+      <div className="space-y-2">
+        {displayedFeatures.map(feature => (
+          <div key={feature} className="flex items-center space-x-2">
             <Checkbox
+              id={feature}
               checked={selectedFeatures.includes(feature)}
-              onChange={e => handleFeatureChange(feature, e.target.checked)}
-              size="small"
+              onCheckedChange={checked => handleFeatureChange(feature, checked)}
             />
-          }
-          label={<Typography variant="body2">{formatFeatureName(feature)}</Typography>}
-          sx={{ display: 'flex', mb: 0.5 }}
-        />
-      ))}
+            <Label htmlFor={feature} className="text-sm font-normal cursor-pointer">
+              {formatFeatureName(feature)}
+            </Label>
+          </div>
+        ))}
+      </div>
 
       {hasMore && (
-        <Button
-          size="small"
-          onClick={() => setShowAll(!showAll)}
-          endIcon={showAll ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-          sx={{ mt: 1 }}
-        >
-          {showAll ? 'Show Less' : `Show All (${availableFeatures.length})`}
+        <Button variant="ghost" size="sm" onClick={() => setShowAll(!showAll)} className="mt-2 h-8 px-2">
+          {showAll ? (
+            <>
+              Show Less
+              <ChevronUp className="ml-1 h-4 w-4" />
+            </>
+          ) : (
+            <>
+              Show All ({availableFeatures.length})
+              <ChevronDown className="ml-1 h-4 w-4" />
+            </>
+          )}
         </Button>
       )}
-    </Box>
+    </div>
   );
 });

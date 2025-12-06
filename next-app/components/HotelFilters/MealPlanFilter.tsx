@@ -1,6 +1,8 @@
 import { memo } from 'react';
-import { Box, Typography, FormControlLabel, Checkbox } from '@mui/material';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { HotelFilters } from '@/types/searchResultDto';
+import { CheckedState } from '@radix-ui/react-checkbox';
 
 interface MealPlanFilterProps {
   filters: HotelFilters;
@@ -8,14 +10,10 @@ interface MealPlanFilterProps {
   onFilterChange: (key: keyof HotelFilters, value: string) => void;
 }
 
-export const MealPlanFilter = memo(function MealPlanFilter({
-  filters,
-  availableMealPlans,
-  onFilterChange,
-}: MealPlanFilterProps) {
+export const MealPlanFilter = memo(function MealPlanFilter({ filters, availableMealPlans, onFilterChange }: MealPlanFilterProps) {
   const selectedMeals = filters.mealPlans ? filters.mealPlans.split(',').filter(m => m) : [];
 
-  const handleMealChange = (meal: string, checked: boolean) => {
+  const handleMealChange = (meal: string, checked: CheckedState) => {
     let newMeals: string[];
 
     if (checked) {
@@ -32,25 +30,19 @@ export const MealPlanFilter = memo(function MealPlanFilter({
   };
 
   return (
-    <Box>
-      <Typography variant="subtitle2" sx={{ mb: 1.5, fontWeight: 600 }}>
-        Meal Plan
-      </Typography>
+    <div>
+      <h3 className="mb-6 text-sm font-semibold">Meal Plan</h3>
 
-      {availableMealPlans.map((meal) => (
-        <FormControlLabel
-          key={meal}
-          control={
-            <Checkbox
-              checked={selectedMeals.includes(meal)}
-              onChange={(e) => handleMealChange(meal, e.target.checked)}
-              size="small"
-            />
-          }
-          label={<Typography variant="body2">{formatMealName(meal)}</Typography>}
-          sx={{ display: 'flex', mb: 0.5 }}
-        />
-      ))}
-    </Box>
+      <div className="space-y-2">
+        {availableMealPlans.map(meal => (
+          <div key={meal} className="flex items-center space-x-2">
+            <Checkbox id={meal} checked={selectedMeals.includes(meal)} onCheckedChange={checked => handleMealChange(meal, checked)} />
+            <Label htmlFor={meal} className="text-sm font-normal cursor-pointer">
+              {formatMealName(meal)}
+            </Label>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 });

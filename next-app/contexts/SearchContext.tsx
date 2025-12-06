@@ -51,7 +51,7 @@ const getDefaultCheckOut = (): Date => {
 export const SearchProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const router = useRouter();
   const params = useParams();
-  const locale = params?.locale as string || 'en';
+  const locale = (params?.locale as string) || 'en';
 
   const [dateRange, setDateRange] = useState<DateRange>({
     checkIn: getDefaultCheckIn(),
@@ -95,7 +95,7 @@ export const SearchProvider: React.FC<{ children: ReactNode }> = ({ children }) 
       router.push(`/${locale}/hotels/${selectedDestination.hid}`);
     } else {
       router.push(
-        `/${locale}/hotels/${selectedDestination.country_name}/${encodeURI(selectedDestination.name)}/${selectedDestination.id}`,
+        `/${locale}/country/${selectedDestination.country_name}/${encodeURI(selectedDestination.name)}/${selectedDestination.id}`,
       );
     }
   }, [selectedDestination, router, locale]);

@@ -1,7 +1,8 @@
 import { memo } from 'react';
-import { Box, Typography, FormControlLabel, Checkbox } from '@mui/material';
-import StarIcon from '@mui/icons-material/Star';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Star } from 'lucide-react';
 import { HotelFilters } from '@/types/searchResultDto';
+import { CheckedState } from '@radix-ui/react-checkbox';
 
 interface StarRatingFilterProps {
   filters: HotelFilters;
@@ -17,7 +18,7 @@ export const StarRatingFilter = memo(function StarRatingFilter({ filters, availa
     return minRating === rating && maxRating === rating;
   };
 
-  const handleRatingChange = (rating: number, checked: boolean) => {
+  const handleRatingChange = (rating: number, checked: CheckedState) => {
     if (checked) {
       onFilterChange('minStarRating', rating.toString());
       onFilterChange('maxStarRating', rating.toString());
@@ -28,32 +29,30 @@ export const StarRatingFilter = memo(function StarRatingFilter({ filters, availa
   };
 
   return (
-    <Box>
-      <Typography variant="subtitle2" sx={{ mb: 1.5, fontWeight: 600 }}>
-        Star Rating
-      </Typography>
+    <div>
+      <h3 className="text-sm font-semibold mb-3">Star Rating</h3>
 
-      {availableRatings
-        .sort((a, b) => b - a)
-        .map(rating => (
-          <FormControlLabel
-            key={rating}
-            control={
-              <Checkbox checked={isRatingSelected(rating)} onChange={e => handleRatingChange(rating, e.target.checked)} size="small" />
-            }
-            label={
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                {Array.from({ length: rating }).map((_, i) => (
-                  <StarIcon key={i} sx={{ fontSize: 16, color: '#FF8C00' }} />
-                ))}
-                <Typography variant="body2" sx={{ ml: 0.5 }}>
-                  {rating} Star{rating > 1 ? 's' : ''}
-                </Typography>
-              </Box>
-            }
-            sx={{ display: 'flex', mb: 0.5 }}
-          />
-        ))}
-    </Box>
+      <div className="space-y-2">
+        {availableRatings
+          .sort((a, b) => b - a)
+          .map(rating => (
+            <div key={rating} className="flex items-center">
+              <Checkbox
+                id={`rating-${rating}`}
+                checked={isRatingSelected(rating)}
+                onCheckedChange={checked => handleRatingChange(rating, checked)}
+                className="h-4 w-4"
+              />
+              <label htmlFor={`rating-${rating}`} className="ml-2 flex items-center cursor-pointer text-sm">
+                <div className="flex items-center gap-1">
+                  {Array.from({ length: rating }).map((_, i) => (
+                    <Star key={i} className="h-4 w-4 fill-orange-400 text-orange-400" />
+                  ))}
+                </div>
+              </label>
+            </div>
+          ))}
+      </div>
+    </div>
   );
 });

@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Box, Typography, Paper, Fade, Slide, alpha, useTheme } from '@mui/material';
-import { Info } from 'lucide-react';
 
 interface DescriptionItem {
   title: string;

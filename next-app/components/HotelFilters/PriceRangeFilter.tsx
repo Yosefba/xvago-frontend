@@ -1,6 +1,8 @@
-import { memo, useState, useEffect } from 'react';
-import { Box, Typography, Slider, TextField, InputAdornment } from '@mui/material';
+import { memo, useState, useEffect, useMemo } from 'react';
+import { Slider } from '@/components/ui/slider';
+import { Input } from '@/components/ui/input';
 import { HotelFilters } from '@/types/searchResultDto';
+import { debounce } from 'lodash';
 
 interface PriceRangeFilterProps {
   filters: HotelFilters;
@@ -18,91 +20,80 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({ filters, minPri
     setLocalRange([Number(filters.minPrice) || minPrice, Number(filters.maxPrice) || maxPrice]);
   }, [filters.minPrice, filters.maxPrice, minPrice, maxPrice]);
 
-  const handleSliderChange = (_event: Event, newValue: number | number[]) => {
-    const range = newValue as number[];
-    setLocalRange(range);
-    // Update filters immediately for smooth UI
-    onFilterChange('minPrice', range[0].toString());
-    onFilterChange('maxPrice', range[1].toString());
+  // Debounced filter update
+  const debouncedFilterChange = useMemo(
+    () =>
+      debounce((min: string, max: string) => {
+        onFilterChange('minPrice', min);
+        onFilterChange('maxPrice', max);
+      }, 200),
+    [onFilterChange],
+  );
+
+  // Cleanup debounce on unmount
+  useEffect(() => {
+    return () => {
+      debouncedFilterChange.cancel();
+    };
+  }, [debouncedFilterChange]);
+
+  const handleSliderChange = (newValue: number[]) => {
+    setLocalRange(newValue);
+    // Debounced update to parent
+    debouncedFilterChange(newValue[0].toString(), newValue[1].toString());
   };
 
   const handleMinInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
     const numValue = Number(value);
-    if (!isNaN(numValue) && numValue >= minPrice) {
+    if (!isNaN(numValue) && numValue >= minPrice && numValue <= localRange[1]) {
       setLocalRange([numValue, localRange[1]]);
-      onFilterChange('minPrice', value);
+      debouncedFilterChange(value, localRange[1].toString());
     }
   };
 
   const handleMaxInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
     const numValue = Number(value);
-    if (!isNaN(numValue) && numValue <= maxPrice) {
+    if (!isNaN(numValue) && numValue <= maxPrice && numValue >= localRange[0]) {
       setLocalRange([localRange[0], numValue]);
-      onFilterChange('maxPrice', value);
+      debouncedFilterChange(localRange[0].toString(), value);
     }
   };
 
   return (
-    <Box>
-      <Typography variant="subtitle2" sx={{ mb: 2, fontWeight: 600 }}>
-        Price Range
-      </Typography>
-
-      <Box sx={{ px: 1, mb: 2 }}>
-        <Slider
-          value={localRange}
-          onChange={handleSliderChange}
-          valueLabelDisplay="auto"
-          min={minPrice}
-          max={maxPrice}
-          valueLabelFormat={value => `€${value}`}
-          sx={{
-            '& .MuiSlider-thumb': {
-              transition: 'none', // Smooth slider movement
-            },
-          }}
-        />
-      </Box>
-
-      <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-        <TextField
-          size="small"
-          type="number"
-          value={localRange[0]}
-          onChange={handleMinInputChange}
-          InputProps={{
-            startAdornment: <InputAdornment position="start">€</InputAdornment>,
-          }}
-          inputProps={{
-            min: minPrice,
-            max: localRange[1],
-          }}
-          sx={{ flex: 1 }}
-        />
-        <Typography variant="body2" color="text.secondary">
-          to
-        </Typography>
-        <TextField
-          size="small"
-          type="number"
-          value={localRange[1]}
-          onChange={handleMaxInputChange}
-          InputProps={{
-            startAdornment: <InputAdornment position="start">€</InputAdornment>,
-          }}
-          inputProps={{
-            min: localRange[0],
-            max: maxPrice,
-          }}
-          sx={{ flex: 1 }}
-        />
-      </Box>
-
-      <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>
-        €{minPrice} - €{maxPrice}
-      </Typography>
-    </Box>
+    <div>
+      <h3 className="text-sm font-semibold mb-2">Price Range</h3>
+      <div className="px-1 mb-4">
+        <Slider value={localRange} onValueChange={handleSliderChange} min={minPrice} max={maxPrice} step={1} className="w-full" />
+      </div>
+      <div className="flex gap-1 items-center">
+        <div className="relative flex-1">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">€</span>
+          <Input
+            type="number"
+            inputMode="numeric"
+            value={localRange[0]}
+            onChange={handleMinInputChange}
+            min={minPrice}
+            max={localRange[1]}
+            className="pl-7"
+          />
+        </div>
+        <span className="text-sm text-muted-foreground">to</span>
+        <div className="relative flex-1">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">€</span>
+          <Input
+            type="number"
+            inputMode="numeric"
+            value={localRange[1]}
+            onChange={handleMaxInputChange}
+            min={localRange[0]}
+            max={maxPrice}
+            className="pl-7"
+          />
+        </div>
+      </div>
+    </div>
   );
 });

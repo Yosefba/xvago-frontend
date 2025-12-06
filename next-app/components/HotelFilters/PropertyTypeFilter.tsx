@@ -1,6 +1,8 @@
 import { memo } from 'react';
-import { Box, Typography, FormControlLabel, Checkbox } from '@mui/material';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { HotelFilters } from '@/types/searchResultDto';
+import { CheckedState } from '@radix-ui/react-checkbox';
 
 interface PropertyTypeFilterProps {
   filters: HotelFilters;
@@ -8,14 +10,10 @@ interface PropertyTypeFilterProps {
   onFilterChange: (key: keyof HotelFilters, value: string) => void;
 }
 
-export const PropertyTypeFilter = memo(function PropertyTypeFilter({
-  filters,
-  availableKinds,
-  onFilterChange,
-}: PropertyTypeFilterProps) {
+export const PropertyTypeFilter = memo(function PropertyTypeFilter({ filters, availableKinds, onFilterChange }: PropertyTypeFilterProps) {
   const selectedKinds = filters.kind ? filters.kind.split(',').filter(k => k) : [];
 
-  const handleKindChange = (kind: string, checked: boolean) => {
+  const handleKindChange = (kind: string, checked: CheckedState) => {
     let newKinds: string[];
 
     if (checked) {
@@ -32,25 +30,23 @@ export const PropertyTypeFilter = memo(function PropertyTypeFilter({
   };
 
   return (
-    <Box>
-      <Typography variant="subtitle2" sx={{ mb: 1.5, fontWeight: 600 }}>
-        Property Type
-      </Typography>
+    <div>
+      <h3 className="text-sm font-semibold mb-3">Property Type</h3>
 
-      {availableKinds.map((kind) => (
-        <FormControlLabel
-          key={kind}
-          control={
+      <div className="space-y-2">
+        {availableKinds.map(kind => (
+          <div key={kind} className="flex items-center space-x-2">
             <Checkbox
+              id={`kind-${kind}`}
               checked={selectedKinds.includes(kind)}
-              onChange={(e) => handleKindChange(kind, e.target.checked)}
-              size="small"
+              onCheckedChange={checked => handleKindChange(kind, checked)}
             />
-          }
-          label={<Typography variant="body2">{formatKindName(kind)}</Typography>}
-          sx={{ display: 'flex', mb: 0.5 }}
-        />
-      ))}
-    </Box>
+            <Label htmlFor={`kind-${kind}`} className="text-sm font-normal cursor-pointer">
+              {formatKindName(kind)}
+            </Label>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 });
