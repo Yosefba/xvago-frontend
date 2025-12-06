@@ -5,7 +5,7 @@ import { PanelRightOpen, CalendarDays, Heart } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useAuth } from '../../contexts/authContext';
-import { ChatList } from '../ChatView/ChatList';
+import { ChatList } from '../ChatView/ChatList/ChatList';
 import { NavItem } from './NavItem';
 import { UserMenu } from './UserMenu';
 import { AuthButtons } from './AuthButtons';

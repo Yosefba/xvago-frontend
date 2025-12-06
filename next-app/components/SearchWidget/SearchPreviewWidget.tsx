@@ -2,7 +2,6 @@
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { Box, Paper, useTheme, useMediaQuery, Container, Button, ClickAwayListener, IconButton, InputBase } from '@mui/material';
 import { MapPin, Calendar, Users, Search } from 'lucide-react';
 import { useSearch } from '../../contexts/SearchContext';
 import { MobileDatePickerDrawer, MobileOccupancyPickerDrawer, useHotelSearch, SearchResults } from '../HotelSearchBox';
@@ -11,15 +10,23 @@ import { OccupancyPickerContent } from '../HotelSearchBox/OccupancyPickerContent
 import { format } from 'date-fns';
 import { CompactSearchButton } from './CompactSearchButton';
 import { FullScreenSearchDialog } from './FullScreenSearchDialog';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 interface SearchPreviewWidgetProps {
   size?: 'large' | 'medium' | 'compact' | 'mobile-compact';
 }
 
 export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size = 'large' }) => {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const [isMobile, setIsMobile] = useState(false);
   const { selectedDestination, performSearch, dateRange, setDateRange, occupancy, setOccupancy, setSelectedDestination } = useSearch();
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   const [activeTab, setActiveTab] = useState<number | null>(null);
   const [pillStyle, setPillStyle] = useState<React.CSSProperties>({});
@@ -30,7 +37,7 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
   const [fullScreenDialogOpen, setFullScreenDialogOpen] = useState(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const tabRefs = useRef<(HTMLButtonElement | HTMLDivElement | null)[]>([]);
   const anchorRef = useRef<HTMLDivElement>(null);
   const destinationInputRef = useRef<HTMLInputElement>(null);
 
@@ -112,20 +119,31 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
     [setOccupancy],
   );
 
-  // Handle click away for desktop
-  const handleClickAway = useCallback(() => {
-    if (!isMobile) {
-      setActiveTab(null);
-    }
-  }, [isMobile]);
+  // ClickAway handler for desktop
+  useEffect(() => {
+    if (isMobile || activeTab === null) return;
+
+    const handleClickAway = (e: MouseEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node) &&
+        !document.querySelector('[data-portal-dropdown]')?.contains(e.target as Node)
+      ) {
+        setActiveTab(null);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickAway);
+    return () => document.removeEventListener('mousedown', handleClickAway);
+  }, [isMobile, activeTab]);
 
   // Mobile compact variant - render compact button with full screen dialog
   if (size === 'mobile-compact') {
     return (
-      <Container sx={{ maxWidth: 'sm', px: 2 }}>
+      <div className="max-w-screen-sm px-2">
         <CompactSearchButton onClick={() => setFullScreenDialogOpen(true)} />
         <FullScreenSearchDialog open={fullScreenDialogOpen} onClose={() => setFullScreenDialogOpen(false)} />
-      </Container>
+      </div>
     );
   }
 
@@ -223,333 +241,250 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
     }
   };
 
+  const containerMaxWidth =
+    size === 'large' ? 'max-w-screen-md sm:max-w-screen-lg' : size === 'medium' ? 'max-w-screen-sm sm:max-w-screen-md' : 'max-w-screen-sm';
+
   return (
-    <Container
-      sx={{
-        maxWidth: config.containerMaxWidth,
-        display: 'flex',
-      }}
-    >
-      <ClickAwayListener onClickAway={handleClickAway}>
-        <Box sx={{ width: '100%', position: 'relative' }} ref={containerRef}>
-          {/* Tab Navigation */}
-          <Paper
-            elevation={0}
-            ref={anchorRef}
-            sx={{
-              p: 0,
-              border: '1px solid',
-              borderColor: 'grey.300',
-              borderRadius: config.borderRadius,
-              backgroundColor: activeTab !== null ? 'background.default' : 'background.paper',
-              boxShadow: activeTab !== null ? 0 : 2,
-              transition: 'background-color 300ms, box-shadow 300ms',
-              overflow: 'hidden',
-            }}
-          >
-            <Box sx={{ position: 'relative', display: 'flex', gap: 0 }}>
-              {/* Animated Pill Background */}
-              <Box
-                sx={{
-                  position: 'absolute',
-                  height: config.height,
-                  background: 'rgba(255, 255, 255, 0.9)',
-                  borderRadius: config.borderRadius,
-                  transition: 'all 300ms cubic-bezier(0.4, 0, 0.2, 1)',
-                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.08)',
-                  ...pillStyle,
-                }}
-              />
+    <div className={cn('flex', containerMaxWidth)}>
+      <div className="w-full relative" ref={containerRef}>
+        {/* Tab Navigation */}
+        <div
+          ref={anchorRef}
+          className={cn(
+            'p-0 border rounded-full transition-all duration-300 overflow-hidden ',
+            activeTab !== null ? 'bg-stone-50 shadow-none' : 'bg-card shadow-md',
+          )}
+        >
+          <div className="relative flex gap-0">
+            {/* Animated Pill Background */}
+            <div
+              className="absolute transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] bg-white/90 shadow-[0_4px_12px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,0,0,0.08)] dark:bg-card/90"
+              style={{
+                height: `${config.height}px`,
+                borderRadius: `${config.borderRadius * 4}px`,
+                ...pillStyle,
+              }}
+            />
 
-              {/* Tab Buttons */}
-              {tabs.map((tab, index) => {
-                const Icon = tab.icon;
-                const isActive = activeTab === index;
+            {/* Tab Buttons */}
+            {tabs.map((tab, index) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === index;
 
-                // For destination tab, show input box
-                if (index === 0) {
-                  return (
-                    <Box
-                      key={tab.id}
-                      ref={el => {
-                        tabRefs.current[index] = el as any;
-                      }}
-                      onClick={() => {
-                        if (!isActive) {
-                          handleTabClick(index);
-                        }
-                        // Focus the input when clicking the box
-                        setTimeout(() => {
-                          destinationInputRef.current?.focus();
-                        }, 0);
-                      }}
-                      sx={{
-                        position: 'relative',
-                        zIndex: 10,
-                        flex: 1,
-                        height: config.height,
-                        borderRadius: config.borderRadius - 1,
-                        display: 'flex',
-                        flexDirection: config.showCaptions ? 'column' : 'row',
-                        justifyContent: 'center',
-                        alignItems: config.showCaptions ? 'flex-start' : 'center',
-                        paddingLeft: config.padding,
-                        gap: 0,
-                        cursor: 'pointer',
-                        color: 'text.primary',
-                        transition: 'background-color 300ms',
-                        '&:hover': {
-                          backgroundColor: t => (isActive ? 'transparent' : t.palette.action.hover),
-                        },
-                      }}
-                    >
-                      {config.showCaptions && (
-                        <Box
-                          sx={{
-                            fontSize: config.captionFontSize,
-                            fontWeight: 600,
-                          }}
-                        >
-                          {tab.caption}
-                        </Box>
-                      )}
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, width: '100%' }}>
-                        {config.showIcons && <Icon size={config.iconSize} />}
-                        <InputBase
-                          inputRef={destinationInputRef}
-                          placeholder={config.showCaptions ? 'Search destinations...' : 'Destination'}
-                          value={inputValue}
-                          onChange={e => {
-                            const newValue = e.target.value;
-                            setInputValue(newValue);
-                            // Clear selected destination when user starts typing something different
-                            if (selectedDestination && newValue !== selectedDestination.name) {
-                              setSelectedDestination(null);
-                            }
-                            // Open dropdown if not already open
-                            if (activeTab !== 0) {
-                              setActiveTab(0);
-                            }
-                          }}
-                          onFocus={() => {
-                            // Open dropdown when focused
-                            if (activeTab !== 0) {
-                              setActiveTab(0);
-                            }
-                          }}
-                          sx={{
-                            flex: 1,
-                            fontSize: config.fontSize,
-                            fontWeight: 600,
-                            color: 'inherit',
-                            '& input': {
-                              cursor: 'pointer',
-                              padding: 0,
-                            },
-                            '& input::placeholder': {
-                              color: 'inherit',
-                              opacity: 0.7,
-                            },
-                          }}
-                        />
-                      </Box>
-                    </Box>
-                  );
-                }
-
-                // For other tabs, show button with value
-                let displayText = tab.label;
-                if (index === 1) {
-                  displayText = getDateRangeText();
-                } else if (index === 2) {
-                  displayText = getOccupancyText();
-                }
-
+              // For destination tab, show input box
+              if (index === 0) {
                 return (
-                  <Button
+                  <div
                     key={tab.id}
                     ref={el => {
                       tabRefs.current[index] = el;
                     }}
-                    onClick={() => handleTabClick(index)}
-                    sx={{
-                      position: 'relative',
-                      zIndex: 10,
-                      flex: 1,
-                      height: config.height,
-                      borderRadius: config.borderRadius - 1,
-                      fontWeight: 600,
-                      fontSize: config.fontSize,
-                      textTransform: 'none',
-                      color: 'text.primary',
-                      transition: 'background-color 300ms',
-                      display: 'flex',
-                      flexDirection: 'row',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      gap: 1,
-                      '&:hover': {
-                        backgroundColor: t => (isActive ? 'transparent' : t.palette.action.hover),
-                      },
+                    onClick={() => {
+                      if (!isActive) {
+                        handleTabClick(index);
+                      }
+                      // Focus the input when clicking the box
+                      setTimeout(() => {
+                        destinationInputRef.current?.focus();
+                      }, 0);
+                    }}
+                    className={cn(
+                      'relative z-10 flex-1 flex cursor-pointer text-foreground transition-colors duration-300',
+                      config.showCaptions ? 'flex-col justify-center items-start' : 'flex-row justify-center items-center',
+                      !isActive && 'hover:bg-accent/100',
+                    )}
+                    style={{
+                      height: `${config.height}px`,
+                      borderRadius: `${(config.borderRadius - 1) * 4}px`,
+                      paddingLeft: `${config.padding * 8}px`,
                     }}
                   >
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        flexDirection: config.showCaptions ? 'column' : 'row',
-                        justifyContent: 'center',
-                        alignItems: config.showCaptions ? 'flex-start' : 'center',
-                        gap: config.showCaptions ? 0 : 0.75,
-                        flex: 1,
-                      }}
-                    >
-                      {config.showCaptions && (
-                        <Box
-                          sx={{
-                            fontSize: config.captionFontSize,
-                            fontWeight: 600,
-                          }}
-                        >
-                          {tab.caption}
-                        </Box>
-                      )}
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                        {config.showIcons && <Icon size={config.iconSize} />}
-                        <Box>{displayText}</Box>
-                      </Box>
-                    </Box>
-
-                    {/* Search Button inside last tab */}
-                    {index === 2 && (
-                      <IconButton
-                        onClick={e => {
-                          e.stopPropagation();
-                          handleSearch();
-                        }}
-                        disabled={!selectedDestination}
-                        sx={{
-                          width: config.searchButtonSize,
-                          height: config.searchButtonSize,
-                          borderRadius: 6,
-                          background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
-                          color: 'white',
-                          flexShrink: 0,
-                          '&:hover': {
-                            background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, ${theme.palette.primary.main} 100%)`,
-                          },
-                          '&:disabled': {
-                            background: theme.palette.action.disabledBackground,
-                            color: theme.palette.action.disabled,
-                          },
-                        }}
-                      >
-                        <Search size={config.searchButtonSize * 0.42} />
-                      </IconButton>
+                    {config.showCaptions && (
+                      <div className="font-semibold" style={{ fontSize: config.captionFontSize }}>
+                        {tab.caption}
+                      </div>
                     )}
-                  </Button>
+                    <div className="flex items-center gap-3 w-full">
+                      {config.showIcons && <Icon size={config.iconSize} />}
+                      <input
+                        ref={destinationInputRef}
+                        placeholder={config.showCaptions ? 'Search destinations...' : 'Destination'}
+                        value={inputValue}
+                        onChange={e => {
+                          const newValue = e.target.value;
+                          setInputValue(newValue);
+                          // Clear selected destination when user starts typing something different
+                          if (selectedDestination && newValue !== selectedDestination.name) {
+                            setSelectedDestination(null);
+                          }
+                          // Open dropdown if not already open
+                          if (activeTab !== 0) {
+                            setActiveTab(0);
+                          }
+                        }}
+                        onFocus={() => {
+                          // Open dropdown when focused
+                          if (activeTab !== 0) {
+                            setActiveTab(0);
+                          }
+                        }}
+                        className="flex-1 bg-transparent border-none outline-none font-semibold placeholder:opacity-70 cursor-pointer p-0"
+                        style={{ fontSize: config.fontSize }}
+                      />
+                    </div>
+                  </div>
                 );
-              })}
-            </Box>
-          </Paper>
+              }
 
-          {/* Floating Dropdown Panel */}
-          {activeTab !== null &&
-            !isMobile &&
-            createPortal(
-              <Box
-                sx={{
-                  position: 'fixed',
-                  top: `${dropdownPosition.top}px`,
-                  left: `${dropdownPosition.left}px`,
-                  transform: `translateX(calc(-50% + ${dropdownOffset}px - ${
-                    anchorRef.current?.offsetWidth ? anchorRef.current.offsetWidth / 2 : 0
-                  }px))`,
-                  transition: 'transform 350ms cubic-bezier(0.25, 0.46, 0.45, 0.94), width 350ms cubic-bezier(0.25, 0.46, 0.45, 0.94)',
-                  zIndex: 2400,
-                  width: {
-                    xs: '90vw',
-                    sm: '80vw',
-                    md: activeTab === 0 ? '400px' : activeTab === 1 ? '500px' : '400px',
-                    lg: activeTab === 0 ? '400px' : activeTab === 1 ? '500px' : '400px',
-                  },
-                  maxWidth: '95vw',
-                }}
-              >
-                <Paper
-                  elevation={0}
-                  sx={{
-                    p: config.padding,
+              // For other tabs, show button with value
+              let displayText = tab.label;
+              if (index === 1) {
+                displayText = getDateRangeText();
+              } else if (index === 2) {
+                displayText = getOccupancyText();
+              }
 
-                    borderRadius: 8,
-                    boxShadow: '0 12px 48px rgba(0, 0, 0, 0.15)',
+              return (
+                <div
+                  key={tab.id}
+                  ref={el => {
+                    tabRefs.current[index] = el;
+                  }}
+                  onClick={() => handleTabClick(index)}
+                  className={cn(
+                    'relative z-10 flex-1 font-semibold text-foreground transition-colors duration-300 flex flex-row justify-between items-center gap-4 cursor-pointer px-4',
+                    !isActive && 'hover:bg-accent/100',
+                  )}
+                  style={{
+                    height: `${config.height}px`,
+                    borderRadius: `${(config.borderRadius - 1) * 4}px`,
+                    fontSize: config.fontSize,
                   }}
                 >
-                  <Box
-                    sx={{
-                      position: 'relative',
-                      '& > *': {
-                        transition: 'opacity 200ms ease-in-out',
-                      },
-                    }}
+                  <div
+                    className={cn(
+                      'flex flex-1',
+                      config.showCaptions ? 'flex-col justify-center items-start' : 'flex-row justify-center items-center',
+                    )}
+                    style={{ gap: config.showCaptions ? 0 : '0.75rem' }}
                   >
-                    {/* Destination Panel */}
-                    <Box sx={{ display: activeTab === 0 ? 'block' : 'none' }}>
-                      <SearchResults
-                        inputValue={inputValue}
-                        options={options}
-                        recentSearches={recentSearches}
-                        loading={loading}
-                        error={error}
-                        onOptionClick={handleOptionClick}
-                        onClearRecentSearches={clearRecentSearches}
-                        showSectionHeaders={true}
-                      />
-                    </Box>
+                    {config.showCaptions && (
+                      <div className="font-semibold" style={{ fontSize: config.captionFontSize }}>
+                        {tab.caption}
+                      </div>
+                    )}
+                    <div className="flex items-center gap-3">
+                      {config.showIcons && <Icon size={config.iconSize} />}
+                      <div>{displayText}</div>
+                    </div>
+                  </div>
 
-                    {/* Dates Panel */}
-                    <Box sx={{ display: activeTab === 1 ? 'block' : 'none' }}>
-                      <DatePickerContent
-                        checkIn={dateRange.checkIn}
-                        checkOut={dateRange.checkOut}
-                        onDatesChange={handleDatesChange}
-                        showTabs={true}
-                        enableTouchGestures={false}
-                        compact={false}
-                      />
-                    </Box>
+                  {/* Search Button inside last tab */}
+                  {index === 2 && (
+                    <Button
+                      onClick={e => {
+                        e.stopPropagation();
+                        handleSearch();
+                      }}
+                      disabled={!selectedDestination}
+                      size="icon"
+                      className={cn(
+                        'shrink-0 rounded-full bg-gradient-to-br from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 disabled:bg-muted disabled:text-muted-foreground cursor-pointer',
+                      )}
+                      style={{
+                        width: `${config.searchButtonSize}px`,
+                        height: `${config.searchButtonSize}px`,
+                      }}
+                    >
+                      <Search size={config.searchButtonSize * 0.42} />
+                    </Button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
 
-                    {/* Guests Panel */}
-                    <Box sx={{ display: activeTab === 2 ? 'block' : 'none' }}>
-                      <OccupancyPickerContent
-                        occupancy={occupancy}
-                        onOccupancyChange={handleOccupancyChange}
-                        maxRooms={5}
-                        maxGuestsPerRoom={10}
-                        maxChildAge={17}
-                        variant="desktop"
-                      />
-                    </Box>
-                  </Box>
-                </Paper>
-              </Box>,
-              document.body,
-            )}
+        {/* Floating Dropdown Panel */}
+        {activeTab !== null &&
+          !isMobile &&
+          createPortal(
+            <div
+              data-portal-dropdown
+              className="fixed z-[2400] w-[90vw] sm:w-[80vw] md:w-[400px] max-w-[95vw] transition-[transform,width] duration-[350ms] ease-[cubic-bezier(0.25,0.46,0.45,0.94)]"
+              style={{
+                top: `${dropdownPosition.top}px`,
+                left: `${dropdownPosition.left}px`,
+                transform: `translateX(calc(-50% + ${dropdownOffset}px - ${
+                  anchorRef.current?.offsetWidth ? anchorRef.current.offsetWidth / 2 : 0
+                }px))`,
+                width: activeTab === 1 ? '500px' : '400px',
+              }}
+            >
+              <div
+                className="rounded-3xl bg-background border p-4"
+                style={{
+                  boxShadow: '0 12px 48px rgba(0, 0, 0, 0.15)',
+                }}
+              >
+                <div className="relative [&>*]:transition-opacity [&>*]:duration-200 [&>*]:ease-in-out">
+                  {/* Destination Panel */}
+                  <div className={activeTab === 0 ? 'block' : 'hidden'}>
+                    <SearchResults
+                      inputValue={inputValue}
+                      options={options}
+                      recentSearches={recentSearches}
+                      loading={loading}
+                      error={error}
+                      onOptionClick={handleOptionClick}
+                      onClearRecentSearches={clearRecentSearches}
+                      showSectionHeaders={true}
+                    />
+                  </div>
 
-          {/* Mobile Drawers */}
-          {isMobile && (
-            <>
-              <MobileDatePickerDrawer open={drawerOpen && drawerType === 'date'} onOpenChange={setDrawerOpen} />
-              <MobileOccupancyPickerDrawer
-                open={drawerOpen && drawerType === 'occupancy'}
-                onOpenChange={setDrawerOpen}
-                maxRooms={5}
-                maxGuestsPerRoom={10}
-                maxChildAge={17}
-              />
-            </>
+                  {/* Dates Panel */}
+                  <div className={activeTab === 1 ? 'block' : 'hidden'}>
+                    <DatePickerContent
+                      checkIn={dateRange.checkIn}
+                      checkOut={dateRange.checkOut}
+                      onDatesChange={handleDatesChange}
+                      showTabs={true}
+                      enableTouchGestures={false}
+                      compact={false}
+                    />
+                  </div>
+
+                  {/* Guests Panel */}
+                  <div className={activeTab === 2 ? 'block' : 'hidden'}>
+                    <OccupancyPickerContent
+                      occupancy={occupancy}
+                      onOccupancyChange={handleOccupancyChange}
+                      maxRooms={5}
+                      maxGuestsPerRoom={10}
+                      maxChildAge={17}
+                      variant="desktop"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>,
+            document.body,
           )}
-        </Box>
-      </ClickAwayListener>
-    </Container>
+
+        {/* Mobile Drawers */}
+        {isMobile && (
+          <>
+            <MobileDatePickerDrawer open={drawerOpen && drawerType === 'date'} onOpenChange={setDrawerOpen} />
+            <MobileOccupancyPickerDrawer
+              open={drawerOpen && drawerType === 'occupancy'}
+              onOpenChange={setDrawerOpen}
+              maxRooms={5}
+              maxGuestsPerRoom={10}
+              maxChildAge={17}
+            />
+          </>
+        )}
+      </div>
+    </div>
   );
 };

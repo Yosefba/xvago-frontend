@@ -1,6 +1,5 @@
 'use client';
 
-import { Box } from '@mui/material';
 import { motion } from 'framer-motion';
 import { useRef, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
@@ -26,16 +25,10 @@ export const TextInputView: React.FC<TextInputViewProps> = ({ text, sending, onT
   }, [text]);
 
   return (
-    <motion.div key="input" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ width: '100%' }}>
-      <Box
-        sx={{
-          display: 'flex',
-          minHeight: 48,
-        }}
-      >
+    <motion.div key="input" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="w-full">
+      <div className="flex min-h-12">
         {/* Text Input */}
-        <Box
-          component="textarea"
+        <textarea
           ref={textareaRef}
           value={text}
           onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => onTextChange(e.target.value)}
@@ -43,28 +36,9 @@ export const TextInputView: React.FC<TextInputViewProps> = ({ text, sending, onT
           disabled={sending}
           placeholder={t('messageInput.placeholder')}
           rows={1}
-          sx={{
-            flex: 1,
-            minHeight: 48,
-            maxHeight: 200,
-            resize: 'none',
-            outline: 'none',
-            border: 'none',
-            color: 'text.primary',
-            fontSize: { xs: '0.9rem', sm: '0.95rem' },
-            lineHeight: 1.5,
-            py: { xs: 1.4, sm: 1.4 },
-            px: 2.5,
-            fontFamily: 'inherit',
-            overflow: 'auto',
-            boxSizing: 'border-box',
-            m: 0,
-            '&:disabled': {
-              color: 'text.disabled',
-            },
-          }}
+          className="flex-1 min-h-12 max-h-[200px] resize-none outline-none border-none text-foreground text-[0.9rem] sm:text-[0.95rem] leading-6 py-[0.7rem] px-[1.25rem] font-[inherit] overflow-auto box-border m-0 disabled:text-muted-foreground"
         />
-      </Box>
+      </div>
     </motion.div>
   );
 };

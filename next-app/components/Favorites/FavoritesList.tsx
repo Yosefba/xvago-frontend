@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Box, Typography, CircularProgress, Alert, Grid } from '@mui/material';
+import { Loader2 } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { FavoriteHotel, getAllFavorites } from '../../lib/api/favorites';
 import { FavoriteHotelCard } from './FavoriteHotelCard';
 import { useFavorites } from '../../contexts/FavoritesContext';
@@ -38,55 +39,38 @@ export function FavoritesList() {
 
   if (loading) {
     return (
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          minHeight: '400px',
-        }}
-      >
-        <CircularProgress />
-      </Box>
+      <div className="flex justify-center items-center min-h-[400px]">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
     );
   }
 
   if (error) {
     return (
-      <Alert severity="error" sx={{ mt: 2 }}>
-        {error}
+      <Alert variant="destructive" className="mt-2">
+        <AlertDescription>{error}</AlertDescription>
       </Alert>
     );
   }
 
   if (favorites.length === 0) {
     return (
-      <Box
-        sx={{
-          textAlign: 'center',
-          py: 8,
-          px: 2,
-        }}
-      >
-        <Typography variant="h5" sx={{ mb: 2, color: '#64748b', fontWeight: 500 }}>
-          No favorites yet
-        </Typography>
-        <Typography variant="body1" sx={{ color: '#94a3b8' }}>
-          Start adding hotels to your favorites to see them here
-        </Typography>
-      </Box>
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="text-center max-w-md px-4">
+          <h2 className="text-2xl font-medium text-muted-foreground mb-2">No favorites yet</h2>
+          <p className="text-muted-foreground/70">Start adding hotels to your favorites to see them here</p>
+        </div>
+      </div>
     );
   }
 
   return (
-    <Box mt={2}>
-      <Grid container spacing={3}>
+    <div className="mt-4 sm:mt-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
         {favorites.map(favorite => (
-          <Grid key={favorite.favoriteId} size={{ xs: 12, md: 4 }}>
-            <FavoriteHotelCard favorite={favorite} onRemove={() => handleRemoveFavorite(favorite.hotelHid)} />
-          </Grid>
+          <FavoriteHotelCard key={favorite.favoriteId} favorite={favorite} onRemove={() => handleRemoveFavorite(favorite.hotelHid)} />
         ))}
-      </Grid>
-    </Box>
+      </div>
+    </div>
   );
 }

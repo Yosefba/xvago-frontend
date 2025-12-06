@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useState, useCallback, useEffect, useMemo } from 'react';
-import { Box, IconButton } from '@mui/material';
+import { Button } from '@/components/ui/button';
 import { Heart, ChevronLeft, ChevronRight } from 'lucide-react';
 import useEmblaCarousel from 'embla-carousel-react';
-import { HotelDto } from '@/lib/api/hotels';
+import { HotelDto } from '@/types/searchResultDto';
 
 interface HotelImageGalleryProps {
   hotel: HotelDto;
@@ -41,25 +41,37 @@ const HotelImageGallery = React.memo(({ hotel, isFavorite, onToggleFavorite }: H
     };
   }, [emblaApi, onSelect]);
 
-  const scrollPrev = useCallback((e: React.MouseEvent) => {
-    e.stopPropagation();
-    emblaApi?.scrollPrev();
-  }, [emblaApi]);
+  const scrollPrev = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation();
+      emblaApi?.scrollPrev();
+    },
+    [emblaApi],
+  );
 
-  const scrollNext = useCallback((e: React.MouseEvent) => {
-    e.stopPropagation();
-    emblaApi?.scrollNext();
-  }, [emblaApi]);
+  const scrollNext = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation();
+      emblaApi?.scrollNext();
+    },
+    [emblaApi],
+  );
 
-  const scrollTo = useCallback((index: number) => (e: React.MouseEvent) => {
-    e.stopPropagation();
-    emblaApi?.scrollTo(index);
-  }, [emblaApi]);
+  const scrollTo = useCallback(
+    (index: number) => (e: React.MouseEvent) => {
+      e.stopPropagation();
+      emblaApi?.scrollTo(index);
+    },
+    [emblaApi],
+  );
 
-  const toggleFavorite = useCallback((e: React.MouseEvent) => {
-    e.stopPropagation();
-    onToggleFavorite?.();
-  }, [onToggleFavorite]);
+  const toggleFavorite = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation();
+      onToggleFavorite?.();
+    },
+    [onToggleFavorite],
+  );
 
   const handleMouseEnter = useCallback(() => setIsHovered(true), []);
   const handleMouseLeave = useCallback(() => setIsHovered(false), []);
@@ -69,150 +81,74 @@ const HotelImageGallery = React.memo(({ hotel, isFavorite, onToggleFavorite }: H
   }
 
   return (
-    <Box
-      sx={{
-        position: 'relative',
-        width: { xs: '100%', md: 320 },
-        height: { xs: 250, md: 'auto' },
-        overflow: 'hidden',
-        borderRadius: 5,
-      }}
+    <div
+      className="relative w-full md:w-80 h-[250px] md:h-auto overflow-hidden rounded-[20px]"
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      <div ref={emblaRef} style={{ overflow: 'hidden', height: '100%' }}>
-        <div style={{ display: 'flex', height: '100%' }}>
+      <div ref={emblaRef} className="overflow-hidden h-full">
+        <div className="flex h-full">
           {images.map((image, index) => (
-            <div
-              key={index}
-              style={{
-                flex: '0 0 100%',
-                minWidth: 0,
-                position: 'relative',
-                overflow: 'hidden',
-              }}
-            >
+            <div key={index} className="flex-[0_0_100%] min-w-0 relative overflow-hidden">
               <img
                 src={image.replace('{size}', 'x500')}
                 alt={`${hotel.name} - Image ${index + 1}`}
                 loading="lazy"
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'cover',
-                }}
+                className="w-full h-full object-cover"
               />
             </div>
           ))}
         </div>
       </div>
 
-      <IconButton
+      <Button
+        variant="ghost"
+        size="icon"
         onClick={toggleFavorite}
-        sx={{
-          position: 'absolute',
-          top: 12,
-          left: 12,
-          backgroundColor: 'rgba(255, 255, 255, 0.95)',
-          backdropFilter: 'blur(8px)',
-          '&:hover': {
-            backgroundColor: 'white',
-            transform: 'scale(1.1)',
-          },
-          width: 36,
-          height: 36,
-          transition: 'all 0.2s ease',
-          boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-          zIndex: 2,
-        }}
+        className="absolute top-3 left-3 bg-white/80 backdrop-blur-sm hover:bg-white hover:scale-110 w-9 h-9 transition-all duration-100 shadow-sm z-[2] rounded-full"
       >
-        <Heart size={20} fill={isFavorite ? '#FF6B6B' : 'none'} color={isFavorite ? '#FF6B6B' : '#333'} />
-      </IconButton>
+        <Heart fill={isFavorite ? '#FF6B6B' : 'none'} color={isFavorite ? '#FF6B6B' : '#333'} className="size-5.5" strokeWidth={1.5} />
+      </Button>
 
       {imageCount > 1 && (
         <>
-          <IconButton
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={scrollPrev}
-            sx={{
-              position: 'absolute',
-              left: 8,
-              top: '50%',
-              transform: 'translateY(-50%)',
-              backgroundColor: 'rgba(255,255,255,0.95)',
-              backdropFilter: 'blur(8px)',
-              opacity: { xs: 1, md: isHovered ? 1 : 0 },
-              '&:hover': {
-                backgroundColor: 'white',
-                transform: 'translateY(-50%) scale(1.1)',
-              },
-              width: 32,
-              height: 32,
-              transition: 'all 0.2s ease',
-              boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-              zIndex: 2,
-            }}
+            className={`absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 backdrop-blur-sm hover:bg-white hover:scale-110 w-8 h-8 transition-all duration-100 shadow-sm z-[2] rounded-full ${
+              isHovered ? 'opacity-100' : 'opacity-100 md:opacity-0'
+            }`}
           >
             <ChevronLeft size={20} />
-          </IconButton>
-          <IconButton
+          </Button>
+
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={scrollNext}
-            sx={{
-              position: 'absolute',
-              right: 8,
-              top: '50%',
-              transform: 'translateY(-50%)',
-              backgroundColor: 'rgba(255,255,255,0.95)',
-              backdropFilter: 'blur(8px)',
-              opacity: { xs: 1, md: isHovered ? 1 : 0 },
-              '&:hover': {
-                backgroundColor: 'white',
-                transform: 'translateY(-50%) scale(1.1)',
-              },
-              width: 32,
-              height: 32,
-              transition: 'all 0.2s ease',
-              boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-              zIndex: 2,
-            }}
+            className={`absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 backdrop-blur-sm hover:bg-white hover:scale-110 w-8 h-8 transition-all duration-100 shadow-sm z-[2] rounded-full ${
+              isHovered ? 'opacity-100' : 'opacity-100 md:opacity-0'
+            }`}
           >
             <ChevronRight size={20} />
-          </IconButton>
+          </Button>
 
-          <Box
-            sx={{
-              position: 'absolute',
-              bottom: 12,
-              left: '50%',
-              transform: 'translateX(-50%)',
-              display: 'flex',
-              gap: 1,
-              zIndex: 2,
-            }}
-          >
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1 z-[2]">
             {images.map((_, index) => (
-              <Box
+              <button
                 key={index}
                 onClick={scrollTo(index)}
-                sx={{
-                  width: selectedIndex === index ? 24 : 8,
-                  height: 8,
-                  borderRadius: 4,
-                  backgroundColor: selectedIndex === index
-                    ? 'rgba(255, 255, 255, 0.95)'
-                    : 'rgba(255, 255, 255, 0.5)',
-                  cursor: 'pointer',
-                  transition: 'all 0.3s ease',
-                  boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
-                  '&:hover': {
-                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                  },
-                }}
+                className={`h-2 rounded-full cursor-pointer transition-all duration-300 shadow-md hover:bg-white/95 ${
+                  selectedIndex === index ? 'w-6 bg-white/95' : 'w-2 bg-white/50'
+                }`}
+                aria-label={`Go to image ${index + 1}`}
               />
             ))}
-          </Box>
+          </div>
         </>
       )}
-    </Box>
+    </div>
   );
 });
 

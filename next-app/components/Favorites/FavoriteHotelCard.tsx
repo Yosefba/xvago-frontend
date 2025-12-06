@@ -1,7 +1,9 @@
 'use client';
 
-import { Card, CardContent, Box, Typography, IconButton, Tooltip } from '@mui/material';
-import { Star, Favorite, LocationOn } from '@mui/icons-material';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Star, Heart, MapPin } from 'lucide-react';
 import { FavoriteHotel } from '../../lib/api/favorites';
 import { useFavorites } from '../../contexts/FavoritesContext';
 import { useRouter } from 'next/navigation';
@@ -23,116 +25,78 @@ export function FavoriteHotelCard({ favorite, onRemove }: FavoriteHotelCardProps
   };
 
   const handleCardClick = () => {
-    // Navigate to hotel page - adjust path as needed for your routing
     router.push(`/hotels/${hotel.hid}`);
   };
 
   return (
     <Card
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        cursor: 'pointer',
-        transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-
-        minHeight: 440,
-      }}
+      className="flex flex-col cursor-pointer transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] h-full hover:shadow-lg overflow-hidden group pt-0"
       onClick={handleCardClick}
     >
-      <Box
-        sx={{
-          position: 'relative',
-          width: '100%',
-          height: 250,
-          flexShrink: 0,
-          overflow: 'hidden',
-        }}
-      >
+      <div className="relative w-full aspect-[5/3] flex-shrink-0 overflow-hidden">
         <img
           src={hotel.mainImage?.replace('{size}', 'x500') || hotel.images[0]?.replace('{size}', 'x500')}
           alt={hotel.name}
           loading="lazy"
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-          }}
+          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                onClick={handleToggleFavorite}
+                variant="secondary"
+                size="icon"
+                className="absolute top-3 right-3 w-10 h-10 backdrop-blur-sm transition-all duration-200 hover:scale-110 z-10 rounded-full shadow-md"
+                aria-label="Remove from favorites"
+              >
+                <Heart className="h-5 w-5 fill-destructive text-destructive" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>Remove from favorites</p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      </div>
 
-        <Tooltip title="Remove from favorites" arrow>
-          <IconButton
-            onClick={handleToggleFavorite}
-            sx={{
-              position: 'absolute',
-              top: 12,
-              left: 12,
-              bgcolor: 'background.paper',
-              backdropFilter: 'blur(8px)',
-              '&:hover': {
-                bgcolor: 'background.paper',
-                transform: 'scale(1.1)',
-              },
-              width: 40,
-              height: 40,
-              transition: 'all 0.2s ease',
-              zIndex: 1,
-            }}
-          >
-            <Favorite sx={{ fontSize: 22, color: 'error.main' }} />
-          </IconButton>
-        </Tooltip>
-      </Box>
-
-      <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-        <CardContent sx={{ flex: 1, p: 2 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 1 }}>
-            {[...Array(hotel.starRating)].map((_, i) => (
-              <Star
-                key={i}
-                sx={{
-                  fontSize: 18,
-                  color: '#FF8C00',
-                }}
-              />
-            ))}
-          </Box>
-
-          <Typography
-            variant="h5"
-            sx={{
-              fontWeight: 700,
-              color: 'text.primary',
-              mb: 1,
-            }}
-          >
-            {hotel.name}
-          </Typography>
-
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 1 }}>
-            <LocationOn sx={{ fontSize: 18, color: 'text.secondary' }} />
-            <Typography variant="body2" color="text.secondary">
-              {hotel.address}
-            </Typography>
-          </Box>
-
-          {hotel.region && (
-            <Typography variant="body2" color="text.secondary">
-              {hotel.region.name}, {hotel.region.countryCode}
-            </Typography>
+      <CardContent className="flex-1 p-4 my-0 py-0 flex flex-col justify-between min-h-0">
+        <div className="flex-1 min-h-0 space-y-2">
+          {hotel.starRating > 0 && (
+            <div className="flex items-center gap-0.5">
+              {[...Array(hotel.starRating)].map((_, i) => (
+                <Star key={i} className="h-4 w-4 fill-amber-500 text-amber-500" />
+              ))}
+            </div>
           )}
 
-          <Typography
-            variant="caption"
-            color="text.secondary"
-            sx={{
-              mt: 2,
-              display: 'block',
-            }}
-          >
-            Added {new Date(favorite.favoritedAt).toLocaleDateString()}
-          </Typography>
-        </CardContent>
-      </Box>
+          <h3 className="text-lg font-semibold text-foreground line-clamp-2 leading-snug">{hotel.name}</h3>
+
+          <div className="space-y-1">
+            <div className="flex items-start gap-1.5">
+              <MapPin className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5" />
+              <p className="text-sm text-muted-foreground line-clamp-2 flex-1">{hotel.address}</p>
+            </div>
+
+            {hotel.region && (
+              <p className="text-sm text-muted-foreground line-clamp-1 pl-5">
+                {hotel.region.name}, {hotel.region.countryCode}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="pt-3 mt-auto flex justify-end">
+          <p className="text-xs text-muted-foreground">
+            Added{' '}
+            {new Date(favorite.favoritedAt).toLocaleDateString('en-US', {
+              month: 'short',
+              day: 'numeric',
+              year: 'numeric',
+            })}
+          </p>
+        </div>
+      </CardContent>
     </Card>
   );
 }

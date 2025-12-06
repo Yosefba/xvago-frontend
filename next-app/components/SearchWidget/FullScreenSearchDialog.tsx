@@ -1,9 +1,13 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { Box, Typography, IconButton, Button, Divider, Dialog, Slide, InputBase, Paper } from '@mui/material';
-import { TransitionProps } from '@mui/material/transitions';
-import { Search, MapPin, Calendar, Users, X } from 'lucide-react';
+import { Dialog, DialogOverlay, DialogPortal } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Separator } from '@/components/ui/separator';
+import { X, MapPin, Calendar, Users, Search } from 'lucide-react';
+import * as DialogPrimitive from '@radix-ui/react-dialog';
+import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { useSearch } from '../../contexts/SearchContext';
 import { useHotelSearch, SearchResults } from '../HotelSearchBox';
@@ -16,16 +20,25 @@ interface FullScreenSearchDialogProps {
   onSearch?: () => void;
 }
 
-const Transition = React.forwardRef(function Transition(
-  props: TransitionProps & {
-    children: React.ReactElement;
-  },
-  ref: React.Ref<unknown>,
-) {
-  return <Slide direction="up" ref={ref} {...props} />;
-});
-
 type SearchStep = 'destination' | 'dates' | 'occupancy';
+
+// Custom DialogContent with slide-up animation
+const SlideUpDialogContent = ({ className, children, ...props }: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>) => (
+  <DialogPortal>
+    <DialogOverlay className="bg-black/50" />
+    <DialogPrimitive.Content
+      className={cn(
+        'fixed inset-0 z-50 flex flex-col bg-background',
+        'data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom data-[state=open]:duration-300',
+        'data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=closed]:duration-200',
+        className,
+      )}
+      {...props}
+    >
+      {children}
+    </DialogPrimitive.Content>
+  </DialogPortal>
+);
 
 export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ open, onClose, onSearch }) => {
   const { selectedDestination, dateRange, setDateRange, occupancy, setOccupancy, setSelectedDestination, performSearch } = useSearch();
@@ -116,97 +129,36 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ 
   };
 
   return (
-    <Dialog fullScreen open={open} onClose={handleClose} TransitionComponent={Transition}>
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          height: '100%',
-          backgroundColor: 'background.default',
-        }}
-      >
+    <Dialog open={open} onOpenChange={isOpen => !isOpen && handleClose()}>
+      <SlideUpDialogContent className="p-0">
         {/* Header */}
-        <Box
-          sx={{
-            position: 'sticky',
-            top: 0,
-            zIndex: 1100,
-
-            borderColor: 'divider',
-          }}
-        >
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              p: 2,
-              px: 3,
-            }}
-          >
-            <Typography
-              variant="h6"
-              sx={{
-                fontSize: '1.25rem',
-                fontWeight: 600,
-              }}
-            >
-              Search Hotels
-            </Typography>
-            <IconButton
-              edge="end"
-              onClick={handleClose}
-              sx={{
-                color: 'text.primary',
-                backgroundColor: 'background.paper',
-                boxShadow: 6,
-              }}
-            >
-              <X />
-            </IconButton>
-          </Box>
-        </Box>
+        <div className="sticky top-0 z-[1100] border-b">
+          <div className="flex items-center justify-between p-4 px-6">
+            <h2 className="text-xl font-semibold">Search Hotels</h2>
+            <Button variant="ghost" size="icon" onClick={handleClose} className="shadow-md rounded-full border cursor-pointer">
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
 
         {/* Content */}
-        <Box sx={{ flex: 1, overflow: 'auto', pb: 2 }}>
+        <div className="flex-1 overflow-auto pb-4">
           {/* Destination Section */}
-          <Box sx={{ px: 2, pt: 3, pb: 2 }}>
-            <Typography
-              variant="caption"
-              sx={{
-                fontSize: '0.75rem',
-                fontWeight: 600,
-                color: 'text.secondary',
-                textTransform: 'uppercase',
-                letterSpacing: '0.5px',
-                display: 'block',
-                mb: 1,
-              }}
-            >
-              Where to?
-            </Typography>
-            <Paper
+          <div className="px-4 pt-6 pb-4">
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide block mb-2">Where to?</span>
+            <div
               onClick={() => {
                 setActiveStep('destination');
                 setTimeout(() => destinationInputRef.current?.focus(), 100);
               }}
-              elevation={0}
-              sx={{
-                p: 1.5,
-                border: '1px solid',
-                borderColor: activeStep === 'destination' ? 'primary.main' : 'divider',
-                borderRadius: 3,
-                cursor: 'text',
-                transition: 'all 0.2s',
-                '&:hover': {
-                  borderColor: 'primary.main',
-                },
-              }}
+              className={`p-3 border rounded-xl cursor-text transition-all hover:border-primary ${
+                activeStep === 'destination' ? 'border-primary' : 'border-border'
+              }`}
             >
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                <MapPin size={20} color={activeStep === 'destination' ? '#2563eb' : '#9ca3af'} />
-                <InputBase
-                  inputRef={destinationInputRef}
+              <div className="flex items-center gap-3">
+                <MapPin size={20} className={activeStep === 'destination' ? 'text-primary' : 'text-muted-foreground'} />
+                <Input
+                  ref={destinationInputRef}
                   placeholder="Search destinations..."
                   value={inputValue}
                   onChange={e => {
@@ -218,26 +170,14 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ 
                     setActiveStep('destination');
                   }}
                   onFocus={() => setActiveStep('destination')}
-                  sx={{
-                    flex: 1,
-                    fontSize: '1rem',
-                    fontWeight: 500,
-                    color: 'text.primary',
-                    '& input': {
-                      padding: 0,
-                    },
-                    '& input::placeholder': {
-                      color: 'text.secondary',
-                      opacity: 0.7,
-                    },
-                  }}
+                  className="border-0 p-0 h-auto text-base font-medium focus-visible:ring-0 focus-visible:ring-offset-0"
                 />
-              </Box>
-            </Paper>
+              </div>
+            </div>
 
             {/* Search Results */}
             {activeStep === 'destination' && (
-              <Box sx={{ mt: 2 }}>
+              <div className="mt-4">
                 <SearchResults
                   inputValue={inputValue}
                   options={options}
@@ -248,61 +188,32 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ 
                   onClearRecentSearches={clearRecentSearches}
                   showSectionHeaders={true}
                 />
-              </Box>
+              </div>
             )}
-          </Box>
+          </div>
 
-          <Divider sx={{ my: 2 }} />
+          <Separator className="my-4" />
 
           {/* Dates Section */}
-          <Box sx={{ px: 2, pb: 2 }}>
-            <Typography
-              variant="caption"
-              sx={{
-                fontSize: '0.75rem',
-                fontWeight: 600,
-                color: 'text.secondary',
-                textTransform: 'uppercase',
-                letterSpacing: '0.5px',
-                display: 'block',
-                mb: 1,
-              }}
-            >
-              When?
-            </Typography>
-            <Paper
+          <div className="px-4 pb-4">
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide block mb-2">When?</span>
+            <div
               onClick={() => setActiveStep('dates')}
-              elevation={0}
-              sx={{
-                p: 1.5,
-                border: '1px solid',
-                borderColor: activeStep === 'dates' ? 'primary.main' : 'divider',
-                borderRadius: 3,
-                cursor: 'pointer',
-                transition: 'all 0.2s',
-                '&:hover': {
-                  borderColor: 'primary.main',
-                },
-              }}
+              className={`p-3 border rounded-xl cursor-pointer transition-all hover:border-primary ${
+                activeStep === 'dates' ? 'border-primary' : 'border-border'
+              }`}
             >
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                <Calendar size={20} color={activeStep === 'dates' ? '#2563eb' : '#9ca3af'} />
-                <Typography
-                  variant="body1"
-                  sx={{
-                    fontSize: '1rem',
-                    fontWeight: 500,
-                    color: dateRange.checkIn ? 'text.primary' : 'text.secondary',
-                  }}
-                >
+              <div className="flex items-center gap-3">
+                <Calendar size={20} className={activeStep === 'dates' ? 'text-primary' : 'text-muted-foreground'} />
+                <span className={`text-base font-medium ${dateRange.checkIn ? 'text-foreground' : 'text-muted-foreground'}`}>
                   {getDateRangeText()}
-                </Typography>
-              </Box>
-            </Paper>
+                </span>
+              </div>
+            </div>
 
             {/* Date Picker */}
             {activeStep === 'dates' && (
-              <Box sx={{ mt: 2 }}>
+              <div className="mt-4">
                 <DatePickerContent
                   checkIn={dateRange.checkIn}
                   checkOut={dateRange.checkOut}
@@ -313,75 +224,37 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ 
                 />
                 {dateRange.checkIn && dateRange.checkOut && (
                   <Button
-                    fullWidth
-                    variant="outlined"
+                    variant="outline"
                     onClick={() => setActiveStep('occupancy')}
-                    sx={{
-                      mt: 2,
-                      py: 1.25,
-                      borderRadius: 2,
-                      textTransform: 'none',
-                      fontWeight: 600,
-                    }}
+                    className="w-full mt-4 py-5 rounded-lg font-semibold"
                   >
                     Continue to Guests
                   </Button>
                 )}
-              </Box>
+              </div>
             )}
-          </Box>
+          </div>
 
-          <Divider sx={{ my: 2 }} />
+          <Separator className="my-4" />
 
           {/* Occupancy Section */}
-          <Box sx={{ px: 2, pb: 2 }}>
-            <Typography
-              variant="caption"
-              sx={{
-                fontSize: '0.75rem',
-                fontWeight: 600,
-                color: 'text.secondary',
-                textTransform: 'uppercase',
-                letterSpacing: '0.5px',
-                display: 'block',
-                mb: 1,
-              }}
-            >
-              Who?
-            </Typography>
-            <Paper
+          <div className="px-4 pb-4">
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide block mb-2">Who?</span>
+            <div
               onClick={() => setActiveStep('occupancy')}
-              elevation={0}
-              sx={{
-                p: 1.5,
-                border: '1px solid',
-                borderColor: activeStep === 'occupancy' ? 'primary.main' : 'divider',
-                borderRadius: 3,
-                cursor: 'pointer',
-                transition: 'all 0.2s',
-                '&:hover': {
-                  borderColor: 'primary.main',
-                },
-              }}
+              className={`p-3 border rounded-xl cursor-pointer transition-all hover:border-primary ${
+                activeStep === 'occupancy' ? 'border-primary' : 'border-border'
+              }`}
             >
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                <Users size={20} color={activeStep === 'occupancy' ? '#2563eb' : '#9ca3af'} />
-                <Typography
-                  variant="body1"
-                  sx={{
-                    fontSize: '1rem',
-                    fontWeight: 500,
-                    color: 'text.primary',
-                  }}
-                >
-                  {getOccupancyText()}
-                </Typography>
-              </Box>
-            </Paper>
+              <div className="flex items-center gap-3">
+                <Users size={20} className={activeStep === 'occupancy' ? 'text-primary' : 'text-muted-foreground'} />
+                <span className="text-base font-medium text-foreground">{getOccupancyText()}</span>
+              </div>
+            </div>
 
             {/* Occupancy Picker */}
             {activeStep === 'occupancy' && (
-              <Box sx={{ mt: 2 }}>
+              <div className="mt-4">
                 <OccupancyPickerContent
                   occupancy={occupancy}
                   onOccupancyChange={handleOccupancyChange}
@@ -390,47 +263,25 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ 
                   maxChildAge={17}
                   variant="mobile"
                 />
-              </Box>
+              </div>
             )}
-          </Box>
-        </Box>
+          </div>
+        </div>
 
         {/* Footer with Search Button */}
-        <Box
-          sx={{
-            position: 'sticky',
-            bottom: 0,
-            zIndex: 1100,
-            p: 2,
-            pt: 1.5,
-          }}
-        >
+        <div className="sticky bottom-0 z-[1100] p-4 pt-3 border-t bg-background">
           <Button
-            fullWidth
-            variant="contained"
-            size="large"
+            variant="default"
+            size="lg"
             disabled={!canSearch}
             onClick={handleSearch}
-            startIcon={<Search size={20} />}
-            sx={{
-              py: 1.75,
-              textTransform: 'none',
-              fontWeight: 600,
-              fontSize: '1rem',
-              boxShadow: 'none',
-              '&:hover': {
-                boxShadow: '0 4px 12px rgba(37, 99, 235, 0.3)',
-              },
-              '&.Mui-disabled': {
-                backgroundColor: 'rgba(0, 0, 0, 0.12)',
-                color: 'rgba(0, 0, 0, 0.26)',
-              },
-            }}
+            className="w-full py-7 font-semibold text-base shadow-none hover:shadow-lg hover:shadow-primary/30 transition-shadow cursor-pointer"
           >
+            <Search size={20} className="mr-2" />
             Search Hotels
           </Button>
-        </Box>
-      </Box>
+        </div>
+      </SlideUpDialogContent>
     </Dialog>
   );
 };

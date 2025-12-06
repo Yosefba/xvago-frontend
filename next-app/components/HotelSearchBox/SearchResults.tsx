@@ -1,8 +1,9 @@
 'use client';
 
 import React from 'react';
-import { Box, Typography, IconButton, Divider } from '@mui/material';
-import { History, Search, Clear, ErrorOutline } from '@mui/icons-material';
+import { History, Search, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
 import { SearchOption } from './types';
 import { SearchResultItem } from './SearchResultItem';
 
@@ -34,42 +35,32 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
   // Empty state - no input and no recent searches
   if (!inputValue && recentSearches.length === 0) {
     return (
-      <Box sx={{ textAlign: 'center', py: 6, color: 'text.secondary' }}>
-        <History sx={{ fontSize: 48, mb: 2, opacity: 0.3 }} />
-        <Typography variant="body2" sx={{ fontWeight: 500 }}>
-          No recent searches
-        </Typography>
-        <Typography variant="caption" sx={{ mt: 1, display: 'block' }}>
-          Start typing to search for hotels
-        </Typography>
-      </Box>
+      <div className="text-center py-6 text-muted-foreground">
+        <History className="mx-auto text-5xl mb-2 opacity-30" size={48} />
+        <p className="text-sm font-medium">No recent searches</p>
+        <p className="text-xs mt-1">Start typing to search for hotels</p>
+      </div>
     );
   }
 
   // Minimum character requirement
   if (inputValue.length > 0 && inputValue.length < 2) {
     return (
-      <Box sx={{ textAlign: 'center', py: 6, color: 'text.secondary' }}>
-        <Search sx={{ fontSize: 48, mb: 2, opacity: 0.3 }} />
-        <Typography variant="body2" sx={{ fontWeight: 500 }}>
-          Type at least 2 characters to search
-        </Typography>
-      </Box>
+      <div className="text-center py-6 text-muted-foreground">
+        <Search className="mx-auto text-5xl mb-2 opacity-30" size={48} />
+        <p className="text-sm font-medium">Type at least 2 characters to search</p>
+      </div>
     );
   }
 
   // No results found
   if (displayOptions.length === 0 && !loading && !error) {
     return (
-      <Box sx={{ textAlign: 'center', py: 6, color: 'text.secondary' }}>
-        <Search sx={{ fontSize: 48, mb: 2, opacity: 0.3 }} />
-        <Typography variant="body2" sx={{ fontWeight: 500 }}>
-          No results found
-        </Typography>
-        <Typography variant="caption" sx={{ mt: 1, display: 'block' }}>
-          Try searching with different keywords
-        </Typography>
-      </Box>
+      <div className="text-center py-6 text-muted-foreground">
+        <Search className="mx-auto text-5xl mb-2 opacity-30" size={48} />
+        <p className="text-sm font-medium">No results found</p>
+        <p className="text-xs mt-1">Try searching with different keywords</p>
+      </div>
     );
   }
 
@@ -77,95 +68,44 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
     <>
       {/* Recent Searches Header */}
       {!inputValue && recentSearches.length > 0 && showSectionHeaders && (
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            mb: 2,
-            mt: 1,
-          }}
-        >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            <History sx={{ fontSize: 18, color: 'text.secondary' }} />
-            <Typography
-              variant="overline"
-              sx={{
-                color: 'text.secondary',
-                fontWeight: 700,
-                fontSize: '0.75rem',
-                letterSpacing: '0.8px',
-              }}
-            >
-              Recent Searches
-            </Typography>
-          </Box>
+        <div className="flex items-center justify-between mb-2 mt-1">
+          <div className="flex items-center gap-1.5">
+            <History className="text-muted-foreground" size={18} />
+            <span className="text-muted-foreground font-bold text-xs uppercase tracking-wider">Recent Searches</span>
+          </div>
           {onClearRecentSearches && (
-            <IconButton
-              size="small"
-              onClick={onClearRecentSearches}
-              sx={{
-                padding: 0.5,
-                '&:hover': {
-                  color: 'error.main',
-                },
-              }}
-            >
-              <Clear sx={{ fontSize: 16 }} />
-            </IconButton>
+            <Button variant="ghost" size="icon" className="h-6 w-6 hover:text-destructive" onClick={onClearRecentSearches}>
+              <X size={16} />
+            </Button>
           )}
-        </Box>
+        </div>
       )}
 
       {/* Hotels Section */}
       {hotels.length > 0 && (
-        <Box sx={{ mb: 3 }}>
+        <div className="mb-3">
           {inputValue && showSectionHeaders && (
-            <Typography
-              variant="overline"
-              sx={{
-                color: 'text.secondary',
-                fontWeight: 700,
-                fontSize: '0.75rem',
-                letterSpacing: '0.8px',
-                pb: 1,
-                display: 'block',
-              }}
-            >
-              Hotels ({hotels.length})
-            </Typography>
+            <span className="text-muted-foreground font-bold text-xs uppercase tracking-wider pb-2 block">Hotels</span>
           )}
           {hotels.map(hotel => (
             <SearchResultItem key={`hotel-${hotel.id}`} option={hotel} onClick={() => onOptionClick(hotel)} isRecent={!inputValue} />
           ))}
-        </Box>
+        </div>
       )}
 
       {/* Divider between sections */}
-      {hotels.length > 0 && destinations.length > 0 && <Divider sx={{ my: 2 }} />}
+      {hotels.length > 0 && destinations.length > 0 && <Separator className="my-2" />}
 
       {/* Destinations Section */}
       {destinations.length > 0 && (
-        <Box sx={{ mb: 3 }}>
+        <div>
           {inputValue && showSectionHeaders && (
-            <Typography
-              variant="overline"
-              sx={{
-                color: 'text.secondary',
-                fontWeight: 700,
-                fontSize: '0.75rem',
-                letterSpacing: '0.8px',
-                pb: 1,
-                display: 'block',
-              }}
-            >
-              Destinations ({destinations.length})
-            </Typography>
+            <span className="text-muted-foreground font-bold text-xs uppercase tracking-wider pb-2 block">Destinations</span>
           )}
           {destinations.map(dest => (
             <SearchResultItem key={`dest-${dest.id}`} option={dest} onClick={() => onOptionClick(dest)} isRecent={!inputValue} />
           ))}
-        </Box>
+        </div>
       )}
     </>
   );

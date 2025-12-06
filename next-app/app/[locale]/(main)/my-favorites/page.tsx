@@ -7,7 +7,7 @@ export default function MyFavoritesPage() {
   return (
     <Box
       sx={{
-        px: { xs: 2, sm: 3, md: 4 },
+        p: { xs: 2, sm: 3, md: 4 },
         overflowY: 'auto',
         flex: 1,
       }}

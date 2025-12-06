@@ -1,9 +1,12 @@
 'use client';
 
 import React from 'react';
-import { Box, Typography, IconButton, Button, Select, MenuItem, Paper } from '@mui/material';
-import { People, ChildCare, Add, Remove, Close } from '@mui/icons-material';
 import { RoomOccupancy } from '../../types/general';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
+import { Baby, Plus, Users, Minus, X } from 'lucide-react';
 
 interface OccupancyPickerContentProps {
   occupancy: RoomOccupancy[];
@@ -52,92 +55,51 @@ const Counter: React.FC<CounterProps> = ({ label, caption, value, onIncrement, o
   const isMobile = variant === 'mobile';
 
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: isMobile ? 2.5 : 2 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: isMobile ? 1.5 : 1 }}>
+    <div className={cn('flex items-center justify-between', isMobile ? 'mb-2.5' : 'mb-2')}>
+      <div className={cn('flex items-center', 'gap-1.5')}>
         {icon}
-        <Box>
-          <Typography
-            variant="body1"
-            sx={{
-              fontSize: isMobile ? '0.9375rem' : '0.875rem',
-              fontWeight: 500,
-              color: isMobile ? 'text.primary' : 'text.secondary',
-            }}
-          >
-            {label}
-          </Typography>
-          {caption && (
-            <Typography
-              variant="caption"
-              sx={{
-                fontSize: isMobile ? '0.6875rem' : '0.6875rem',
-                color: 'text.hint',
-                display: 'block',
-                mt: 0.25,
-              }}
-            >
-              {caption}
-            </Typography>
-          )}
-        </Box>
-      </Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: isMobile ? 1.5 : 1 }}>
-        <IconButton
-          size={isMobile ? 'medium' : 'small'}
+        <div>
+          <div className={cn('font-medium', isMobile ? 'text-[0.9375rem] text-foreground' : 'text-sm ')}>{label}</div>
+          {caption && <div className={cn('text-[0.725rem] text-muted-foreground/100 mt-0.25')}>{caption}</div>}
+        </div>
+      </div>
+      <div className={cn('flex items-center', 'gap-1')}>
+        <Button
+          variant="outline"
+          size="icon"
           onClick={onDecrement}
           disabled={disabled?.decrement}
-          sx={{
-            border: '1px solid',
-            borderColor: disabled?.decrement ? 'rgba(0, 0, 0, 0.08)' : 'divider',
-            width: isMobile ? 36 : 32,
-            height: isMobile ? 36 : 32,
-            '&:hover': {
-              backgroundColor: 'rgba(0, 0, 0, 0.04)',
-              borderColor: isMobile ? 'rgba(0, 0, 0, 0.25)' : 'rgba(0, 0, 0, 0.2)',
-            },
-            '&.Mui-disabled': {
-              opacity: 0.3,
-              borderColor: 'rgba(0, 0, 0, 0.08)',
-            },
-          }}
+          className={cn(
+            'border border-border hover:bg-accent/50 rounded-full',
+            isMobile ? 'h-9 w-9' : 'h-8 w-8',
+            disabled?.decrement && 'opacity-30 border-border/50',
+          )}
         >
-          <Remove sx={{ fontSize: isMobile ? '1.125rem' : '1rem' }} />
-        </IconButton>
-        <Typography
-          variant="body1"
-          sx={{
-            minWidth: isMobile ? '40px' : '32px',
-            textAlign: 'center',
-            fontSize: isMobile ? '1rem' : '0.9375rem',
-            fontWeight: isMobile ? 600 : 500,
-            color: 'text.primary',
-          }}
+          <Minus className={isMobile ? 'h-[1.125rem] w-[1.125rem]' : 'h-4 w-4'} />
+        </Button>
+        <div
+          className={cn(
+            'text-center text-foreground',
+            isMobile ? 'min-w-[40px] text-base font-semibold' : 'min-w-[32px] text-[0.9375rem] font-medium',
+          )}
         >
           {value}
-        </Typography>
-        <IconButton
-          size={isMobile ? 'medium' : 'small'}
+        </div>
+        <Button
+          variant="outline"
+          size="icon"
           onClick={onIncrement}
           disabled={disabled?.increment}
-          sx={{
-            border: '1px solid',
-            borderColor: disabled?.increment ? 'rgba(0, 0, 0, 0.08)' : 'divider',
-            width: isMobile ? 36 : 32,
-            height: isMobile ? 36 : 32,
-            '&:hover': {
-              backgroundColor: 'rgba(0, 0, 0, 0.04)',
-              borderColor: isMobile ? 'rgba(0, 0, 0, 0.25)' : 'rgba(0, 0, 0, 0.2)',
-            },
-            '&.Mui-disabled': {
-              opacity: 0.3,
-              borderColor: 'rgba(0, 0, 0, 0.08)',
-            },
-          }}
+          className={cn(
+            'border border-border hover:bg-accent/50 rounded-full',
+            isMobile ? 'h-9 w-9' : 'h-8 w-8',
+            disabled?.increment && 'opacity-30 border-border/50',
+          )}
         >
-          <Add sx={{ fontSize: isMobile ? '1.125rem' : '1rem' }} />
-        </IconButton>
-      </Box>
-    </Box>
+          <Plus className={isMobile ? 'h-[1.125rem] w-[1.125rem]' : 'h-4 w-4'} />
+        </Button>
+      </div>
+    </div>
   );
 };
 
@@ -152,75 +114,34 @@ const ChildAgeSelector: React.FC<ChildAgeSelectorProps> = ({
   const isMobile = variant === 'mobile';
 
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 1.5,
-        pl: isMobile ? 4.5 : 4,
-        mb: isMobile ? 1.5 : 0,
-      }}
-    >
-      <Typography
-        variant={isMobile ? 'body2' : 'caption'}
-        sx={{
-          fontSize: isMobile ? '0.875rem' : '0.75rem',
-          color: 'text.secondary',
-          minWidth: isMobile ? '80px' : '60px',
-          fontWeight: 500,
-        }}
-      >
+    <div className={cn('flex items-center gap-1.5', isMobile ? 'pl-[4.5rem] mb-1.5' : 'pl-16 mb-0')}>
+      <div className={cn('font-medium text-muted-foreground', isMobile ? 'text-sm min-w-[80px]' : 'text-xs min-w-[60px]')}>
         Child {childIndex + 1} age
-      </Typography>
-      <Select
-        value={age}
-        onChange={e => onAgeChange(Number(e.target.value))}
-        size="small"
-        MenuProps={{
-          disableEnforceFocus: isMobile,
-          disableAutoFocus: isMobile,
-          slotProps: {
-            root: {
-              style: { zIndex: isMobile ? 1501 : 1300 },
-            },
-          },
-        }}
-        sx={{
-          flex: 1,
-          backgroundColor: 'white',
-          fontSize: isMobile ? '0.9375rem' : '0.875rem',
-          '& .MuiOutlinedInput-notchedOutline': {
-            borderColor: isMobile ? 'rgba(0, 0, 0, 0.15)' : 'rgba(0, 0, 0, 0.12)',
-            borderWidth: isMobile ? '1.5px' : '1px',
-          },
-          '&:hover .MuiOutlinedInput-notchedOutline': {
-            borderColor: isMobile ? 'rgba(0, 0, 0, 0.25)' : 'rgba(0, 0, 0, 0.2)',
-          },
-          '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-            borderColor: 'primary.main',
-          },
-        }}
-      >
-        {Array.from({ length: maxChildAge + 1 }, (_, i) => i).map(ageOption => (
-          <MenuItem key={ageOption} value={ageOption}>
-            {ageOption} {ageOption === 1 ? 'year' : 'years'}
-          </MenuItem>
-        ))}
+      </div>
+      <Select value={age.toString()} onValueChange={(value: string) => onAgeChange(Number(value))}>
+        <SelectTrigger className={cn('flex-1 bg-background', isMobile ? 'text-[0.9375rem] border-[1.5px]' : 'text-sm')}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {Array.from({ length: maxChildAge + 1 }, (_, i) => i).map(ageOption => (
+            <SelectItem key={ageOption} value={ageOption.toString()}>
+              {ageOption} {ageOption === 1 ? 'year' : 'years'}
+            </SelectItem>
+          ))}
+        </SelectContent>
       </Select>
-      <IconButton
-        size={isMobile ? 'medium' : 'small'}
+      <Button
+        variant="ghost"
+        size="icon"
         onClick={onRemove}
-        sx={{
-          color: 'text.secondary',
-          '&:hover': {
-            backgroundColor: 'rgba(211, 47, 47, 0.08)',
-            color: 'error.main',
-          },
-        }}
+        className={cn(
+          'text-muted-foreground hover:bg-destructive/10 hover:text-destructive rounded-full',
+          isMobile ? 'h-9 w-9' : 'h-8 w-8',
+        )}
       >
-        <Close sx={{ fontSize: isMobile ? '1.125rem' : '1rem' }} />
-      </IconButton>
-    </Box>
+        <X className={isMobile ? 'h-[1.125rem] w-[1.125rem]' : 'h-4 w-4'} />
+      </Button>
+    </div>
   );
 };
 
@@ -246,49 +167,23 @@ const RoomCard: React.FC<RoomCardProps> = ({
   const canRemoveAdult = room.adults > 1;
 
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        p: isMobile ? 2.5 : 2,
-        mb: isMobile ? 2.5 : 2,
-        borderRadius: isMobile ? 2 : 4,
-        border: isMobile ? '1.5px solid' : '1px solid',
-        borderColor: 'divider',
-      }}
-    >
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: isMobile ? 2.5 : 2 }}>
-        <Typography
-          variant={isMobile ? 'subtitle1' : 'subtitle2'}
-          sx={{
-            fontSize: isMobile ? '1rem' : '0.875rem',
-            fontWeight: 600,
-            color: 'text.primary',
-          }}
-        >
-          Room {roomIndex + 1}
-        </Typography>
+    <Card className={'p-4 mb-2 rounded-2xl border border-border shadow-none'}>
+      <div className={`flex items-center justify-between ${isMobile ? 'mb-2.5' : 'mb-2'}`}>
+        <h3 className={'font-semibold text-foreground'}>Room {roomIndex + 1}</h3>
         {canRemove && (
           <Button
-            size="small"
+            size="sm"
+            variant="ghost"
             onClick={onRemoveRoom}
-            sx={{
-              minWidth: 'auto',
-              px: isMobile ? 2 : 1.5,
-              py: isMobile ? 0.75 : 0.5,
-              fontSize: isMobile ? '0.8125rem' : '0.75rem',
-              fontWeight: isMobile ? 600 : 500,
-              color: 'error.main',
-              textTransform: 'none',
-              borderRadius: isMobile ? 1.5 : 1,
-              '&:hover': {
-                backgroundColor: 'rgba(211, 47, 47, 0.08)',
-              },
-            }}
+            className={`
+          ${isMobile ? 'px-2 py-0.75 text-[0.8125rem] font-semibold rounded-xl' : 'px-1.5 py-0.5 text-xs font-medium rounded'}
+          text-destructive hover:bg-destructive/10 min-w-0
+        `}
           >
             Remove
           </Button>
         )}
-      </Box>
+      </div>
 
       <Counter
         label="Adults"
@@ -297,7 +192,7 @@ const RoomCard: React.FC<RoomCardProps> = ({
         onIncrement={() => onAdultsChange(1)}
         onDecrement={() => onAdultsChange(-1)}
         disabled={{ increment: !canAddAdult, decrement: !canRemoveAdult }}
-        icon={<People sx={{ fontSize: isMobile ? '1.25rem' : '1.125rem', color: 'text.secondary' }} />}
+        icon={<Users className={`size-5`} />}
         variant={variant}
       />
 
@@ -308,12 +203,12 @@ const RoomCard: React.FC<RoomCardProps> = ({
         onIncrement={onAddChild}
         onDecrement={() => onRemoveChild(room.children.length - 1)}
         disabled={{ increment: !canAddChild, decrement: room.children.length === 0 }}
-        icon={<ChildCare sx={{ fontSize: isMobile ? '1.125rem' : '1rem', color: 'text.secondary' }} />}
+        icon={<Baby className={'size-5'} />}
         variant={variant}
       />
 
       {room.children.length > 0 && (
-        <Box sx={{ mt: 1, display: 'flex', flexDirection: 'column', gap: isMobile ? 0 : 1.5 }}>
+        <div className={`mt-1 flex flex-col ${isMobile ? 'gap-0' : 'gap-1.5'}`}>
           {room.children.map((age, childIndex) => (
             <ChildAgeSelector
               key={childIndex}
@@ -325,9 +220,9 @@ const RoomCard: React.FC<RoomCardProps> = ({
               variant={variant}
             />
           ))}
-        </Box>
+        </div>
       )}
-    </Paper>
+    </Card>
   );
 };
 
@@ -416,26 +311,16 @@ export const OccupancyPickerContent: React.FC<OccupancyPickerContentProps> = ({
       {/* Add Room Button */}
       {occupancy.length < maxRooms && (
         <Button
-          fullWidth
-          variant="outlined"
+          variant="outline"
           onClick={addRoom}
-          startIcon={<Add />}
-          sx={{
-            py: isMobile ? 1.5 : 1.25,
-            borderColor: 'divider',
-            borderWidth: isMobile ? '1.5px' : '1px',
-            color: isMobile ? 'text.primary' : 'text.secondary',
-            fontWeight: isMobile ? 600 : 500,
-            fontSize: isMobile ? '0.9375rem' : '0.875rem',
-            textTransform: 'none',
-            borderRadius: isMobile ? 2 : 3,
-            mb: isMobile ? 2.5 : 0,
-            '&:hover': {
-              backgroundColor: isMobile ? 'rgba(25, 118, 210, 0.04)' : 'rgba(0, 0, 0, 0.02)',
-              borderWidth: isMobile ? '1.5px' : '1px',
-            },
-          }}
+          className={cn(
+            'w-full text-left font-medium transition-colors',
+            isMobile
+              ? 'mb-2.5 rounded-lg border-[1.5px] py-3 text-[0.9375rem] font-semibold text-foreground hover:bg-primary/10'
+              : 'rounded-xl border py-2.5 text-sm font-medium text-muted-foreground hover:bg-accent',
+          )}
         >
+          <Plus className={cn('mr-2', isMobile ? 'h-5 w-5' : 'h-4 w-4')} />
           Add Another Room
         </Button>
       )}

@@ -1,10 +1,9 @@
 'use client';
 
-import { Box, Chip, IconButton, Tooltip, useTheme } from '@mui/material';
 import { motion, AnimatePresence } from 'framer-motion';
-import PauseIcon from '@mui/icons-material/Pause';
-import { ArrowUp, Mic } from 'lucide-react';
+import { ArrowUp, Mic, Pause } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 
 interface AutocompleteSuggestionsProps {
   suggestions: string[];
@@ -29,87 +28,31 @@ export const AutocompleteSuggestions: React.FC<AutocompleteSuggestionsProps> = (
   onPause,
   onVoiceClick,
 }) => {
-  const theme = useTheme();
   const t = useTranslations();
 
   return (
-    <motion.div key="autocomplete" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ width: '100%' }}>
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          mr: 1.5,
-          ml: { xs: 0, md: 2 },
-          pb: 1,
-          minHeight: 56,
-          bgcolor: 'transparent',
-        }}
-      >
+    <motion.div key="autocomplete" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="w-full">
+      <div className="flex items-end mr-3 pb-2 md:ml-4 min-h-14 bg-transparent">
         {/* Suggestions */}
         {suggestions.length > 0 && !sending && (
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: 'row',
-              flexWrap: { xs: 'nowrap', sm: 'wrap' },
-              gap: 1,
-              flex: 1,
-              overflowX: { xs: 'auto', sm: 'visible' },
-              overflowY: 'hidden',
-              scrollBehavior: 'smooth',
-              WebkitOverflowScrolling: 'touch',
-
-              // Hide scrollbar while maintaining functionality
-              '&::-webkit-scrollbar': {
-                display: 'none',
-              },
-              msOverflowStyle: 'none',
-              scrollbarWidth: 'none',
-            }}
-          >
+          <div className="flex flex-row flex-nowrap sm:flex-wrap gap-1 flex-1 overflow-x-auto sm:overflow-x-visible overflow-y-hidden scroll-smooth [-webkit-overflow-scrolling:touch] [&::-webkit-scrollbar]:hidden [scrollbar-width:none] [-ms-overflow-style:none] px-3 sm:px-0">
             {suggestions.map((suggestion, index) => (
-              <Chip
+              <button
                 key={index}
-                label={suggestion}
-                size="small"
                 onClick={() => onSuggestionClick(suggestion)}
-                sx={{
-                  height: 32,
-                  borderRadius: 3,
-                  fontSize: '0.8rem',
-                  fontWeight: 500,
-                  backgroundColor: 'background.default',
-                  color: 'text.secondary',
-                  border: '1px solid rgba(0, 0, 0, 0.1)',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s ease',
-                  flexShrink: { xs: 0, sm: 1 },
-                  scrollSnapAlign: { xs: 'start', sm: 'none' },
-                  // Add left margin only to first chip
-                  '&:first-of-type': {
-                    ml: { xs: 1.5, sm: 0 },
-                  },
-                  '&:last-of-type': {
-                    mr: { xs: 1, sm: 0 },
-                  },
-
-                  '& .MuiChip-label': {
-                    px: 1,
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                  },
-                }}
-              />
+                className="inline-flex items-center justify-center h-8 px-4 rounded-3xl text-sm font-medium bg-background text-muted-foreground border border-border cursor-pointer transition-all duration-200 hover:bg-accent hover:text-accent-foreground flex-shrink-0 sm:flex-shrink snap-start sm:snap-align-none overflow-hidden text-ellipsis whitespace-nowrap"
+              >
+                {suggestion}
+              </button>
             ))}
-          </Box>
+          </div>
         )}
 
         {/* Spacer when no suggestions */}
-        {(suggestions.length === 0 || sending) && <Box sx={{ flex: 1 }} />}
+        {(suggestions.length === 0 || sending) && <div className="flex-1 h-8" />}
 
         {/* Voice/Send Button */}
-        <Box sx={{ display: 'flex', alignItems: 'center', backgroundColor: 'transparent' }}>
+        <div className="flex items-center bg-transparent flex">
           <AnimatePresence mode="wait">
             {!text.trim() && !sending ? (
               <motion.div
@@ -119,25 +62,20 @@ export const AutocompleteSuggestions: React.FC<AutocompleteSuggestionsProps> = (
                 exit={{ scale: 0.8, opacity: 0 }}
                 transition={{ duration: 0.15 }}
               >
-                <Tooltip title={recordingError || t('messageInput.sendVoiceMessage')}>
-                  <IconButton
-                    onClick={onVoiceClick}
-                    disabled={recordingState === 'processing'}
-                    size="small"
-                    sx={{
-                      p: 1.25,
-                      borderRadius: '50%',
-                      color: 'text.secondary',
-                      transition: 'background-color 0.2s ease',
-
-                      '&:hover': {
-                        backgroundColor: 'rgba(0, 0, 0, 0.06)',
-                      },
-                    }}
-                    aria-label={t('messageInput.startVoiceRecording')}
-                  >
-                    <Mic size={20} color={theme.palette.text.secondary} />
-                  </IconButton>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      onClick={onVoiceClick}
+                      disabled={recordingState === 'processing'}
+                      className="p-2.25 cursor-pointer rounded-full text-muted-foreground transition-colors duration-200 hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed"
+                      aria-label={t('messageInput.startVoiceRecording')}
+                    >
+                      <Mic className="w-5 h-5" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>{recordingError || t('messageInput.sendVoiceMessage')}</p>
+                  </TooltipContent>
                 </Tooltip>
               </motion.div>
             ) : (
@@ -147,31 +85,21 @@ export const AutocompleteSuggestions: React.FC<AutocompleteSuggestionsProps> = (
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.8, opacity: 0 }}
                 transition={{ duration: 0.15 }}
-                style={{ backgroundColor: 'transparent' }}
+                className="bg-transparent"
               >
-                <IconButton
+                <button
                   onClick={sending ? onPause : onSend}
                   disabled={!sending && !text.trim()}
-                  size="small"
-                  sx={{
-                    p: 1.25,
-                    borderRadius: '50%',
-                    backgroundColor: theme => theme.palette.primary.main,
-                    color: 'white',
-                    transition: 'all 0.2s ease',
-                    ':hover': {
-                      backgroundColor: theme => theme.palette.primary.dark,
-                    },
-                  }}
+                  className="p-2.25 cursor-pointer rounded-full bg-primary text-primary-foreground transition-all duration-200 hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
                   aria-label={sending ? t('messageInput.pauseStream') : t('messageInput.sendMessage')}
                 >
-                  {sending ? <PauseIcon sx={{ width: 20, height: 20 }} /> : <ArrowUp size={20} />}
-                </IconButton>
+                  {sending ? <Pause className="w-5 h-5" /> : <ArrowUp className="w-5 h-5" />}
+                </button>
               </motion.div>
             )}
           </AnimatePresence>
-        </Box>
-      </Box>
+        </div>
+      </div>
     </motion.div>
   );
 };
