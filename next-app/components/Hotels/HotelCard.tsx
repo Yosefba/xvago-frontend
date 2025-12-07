@@ -1,7 +1,8 @@
 'use client';
 
 import { memo } from 'react';
-import { CardContent, Box, Typography, Paper, Button } from '@mui/material';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { Wifi, Car, Utensils, Accessibility } from 'lucide-react';
 import { HotelDto } from '@/lib/api/hotels';
 import HotelImageGallery from './HotelImageGallery';
@@ -36,183 +37,98 @@ export const HotelCard = memo(
     };
 
     return (
-      <Paper
-        variant="outlined"
-        sx={{
-          display: 'flex',
-          flexDirection: { xs: 'column', md: 'row' },
-          mb: 2,
-          borderRadius: 6,
-          mx: 1,
-          borderColor: t => t.palette.divider,
-          height: { xs: 'auto', md: 320 },
-          background: 'linear-gradient(to bottom, #ffffff 0%, #fafafa 100%)',
-          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-          position: 'relative',
-          overflow: 'hidden',
-        }}
-      >
+      <Card className="flex flex-col md:flex-row mb-2 mx-1 py-0 h-auto md:h-80 bg-gradient-to-b from-white to-gray-50 transition-all duration-300 ease-in-out relative overflow-hidden rounded-3xl border gap-0 shadow-xs">
         <HotelImageGallery hotel={hotel} isFavorite={isFavorite(hotel.hid)} onToggleFavorite={handleToggleFavorite} />
 
-        <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-          <CardContent sx={{ flex: 1, pb: 1, p: { xs: 2, md: 2 } }}>
-            <Box
-              sx={{
-                display: 'flex',
-                flexDirection: { xs: 'column', sm: 'row' },
-                justifyContent: 'space-between',
-                alignItems: { xs: 'flex-start', sm: 'flex-start' },
-                mb: 1,
-                gap: { xs: 2, sm: 0 },
-              }}
-            >
-              <Box sx={{ flex: 1 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}>
+        <div className="flex flex-col flex-1 min-w-0">
+          <CardContent className="flex-1 p-4 pb-0">
+            {/* Header section with stars, name, and address */}
+            <div className="flex flex-col sm:flex-row justify-between items-start mb-3 gap-2 sm:gap-0">
+              <div className="flex-1 min-w-0">
+                {/* Star rating */}
+                <div className="flex items-center gap-0.5 mb-1">
                   {[...Array(hotel.starRating)].map((_, i) => (
-                    <Typography
+                    <span
                       key={i}
-                      sx={{ color: '#FF8C00', fontSize: { xs: 16, sm: 18 }, textShadow: '0 1px 2px rgba(59, 130, 246, 0.3)' }}
+                      className="text-orange-500 text-base sm:text-lg"
+                      style={{ textShadow: '0 1px 2px rgba(59, 130, 246, 0.3)' }}
                     >
                       ★
-                    </Typography>
+                    </span>
                   ))}
-                </Box>
+                </div>
 
-                <Typography variant="h6" sx={{ fontWeight: 700, color: '#0f172a', mb: 0.5, letterSpacing: '-0.01em' }}>
-                  {hotel.name}
-                </Typography>
-                <Typography variant="body2" sx={{ color: '#64748b', mb: 0.5, fontSize: '0.875rem' }}>
-                  {hotel.address}
-                </Typography>
+                {/* Hotel name */}
+                <h3 className="font-bold text-slate-900 text-xl mb-1 tracking-tight">{hotel.name}</h3>
+
+                {/* Address */}
+                <p className="text-sm text-slate-500 mb-0.5">{hotel.address}</p>
+
+                {/* Distance */}
                 {hotel.distanceToCenter && (
-                  <Typography variant="body2" sx={{ color: '#94a3b8', fontSize: '0.875rem' }}>
+                  <p className="text-sm text-slate-400">
                     {hotel.distanceToCenter < 1000
                       ? `${hotel.distanceToCenter}m from city center`
                       : `${(hotel.distanceToCenter / 1000).toFixed(1)}km from city center`}
-                  </Typography>
+                  </p>
                 )}
-              </Box>
+              </div>
 
-              <Box
-                sx={{
-                  display: 'flex',
-                  flexDirection: { xs: 'row', sm: 'column' },
-                  alignItems: { xs: 'center', sm: 'flex-end' },
-                  justifyContent: { xs: 'space-between', sm: 'flex-start' },
-                  width: { xs: '100%', sm: 'auto' },
-                  ml: { xs: 0, sm: 2 },
-                  gap: { xs: 1, sm: 0.5 },
-                }}
-              >
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}>
-                  <Box sx={{ display: 'flex', gap: 0.25 }}>{/* Review scores placeholder - can be added later if needed */}</Box>
-                </Box>
-                <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5, color: '#64748b', fontSize: '0.875rem' }}>
-                  {/* Review count placeholder */}
-                </Typography>
-              </Box>
-            </Box>
+              {/* Review section (placeholder) */}
+              <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-start w-full sm:w-auto sm:ml-2 gap-1 sm:gap-0.5">
+                <div className="flex items-center gap-0.5 mb-0.5">
+                  <div className="flex gap-0.5">{/* Review scores placeholder */}</div>
+                </div>
+                <p className="text-sm font-semibold mb-0.5 text-slate-500">{/* Review count placeholder */}</p>
+              </div>
+            </div>
 
-            <Box sx={{ mt: 2, display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
+            {/* Amenities/Features */}
+            <div className="mb-3 flex gap-1.5 flex-wrap">
               {hotel.features.map((feature, index) => (
-                <Box
+                <div
                   key={index}
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 0.5,
-                    color: '#3b82f6',
-                    backgroundColor: 'rgba(59, 130, 246, 0.08)',
-                    padding: '6px 10px',
-                    borderRadius: 2,
-                    transition: 'all 0.2s ease',
-                    '&:hover': {
-                      backgroundColor: 'rgba(59, 130, 246, 0.12)',
-                      transform: 'translateY(-1px)',
-                    },
-                  }}
+                  className="flex items-center gap-0.5 text-blue-500 bg-blue-500/8 px-2.5 py-1.5 rounded-lg transition-all duration-200 hover:bg-blue-500/12 hover:-translate-y-px"
                 >
                   {getAmenityIcon(feature)}
-                </Box>
+                </div>
               ))}
-            </Box>
+            </div>
           </CardContent>
 
-          <Box sx={{ display: 'flex', flexDirection: { xs: 'column', lg: 'row' }, borderTop: '1px solid rgba(226, 232, 240, 0.6)' }}>
-            <Box
-              sx={{
-                flex: 1,
-                p: 2,
-                borderRight: { xs: 'none', lg: '1px solid rgba(226, 232, 240, 0.6)' },
-                borderBottom: { xs: '1px solid rgba(226, 232, 240, 0.6)', lg: 'none' },
-              }}
-            >
-              <Typography
-                variant="body2"
-                sx={{ fontWeight: 700, mb: 0.5, color: '#0f172a', fontSize: '0.9rem', textTransform: 'capitalize' }}
-              >
-                {hotel.showRoomName}
-              </Typography>
-              <Typography variant="body2" sx={{ color: '#64748b', fontSize: '0.875rem', mb: 0.5, textTransform: 'capitalize' }}>
-                {hotel.showBeddingType}
-              </Typography>
+          {/* Room details and pricing section */}
+          <div className="flex flex-col lg:flex-row border-t border-slate-200/60 mt-auto">
+            {/* Room details */}
+            <div className="flex-1 p-4 lg:border-r border-slate-200/60 border-b lg:border-b-0">
+              <p className="text-sm font-bold mb-1 text-slate-900 capitalize">{hotel.showRoomName}</p>
+              <p className="text-sm text-slate-500 mb-1 capitalize">{hotel.showBeddingType}</p>
               {hotel.showMeal && (
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: t => t.palette.deal?.dark || '#16a34a', mb: 0.5 }}>
+                <div className="flex items-center gap-1 text-green-600 mb-1">
                   <Utensils size={14} />
-                  <Typography variant="body2" sx={{ fontSize: '0.875rem', fontWeight: 500, color: 'inherit' }}>
-                    {hotel.showMeal}
-                  </Typography>
-                </Box>
+                  <p className="text-sm font-medium">{hotel.showMeal}</p>
+                </div>
               )}
-              {hotel.freeCancellation && (
-                <Typography
-                  variant="body2"
-                  sx={{ color: t => t.palette.deal?.dark || '#16a34a', fontSize: '0.875rem', mb: 0.5, fontWeight: 500 }}
-                >
-                  ✓ Free Cancellation
-                </Typography>
-              )}
-            </Box>
+              {hotel.freeCancellation && <p className="text-sm text-green-600 font-medium">✓ Free Cancellation</p>}
+            </div>
 
-            <Box
-              sx={{
-                width: { xs: '100%', lg: 200 },
-                p: 2,
-                display: 'flex',
-                flexDirection: { xs: 'row', sm: 'column' },
-                alignItems: { xs: 'center', sm: 'flex-end' },
-                justifyContent: 'space-between',
-                gap: { xs: 2, sm: 0 },
-              }}
-            >
-              <Box>
-                <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5, color: '#0f172a', letterSpacing: '-0.02em' }}>
+            {/* Pricing and CTA */}
+            <div className="w-full lg:w-52 p-4 flex flex-row sm:flex-col items-center sm:items-end justify-between gap-3 sm:gap-2">
+              <div className="text-left sm:text-right">
+                <h4 className="text-xl font-bold mb-0.5 text-slate-900 tracking-tight">
                   {hotel.showCurrency} {hotel.showPrice}
-                </Typography>
-                <Typography variant="body2" sx={{ color: '#64748b', fontSize: '0.75rem', textAlign: 'right', fontWeight: 500 }}>
-                  {/* Price details placeholder */}
-                </Typography>
-              </Box>
+                </h4>
+                <p className="text-xs text-slate-500 font-medium">{/* Price details placeholder */}</p>
+              </div>
               <Button
-                component="button"
-                onClick={onClick.bind(null, hotel.hid)}
-                variant="contained"
-                sx={{
-                  borderRadius: 4,
-                  padding: { xs: '12px 20px', sm: '10px 24px' },
-                  fontWeight: 600,
-                  fontSize: { xs: '0.875rem', sm: '0.9rem' },
-                  cursor: 'pointer',
-                  width: { xs: 'auto', sm: '100%' },
-                  transition: 'all 0.2s ease',
-                }}
+                onClick={() => onClick(hotel.hid)}
+                className="rounded-2xl px-5 py-5 sm:px-6 font-semibold text-sm sm:text-base w-auto sm:w-full transition-all duration-200"
               >
                 Show all rooms
               </Button>
-            </Box>
-          </Box>
-        </Box>
-      </Paper>
+            </div>
+          </div>
+        </div>
+      </Card>
     );
   },
   (prevProps, nextProps) => {

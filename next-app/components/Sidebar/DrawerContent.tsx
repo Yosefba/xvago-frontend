@@ -30,10 +30,10 @@ export const DrawerContent: React.FC<DrawerContentProps> = ({ isExpanded, toggle
   };
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full flex-col w-full pl-3 py-2">
       {/* Header */}
       {isExpanded && (
-        <div className="flex min-h-16 items-center justify-between px-2">
+        <div className="flex min-h-16 items-center justify-between">
           <TooltipProvider>
             <img src="/assets/Xvago.png" alt="Xvago Logo" className="w-[100px]" />
             <Tooltip>
@@ -52,7 +52,7 @@ export const DrawerContent: React.FC<DrawerContentProps> = ({ isExpanded, toggle
 
       {/* Navigation Items - Only show when logged in */}
       {user && (
-        <div className="px-2">
+        <div className="mb-2 pr-3">
           <NavItem
             icon={<CalendarDays size={20} />}
             label={t('sidebar.myBookings')}
@@ -70,9 +70,8 @@ export const DrawerContent: React.FC<DrawerContentProps> = ({ isExpanded, toggle
 
       {/* Chat List */}
       <ChatList isExpanded={isExpanded} onChatSelect={onChatSelect} />
-
       {/* Authentication Section */}
-      <div className="px-2 pb-2">
+      <div className="pr-3">
         {loading ? (
           <p className="px-2 text-xs text-muted-foreground">{t('sidebar.loading')}</p>
         ) : user ? (

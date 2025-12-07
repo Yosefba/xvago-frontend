@@ -1,6 +1,7 @@
 import React from 'react';
-import { Box, Typography, Stack, Skeleton, Card, useMediaQuery, useTheme } from '@mui/material';
 import { RoomAvailabilityDto } from '@/types/RoomAvailabilityDto';
+import { Card } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 import { RoomHeader } from './RoomAvailability/RoomHeader';
 import { RoomCard } from './RoomAvailability/RoomCard';
 import { motion } from 'framer-motion';
@@ -23,102 +24,58 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ roomsData, l
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.5, ease: [0.22, 0.61, 0.36, 1] }}
       >
-        <Box
-          sx={{
-            p: { xs: 5, md: 8 },
-            textAlign: 'center',
-            backgroundColor: '#fafafa',
-            borderRadius: 3,
-            border: '1.5px solid #e4e4e7',
-          }}
-        >
-          <Typography
-            variant="h6"
-            sx={{
-              color: '#3f3f46',
-              fontWeight: 600,
-              mb: 1.5,
-              fontSize: { xs: '1.125rem', md: '1.25rem' },
-              letterSpacing: '-0.01em',
-            }}
-          >
-            No rooms available
-          </Typography>
-          <Typography
-            variant="body2"
-            sx={{
-              color: '#71717a',
-              fontSize: '0.9375rem',
-              lineHeight: 1.6,
-            }}
-          >
-            Please try different dates or check back later
-          </Typography>
-        </Box>
+        <div className="p-10 md:p-16 text-center bg-muted rounded-lg border border-border">
+          <h6 className="text-foreground font-semibold mb-3 text-lg md:text-xl tracking-tight">No rooms available</h6>
+          <p className="text-muted-foreground text-[0.9375rem] leading-relaxed">Please try different dates or check back later</p>
+        </div>
       </motion.div>
     );
   }
 
   return (
-    <Box sx={{ width: '100%' }}>
+    <div className="w-full">
       <RoomHeader roomCount={roomsData.roomsAvailable.length} />
 
-      <Stack spacing={{ xs: 3, md: 4 }}>
+      <div className="space-y-6 md:space-y-8">
         {roomsData.roomsAvailable.map((room, roomIndex) => (
-          <RoomCard
-            key={roomIndex}
-            roomName={room.roomName}
-            bathroom={room.bathroom}
-            images={room.images}
-            rates={room.rates}
-            showRoomAmenities={room.showRoomAmenities}
-            onBook={onBook}
-            index={roomIndex}
-          />
+          <div key={roomIndex}>
+            <RoomCard
+              roomName={room.roomName}
+              bathroom={room.bathroom}
+              images={room.images}
+              rates={room.rates}
+              showRoomAmenities={room.showRoomAmenities}
+              onBook={onBook}
+              index={roomIndex}
+            />
+          </div>
         ))}
-      </Stack>
-    </Box>
+      </div>
+    </div>
   );
 };
 
 export const RoomAvailabilitySkeleton: React.FC = () => {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
-
   return (
-    <Box sx={{ width: '100%' }}>
-      <Box sx={{ mb: 4.5, borderBottom: '1px solid #f4f4f5', pb: 3 }}>
-        <Skeleton variant="text" width={250} height={48} sx={{ mb: 1, borderRadius: 1.5, backgroundColor: '#fafafa' }} />
-        <Skeleton variant="text" width={350} height={24} sx={{ borderRadius: 1, backgroundColor: '#fafafa' }} />
-      </Box>
+    <div className="w-full">
+      <div className="mb-9 border-b border-zinc-200 pb-6">
+        <Skeleton className="mb-2 h-12 w-64 rounded-xl" />
+        <Skeleton className="h-6 w-[350px] rounded-lg" />
+      </div>
+
       {[1, 2, 3].map(i => (
-        <Card
-          key={i}
-          sx={{
-            mb: { xs: 3, md: 4 },
-            borderRadius: { xs: 0, md: 3 },
-            border: '1.5px solid #e4e4e7',
-            overflow: 'hidden',
-            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.03)',
-          }}
-        >
-          <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: { xs: '1fr', md: '300px 1fr' },
-              gap: 0,
-            }}
-          >
-            <Skeleton variant="rectangular" width="100%" height={isMobile ? 240 : 260} sx={{ flexShrink: 0, backgroundColor: '#fafafa' }} />
-            <Box sx={{ p: { xs: 3, md: 4 } }}>
-              <Skeleton variant="text" width="70%" height={36} sx={{ mb: 2.5, borderRadius: 1.5, backgroundColor: '#fafafa' }} />
-              <Skeleton variant="text" width="45%" height={28} sx={{ mb: 3, borderRadius: 1.5, backgroundColor: '#fafafa' }} />
-              <Skeleton variant="rectangular" width="100%" height={120} sx={{ borderRadius: 2.5, backgroundColor: '#fafafa' }} />
-            </Box>
-          </Box>
+        <Card key={i} className="mb-6 overflow-hidden rounded-none border-[1.5px] border-zinc-200 shadow-sm md:mb-8 md:rounded-2xl">
+          <div className="grid grid-cols-1 gap-0 md:grid-cols-[300px_1fr]">
+            <Skeleton className="h-60 w-full flex-shrink-0 rounded-none md:h-[260px]" />
+            <div className="p-6 md:p-8">
+              <Skeleton className="mb-5 h-9 w-[70%] rounded-xl" />
+              <Skeleton className="mb-6 h-7 w-[45%] rounded-xl" />
+              <Skeleton className="h-30 w-full rounded-[10px]" />
+            </div>
+          </div>
         </Card>
       ))}
-    </Box>
+    </div>
   );
 };
 

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Box, Typography, Grid, Paper, useTheme } from '@mui/material';
+import { Card, CardContent } from '@/components/ui/card';
 import { getAmenityIcon } from '../../utils/amenityIconMapping';
 
 interface AmenityGroup {
@@ -15,109 +15,41 @@ interface HotelAmenitiesProps {
 }
 
 const HotelAmenities: React.FC<HotelAmenitiesProps> = ({ amenities, amenitiesRef }) => {
-  const theme = useTheme();
-
   if (!amenities || amenities.length === 0) {
     return null;
   }
 
   return (
-    <Box ref={amenitiesRef}>
-      <Paper
-        elevation={0}
-        sx={{
-          p: { xs: 2, sm: 3 },
-          borderRadius: { xs: 0, md: 3 },
-          border: `1px solid ${theme.palette.divider}`,
-          backgroundColor: theme.palette.background.paper,
-          transition: 'box-shadow 0.3s ease',
-        }}
-      >
-        <Typography
-          variant="h5"
-          sx={{
-            fontWeight: 700,
-            mb: 3,
-            color: theme.palette.text.primary,
-            letterSpacing: '-0.01em',
-          }}
-        >
-          All Amenities
-        </Typography>
-        <Grid container spacing={{ xs: 2, sm: 2.5, md: 3 }}>
-          {amenities.map((group, groupIndex) => (
-            <Grid size={{ xs: 12, sm: 6, md: 3 }} key={groupIndex}>
-              <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-                <Typography
-                  component="h6"
-                  sx={{
-                    fontWeight: 700,
-                    color: theme.palette.text.primary,
-                    fontSize: '0.75rem',
-                    mb: 2,
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.5px',
-                  }}
-                >
-                  {group.groupName}
-                </Typography>
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+    <div ref={amenitiesRef}>
+      <Card className="border rounded-none md:rounded-lg transition-shadow duration-300 ease-in-out p-0">
+        <CardContent className="p-4 sm:p-6">
+          <h2 className="text-2xl font-bold mb-6 tracking-tight">All Amenities</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5 md:gap-6">
+            {amenities.map((group, groupIndex) => (
+              <div key={groupIndex} className="flex flex-col h-full">
+                <h6 className="font-bold text-xs mb-4 uppercase tracking-wider">{group.groupName}</h6>
+                <div className="flex flex-col gap-2">
                   {group.features.map((feature, featureIndex) => {
                     const Icon = getAmenityIcon(feature);
                     return (
-                      <Box
+                      <div
                         key={featureIndex}
-                        sx={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 1,
-                          color: theme.palette.text.secondary,
-                          fontSize: '0.9rem',
-                          fontWeight: 500,
-                          transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-                          cursor: 'default',
-                          '&:hover': {
-                            color: theme.palette.primary.main,
-                          },
-                        }}
+                        className="flex items-center gap-2 text-muted-foreground text-sm font-medium transition-colors duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] cursor-default hover:text-primary group"
                       >
-                        <Box
-                          sx={{
-                            width: 24, // fixed width to align with other icons
-                            height: 24, // match your icon size
-                            color: theme.palette.primary.main,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            flexShrink: 0,
-                            transition: 'transform 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-                            '&:hover': {
-                              transform: 'scale(1.1)',
-                            },
-                          }}
-                        >
-                          <Icon />
-                        </Box>
-                        <Typography
-                          component="span"
-                          sx={{
-                            fontSize: '0.9rem',
-                            fontWeight: 500,
-                            color: 'inherit',
-                          }}
-                        >
-                          {feature}
-                        </Typography>
-                      </Box>
+                        <div className="w-6 h-6 text-primary flex items-center justify-center flex-shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-110">
+                          <Icon className="w-5 h-5" />
+                        </div>
+                        <span className="text-sm font-medium">{feature}</span>
+                      </div>
                     );
                   })}
-                </Box>
-              </Box>
-            </Grid>
-          ))}
-        </Grid>
-      </Paper>
-    </Box>
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
   );
 };
 

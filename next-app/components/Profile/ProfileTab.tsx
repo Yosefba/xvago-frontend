@@ -1,10 +1,12 @@
 'use client';
 
 import React from 'react';
-import { TextField, Box, InputAdornment, Alert, Typography } from '@mui/material';
-import { Person, Phone, Email } from '@mui/icons-material';
 import { UseFormRegister, FieldErrors } from 'react-hook-form';
 import { useAuth } from '@/contexts/authContext';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { User, Phone, Mail, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 export interface ProfileFormData {
@@ -27,134 +29,71 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ register, errors, loadin
   const t = useTranslations();
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, m: 0.5, pb: { xs: 4, md: 0 } }}>
+    <div className="flex flex-col gap-4 p-2 pb-16 md:pb-0">
       {error && (
-        <Alert severity="error" onClose={onClearError}>
-          {error}
+        <Alert variant="destructive" className="relative">
+          <AlertDescription>{error}</AlertDescription>
+          <button
+            onClick={onClearError}
+            className="absolute right-2 top-2 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+          >
+            <X className="h-4 w-4" />
+          </button>
         </Alert>
       )}
 
-      {success && <Alert severity="success">{t('settings.profileUpdated')}</Alert>}
+      {success && (
+        <Alert className="border-green-200 bg-green-50 text-green-900 dark:border-green-800 dark:bg-green-950 dark:text-green-100">
+          <AlertDescription>{t('settings.profileUpdated')}</AlertDescription>
+        </Alert>
+      )}
 
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: { xs: 'column', md: 'row' },
-          justifyContent: { md: 'space-between' },
-          alignItems: { md: 'center' },
-          gap: { xs: 0.5, md: 2 },
-        }}
-      >
-        <Typography variant="body2" sx={{ fontWeight: 500, minWidth: { md: 120 } }}>
-          First Name <span style={{ color: 'red' }}>*</span>
-        </Typography>
-        <TextField
-          {...register('firstName')}
-          sx={{ flex: { md: 1 }, maxWidth: { md: 450 } }}
-          error={!!errors.firstName}
-          helperText={errors.firstName?.message}
-          disabled={loading}
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Person fontSize="small" />
-                </InputAdornment>
-              ),
-            },
-          }}
-        />
-      </Box>
+      <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-4">
+        <Label className="text-sm font-medium md:min-w-[120px]">
+          First Name <span className="text-red-600">*</span>
+        </Label>
+        <div className="flex-1 md:max-w-[450px]">
+          <div className="relative">
+            <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input {...register('firstName')} className="pl-9" disabled={loading} aria-invalid={!!errors.firstName} />
+          </div>
+          {errors.firstName && <p className="mt-1 text-sm text-destructive">{errors.firstName.message}</p>}
+        </div>
+      </div>
 
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: { xs: 'column', md: 'row' },
-          justifyContent: { md: 'space-between' },
-          alignItems: { md: 'center' },
-          gap: { xs: 0.5, md: 2 },
-        }}
-      >
-        <Typography variant="body2" sx={{ fontWeight: 500, minWidth: { md: 120 } }}>
-          Last Name <span style={{ color: 'red' }}>*</span>
-        </Typography>
-        <TextField
-          {...register('lastName')}
-          sx={{ flex: { md: 1 }, maxWidth: { md: 450 } }}
-          error={!!errors.lastName}
-          helperText={errors.lastName?.message}
-          disabled={loading}
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Person fontSize="small" />
-                </InputAdornment>
-              ),
-            },
-          }}
-        />
-      </Box>
+      <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-4">
+        <Label className="text-sm font-medium md:min-w-[120px]">
+          Last Name <span className="text-red-600">*</span>
+        </Label>
+        <div className="flex-1 md:max-w-[450px]">
+          <div className="relative">
+            <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input {...register('lastName')} className="pl-9" disabled={loading} aria-invalid={!!errors.lastName} />
+          </div>
+          {errors.lastName && <p className="mt-1 text-sm text-destructive">{errors.lastName.message}</p>}
+        </div>
+      </div>
 
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: { xs: 'column', md: 'row' },
-          justifyContent: { md: 'space-between' },
-          alignItems: { md: 'center' },
-          gap: { xs: 0.5, md: 2 },
-        }}
-      >
-        <Typography variant="body2" sx={{ fontWeight: 500, minWidth: { md: 120 } }}>
-          Phone Number
-        </Typography>
-        <TextField
-          {...register('phone')}
-          sx={{ flex: { md: 1 }, maxWidth: { md: 450 } }}
-          error={!!errors.phone}
-          helperText={errors.phone?.message}
-          disabled={loading}
-          placeholder="+1234567890"
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Phone fontSize="small" />
-                </InputAdornment>
-              ),
-            },
-          }}
-        />
-      </Box>
+      <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-4">
+        <Label className="text-sm font-medium md:min-w-[120px]">Phone Number</Label>
+        <div className="flex-1 md:max-w-[450px]">
+          <div className="relative">
+            <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input {...register('phone')} className="pl-9" placeholder="+1234567890" disabled={loading} aria-invalid={!!errors.phone} />
+          </div>
+          {errors.phone && <p className="mt-1 text-sm text-destructive">{errors.phone.message}</p>}
+        </div>
+      </div>
 
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: { xs: 'column', md: 'row' },
-          justifyContent: { md: 'space-between' },
-          alignItems: { md: 'center' },
-          gap: { xs: 0.5, md: 2 },
-        }}
-      >
-        <Typography variant="body2" sx={{ fontWeight: 500, minWidth: { md: 120 } }}>
-          Email
-        </Typography>
-        <TextField
-          value={user?.email || ''}
-          sx={{ flex: { md: 1 }, maxWidth: { md: 450 } }}
-          disabled
-          slotProps={{
-            input: {
-              readOnly: true,
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Email fontSize="small" />
-                </InputAdornment>
-              ),
-            },
-          }}
-        />
-      </Box>
-    </Box>
+      <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-4">
+        <Label className="text-sm font-medium md:min-w-[120px]">Email</Label>
+        <div className="flex-1 md:max-w-[450px]">
+          <div className="relative">
+            <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input value={user?.email || ''} className="pl-9" disabled readOnly />
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };

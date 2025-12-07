@@ -1,10 +1,9 @@
 'use client';
 
 import React, { useTransition } from 'react';
-import { Box, FormControl, Select, MenuItem, useMediaQuery, useTheme, Typography } from '@mui/material';
 import { useTranslations, useLocale } from 'next-intl';
 import { useRouter, usePathname } from '@/i18n/routing';
-
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 type LanguageOption = 'en' | 'he';
 
 interface GeneralTabProps {
@@ -17,73 +16,28 @@ export const GeneralTab: React.FC<GeneralTabProps> = () => {
   const router = useRouter();
   const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
-  const handleLanguageChange = (event: any) => {
-    const newValue = event.target.value as LanguageOption;
-
+  const handleLanguageChange = (newValue: string) => {
     // Use next-intl's router to change locale via URL
     startTransition(() => {
-      router.replace(pathname, { locale: newValue });
+      router.replace(pathname, { locale: newValue as LanguageOption });
     });
   };
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, m: 0.5 }}>
-      <FormControl fullWidth>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, justifyContent: 'space-between' }}>
-          <Typography variant="body2" sx={{ fontWeight: 500, minWidth: '100px' }}>
-            {t('settings.language')}
-          </Typography>
-          <Select
-            id="language-select"
-            value={locale}
-            onChange={handleLanguageChange}
-            disabled={isPending}
-            native={isMobile}
-            slotProps={{
-              input: {
-                sx: {
-                  bgcolor: t => t.palette.grey[200],
-                  py: 1,
-                  px: 2,
-                  fontWeight: 500,
-                  ':hover': {
-                    bgcolor: t => t.palette.grey[300],
-                  },
-                },
-              },
-              notchedOutline: {
-                sx: {
-                  borderColor: t => t.palette.grey[200],
-                  border: 'none',
-                  ':hover': {
-                    border: 'none',
-                    borderColor: t => t.palette.primary.main,
-                  },
-                },
-              },
-            }}
-          >
-            {isMobile ? (
-              <>
-                <option value="en">{t('settings.languageEnglish')}</option>
-                <option value="he">{t('settings.languageHebrew')}</option>
-              </>
-            ) : (
-              [
-                <MenuItem key="en" value="en">
-                  {t('settings.languageEnglish')}
-                </MenuItem>,
-                <MenuItem key="he" value="he">
-                  {t('settings.languageHebrew')}
-                </MenuItem>,
-              ]
-            )}
-          </Select>
-        </Box>
-      </FormControl>
-    </Box>
+    <div className="flex flex-col gap-2 p-2">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-sm font-medium min-w-[100px]">{t('settings.language')}</span>
+        <Select value={locale} onValueChange={handleLanguageChange} disabled={isPending}>
+          <SelectTrigger className="bg-gray-200 hover:bg-gray-300 border-none font-medium py-2 px-4 transition-colors cursor-pointer w-auto rounded-xl">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent className="z-1500">
+            <SelectItem value="en">{t('settings.languageEnglish')}</SelectItem>
+            <SelectItem value="he">{t('settings.languageHebrew')}</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+    </div>
   );
 };

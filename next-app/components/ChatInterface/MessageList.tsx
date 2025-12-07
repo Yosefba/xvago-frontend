@@ -2,10 +2,8 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Box, Container, Paper, Button, Grow, Typography, alpha, IconButton, Tooltip } from '@mui/material';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { TbMessageCirclePlus, TbCopy, TbCheck } from 'react-icons/tb';
 import { useRouter, useParams } from 'next/navigation';
 import { chatApi } from '../../lib/api/chat';
 import { useChat } from '../../contexts/ChatContext';
@@ -13,13 +11,16 @@ import { Message, MessageStatus } from '../../types/chat';
 import { CustomAssistantMessage } from './CustomAssistantMessage';
 import { StatusIndicator } from './StatusIndicator';
 import { markdownComponents } from './Markdown';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Button } from '@/components/ui/button';
+import { Check, Copy, MessageCirclePlus } from 'lucide-react';
 
 const MessageList = React.memo(({ messages, loading }: { messages: Message[]; loading: boolean }) => {
   const endRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const params = useParams();
   const chatId = params?.chatId as string | undefined;
-  const locale = params?.locale as string || 'en';
+  const locale = (params?.locale as string) || 'en';
 
   const { patchMessage, appendMessages, setChats } = useChat();
   const [resuming, setResuming] = useState<string | null>(null);
@@ -79,62 +80,31 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
   };
 
   return (
-    <Box
-      sx={{
-        flexGrow: 1,
-        display: 'flex',
-        flexDirection: 'column',
-        position: 'relative',
-        alignItems: 'center',
-      }}
-    >
-      <Container
-        maxWidth="md"
-        sx={{
-          flexGrow: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          pb: 4,
-          gap: 2,
-        }}
-      >
+    <div className="flex flex-col flex-grow relative items-center">
+      <div className="flex flex-col flex-grow max-w-3xl w-full pb-4 gap-2">
         {messages.map((msg, index) => {
           const key = msg.id ?? index;
           const isUser = msg.role === 'user';
           const isAssistant = msg.role === 'assistant';
+
           return (
             <motion.div
               key={key}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, ease: 'easeOut' }}
-              style={{ width: '100%' }}
+              className="w-full"
             >
-              <Box
-                sx={{
-                  display: 'flex',
-                  justifyContent: isUser ? 'flex-end' : 'flex-start',
-                }}
-              >
-                <Box
-                  sx={{
-                    display: 'flex',
-                    flexDirection: 'column',
+              <div className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
+                <div
+                  className="flex flex-col"
+                  style={{
                     maxWidth: isUser ? '75%' : '100%',
                     width: isUser ? 'auto' : '100%',
                   }}
                 >
-                  <Paper
-                    elevation={0}
-                    sx={{
-                      p: '8px 12px',
-                      boxShadow: 'none',
-                      whiteSpace: 'pre-wrap',
-                      wordBreak: 'break-word',
-                      bgcolor: t => (msg.role === 'user' ? alpha(t.palette.primary.main, 0.11) : t.palette.background.paper),
-                      borderRadius: 4,
-                      color: '#0f1315ff',
-                    }}
+                  <div
+                    className={`px-3 py-2 rounded-2xl whitespace-pre-wrap break-words ${msg.role === 'user' ? 'bg-primary/10' : 'bg-card'}`}
                   >
                     {/* Show status indicator for streaming assistant messages */}
                     <AnimatePresence mode="wait">
@@ -149,62 +119,60 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
                         {msg.content}
                       </ReactMarkdown>
                     )}
-                  </Paper>
+                  </div>
+
                   {isUser && (
-                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 0.5 }}>
-                      <Tooltip title={'Copy'} arrow>
-                        <IconButton
-                          size="small"
-                          onClick={() => handleCopy(msg)}
-                          sx={{
-                            opacity: 0.5,
-                            transition: 'opacity 0.2s',
-                            '&:hover': {
-                              opacity: 0.7,
-                            },
-                            color: 'text.primary',
-                            py: 0.5,
-                            px: 0.75,
-                          }}
-                        >
-                          {copiedId === msg.id ? <TbCheck size={16} /> : <TbCopy size={16} />}
-                        </IconButton>
-                      </Tooltip>
-                    </Box>
+                    <div className="flex justify-end mt-0.5">
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleCopy(msg)}
+                              className="h-auto opacity-50 hover:opacity-70 transition-opacity py-0.5 px-1.5"
+                            >
+                              {copiedId === msg.id ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent side="bottom">
+                            <p>Copy</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    </div>
                   )}
-                </Box>
-              </Box>
+                </div>
+              </div>
             </motion.div>
           );
         })}
 
         <div ref={endRef} />
-      </Container>
-      <Grow in={messages?.length > 0} timeout={{ enter: 600, exit: 100 }}>
+      </div>
+
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{
+          opacity: messages?.length > 0 ? 1 : 0,
+          scale: messages?.length > 0 ? 1 : 0.95,
+        }}
+        transition={{
+          duration: messages?.length > 0 ? 0.6 : 0.1,
+          ease: 'easeOut',
+        }}
+      >
         <Button
           onClick={() => router.push(`/${locale}/`)}
-          startIcon={<TbMessageCirclePlus size={16} />}
-          sx={{
-            height: 36,
-            border: '1px solid',
-            borderColor: 'divider',
-            boxShadow: '0 2px 4px 0 rgba(0,0,0,.05)',
-            mb: 1,
-            px: 2,
-            '& .MuiButton-startIcon': {
-              marginRight: 0.5,
-              display: 'flex',
-              alignItems: 'center',
-            },
-            fontWeight: 500,
-            color: 'text.primary',
-          }}
-          size="small"
+          variant="outline"
+          size="sm"
+          className="h-9 mb-4 px-2 shadow-sm font-medium rounded-xl"
         >
+          <MessageCirclePlus className="h-4 w-4 mr-1" />
           New chat
         </Button>
-      </Grow>
-    </Box>
+      </motion.div>
+    </div>
   );
 });
 

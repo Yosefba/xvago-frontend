@@ -1,12 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Box, Typography, CircularProgress } from '@mui/material';
 import { motion } from 'framer-motion';
-import PsychologyIcon from '@mui/icons-material/Psychology';
-import SearchIcon from '@mui/icons-material/Search';
-import AnalyticsIcon from '@mui/icons-material/Analytics';
-import SettingsIcon from '@mui/icons-material/Settings';
+import { Brain, Search, BarChart3, Settings } from 'lucide-react';
 
 interface StatusIndicatorProps {
   status: 'thinking' | 'searching' | 'analyzing' | 'processing';
@@ -15,28 +11,32 @@ interface StatusIndicatorProps {
 
 const statusConfig = {
   thinking: {
-    icon: PsychologyIcon,
+    icon: Brain,
     defaultMessage: 'Thinking...',
-    color: '#1976d2',
+    colorClass: 'text-blue-600',
+    spinnerClass: 'border-blue-600',
   },
   searching: {
-    icon: SearchIcon,
+    icon: Search,
     defaultMessage: 'Searching...',
-    color: '#2e7d32',
+    colorClass: 'text-green-600',
+    spinnerClass: 'border-green-600',
   },
   analyzing: {
-    icon: AnalyticsIcon,
+    icon: BarChart3,
     defaultMessage: 'Analyzing results...',
-    color: '#ed6c02',
+    colorClass: 'text-orange-600',
+    spinnerClass: 'border-orange-600',
   },
   processing: {
-    icon: SettingsIcon,
+    icon: Settings,
     defaultMessage: 'Processing...',
-    color: '#9c27b0',
+    colorClass: 'text-purple-600',
+    spinnerClass: 'border-purple-600',
   },
 };
 
-export const StatusIndicator: React.FC<StatusIndicatorProps> = ({ status, message }) => {
+export function StatusIndicator({ status, message }: StatusIndicatorProps) {
   const config = statusConfig[status];
 
   if (!config) return null;
@@ -46,49 +46,28 @@ export const StatusIndicator: React.FC<StatusIndicatorProps> = ({ status, messag
 
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 1.5,
-          p: 1.5,
-          borderRadius: 2,
-          bgcolor: 'background.paper',
-        }}
-      >
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            position: 'relative',
+      <div className="flex items-center gap-3 p-3 rounded-lg bg-card">
+        <div className="relative flex items-center justify-center">
+          {/* Spinner */}
+          <div className={`absolute w-6 h-6 border-2 border-t-transparent rounded-full animate-spin ${config.spinnerClass}`} />
+          <Icon className={`w-4 h-4 ${config.colorClass}`} />
+        </div>
+
+        {/* Text with radiate animation */}
+        <motion.p
+          className="text-sm font-medium text-muted-foreground italic"
+          animate={{
+            opacity: [0.5, 1, 0.5],
           }}
-        >
-          <CircularProgress
-            size={24}
-            thickness={2}
-            sx={{
-              color: config.color,
-              position: 'absolute',
-            }}
-          />
-          <Icon
-            sx={{
-              fontSize: 16,
-              color: config.color,
-            }}
-          />
-        </Box>
-        <Typography
-          variant="body2"
-          sx={{
-            color: 'text.secondary',
-            fontStyle: 'italic',
+          transition={{
+            duration: 2,
+            repeat: Infinity,
+            ease: 'easeInOut',
           }}
         >
           {displayMessage}
-        </Typography>
-      </Box>
+        </motion.p>
+      </div>
     </motion.div>
   );
-};
+}

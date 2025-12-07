@@ -2,12 +2,16 @@
 
 // components/Bookings/BookingCard.tsx
 import { useState, useCallback, useMemo } from 'react';
-import { Card, Box, Typography, Button, Divider, Stack, Chip, useMediaQuery, useTheme } from '@mui/material';
-import { Download, NightsStay, Hotel as HotelIcon, People, Restaurant, LocationOn, CalendarToday } from '@mui/icons-material';
 import { Booking, downloadVoucher } from '../../lib/api/bookings';
 import { formatDate } from '../../utils/dateHelpers';
 import { StatusBadge } from './StatusBadge';
 import { CancellationButton } from './CancellationButton';
+import { CalendarDays, Download, Hotel, MapPin, Moon, Star, Users, UtensilsCrossed } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 interface BookingCardProps {
   booking: Booking;
@@ -16,125 +20,63 @@ interface BookingCardProps {
 
 // Extracted sub-components for reusability
 const HotelImage = ({ imageUrl, hotelName, onError }: { imageUrl: string; hotelName: string; onError: () => void }) => {
-  const theme = useTheme();
-
   return (
-    <Box
-      component="img"
+    <img
       src={imageUrl}
       alt={hotelName}
       onError={onError}
-      sx={{
-        width: '100%',
-        height: '100%',
-        objectFit: 'cover',
-        transition: theme.transitions.create('transform', {
-          duration: theme.transitions.duration.complex,
-        }),
-        '&:hover': {
-          transform: 'scale(1.05)',
-        },
-      }}
+      className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
     />
   );
 };
 
 const HotelInfo = ({ booking }: { booking: Booking }) => {
-  const theme = useTheme();
-
   return (
-    <Box>
-      <Typography
-        variant="h6"
-        sx={{
-          fontWeight: 600,
-          color: theme.palette.text.primary,
-          mb: 1,
-        }}
-      >
-        {booking.hotel.name}
-      </Typography>
+    <div>
+      <h2 className="text-lg font-semibold text-foreground mb-2">{booking.hotel.name}</h2>
 
       {booking.hotel.starRating > 0 && (
-        <Box sx={{ mb: 1.5, flexDirection: 'row', display: 'flex' }}>
-          {[...Array(booking.hotel.starRating)].map((_, i) => (
-            <Typography key={i} sx={{ color: '#FF8C00', fontSize: { xs: 16, sm: 20 }, textShadow: '0 1px 2px rgba(59, 130, 246, 0.3)' }}>
-              ★
-            </Typography>
+        <div className="flex items-center gap-0.5 mb-3">
+          {Array.from({ length: booking.hotel.starRating }).map((_, i) => (
+            <Star key={i} className="h-4 w-4 fill-orange-400 text-orange-400" />
           ))}
-        </Box>
+        </div>
       )}
 
-      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.5 }}>
-        <LocationOn
-          sx={{
-            fontSize: '1rem',
-            color: theme.palette.text.secondary,
-            mt: 0.2,
-          }}
-        />
-        <Typography
-          variant="body2"
-          sx={{
-            color: theme.palette.text.secondary,
-            lineHeight: 1.5,
-          }}
-        >
-          {booking.hotel.address}
-        </Typography>
-      </Box>
-    </Box>
+      <div className="flex items-start gap-1">
+        <MapPin className="size-4.5  mt-0.5 shrink-0" strokeWidth={1.5} />
+        <p className="text-sm text-muted-foreground leading-relaxed">{booking.hotel.address}</p>
+      </div>
+    </div>
   );
 };
 
 const DateInfo = ({ checkIn, checkOut }: { checkIn: string; checkOut: string }) => {
-  const theme = useTheme();
-
   return (
-    <Stack spacing={1.5}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-        <Typography variant="body2" color="text.secondary" fontWeight={theme.typography.fontWeightMedium}>
-          Check-in
-        </Typography>
-        <Typography variant="body2" fontWeight={600} color="text.primary">
-          {formatDate(checkIn)}
-        </Typography>
-      </Box>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-        <Typography variant="body2" color="text.secondary" fontWeight={theme.typography.fontWeightMedium}>
-          Check-out
-        </Typography>
-        <Typography variant="body2" fontWeight={600} color="text.primary">
-          {formatDate(checkOut)}
-        </Typography>
-      </Box>
-    </Stack>
+    <div className="flex flex-col gap-6">
+      <div className="flex justify-between">
+        <span className="text-sm text-muted-foreground font-medium">Check-in</span>
+        <span className="text-sm font-semibold text-foreground">{formatDate(checkIn)}</span>
+      </div>
+      <div className="flex justify-between">
+        <span className="text-sm text-muted-foreground font-medium">Check-out</span>
+        <span className="text-sm font-semibold text-foreground">{formatDate(checkOut)}</span>
+      </div>
+    </div>
   );
 };
 
 const RoomInfo = ({ room }: { room: Booking['room'] }) => {
-  const theme = useTheme();
-
   return (
-    <Box
-      sx={{
-        p: 2,
-        bgcolor: theme.palette.background.elevated,
-        borderRadius: theme.shape.borderRadius,
-      }}
-    >
-      <Typography variant="body2" fontWeight={600} color="text.primary" sx={{ mb: room.mealPlan ? 0.5 : 0 }}>
-        {room.name}
-      </Typography>
+    <div className="p-4 bg-card rounded-xl border">
+      <p className={`text-sm font-semibold text-foreground ${room.mealPlan ? 'mb-1' : ''}`}>{room.name}</p>
       {room.mealPlan && (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-          <Restaurant sx={{ fontSize: '0.875rem', color: theme.palette.text.disabled }} />
-          <Typography variant="caption" color="text.secondary">
-            {room.mealPlan}
-          </Typography>
-        </Box>
+        <div className="flex items-center gap-1.5">
+          <UtensilsCrossed className="w-3.5 h-3.5 text-muted-foreground" />
+          <p className="text-xs text-muted-foreground">{room.mealPlan}</p>
+        </div>
       )}
-    </Box>
+    </div>
   );
 };
 
@@ -149,19 +91,31 @@ const BookingStats = ({
 }) => {
   const stats = useMemo(
     () => [
-      { icon: NightsStay, label: `${numberOfNights} night${numberOfNights > 1 ? 's' : ''}` },
-      { icon: HotelIcon, label: `${numberOfRooms} room${numberOfRooms > 1 ? 's' : ''}` },
-      { icon: People, label: `${numberOfGuests} guest${numberOfGuests > 1 ? 's' : ''}` },
+      {
+        icon: Moon,
+        label: `${numberOfNights} night${numberOfNights > 1 ? 's' : ''}`,
+      },
+      {
+        icon: Hotel,
+        label: `${numberOfRooms} room${numberOfRooms > 1 ? 's' : ''}`,
+      },
+      {
+        icon: Users,
+        label: `${numberOfGuests} guest${numberOfGuests > 1 ? 's' : ''}`,
+      },
     ],
     [numberOfNights, numberOfRooms, numberOfGuests],
   );
 
   return (
-    <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+    <div className="flex gap-2 flex-wrap">
       {stats.map((stat, index) => (
-        <Chip key={index} icon={<stat.icon />} label={stat.label} size="small" variant="outlined" />
+        <Badge key={index} variant="outline" className="gap-1.5">
+          <stat.icon className="h-3.5 w-3.5" />
+          <span>{stat.label}</span>
+        </Badge>
       ))}
-    </Box>
+    </div>
   );
 };
 
@@ -174,71 +128,28 @@ const PriceBox = ({
   currency: string;
   variant?: 'default' | 'compact';
 }) => {
-  const theme = useTheme();
-
   return (
-    <Box
-      sx={{
-        p: 2,
-        bgcolor: theme.palette.background.elevated,
-        borderRadius: theme.shape.borderRadius,
-        ...(variant === 'compact'
-          ? {
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-            }
-          : {
-              textAlign: 'right',
-              minWidth: 180,
-            }),
-      }}
-    >
-      <Typography
-        variant={variant === 'compact' ? 'body2' : 'caption'}
-        color="text.secondary"
-        fontWeight={theme.typography.fontWeightMedium}
-        sx={{ display: 'block', mb: variant === 'compact' ? 0 : 0.5 }}
-      >
+    <div className={cn('rounded-lg bg-card p-4', variant === 'compact' ? 'flex items-center justify-between' : 'min-w-[180px] text-right')}>
+      <span className={cn('font-medium text-muted-foreground', variant === 'compact' ? 'text-sm' : 'mb-1 block text-xs')}>
         Total Amount
-      </Typography>
-      <Typography variant={variant === 'compact' ? 'h6' : 'h5'} fontWeight={theme.typography.fontWeightBold} color="text.primary">
+      </span>
+      <span className={cn('font-bold text-foreground', variant === 'compact' ? 'text-xl' : 'text-2xl')}>
         {totalAmount} {currency}
-      </Typography>
-    </Box>
+      </span>
+    </div>
   );
 };
 
 const BookingReference = ({ reference, variant = 'default' }: { reference: string; variant?: 'default' | 'inline' }) => {
-  const theme = useTheme();
-
   return (
-    <Box
-      sx={{
-        ...(variant === 'default'
-          ? {
-              mt: 2,
-              pt: 2,
-              borderTop: `1px solid ${theme.palette.divider}`,
-            }
-          : {}),
-      }}
-    >
-      <Typography
-        variant="caption"
-        sx={{ mr: variant === 'inline' ? 1 : 0, display: variant === 'inline' ? 'inline' : 'block', mb: variant === 'default' ? 0.5 : 0 }}
-      >
+    <div className={variant === 'default' ? 'mt-4 pt-4 border-t' : ''}>
+      <span className={`text-xs text-muted-foreground ${variant === 'inline' ? 'mr-2 inline' : 'block mb-1'}`}>
         {variant === 'inline' ? 'Ref:' : 'Booking Reference'}
-      </Typography>
-      <Typography
-        variant={variant === 'default' ? 'body2' : 'caption'}
-        fontWeight={600}
-        color="text.secondary"
-        sx={{ fontFamily: 'monospace', display: 'inline' }}
-      >
+      </span>
+      <span className={`font-semibold text-muted-foreground font-mono inline ${variant === 'default' ? 'text-sm' : 'text-xs'}`}>
         {reference}
-      </Typography>
-    </Box>
+      </span>
+    </div>
   );
 };
 
@@ -253,28 +164,21 @@ const ActionButtons = ({
   downloading: boolean;
   onDownload: () => void;
 }) => (
-  <Stack direction="row" spacing={1} flexWrap="wrap">
+  <div className="flex flex-col sm:flex-row  gap-2 flex-wrap">
     {booking.actions.canCancel && <CancellationButton booking={booking} onSuccess={onUpdate} />}
     {booking.actions.canDownloadConfirmation && (
-      <Button
-        variant="outlined"
-        size="small"
-        startIcon={<Download />}
-        onClick={onDownload}
-        disabled={downloading}
-        sx={{ textTransform: 'none' }}
-      >
+      <Button variant="outline" size="default" onClick={onDownload} disabled={downloading}>
+        <Download className=" h-4 w-4" />
         {downloading ? 'Downloading...' : 'Confirmation'}
       </Button>
     )}
-  </Stack>
+  </div>
 );
 
 export function BookingCard({ booking, onUpdate }: BookingCardProps) {
   const [downloading, setDownloading] = useState(false);
   const [imageError, setImageError] = useState(false);
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const isMobile = useMediaQuery('(max-width: 767px)');
 
   const handleDownloadReceipt = useCallback(async () => {
     try {
@@ -294,143 +198,104 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
 
   const imageUrl = useMemo(() => booking.hotel.images?.[0]?.replace('{size}', 'x500') || '/placeholder.jpg', [booking.hotel.images]);
 
-  const cardStyles = useMemo(
-    () => ({
-      bgcolor: theme.palette.background.paper,
-      border: `1px solid ${theme.palette.divider}`,
-      borderRadius: 2,
-      overflow: 'hidden',
-      transition: theme.transitions.create(['box-shadow'], {
-        duration: theme.transitions.duration.standard,
-      }),
-      '&:hover': {
-        boxShadow: theme.shadows[8],
-      },
-    }),
-    [theme],
-  );
-
   // Mobile/Vertical Layout
   if (isMobile) {
     return (
-      <Card elevation={0} sx={cardStyles}>
+      <Card className="shadow-none border rounded-2xl py-0 overflow-hidden gap-0">
         {/* Image */}
-        <Box sx={{ position: 'relative', overflow: 'hidden', height: 200 }}>
+        <div className="relative overflow-hidden h-[200px]">
           <HotelImage imageUrl={imageError ? '/placeholder.jpg' : imageUrl} hotelName={booking.hotel.name} onError={handleImageError} />
-          <Box sx={{ position: 'absolute', top: theme.spacing(1.5), left: theme.spacing(1.5) }}>
+          <div className="absolute top-3 left-3">
             <StatusBadge booking={booking} />
-          </Box>
-        </Box>
+          </div>
+        </div>
 
         {/* Content */}
-        <Box sx={{ p: 2.5 }}>
-          <Box sx={{ mb: 2 }}>
+        <div className="p-5">
+          <div className="mb-4">
             <HotelInfo booking={booking} />
-          </Box>
+          </div>
 
-          <Divider />
+          <div className="border-t border-border" />
 
-          <Box sx={{ my: 2 }}>
+          <div className="my-4">
             <DateInfo checkIn={booking.checkIn} checkOut={booking.checkOut} />
-          </Box>
+          </div>
 
-          <Divider />
+          <div className="border-t border-border" />
 
-          <Box sx={{ my: 2 }}>
+          <div className="my-4">
             <RoomInfo room={booking.room} />
-          </Box>
+          </div>
 
-          <Box sx={{ mb: 2 }}>
+          <div className="mb-4">
             <BookingStats
               numberOfNights={booking.numberOfNights}
               numberOfRooms={booking.numberOfRooms}
               numberOfGuests={booking.numberOfGuests}
             />
-          </Box>
+          </div>
 
-          <Box sx={{ mb: 2 }}>
+          <div className="mb-4">
             <PriceBox totalAmount={booking.totalAmount} currency={booking.currency} variant="compact" />
-          </Box>
+          </div>
 
           <ActionButtons booking={booking} onUpdate={onUpdate} downloading={downloading} onDownload={handleDownloadReceipt} />
 
           <BookingReference reference={booking.bookingReference} />
-        </Box>
+        </div>
       </Card>
     );
   }
 
   // Desktop/Horizontal Layout
   return (
-    <Card elevation={0} sx={{ ...cardStyles, display: 'flex' }}>
+    <Card className="flex flex-row py-0 overflow-hidden rounded-2xl gap-0">
       {/* Image Section */}
-      <Box sx={{ position: 'relative', width: 320, flexShrink: 0, overflow: 'hidden' }}>
+      <div className="relative w-80 flex-shrink-0 overflow-hidden">
         <HotelImage imageUrl={imageError ? '/placeholder.jpg' : imageUrl} hotelName={booking.hotel.name} onError={handleImageError} />
-        <Box sx={{ position: 'absolute', top: theme.spacing(1.5), left: theme.spacing(1.5) }}>
+        <div className="absolute top-1.5 left-1.5">
           <StatusBadge booking={booking} />
-        </Box>
-      </Box>
+        </div>
+      </div>
 
       {/* Content Section */}
-      <Box sx={{ flex: 1, p: 3, display: 'flex', flexDirection: 'column' }}>
+      <div className="flex-1 p-6 flex flex-col">
         {/* Header Row */}
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
-          <Box sx={{ flex: 1, mr: 2 }}>
+        <div className="flex justify-between items-start mb-4">
+          <div className="flex-1 mr-4">
             <HotelInfo booking={booking} />
-          </Box>
+          </div>
 
           <PriceBox totalAmount={booking.totalAmount} currency={booking.currency} />
-        </Box>
+        </div>
 
         {/* Info Grid */}
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
-            gap: 2,
-            mb: 2,
-          }}
-        >
+        <div className="grid grid-cols-2 gap-4 mb-4">
           {/* Dates with Icon */}
-          <Box
-            sx={{
-              p: 2,
-              bgcolor: theme.palette.background.elevated,
-              borderRadius: theme.shape.borderRadius,
-            }}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
-              <CalendarToday sx={{ fontSize: '1rem', color: theme.palette.text.primary }} />
-              <Typography variant="body2" fontWeight={600} color="text.primary">
-                Dates
-              </Typography>
-            </Box>
-            <Stack spacing={1}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                <Typography variant="caption" color="text.secondary">
-                  Check-in
-                </Typography>
-                <Typography variant="caption" fontWeight={600} color="text.primary">
-                  {formatDate(booking.checkIn)}
-                </Typography>
-              </Box>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                <Typography variant="caption" color="text.secondary">
-                  Check-out
-                </Typography>
-                <Typography variant="caption" fontWeight={600} color="text.primary">
-                  {formatDate(booking.checkOut)}
-                </Typography>
-              </Box>
-            </Stack>
-          </Box>
+          <div className="p-4  rounded-xl border">
+            <div className="flex items-center gap-2 mb-3">
+              <CalendarDays className="h-4 w-4 text-foreground" />
+              <span className="text-sm font-semibold text-foreground">Dates</span>
+            </div>
+            <div className="space-y-2">
+              <div className="flex justify-between">
+                <span className="text-xs text-muted-foreground">Check-in</span>
+                <span className="text-xs font-semibold text-foreground">{formatDate(booking.checkIn)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-xs text-muted-foreground">Check-out</span>
+                <span className="text-xs font-semibold text-foreground">{formatDate(booking.checkOut)}</span>
+              </div>
+            </div>
+          </div>
 
           {/* Room Info */}
           <RoomInfo room={booking.room} />
-        </Box>
+        </div>
 
         {/* Stats and Actions Row */}
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 'auto' }}>
+        <div className="flex justify-between items-center mt-auto">
           <BookingStats
             numberOfNights={booking.numberOfNights}
             numberOfRooms={booking.numberOfRooms}
@@ -438,10 +303,10 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
           />
 
           <ActionButtons booking={booking} onUpdate={onUpdate} downloading={downloading} onDownload={handleDownloadReceipt} />
-        </Box>
+        </div>
 
         <BookingReference reference={booking.bookingReference} variant="inline" />
-      </Box>
+      </div>
     </Card>
   );
 }

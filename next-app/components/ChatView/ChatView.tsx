@@ -1,11 +1,11 @@
 'use client';
 
-import { Box } from '@mui/material';
 import { useRef } from 'react';
 import { useChat } from '../../contexts/ChatContext';
 import { MessageInput } from './MessageInput';
 import MessageList from '../ChatInterface/MessageList';
 import { useChatHistory } from '../../hooks/useChatHistory';
+import { ScrollArea } from '../ui/scroll-area';
 
 export const ChatView = () => {
   const { messages } = useChat();
@@ -14,30 +14,13 @@ export const ChatView = () => {
   const { sentinelRef } = useChatHistory(listRef.current);
 
   return (
-    <Box
-      sx={{
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        position: 'relative',
-        overflow: 'hidden',
-      }}
-    >
+    <div className="h-full flex flex-col relative overflow-hidden">
       {/* Scrollable message list container */}
-      <Box
-        sx={{
-          flex: 1,
-          overflow: 'auto',
-          display: 'flex',
-          flexDirection: 'column',
-          minHeight: 0,
-        }}
-        className="scrollable"
-      >
+      <ScrollArea className="flex-1 overflow-y-scroll">
         <MessageList messages={messages} loading={false} />
-      </Box>
+      </ScrollArea>
       {/* Input area - transitions from middle to bottom */}
       <MessageInput />
-    </Box>
+    </div>
   );
 };

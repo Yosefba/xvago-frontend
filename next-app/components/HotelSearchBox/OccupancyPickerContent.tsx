@@ -4,9 +4,15 @@ import React from 'react';
 import { RoomOccupancy } from '../../types/general';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
-import { Baby, Plus, Users, Minus, X } from 'lucide-react';
+import { Baby, Plus, Users, Minus, X, ChevronDown } from 'lucide-react';
 
 interface OccupancyPickerContentProps {
   occupancy: RoomOccupancy[];
@@ -118,18 +124,49 @@ const ChildAgeSelector: React.FC<ChildAgeSelectorProps> = ({
       <div className={cn('font-medium text-muted-foreground', isMobile ? 'text-sm min-w-[80px]' : 'text-xs min-w-[60px]')}>
         Child {childIndex + 1} age
       </div>
-      <Select value={age.toString()} onValueChange={(value: string) => onAgeChange(Number(value))}>
-        <SelectTrigger className={cn('flex-1 bg-background', isMobile ? 'text-[0.9375rem] border-[1.5px]' : 'text-sm')}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
+
+      {isMobile ? (
+        // Native select for mobile - better UX with native picker
+        <select
+          value={age.toString()}
+          onChange={(e) => onAgeChange(Number(e.target.value))}
+          className={cn(
+            'flex-1 h-10 rounded-md border border-input bg-background px-3 py-2 text-[0.9375rem] border-[1.5px]',
+            'focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
+          )}
+        >
           {Array.from({ length: maxChildAge + 1 }, (_, i) => i).map(ageOption => (
-            <SelectItem key={ageOption} value={ageOption.toString()}>
+            <option key={ageOption} value={ageOption.toString()}>
               {ageOption} {ageOption === 1 ? 'year' : 'years'}
-            </SelectItem>
+            </option>
           ))}
-        </SelectContent>
-      </Select>
+        </select>
+      ) : (
+        // DropdownMenu for desktop - better control and styling
+        <DropdownMenu modal={false}>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="outline"
+              className={cn('flex-1 justify-between bg-background font-normal text-sm')}
+            >
+              <span>
+                {age} {age === 1 ? 'year' : 'years'}
+              </span>
+              <ChevronDown className={cn('opacity-50 h-4 w-4')} />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="max-h-[300px] overflow-y-auto z-[2500]">
+            <DropdownMenuRadioGroup value={age.toString()} onValueChange={(value: string) => onAgeChange(Number(value))}>
+              {Array.from({ length: maxChildAge + 1 }, (_, i) => i).map(ageOption => (
+                <DropdownMenuRadioItem key={ageOption} value={ageOption.toString()}>
+                  {ageOption} {ageOption === 1 ? 'year' : 'years'}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+
       <Button
         variant="ghost"
         size="icon"

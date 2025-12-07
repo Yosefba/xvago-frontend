@@ -29,6 +29,7 @@ import { useChat } from '../../../contexts/ChatContext';
 import { Chat } from '../../../types/chat';
 import { useTranslations } from 'next-intl';
 import EmptyStateComponent from './EmptyStateComponent';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface ChatListProps {
   /** When `false` the sidebar collapses – only the avatar & title stay visible. */
@@ -170,7 +171,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
           gap-2
           rounded-xl
           my-0.5
-          px-3
+          px-2
           py-2
           text-left
           transition-colors
@@ -261,13 +262,11 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
    *  Main markup
    * ------------------------------------------------------------- */
   return (
-    <div className="flex flex-1 min-h-0 flex-col overflow-hidden rounded-none bg-inherit shadow-none">
-      {/* Your content here */}
-
+    <div className="flex flex-1 min-h-0 flex-col overflow-hidden w-full rounded-none bg-inherit shadow-none -mr-2">
       {/* -------------------------------------------------
        *   Header – title + New‑chat button
        * ------------------------------------------------- */}
-      <div className="flex items-center px-3 py-2 justify-end">
+      <div className="flex items-center  justify-end pr-3 ">
         <Button
           onClick={deselectChat}
           variant="outline"
@@ -279,14 +278,14 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
           </span>
         </Button>
       </div>
-      <div className="scrollable-thin hidden-bar flex flex-1 flex-col overflow-y-auto px-3 py-2">
+      <ScrollArea className="flex flex-1 flex-col w-full overflow-y-hidden mt-4 ">
         {chats?.length ? (
           <>
             {/* Pinned section */}
             {pinnedChats.length > 0 && (
               <div className="animate-in fade-in slide-in-from-top-1 duration-300">
                 {isExpanded && (
-                  <p className="block px-4 pt-2 pb-2 text-[0.7rem] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <p className="block px-3 pt-1 text-[0.75rem] font-semibold  tracking-wider text-muted-foreground">
                     {t('chatList.pinned')}
                   </p>
                 )}
@@ -296,9 +295,9 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
 
             {/* Unpinned section */}
             {unpinnedChats.length > 0 && (
-              <div className="animate-in fade-in slide-in-from-top-1 pt-4 duration-300 delay-50">
+              <div className="animate-in fade-in slide-in-from-top-1 duration-300 delay-50">
                 {isExpanded && pinnedChats.length > 0 && (
-                  <p className="block px-4 pt-2 pb-2 text-[0.7rem] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <p className="block px-3 pt-1  text-[0.75rem] font-semibold  tracking-wider text-muted-foreground">
                     {t('chatList.allChats')}
                   </p>
                 )}
@@ -310,7 +309,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
           // Empty state
           <EmptyStateComponent isExpanded={isExpanded} />
         )}
-      </div>
+      </ScrollArea>
 
       {/* -------------------------------------------------
        *   Error snackbar – disappears after 4 s

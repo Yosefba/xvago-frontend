@@ -44,7 +44,7 @@ export const StarRatingFilter = memo(function StarRatingFilter({ filters, availa
                 className="h-4 w-4"
               />
               <label htmlFor={`rating-${rating}`} className="ml-2 flex items-center cursor-pointer text-sm">
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-0.5">
                   {Array.from({ length: rating }).map((_, i) => (
                     <Star key={i} className="h-4 w-4 fill-orange-400 text-orange-400" />
                   ))}
