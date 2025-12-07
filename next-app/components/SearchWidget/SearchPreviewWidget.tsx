@@ -124,10 +124,12 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
     if (isMobile || activeTab === null) return;
 
     const handleClickAway = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
       if (
         containerRef.current &&
-        !containerRef.current.contains(e.target as Node) &&
-        !document.querySelector('[data-portal-dropdown]')?.contains(e.target as Node)
+        !containerRef.current.contains(target) &&
+        !document.querySelector('[data-portal-dropdown]')?.contains(target) &&
+        !target.closest('[data-search-widget-nested-portal]')
       ) {
         setActiveTab(null);
       }

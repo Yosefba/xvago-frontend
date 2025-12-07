@@ -155,7 +155,11 @@ const ChildAgeSelector: React.FC<ChildAgeSelectorProps> = ({
               <ChevronDown className={cn('opacity-50 h-4 w-4')} />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="max-h-[300px] overflow-y-auto z-[2500]">
+          <DropdownMenuContent 
+            align="start" 
+            className="max-h-[300px] overflow-y-auto z-[2500]" 
+            data-search-widget-nested-portal
+          >
             <DropdownMenuRadioGroup value={age.toString()} onValueChange={(value: string) => onAgeChange(Number(value))}>
               {Array.from({ length: maxChildAge + 1 }, (_, i) => i).map(ageOption => (
                 <DropdownMenuRadioItem key={ageOption} value={ageOption.toString()}>

@@ -30,7 +30,7 @@ export const DrawerContent: React.FC<DrawerContentProps> = ({ isExpanded, toggle
   };
 
   return (
-    <div className="flex h-full flex-col w-full pl-3 py-2">
+    <div className="flex h-full w-full flex-col px-3 py-2">
       {/* Header */}
       {isExpanded && (
         <div className="flex min-h-16 items-center justify-between">
@@ -73,7 +73,7 @@ export const DrawerContent: React.FC<DrawerContentProps> = ({ isExpanded, toggle
       {/* Authentication Section */}
       <div className="pr-3">
         {loading ? (
-          <p className="px-2 text-xs text-muted-foreground">{t('sidebar.loading')}</p>
+          <p className="text-muted-foreground px-2 text-xs">{t('sidebar.loading')}</p>
         ) : user ? (
           <UserMenu isExpanded={isExpanded} />
         ) : (

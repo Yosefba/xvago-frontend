@@ -15,13 +15,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 
 import { useEffect, useMemo, useState } from 'react';
@@ -158,99 +152,87 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
     const chatRow = (
       <button
         key={chat?.id}
+        type="button"
         onClick={() => {
           selectChat(chat);
           onChatSelect?.();
         }}
         onContextMenu={e => handleOpenMenu(e, chat?.id)}
-        className={`
-          group
-          w-full
-          flex
-          items-center
-          gap-2
-          rounded-xl
-          my-0.5
-          px-2
-          py-2
-          text-left
-          transition-colors
-          hover:bg-accent
-          cursor-pointer
-          ${isSelected ? 'bg-accent' : ''}
-        `}
         aria-selected={isSelected}
+        className={`group hover:bg-accent m relative flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left transition-colors focus-visible:outline-none ${isSelected ? 'bg-accent' : ''} `}
       >
         {/* Text ------------------------------------------------------ */}
-        <div className="flex-1 min-w-0 overflow-hidden">
-          <p className="text-sm font-medium text-foreground truncate">{chat?.title || t('chatList.untitledChat')}</p>
-          <p className="text-xs text-muted-foreground">{formatDate(chat?.finishedAt)}</p>
+        <div className="w-0 min-w-0 flex-1 overflow-hidden">
+          <p className="text-foreground truncate text-sm font-medium">{chat?.title || t('chatList.untitledChat')}</p>
+          <p className="text-muted-foreground text-xs">{formatDate(chat?.finishedAt)}</p>
         </div>
 
         {/* Context menu icon – visible on hover or when selected */}
         {isExpanded && (
-          <DropdownMenu open={isMenuOpen} onOpenChange={open => setOpenMenuChatId(open ? chat?.id : null)}>
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className={`
-                        chat-menu-button
-                        h-8
-                        w-8
-                        shrink-0
-                        transition-opacity
-                        ${isSelected || isMenuOpen ? 'opacity-100 cursor-pointer' : 'opacity-0 group-hover:opacity-100 cursor-pointer'}
-                      `}
-                      onClick={e => {
-                        e.stopPropagation();
-                      }}
-                    >
-                      <MoreVertical className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                </TooltipTrigger>
-                <TooltipContent side="right">
-                  <p>{t('chatList.moreOptions')}</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-            <DropdownMenuContent align="end" className="w-36" onClick={e => e.stopPropagation()}>
-              <DropdownMenuItem
-                onClick={e => {
-                  e.stopPropagation();
-                  handleRenameChat(chat?.id);
-                }}
-              >
-                <Edit3 className="h-4 w-4" />
-                <span className="text-sm font-medium">{t('chatList.contextMenu.rename')}</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={e => {
-                  e.stopPropagation();
-                  handlePinChat(chat?.id);
-                }}
-              >
-                {chat?.isPinned ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}
-                <span className="text-sm font-medium">
-                  {chat?.isPinned ? t('chatList.contextMenu.unpin') : t('chatList.contextMenu.pin')}
-                </span>
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                variant="destructive"
-                onClick={e => {
-                  e.stopPropagation();
-                  handleDeleteChat(chat?.id);
-                }}
-              >
-                <Trash2 className="h-4 w-4" />
-                <span className="text-sm font-medium">{t('chatList.contextMenu.delete')}</span>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <div className="absolute top-1/2 right-2 flex -translate-y-1/2 items-center">
+            <DropdownMenu open={isMenuOpen} onOpenChange={open => setOpenMenuChatId(open ? chat?.id : null)}>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <DropdownMenuTrigger asChild>
+                      <div className="relative flex items-center">
+                        {/* Gradient fade overlay - extends from left and covers button area */}
+                        <div
+                          className={`absolute -left-12 h-full w-20 bg-linear-to-r from-transparent ${isSelected ? 'to-accent' : 'to-background group-hover:to-accent'} pointer-events-none transition-opacity duration-200 ${isSelected || isMenuOpen ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} `}
+                        />
+
+                        <Button
+                          variant="secondary"
+                          size="icon"
+                          className={`chat-menu-button relative z-10 h-8 w-8 rounded-full transition-all hover:bg-gray-200 ${isSelected || isMenuOpen ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} `}
+                          onClick={e => {
+                            e.stopPropagation();
+                          }}
+                        >
+                          <MoreVertical className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </DropdownMenuTrigger>
+                  </TooltipTrigger>
+                  <TooltipContent side="right">
+                    <p>{t('chatList.moreOptions')}</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+              <DropdownMenuContent align="end" className="w-36" onClick={e => e.stopPropagation()}>
+                <DropdownMenuItem
+                  onClick={e => {
+                    e.stopPropagation();
+                    handleRenameChat(chat?.id);
+                  }}
+                >
+                  <Edit3 className="h-4 w-4" />
+                  <span className="text-sm font-medium">{t('chatList.contextMenu.rename')}</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={e => {
+                    e.stopPropagation();
+                    handlePinChat(chat?.id);
+                  }}
+                >
+                  {chat?.isPinned ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}
+                  <span className="text-sm font-medium">
+                    {chat?.isPinned ? t('chatList.contextMenu.unpin') : t('chatList.contextMenu.pin')}
+                  </span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={e => {
+                    e.stopPropagation();
+                    handleDeleteChat(chat?.id);
+                  }}
+                >
+                  <Trash2 className="h-4 w-4" />
+                  <span className="text-sm font-medium">{t('chatList.contextMenu.delete')}</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         )}
       </button>
     );
@@ -262,30 +244,30 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
    *  Main markup
    * ------------------------------------------------------------- */
   return (
-    <div className="flex flex-1 min-h-0 flex-col overflow-hidden w-full rounded-none bg-inherit shadow-none -mr-2">
+    <div className="flex min-h-0 w-full flex-1 flex-col overflow-visible rounded-none bg-inherit shadow-none">
       {/* -------------------------------------------------
        *   Header – title + New‑chat button
        * ------------------------------------------------- */}
-      <div className="flex items-center  justify-end pr-3 ">
+      <div className="flex items-center justify-end pr-3">
         <Button
           onClick={deselectChat}
           variant="outline"
-          className="h-10 w-full bg-gray-200 border-border rounded-xl transition-all duration-200 ease-in-out hover:bg-gray-300 cursor-pointer"
+          className="border-border h-10 w-full cursor-pointer rounded-xl bg-gray-200 transition-all duration-200 ease-in-out hover:bg-gray-300"
         >
-          <span className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
+          <span className="text-foreground flex items-center gap-1.5 text-sm font-semibold">
             <MessageCirclePlus size={18} />
             {t('chatList.newChat')}
           </span>
         </Button>
       </div>
-      <ScrollArea className="flex flex-1 flex-col w-full overflow-y-hidden mt-4 ">
+      <ScrollArea className="mt-4 -mr-3 flex flex-1 flex-col overflow-y-hidden">
         {chats?.length ? (
           <>
             {/* Pinned section */}
             {pinnedChats.length > 0 && (
               <div className="animate-in fade-in slide-in-from-top-1 duration-300">
                 {isExpanded && (
-                  <p className="block px-3 pt-1 text-[0.75rem] font-semibold  tracking-wider text-muted-foreground">
+                  <p className="text-muted-foreground block px-3 pt-1 text-[0.75rem] font-semibold tracking-wider">
                     {t('chatList.pinned')}
                   </p>
                 )}
@@ -295,9 +277,9 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
 
             {/* Unpinned section */}
             {unpinnedChats.length > 0 && (
-              <div className="animate-in fade-in slide-in-from-top-1 duration-300 delay-50">
+              <div className="animate-in fade-in slide-in-from-top-1 delay-50 duration-300">
                 {isExpanded && pinnedChats.length > 0 && (
-                  <p className="block px-3 pt-1  text-[0.75rem] font-semibold  tracking-wider text-muted-foreground">
+                  <p className="text-muted-foreground block px-3 pt-1 text-[0.75rem] font-semibold tracking-wider">
                     {t('chatList.allChats')}
                   </p>
                 )}
@@ -315,12 +297,12 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
        *   Error snackbar – disappears after 4 s
        * ------------------------------------------------- */}
       {showErrorSnack && (
-        <div className="fixed bottom-6 left-6 z-50 animate-in fade-in slide-in-from-bottom-2">
-          <Alert variant="destructive" className="max-w-md shadow-lg pr-10">
+        <div className="animate-in fade-in slide-in-from-bottom-2 fixed bottom-6 left-6 z-50">
+          <Alert variant="destructive" className="max-w-md pr-10 shadow-lg">
             <AlertDescription className="text-sm">{error}</AlertDescription>
             <button
               onClick={() => setShowErrorSnack(false)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 opacity-70 transition-opacity hover:opacity-100 hover:bg-white/10"
+              className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1.5 opacity-70 transition-opacity hover:bg-white/10 hover:opacity-100"
               aria-label="Close"
             >
               <X className="h-4 w-4" />
@@ -371,7 +353,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
                 }}
                 maxLength={200}
               />
-              <p className="text-sm text-muted-foreground">{`${newChatTitle.length}/200 ${t('chatList.renameDialog.charactersHelper')}`}</p>
+              <p className="text-muted-foreground text-sm">{`${newChatTitle.length}/200 ${t('chatList.renameDialog.charactersHelper')}`}</p>
             </div>
           </div>
           <DialogFooter>
