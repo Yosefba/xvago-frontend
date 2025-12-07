@@ -105,9 +105,9 @@ const HotelImageGallery = React.memo(({ hotel, isFavorite, onToggleFavorite }: H
         variant="ghost"
         size="icon"
         onClick={toggleFavorite}
-        className="absolute top-3 left-3 bg-white/80 backdrop-blur-sm hover:bg-white hover:scale-110 w-9 h-9 transition-all duration-100 shadow-sm z-[2] rounded-full"
+        className="absolute top-3 left-3 bg-background/80 backdrop-blur-sm hover:bg-background hover:scale-110 w-9 h-9 transition-all duration-100 shadow-sm z-[2] rounded-full"
       >
-        <Heart fill={isFavorite ? '#FF6B6B' : 'none'} color={isFavorite ? '#FF6B6B' : '#333'} className="size-5.5" strokeWidth={1.5} />
+        <Heart fill={isFavorite ? 'currentColor' : 'none'} className={`size-5.5 ${isFavorite ? 'text-destructive dark:text-destructive' : 'text-muted-foreground'}`} strokeWidth={1.5} />
       </Button>
 
       {imageCount > 1 && (
@@ -116,7 +116,7 @@ const HotelImageGallery = React.memo(({ hotel, isFavorite, onToggleFavorite }: H
             variant="ghost"
             size="icon"
             onClick={scrollPrev}
-            className={`absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 backdrop-blur-sm hover:bg-white hover:scale-110 w-8 h-8 transition-all duration-100 shadow-sm z-[2] rounded-full ${
+            className={`absolute left-2 top-1/2 -translate-y-1/2 bg-background/80 backdrop-blur-sm hover:bg-background hover:scale-110 w-8 h-8 transition-all duration-100 shadow-sm z-[2] rounded-full ${
               isHovered ? 'opacity-100' : 'opacity-100 md:opacity-0'
             }`}
           >
@@ -127,7 +127,7 @@ const HotelImageGallery = React.memo(({ hotel, isFavorite, onToggleFavorite }: H
             variant="ghost"
             size="icon"
             onClick={scrollNext}
-            className={`absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 backdrop-blur-sm hover:bg-white hover:scale-110 w-8 h-8 transition-all duration-100 shadow-sm z-[2] rounded-full ${
+            className={`absolute right-2 top-1/2 -translate-y-1/2 bg-background/80 backdrop-blur-sm hover:bg-background hover:scale-110 w-8 h-8 transition-all duration-100 shadow-sm z-[2] rounded-full ${
               isHovered ? 'opacity-100' : 'opacity-100 md:opacity-0'
             }`}
           >
@@ -139,8 +139,8 @@ const HotelImageGallery = React.memo(({ hotel, isFavorite, onToggleFavorite }: H
               <button
                 key={index}
                 onClick={scrollTo(index)}
-                className={`h-2 rounded-full cursor-pointer transition-all duration-300 shadow-md hover:bg-white/95 ${
-                  selectedIndex === index ? 'w-6 bg-white/95' : 'w-2 bg-white/50'
+                className={`h-2 rounded-full cursor-pointer transition-all duration-300 shadow-md hover:bg-foreground/95 ${
+                  selectedIndex === index ? 'w-6 bg-foreground/95' : 'w-2 bg-foreground/50'
                 }`}
                 aria-label={`Go to image ${index + 1}`}
               />

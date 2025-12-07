@@ -42,7 +42,7 @@ export const CustomerDetailsForm: React.FC<CustomerDetailsFormProps> = ({
           borderRadius: 2,
           border: '1px solid',
           borderColor: 'divider',
-          backgroundColor: '#fafbfc',
+          backgroundColor: 'var(--muted)',
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2.5 }}>

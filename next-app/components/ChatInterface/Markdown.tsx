@@ -1,127 +1,53 @@
 'use client';
 
-import { Box, Typography, useTheme, useMediaQuery } from '@mui/material';
 import { Components } from 'react-markdown';
+import { cn } from '@/lib/utils';
 
 export const markdownComponents: Components = {
   // Paragraphs
   p: ({ children }) => {
-    const theme = useTheme();
-    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-
     return (
-      <Typography
-        variant="body1"
-        sx={{
-          lineHeight: 1.7,
-          color: 'text.primary',
-          fontWeight: 450,
-          fontSize: { xs: '1rem', sm: '1rem' },
-
-          '&:last-child': { mb: 0 },
-        }}
-      >
+      <p className="leading-[1.7] text-foreground font-[450] text-base last:mb-0">
         {children}
-      </Typography>
+      </p>
     );
   },
 
   // Headings
   h1: ({ children }) => (
-    <Typography
-      variant="h3"
-      component="h1"
-      sx={{
-        mt: { xs: 3, sm: 4 },
-        mb: { xs: 1.5, sm: 2 },
-        fontWeight: 600,
-        fontSize: { xs: '1.5rem', sm: '1.75rem', md: '1.875rem' },
-        color: 'text.primary',
-        letterSpacing: '-0.02em',
-      }}
-    >
+    <h1 className="mt-6 sm:mt-8 mb-3 sm:mb-4 font-semibold text-2xl sm:text-[1.75rem] md:text-[1.875rem] text-foreground tracking-[-0.02em]">
       {children}
-    </Typography>
+    </h1>
   ),
 
   h2: ({ children }) => (
-    <Typography
-      variant="h4"
-      component="h2"
-      sx={{
-        mt: { xs: 2.5, sm: 3.5 },
-        mb: { xs: 1.25, sm: 1.75 },
-        fontWeight: 600,
-        fontSize: { xs: '1.25rem', sm: '1.375rem', md: '1.5rem' },
-        color: 'text.primary',
-        letterSpacing: '-0.01em',
-      }}
-    >
+    <h2 className="mt-5 sm:mt-7 mb-2.5 sm:mb-3.5 font-semibold text-xl sm:text-[1.375rem] md:text-2xl text-foreground tracking-[-0.01em]">
       {children}
-    </Typography>
+    </h2>
   ),
 
   h3: ({ children }) => (
-    <Typography
-      variant="h5"
-      component="h3"
-      sx={{
-        mb: { xs: 1 },
-        fontWeight: 600,
-        fontSize: { xs: '1.125rem', sm: '1.25rem' },
-        color: 'text.primary',
-      }}
-    >
+    <h3 className="mb-4 font-semibold text-lg sm:text-xl text-foreground">
       {children}
-    </Typography>
+    </h3>
   ),
 
   h4: ({ children }) => (
-    <Typography
-      variant="h6"
-      component="h4"
-      sx={{
-        mt: { xs: 1.75, sm: 2.5 },
-        mb: { xs: 1, sm: 1.25 },
-        fontWeight: 600,
-        fontSize: { xs: '1.05rem', sm: '1.1rem' },
-        color: 'text.primary',
-      }}
-    >
+    <h4 className="mt-3.5 sm:mt-5 mb-4 sm:mb-5 font-semibold text-[1.05rem] sm:text-[1.1rem] text-foreground">
       {children}
-    </Typography>
+    </h4>
   ),
 
   h5: ({ children }) => (
-    <Typography
-      variant="subtitle1"
-      component="h5"
-      sx={{
-        mt: { xs: 1.5, sm: 2 },
-        mb: { xs: 0.75, sm: 1 },
-        fontWeight: 600,
-        fontSize: { xs: '0.95rem', sm: '1rem' },
-        color: 'text.primary',
-      }}
-    >
+    <h5 className="mt-3 sm:mt-4 mb-3 sm:mb-4 font-semibold text-[0.95rem] sm:text-base text-foreground">
       {children}
-    </Typography>
+    </h5>
   ),
 
   h6: ({ children }) => (
-    <Typography
-      variant="subtitle2"
-      component="h6"
-      sx={{
-        mt: { xs: 1.5, sm: 2 },
-        mb: { xs: 0.75, sm: 1 },
-        fontWeight: 600,
-        fontSize: { xs: '0.875rem', sm: '0.9rem' },
-        color: 'text.secondary',
-      }}
-    >
+    <h6 className="mt-3 sm:mt-4 mb-3 sm:mb-4 font-semibold text-sm sm:text-[0.9rem] text-muted-foreground">
       {children}
-    </Typography>
+    </h6>
   ),
 
   // Code blocks
@@ -129,350 +55,136 @@ export const markdownComponents: Components = {
     const language = className?.replace('language-', '') || '';
 
     return inline ? (
-      <Box
-        component="code"
-        sx={{
-          bgcolor: 'rgba(175, 184, 193, 0.2)',
-          color: 'text.primary',
-          px: { xs: 0.5, sm: 0.75 },
-          py: 0.25,
-          borderRadius: 0.5,
-          fontSize: { xs: '0.825em', sm: '0.875em' },
-          fontFamily: '"SF Mono", "Consolas", "Monaco", monospace',
-          fontWeight: 500,
-          wordBreak: 'break-word',
-        }}
+      <code
+        className="bg-muted text-foreground px-1 sm:px-1.5 py-0.5 rounded-md text-[0.825em] sm:text-[0.875em] font-mono font-medium break-words"
         {...props}
       >
         {children}
-      </Box>
+      </code>
     ) : (
-      <Box sx={{ my: { xs: 1.5, sm: 2 }, mx: { xs: -2, sm: 0 } }}>
+      <div className="my-3 sm:my-4 -mx-2 sm:mx-0">
         {language && (
-          <Box
-            sx={{
-              bgcolor: '#343541',
-              color: 'grey.400',
-              px: { xs: 1.5, sm: 2 },
-              py: { xs: 0.5, sm: 0.75 },
-              fontSize: { xs: '0.7rem', sm: '0.75rem' },
-              fontFamily: 'monospace',
-              borderTopLeftRadius: { xs: 0, sm: 1 },
-              borderTopRightRadius: { xs: 0, sm: 1 },
-              textTransform: 'uppercase',
-              letterSpacing: '0.05em',
-            }}
-          >
+          <div className="bg-muted text-muted-foreground px-3 sm:px-4 py-1 sm:py-1.5 text-[0.7rem] sm:text-xs font-mono rounded-t-none sm:rounded-t-md uppercase tracking-wider">
             {language}
-          </Box>
+          </div>
         )}
-        <Box
-          component="pre"
-          sx={{
-            bgcolor: '#000000',
-            color: '#ececec',
-            p: { xs: 1.5, sm: 2 },
-            borderRadius: language ? { xs: 0, sm: '0 0 8px 8px' } : { xs: 0, sm: 1 },
-            overflow: 'auto',
-            fontSize: { xs: '0.8rem', sm: '0.875rem' },
-            lineHeight: 1.7,
-            fontFamily: '"SF Mono", "Consolas", "Monaco", monospace',
-            maxWidth: '100%',
-            '&::-webkit-scrollbar': {
-              height: { xs: 6, sm: 8 },
-              width: { xs: 6, sm: 8 },
-            },
-            '&::-webkit-scrollbar-track': {
-              bgcolor: 'transparent',
-            },
-            '&::-webkit-scrollbar-thumb': {
-              bgcolor: 'rgba(255, 255, 255, 0.2)',
-              borderRadius: 1,
-              '&:hover': {
-                bgcolor: 'rgba(255, 255, 255, 0.3)',
-              },
-            },
-          }}
+        <pre
+          className={cn(
+            'bg-muted text-foreground p-3 sm:p-4 overflow-auto text-sm sm:text-[0.875rem] leading-[1.7] font-mono max-w-full',
+            language ? 'rounded-none sm:rounded-b-md' : 'rounded-none sm:rounded-md'
+          )}
         >
           <code {...props}>{children}</code>
-        </Box>
-      </Box>
+        </pre>
+      </div>
     );
   },
 
   // Lists
   ul: ({ children }) => (
-    <Box
-      sx={{
-        pl: { xs: 2.5, sm: 3 },
-        '& li': {
-          lineHeight: 1.7,
-          fontSize: { xs: '0.9rem', sm: '0.95rem' },
-          '&::marker': {
-            color: 'text.secondary',
-          },
-        },
-        '& ul': {
-          mt: 0.5,
-        },
-      }}
-    >
+    <ul className="pl-5 sm:pl-6 [&_li]:leading-[1.7] [&_li]:text-sm sm:[&_li]:text-[0.95rem] [&_li]:marker:text-muted-foreground [&_ul]:mt-0.5">
       {children}
-    </Box>
+    </ul>
   ),
 
   ol: ({ children }) => (
-    <Box
-      component="ol"
-      sx={{
-        pl: { xs: 2.5, sm: 3 },
-        my: { xs: 1, sm: 1.5 },
-        '& li': {
-          mb: 0.5,
-          lineHeight: 1.7,
-          fontSize: { xs: '0.9rem', sm: '0.95rem' },
-          '&::marker': {
-            color: 'text.secondary',
-            fontWeight: 600,
-          },
-        },
-        '& ol': {
-          mt: 0.5,
-        },
-      }}
-    >
+    <ol className="pl-5 sm:pl-6 my-4 sm:my-6 [&_li]:mb-2 [&_li]:leading-[1.7] [&_li]:text-sm sm:[&_li]:text-[0.95rem] [&_li]:marker:text-muted-foreground [&_li]:marker:font-semibold [&_ol]:mt-0.5">
       {children}
-    </Box>
+    </ol>
   ),
 
   li: ({ children }) => (
-    <Box
-      component="li"
-      sx={{
-        '& > p': {
-          mb: 0.5,
-        },
-      }}
-    >
+    <li className="[&>p]:mb-2">
       {children}
-    </Box>
+    </li>
   ),
 
   // Links
   a: ({ children, href }) => (
-    <Box
-      component="a"
+    <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      sx={{
-        color: 'primary.main',
-        textDecoration: 'underline',
-        textDecorationColor: 'transparent',
-        transition: 'all 0.2s ease',
-        fontWeight: 500,
-        wordBreak: 'break-word',
-        '&:hover': {
-          textDecorationColor: 'currentColor',
-          opacity: 0.8,
-        },
-      }}
+      className="text-primary underline decoration-transparent transition-all duration-200 font-medium break-words hover:decoration-current hover:opacity-80"
     >
       {children}
-    </Box>
+    </a>
   ),
 
   // Blockquotes
   blockquote: ({ children }) => (
-    <Box
-      component="blockquote"
-      sx={{
-        borderLeft: { xs: 2, sm: 3 },
-        borderColor: 'divider',
-        bgcolor: 'action.hover',
-        pl: { xs: 1.5, sm: 2.5 },
-        pr: { xs: 1.5, sm: 2 },
-        py: { xs: 1, sm: 1.25 },
-        my: { xs: 1.5, sm: 2 },
-        ml: 0,
-        mr: { xs: 0, sm: 0 },
-        color: 'text.secondary',
-        borderRadius: '0 4px 4px 0',
-        fontSize: { xs: '0.9rem', sm: '0.95rem' },
-        '& p': {
-          mb: 1,
-          '&:last-child': { mb: 0 },
-        },
-      }}
-    >
+    <blockquote className="border-l-2 sm:border-l-[3px] border-border bg-muted pl-3 sm:pl-5 pr-3 sm:pr-4 py-2 sm:py-2.5 my-3 sm:my-4 ml-0 mr-0 text-muted-foreground rounded-r-md text-sm sm:text-[0.95rem] [&_p]:mb-4 [&_p:last-child]:mb-0">
       {children}
-    </Box>
+    </blockquote>
   ),
 
   // Horizontal rule
   hr: () => (
-    <Box
-      component="hr"
-      sx={{
-        border: 'none',
-        borderTop: 1,
-        borderColor: 'divider',
-        my: { xs: 1 },
-      }}
-    />
+    <hr className="border-none border-t border-border my-4" />
   ),
 
   // Tables
   table: ({ children }) => (
-    <Box
-      sx={{
-        width: '100%',
-        overflowX: 'auto',
-        borderRadius: { xs: 0, sm: 1 },
-        border: { xs: 0, sm: 1 },
-        borderColor: 'divider',
-        // Mobile: add touch scrolling indicators
-        WebkitOverflowScrolling: 'touch',
-        '&::-webkit-scrollbar': {
-          height: { xs: 4, sm: 8 },
-        },
-        '&::-webkit-scrollbar-track': {
-          bgcolor: 'transparent',
-        },
-        '&::-webkit-scrollbar-thumb': {
-          bgcolor: 'action.disabled',
-          borderRadius: 1,
-        },
-      }}
-    >
-      <Box
-        component="table"
-        sx={{
-          width: 'max-content',
-          minWidth: { xs: '100%', sm: '100%' },
-          borderCollapse: 'collapse',
-          fontSize: { xs: '0.8rem', sm: '0.9rem' },
-        }}
-      >
+    <div className="w-full overflow-x-auto rounded-none sm:rounded-md border-0 sm:border border-border touch-pan-x [&::-webkit-scrollbar]:h-1 sm:[&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-muted-foreground/30 [&::-webkit-scrollbar-thumb]:rounded">
+      <table className="w-max min-w-full border-collapse text-xs sm:text-sm">
         {children}
-      </Box>
-    </Box>
+      </table>
+    </div>
   ),
 
   thead: ({ children }) => (
-    <Box
-      component="thead"
-      sx={{
-        bgcolor: 'action.hover',
-      }}
-    >
+    <thead className="bg-muted">
       {children}
-    </Box>
+    </thead>
   ),
 
-  tbody: ({ children }) => <Box component="tbody">{children}</Box>,
+  tbody: ({ children }) => <tbody>{children}</tbody>,
 
   tr: ({ children }) => (
-    <Box
-      component="tr"
-      sx={{
-        '&:not(:last-child)': {
-          borderBottom: 1,
-          borderColor: 'divider',
-        },
-        '&:hover': {
-          bgcolor: 'action.hover',
-        },
-      }}
-    >
+    <tr className="[&:not(:last-child)]:border-b [&:not(:last-child)]:border-border hover:bg-muted">
       {children}
-    </Box>
+    </tr>
   ),
 
   th: ({ children }) => (
-    <Box
-      component="th"
-      sx={{
-        px: { xs: 1, sm: 2 },
-        py: { xs: 1, sm: 1.5 },
-        textAlign: 'left',
-        fontWeight: 600,
-        color: 'text.primary',
-        borderBottom: 2,
-        borderColor: 'divider',
-        whiteSpace: { xs: 'nowrap', sm: 'normal' },
-      }}
-    >
+    <th className="px-2 sm:px-4 py-2 sm:py-3 text-left font-semibold text-foreground border-b-2 border-border whitespace-nowrap sm:whitespace-normal">
       {children}
-    </Box>
+    </th>
   ),
 
   td: ({ children }) => (
-    <Box
-      component="td"
-      sx={{
-        px: { xs: 1, sm: 2 },
-        py: { xs: 1, sm: 1.5 },
-        color: 'text.primary',
-        lineHeight: 1.6,
-      }}
-    >
+    <td className="px-2 sm:px-4 py-2 sm:py-3 text-foreground leading-[1.6]">
       {children}
-    </Box>
+    </td>
   ),
 
   // Images
   img: ({ src, alt }) => (
-    <Box
-      component="img"
+    <img
       src={src}
       alt={alt}
-      sx={{
-        maxWidth: '100%',
-        height: 'auto',
-        borderRadius: { xs: 0, sm: 1 },
-        my: { xs: 1.5, sm: 2 },
-        display: 'block',
-        width: { xs: 'calc(100% + 32px)', sm: 'auto' },
-      }}
+      className="max-w-full h-auto rounded-none sm:rounded-md my-3 sm:my-4 block w-[calc(100%+32px)] sm:w-auto"
     />
   ),
 
   // Strong/Bold
   strong: ({ children }) => (
-    <Box
-      component="strong"
-      sx={{
-        fontWeight: 600,
-        color: 'text.primary',
-      }}
-    >
+    <strong className="font-semibold text-foreground">
       {children}
-    </Box>
+    </strong>
   ),
 
   // Emphasis/Italic
   em: ({ children }) => (
-    <Box
-      component="em"
-      sx={{
-        fontStyle: 'italic',
-      }}
-    >
+    <em className="italic">
       {children}
-    </Box>
+    </em>
   ),
 
   // Deleted text
   del: ({ children }) => (
-    <Box
-      component="del"
-      sx={{
-        textDecoration: 'line-through',
-        color: 'text.secondary',
-      }}
-    >
+    <del className="line-through text-muted-foreground">
       {children}
-    </Box>
+    </del>
   ),
 };

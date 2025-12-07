@@ -6,22 +6,33 @@ const SIDEBAR_STATE_KEY = 'sidebar-expanded';
  * Custom hook to persist sidebar state across page navigation using localStorage
  */
 export function useSidebarState(defaultExpanded: boolean = false) {
-  const [isExpanded, setIsExpanded] = useState<boolean>(() => {
+  // Start with default value to avoid hydration mismatch
+  const [isExpanded, setIsExpanded] = useState<boolean>(defaultExpanded);
+  const [isMounted, setIsMounted] = useState(false);
+
+  // Only read from localStorage after component mounts (client-side)
+  useEffect(() => {
+    setIsMounted(true);
     try {
       const stored = localStorage.getItem(SIDEBAR_STATE_KEY);
-      return stored !== null ? JSON.parse(stored) : defaultExpanded;
+      if (stored !== null) {
+        setIsExpanded(JSON.parse(stored));
+      }
     } catch {
-      return defaultExpanded;
+      // Ignore errors, use default
     }
-  });
+  }, []);
 
+  // Save to localStorage when state changes (only after mount)
   useEffect(() => {
-    try {
-      localStorage.setItem(SIDEBAR_STATE_KEY, JSON.stringify(isExpanded));
-    } catch (error) {
-      console.error('Failed to save sidebar state:', error);
+    if (isMounted) {
+      try {
+        localStorage.setItem(SIDEBAR_STATE_KEY, JSON.stringify(isExpanded));
+      } catch (error) {
+        console.error('Failed to save sidebar state:', error);
+      }
     }
-  }, [isExpanded]);
+  }, [isExpanded, isMounted]);
 
   return [isExpanded, setIsExpanded] as const;
 }

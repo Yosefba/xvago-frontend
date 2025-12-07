@@ -1,11 +1,14 @@
 'use client';
 
 import { useEffect, useRef, memo, useMemo, useState, useCallback } from 'react';
-import { Box, Grid, styled, Skeleton, IconButton, Tooltip, useMediaQuery, useTheme, Chip } from '@mui/material';
-import { Close, Favorite, FavoriteBorder } from '@mui/icons-material';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Camera } from 'lucide-react';
+import { Camera, Heart, X } from 'lucide-react';
 import { useFavorites } from '@/contexts/FavoritesContext';
+import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import 'glightbox/dist/css/glightbox.min.css';
 
 // Dynamic import for GLightbox
@@ -13,60 +16,6 @@ const loadGLightbox = async () => {
   const GLightboxModule = await import('glightbox');
   return GLightboxModule.default;
 };
-
-// Styled Components
-const ImageContainer = styled(Box)({
-  position: 'relative',
-  width: '100%',
-  height: '100%',
-  overflow: 'hidden',
-  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
-  cursor: 'pointer',
-  transition: 'all 0.3s ease',
-  '&:hover': {
-    boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)',
-  },
-  '&:hover img': {
-    transform: 'scale(1.05)',
-  },
-});
-
-const StyledImage = styled('img')(({ loaded }: { loaded?: boolean }) => ({
-  width: '100%',
-  height: '100%',
-  objectFit: 'cover',
-  transition: 'all 0.4s ease',
-  opacity: loaded ? 1 : 0,
-  transform: loaded ? 'scale(1)' : 'scale(0.98)',
-}));
-
-const ImageWrapper = styled(Box)(({ delay }: { delay: number }) => ({
-  position: 'relative',
-  width: '100%',
-  height: '100%',
-  animation: `fadeIn 0.3s ease ${delay}ms forwards`,
-  opacity: 0,
-  '@keyframes fadeIn': {
-    '0%': {
-      opacity: 0,
-      transform: 'translateY(10px)',
-    },
-    '100%': {
-      opacity: 1,
-      transform: 'translateY(0)',
-    },
-  },
-}));
-
-const StyledSkeleton = styled(Skeleton)({
-  position: 'absolute',
-  top: 0,
-  left: 0,
-  width: '100%',
-  height: '100%',
-  transform: 'none',
-  borderRadius: '8px',
-});
 
 // Helper function
 const getImageUrl = (url: string, size: string): string => {
@@ -126,19 +75,22 @@ const ImageWithLoading = memo(({ src, srcSet, alt, loading = 'lazy', onLoad }: I
   }, [onLoad]);
 
   return (
-    <>
-      {showSkeleton && <StyledSkeleton variant="rectangular" animation="wave" />}
-      <StyledImage
+    <div className="relative h-full w-full">
+      {showSkeleton && <Skeleton className="absolute inset-0 h-full w-full rounded-lg" />}
+      <img
         ref={imgRef}
         src={inView ? src : undefined}
         srcSet={inView && srcSet ? srcSet : undefined}
         sizes="(max-width: 600px) 320px, (max-width: 960px) 640px, 1024px"
         alt={alt}
         loading={loading}
-        loaded={loaded}
+        className={cn(
+          'h-full w-full object-cover transition-all duration-400 ease-in-out',
+          loaded ? 'scale-100 opacity-100' : 'scale-[0.98] opacity-0',
+        )}
         onLoad={handleLoad}
       />
-    </>
+    </div>
   );
 });
 
@@ -155,8 +107,17 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGa
   const lightboxRef = useRef<any>(null);
   const galleryContainerRef = useRef<HTMLDivElement>(null);
   const { isFavorite, toggleFavorite } = useFavorites();
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const [isMobile, setIsMobile] = useState(false);
+
+  // Handle mobile detection
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768); // md breakpoint
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   const isFavorited = hotelHid ? isFavorite(hotelHid) : false;
 
@@ -216,10 +177,9 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGa
           dragToleranceY: 65,
           preload: true,
           closeButton: true,
-
           closeOnOutsideClick: true,
           svg: {
-            close: renderToStaticMarkup(<Close />),
+            close: renderToStaticMarkup(<X className="h-6 w-6" />),
             next: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>',
             prev: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>',
           },
@@ -272,12 +232,22 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGa
     <>
       <style>
         {`
+          @keyframes fadeIn {
+            0% {
+              opacity: 0;
+              transform: translateY(10px);
+            }
+            100% {
+              opacity: 1;
+              transform: translateY(0);
+            }
+          }
           .gslide-image img {
             max-height: 90vh;
             object-fit: contain;
           }
           .glightbox-clean .gslide-description {
-            background: rgba(0, 0, 0, 0.75);
+            background: hsl(var(--popover) / 0.9);
             backdrop-filter: blur(10px);
             padding: 12px 20px;
             border-radius: 8px;
@@ -285,84 +255,72 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGa
         `}
       </style>
 
-      <Box ref={galleryContainerRef} sx={{ maxWidth: '1400px', margin: '0 auto' }}>
-        <Grid container spacing={1}>
-          <Grid size={{ xs: 12, md: 5 }}>
-            <ImageWrapper delay={0}>
-              <ImageContainer sx={{ height: { xs: '300px', sm: '320px', md: '450px' } }}>
+      <div ref={galleryContainerRef} className="mx-auto max-w-[1400px]">
+        <div className="flex flex-col gap-1 md:flex-row">
+          {/* Main Image */}
+          <div className="md:w-[50%]">
+            <div className="relative h-full w-full animate-[fadeIn_0.3s_ease_0ms_forwards] opacity-0">
+              <div className="group relative h-[300px] w-full cursor-pointer overflow-hidden rounded-none shadow-md transition-all duration-300 hover:shadow-lg sm:h-[320px] md:h-[450px] md:rounded-lg">
                 <a
                   href={highResImages[0]}
-                  className="glightbox-gallery"
+                  className="glightbox-gallery block h-full w-full"
                   data-gallery="hotel-gallery"
                   data-title={`${hotelName} - Main View`}
                   data-description={`Image 1 of ${images.length}`}
                   aria-label={`View ${hotelName} image 1 of ${images.length}`}
                 >
-                  <ImageWithLoading src={mainImage} srcSet={srcSets[0]} alt={`${hotelName} - Main view`} loading="eager" />
+                  <div className="h-full w-full transition-transform duration-400 ease-in-out group-hover:scale-105">
+                    <ImageWithLoading src={mainImage} srcSet={srcSets[0]} alt={`${hotelName} - Main view`} loading="eager" />
+                  </div>
                 </a>
-                {isMobile && images.length > 1 && (
-                  <Chip
-                    icon={<Camera size={16} style={{ color: '#3f3f46', strokeWidth: 2 }} />}
-                    label={`1/${images.length}`}
-                    sx={{
-                      position: 'absolute',
-                      bottom: 26,
-                      right: 12,
-                      backgroundColor: 'rgba(255, 255, 255, 0.8)',
-                      backdropFilter: 'blur(8px)',
-                      color: 'text.primary',
-                      boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
-                      pointerEvents: 'none',
-                      borderRadius: 3,
 
-                      zIndex: 5,
-                      '& .MuiChip-icon': {
-                        color: 'text.primary',
-                      },
-                    }}
-                  />
+                {/* Mobile photo counter */}
+                {isMobile && images.length > 1 && (
+                  <Badge
+                    variant="secondary"
+                    className="text-foreground pointer-events-none absolute right-3 bottom-[26px] z-10 rounded-md bg-background/80 px-1.5 shadow-md backdrop-blur-md"
+                  >
+                    <div className="mr-1">
+                      <Camera className="h-4.5 w-4.5 text-muted-foreground" strokeWidth={2} />
+                    </div>
+                    {`1/${images.length}`}
+                  </Badge>
                 )}
 
+                {/* Favorite button */}
                 {hotelHid && (
-                  <Tooltip title={isFavorited ? 'Remove from favorites' : 'Add to favorites'} arrow>
-                    <IconButton
-                      onClick={handleFavoriteClick}
-                      aria-label={isFavorited ? 'Remove from favorites' : 'Add to favorites'}
-                      aria-pressed={isFavorited}
-                      sx={{
-                        position: 'absolute',
-                        top: { xs: 12, md: 'auto' },
-                        bottom: { xs: 'auto', md: 20 },
-                        left: { xs: 'auto', md: 16 },
-                        right: { xs: 12, md: 'auto' },
-                        width: 40,
-                        height: 40,
-                        backgroundColor: 'rgba(255, 255, 255, 0.8)',
-                        backdropFilter: 'blur(10px)',
-                        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
-                        transition: 'all 0.2s ease',
-                        zIndex: 10,
-
-                        '&:hover': {
-                          backgroundColor: 'rgba(255, 255, 255, 0.8)',
-                        },
-                      }}
-                    >
-                      {isFavorited ? (
-                        <Favorite sx={{ fontSize: 22, color: '#e53935' }} />
-                      ) : (
-                        <FavoriteBorder sx={{ fontSize: 22, color: 'text.secondary' }} />
-                      )}
-                    </IconButton>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        onClick={handleFavoriteClick}
+                        variant="ghost"
+                        size="icon"
+                        aria-label={isFavorited ? 'Remove from favorites' : 'Add to favorites'}
+                        aria-pressed={isFavorited}
+                        className={cn(
+                          'absolute z-10 h-10 w-10 rounded-full bg-background/80 shadow-md backdrop-blur-md transition-all duration-200',
+                          'top-3 right-3 md:top-auto md:right-auto md:bottom-5 md:left-4',
+                          'hover:bg-background/80',
+                        )}
+                      >
+                        {isFavorited ? (
+                          <Heart className="size-5.5 fill-destructive text-destructive dark:fill-destructive dark:text-destructive" strokeWidth={2} />
+                        ) : (
+                          <Heart className="text-muted-foreground size-5.5" fill="none" strokeWidth={2} />
+                        )}
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>{isFavorited ? 'Remove from favorites' : 'Add to favorites'}</TooltipContent>
                   </Tooltip>
                 )}
-              </ImageContainer>
-            </ImageWrapper>
-          </Grid>
+              </div>
+            </div>
+          </div>
 
+          {/* Grid Images - Desktop Only */}
           {!isMobile && (
-            <Grid size={{ xs: 12, md: 7 }}>
-              <Grid container spacing={1}>
+            <div className="md:h-[450px] md:w-[62%]">
+              <div className="grid h-full grid-cols-2 gap-1 md:grid-cols-3 md:grid-rows-2">
                 {displayedGridImages.map((image, index) => {
                   const imageIndex = index + 1;
                   const isLastImage = index === 5;
@@ -370,57 +328,50 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGa
                   const delay = (index + 1) * 60;
 
                   return (
-                    <Grid size={{ xs: 6, md: 4 }} key={index}>
-                      <ImageWrapper delay={delay}>
-                        <ImageContainer sx={{ height: { xs: '140px', md: '220px' } }}>
-                          <a
-                            href={highResImages[imageIndex]}
-                            className="glightbox-gallery"
-                            data-gallery="hotel-gallery"
-                            data-title={`${hotelName} - Image ${imageIndex + 1}`}
-                            data-description={`Image ${imageIndex + 1} of ${images.length}`}
-                            aria-label={
-                              showOverlay
-                                ? `View all ${images.length} photos`
-                                : `View ${hotelName} image ${imageIndex + 1} of ${images.length}`
-                            }
-                          >
+                    <div
+                      key={index}
+                      className="relative h-full w-full animate-[fadeIn_0.3s_ease_forwards] opacity-0"
+                      style={{ animationDelay: `${delay}ms` }}
+                    >
+                      <div className="group relative h-full w-full cursor-pointer overflow-hidden rounded-lg shadow-md transition-all duration-300 hover:shadow-lg">
+                        <a
+                          href={highResImages[imageIndex]}
+                          className="glightbox-gallery block h-full w-full"
+                          data-gallery="hotel-gallery"
+                          data-title={`${hotelName} - Image ${imageIndex + 1}`}
+                          data-description={`Image ${imageIndex + 1} of ${images.length}`}
+                          aria-label={
+                            showOverlay
+                              ? `View all ${images.length} photos`
+                              : `View ${hotelName} image ${imageIndex + 1} of ${images.length}`
+                          }
+                        >
+                          <div className="h-full w-full transition-transform duration-400 ease-in-out group-hover:scale-105">
                             <ImageWithLoading src={image} srcSet={srcSets[imageIndex]} alt={`${hotelName} - Image ${imageIndex + 1}`} />
-                          </a>
-                          {showOverlay && (
-                            <Chip
-                              icon={<Camera size={18} style={{ color: '#3f3f46', strokeWidth: 2 }} />}
-                              label={`+${remainingPhotos} photos`}
-                              sx={{
-                                position: 'absolute',
-                                bottom: 16,
-                                right: 16,
-                                backgroundColor: 'rgba(255, 255, 255, 0.8)',
-                                backdropFilter: 'blur(8px)',
-                                color: 'text.secondary',
-                                fontSize: '0.9rem',
-                                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
-                                pointerEvents: 'none',
-                                borderRadius: 3,
-                                zIndex: 5,
-                                '& .MuiChip-icon': {
-                                  color: 'text.secondary',
-                                },
-                              }}
-                            />
-                          )}
-                        </ImageContainer>
-                      </ImageWrapper>
-                    </Grid>
+                          </div>
+                        </a>
+                        {showOverlay && (
+                          <Badge
+                            variant="secondary"
+                            className="text-muted-foreground pointer-events-none absolute right-4 bottom-4 z-10 rounded-lg bg-background/80 px-1.5 text-sm shadow-md backdrop-blur-md"
+                          >
+                            <div className="mr-1">
+                              <Camera className="size-4.5 text-muted-foreground" strokeWidth={2} />
+                            </div>
+                            {`+${remainingPhotos} photos`}
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
                   );
                 })}
-              </Grid>
-            </Grid>
+              </div>
+            </div>
           )}
-        </Grid>
+        </div>
 
         {/* Remaining images are dynamically injected into lightbox on open to optimize initial DOM size */}
-      </Box>
+      </div>
     </>
   );
 });

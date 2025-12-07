@@ -24,7 +24,7 @@ export const BookingSummarySection: React.FC<BookingSummarySectionProps> = ({ pr
           borderRadius: 2,
           border: '1px solid',
           borderColor: 'divider',
-          backgroundColor: '#fafbfc',
+          backgroundColor: 'var(--muted)',
         }}
       >
         <Skeleton variant="text" width="40%" height={20} sx={{ mb: 2 }} />

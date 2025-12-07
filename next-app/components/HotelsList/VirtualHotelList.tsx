@@ -200,6 +200,12 @@ export const VirtualHotelList = memo(function VirtualHotelList({
   const virtualItems = rowVirtualizer.getVirtualItems();
   const totalSize = rowVirtualizer.getTotalSize();
 
+  // Extract paddingTop from sx prop
+  const paddingTop = sx?.paddingTop || 0;
+  const paddingTopValue = typeof paddingTop === 'object' ? paddingTop.xs || paddingTop.md || '0' : paddingTop;
+  const paddingTopPx =
+    typeof paddingTopValue === 'string' ? parseFloat(paddingTopValue.replace('rem', '')) * 16 || 0 : paddingTopValue || 0;
+
   if (hotels.length === 0) {
     return null;
   }
@@ -231,9 +237,10 @@ export const VirtualHotelList = memo(function VirtualHotelList({
     >
       <Box
         sx={{
-          height: `${totalSize}px`,
+          height: `${totalSize + paddingTopPx}px`,
           width: '100%',
           position: 'relative',
+          paddingTop: paddingTop || 0,
         }}
       >
         {virtualItems.map(virtualItem => (
@@ -246,7 +253,7 @@ export const VirtualHotelList = memo(function VirtualHotelList({
               top: 0,
               left: 0,
               width: '100%',
-              transform: `translate3d(0, ${virtualItem.start}px, 0)`,
+              transform: `translate3d(0, ${virtualItem.start + paddingTopPx}px, 0)`,
               willChange: 'transform',
             }}
           >
@@ -258,7 +265,7 @@ export const VirtualHotelList = memo(function VirtualHotelList({
           <Box
             sx={{
               position: 'absolute',
-              top: `${totalSize}px`,
+              top: `${totalSize + paddingTopPx}px`,
               left: 0,
               right: 0,
               display: 'flex',
@@ -280,7 +287,7 @@ export const VirtualHotelList = memo(function VirtualHotelList({
           <Box
             sx={{
               position: 'absolute',
-              top: `${totalSize}px`,
+              top: `${totalSize + paddingTopPx}px`,
               left: 0,
               right: 0,
               display: 'flex',

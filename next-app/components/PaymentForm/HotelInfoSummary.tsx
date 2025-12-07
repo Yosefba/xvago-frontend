@@ -92,7 +92,7 @@ export const HotelInfoSummary: React.FC<HotelInfoSummaryProps> = ({ hotel }) => 
                 precision={0.5}
                 size="small"
                 sx={{
-                  color: '#faaf00',
+                  color: 'orange',
                 }}
               />
               <Typography

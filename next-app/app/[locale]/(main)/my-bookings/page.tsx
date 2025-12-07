@@ -43,7 +43,7 @@ export default function MyBookingsPage() {
                   sx={{
                     fontSize: { xs: '1.75rem', md: '2rem' },
                     fontWeight: 700,
-                    color: '#18181b',
+                    color: 'text.primary',
                     mb: 1,
                   }}
                 >
@@ -52,7 +52,7 @@ export default function MyBookingsPage() {
                 <Typography
                   variant="body2"
                   sx={{
-                    color: '#71717a',
+                    color: 'text.secondary',
                     fontSize: '0.9375rem',
                   }}
                 >

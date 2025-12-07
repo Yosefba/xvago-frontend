@@ -58,15 +58,15 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({ roomsData, l
 export const RoomAvailabilitySkeleton: React.FC = () => {
   return (
     <div className="w-full">
-      <div className="mb-9 border-b border-zinc-200 pb-6">
+      <div className="mb-9 border-b border-border pb-6">
         <Skeleton className="mb-2 h-12 w-64 rounded-xl" />
         <Skeleton className="h-6 w-[350px] rounded-lg" />
       </div>
 
       {[1, 2, 3].map(i => (
-        <Card key={i} className="mb-6 overflow-hidden rounded-none border-[1.5px] border-zinc-200 shadow-sm md:mb-8 md:rounded-2xl">
+        <Card key={i} className="mb-6 overflow-hidden rounded-none border-[1.5px] border-border shadow-sm md:mb-8 md:rounded-2xl">
           <div className="grid grid-cols-1 gap-0 md:grid-cols-[300px_1fr]">
-            <Skeleton className="h-60 w-full flex-shrink-0 rounded-none md:h-[260px]" />
+            <Skeleton className="h-60 w-full shrink-0 rounded-none md:h-[260px]" />
             <div className="p-6 md:p-8">
               <Skeleton className="mb-5 h-9 w-[70%] rounded-xl" />
               <Skeleton className="mb-6 h-7 w-[45%] rounded-xl" />

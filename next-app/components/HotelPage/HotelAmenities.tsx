@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { Card, CardContent } from '@/components/ui/card';
 import { getAmenityIcon } from '../../utils/amenityIconMapping';
 
 interface AmenityGroup {
@@ -20,36 +19,32 @@ const HotelAmenities: React.FC<HotelAmenitiesProps> = ({ amenities, amenitiesRef
   }
 
   return (
-    <div ref={amenitiesRef}>
-      <Card className="border rounded-none md:rounded-lg transition-shadow duration-300 ease-in-out p-0">
-        <CardContent className="p-4 sm:p-6">
-          <h2 className="text-2xl font-bold mb-6 tracking-tight">All Amenities</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5 md:gap-6">
-            {amenities.map((group, groupIndex) => (
-              <div key={groupIndex} className="flex flex-col h-full">
-                <h6 className="font-bold text-xs mb-4 uppercase tracking-wider">{group.groupName}</h6>
-                <div className="flex flex-col gap-2">
-                  {group.features.map((feature, featureIndex) => {
-                    const Icon = getAmenityIcon(feature);
-                    return (
-                      <div
-                        key={featureIndex}
-                        className="flex items-center gap-2 text-muted-foreground text-sm font-medium transition-colors duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] cursor-default hover:text-primary group"
-                      >
-                        <div className="w-6 h-6 text-primary flex items-center justify-center flex-shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-110">
-                          <Icon className="w-5 h-5" />
-                        </div>
-                        <span className="text-sm font-medium">{feature}</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
+    <section ref={amenitiesRef} className="border-border bg-background/60 rounded-2xl border px-6 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-10">
+      <header className="mb-6">
+        <h2 className="text-foreground text-2xl leading-tight font-semibold tracking-tight sm:text-3xl">All Amenities</h2>
+      </header>
+
+      <div className="grid grid-cols-1 gap-y-8 sm:grid-cols-2 sm:gap-y-10 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-12">
+        {amenities.map((group, groupIndex) => (
+          <div key={groupIndex} className="space-y-5">
+            <h3 className="text-foreground text-xs font-semibold tracking-[0.2em] uppercase">{group.groupName}</h3>
+            <div className="space-y-3">
+              {group.features.map((feature, featureIndex) => {
+                const Icon = getAmenityIcon(feature);
+                return (
+                  <div key={featureIndex} className="text-foreground flex items-center gap-3 text-sm font-medium">
+                    <div className="text-primary bg-primary/10 flex h-7 w-7 items-center justify-center rounded-full">
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <span className="leading-relaxed">{feature}</span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
-        </CardContent>
-      </Card>
-    </div>
+        ))}
+      </div>
+    </section>
   );
 };
 

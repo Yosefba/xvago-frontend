@@ -13,26 +13,26 @@ const statusConfig = {
   thinking: {
     icon: Brain,
     defaultMessage: 'Thinking...',
-    colorClass: 'text-blue-600',
-    spinnerClass: 'border-blue-600',
+    colorClass: 'text-primary',
+    spinnerClass: 'border-primary',
   },
   searching: {
     icon: Search,
     defaultMessage: 'Searching...',
-    colorClass: 'text-green-600',
-    spinnerClass: 'border-green-600',
+    colorClass: 'text-primary',
+    spinnerClass: 'border-primary',
   },
   analyzing: {
     icon: BarChart3,
     defaultMessage: 'Analyzing results...',
-    colorClass: 'text-orange-600',
-    spinnerClass: 'border-orange-600',
+    colorClass: 'text-primary',
+    spinnerClass: 'border-primary',
   },
   processing: {
     icon: Settings,
     defaultMessage: 'Processing...',
-    colorClass: 'text-purple-600',
-    spinnerClass: 'border-purple-600',
+    colorClass: 'text-primary',
+    spinnerClass: 'border-primary',
   },
 };
 

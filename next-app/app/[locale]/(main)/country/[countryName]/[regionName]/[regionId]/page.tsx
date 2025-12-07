@@ -1,12 +1,12 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useCallback } from 'react';
 import { useParams } from 'next/navigation';
 import { Box, Container, Typography, CircularProgress, Alert } from '@mui/material';
 import { motion } from 'framer-motion';
-import { hotelsSearch, getSearchPage, HotelDto } from '@/lib/api/hotels';
-import { HotelList } from '@/components/Hotels/HotelList';
+import { HotelList } from '@/components/DialogButton/HotelList';
 import { useSearch } from '@/contexts/SearchContext';
+import { useRegionSearch } from '@/hooks/useRegionSearch';
 
 /**
  * RegionSearchPage displays hotel search results for a specific region
@@ -22,20 +22,39 @@ export default function RegionSearchPage() {
 
   const { getCheckInString, getCheckOutString, occupancy } = useSearch();
 
-  // State management
-  const [allHotels, setAllHotels] = useState<HotelDto[]>([]);
-  const [pagination, setPagination] = useState<{ page: number; pageSize: number; totalPages: number } | null>(null);
-  const [searchId, setSearchId] = useState<string>('');
-  const [loading, setLoading] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [totalHotels, setTotalHotels] = useState<number>();
+  const checkIn = getCheckInString();
+  const checkOut = getCheckOutString();
 
+  // Use the region search hook for all state management
+  const {
+    allHotels,
+    totalHotels,
+    loading,
+    loadingMore,
+    error,
+    hasMore,
+    searchId,
+    // Filter-related
+    filters,
+    updateFilter,
+    clearFilters,
+    hasFilters,
+    activeFilterCount,
+    availableFilters,
+    loadingFilters,
+    applyingFilters,
+    // Actions
+    loadMoreHotels,
+  } = useRegionSearch({
+    regionId: parseInt(regionId, 10),
+    regionName: decodeURIComponent(regionName),
+    checkIn: checkIn || '',
+    checkOut: checkOut || '',
+    guests: occupancy,
+  });
 
   // Calculate number of nights
   const calculateNights = useCallback((): number => {
-    const checkIn = getCheckInString();
-    const checkOut = getCheckOutString();
     if (!checkIn || !checkOut) return 1;
 
     const checkInDate = new Date(checkIn);
@@ -43,7 +62,7 @@ export default function RegionSearchPage() {
     const diffTime = Math.abs(checkOutDate.getTime() - checkInDate.getTime());
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     return diffDays || 1;
-  }, [getCheckInString, getCheckOutString]);
+  }, [checkIn, checkOut]);
 
   // Calculate total guests
   const getTotalGuests = useCallback((): number => {
@@ -51,78 +70,6 @@ export default function RegionSearchPage() {
       return total + room.adults + room.children.length;
     }, 0);
   }, [occupancy]);
-
-  // Initial search when component mounts or search params change
-  useEffect(() => {
-    const checkIn = getCheckInString();
-    const checkOut = getCheckOutString();
-
-    if (!regionId || !checkIn || !checkOut) {
-      setError('Missing required search parameters');
-      return;
-    }
-
-    let isMounted = true;
-    setLoading(true);
-    setError(null);
-
-    // Build search metadata with region_id
-    const searchMetadata = {
-      region_id: parseInt(regionId, 10),
-      region_name: decodeURIComponent(regionName),
-      check_in: checkIn,
-      check_out: checkOut,
-      guests: occupancy,
-    };
-
-    hotelsSearch(searchMetadata)
-      .then(result => {
-        if (isMounted) {
-          setAllHotels(result.hotels);
-          setPagination(result.pagination);
-          setSearchId(result.searchId);
-          setTotalHotels(result.total);
-        }
-      })
-      .catch(error => {
-        console.error('Failed to fetch hotels:', error);
-        if (isMounted) {
-          setError('Failed to load hotels. Please try again.');
-        }
-      })
-      .finally(() => {
-        if (isMounted) {
-          setLoading(false);
-        }
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, [regionId, regionName, getCheckInString, getCheckOutString, occupancy, calculateNights, getTotalGuests]);
-
-
-  // Load more hotels for infinite scroll
-  const loadMoreHotels = useCallback(async () => {
-    if (!searchId || !pagination || loadingMore) return;
-    if (pagination.page >= pagination.totalPages) return;
-
-    setLoadingMore(true);
-
-    try {
-      const nextPage = pagination.page + 1;
-      const result = await getSearchPage(searchId, nextPage, 20);
-
-      setAllHotels(prev => [...prev, ...result.hotels]);
-      setPagination(result.pagination);
-    } catch (error) {
-      console.error('Failed to load more hotels:', error);
-    } finally {
-      setLoadingMore(false);
-    }
-  }, [searchId, pagination, loadingMore]);
-
-  const hasMore = pagination ? pagination.page < pagination.totalPages : false;
 
   // Loading state
   if (loading) {
@@ -195,29 +142,26 @@ export default function RegionSearchPage() {
       }}
     >
       {/* Header */}
-      <Container maxWidth="xl" sx={{ pt: 4, pb: 2 }}>
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-          <Box>
-            <Typography variant="h4" component="h1" sx={{ fontWeight: 700, mb: 1 }}>
-              Hotels in {decodeURIComponent(regionName)}, {decodeURIComponent(countryName)}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {totalHotels} hotels found • {calculateNights()} {calculateNights() === 1 ? 'night' : 'nights'} • {getTotalGuests()}{' '}
-              {getTotalGuests() === 1 ? 'guest' : 'guests'}
-            </Typography>
-          </Box>
-        </motion.div>
-      </Container>
 
       {/* Hotel List with virtualization */}
-      <Box sx={{ flex: 1, overflow: 'hidden' }}>
+      <Box sx={{ flex: 1, overflow: 'hidden', position: 'relative' }}>
         <HotelList
           hotels={allHotels}
           onLoadMore={loadMoreHotels}
           hasMore={hasMore}
           isLoading={loadingMore}
+          initialLoading={loading}
           searchId={searchId}
           scrollKey={`region-${regionId}`}
+          // Filter props
+          filters={filters}
+          availableFilters={availableFilters}
+          loadingFilters={loadingFilters}
+          applyingFilters={applyingFilters}
+          activeFilterCount={activeFilterCount}
+          hasFilters={hasFilters}
+          onFilterChange={updateFilter}
+          onClearFilters={clearFilters}
         />
       </Box>
     </Box>

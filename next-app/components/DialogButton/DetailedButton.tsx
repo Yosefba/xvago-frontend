@@ -1,8 +1,11 @@
 'use client';
 
 import { memo, useMemo } from 'react';
-import { Box, Typography, ListItemButton, Divider, Skeleton, ListItemAvatar, Avatar, useTheme } from '@mui/material';
-import { ArrowForwardIos, HotelOutlined } from '@mui/icons-material';
+import { ChevronRight, Hotel } from 'lucide-react';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Separator } from '@/components/ui/separator';
+import { cn } from '@/lib/utils';
 
 export interface DetailedButtonProps {
   /** Full path of the image hosted by Hotelbeds */
@@ -29,202 +32,84 @@ export interface DetailedButtonProps {
  * - Smooth hover effects
  */
 export const DetailedButton = memo(function DetailedButton({ photoPath, onOpen, label, checkIn, checkOut }: DetailedButtonProps) {
-  const theme = useTheme();
-
   const imgSrc = useMemo(() => {
     if (!photoPath || photoPath.trim() === '') return null;
     return photoPath.replace('{size}', '320x175');
   }, [photoPath]);
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-      <ListItemButton
+    <div className="flex flex-col gap-2">
+      <button
         onClick={onOpen}
-        sx={{
-          borderRadius: { xs: 2, sm: 3 },
-          width: { xs: '100%', md: 500 },
-          border: `1px solid ${theme.palette.divider}`,
-          margin: theme.spacing(0.5, 0),
-          px: 0,
-          py: 0,
-          alignItems: 'stretch',
-          height: { xs: 100, sm: 110, md: 120 },
-          transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
-          bgcolor: theme.palette.background.paper,
-          boxShadow: 1,
-          '&:hover': {
-            boxShadow: 2,
-          },
-          '&:active': {
-            boxShadow: 1,
-          },
-          '&:focus-visible': {
-            outline: `2px solid ${theme.palette.primary.main}`,
-            outlineOffset: '2px',
-          },
-          overflow: 'hidden',
-        }}
+        className={cn(
+          'group border-border bg-background relative flex cursor-pointer items-stretch overflow-hidden rounded-lg border shadow-sm',
+          'transition-all duration-250 ease-in-out',
+          'hover:shadow-md active:shadow-sm',
+          'focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
+          'h-[100px] w-full sm:h-[110px] md:h-[120px] md:w-[500px]',
+          'my-2 overflow-hidden rounded-lg',
+        )}
       >
-        <ListItemAvatar
-          sx={{
-            minWidth: { xs: 80, sm: 100, md: 120 },
-            width: { xs: 80, sm: 100, md: 120 },
-            margin: 0,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            position: 'relative',
-          }}
+        {/* Image/Avatar Section */}
+        <div
+          className={cn(
+            'relative flex shrink-0 items-center justify-center',
+            'w-20 min-w-[80px] sm:w-[100px] sm:min-w-[100px] md:w-[120px] md:min-w-[120px]',
+          )}
         >
           {imgSrc ? (
-            <Avatar
-              variant="square"
-              src={imgSrc}
-              alt={label}
-              sx={{
-                width: '100%',
-                height: '100%',
-                borderRadius: { xs: '8px 0 0 8px', sm: '12px 0 0 12px' },
-                bgcolor: 'grey.100',
-                objectFit: 'cover',
-              }}
-            >
-              <HotelOutlined
-                sx={{
-                  fontSize: { xs: 36, sm: 44, md: 48 },
-                  color: 'grey.400',
-                }}
-              />
+            <Avatar key={imgSrc} className="h-full w-full rounded-none">
+              <AvatarImage src={imgSrc} alt={label} className="h-full w-full object-cover" key={imgSrc} />
+              <AvatarFallback className="bg-muted rounded-none">
+                <Hotel className="text-muted-foreground h-9 w-9 sm:h-11 sm:w-11 md:h-12 md:w-12" />
+              </AvatarFallback>
             </Avatar>
           ) : (
-            <Skeleton
-              variant="rectangular"
-              animation="wave"
-              sx={{
-                width: '100%',
-                height: '100%',
-                borderRadius: { xs: '8px 0 0 8px', sm: '12px 0 0 12px' },
-              }}
-            />
+            <Skeleton className="h-full w-full rounded-none" />
           )}
-        </ListItemAvatar>
+        </div>
 
-        <Box
-          sx={{
-            flexGrow: 1,
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            gap: { xs: 0.75, sm: 1 },
-            px: { xs: 1.5, sm: 2, md: 2.5 },
-            py: { xs: 1, sm: 1.5 },
-            minWidth: 0,
-          }}
-        >
-          <Typography
-            variant="subtitle1"
-            fontWeight={600}
-            sx={{
-              lineHeight: 1.3,
-              color: 'text.primary',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              display: '-webkit-box',
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: 'vertical',
-              fontSize: { xs: '0.875rem', sm: '0.95rem', md: '1rem' },
-            }}
+        {/* Content Section */}
+        <div className={cn('flex min-w-0 grow flex-col justify-center', 'gap-1.5 sm:gap-2', 'px-3 sm:px-4 md:px-5', 'py-2 sm:py-3')}>
+          <h3
+            className={cn(
+              'text-foreground leading-tight font-semibold',
+              'line-clamp-2 overflow-hidden text-ellipsis',
+              'text-sm sm:text-[0.95rem] md:text-base',
+            )}
           >
             {label}
-          </Typography>
+          </h3>
 
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.4 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-              <Typography
-                component="span"
-                variant="caption"
-                sx={{
-                  color: 'text.secondary',
-                  fontSize: { xs: '0.7rem', sm: '0.72rem', md: '0.75rem' },
-                  fontWeight: 500,
-                }}
-              >
-                Check-in:
-              </Typography>
-              <Typography
-                component="span"
-                variant="caption"
-                fontWeight={600}
-                sx={{
-                  color: 'text.primary',
-                  fontSize: { xs: '0.7rem', sm: '0.72rem', md: '0.75rem' },
-                }}
-              >
-                {checkIn}
-              </Typography>
-            </Box>
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-1">
+              <span className={cn('text-muted-foreground font-medium', 'text-[0.7rem] sm:text-[0.72rem] md:text-xs')}>Check-in:</span>
+              <span className={cn('text-foreground font-semibold', 'text-[0.7rem] sm:text-[0.72rem] md:text-xs')}>{checkIn}</span>
+            </div>
 
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-              <Typography
-                component="span"
-                variant="caption"
-                sx={{
-                  color: 'text.secondary',
-                  fontSize: { xs: '0.7rem', sm: '0.72rem', md: '0.75rem' },
-                  fontWeight: 500,
-                }}
-              >
-                Check-out:
-              </Typography>
-              <Typography
-                component="span"
-                variant="caption"
-                fontWeight={600}
-                sx={{
-                  color: 'text.primary',
-                  fontSize: { xs: '0.7rem', sm: '0.72rem', md: '0.75rem' },
-                }}
-              >
-                {checkOut}
-              </Typography>
-            </Box>
-          </Box>
-        </Box>
+            <div className="flex items-center gap-1">
+              <span className={cn('text-muted-foreground font-medium', 'text-[0.7rem] sm:text-[0.72rem] md:text-xs')}>Check-out:</span>
+              <span className={cn('text-foreground font-semibold', 'text-[0.7rem] sm:text-[0.72rem] md:text-xs')}>{checkOut}</span>
+            </div>
+          </div>
+        </div>
 
-        <Divider
-          orientation="vertical"
-          flexItem
-          sx={{
-            mx: { xs: 0.5, sm: 1 },
-            my: { xs: 1.5, sm: 2 },
-            borderColor: theme.palette.divider,
-            display: { xs: 'none', sm: 'block' },
-            opacity: 0.6,
-          }}
-        />
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            px: { xs: 1.5, sm: 2 },
-            color: 'text.secondary',
-            transition: 'color 0.2s ease',
-            '.MuiListItemButton-root:hover &': {
-              color: 'primary.main',
-            },
-          }}
+        {/* Vertical Divider */}
+        <Separator orientation="vertical" className={cn('mx-1 my-3 opacity-60 sm:mx-2 sm:my-4', 'hidden sm:block')} />
+
+        {/* Arrow Icon */}
+        <div
+          className={cn(
+            'flex items-center px-3 sm:px-4',
+            'text-muted-foreground transition-colors duration-200',
+            'group-hover:text-primary',
+          )}
         >
-          <ArrowForwardIos
-            sx={{
-              fontSize: { xs: 16, sm: 18 },
-              transition: 'transform 0.2s ease',
-              '.MuiListItemButton-root:hover &': {
-                transform: 'translateX(2px)',
-              },
-            }}
+          <ChevronRight
+            className={cn('h-4 w-4 sm:h-[18px] sm:w-[18px]', 'transition-transform duration-200', 'group-hover:translate-x-0.5')}
           />
-        </Box>
-      </ListItemButton>
-    </Box>
+        </div>
+      </button>
+    </div>
   );
 });

@@ -1,6 +1,6 @@
 'use client';
 import { MessageCirclePlus, MoreVertical, Trash2, Edit3, Pin, PinOff, XCircle, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -149,92 +149,101 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
     const isSelected = selectedChat?.id === chat?.id;
     const isMenuOpen = openMenuChatId === chat?.id;
 
-    const chatRow = (
-      <button
+    const handleChatRowClick = () => {
+      selectChat(chat);
+      onChatSelect?.();
+    };
+
+    const handleChatRowKeyDown = (e: React.KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handleChatRowClick();
+      }
+    };
+
+    const chatRow = isExpanded && (
+      <div
         key={chat?.id}
-        type="button"
-        onClick={() => {
-          selectChat(chat);
-          onChatSelect?.();
-        }}
+        role="button"
+        tabIndex={0}
+        onClick={handleChatRowClick}
+        onKeyDown={handleChatRowKeyDown}
         onContextMenu={e => handleOpenMenu(e, chat?.id)}
         aria-selected={isSelected}
-        className={`group hover:bg-accent m relative flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left transition-colors focus-visible:outline-none ${isSelected ? 'bg-accent' : ''} `}
+        className={`group hover:bg-accent focus-visible:ring-ring relative flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none ${isSelected ? 'bg-accent' : ''} `}
       >
         {/* Text ------------------------------------------------------ */}
         <div className="w-0 min-w-0 flex-1 overflow-hidden">
-          <p className="text-foreground truncate text-sm font-medium">{chat?.title || t('chatList.untitledChat')}</p>
+          <p className="text-secondary-foreground truncate text-sm font-medium">{chat?.title || t('chatList.untitledChat')}</p>
           <p className="text-muted-foreground text-xs">{formatDate(chat?.finishedAt)}</p>
         </div>
 
         {/* Context menu icon – visible on hover or when selected */}
-        {isExpanded && (
-          <div className="absolute top-1/2 right-2 flex -translate-y-1/2 items-center">
-            <DropdownMenu open={isMenuOpen} onOpenChange={open => setOpenMenuChatId(open ? chat?.id : null)}>
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <DropdownMenuTrigger asChild>
-                      <div className="relative flex items-center">
-                        {/* Gradient fade overlay - extends from left and covers button area */}
-                        <div
-                          className={`absolute -left-12 h-full w-20 bg-linear-to-r from-transparent ${isSelected ? 'to-accent' : 'to-background group-hover:to-accent'} pointer-events-none transition-opacity duration-200 ${isSelected || isMenuOpen ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} `}
-                        />
+        <div className="absolute top-1/2 right-2 flex -translate-y-1/2 items-center">
+          <DropdownMenu open={isMenuOpen} onOpenChange={open => setOpenMenuChatId(open ? chat?.id : null)}>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <DropdownMenuTrigger asChild>
+                    <div className="relative flex items-center">
+                      {/* Gradient fade overlay - extends from left and covers button area */}
+                      <div
+                        className={`absolute -left-12 h-full w-20 bg-linear-to-r from-transparent ${isSelected ? 'to-accent' : 'to-background group-hover:to-accent'} pointer-events-none transition-opacity duration-200 ${isSelected || isMenuOpen ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} `}
+                      />
 
-                        <Button
-                          variant="secondary"
-                          size="icon"
-                          className={`chat-menu-button relative z-10 h-8 w-8 rounded-full transition-all hover:bg-gray-200 ${isSelected || isMenuOpen ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} `}
-                          onClick={e => {
-                            e.stopPropagation();
-                          }}
-                        >
-                          <MoreVertical className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </DropdownMenuTrigger>
-                  </TooltipTrigger>
-                  <TooltipContent side="right">
-                    <p>{t('chatList.moreOptions')}</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-              <DropdownMenuContent align="end" className="w-36" onClick={e => e.stopPropagation()}>
-                <DropdownMenuItem
-                  onClick={e => {
-                    e.stopPropagation();
-                    handleRenameChat(chat?.id);
-                  }}
-                >
-                  <Edit3 className="h-4 w-4" />
-                  <span className="text-sm font-medium">{t('chatList.contextMenu.rename')}</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={e => {
-                    e.stopPropagation();
-                    handlePinChat(chat?.id);
-                  }}
-                >
-                  {chat?.isPinned ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}
-                  <span className="text-sm font-medium">
-                    {chat?.isPinned ? t('chatList.contextMenu.unpin') : t('chatList.contextMenu.pin')}
-                  </span>
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  variant="destructive"
-                  onClick={e => {
-                    e.stopPropagation();
-                    handleDeleteChat(chat?.id);
-                  }}
-                >
-                  <Trash2 className="h-4 w-4" />
-                  <span className="text-sm font-medium">{t('chatList.contextMenu.delete')}</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        )}
-      </button>
+                      <Button
+                        variant="secondary"
+                        size="icon"
+                        className={`chat-menu-button relative z-10 h-8 w-8 rounded-full transition-all ${isSelected || isMenuOpen ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} `}
+                        onClick={e => {
+                          e.stopPropagation();
+                        }}
+                      >
+                        <MoreVertical className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </DropdownMenuTrigger>
+                </TooltipTrigger>
+                <TooltipContent side="right">
+                  <p>{t('chatList.moreOptions')}</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+            <DropdownMenuContent align="end" className="w-36" onClick={e => e.stopPropagation()}>
+              <DropdownMenuItem
+                onClick={e => {
+                  e.stopPropagation();
+                  handleRenameChat(chat?.id);
+                }}
+              >
+                <Edit3 className="h-4 w-4" />
+                <span className="text-sm font-medium">{t('chatList.contextMenu.rename')}</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={e => {
+                  e.stopPropagation();
+                  handlePinChat(chat?.id);
+                }}
+              >
+                {chat?.isPinned ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}
+                <span className="text-sm font-medium">
+                  {chat?.isPinned ? t('chatList.contextMenu.unpin') : t('chatList.contextMenu.pin')}
+                </span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                variant="destructive"
+                onClick={e => {
+                  e.stopPropagation();
+                  handleDeleteChat(chat?.id);
+                }}
+              >
+                <Trash2 className="h-4 w-4" />
+                <span className="text-sm font-medium">{t('chatList.contextMenu.delete')}</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
     );
 
     return chatRow;
@@ -245,22 +254,17 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
    * ------------------------------------------------------------- */
   return (
     <div className="flex min-h-0 w-full flex-1 flex-col overflow-visible rounded-none bg-inherit shadow-none">
-      {/* -------------------------------------------------
-       *   Header – title + New‑chat button
-       * ------------------------------------------------- */}
-      <div className="flex items-center justify-end pr-3">
-        <Button
-          onClick={deselectChat}
-          variant="outline"
-          className="border-border h-10 w-full cursor-pointer rounded-xl bg-gray-200 transition-all duration-200 ease-in-out hover:bg-gray-300"
-        >
-          <span className="text-foreground flex items-center gap-1.5 text-sm font-semibold">
-            <MessageCirclePlus size={18} />
-            {t('chatList.newChat')}
-          </span>
-        </Button>
-      </div>
-      <ScrollArea className="mt-4 -mr-3 flex flex-1 flex-col overflow-y-hidden">
+      {isExpanded && (
+        <div className="flex items-center justify-end">
+          <Button onClick={deselectChat} variant="secondary" className="h-10 w-full rounded-xl border shadow-sm">
+            <span className="flex items-center gap-1.5 text-sm font-semibold">
+              <MessageCirclePlus size={18} />
+              {t('chatList.newChat')}
+            </span>
+          </Button>
+        </div>
+      )}
+      <ScrollArea className="mt-4 -mr-3 flex flex-1 flex-col overflow-y-hidden pr-3">
         {chats?.length ? (
           <>
             {/* Pinned section */}
@@ -302,7 +306,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
             <AlertDescription className="text-sm">{error}</AlertDescription>
             <button
               onClick={() => setShowErrorSnack(false)}
-              className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1.5 opacity-70 transition-opacity hover:bg-white/10 hover:opacity-100"
+              className="hover:bg-accent absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1.5 opacity-70 transition-opacity hover:opacity-100"
               aria-label="Close"
             >
               <X className="h-4 w-4" />
@@ -322,7 +326,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel onClick={() => setDeleteConfirmOpen(false)}>{t('chatList.deleteDialog.cancel')}</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+            <AlertDialogAction onClick={confirmDelete} className={buttonVariants({ variant: 'destructive' })}>
               {t('chatList.deleteDialog.confirm')}
             </AlertDialogAction>
           </AlertDialogFooter>

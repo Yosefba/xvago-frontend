@@ -1,9 +1,9 @@
 'use client';
 
-import React from 'react';
-import { Box, useMediaQuery, useTheme } from '@mui/material';
+import React, { useState, useEffect } from 'react';
 import { ResponsiveSidebar } from '../../../components/Sidebar/Sidebar';
 import { useSidebarState } from '../../../hooks/useSidebarState';
+import { useMediaQuery } from '../../../hooks/useMediaQuery';
 
 interface MainLayoutProps {
   children: React.ReactNode;
@@ -12,74 +12,40 @@ interface MainLayoutProps {
 
 export default function MainLayout({ children, hotel }: MainLayoutProps) {
   const [isExpanded, setIsExpanded] = useSidebarState(false);
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const [mounted, setMounted] = useState(false);
 
-  const marginLeft = isMobile ? '0' : isExpanded ? '260px' : '0';
+  // Use custom useMediaQuery hook which handles SSR properly (starts with false)
+  // Match the breakpoint used in TopBar (639px = sm - 1)
+  const isMobile = useMediaQuery('(max-width: 639px)');
+
+  // Prevent hydration mismatch by only applying margin after mount
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Only apply margin after component is mounted and not on mobile
+  const shouldApplyMargin = mounted && !isMobile && isExpanded;
 
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        overflow: 'hidden',
-      }}
-    >
-      <Box sx={{ flex: 1, display: 'flex', alignItems: 'stretch', minHeight: 0 }}>
-        <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'row', minWidth: 0 }}>
-          <Box
-            sx={{
-              flex: 1,
-              flexDirection: 'column',
-              display: 'flex',
-              bgcolor: t => t.palette.background.paper,
-              marginLeft,
-              position: 'relative',
-              maxWidth: '100%',
-              transition: 'margin-left 300ms cubic-bezier(0,0,0.2,1) 0ms',
-              minHeight: 0,
-            }}
+    <div className="absolute inset-0 flex flex-col overflow-hidden">
+      <div className="flex min-h-0 flex-1 items-stretch">
+        <div className="flex min-w-0 grow flex-row">
+          <div
+            className={`bg-background relative flex min-h-0 max-w-full flex-1 flex-col transition-[margin-left] duration-300 ease-out ${
+              shouldApplyMargin ? 'ml-[260px]' : 'ml-0'
+            }`}
           >
             <ResponsiveSidebar isExpanded={isExpanded} setIsExpanded={setIsExpanded} />
-            <Box
-              sx={{
-                flex: 1,
-                display: 'flex',
-                flexDirection: 'column',
-                minHeight: 0,
-                overflow: 'hidden',
-                mt: 8,
-              }}
-            >
-              {children}
-            </Box>
+            <div className="mt-16 flex min-h-0 flex-1 flex-col overflow-hidden">{children}</div>
             {/* Parallel route for hotel overlay */}
             {/* {hotel && (
-              <Box
-                sx={{
-                  position: 'absolute',
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  zIndex: 1200,
-                  bgcolor: 'rgba(0, 0, 0, 0.5)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
+              <div className="absolute inset-0 z-[1200] flex items-center justify-center bg-black/50">
                 {hotel}
-              </Box>
+              </div>
             )} */}
-          </Box>
-        </Box>
-      </Box>
-    </Box>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

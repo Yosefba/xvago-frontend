@@ -1,8 +1,9 @@
-import { memo, useState } from 'react';
+'use client';
+
+import { memo, useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Drawer } from 'vaul';
-import { Box, Typography, Button, Badge, IconButton, Divider, Fab } from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
-import ClearIcon from '@mui/icons-material/Clear';
+import { X, Filter, Trash2 } from 'lucide-react';
 import { HotelFilters, AvailableFilters } from '@/types/searchResultDto';
 import { HotelNameFilter } from './HotelNameFilter';
 import { PriceRangeFilter } from './PriceRangeFilter';
@@ -11,7 +12,10 @@ import { PropertyTypeFilter } from './PropertyTypeFilter';
 import { MealPlanFilter } from './MealPlanFilter';
 import { AmenitiesFilter } from './AmenitiesFilter';
 import { FreeCancellationFilter } from './FreeCancellationFilter';
-import { Filter } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import { cn } from '@/lib/utils';
 
 interface MobileFilterDrawerProps {
   filters: HotelFilters;
@@ -35,32 +39,52 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
   onClearFilters,
 }: MobileFilterDrawerProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  // Ensure we're in the browser before rendering portal
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const floatingButton = (
+    <Button
+      aria-label="filters"
+      onClick={() => setIsOpen(true)}
+      size="icon"
+      variant={'secondary'}
+      className={cn(
+        'fixed right-4 bottom-4 z-[1300]',
+        'h-14 w-14 rounded-full',
+        'border border-border bg-background/80 backdrop-blur-md',
+        'shadow-xs hover:shadow-md',
+        'transition-all duration-200 ease-in-out',
+        'hover:text-foreground',
+      )}
+    >
+      <div className="relative">
+        <Filter className="size-5" />
+        {activeFilterCount > 0 && (
+          <Badge
+            variant="default"
+            className={cn(
+              'absolute -top-2 -right-2',
+              'h-2 w-2 p-1',
+              'flex items-center justify-center',
+              'text-[8px] font-semibold',
+              'rounded-full',
+            )}
+          >
+            {activeFilterCount}
+          </Badge>
+        )}
+      </div>
+    </Button>
+  );
 
   return (
     <>
-      {/* Floating Action Button */}
-      <Fab
-        aria-label="filters"
-        onClick={() => setIsOpen(true)}
-        sx={{
-          backgroundColor: 'rgba(255, 255, 255, 0.85)',
-          backdropFilter: 'blur(8px)',
-          border: t => `1px solid ${t.palette.grey[200]}`,
-          position: 'fixed',
-          bottom: 16,
-          right: 16,
-          zIndex: 1300,
-          transition: 'all 0.2s ease-in-out',
-          boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
-          '&:hover': {
-            boxShadow: '0 12px 40px rgba(0, 0, 0, 0.16)',
-          },
-        }}
-      >
-        <Badge badgeContent={activeFilterCount} color="error">
-          <Filter />
-        </Badge>
-      </Fab>
+      {/* Floating Action Button - rendered via portal to escape overflow containers */}
+      {mounted && typeof window !== 'undefined' && createPortal(floatingButton, document.body)}
 
       {/* Drawer */}
       <Drawer.Root open={isOpen} onOpenChange={setIsOpen} dismissible shouldScaleBackground autoFocus>
@@ -86,7 +110,7 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
               maxHeight: '90vh',
               display: 'flex',
               flexDirection: 'column',
-              backgroundColor: '#ffffff',
+              backgroundColor: 'var(--background)',
               borderTopLeftRadius: '20px',
               borderTopRightRadius: '20px',
               zIndex: 1500,
@@ -94,125 +118,69 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
             }}
           >
             {/* Drag Handle */}
-            <Box
-              sx={{
-                display: 'flex',
-                justifyContent: 'center',
-                pt: 1.5,
-                pb: 1,
-                cursor: 'grab',
-                '&:active': {
-                  cursor: 'grabbing',
-                },
-              }}
-            >
-              <Box
-                sx={{
-                  width: 40,
-                  height: 4,
-                  borderRadius: 2,
-                  bgcolor: 'rgba(0, 0, 0, 0.12)',
-                }}
-              />
-            </Box>
+            <div className="flex cursor-grab justify-center pt-6 pb-4 active:cursor-grabbing">
+              <div className="h-1 w-10 rounded-full bg-black/12" />
+            </div>
 
             {/* Header */}
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                px: 3,
-                pb: 2,
-                borderBottom: '1px solid',
-                borderColor: 'divider',
-              }}
-            >
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                <Filter />
+            <div className="border-border flex items-center justify-between border-b px-6 pb-4">
+              <div className="flex items-center gap-3">
+                <Filter className="h-5 w-5" />
                 <Drawer.Title asChild>
-                  <Typography variant="h6" fontWeight={600}>
-                    Filters
-                  </Typography>
+                  <h2 className="text-lg font-semibold">Filters</h2>
                 </Drawer.Title>
                 {activeFilterCount > 0 && (
-                  <Badge
-                    badgeContent={activeFilterCount}
-                    color="primary"
-                    sx={{
-                      '& .MuiBadge-badge': {
-                        position: 'relative',
-                        transform: 'none',
-                      },
-                    }}
-                  />
+                  <Badge variant="default" className="relative transform-none">
+                    {activeFilterCount}
+                  </Badge>
                 )}
-              </Box>
+              </div>
 
-              <Box sx={{ display: 'flex', gap: 1 }}>
+              <div className="flex gap-2">
                 {hasFilters && (
                   <Button
-                    size="small"
+                    size="sm"
+                    variant="ghost"
                     onClick={onClearFilters}
-                    startIcon={<ClearIcon />}
-                    sx={{
-                      color: 'text.secondary',
-                      '&:hover': {
-                        bgcolor: 'action.hover',
-                      },
-                    }}
+                    className="text-muted-foreground hover:text-foreground hover:bg-accent"
                   >
+                    <Trash2 className="mr-2 h-4 w-4" />
                     Clear
                   </Button>
                 )}
-                <IconButton
-                  size="small"
+                <Button
+                  size="icon"
+                  variant="ghost"
                   onClick={() => setIsOpen(false)}
-                  sx={{
-                    color: 'text.secondary',
-                  }}
+                  className="text-muted-foreground hover:text-foreground hover:bg-accent"
                 >
-                  <CloseIcon />
-                </IconButton>
-              </Box>
-            </Box>
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
 
             {/* Scrollable Filter Content */}
-            <Box
-              sx={{
-                flex: 1,
-                overflowY: 'auto',
-                px: 3,
-                py: 2,
-                // Smooth scrolling
-                WebkitOverflowScrolling: 'touch',
-                // Hide scrollbar but keep functionality
-                '&::-webkit-scrollbar': {
-                  width: '6px',
-                },
-                '&::-webkit-scrollbar-track': {
-                  bgcolor: 'transparent',
-                },
-                '&::-webkit-scrollbar-thumb': {
-                  bgcolor: 'rgba(0, 0, 0, 0.12)',
-                  borderRadius: '3px',
-                  '&:hover': {
-                    bgcolor: 'rgba(0, 0, 0, 0.18)',
-                  },
-                },
-              }}
+            <div
+              className={cn(
+                'flex-1 overflow-y-auto overscroll-contain px-6 py-4',
+                '[&::-webkit-scrollbar]:w-1.5',
+                '[&::-webkit-scrollbar-track]:bg-transparent',
+                '[&::-webkit-scrollbar-thumb]:rounded-sm [&::-webkit-scrollbar-thumb]:bg-black/12',
+                '[&::-webkit-scrollbar-thumb]:hover:bg-black/18',
+              )}
+              style={{ WebkitOverflowScrolling: 'touch' }}
             >
               {availableFilters ? (
                 <>
                   {/* Hotel Name Search */}
                   <HotelNameFilter filters={filters} onFilterChange={onFilterChange} />
-                  <Divider sx={{ my: 3 }} />
+                  <Separator className="my-6" />
 
                   {/* Property Type */}
                   {availableFilters.kinds.length > 0 && (
                     <>
                       <PropertyTypeFilter filters={filters} availableKinds={availableFilters.kinds} onFilterChange={onFilterChange} />
-                      <Divider sx={{ my: 3 }} />
+                      <Separator className="my-6" />
                     </>
                   )}
 
@@ -220,7 +188,7 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
                   {availableFilters.starRatings.length > 0 && (
                     <>
                       <StarRatingFilter filters={filters} availableRatings={availableFilters.starRatings} onFilterChange={onFilterChange} />
-                      <Divider sx={{ my: 3 }} />
+                      <Separator className="my-6" />
                     </>
                   )}
 
@@ -233,19 +201,19 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
                         maxPrice={availableFilters.priceRange.max}
                         onFilterChange={onFilterChange}
                       />
-                      <Divider sx={{ my: 3 }} />
+                      <Separator className="my-6" />
                     </>
                   )}
 
                   {/* Free Cancellation */}
                   <FreeCancellationFilter filters={filters} onFilterChange={onFilterChange} />
-                  <Divider sx={{ my: 3 }} />
+                  <Separator className="my-6" />
 
                   {/* Meal Plans */}
                   {availableFilters.mealPlans.length > 0 && (
                     <>
                       <MealPlanFilter filters={filters} availableMealPlans={availableFilters.mealPlans} onFilterChange={onFilterChange} />
-                      <Divider sx={{ my: 3 }} />
+                      <Separator className="my-6" />
                     </>
                   )}
 
@@ -257,47 +225,27 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
                   )}
                 </>
               ) : (
-                <Box sx={{ textAlign: 'center', py: 8 }}>
-                  <Typography variant="body2" color="text.secondary">
-                    No filters available
-                  </Typography>
-                </Box>
+                <div className="py-16 text-center">
+                  <p className="text-muted-foreground text-sm">No filters available</p>
+                </div>
               )}
 
               {/* Bottom padding for safe scrolling */}
-              <Box sx={{ height: 24 }} />
-            </Box>
+              <div className="h-6" />
+            </div>
 
             {/* Footer with Apply Button */}
-            <Box
-              sx={{
-                borderTop: '1px solid',
-                borderColor: 'divider',
-                p: 2,
-                bgcolor: 'background.paper',
-                boxShadow: '0 -4px 12px rgba(0, 0, 0, 0.05)',
-              }}
-            >
+            <div className="border-border bg-background border-t p-4 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
               <Button
-                fullWidth
-                variant="contained"
-                size="large"
+                className="h-12 w-full rounded-lg text-base font-semibold shadow-none hover:shadow-none"
+                variant="default"
+                size="lg"
                 onClick={() => setIsOpen(false)}
                 disabled={applyingFilters}
-                sx={{
-                  borderRadius: 2,
-                  py: 1.5,
-                  textTransform: 'none',
-                  fontWeight: 600,
-                  boxShadow: 'none',
-                  '&:hover': {
-                    boxShadow: 'none',
-                  },
-                }}
               >
                 {applyingFilters ? 'Applying...' : `Show Results${activeFilterCount > 0 ? ` (${activeFilterCount} active)` : ''}`}
               </Button>
-            </Box>
+            </div>
           </Drawer.Content>
         </Drawer.Portal>
       </Drawer.Root>

@@ -1,6 +1,5 @@
 'use client';
 
-import { Box } from '@mui/material';
 import { useState, useCallback, useRef, memo } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { chatApi } from '../../lib/api/chat';
@@ -310,21 +309,10 @@ export const MessageInput: React.FC = memo(() => {
   }, [recordingState, stopRecording, startRecording, handleVoiceSend]);
 
   return (
-    <Box
-      sx={{
-        width: '100%',
-        position: 'relative',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: chatId ? 'flex-end' : 'center',
-        flex: chatId ? '0 0 auto' : 1,
-        px: { xs: 1, sm: 3, md: 4 },
-        pb: chatId ? { xs: 2, sm: 2.5, md: 3 } : 0,
-        bgcolor: 'transparent',
-      }}
+    <div
+      className={`relative flex w-full justify-center ${chatId ? 'items-end' : 'items-center'} ${chatId ? 'flex-none' : 'flex-1'} px-1 sm:px-3 md:px-4 ${chatId ? 'pb-2 sm:pb-2.5 md:pb-3' : 'pb-0'} bg-transparent`}
     >
-      <Box
-        component={motion.div}
+      <motion.div
         layout
         transition={{
           type: 'spring',
@@ -332,26 +320,7 @@ export const MessageInput: React.FC = memo(() => {
           stiffness: 400,
           mass: 1,
         }}
-        sx={{
-          overflow: 'hidden',
-          width: '100%',
-          maxWidth: '600px',
-          position: 'relative',
-          display: 'flex',
-          flexDirection: 'column',
-          borderRadius: 8,
-          boxShadow: 3,
-          backgroundColor: theme => theme.palette.background.paper,
-          border: t => `1px solid ${t.palette.divider}`,
-          transition: 'border-color 0.2s ease',
-          '&:hover': {
-            borderColor: 'rgba(0, 0, 0, 0.15)',
-          },
-          '&:focus-within': {
-            borderColor: 'rgba(0, 0, 0, 0.2)',
-          },
-          bgcolor: 'transparent',
-        }}
+        className="bg-card hover:border-border/80 focus-within:border-border relative flex w-full max-w-[600px] flex-col overflow-hidden rounded-3xl border shadow-md transition-colors"
       >
         {/* Input Area - Always visible */}
         <TextInputView text={text} sending={sending} onTextChange={setText} onKeyDown={handleKeyDown} />
@@ -374,8 +343,8 @@ export const MessageInput: React.FC = memo(() => {
             />
           )}
         </AnimatePresence>
-      </Box>
-    </Box>
+      </motion.div>
+    </div>
   );
 });
 

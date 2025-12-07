@@ -1,8 +1,7 @@
 'use client';
 
-import { IconButton, Box, Typography } from '@mui/material';
 import { motion } from 'framer-motion';
-import CloseIcon from '@mui/icons-material/Close';
+import { X } from 'lucide-react';
 import { ArrowUp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -22,17 +21,8 @@ export const RecordingView: React.FC<RecordingViewProps> = ({ recordingDuration,
   };
 
   return (
-    <motion.div key="recording" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ width: '100%' }}>
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: { xs: 0.75, sm: 1 },
-          px: { xs: 1.5, sm: 1.5 },
-          pb: 1,
-          minHeight: 56,
-        }}
-      >
+    <motion.div key="recording" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="w-full">
+      <div className="flex min-h-14 items-center gap-0.75 px-1.5 pb-1 sm:gap-1">
         {/* Cancel Button */}
         <motion.div
           initial={{ scale: 0, opacity: 0 }}
@@ -47,40 +37,26 @@ export const RecordingView: React.FC<RecordingViewProps> = ({ recordingDuration,
             },
           }}
         >
-          <IconButton
+          <button
             onClick={onCancel}
-            size="small"
-            sx={{
-              borderRadius: '50%',
-              color: 'text.secondary',
-              transition: 'background-color 0.2s ease',
-            }}
+            className="text-muted-foreground hover:bg-accent rounded-full p-2 transition-colors"
             aria-label={t('messageInput.cancelRecording')}
           >
-            <CloseIcon sx={{ width: 20, height: 20 }} />
-          </IconButton>
+            <X className="h-5 w-5" />
+          </button>
         </motion.div>
 
         {/* Recording Waveform Indicator */}
-        <Box
-          component={motion.div}
+        <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.1 }}
-          sx={{
-            flex: 1,
-            display: 'flex',
-            alignItems: 'center',
-            gap: { xs: '4px', sm: '6px' },
-            px: 0.5,
-            overflow: 'hidden',
-          }}
+          className="flex flex-1 items-center gap-1 overflow-hidden px-0.5 sm:gap-1.5"
         >
           {/* Responsive waveform bars - fewer on mobile */}
           {[...Array(30)].map((_, i) => (
-            <Box
+            <motion.div
               key={i}
-              component={motion.div}
               animate={{
                 height: [8, Math.random() * 24 + 8, 8],
               }}
@@ -90,31 +66,13 @@ export const RecordingView: React.FC<RecordingViewProps> = ({ recordingDuration,
                 delay: i * 0.05,
                 ease: 'easeInOut',
               }}
-              sx={{
-                width: '3px',
-                height: 8,
-                backgroundColor: '#ef4444',
-                borderRadius: '9999px',
-                display: {
-                  xs: i >= 10 ? 'none' : 'block',
-                  sm: i >= 15 ? 'none' : 'block',
-                  md: 'block',
-                },
-              }}
+              className={`bg-destructive h-2 w-[3px] rounded-full ${i >= 10 ? 'xs:block hidden' : ''} ${i >= 15 ? 'hidden sm:block' : ''} md:block`}
             />
           ))}
-          <Typography
-            sx={{
-              ml: { xs: 0.5, sm: 1 },
-              fontSize: { xs: '0.8125rem', sm: '0.875rem' },
-              color: 'text.secondary',
-              minWidth: { xs: 35, sm: 40 },
-              flexShrink: 0,
-            }}
-          >
+          <span className="text-muted-foreground ml-0.5 min-w-[35px] shrink-0 text-xs sm:ml-1 sm:min-w-[40px] sm:text-sm">
             {formatDuration(recordingDuration)}
-          </Typography>
-        </Box>
+          </span>
+        </motion.div>
 
         {/* Send Button */}
         <motion.div
@@ -130,25 +88,15 @@ export const RecordingView: React.FC<RecordingViewProps> = ({ recordingDuration,
             },
           }}
         >
-          <IconButton
+          <button
             onClick={onSend}
-            size="small"
-            sx={{
-              p: 1.25,
-              borderRadius: '50%',
-              backgroundColor: t => t.palette.primary.main,
-              color: 'white',
-              transition: 'all 0.2s ease',
-              ':hover': {
-                backgroundColor: t => t.palette.primary.dark,
-              },
-            }}
+            className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full p-3 transition-colors"
             aria-label={t('messageInput.sendVoiceMessage')}
           >
-            <ArrowUp size={20} />
-          </IconButton>
+            <ArrowUp className="h-5 w-5" />
+          </button>
         </motion.div>
-      </Box>
+      </div>
     </motion.div>
   );
 };

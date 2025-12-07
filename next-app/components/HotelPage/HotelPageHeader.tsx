@@ -1,8 +1,10 @@
 'use client';
 
-import { useState } from 'react';
-import { Box, Typography, Chip, IconButton, Button, Tooltip, Skeleton } from '@mui/material';
-import { Star, Info } from '@mui/icons-material';
+import { Star } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 
 interface HotelCardProps {
   name: string;
@@ -18,6 +20,7 @@ interface HotelCardProps {
   onShowRooms?: () => void;
   isLoading?: boolean;
   isPriceLoading?: boolean;
+  totalNights?: number;
 }
 
 const HotelPageHeader: React.FC<HotelCardProps> = ({
@@ -25,18 +28,21 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
   address,
   rating,
   isEcoCertified = false,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   distanceFromCenter,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   distanceFromLandmark,
   priceFrom,
   currency = 'EUR',
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   loyaltyPoints,
   onShowMap,
   onShowRooms,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   isLoading = false,
   isPriceLoading = false,
+  totalNights = 1,
 }) => {
-  const [isHovered, setIsHovered] = useState(false);
-
   const getCurrencySymbol = (currencyCode: string) => {
     const symbols: Record<string, string> = {
       EUR: '€',
@@ -60,258 +66,84 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
   };
 
   return (
-    <Box
-      component="article"
+    <article
       aria-label={`Hotel: ${name}`}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      sx={{
-        position: 'relative',
-        borderRadius: { xs: 6, md: 3 },
-        display: 'flex',
-        flexDirection: { xs: 'column', md: 'row' },
-        justifyContent: 'space-between',
-        alignItems: { xs: 'stretch', md: 'center' },
-        padding: { xs: '24px 20px', sm: '28px 24px', md: '32px 40px' },
-        borderColor: 'divider',
-        width: '100%',
-        maxWidth: '1400px',
-        gap: { xs: 3.5, md: 3 },
-        transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-        mt: { xs: -2.5, md: 2 },
-        backgroundColor: t => t.palette.background.paper,
-      }}
+      className={cn(
+        'bg-background relative flex w-full max-w-[1400px] flex-col justify-between gap-7 rounded-3xl p-5 transition-all duration-300 md:mt-4 md:flex-row md:items-center md:gap-6 md:rounded-xl md:py-8 lg:py-10',
+      )}
     >
-      <Box sx={{ flex: 1 }}>
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 0.5,
-            mb: 1.5,
-          }}
-          role="img"
-          aria-label={`${rating} star rating`}
-        >
+      <div className="flex-1">
+        {/* Rating */}
+        <div className="mb-3 flex items-center gap-0.5" role="img" aria-label={`${rating} star rating`}>
           {[...Array(rating)].map((_, i) => (
             <Star
               key={i}
-              sx={{
-                fontSize: { xs: 16, sm: 18 },
-                color: '#FF8C00',
-                transition: 'transform 0.2s ease',
-                '&:hover': {
-                  transform: 'scale(1.1)',
-                },
-              }}
+              className="h-4 w-4 fill-orange-400 text-orange-400 transition-transform hover:scale-110 sm:h-[18px] sm:w-[18px] dark:fill-orange-300 dark:text-orange-300"
             />
           ))}
-        </Box>
+        </div>
 
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: { xs: 'flex-start', sm: 'center' },
-            flexDirection: { xs: 'column', sm: 'row' },
-            gap: { xs: 1, sm: 1.5 },
-            mb: 1.5,
-          }}
-        >
-          <Typography
-            variant="h5"
-            component="h2"
-            sx={{
-              fontWeight: 600,
-              fontSize: { xs: '22px', sm: '26px', md: '30px' },
-              color: '#1a1a1a',
-              lineHeight: 1.2,
-              letterSpacing: '-0.01em',
-            }}
-          >
-            {name}
-          </Typography>
+        {/* Title & Eco Badge */}
+        <div className="mb-3 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
+          <h2 className="text-foreground text-[22px] leading-[1.2] font-semibold tracking-tight sm:text-[26px] md:text-[30px]">{name}</h2>
           {isEcoCertified && (
-            <Tooltip title="This property is certified eco-friendly" arrow placement="top">
-              <Chip
-                label="Eco-certified"
-                icon={
-                  <Box
-                    sx={{
-                      width: 8,
-                      height: 8,
-                      backgroundColor: '#4CAF50',
-                      borderRadius: '50%',
-                      ml: 1,
-                      animation: 'pulse 2s ease-in-out infinite',
-                      '@keyframes pulse': {
-                        '0%, 100%': {
-                          opacity: 1,
-                        },
-                        '50%': {
-                          opacity: 0.6,
-                        },
-                      },
-                    }}
-                  />
-                }
-                sx={{
-                  backgroundColor: '#E8F5E9',
-                  color: '#2E7D32',
-                  fontSize: { xs: '12px', sm: '13px' },
-                  fontWeight: 600,
-                  height: { xs: '26px', sm: '30px' },
-                  transition: 'all 0.2s ease',
-                  '& .MuiChip-label': {
-                    px: 1.5,
-                  },
-                  '&:hover': {
-                    backgroundColor: '#C8E6C9',
-                    transform: 'scale(1.02)',
-                  },
-                }}
-              />
-            </Tooltip>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Badge
+                    variant="secondary"
+                    className="h-[26px] cursor-default gap-2 border-0 px-3 text-[12px] font-semibold hover:scale-102 sm:h-[30px] sm:text-[13px]"
+                  >
+                    <span className="h-2 w-2 animate-pulse rounded-full bg-green-600 dark:bg-green-400" />
+                    Eco-certified
+                  </Badge>
+                </TooltipTrigger>
+                <TooltipContent side="top">
+                  <p>This property is certified eco-friendly</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           )}
-        </Box>
+        </div>
 
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: 1,
-            mb: 1,
-          }}
-        >
-          <Typography
-            sx={{
-              fontSize: { xs: '14px', sm: '15px' },
-              color: '#1a1a1a',
-              fontWeight: 500,
-              lineHeight: 1.5,
-            }}
-          >
-            {address}
-          </Typography>
-          <Typography
-            sx={{
-              color: '#9e9e9e',
-              fontSize: { xs: '14px', sm: '15px' },
-              display: { xs: 'none', sm: 'block' },
-            }}
-          >
-            •
-          </Typography>
-          <Typography
-            component="button"
+        {/* Address */}
+        <div className="mb-2 flex flex-wrap items-center gap-2">
+          <span className="text-foreground text-[14px] font-medium sm:text-[15px]">{address}</span>
+          <span className="text-muted-foreground hidden text-[14px] sm:block sm:text-[15px]">•</span>
+          <button
             onClick={e => {
               e.stopPropagation();
               onShowMap?.();
             }}
-            onKeyDown={e => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onShowMap?.();
-              }
-            }}
-            tabIndex={0}
-            sx={{
-              fontSize: { xs: '14px', sm: '15px' },
-              color: 'primary.main',
-              cursor: 'pointer',
-              textDecoration: 'none',
-              background: 'none',
-              border: 'none',
-              padding: 0,
-              fontFamily: 'inherit',
-              fontWeight: 500,
-              transition: 'all 0.2s ease',
-              position: 'relative',
-              '&:hover': {
-                color: 'primary.main',
-              },
-              '&:focus-visible': {
-                outline: '2px solid primary.main',
-                outlineOffset: '2px',
-                borderRadius: '2px',
-              },
-              '&::after': {
-                content: '""',
-                position: 'absolute',
-                bottom: '-2px',
-                left: 0,
-                width: '0%',
-                height: '2px',
-                backgroundColor: 'primary.main',
-                transition: 'width 0.2s ease',
-              },
-              '&:hover::after': {
-                width: '100%',
-              },
-            }}
+            className="group text-primary hover:text-primary/90 focus-visible:outline-primary relative cursor-pointer text-[14px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-[15px]"
           >
             Show on the map
-          </Typography>
-        </Box>
+            <span className="bg-primary absolute bottom-[-2px] left-0 h-[2px] w-0 transition-all duration-200 group-hover:w-full" />
+          </button>
+        </div>
+      </div>
 
-        {/* <Typography
-          sx={{
-            fontSize: { xs: '13px', sm: '14px' },
-            color: '#666',
-            lineHeight: 1.6,
-          }}
-        >
-          {distanceFromCenter} • {distanceFromLandmark}
-        </Typography> */}
-      </Box>
-      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: { xs: 'flex-start', md: 'flex-end' }, gap: 2 }}>
+      {/* Right Action Section */}
+      <div className="flex w-full flex-row items-end justify-between gap-4 md:w-auto md:flex-col md:justify-start">
         {priceFrom && !isPriceLoading && (
-          <Box sx={{ textAlign: { xs: 'left', md: 'right' } }}>
-            <Typography
-              variant="body2"
-              sx={{
-                fontWeight: 500,
-              }}
-            >
-              From
-            </Typography>
-            <Typography
-              component="span"
-              variant="h4"
-              color="primary.main"
-              sx={{
-                fontWeight: 700,
-              }}
-            >
-              {formatPrice(priceFrom, currency).symbol}
-            </Typography>
-            <Typography
-              component="span"
-              variant="h4"
-              color="primary.main"
-              sx={{
-                fontWeight: 700,
-              }}
-            >
-              {formatPrice(priceFrom, currency).formattedNumber}
-            </Typography>
-            <Typography
-              variant="body2"
-              sx={{
-                fontWeight: 500,
-              }}
-            >
-              per night
-            </Typography>
-          </Box>
+          <div className="flex flex-col items-start md:items-end">
+            <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">From</span>
+            <div className="-mt-1 flex items-baseline gap-1">
+              <span className="text-primary text-3xl font-bold">{formatPrice(priceFrom, currency).symbol}</span>
+              <span className="text-primary text-3xl font-bold">{formatPrice(priceFrom, currency).formattedNumber}</span>
+            </div>
+            <span className="text-muted-foreground text-xs font-medium">
+              total for {totalNights} {totalNights === 1 ? 'night' : 'nights'}
+            </span>
+          </div>
         )}
         {onShowRooms && (
-          <Button variant="contained" size="large" onClick={onShowRooms} sx={{ minWidth: 180 }}>
+          <Button size="lg" className="h-12 min-w-[140px] rounded-xl shadow-sm md:min-w-[160px]" onClick={onShowRooms}>
             View Rooms
           </Button>
         )}
-      </Box>
-    </Box>
+      </div>
+    </article>
   );
 };
 

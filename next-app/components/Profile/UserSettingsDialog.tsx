@@ -1,31 +1,20 @@
 'use client';
 
-import React, { useState } from 'react';
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  Box,
-  IconButton,
-  Typography,
-  CircularProgress,
-  useMediaQuery,
-  useTheme,
-  Tabs,
-  Tab,
-  ThemeProvider,
-} from '@mui/material';
-import { Close, Person, Settings } from '@mui/icons-material';
+import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Drawer } from 'vaul';
+import { Settings, User, X } from 'lucide-react';
 import { GeneralTab } from './GeneralTab';
 import { useAuth } from '@/contexts/authContext';
 import { ProfileFormData, ProfileTab } from './ProfileTab';
 import { useTranslations } from 'next-intl';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerClose } from '@/components/ui/drawer';
+import { cn } from '@/lib/utils';
 
 const profileSchema = z.object({
   firstName: z.string().min(1, { message: 'First name is required' }),
@@ -53,13 +42,9 @@ interface TabPanelProps {
 }
 
 const TabPanel: React.FC<TabPanelProps> = ({ children, value, currentValue }) => (
-  <Box
-    role="tabpanel"
-    hidden={value !== currentValue}
-    sx={{ flex: 1, overflow: 'auto', display: value === currentValue ? 'flex' : 'none', flexDirection: 'column' }}
-  >
+  <div role="tabpanel" className={cn('flex flex-1 flex-col overflow-auto', value !== currentValue && 'hidden')}>
     {value === currentValue && children}
-  </Box>
+  </div>
 );
 
 interface ActionButtonsProps {
@@ -74,20 +59,29 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({ onCancel, loading, isDirt
   const t = useTranslations();
 
   return (
-    <Box sx={{ display: 'flex', gap: 1 }}>
-      <Button variant="outlined" onClick={onCancel} disabled={loading} fullWidth={fullWidth} sx={{ borderRadius: 4 }}>
+    <div className={cn('flex gap-2', fullWidth && 'w-full')}>
+      <Button variant="outline" onClick={onCancel} disabled={loading} className={cn('rounded-2xl', fullWidth && 'flex-1')}>
         {t('settings.cancel')}
       </Button>
-      <Button type="submit" variant="contained" disabled={loading || !isDirty || success} fullWidth={fullWidth} sx={{ borderRadius: 4 }}>
-        {loading ? <CircularProgress size={24} /> : t('settings.saveChanges')}
+      <Button
+        type="submit"
+        variant="default"
+        disabled={loading || !isDirty || success}
+        className={cn('rounded-2xl', fullWidth && 'flex-1')}
+      >
+        {loading ? (
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-current border-t-transparent" />
+        ) : (
+          t('settings.saveChanges')
+        )}
       </Button>
-    </Box>
+    </div>
   );
 };
 
 interface FormContentProps {
-  register: any;
-  errors: any;
+  register: ReturnType<typeof useForm<ProfileFormData>>['register'];
+  errors: ReturnType<typeof useForm<ProfileFormData>>['formState']['errors'];
   loading: boolean;
   error: string | null;
   success: boolean;
@@ -117,136 +111,62 @@ interface MobileViewProps {
 }
 
 const MobileView: React.FC<MobileViewProps> = ({ open, onClose, onSubmit, currentTab, onTabChange, formProps, tabs }) => {
-  const theme = useTheme();
   const t = useTranslations();
 
+  const handleDrawerClose = (isOpen: boolean) => {
+    if (!isOpen && !formProps.loading) {
+      onClose();
+    }
+  };
+
   return (
-    <Drawer.Root open={open} onOpenChange={onClose} dismissible shouldScaleBackground={false} modal={true}>
-      <Drawer.Portal>
-        <Drawer.Overlay
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.4)',
-            zIndex: 1400,
-          }}
-        />
-        <Drawer.Content
-          style={{
-            position: 'fixed',
-            bottom: 0,
-            left: 0,
-            right: 0,
-            height: '80vh',
-            maxHeight: '90vh', // Remove fixed height
-            display: 'flex',
-            flexDirection: 'column',
-            backgroundColor: theme.palette.background.paper,
-            borderTopLeftRadius: '24px',
-            borderTopRightRadius: '24px',
-            zIndex: 1500,
-            outline: 'none',
-          }}
-        >
-          <ThemeProvider theme={theme}>
-            {/* Handle for dragging */}
-            <Box sx={{ display: 'flex', justifyContent: 'center', pt: 1, pb: 0.5, flexShrink: 0 }}>
-              <Box sx={{ width: 32, height: 3, borderRadius: 1, bgcolor: 'divider' }} />
-            </Box>
+    <Drawer open={open} onOpenChange={handleDrawerClose} dismissible={!formProps.loading} modal={true}>
+      <DrawerContent className="bg-background fixed right-0 bottom-0 left-0 z-50 flex h-[80vh] max-h-[90vh] flex-col rounded-t-3xl! outline-none">
+        {/* Header - fixed */}
+        <div className="flex shrink-0 items-center justify-between px-4 py-3">
+          <DrawerTitle className="text-foreground text-lg font-semibold">{t('settings.title')}</DrawerTitle>
+          <DrawerClose asChild>
+            <Button variant="ghost" size="icon" disabled={formProps.loading} className="h-8 w-8 rounded-full">
+              <X className="h-4 w-4" />
+            </Button>
+          </DrawerClose>
+        </div>
 
-            {/* Header - fixed */}
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                px: 3,
-                py: 1,
-                flexShrink: 0,
-              }}
-            >
-              <Typography variant="h6" fontWeight={600} color="text.primary">
-                {t('settings.title')}
-              </Typography>
-              <IconButton size="small" onClick={onClose} disabled={formProps.loading}>
-                <Close fontSize="small" sx={{ color: 'text.secondary' }} />
-              </IconButton>
-            </Box>
+        {/* Tabs - fixed */}
+        <div className="mb-8 shrink-0 px-4">
+          <Tabs value={currentTab} onValueChange={value => onTabChange({} as React.SyntheticEvent, value as TabValue)} className="w-full">
+            <TabsList className="flex h-10 w-full rounded-xl p-0.5">
+              {tabs.map(tab => (
+                <TabsTrigger key={tab.value} value={tab.value} className="h-full flex-1 gap-2 rounded-xl">
+                  {tab.icon}
+                  {tab.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+        </div>
 
-            {/* Tabs - fixed */}
-            <Box px={2.5} pt={1} sx={{ flexShrink: 0 }}>
-              <Tabs value={currentTab} onChange={onTabChange} slotProps={{ indicator: { style: { display: 'none' } } }}>
-                {tabs.map(tab => (
-                  <Tab
-                    key={tab.value}
-                    value={tab.value}
-                    label={tab.label}
-                    icon={tab.icon}
-                    iconPosition="start"
-                    sx={{
-                      minHeight: 0,
-                      borderRadius: 3,
-                      '&.Mui-selected': {
-                        backgroundColor: 'action.selected',
-                      },
-                    }}
-                  />
-                ))}
-              </Tabs>
-            </Box>
+        {/* Scrollable form content */}
+        <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
+            <FormContent currentTab={currentTab} {...formProps} />
+          </div>
 
-            {/* Scrollable form content */}
-            <Box
-              component="form"
-              onSubmit={onSubmit}
-              sx={{
-                flex: 1,
-                display: 'flex',
-                flexDirection: 'column',
-                minHeight: 0, // Critical for flex scrolling
-                overflow: 'hidden',
-              }}
-            >
-              <Box
-                sx={{
-                  flexGrow: 1,
-                  overflowY: 'auto',
-                  overscrollBehavior: 'contain',
-                  WebkitOverflowScrolling: 'touch',
-                  px: 2.5,
-                  pb: 2,
-                }}
-              >
-                <FormContent currentTab={currentTab} {...formProps} />
-              </Box>
-
-              {/* Sticky footer - outside scroll container */}
-              {currentTab === 'profile' && (
-                <Box
-                  sx={{
-                    bgcolor: 'background.paper',
-                    borderTop: 1,
-                    borderColor: 'divider',
-                    p: 2.5,
-                    flexShrink: 0,
-                    // Add safe area for iOS
-                    paddingBottom: 'max(env(safe-area-inset-bottom), 16px)',
-                  }}
-                >
-                  <ActionButtons
-                    onCancel={onClose}
-                    loading={formProps.loading}
-                    isDirty={formProps.isDirty}
-                    success={formProps.success}
-                    fullWidth
-                  />
-                </Box>
-              )}
-            </Box>
-          </ThemeProvider>
-        </Drawer.Content>
-      </Drawer.Portal>
-    </Drawer.Root>
+          {/* Sticky footer - outside scroll container */}
+          {currentTab === 'profile' && (
+            <div className="border-border bg-background shrink-0 border-t p-4 pb-[max(env(safe-area-inset-bottom),16px)]">
+              <ActionButtons
+                onCancel={onClose}
+                loading={formProps.loading}
+                isDirty={formProps.isDirty}
+                success={formProps.success}
+                fullWidth
+              />
+            </div>
+          )}
+        </form>
+      </DrawerContent>
+    </Drawer>
   );
 };
 
@@ -264,76 +184,83 @@ const DesktopView: React.FC<DesktopViewProps> = ({ open, onClose, onSubmit, curr
   const t = useTranslations();
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="md" slotProps={{ paper: { sx: { borderRadius: 6, m: 0, width: 750 } } }}>
-      <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Typography variant="h6" fontWeight={600} color="text.primary">
-          {t('settings.title')}
-        </Typography>
-        <IconButton size="small" onClick={onClose} disabled={formProps.loading} sx={{ p: 0.5 }}>
-          <Close fontSize="small" sx={{ color: 'text.secondary' }} />
-        </IconButton>
-      </DialogTitle>
+    <Dialog open={open} onOpenChange={open => !open && !formProps.loading && onClose()}>
+      <DialogContent
+        className="flex h-[500px] max-h-[90vh] w-[750px] flex-col rounded-3xl px-6 pt-5 pb-0 sm:max-w-[750px]"
+        showCloseButton={false}
+        onInteractOutside={e => formProps.loading && e.preventDefault()}
+        onEscapeKeyDown={e => formProps.loading && e.preventDefault()}
+      >
+        <DialogHeader className="flex flex-row items-center justify-between">
+          <DialogTitle className="text-foreground text-md font-semibold">{t('settings.title')}</DialogTitle>
+          <Button variant="ghost" size="icon" onClick={onClose} disabled={formProps.loading} className="h-8 w-8">
+            <X className="text-muted-foreground h-4 w-4" />
+          </Button>
+        </DialogHeader>
 
-      <Box sx={{ display: 'flex', height: 500, maxHeight: '90vh', px: 2, gap: 2 }}>
-        <Box sx={{ width: 160, display: 'flex', flexDirection: 'column' }}>
-          <Tabs orientation="vertical" value={currentTab} onChange={onTabChange} slotProps={{ indicator: { style: { display: 'none' } } }}>
-            {tabs.map(tab => (
-              <Tab
-                key={tab.value}
-                value={tab.value}
-                label={tab.label}
-                icon={tab.icon}
-                iconPosition="start"
-                sx={{
-                  minHeight: 0,
-                  alignItems: 'center',
-                  justifyContent: 'start',
-                  borderRadius: 3,
-                  px: 1,
-                  mb: 0.5,
-                  '&.Mui-selected': {
-                    backgroundColor: 'action.hover',
-                  },
-                  '&:hover': {
-                    backgroundColor: 'action.hover',
-                  },
-                }}
-              />
-            ))}
-          </Tabs>
-        </Box>
+        <div className="flex min-h-0 flex-1 gap-4">
+          {/* Vertical Tabs */}
+          <div className="flex w-40 shrink-0 flex-col">
+            <Tabs value={currentTab} onValueChange={value => onTabChange({} as React.SyntheticEvent, value as TabValue)} className="w-full">
+              <TabsList className="flex h-auto w-full flex-col gap-1 bg-transparent p-0">
+                {tabs.map(tab => (
+                  <TabsTrigger
+                    key={tab.value}
+                    value={tab.value}
+                    className="data-[state=active]:bg-accent hover:bg-accent w-full cursor-pointer justify-start gap-2 rounded-xl py-2.25 data-[state=active]:shadow-none"
+                  >
+                    {tab.icon}
+                    {tab.label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+          </div>
 
-        <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-          <Box component="form" onSubmit={onSubmit} sx={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-            <DialogContent sx={{ flex: 1, overflow: 'auto', py: 0 }}>
-              <FormContent currentTab={currentTab} {...formProps} />
-            </DialogContent>
+          {/* Content Area */}
+          <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+            <form onSubmit={onSubmit} className="flex flex-1 flex-col overflow-hidden">
+              <ScrollArea className="flex-1">
+                <div className="px-6">
+                  <FormContent currentTab={currentTab} {...formProps} />
+                </div>
+              </ScrollArea>
 
-            {currentTab === 'profile' && (
-              <DialogActions sx={{ px: 2, py: 1.5 }}>
-                <ActionButtons onCancel={onClose} loading={formProps.loading} isDirty={formProps.isDirty} success={formProps.success} />
-              </DialogActions>
-            )}
-          </Box>
-        </Box>
-      </Box>
+              {currentTab === 'profile' && (
+                <DialogFooter className="px-4 py-4">
+                  <ActionButtons onCancel={onClose} loading={formProps.loading} isDirty={formProps.isDirty} success={formProps.success} />
+                </DialogFooter>
+              )}
+            </form>
+          </div>
+        </div>
+      </DialogContent>
     </Dialog>
   );
 };
 
 export const UserSettingsDialog: React.FC<UserSettingsDialogProps> = ({ open, onClose }) => {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const { user, updateProfile } = useAuth();
   const t = useTranslations();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [currentTab, setCurrentTab] = useState<TabValue>('general');
+  const [isMobile, setIsMobile] = useState(false);
+
+  // Handle mobile detection
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 640); // sm breakpoint
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   const tabs: TabConfig[] = [
-    { value: 'general', label: t('settings.general'), icon: <Settings fontSize="small" /> },
-    { value: 'profile', label: t('settings.profile'), icon: <Person fontSize="small" /> },
+    { value: 'general', label: t('settings.general'), icon: <Settings className="h-4 w-4" /> },
+    { value: 'profile', label: t('settings.profile'), icon: <User className="h-4 w-4" /> },
   ];
 
   const {
@@ -378,8 +305,21 @@ export const UserSettingsDialog: React.FC<UserSettingsDialogProps> = ({ open, on
       setTimeout(() => {
         onClose();
       }, 1500);
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to update profile');
+    } catch (err) {
+      const errorMessage =
+        err &&
+        typeof err === 'object' &&
+        'response' in err &&
+        err.response &&
+        typeof err.response === 'object' &&
+        'data' in err.response &&
+        err.response.data &&
+        typeof err.response.data === 'object' &&
+        'message' in err.response.data &&
+        typeof err.response.data.message === 'string'
+          ? err.response.data.message
+          : 'Failed to update profile';
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }

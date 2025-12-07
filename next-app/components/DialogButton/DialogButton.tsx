@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Box, Dialog, IconButton, Slide, useMediaQuery, useTheme, DialogContent } from '@mui/material';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { TransitionProps } from '@mui/material/transitions';
@@ -107,8 +107,13 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
   // Payment flow hooks
   const { prebook, createBooking } = useBooking();
 
+  // Use allHotels from hook so it updates when data is fetched, fallback to initial data
   const firstImage =
-    metadata.destinationPhoto?.webformatURL || data?.hotels?.[0]?.images?.[0]?.replace('{size}', '320x175') || '';
+    metadata.destinationPhoto?.webformatURL ||
+    allHotels?.[0]?.images?.[0]?.replace('{size}', '320x175') ||
+    data?.hotels?.[0]?.images?.[0]?.replace('{size}', '320x175') ||
+    '';
+
   const dialogTitle = metadata.destination;
   const isFullScreen = useMediaQuery(theme.breakpoints.down('sm'));
 
@@ -235,11 +240,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
                 textAlign: 'center',
               }}
             >
-              {viewState === 'payment'
-                ? 'Payment'
-                : viewState === 'detail'
-                  ? 'Hotel Details'
-                  : dialogTitle}
+              {viewState === 'payment' ? 'Payment' : viewState === 'detail' ? 'Hotel Details' : dialogTitle}
             </Box>
           </Box>
 
@@ -275,6 +276,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
             overflow: 'auto',
             display: 'flex',
             flexDirection: 'column',
+            backgroundColor: 'background.default',
           }}
           className="scrollable"
         >
@@ -298,7 +300,6 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
               hasFilters={hasFilters}
               onFilterChange={updateFilter}
               onClearFilters={clearFilters}
-              sx={{ paddingTop: { xs: 8, md: 8 } }}
             />
           )}
 
@@ -325,7 +326,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
               <PaymentForm
                 rateHash={rateHash}
                 onBack={goBackFromPayment}
-                onSuccess={(bookingReference) => {
+                onSuccess={bookingReference => {
                   // Close dialog and navigate to booking confirmation
                   closeDialog();
                   router.push(`/booking/${bookingReference}`);

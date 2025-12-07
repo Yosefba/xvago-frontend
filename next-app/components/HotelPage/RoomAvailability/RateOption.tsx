@@ -1,8 +1,11 @@
+'use client';
+
 import React, { useState } from 'react';
-import { Box, Typography, Button, useTheme, Tooltip } from '@mui/material';
-import { Bed, Utensils, Shield, Clock, AlertCircle } from 'lucide-react';
+import { Bed, Utensils, Shield, Clock, AlertCircle, HelpCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
-import BedQuestionIcon from '../../shared/BedQuestionIcon';
+import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 
 import { CancellationPolicyDto } from '@/types/RoomAvailabilityDto';
 
@@ -19,12 +22,29 @@ interface RateOptionProps {
   index?: number;
 }
 
+// Simple BedQuestionIcon replacement using lucide icons
+const BedQuestionIcon: React.FC<{ size?: 'small' | 'default' | 'large' }> = ({ size = 'default' }) => {
+  const sizeConfig = {
+    small: { bed: 20, badge: 12, offset: '-top-0.5 -right-0.5' },
+    default: { bed: 32, badge: 16, offset: '-top-1 -right-1' },
+    large: { bed: 48, badge: 24, offset: '-top-1.5 -right-1.5' },
+  };
+
+  const config = sizeConfig[size];
+
+  return (
+    <div className="relative inline-block">
+      <Bed size={config.bed} className="text-foreground" strokeWidth={2} />
+      <HelpCircle size={config.badge} className={cn('bg-background text-primary absolute rounded-full', config.offset)} strokeWidth={2.5} />
+    </div>
+  );
+};
+
 export const RateOption: React.FC<RateOptionProps> = React.memo(
   ({ bedding, showMeal, noChildMeal, allotment, freeCancellation, cancellationPolicy, price, onBook, isDisabled, index = 0 }) => {
     const [isHovered, setIsHovered] = useState(false);
     const isLowAvailability = allotment <= 3;
     const isVeryLowAvailability = allotment <= 2;
-    const theme = useTheme();
 
     return (
       <motion.div
@@ -32,89 +52,39 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: index * 0.05, ease: [0.22, 0.61, 0.36, 1] }}
       >
-        <Box
+        <div
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
-          sx={{
-            position: 'relative',
-            display: 'grid',
-            gridTemplateColumns: { xs: '1fr', sm: '1fr auto' },
-            gap: { xs: 2.5, sm: 3 },
-            p: { xs: 2.5, md: 3 },
-            backgroundColor: '#ffffff',
-            borderRadius: 4,
-            border: '1px solid',
-            borderColor: 'divider',
-            transition: 'all 0.3s cubic-bezier(0.22, 0.61, 0.36, 1)',
-            overflow: 'hidden',
-          }}
+          className="border-border bg-card relative grid grid-cols-1 gap-5 overflow-hidden rounded-2xl border p-5 transition-all duration-300 ease-[cubic-bezier(0.22,0.61,0.36,1)] sm:grid-cols-[1fr_auto] sm:gap-6 md:p-6"
         >
           {/* Left: Details */}
-          <Box>
+          <div>
             {/* Bedding */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 2.5 }}>
+            <div className="mb-5 flex items-center gap-2.5">
               {bedding ? (
-                <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    width: 32,
-                    height: 32,
-                    backgroundColor: '#fafafa',
-                    borderRadius: 1.5,
-                    border: '1px solid #e4e4e7',
-                  }}
-                >
-                  <Bed size={16} style={{ color: '#52525b', strokeWidth: 2 }} />
-                </Box>
+                <div className="border-border bg-muted flex h-8 w-8 items-center justify-center rounded-md border">
+                  <Bed size={16} className="text-muted-foreground" strokeWidth={2} />
+                </div>
               ) : (
                 <BedQuestionIcon size="small" />
               )}
-              <Typography
-                sx={{
-                  fontWeight: 600,
-                  color: '#18181b',
-                  fontSize: '0.9375rem',
-                  letterSpacing: '-0.01em',
-                  textTransform: 'capitalize',
-                }}
-              >
+              <p className="text-foreground text-[0.9375rem] font-semibold tracking-[-0.01em] capitalize">
                 {bedding || 'Various bed types'}
-              </Typography>
-            </Box>
+              </p>
+            </div>
 
             {/* Value Props & Features */}
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.25, alignItems: 'center', mb: 2 }}>
+            <div className="mb-4 flex flex-wrap items-center gap-2.5">
               {freeCancellation && (
                 <motion.div
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.3, delay: 0.1 }}
                 >
-                  <Box
-                    sx={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 0.75,
-                      px: 1,
-                      py: 0.5,
-                      borderRadius: 1.5,
-                      border: t => `1px solid ${t.palette.divider}`,
-                    }}
-                  >
-                    <Shield size={14} style={{ color: theme.palette.deal?.main || theme.palette.success.main, strokeWidth: 2.5 }} />
-                    <Typography
-                      sx={{
-                        fontSize: '0.8125rem',
-                        fontWeight: 600,
-                        color: theme.palette.text.secondary,
-                        letterSpacing: '-0.005em',
-                      }}
-                    >
-                      Free cancellation
-                    </Typography>
-                  </Box>
+                  <div className="border-border inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5">
+                    <Shield size={14} className="text-green-600 dark:text-green-400" strokeWidth={2.5} />
+                    <span className="text-muted-foreground text-[0.8125rem] font-semibold tracking-[-0.005em]">Free cancellation</span>
+                  </div>
                 </motion.div>
               )}
 
@@ -124,51 +94,36 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.3, delay: 0.15 }}
                 >
-                  <Tooltip title={noChildMeal ? 'Child meals not included' : ''} arrow placement="top" disableHoverListener={!noChildMeal}>
-                    <Box
-                      sx={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 0.75,
-                        px: 1,
-                        py: 0.5,
-                        borderRadius: 1.5,
-                        border: t => `1px solid ${t.palette.divider}`,
-                        cursor: noChildMeal ? 'pointer' : 'default',
-                      }}
-                    >
-                      <Utensils size={13} style={{ color: theme.palette.deal?.main || theme.palette.success.main, strokeWidth: 2.5 }} />
-                      <Typography
-                        sx={{
-                          fontSize: '0.8125rem',
-                          fontWeight: 600,
-                          letterSpacing: '-0.005em',
-                          color: theme.palette.text.secondary,
-                        }}
-                      >
-                        {showMeal}
-                      </Typography>
-                      {noChildMeal && <AlertCircle size={13} style={{ color: '#f59e0b', strokeWidth: 2.5 }} />}
-                    </Box>
-                  </Tooltip>
+                  {noChildMeal ? (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <div className="border-border inline-flex cursor-pointer items-center gap-2 rounded-md border px-2 py-2">
+                          <Utensils size={13} className="text-green-600 dark:text-green-400" strokeWidth={2.5} />
+                          <span className="text-muted-foreground text-[0.8125rem] font-semibold tracking-[-0.005em]">{showMeal}</span>
+                          <AlertCircle size={13} className="text-orange-600 dark:text-orange-400" strokeWidth={2.5} />
+                        </div>
+                      </TooltipTrigger>
+                      <TooltipContent side="top">
+                        <p>Child meals not included</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  ) : (
+                    <div className="border-border inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5">
+                      <Utensils size={13} className="text-green-600 dark:text-green-400" strokeWidth={2.5} />
+                      <span className="text-muted-foreground text-[0.8125rem] font-semibold tracking-[-0.005em]">{showMeal}</span>
+                    </div>
+                  )}
                 </motion.div>
               )}
-            </Box>
+            </div>
 
             {/* Cancellation Policy */}
             {cancellationPolicy.freeCancellationBefore && (
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 2 }}>
-                <Clock size={14} style={{ color: '#71717a', strokeWidth: 2 }} />
-                <Typography
-                  sx={{
-                    fontSize: '0.8125rem',
-                    color: '#52525b',
-                    fontWeight: 500,
-                    letterSpacing: '-0.005em',
-                  }}
-                >
+              <div className="mt-4 flex items-center gap-2">
+                <Clock size={14} className="text-muted-foreground" strokeWidth={2} />
+                <p className="text-muted-foreground text-[0.8125rem] font-medium tracking-[-0.005em]">
                   Free cancellation until{' '}
-                  <Box component="span" sx={{ fontWeight: 600, color: '#18181b' }}>
+                  <span className="text-foreground font-semibold">
                     {new Date(cancellationPolicy.freeCancellationBefore).toLocaleString('en-US', {
                       month: 'short',
                       day: 'numeric',
@@ -177,121 +132,35 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
                       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
                       timeZoneName: 'shortGeneric',
                     })}
-                  </Box>
-                </Typography>
-              </Box>
+                  </span>
+                </p>
+              </div>
             )}
-          </Box>
+          </div>
 
           {/* Right: Price & CTA */}
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: { xs: 'row', sm: 'column' },
-              alignItems: { xs: 'center', sm: 'flex-end' },
-              justifyContent: { xs: 'space-between', sm: 'space-between' },
-              gap: { xs: 2, sm: 2.5 },
-            }}
-          >
+          <div className="flex w-full flex-row items-center justify-between gap-4 md:w-auto md:flex-col md:items-end md:justify-start">
             {/* Price */}
-            <Box sx={{ textAlign: { xs: 'left', sm: 'right' } }}>
-              <Typography
-                sx={{
-                  fontSize: '0.6875rem',
-                  color: '#71717a',
-                  fontWeight: 600,
-                  letterSpacing: '0.08em',
-                  textTransform: 'uppercase',
-                  mb: 0.5,
-                }}
-              >
-                Total Price
-              </Typography>
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'baseline',
-                  gap: 0.75,
-                  justifyContent: { xs: 'flex-start', sm: 'flex-end' },
-                }}
-              >
-                <Typography
-                  sx={{
-                    fontSize: '0.75rem',
-                    color: '#a1a1aa',
-                    fontWeight: 600,
-                    letterSpacing: '0.03em',
-                  }}
-                >
-                  €
-                </Typography>
-                <Typography
-                  sx={{
-                    fontSize: { xs: '1.5rem', sm: '2rem' },
-                    fontWeight: 700,
-                    color: '#09090b',
-                    lineHeight: 1,
-                    letterSpacing: '-0.03em',
-                  }}
-                >
-                  {Number(price) ?? price}
-                </Typography>
-              </Box>
-              <Typography
-                sx={{
-                  color: '#a1a1aa',
-                  fontSize: '0.75rem',
-                  fontWeight: 500,
-                  mt: 0.5,
-                }}
-              >
-                Including taxes and fees
-              </Typography>
-            </Box>
+            <div className="flex flex-col items-start md:items-end">
+              <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">Total Price</span>
+              <div className="-mt-1 flex items-baseline gap-1">
+                <span className="text-primary text-xl font-bold md:text-2xl">€</span>
+                <span className="text-primary text-xl font-bold md:text-2xl">{Number(price) ?? price}</span>
+              </div>
+              <span className="text-muted-foreground text-xs font-medium">Including taxes and fees</span>
+            </div>
 
             {/* Book Button */}
-            <motion.div
-              whileHover={{ scale: isDisabled ? 1 : 1.02 }}
-              whileTap={{ scale: isDisabled ? 1 : 0.98 }}
-              transition={{ duration: 0.15 }}
+            <Button
+              size="lg"
+              className="h-12 min-w-[140px] shrink-0 rounded-xl shadow-sm md:min-w-[160px]"
+              onClick={onBook}
+              disabled={isDisabled}
             >
-              <Button
-                variant="contained"
-                size="large"
-                onClick={onBook}
-                disabled={isDisabled}
-                sx={{
-                  textTransform: 'none',
-                  fontWeight: 600,
-                  fontSize: { xs: '0.9375rem', sm: '1rem' },
-                  px: { xs: 4, sm: 5 },
-                  py: { xs: 1.5, sm: 1.75 },
-                  borderRadius: 2,
-                  minWidth: { xs: 120, sm: 140 },
-                  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.12)',
-                  letterSpacing: '-0.01em',
-                  transition: 'all 0.25s cubic-bezier(0.22, 0.61, 0.36, 1)',
-                  '&:hover': {
-                    backgroundColor: '#27272a',
-                    boxShadow: '0 6px 20px rgba(0, 0, 0, 0.18)',
-                    transform: 'translateY(-2px)',
-                  },
-                  '&:active': {
-                    transform: 'translateY(0)',
-                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.12)',
-                  },
-                  '&:disabled': {
-                    backgroundColor: '#e4e4e7',
-                    color: '#a1a1aa',
-                    boxShadow: 'none',
-                  },
-                }}
-              >
-                Reserve
-              </Button>
-            </motion.div>
-          </Box>
-        </Box>
+              Reserve
+            </Button>
+          </div>
+        </div>
       </motion.div>
     );
   },

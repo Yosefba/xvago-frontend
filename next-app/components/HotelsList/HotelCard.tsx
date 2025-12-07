@@ -37,7 +37,7 @@ export const HotelCard = memo(
     };
 
     return (
-      <Card className="flex flex-col md:flex-row mb-2 mx-1 py-0 h-auto md:h-80 bg-gradient-to-b from-white to-gray-50 transition-all duration-300 ease-in-out relative overflow-hidden rounded-3xl border gap-0 shadow-xs">
+      <Card className="flex flex-col md:flex-row mb-2 mx-1 py-0 h-auto md:h-80 transition-all duration-300 ease-in-out relative overflow-hidden rounded-3xl border gap-0 shadow-xs">
         <HotelImageGallery hotel={hotel} isFavorite={isFavorite(hotel.hid)} onToggleFavorite={handleToggleFavorite} />
 
         <div className="flex flex-col flex-1 min-w-0">
@@ -50,8 +50,7 @@ export const HotelCard = memo(
                   {[...Array(hotel.starRating)].map((_, i) => (
                     <span
                       key={i}
-                      className="text-orange-500 text-base sm:text-lg"
-                      style={{ textShadow: '0 1px 2px rgba(59, 130, 246, 0.3)' }}
+                      className="text-amber-500 text-base sm:text-lg dark:text-amber-400"
                     >
                       ★
                     </span>
@@ -59,14 +58,14 @@ export const HotelCard = memo(
                 </div>
 
                 {/* Hotel name */}
-                <h3 className="font-bold text-slate-900 text-xl mb-1 tracking-tight">{hotel.name}</h3>
+                <h3 className="font-bold text-foreground text-xl mb-1 tracking-tight">{hotel.name}</h3>
 
                 {/* Address */}
-                <p className="text-sm text-slate-500 mb-0.5">{hotel.address}</p>
+                <p className="text-sm text-muted-foreground mb-0.5">{hotel.address}</p>
 
                 {/* Distance */}
                 {hotel.distanceToCenter && (
-                  <p className="text-sm text-slate-400">
+                  <p className="text-sm text-muted-foreground">
                     {hotel.distanceToCenter < 1000
                       ? `${hotel.distanceToCenter}m from city center`
                       : `${(hotel.distanceToCenter / 1000).toFixed(1)}km from city center`}
@@ -79,7 +78,7 @@ export const HotelCard = memo(
                 <div className="flex items-center gap-0.5 mb-0.5">
                   <div className="flex gap-0.5">{/* Review scores placeholder */}</div>
                 </div>
-                <p className="text-sm font-semibold mb-0.5 text-slate-500">{/* Review count placeholder */}</p>
+                <p className="text-sm font-semibold mb-0.5 text-muted-foreground">{/* Review count placeholder */}</p>
               </div>
             </div>
 
@@ -88,7 +87,7 @@ export const HotelCard = memo(
               {hotel.features.map((feature, index) => (
                 <div
                   key={index}
-                  className="flex items-center gap-0.5 text-blue-500 bg-blue-500/8 px-2.5 py-1.5 rounded-lg transition-all duration-200 hover:bg-blue-500/12 hover:-translate-y-px"
+                  className="flex items-center gap-0.5 text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/30 px-2.5 py-1.5 rounded-lg transition-all duration-200 hover:bg-sky-100 dark:hover:bg-sky-950/50 hover:-translate-y-px"
                 >
                   {getAmenityIcon(feature)}
                 </div>
@@ -97,27 +96,27 @@ export const HotelCard = memo(
           </CardContent>
 
           {/* Room details and pricing section */}
-          <div className="flex flex-col lg:flex-row border-t border-slate-200/60 mt-auto">
+          <div className="flex flex-col lg:flex-row border-t border-border mt-auto">
             {/* Room details */}
-            <div className="flex-1 p-4 lg:border-r border-slate-200/60 border-b lg:border-b-0">
-              <p className="text-sm font-bold mb-1 text-slate-900 capitalize">{hotel.showRoomName}</p>
-              <p className="text-sm text-slate-500 mb-1 capitalize">{hotel.showBeddingType}</p>
+            <div className="flex-1 p-4 lg:border-r border-border border-b lg:border-b-0">
+              <p className="text-sm font-bold mb-1 text-foreground capitalize">{hotel.showRoomName}</p>
+              <p className="text-sm text-muted-foreground mb-1 capitalize">{hotel.showBeddingType}</p>
               {hotel.showMeal && (
-                <div className="flex items-center gap-1 text-green-600 mb-1">
+                <div className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 mb-1">
                   <Utensils size={14} />
                   <p className="text-sm font-medium">{hotel.showMeal}</p>
                 </div>
               )}
-              {hotel.freeCancellation && <p className="text-sm text-green-600 font-medium">✓ Free Cancellation</p>}
+              {hotel.freeCancellation && <p className="text-sm text-emerald-600 dark:text-emerald-400 font-medium">✓ Free Cancellation</p>}
             </div>
 
             {/* Pricing and CTA */}
             <div className="w-full lg:w-52 p-4 flex flex-row sm:flex-col items-center sm:items-end justify-between gap-3 sm:gap-2">
               <div className="text-left sm:text-right">
-                <h4 className="text-xl font-bold mb-0.5 text-slate-900 tracking-tight">
+                <h4 className="text-xl font-bold mb-0.5 text-foreground tracking-tight">
                   {hotel.showCurrency} {hotel.showPrice}
                 </h4>
-                <p className="text-xs text-slate-500 font-medium">{/* Price details placeholder */}</p>
+                <p className="text-xs text-muted-foreground font-medium">{/* Price details placeholder */}</p>
               </div>
               <Button
                 onClick={() => onClick(hotel.hid)}

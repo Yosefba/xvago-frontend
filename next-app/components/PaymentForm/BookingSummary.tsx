@@ -19,7 +19,7 @@ export const BookingSummary: React.FC<BookingSummaryProps> = ({ prebookData }) =
         borderRadius: 2,
         border: '1px solid',
         borderColor: 'divider',
-        backgroundColor: '#fafbfc',
+        backgroundColor: 'var(--muted)',
       }}
     >
       <Typography

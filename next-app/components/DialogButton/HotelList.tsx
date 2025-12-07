@@ -1,12 +1,15 @@
 'use client';
 
 import { memo } from 'react';
-import { Box, SxProps, Theme, useMediaQuery, useTheme, Typography, Button, Skeleton } from '@mui/material';
 import { HotelDto, HotelFilters, AvailableFilters } from '@/types/searchResultDto';
 import { VirtualHotelList } from '../HotelsList/VirtualHotelList';
 import { FilterSidebar } from '../HotelFilters/FilterSidebar';
 import { MobileFilterDrawer } from '../HotelFilters/MobileFilterDrawer';
 import { SearchX } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { cn } from '@/lib/utils';
 
 export interface HotelListProps {
   hotels?: HotelDto[];
@@ -28,7 +31,7 @@ export interface HotelListProps {
   hasFilters?: boolean;
   onFilterChange?: <K extends keyof HotelFilters>(key: K, value: HotelFilters[K]) => void;
   onClearFilters?: () => void;
-  sx?: SxProps<Theme>;
+  className?: string;
 }
 
 /**
@@ -60,17 +63,17 @@ export const HotelList = memo(function HotelList({
   hasFilters = false,
   onFilterChange = () => {},
   onClearFilters = () => {},
-  sx,
+  className,
 }: HotelListProps) {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  // Tailwind md breakpoint is 768px, matching Material-UI's md breakpoint
+  const isMobile = useMediaQuery('(max-width: 767px)');
 
   const hasNoHotels = !hotels || hotels.length === 0;
   const showEmptyState = hasNoHotels && !initialLoading && !applyingFilters;
   const showLoadingSkeleton = initialLoading || (hasNoHotels && applyingFilters);
 
   return (
-    <Box sx={{ height: '100%', display: 'flex', flexDirection: 'row', position: 'relative' }}>
+    <div className={cn('bg-background relative flex h-full flex-row', className)}>
       {/* Filter Sidebar - Desktop only */}
       {!isMobile && (
         <FilterSidebar
@@ -100,46 +103,34 @@ export const HotelList = memo(function HotelList({
       )}
 
       {/* Hotel List, Loading Skeleton, or Empty State */}
-      <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+      <div className="flex flex-1 flex-col">
         {showLoadingSkeleton ? (
-          <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <div className="flex flex-col gap-2 p-2 pt-16 md:pt-16">
             {Array.from({ length: 5 }).map((_, index) => (
-              <Box key={index} sx={{ display: 'flex', gap: 2 }}>
-                <Skeleton variant="rectangular" width={200} height={150} sx={{ borderRadius: 2 }} />
-                <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 1 }}>
-                  <Skeleton variant="text" width="60%" height={32} />
-                  <Skeleton variant="text" width="40%" height={24} />
-                  <Skeleton variant="text" width="80%" height={20} />
-                  <Skeleton variant="text" width="30%" height={28} />
-                </Box>
-              </Box>
+              <div key={index} className="flex gap-2">
+                <Skeleton className="h-[150px] w-[200px] rounded-lg" />
+                <div className="flex flex-1 flex-col gap-1">
+                  <Skeleton className="h-8 w-[60%]" />
+                  <Skeleton className="h-6 w-[40%]" />
+                  <Skeleton className="h-5 w-[80%]" />
+                  <Skeleton className="h-7 w-[30%]" />
+                </div>
+              </div>
             ))}
-          </Box>
+          </div>
         ) : showEmptyState ? (
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              height: '100%',
-              p: 4,
-              textAlign: 'center',
-            }}
-          >
-            <SearchX size={64} strokeWidth={1.5} style={{ color: theme.palette.text.secondary, marginBottom: 24 }} />
-            <Typography variant="h6" sx={{ mb: 1, fontWeight: 600, color: 'text.primary' }}>
-              No hotels found
-            </Typography>
-            <Typography variant="body2" sx={{ mb: 3, color: 'text.secondary', maxWidth: 400 }}>
+          <div className="flex h-full flex-col items-center justify-center p-4 pt-16 text-center md:pt-16">
+            <SearchX size={64} strokeWidth={1.5} className="text-muted-foreground mb-6" />
+            <h6 className="text-foreground mb-1 text-lg font-semibold">No hotels found</h6>
+            <p className="text-muted-foreground mb-3 max-w-[400px]">
               We couldn't find any hotels matching your criteria. Try adjusting your filters or changing your search dates.
-            </Typography>
+            </p>
             {hasFilters && (
-              <Button variant="outlined" onClick={onClearFilters} sx={{ mt: 1 }}>
+              <Button variant="outline" onClick={onClearFilters} className="mt-1">
                 Clear all filters
               </Button>
             )}
-          </Box>
+          </div>
         ) : (
           <VirtualHotelList
             hotels={hotels || []}
@@ -151,10 +142,12 @@ export const HotelList = memo(function HotelList({
             onScroll={onScroll}
             onHotelClick={onHotelClick}
             searchId={searchId}
-            sx={sx}
+            sx={{
+              paddingTop: { xs: '2rem', md: '2rem' },
+            }}
           />
         )}
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 });

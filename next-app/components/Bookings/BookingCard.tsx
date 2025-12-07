@@ -38,7 +38,7 @@ const HotelInfo = ({ booking }: { booking: Booking }) => {
       {booking.hotel.starRating > 0 && (
         <div className="flex items-center gap-0.5 mb-3">
           {Array.from({ length: booking.hotel.starRating }).map((_, i) => (
-            <Star key={i} className="h-4 w-4 fill-orange-400 text-orange-400" />
+            <Star key={i} className="h-4 w-4 fill-amber-500 text-amber-500 dark:fill-amber-400 dark:text-amber-400" />
           ))}
         </div>
       )}

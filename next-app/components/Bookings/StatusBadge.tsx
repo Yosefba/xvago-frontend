@@ -21,7 +21,7 @@ export function StatusBadge({ booking }: StatusBadgeProps) {
     if (booking.isCurrent) {
       return {
         variant: 'default',
-        className: 'bg-primary text-primary-foreground shadow-md',
+        className: 'shadow-md',
         text: 'Currently Staying',
         icon: <Hotel className="h-3.5 w-3.5" />,
       };
@@ -30,7 +30,7 @@ export function StatusBadge({ booking }: StatusBadgeProps) {
     if (booking.isPast) {
       return {
         variant: 'secondary',
-        className: 'bg-muted text-muted-foreground shadow-md',
+        className: 'shadow-md',
         text: 'Completed',
         icon: <CheckCircle className="h-3.5 w-3.5" />,
       };
@@ -41,7 +41,7 @@ export function StatusBadge({ booking }: StatusBadgeProps) {
       if (booking.daysUntilCheckIn === 0) {
         return {
           variant: 'default',
-          className: 'bg-green-600 text-white hover:bg-green-700 shadow-md',
+          className: 'shadow-md',
           text: 'Check-in Today',
           icon: <PartyPopper className="h-3.5 w-3.5" />,
         };
@@ -50,7 +50,7 @@ export function StatusBadge({ booking }: StatusBadgeProps) {
       if (booking.daysUntilCheckIn <= 7) {
         return {
           variant: 'default',
-          className: 'bg-amber-500 text-white hover:bg-amber-600 shadow-md',
+          className: 'shadow-md',
           text: `${booking.daysUntilCheckIn} day${booking.daysUntilCheckIn === 1 ? '' : 's'} away`,
           icon: <AlarmClock className="h-3.5 w-3.5" />,
         };
@@ -58,7 +58,7 @@ export function StatusBadge({ booking }: StatusBadgeProps) {
 
       return {
         variant: 'default',
-        className: 'bg-blue-500 text-white hover:bg-blue-600 shadow-md',
+        className: 'shadow-md',
         text: `${booking.daysUntilCheckIn} days away`,
         icon: <Calendar className="h-3.5 w-3.5" />,
       };
@@ -66,7 +66,7 @@ export function StatusBadge({ booking }: StatusBadgeProps) {
 
     return {
       variant: 'default',
-      className: 'bg-green-600 text-white hover:bg-green-700 shadow-md',
+      className: 'shadow-md',
       text: 'Confirmed',
       icon: <CheckCircle className="h-3.5 w-3.5" />,
     };

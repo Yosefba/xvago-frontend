@@ -46,27 +46,28 @@ export function Pagination({ current, total, onChange }: PaginationProps) {
           sx={{
             '& .MuiPaginationItem-root': {
               fontWeight: 500,
-              color: '#71717a',
-              border: '1px solid #e4e4e7',
+              color: 'text.secondary',
+              border: '1px solid',
+              borderColor: 'divider',
               borderRadius: 2,
               transition: 'all 0.2s ease',
               '&:hover': {
-                bgcolor: '#f4f4f5',
-                borderColor: '#d4d4d8',
+                bgcolor: 'action.hover',
+                borderColor: 'action.focus',
               },
             },
             '& .MuiPaginationItem-page.Mui-selected': {
-              bgcolor: '#2563eb',
-              color: '#fff',
-              borderColor: '#2563eb',
+              bgcolor: 'primary.main',
+              color: 'primary.contrastText',
+              borderColor: 'primary.main',
               fontWeight: 600,
               '&:hover': {
-                bgcolor: '#1d4ed8',
-                borderColor: '#1d4ed8',
+                bgcolor: 'primary.dark',
+                borderColor: 'primary.dark',
               },
             },
             '& .MuiPaginationItem-ellipsis': {
-              color: '#a1a1aa',
+              color: 'text.disabled',
               border: 'none',
             },
           }}

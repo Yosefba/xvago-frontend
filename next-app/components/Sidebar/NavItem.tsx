@@ -22,10 +22,7 @@ export const NavItem: React.FC<NavItemProps> = ({ icon, label, onClick, isExpand
       <Button
         variant="ghost"
         onClick={onClick}
-        className={cn(
-          'w-full justify-start gap-3 px-3 py-6 text-muted-foreground hover:text-foreground cursor-pointer rounded-xl',
-          className,
-        )}
+        className={cn('hover:text-foreground text-foreground w-full cursor-pointer justify-start gap-3 rounded-xl px-3 py-6', className)}
       >
         <span className="shrink-0">{icon}</span>
         {label}

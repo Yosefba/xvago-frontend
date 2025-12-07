@@ -93,7 +93,7 @@ export const MobileDatePickerDrawer: React.FC<MobileDatePickerDrawerProps> = ({ 
             maxHeight: viewportHeight,
             display: 'flex',
             flexDirection: 'column',
-            backgroundColor: '#ffffff',
+            backgroundColor: 'var(--background)',
             borderTopLeftRadius: '20px',
             borderTopRightRadius: '20px',
             zIndex: 1500,

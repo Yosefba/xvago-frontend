@@ -1,9 +1,10 @@
 'use client';
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { DrawerContent } from './DrawerContent';
 import { TopBar } from './TopBar';
 import { useChat } from '@/contexts/ChatContext';
-import { Drawer, DrawerContent as DrawerContentUI } from '@/components/ui/drawer';
+import { Drawer, DrawerContent as DrawerContentUI, DrawerTitle } from '@/components/ui/drawer';
+import { VisuallyHidden } from '@/components/ui/visually-hidden';
 
 // Re-export DrawerContent as default for backwards compatibility
 export { DrawerContent as default };
@@ -13,7 +14,18 @@ export const ResponsiveSidebar: React.FC<{
   setIsExpanded: React.Dispatch<React.SetStateAction<boolean>>;
   pageTitle?: string;
 }> = ({ isExpanded, setIsExpanded, pageTitle }) => {
-  const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
+  const [isMobile, setIsMobile] = useState(false);
+
+  // Prevent hydration mismatch by checking window size only after mount
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 640);
+    };
+
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   // Make chat context optional - only use it if available
   let selectedChat = null;
@@ -34,7 +46,10 @@ export const ResponsiveSidebar: React.FC<{
       {/* Mobile: Drawer (temporary overlay) */}
       {isMobile ? (
         <Drawer open={isExpanded} onOpenChange={setIsExpanded} direction="left">
-          <DrawerContentUI className="w-[280px] p-0 h-full">
+          <DrawerContentUI className="h-full w-[280px] p-0">
+            <VisuallyHidden>
+              <DrawerTitle>{pageTitle || selectedChat?.title || 'Sidebar'}</DrawerTitle>
+            </VisuallyHidden>
             <DrawerContent
               isExpanded={true}
               toggleSidebar={toggleSidebar}
@@ -46,10 +61,7 @@ export const ResponsiveSidebar: React.FC<{
       ) : (
         /* Desktop: Persistent sidebar */
         <aside
-          className={`
-            fixed left-0 top-0 h-screen bg-background border-r transition-all duration-200 ease-in-out z-40
-            ${isExpanded ? 'w-[260px] translate-x-0' : 'w-0 -translate-x-full'}
-          `}
+          className={`bg-background fixed top-0 left-0 z-40 h-screen border-r transition-all duration-200 ease-in-out ${isExpanded ? 'w-[260px] translate-x-0' : 'w-0 -translate-x-full'} `}
         >
           <DrawerContent isExpanded={isExpanded} toggleSidebar={toggleSidebar} />
         </aside>

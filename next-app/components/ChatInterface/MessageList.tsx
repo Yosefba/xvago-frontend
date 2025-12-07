@@ -80,8 +80,8 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
   };
 
   return (
-    <div className="flex flex-col flex-grow relative items-center">
-      <div className="flex flex-col flex-grow max-w-3xl w-full pb-4 gap-2">
+    <div className="relative flex grow flex-col items-center">
+      <div className="flex w-full max-w-3xl grow flex-col gap-2 pb-4">
         {messages.map((msg, index) => {
           const key = msg.id ?? index;
           const isUser = msg.role === 'user';
@@ -104,7 +104,7 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
                   }}
                 >
                   <div
-                    className={`px-3 py-2 rounded-2xl whitespace-pre-wrap break-words ${msg.role === 'user' ? 'bg-primary/10' : 'bg-card'}`}
+                    className={`text-foreground rounded-2xl px-3 py-2 wrap-break-word whitespace-pre-wrap ${msg.role === 'user' ? 'bg-primary/20 dark:bg-primary/30' : 'bg-transparent'}`}
                   >
                     {/* Show status indicator for streaming assistant messages */}
                     <AnimatePresence mode="wait">
@@ -122,7 +122,7 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
                   </div>
 
                   {isUser && (
-                    <div className="flex justify-end mt-0.5">
+                    <div className="mt-0.5 flex justify-end">
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
@@ -130,7 +130,7 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
                               variant="ghost"
                               size="sm"
                               onClick={() => handleCopy(msg)}
-                              className="h-auto opacity-50 hover:opacity-70 transition-opacity py-0.5 px-1.5"
+                              className="h-auto px-1.5 py-0.5 opacity-50 transition-opacity hover:opacity-70"
                             >
                               {copiedId === msg.id ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                             </Button>
@@ -164,11 +164,11 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
       >
         <Button
           onClick={() => router.push(`/${locale}/`)}
-          variant="outline"
+          variant="secondary"
           size="sm"
-          className="h-9 mb-4 px-2 shadow-sm font-medium rounded-xl"
+          className="mb-4 h-9 rounded-xl border px-2 font-medium shadow-sm"
         >
-          <MessageCirclePlus className="h-4 w-4 mr-1" />
+          <MessageCirclePlus className="mr-1 h-4 w-4" />
           New chat
         </Button>
       </motion.div>

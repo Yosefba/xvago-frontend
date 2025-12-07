@@ -60,7 +60,7 @@ const LazyImage: React.FC<{
         transition: 'transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1)',
         transform: isHovered ? 'scale(1.06)' : 'scale(1)',
         filter: isHovered ? 'brightness(0.95)' : 'brightness(1)',
-        backgroundColor: '#f5f5f5',
+        backgroundColor: theme => theme.palette.grey[100],
       }}
       onError={onError}
     />
@@ -205,7 +205,7 @@ export const RoomImage: React.FC<RoomImageProps> = React.memo(
             width: '100%',
             height: { xs: 240, md: 300 },
             overflow: 'hidden',
-            backgroundColor: '#fafafa',
+            backgroundColor: theme => theme.palette.grey[50],
             borderRadius: { xs: 0, md: 4 },
           }}
           onMouseEnter={handleMouseEnter}
@@ -354,7 +354,7 @@ export const RoomImage: React.FC<RoomImageProps> = React.memo(
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.15, ease: [0.22, 0.61, 0.36, 1] }}
-              icon={<Camera size={16} style={{ color: '#3f3f46', strokeWidth: 2 }} />}
+              icon={<Camera size={16} className="text-muted-foreground" style={{ strokeWidth: 2 }} />}
               label={`${selectedIndex + 1}/${images.length}`}
               sx={{
                 display: { xs: 'none', md: 'flex' },

@@ -24,6 +24,10 @@
     "languageSystem": "System Default",
     "languageEnglish": "English",
     "languageHebrew": "עברית (Hebrew)",
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
     "cancel": "Cancel",
     "saveChanges": "Save Changes",
     "profileUpdated": "Profile updated successfully!"

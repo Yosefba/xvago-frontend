@@ -41,7 +41,7 @@ export const UserMenu: React.FC<UserMenuProps> = ({ isExpanded = true, size = 's
 
   const avatar = (
     <Avatar className={avatarSizeClass}>
-      <AvatarFallback className={`bg-primary text-primary-foreground font-semibold cursor-pointer ${avatarTextSize}`}>
+      <AvatarFallback className={`bg-primary text-primary-foreground font-semibold ${avatarTextSize}`}>
         {(user.firstName || user.email || 'U').charAt(0).toUpperCase()}
       </AvatarFallback>
     </Avatar>
@@ -53,13 +53,10 @@ export const UserMenu: React.FC<UserMenuProps> = ({ isExpanded = true, size = 's
         {isExpanded ? (
           // Expanded view: Full layout with avatar, name, and menu icon
           <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              className={`flex items-center gap-3 rounded-lg py-6 hover:bg-accent w-full cursor-pointer ${className}`}
-            >
+            <Button variant="ghost" className={`flex w-full items-center gap-3 rounded-lg py-6 ${className}`}>
               {avatar}
-              <span className="flex-1 text-sm text-left truncate">{user.firstName || user.email}</span>
-              <MoreHorizontal className="h-4 w-4 text-muted-foreground" />
+              <span className="text-secondary-foreground flex-1 truncate text-left text-sm">{user.firstName || user.email}</span>
+              <MoreHorizontal className="text-muted-foreground h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
         ) : (

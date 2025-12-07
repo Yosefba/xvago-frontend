@@ -248,19 +248,19 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
 
   return (
     <div className={cn('flex', containerMaxWidth)}>
-      <div className="w-full relative" ref={containerRef}>
+      <div className="relative w-full" ref={containerRef}>
         {/* Tab Navigation */}
         <div
           ref={anchorRef}
           className={cn(
-            'p-0 border rounded-full transition-all duration-300 overflow-hidden ',
-            activeTab !== null ? 'bg-stone-50 shadow-none' : 'bg-card shadow-md',
+            'overflow-hidden rounded-full border p-0 transition-all duration-300',
+            activeTab !== null ? 'bg-muted shadow-none' : 'bg-card shadow-md',
           )}
         >
           <div className="relative flex gap-0">
             {/* Animated Pill Background */}
             <div
-              className="absolute transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] bg-white/90 shadow-[0_4px_12px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,0,0,0.08)] dark:bg-card/90"
+              className="dark:bg-card/90 bg-card/90 absolute shadow-[0_4px_12px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,0,0,0.08)] transition-all duration-300 ease-in-out"
               style={{
                 height: `${config.height}px`,
                 borderRadius: `${config.borderRadius * 4}px`,
@@ -291,9 +291,9 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
                       }, 0);
                     }}
                     className={cn(
-                      'relative z-10 flex-1 flex cursor-pointer text-foreground transition-colors duration-300',
-                      config.showCaptions ? 'flex-col justify-center items-start' : 'flex-row justify-center items-center',
-                      !isActive && 'hover:bg-accent/100',
+                      'text-foreground relative z-10 flex flex-1 cursor-pointer transition-colors duration-300',
+                      config.showCaptions ? 'flex-col items-start justify-center' : 'flex-row items-center justify-center',
+                      !isActive && 'hover:bg-accent',
                     )}
                     style={{
                       height: `${config.height}px`,
@@ -306,7 +306,7 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
                         {tab.caption}
                       </div>
                     )}
-                    <div className="flex items-center gap-3 w-full">
+                    <div className="flex w-full items-center gap-3">
                       {config.showIcons && <Icon size={config.iconSize} />}
                       <input
                         ref={destinationInputRef}
@@ -330,7 +330,7 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
                             setActiveTab(0);
                           }
                         }}
-                        className="flex-1 bg-transparent border-none outline-none font-semibold placeholder:opacity-70 cursor-pointer p-0"
+                        className="flex-1 cursor-pointer border-none bg-transparent p-0 font-semibold outline-none placeholder:opacity-70"
                         style={{ fontSize: config.fontSize }}
                       />
                     </div>
@@ -354,8 +354,8 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
                   }}
                   onClick={() => handleTabClick(index)}
                   className={cn(
-                    'relative z-10 flex-1 font-semibold text-foreground transition-colors duration-300 flex flex-row justify-between items-center gap-4 cursor-pointer px-4',
-                    !isActive && 'hover:bg-accent/100',
+                    'text-foreground relative z-10 flex flex-1 cursor-pointer flex-row items-center justify-between gap-4 px-4 font-semibold transition-colors duration-300',
+                    !isActive && 'hover:bg-accent',
                   )}
                   style={{
                     height: `${config.height}px`,
@@ -366,7 +366,7 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
                   <div
                     className={cn(
                       'flex flex-1',
-                      config.showCaptions ? 'flex-col justify-center items-start' : 'flex-row justify-center items-center',
+                      config.showCaptions ? 'flex-col items-start justify-center' : 'flex-row items-center justify-center',
                     )}
                     style={{ gap: config.showCaptions ? 0 : '0.75rem' }}
                   >
@@ -391,7 +391,7 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
                       disabled={!selectedDestination}
                       size="icon"
                       className={cn(
-                        'shrink-0 rounded-full bg-gradient-to-br from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 disabled:bg-muted disabled:text-muted-foreground cursor-pointer',
+                        'from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 disabled:bg-muted disabled:text-muted-foreground shrink-0 cursor-pointer rounded-full bg-gradient-to-br',
                       )}
                       style={{
                         width: `${config.searchButtonSize}px`,
@@ -413,7 +413,7 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
           createPortal(
             <div
               data-portal-dropdown
-              className="fixed z-[2400] w-[90vw] sm:w-[80vw] md:w-[400px] max-w-[95vw] transition-[transform,width] duration-[350ms] ease-[cubic-bezier(0.25,0.46,0.45,0.94)]"
+              className="fixed z-2400 w-[90vw] max-w-[95vw] transition-[transform,width] duration-350 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] sm:w-[80vw] md:w-[400px]"
               style={{
                 top: `${dropdownPosition.top}px`,
                 left: `${dropdownPosition.left}px`,
@@ -424,12 +424,12 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
               }}
             >
               <div
-                className="rounded-3xl bg-background border p-4"
+                className="bg-background rounded-3xl border p-4"
                 style={{
                   boxShadow: '0 12px 48px rgba(0, 0, 0, 0.15)',
                 }}
               >
-                <div className="relative [&>*]:transition-opacity [&>*]:duration-200 [&>*]:ease-in-out">
+                <div className="relative *:transition-opacity *:duration-200 *:ease-in-out">
                   {/* Destination Panel */}
                   <div className={activeTab === 0 ? 'block' : 'hidden'}>
                     <SearchResults

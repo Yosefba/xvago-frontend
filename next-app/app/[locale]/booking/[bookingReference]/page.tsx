@@ -59,7 +59,7 @@ export default function BookingConfirmationPage() {
               sx={{
                 mb: 1.5,
                 fontWeight: 500,
-                color: '#1a2332',
+                color: 'text.primary',
                 letterSpacing: '-0.01em',
               }}
             >
@@ -72,15 +72,16 @@ export default function BookingConfirmationPage() {
                 gap: 1,
                 px: 2,
                 py: 0.75,
-                backgroundColor: '#f8f9fb',
+                backgroundColor: 'background.paper',
                 borderRadius: 2,
-                border: '1px solid #e8ecf1',
+                border: '1px solid',
+                borderColor: 'divider',
               }}
             >
               <Typography
                 variant="caption"
                 sx={{
-                  color: '#64748b',
+                  color: 'text.secondary',
                   fontSize: '0.8125rem',
                   fontWeight: 500,
                   textTransform: 'uppercase',
@@ -92,7 +93,7 @@ export default function BookingConfirmationPage() {
               <Typography
                 variant="body2"
                 sx={{
-                  color: '#334155',
+                  color: 'text.primary',
                   fontWeight: 600,
                   fontFamily: 'monospace',
                   fontSize: '0.9rem',
@@ -112,7 +113,7 @@ export default function BookingConfirmationPage() {
                     width: 56,
                     height: 56,
                     borderRadius: '50%',
-                    backgroundColor: '#fef2f2',
+                    backgroundColor: 'error.light',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -126,7 +127,7 @@ export default function BookingConfirmationPage() {
                   variant="h6"
                   sx={{
                     mb: 1,
-                    color: '#dc2626',
+                    color: 'error.main',
                     fontWeight: 500,
                     fontSize: '1.125rem',
                   }}
@@ -136,7 +137,7 @@ export default function BookingConfirmationPage() {
                 <Typography
                   variant="body2"
                   sx={{
-                    color: '#64748b',
+                    color: 'text.secondary',
                     lineHeight: 1.6,
                   }}
                 >
@@ -157,8 +158,8 @@ export default function BookingConfirmationPage() {
                       onClick={() => router.push('/')}
                       size="large"
                       sx={{
-                        backgroundColor: '#334155',
-                        color: '#ffffff',
+                        backgroundColor: 'grey.800',
+                        color: 'grey.50',
                         textTransform: 'none',
                         fontWeight: 500,
                         px: 4,
@@ -166,7 +167,7 @@ export default function BookingConfirmationPage() {
                         borderRadius: 2,
                         boxShadow: 'none',
                         '&:hover': {
-                          backgroundColor: '#1e293b',
+                          backgroundColor: 'grey.900',
                           boxShadow: 'none',
                         },
                       }}

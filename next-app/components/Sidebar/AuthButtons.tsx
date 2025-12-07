@@ -29,7 +29,7 @@ export const AuthButtons: React.FC<AuthButtonsProps> = ({ isExpanded = true, var
   if (variant === 'sidebar') {
     if (isExpanded) {
       return (
-        <Button variant="ghost" onClick={handleAuthClick} className="w-full justify-start px-3 py-2 my-1 cursor-pointer">
+        <Button variant="ghost" onClick={handleAuthClick} className="w-full justify-start px-3 py-2 my-1">
           <LogIn className="mr-2 h-4 w-4" />
           {t('auth.loginSignup')}
         </Button>
@@ -40,7 +40,7 @@ export const AuthButtons: React.FC<AuthButtonsProps> = ({ isExpanded = true, var
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon" onClick={handleAuthClick} className="self-center text-muted-foreground cursor-pointer">
+            <Button variant="ghost" size="icon" onClick={handleAuthClick} className="self-center text-muted-foreground">
               <LogIn className="h-4 w-4" />
             </Button>
           </TooltipTrigger>
@@ -54,18 +54,18 @@ export const AuthButtons: React.FC<AuthButtonsProps> = ({ isExpanded = true, var
 
   // Topbar variant (desktop)
   return (
-    <div className="ml-auto mr-4 flex rounded-2xl border bg-card p-1 shadow-sm rounded-full">
+    <div className="ml-auto mr-4 flex rounded-full border border-border bg-card p-1 shadow-sm">
       <Button
         variant="ghost"
         onClick={handleAuthClick}
-        className="px-4 py-1 text-sm font-medium hover:bg-accent rounded-full cursor-pointer"
+        className="px-4 py-1 text-sm font-medium rounded-full"
       >
         {t('auth.login')}
       </Button>
       <Button
         variant="ghost"
         onClick={handleAuthClick}
-        className="px-4 py-1 text-sm font-medium hover:bg-accent rounded-full cursor-pointer"
+        className="px-4 py-1 text-sm font-medium rounded-full"
       >
         {t('auth.signUpFree')}
       </Button>

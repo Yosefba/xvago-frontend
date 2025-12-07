@@ -38,7 +38,7 @@ export const DrawerContent: React.FC<DrawerContentProps> = ({ isExpanded, toggle
             <img src="/assets/Xvago.png" alt="Xvago Logo" className="w-[100px]" />
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button variant="ghost" onClick={toggleSidebar} className="h-10 w-10 cursor-pointer rounded-full">
+                <Button variant="ghost" onClick={toggleSidebar} className="text-foreground h-10 w-10 cursor-pointer rounded-full">
                   <PanelRightOpen className="size-5.25" strokeWidth={1.5} />
                 </Button>
               </TooltipTrigger>
@@ -52,15 +52,15 @@ export const DrawerContent: React.FC<DrawerContentProps> = ({ isExpanded, toggle
 
       {/* Navigation Items - Only show when logged in */}
       {user && (
-        <div className="mb-2 pr-3">
+        <div className="mb-2">
           <NavItem
-            icon={<CalendarDays size={20} />}
+            icon={<CalendarDays className="size-4.5" />}
             label={t('sidebar.myBookings')}
             onClick={() => handleNavigation('/my-bookings')}
             isExpanded={isExpanded}
           />
           <NavItem
-            icon={<Heart size={20} />}
+            icon={<Heart className="size-4.5" />}
             label={t('sidebar.myFavorites')}
             onClick={() => handleNavigation('/my-favorites')}
             isExpanded={isExpanded}
@@ -71,7 +71,7 @@ export const DrawerContent: React.FC<DrawerContentProps> = ({ isExpanded, toggle
       {/* Chat List */}
       <ChatList isExpanded={isExpanded} onChatSelect={onChatSelect} />
       {/* Authentication Section */}
-      <div className="pr-3">
+      <div className="">
         {loading ? (
           <p className="text-muted-foreground px-2 text-xs">{t('sidebar.loading')}</p>
         ) : user ? (

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { ThemeProvider, CssBaseline } from '@mui/material';
+import { ThemeProvider as NextThemesProvider } from 'next-themes';
 import { CookiesProvider } from 'react-cookie';
 import { SnackbarProvider } from 'notistack';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -43,35 +44,37 @@ export default function Providers({ children }: { children: React.ReactNode }) {
             retry: 1, // Retry failed requests once
           },
         },
-      })
+      }),
   );
 
   return (
     <QueryClientProvider client={queryClient}>
-      <CookiesProvider>
-        <ThemeProvider theme={theme}>
-          <CssBaseline />
-          <SnackbarProvider
-            maxSnack={3}
-            anchorOrigin={{
-              vertical: 'bottom',
-              horizontal: 'right',
-            }}
-            autoHideDuration={4000}
-          >
-            <AuthProvider>
-              <ChatProvider>
-                <SearchProvider>
-                  <FavoritesProvider>
-                    {children}
-                    <AuthModalContainer />
-                  </FavoritesProvider>
-                </SearchProvider>
-              </ChatProvider>
-            </AuthProvider>
-          </SnackbarProvider>
-        </ThemeProvider>
-      </CookiesProvider>
+      <NextThemesProvider attribute="class" defaultTheme="system" enableSystem>
+        <CookiesProvider>
+          <ThemeProvider theme={theme}>
+            <CssBaseline />
+            <SnackbarProvider
+              maxSnack={3}
+              anchorOrigin={{
+                vertical: 'bottom',
+                horizontal: 'right',
+              }}
+              autoHideDuration={4000}
+            >
+              <AuthProvider>
+                <ChatProvider>
+                  <SearchProvider>
+                    <FavoritesProvider>
+                      {children}
+                      <AuthModalContainer />
+                    </FavoritesProvider>
+                  </SearchProvider>
+                </ChatProvider>
+              </AuthProvider>
+            </SnackbarProvider>
+          </ThemeProvider>
+        </CookiesProvider>
+      </NextThemesProvider>
     </QueryClientProvider>
   );
 }

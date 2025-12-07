@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { Box, Typography, Paper, Button, useTheme, Divider } from '@mui/material';
 import {
   DollarSign,
   Bed,
@@ -10,7 +9,6 @@ import {
   FileText,
   Bell,
   ChevronDown,
-  ChevronUp,
   Wifi,
   UtensilsCrossed,
   PawPrint,
@@ -22,7 +20,8 @@ import { motion } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
-import { markdownComponents } from '../ChatInterface/Markdown';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 // Icon mapping for policy types
 const iconMap = {
@@ -60,7 +59,6 @@ interface HotelMetapoliciesProps {
 const INITIAL_GROUPS_TO_SHOW = 3;
 
 const HotelMetapolicies: React.FC<HotelMetapoliciesProps> = ({ metapolicies, extraInfo }) => {
-  const theme = useTheme();
   const [isExpanded, setIsExpanded] = useState(false);
 
   if (!metapolicies?.hasAnyPolicies || !metapolicies.policies?.length) {
@@ -106,9 +104,9 @@ const HotelMetapolicies: React.FC<HotelMetapoliciesProps> = ({ metapolicies, ext
         {parts.map((part, i) => {
           if (/\d+\.?\d*\s*[A-Z]{3}/.test(part)) {
             return (
-              <Box component="span" key={i} sx={{ fontWeight: 600 }}>
+              <span key={i} className="font-semibold">
                 {part}
-              </Box>
+              </span>
             );
           }
           return part;
@@ -117,181 +115,121 @@ const HotelMetapolicies: React.FC<HotelMetapoliciesProps> = ({ metapolicies, ext
     );
   };
 
-  return (
-    <Paper
-      elevation={0}
-      sx={{
-        borderRadius: { xs: 0, md: 4 },
-        border: 1,
-        borderColor: 'divider',
-        transition: 'box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-        overflow: 'hidden',
-      }}
-    >
-      {/* Header */}
-      <Box
-        sx={{
-          px: { xs: 2, md: 3 },
-          py: { xs: 2.5, md: 3 },
-        }}
+  // Simple markdown components for extraInfo
+  const markdownComponents = {
+    p: ({ children }: { children?: React.ReactNode }) => (
+      <p className="text-foreground mb-3 text-sm leading-relaxed last:mb-0 sm:mb-3.5">{children}</p>
+    ),
+    h1: ({ children }: { children?: React.ReactNode }) => (
+      <h1 className="text-foreground mt-8 mb-4 text-2xl font-semibold sm:mt-10 sm:mb-5">{children}</h1>
+    ),
+    h2: ({ children }: { children?: React.ReactNode }) => (
+      <h2 className="text-foreground mt-7 mb-3 text-xl font-semibold sm:mt-8 sm:mb-4">{children}</h2>
+    ),
+    h3: ({ children }: { children?: React.ReactNode }) => (
+      <h3 className="text-foreground mt-6 mb-3 text-lg font-semibold sm:mt-7 sm:mb-3.5">{children}</h3>
+    ),
+    ul: ({ children }: { children?: React.ReactNode }) => (
+      <ul className="text-foreground my-3 list-inside list-disc space-y-2 text-sm sm:my-3.5 sm:space-y-2.5">{children}</ul>
+    ),
+    ol: ({ children }: { children?: React.ReactNode }) => (
+      <ol className="text-foreground my-3 list-inside list-decimal space-y-2 text-sm sm:my-3.5 sm:space-y-2.5">{children}</ol>
+    ),
+    li: ({ children }: { children?: React.ReactNode }) => <li className="text-foreground text-sm leading-relaxed">{children}</li>,
+    strong: ({ children }: { children?: React.ReactNode }) => <strong className="text-foreground font-semibold">{children}</strong>,
+    em: ({ children }: { children?: React.ReactNode }) => <em className="italic">{children}</em>,
+    a: ({ href, children }: { href?: string; children?: React.ReactNode }) => (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-primary underline underline-offset-2 transition-opacity hover:opacity-80"
       >
-        <Typography
-          variant="h4"
-          sx={{
-            fontWeight: 600,
-            color: 'text.primary',
-          }}
-        >
-          Hotel Policies
-        </Typography>
-      </Box>
+        {children}
+      </a>
+    ),
+    code: ({ inline, children }: { inline?: boolean; children?: React.ReactNode }) =>
+      inline ? (
+        <code className="bg-muted text-foreground rounded px-1.5 py-0.5 font-mono text-xs">{children}</code>
+      ) : (
+        <code className="bg-muted text-foreground my-3 block overflow-x-auto rounded p-3 font-mono text-xs sm:my-3.5">{children}</code>
+      ),
+    pre: ({ children }: { children?: React.ReactNode }) => (
+      <pre className="bg-muted text-foreground my-3 overflow-x-auto rounded p-4 font-mono text-xs sm:my-3.5">{children}</pre>
+    ),
+  };
 
-      {/* Content */}
-      <Box sx={{ px: { xs: 3, sm: 4, md: 6 }, py: { xs: 3, md: 4 } }}>
-        {/* Grouped Policies */}
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-          {displayedGroups.map(group => (
-            <Box key={group.type}>
-              {/* Policy Type Header */}
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 1.5,
-                  mb: 2,
-                }}
-              >
-                <Box
-                  sx={{
-                    color: 'primary.main',
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}
-                >
-                  {getIcon(group.type)}
-                </Box>
-                <Typography
-                  variant="subtitle1"
-                  sx={{
-                    fontWeight: 600,
-                    color: 'primary.main',
-                  }}
-                >
-                  {formatType(group.type)}
-                </Typography>
-              </Box>
+  return (
+    <section className="border-border bg-background/60 rounded-2xl border px-6 py-6 sm:px-8 sm:py-8 md:px-10 md:py-10">
+      <header className="mb-6 space-y-1">
+        <h2 className="text-foreground text-2xl font-semibold tracking-tight sm:text-3xl">Hotel Policies</h2>
+      </header>
 
-              {/* Descriptions - Simple list with good spacing */}
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                {group.descriptions.map((description, descIndex) => (
-                  <Typography
-                    key={descIndex}
-                    variant="body2"
-                    sx={{
-                      color: 'text.primary',
-                      lineHeight: 1.6,
-                    }}
-                  >
-                    {formatDescription(description.charAt(0).toUpperCase() + description.slice(1))}
-                  </Typography>
-                ))}
-              </Box>
-            </Box>
-          ))}
+      <div className="space-y-10">
+        {displayedGroups.map((group, groupIndex) => (
+          <div key={group.type} className={cn(groupIndex > 0 && 'border-border border-t pt-8 sm:pt-10')}>
+            <div className="mb-4 flex items-center gap-3">
+              <div className="text-primary bg-primary/10 flex h-9 w-9 items-center justify-center rounded-full">{getIcon(group.type)}</div>
+              <h3 className="text-primary text-base leading-tight font-semibold">{formatType(group.type)}</h3>
+            </div>
 
-          {/* Extra Info Section - Placed Last */}
-          {extraInfo && (
-            <Box>
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 1.5,
-                  mb: 2,
-                }}
-              >
-                <Box
-                  sx={{
-                    color: 'primary.main',
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}
-                >
-                  {getIcon('additional_info')}
-                </Box>
-                <Typography
-                  variant="subtitle1"
-                  sx={{
-                    fontWeight: 600,
-                    color: 'primary.main',
-                  }}
-                >
-                  Additional Information
-                </Typography>
-              </Box>
+            <div className="space-y-4 sm:space-y-5">
+              {group.descriptions.map((description, descIndex) => (
+                <p key={descIndex} className="text-foreground text-sm leading-relaxed">
+                  {formatDescription(description.charAt(0).toUpperCase() + description.slice(1))}
+                </p>
+              ))}
+            </div>
+          </div>
+        ))}
 
-              {typeof extraInfo === 'string' ? (
-                <Box sx={{ '& > *:first-of-type': { mt: 0 } }}>
-                  <ReactMarkdown components={markdownComponents} remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
-                    {extraInfo}
-                  </ReactMarkdown>
-                </Box>
-              ) : (
-                <Typography
-                  variant="body2"
-                  component="pre"
-                  sx={{
-                    color: 'text.primary',
-                    lineHeight: 1.6,
-                    whiteSpace: 'pre-wrap',
-                    fontFamily: 'monospace',
-                  }}
-                >
-                  {JSON.stringify(extraInfo, null, 2)}
-                </Typography>
-              )}
-            </Box>
-          )}
-        </Box>
+        {extraInfo && (
+          <div className="border-border border-t pt-8 sm:pt-10">
+            <div className="mb-4 flex items-center gap-3">
+              <div className="text-primary bg-primary/10 flex h-9 w-9 items-center justify-center rounded-full">
+                {getIcon('additional_info')}
+              </div>
+              <h3 className="text-primary text-base leading-tight font-semibold">Additional Information</h3>
+            </div>
 
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          {/* Expand/Collapse Button */}
-          {shouldShowExpandButton && (
-            <Button
-              onClick={() => setIsExpanded(!isExpanded)}
-              variant="text"
-              sx={{
-                mt: 3,
-                px: 3,
-                border: '1px solid',
-                borderColor: 'divider',
-                transition: 'all 0.25s cubic-bezier(0.22, 0.61, 0.36, 1)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 1,
-              }}
+            {typeof extraInfo === 'string' ? (
+              <div className="[&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+                <ReactMarkdown components={markdownComponents} remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
+                  {extraInfo}
+                </ReactMarkdown>
+              </div>
+            ) : (
+              <pre className="text-foreground bg-muted rounded-lg p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap">
+                {JSON.stringify(extraInfo, null, 2)}
+              </pre>
+            )}
+          </div>
+        )}
+      </div>
+
+      {shouldShowExpandButton && (
+        <div className="mt-10 flex items-center justify-center sm:mt-12">
+          <Button
+            onClick={() => setIsExpanded(!isExpanded)}
+            variant="outline"
+            className="flex items-center gap-2 border px-6 py-2.5 transition-all duration-300 ease-[cubic-bezier(0.22,0.61,0.36,1)]"
+          >
+            {isExpanded
+              ? 'Show less'
+              : `Show ${totalGroups - INITIAL_GROUPS_TO_SHOW} more ${
+                  totalGroups - INITIAL_GROUPS_TO_SHOW === 1 ? 'category' : 'categories'
+                }`}
+            <motion.div
+              animate={{ rotate: isExpanded ? 180 : 0 }}
+              transition={{ duration: 0.35, ease: [0.22, 0.61, 0.36, 1] }}
+              className="flex h-[18px] items-center"
             >
-              {isExpanded
-                ? 'Show less'
-                : `Show ${totalGroups - INITIAL_GROUPS_TO_SHOW} more ${
-                    totalGroups - INITIAL_GROUPS_TO_SHOW === 1 ? 'category' : 'categories'
-                  }`}
-              <motion.div
-                animate={{ rotate: isExpanded ? 180 : 0 }}
-                transition={{ duration: 0.35, ease: [0.22, 0.61, 0.36, 1] }}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  height: 18, // match icon size
-                }}
-              >
-                <ChevronDown size={18} strokeWidth={2.5} />
-              </motion.div>
-            </Button>
-          )}
-        </Box>
-      </Box>
-    </Paper>
+              <ChevronDown size={18} strokeWidth={2.5} />
+            </motion.div>
+          </Button>
+        </div>
+      )}
+    </section>
   );
 };
 
