@@ -185,7 +185,9 @@ export const VirtualHotelList = memo(function VirtualHotelList({
       if (guestsParam) params.set('guests', guestsParam);
       if (searchId) params.set('searchId', searchId);
 
-      const hotel = hotels.find(h => h.id === hotelId);
+      // hotelId is a number, but h.id might be string or number.
+      // Fix type mismatch in comparison.
+      const hotel = hotels.find(h => String(h.id) === String(hotelId));
       const slug = slugify(hotel?.name || `${hotelId}`);
       const sluggedId = `${slug}-${hotelId}`;
       if (hotel?.name) {
@@ -240,11 +242,7 @@ export const VirtualHotelList = memo(function VirtualHotelList({
   return (
     <div
       ref={scrollElementRef}
-      className={cn(
-        'relative h-full overflow-auto px-0 md:px-5 text-foreground',
-        'scroll-smooth',
-        className,
-      )}
+      className={cn('text-foreground relative h-full overflow-auto px-0 md:px-5', 'scroll-smooth', className)}
       style={{ ...style, ...sx }}
     >
       <div className="relative h-full w-full" style={{ height: `${totalSize}px` }}>
@@ -262,7 +260,7 @@ export const VirtualHotelList = memo(function VirtualHotelList({
 
         {isLoading && (
           <div
-            className="absolute left-0 right-0 flex items-center justify-center gap-2 bg-background py-3 text-muted-foreground"
+            className="bg-background text-muted-foreground absolute right-0 left-0 flex items-center justify-center gap-2 py-3"
             style={{ top: `${totalSize}px` }}
           >
             <Loader2 className="h-5 w-5 animate-spin" />
@@ -271,11 +269,8 @@ export const VirtualHotelList = memo(function VirtualHotelList({
         )}
 
         {!hasMore && hotels.length > 0 && (
-          <div
-            className="absolute left-0 right-0 flex items-center justify-center py-3"
-            style={{ top: `${totalSize}px` }}
-          >
-            <p className="text-sm font-medium text-muted-foreground">All hotels loaded</p>
+          <div className="absolute right-0 left-0 flex items-center justify-center py-3" style={{ top: `${totalSize}px` }}>
+            <p className="text-muted-foreground text-sm font-medium">All hotels loaded</p>
           </div>
         )}
       </div>

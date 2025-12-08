@@ -2,12 +2,24 @@
 @import 'tw-animate-css';
 
 /* Ensure full viewport height for proper chat layout */
+:root,
 html,
 body {
   height: 100%;
+}
+
+body {
   margin: 0;
   padding: 0;
-  overflow: hidden;
+  min-height: 100%;
+}
+
+#__next {
+  min-height: 100%;
+}
+
+main {
+  min-height: 100%;
 }
 
 :root {
