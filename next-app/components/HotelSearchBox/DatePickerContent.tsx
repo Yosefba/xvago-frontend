@@ -116,16 +116,20 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
     return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   };
 
-  const getNextWeekend = useCallback(() => {
-    const base = new Date(today);
-    const currentDay = base.getDay();
-    const daysUntilFriday = (5 - currentDay + 7) % 7;
-    const friday = new Date(base);
-    friday.setDate(base.getDate() + daysUntilFriday);
-    const sunday = new Date(friday);
-    sunday.setDate(friday.getDate() + 2);
-    return { start: friday, end: sunday };
-  }, [today]);
+  const getWeekendRange = useCallback(
+    (weeksFromNow: number = 0) => {
+      const base = new Date(today);
+      base.setDate(base.getDate() + weeksFromNow * 7);
+      const currentDay = base.getDay();
+      const daysUntilFriday = (5 - currentDay + 7) % 7;
+      const friday = new Date(base);
+      friday.setDate(base.getDate() + daysUntilFriday);
+      const sunday = new Date(friday);
+      sunday.setDate(friday.getDate() + 2);
+      return { start: friday, end: sunday };
+    },
+    [today],
+  );
 
   const nextMonth = () => {
     setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1));
@@ -301,12 +305,12 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
               <div className="flex items-center justify-between">
                 <button
                   onClick={prevMonth}
-                  className="hover:bg-muted rounded-lg p-1.5 transition-colors disabled:opacity-30"
+                  className="hover:bg-muted cursor-pointer rounded-lg p-1.5 transition-colors disabled:opacity-30"
                   disabled={currentMonth <= new Date(today.getFullYear(), today.getMonth())}
                 >
                   <ChevronLeft className="h-5 w-5" />
                 </button>
-                <button onClick={nextMonth} className="hover:bg-muted rounded-lg p-1.5 transition-colors">
+                <button onClick={nextMonth} className="hover:bg-muted cursor-pointer rounded-lg p-1.5 transition-colors">
                   <ChevronRight className="h-5 w-5" />
                 </button>
               </div>
@@ -330,30 +334,27 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
         <div className="border-border mt-4 border-t pt-4">
           <div className="flex flex-wrap justify-center gap-2">
             {[
-              { label: 'Weekend', getRange: getNextWeekend },
-              { label: '1 Week', nights: 7 },
-              { label: '2 Weeks', nights: 14 },
+              {
+                label: 'Tonight',
+                getRange: () => {
+                  const start = new Date(today);
+                  const end = new Date(start);
+                  end.setDate(end.getDate() + 1);
+                  return { start, end };
+                },
+              },
+              { label: 'Weekend', getRange: () => getWeekendRange(0) },
+              { label: 'Next Weekend', getRange: () => getWeekendRange(1) },
             ].map(preset => (
               <button
                 key={preset.label}
                 onClick={() => {
-                  if ('getRange' in preset && typeof preset.getRange === 'function') {
-                    const { start, end } = preset.getRange();
-                    setCheckIn(start);
-                    setCheckOut(end);
-                    emitChange(start, end);
-                    return;
-                  }
-
-                  const start = new Date(today);
-                  start.setDate(start.getDate() + 1);
-                  const end = new Date(start);
-                  end.setDate(end.getDate() + (preset.nights ?? 0));
+                  const { start, end } = preset.getRange();
                   setCheckIn(start);
                   setCheckOut(end);
                   emitChange(start, end);
                 }}
-                className="border-border hover:border-primary hover:bg-primary/10 hover:text-primary text-foreground/90 rounded-full border px-3 py-1.5 text-[11px] font-semibold tracking-[0.06em] uppercase transition-all active:scale-95"
+                className="border-border hover:border-primary hover:bg-primary/10 hover:text-primary text-foreground/90 cursor-pointer rounded-full border px-3 py-1.5 text-[11px] font-semibold tracking-[0.06em] uppercase transition-all active:scale-95"
               >
                 {preset.label}
               </button>
