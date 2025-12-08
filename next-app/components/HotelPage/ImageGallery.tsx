@@ -191,14 +191,15 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGa
             const currentData = imagesDataRef.current;
             const lightboxInstance = lightboxRef.current;
 
-            if (lightboxInstance && currentData.highResImages.length > visibleImagesCount) {
+            if (lightboxInstance) {
               const elements = lightboxInstance.elements || [];
-              const visibleCount = elements.length;
+              const existingCount = elements.length;
+              const totalImages = currentData.highResImages.length;
 
-              // Only inject if not already injected
-              if (visibleCount === visibleImagesCount) {
-                currentData.highResImages.slice(visibleImagesCount).forEach((highResImage, index) => {
-                  const imageIndex = index + visibleImagesCount;
+              // Inject any missing slides (important on mobile where only the first image is rendered)
+              if (totalImages > existingCount) {
+                currentData.highResImages.slice(existingCount).forEach((highResImage, index) => {
+                  const imageIndex = index + existingCount;
                   const slideData = {
                     href: highResImage,
                     type: 'image',
@@ -226,7 +227,7 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGa
         lightboxRef.current = null;
       }
     };
-  }, []); // Only initialize once
+  }, [highResImages, isMobile]); // Re-init if image set or layout changes
 
   return (
     <>
@@ -278,10 +279,10 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGa
                 {isMobile && images.length > 1 && (
                   <Badge
                     variant="secondary"
-                    className="text-foreground pointer-events-none absolute right-3 bottom-[26px] z-10 rounded-md bg-background/80 px-1.5 shadow-md backdrop-blur-md"
+                    className="text-foreground bg-background/80 pointer-events-none absolute right-3 bottom-[26px] z-10 rounded-md px-1.5 shadow-md backdrop-blur-md"
                   >
                     <div className="mr-1">
-                      <Camera className="h-4.5 w-4.5 text-muted-foreground" strokeWidth={2} />
+                      <Camera className="text-muted-foreground h-4.5 w-4.5" strokeWidth={2} />
                     </div>
                     {`1/${images.length}`}
                   </Badge>
@@ -298,13 +299,16 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGa
                         aria-label={isFavorited ? 'Remove from favorites' : 'Add to favorites'}
                         aria-pressed={isFavorited}
                         className={cn(
-                          'absolute z-10 h-10 w-10 rounded-full bg-background/80 shadow-md backdrop-blur-md transition-all duration-200',
+                          'bg-background/80 absolute z-10 h-10 w-10 rounded-full shadow-md backdrop-blur-md transition-all duration-200',
                           'top-3 right-3 md:top-auto md:right-auto md:bottom-5 md:left-4',
                           'hover:bg-background/80',
                         )}
                       >
                         {isFavorited ? (
-                          <Heart className="size-5.5 fill-destructive text-destructive dark:fill-destructive dark:text-destructive" strokeWidth={2} />
+                          <Heart
+                            className="fill-destructive text-destructive dark:fill-destructive dark:text-destructive size-5.5"
+                            strokeWidth={2}
+                          />
                         ) : (
                           <Heart className="text-muted-foreground size-5.5" fill="none" strokeWidth={2} />
                         )}
@@ -353,10 +357,10 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGa
                         {showOverlay && (
                           <Badge
                             variant="secondary"
-                            className="text-muted-foreground pointer-events-none absolute right-4 bottom-4 z-10 rounded-lg bg-background/80 px-1.5 text-sm shadow-md backdrop-blur-md"
+                            className="text-muted-foreground bg-background/80 pointer-events-none absolute right-4 bottom-4 z-10 rounded-lg px-1.5 text-sm shadow-md backdrop-blur-md"
                           >
                             <div className="mr-1">
-                              <Camera className="size-4.5 text-muted-foreground" strokeWidth={2} />
+                              <Camera className="text-muted-foreground size-4.5" strokeWidth={2} />
                             </div>
                             {`+${remainingPhotos} photos`}
                           </Badge>

@@ -4,7 +4,6 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Dialog, DialogOverlay, DialogPortal } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Separator } from '@/components/ui/separator';
 import { X, MapPin, Calendar, Users, Search } from 'lucide-react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { cn } from '@/lib/utils';
@@ -13,6 +12,7 @@ import { useSearch } from '../../contexts/SearchContext';
 import { useHotelSearch, SearchResults } from '../HotelSearchBox';
 import { DatePickerContent } from '../HotelSearchBox/DatePickerContent';
 import { OccupancyPickerContent } from '../HotelSearchBox/OccupancyPickerContent';
+import { AnimatePresence, motion } from 'framer-motion';
 
 interface FullScreenSearchDialogProps {
   open: boolean;
@@ -28,7 +28,7 @@ const SlideUpDialogContent = ({ className, children, ...props }: React.Component
     <DialogOverlay className="bg-black/50" />
     <DialogPrimitive.Content
       className={cn(
-        'fixed inset-0 z-50 flex flex-col bg-background',
+        'bg-background fixed inset-0 z-50 flex flex-col',
         'data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom data-[state=open]:duration-300',
         'data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=closed]:duration-200',
         className,
@@ -132,10 +132,10 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ 
     <Dialog open={open} onOpenChange={isOpen => !isOpen && handleClose()}>
       <SlideUpDialogContent className="p-0">
         {/* Header */}
-        <div className="sticky top-0 z-[1100] border-b">
+        <div className="sticky top-0 z-1100 border-b">
           <div className="flex items-center justify-between p-4 px-6">
             <h2 className="text-xl font-semibold">Search Hotels</h2>
-            <Button variant="ghost" size="icon" onClick={handleClose} className="shadow-md rounded-full border cursor-pointer">
+            <Button variant="ghost" size="icon" onClick={handleClose} className="cursor-pointer rounded-full border shadow-md">
               <X className="h-4 w-4" />
             </Button>
           </div>
@@ -143,139 +143,195 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ 
 
         {/* Content */}
         <div className="flex-1 overflow-auto pb-4">
-          {/* Destination Section */}
-          <div className="px-4 pt-6 pb-4">
-            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide block mb-2">Where to?</span>
-            <div
+          <div className="flex flex-col gap-2 px-4 pt-6">
+            <motion.div
+              layout
               onClick={() => {
                 setActiveStep('destination');
                 setTimeout(() => destinationInputRef.current?.focus(), 100);
               }}
-              className={`p-3 border rounded-xl cursor-text transition-all hover:border-primary ${
-                activeStep === 'destination' ? 'border-primary' : 'border-border'
-              }`}
+              className={cn(
+                'bg-card/60 rounded-2xl border backdrop-blur-sm transition-all duration-200',
+                activeStep === 'destination'
+                  ? 'border-primary shadow-primary/10 ring-primary/20 shadow-lg ring-1'
+                  : 'border-border hover:border-primary/50',
+              )}
             >
-              <div className="flex items-center gap-3">
-                <MapPin size={20} className={activeStep === 'destination' ? 'text-primary' : 'text-muted-foreground'} />
-                <Input
-                  ref={destinationInputRef}
-                  placeholder="Search destinations..."
-                  value={inputValue}
-                  onChange={e => {
-                    const newValue = e.target.value;
-                    setInputValue(newValue);
-                    if (selectedDestination && newValue !== selectedDestination.name) {
-                      setSelectedDestination(null);
-                    }
-                    setActiveStep('destination');
-                  }}
-                  onFocus={() => setActiveStep('destination')}
-                  className="border-0 p-0 h-auto text-base font-medium focus-visible:ring-0 focus-visible:ring-offset-0"
-                />
+              <div className="flex items-start gap-3 p-4">
+                <div
+                  className={cn(
+                    'flex h-10 w-10 items-center justify-center rounded-xl',
+                    activeStep === 'destination' ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground',
+                  )}
+                >
+                  <MapPin size={20} />
+                </div>
+                <div className="flex flex-1 flex-col">
+                  <span className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">Where to?</span>
+                  <span className="text-foreground text-base font-semibold">{inputValue || 'Search destinations...'}</span>
+                </div>
               </div>
-            </div>
-
-            {/* Search Results */}
-            {activeStep === 'destination' && (
-              <div className="mt-4">
-                <SearchResults
-                  inputValue={inputValue}
-                  options={options}
-                  recentSearches={recentSearches}
-                  loading={loading}
-                  error={error}
-                  onOptionClick={handleOptionClick}
-                  onClearRecentSearches={clearRecentSearches}
-                  showSectionHeaders={true}
-                />
-              </div>
-            )}
-          </div>
-
-          <Separator className="my-4" />
-
-          {/* Dates Section */}
-          <div className="px-4 pb-4">
-            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide block mb-2">When?</span>
-            <div
-              onClick={() => setActiveStep('dates')}
-              className={`p-3 border rounded-xl cursor-pointer transition-all hover:border-primary ${
-                activeStep === 'dates' ? 'border-primary' : 'border-border'
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                <Calendar size={20} className={activeStep === 'dates' ? 'text-primary' : 'text-muted-foreground'} />
-                <span className={`text-base font-medium ${dateRange.checkIn ? 'text-foreground' : 'text-muted-foreground'}`}>
-                  {getDateRangeText()}
-                </span>
-              </div>
-            </div>
-
-            {/* Date Picker */}
-            {activeStep === 'dates' && (
-              <div className="mt-4">
-                <DatePickerContent
-                  checkIn={dateRange.checkIn}
-                  checkOut={dateRange.checkOut}
-                  onDatesChange={handleDatesChange}
-                  showTabs={true}
-                  enableTouchGestures={true}
-                  compact={true}
-                />
-                {dateRange.checkIn && dateRange.checkOut && (
-                  <Button
-                    variant="outline"
-                    onClick={() => setActiveStep('occupancy')}
-                    className="w-full mt-4 py-5 rounded-lg font-semibold"
+              <AnimatePresence initial={false}>
+                {activeStep === 'destination' && (
+                  <motion.div
+                    key="destination"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.2, ease: 'easeInOut' }}
+                    className="border-t"
                   >
-                    Continue to Guests
-                  </Button>
+                    <div className="max-h-[320px] overflow-auto px-4 pt-2 pb-4">
+                      <Input
+                        ref={destinationInputRef}
+                        placeholder="Search destinations..."
+                        value={inputValue}
+                        onChange={e => {
+                          const newValue = e.target.value;
+                          setInputValue(newValue);
+                          if (selectedDestination && newValue !== selectedDestination.name) {
+                            setSelectedDestination(null);
+                          }
+                          setActiveStep('destination');
+                        }}
+                        onFocus={() => setActiveStep('destination')}
+                        className="h-10 border-0 bg-transparent p-0 text-base font-medium focus-visible:ring-0 focus-visible:ring-offset-0"
+                      />
+                      <div className="pt-4">
+                        <SearchResults
+                          inputValue={inputValue}
+                          options={options}
+                          recentSearches={recentSearches}
+                          loading={loading}
+                          error={error}
+                          onOptionClick={handleOptionClick}
+                          onClearRecentSearches={clearRecentSearches}
+                          showSectionHeaders={true}
+                        />
+                      </div>
+                    </div>
+                  </motion.div>
                 )}
-              </div>
-            )}
-          </div>
+              </AnimatePresence>
+            </motion.div>
 
-          <Separator className="my-4" />
-
-          {/* Occupancy Section */}
-          <div className="px-4 pb-4">
-            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide block mb-2">Who?</span>
-            <div
-              onClick={() => setActiveStep('occupancy')}
-              className={`p-3 border rounded-xl cursor-pointer transition-all hover:border-primary ${
-                activeStep === 'occupancy' ? 'border-primary' : 'border-border'
-              }`}
+            <motion.div
+              layout
+              onClick={() => setActiveStep('dates')}
+              className={cn(
+                'bg-card/60 rounded-2xl border backdrop-blur-sm transition-all duration-200',
+                activeStep === 'dates'
+                  ? 'border-primary shadow-primary/10 ring-primary/20 shadow-lg ring-1'
+                  : 'border-border hover:border-primary/50',
+              )}
             >
-              <div className="flex items-center gap-3">
-                <Users size={20} className={activeStep === 'occupancy' ? 'text-primary' : 'text-muted-foreground'} />
-                <span className="text-base font-medium text-foreground">{getOccupancyText()}</span>
+              <div className="flex items-start gap-3 p-4">
+                <div
+                  className={cn(
+                    'flex h-10 w-10 items-center justify-center rounded-xl',
+                    activeStep === 'dates' ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground',
+                  )}
+                >
+                  <Calendar size={20} />
+                </div>
+                <div className="flex flex-1 flex-col">
+                  <span className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">When?</span>
+                  <span className="text-foreground text-base font-semibold">{getDateRangeText()}</span>
+                </div>
               </div>
-            </div>
+              <AnimatePresence initial={false}>
+                {activeStep === 'dates' && (
+                  <motion.div
+                    key="dates"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.2, ease: 'easeInOut' }}
+                    className="border-t"
+                  >
+                    <div className="max-h-[320px] overflow-hidden">
+                      <DatePickerContent
+                        checkIn={dateRange.checkIn}
+                        checkOut={dateRange.checkOut}
+                        onDatesChange={handleDatesChange}
+                        showTabs={true}
+                        enableTouchGestures={true}
+                        compact={true}
+                      />
+                      {dateRange.checkIn && dateRange.checkOut && (
+                        <Button
+                          variant="outline"
+                          onClick={() => setActiveStep('occupancy')}
+                          className="mt-4 w-full rounded-lg py-5 font-semibold"
+                        >
+                          Continue to Guests
+                        </Button>
+                      )}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
 
-            {/* Occupancy Picker */}
-            {activeStep === 'occupancy' && (
-              <div className="mt-4">
-                <OccupancyPickerContent
-                  occupancy={occupancy}
-                  onOccupancyChange={handleOccupancyChange}
-                  maxRooms={5}
-                  maxGuestsPerRoom={10}
-                  maxChildAge={17}
-                  variant="mobile"
-                />
+            <motion.div
+              layout
+              onClick={() => setActiveStep('occupancy')}
+              className={cn(
+                'bg-card/60 rounded-2xl border backdrop-blur-sm transition-all duration-200',
+                activeStep === 'occupancy'
+                  ? 'border-primary shadow-primary/10 ring-primary/20 shadow-lg ring-1'
+                  : 'border-border hover:border-primary/50',
+              )}
+            >
+              <div className="flex items-start gap-3 p-4">
+                <div
+                  className={cn(
+                    'flex h-10 w-10 items-center justify-center rounded-xl',
+                    activeStep === 'occupancy' ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground',
+                  )}
+                >
+                  <Users size={20} />
+                </div>
+                <div className="flex flex-1 flex-col">
+                  <span className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">Who?</span>
+                  <span className="text-foreground text-base font-semibold">{getOccupancyText()}</span>
+                </div>
               </div>
-            )}
+              <AnimatePresence initial={false}>
+                {activeStep === 'occupancy' && (
+                  <motion.div
+                    key="occupancy"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.2, ease: 'easeInOut' }}
+                    className="border-t"
+                  >
+                    <div className="max-h-[320px] overflow-auto px-4 pt-3 pb-4">
+                      <OccupancyPickerContent
+                        occupancy={occupancy}
+                        onOccupancyChange={handleOccupancyChange}
+                        maxRooms={5}
+                        maxGuestsPerRoom={10}
+                        maxChildAge={17}
+                        variant="mobile"
+                      />
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
           </div>
         </div>
 
         {/* Footer with Search Button */}
-        <div className="sticky bottom-0 z-[1100] p-4 pt-3 border-t bg-background">
+        <div className="bg-background sticky bottom-0 z-1100 border-t p-4 pt-3">
           <Button
             variant="default"
             size="lg"
             disabled={!canSearch}
             onClick={handleSearch}
-            className="w-full py-7 font-semibold text-base shadow-none hover:shadow-lg hover:shadow-primary/30 transition-shadow cursor-pointer"
+            className="hover:shadow-primary/30 w-full cursor-pointer py-7 text-base font-semibold shadow-none transition-shadow hover:shadow-lg"
           >
             <Search size={20} className="mr-2" />
             Search Hotels

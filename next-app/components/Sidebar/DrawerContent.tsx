@@ -30,7 +30,7 @@ export const DrawerContent: React.FC<DrawerContentProps> = ({ isExpanded, toggle
   };
 
   return (
-    <div className="flex h-full w-full flex-col px-3 py-2">
+    <div className="text-foreground flex h-full w-full flex-col px-3 py-2 text-sm leading-6">
       {/* Header */}
       {isExpanded && (
         <div className="flex min-h-16 items-center justify-between">

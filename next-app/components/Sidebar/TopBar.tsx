@@ -38,7 +38,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onMenuToggle, onNewChat }
 
   return (
     <TooltipProvider>
-      <header className="bg-background border-border fixed top-0 right-0 left-0 z-40 border-b">
+      <header className="bg-background border-border fixed top-0 right-0 left-0 z-40 border-b md:px-3 md:py-1">
         <div className="mx-auto flex min-h-[68px] items-center gap-2 px-2 md:px-0">
           {/* Left: Logo/Menu toggle */}
           {!isMobile ? (
@@ -48,7 +48,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onMenuToggle, onNewChat }
                   variant="secondary"
                   size="icon"
                   onClick={onMenuToggle}
-                  className="cursor-pointer rounded-full bg-transparent p-0 hover:bg-transparent"
+                  className="text-foreground cursor-pointer rounded-full bg-transparent p-0 hover:bg-transparent"
                 >
                   <Image src="/assets/Xvago-X.svg" alt="Xvago Logo" width={50} height={50} className="block" />
                 </Button>
@@ -77,7 +77,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onMenuToggle, onNewChat }
             <div className="bg-card border-border flex items-center gap-1 rounded-full border p-1 shadow-sm">
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button variant="secondary" onClick={onMenuToggle} className="h-8 w-8 rounded-full bg-transparent p-0">
+                  <Button variant="secondary" onClick={onMenuToggle} className="text-foreground h-8 w-8 rounded-full bg-transparent p-0">
                     <TbAlignJustified className="size-5.25" strokeWidth={1.5} />
                   </Button>
                 </TooltipTrigger>
@@ -85,7 +85,12 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onMenuToggle, onNewChat }
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button variant="secondary" size={'icon'} onClick={handleNewChat} className="h-8 w-8 rounded-full bg-transparent">
+                  <Button
+                    variant="secondary"
+                    size={'icon'}
+                    onClick={handleNewChat}
+                    className="text-foreground h-8 w-8 rounded-full bg-transparent"
+                  >
                     <TbMessageCirclePlus className="size-5.25" strokeWidth={1.5} />
                   </Button>
                 </TooltipTrigger>
@@ -97,7 +102,9 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onMenuToggle, onNewChat }
           {/* Center: Title or Search Widget */}
           <div className="flex min-w-0 flex-1 items-center justify-center text-center">
             {title ? (
-              <h1 className="text-foreground truncate overflow-hidden text-base font-medium whitespace-nowrap">{title}</h1>
+              <h1 className="text-foreground truncate overflow-hidden text-lg leading-tight font-semibold tracking-tight whitespace-nowrap">
+                {title}
+              </h1>
             ) : (
               <div className="flex w-full items-center justify-center py-1">
                 <div className="w-full max-w-[800px] px-0">

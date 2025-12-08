@@ -55,8 +55,8 @@ export const UserMenu: React.FC<UserMenuProps> = ({ isExpanded = true, size = 's
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className={`flex w-full items-center gap-3 rounded-lg py-6 ${className}`}>
               {avatar}
-              <span className="text-secondary-foreground flex-1 truncate text-left text-sm">{user.firstName || user.email}</span>
-              <MoreHorizontal className="text-muted-foreground h-4 w-4" />
+              <span className="text-foreground flex-1 truncate text-left text-sm font-medium">{user.firstName || user.email}</span>
+              <MoreHorizontal className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
         ) : (
@@ -65,7 +65,7 @@ export const UserMenu: React.FC<UserMenuProps> = ({ isExpanded = true, size = 's
             <Tooltip>
               <TooltipTrigger asChild>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className={`text-muted-foreground ${className}`}>
+                  <Button variant="ghost" size="icon" className={className}>
                     {avatar}
                   </Button>
                 </DropdownMenuTrigger>

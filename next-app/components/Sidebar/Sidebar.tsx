@@ -46,7 +46,7 @@ export const ResponsiveSidebar: React.FC<{
       {/* Mobile: Drawer (temporary overlay) */}
       {isMobile ? (
         <Drawer open={isExpanded} onOpenChange={setIsExpanded} direction="left">
-          <DrawerContentUI className="h-full w-[280px] p-0">
+          <DrawerContentUI className="bg-background text-foreground h-full w-[280px] p-0">
             <VisuallyHidden>
               <DrawerTitle>{pageTitle || selectedChat?.title || 'Sidebar'}</DrawerTitle>
             </VisuallyHidden>
@@ -61,7 +61,7 @@ export const ResponsiveSidebar: React.FC<{
       ) : (
         /* Desktop: Persistent sidebar */
         <aside
-          className={`bg-background fixed top-0 left-0 z-40 h-screen border-r transition-all duration-200 ease-in-out ${isExpanded ? 'w-[260px] translate-x-0' : 'w-0 -translate-x-full'} `}
+          className={`bg-background text-foreground fixed top-0 left-0 z-40 h-screen border-r transition-all duration-200 ease-in-out ${isExpanded ? 'w-[260px] translate-x-0' : 'w-0 -translate-x-full'} `}
         >
           <DrawerContent isExpanded={isExpanded} toggleSidebar={toggleSidebar} />
         </aside>

@@ -3,7 +3,6 @@
 // components/Bookings/CancellationButton.tsx
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { XCircle } from 'lucide-react';
 import { Booking } from '../../lib/api/bookings';
 import { CancellationModal } from './CancellationModal';
 import { cn } from '@/lib/utils';
@@ -33,57 +32,30 @@ export function CancellationButton({ booking, onSuccess }: CancellationButtonPro
   const buttonState = getButtonState();
   const buttonLabel = isFree ? 'Cancel for Free' : `Cancel (${cost} ${booking.currency})`;
 
+  const tone = {
+    success: 'bg-emerald-600 text-emerald-50 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 dark:text-emerald-50',
+    warning: 'bg-amber-500 text-amber-950 hover:bg-amber-600 dark:bg-amber-400 dark:hover:bg-amber-500 dark:text-amber-950',
+    destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
+  }[buttonState];
+
   return (
     <>
       <Button
-        variant="outline"
+        variant="default"
         size="default"
         onClick={() => setShowModal(true)}
         className={cn(
-          'gap-2 font-semibold transition-all duration-200',
-          buttonState === 'success' && [
-            'text-emerald-700 ',
-            'border-emerald-200 ',
-            'bg-emerald-50/50 ',
-            'hover:bg-emerald-100 ',
-            'hover:border-emerald-300 ',
-            'hover:shadow-sm hover:shadow-emerald-200/50 ',
-            'dark:text-emerald-400',
-            'dark:border-emerald-900/50 ',
-            'dark:bg-emerald-950/50 ',
-            'dark:hover:bg-emerald-950 ',
-            'dark:hover:border-emerald-800 ',
-            'dark:hover:shadow-sm dark:hover:shadow-emerald-900/50 ',
-          ],
-          buttonState === 'warning' && [
-            'text-amber-700 ',
-            'border-amber-200 ',
-            'bg-amber-50/50 ',
-            'hover:bg-amber-100 ',
-            'hover:border-amber-300 ',
-            'hover:shadow-sm hover:shadow-amber-200/50 ',
-            'dark:text-amber-400',
-            'dark:border-amber-900/50 ',
-            'dark:bg-amber-950/50 ',
-            'dark:hover:bg-amber-950 ',
-            'dark:hover:border-amber-800 ',
-            'dark:hover:shadow-sm dark:hover:shadow-amber-900/50 ',
-          ],
-          buttonState === 'destructive' && [
-            'text-destructive ',
-            'border-destructive/30 ',
-            'bg-destructive/10 ',
-            'hover:bg-destructive/20 ',
-            'hover:border-destructive/40 ',
-            'hover:shadow-sm hover:shadow-destructive/20 ',
-          ],
+          'h-10 gap-2 px-4 text-sm leading-none font-semibold',
+          'shadow-none transition-colors duration-200 hover:shadow-sm',
+          'focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
+          'text-primary-foreground rounded-xl',
+          tone,
         )}
       >
-        <XCircle className="w-4 h-4 shrink-0" />
         <div className="flex items-baseline gap-1.5">
           <span>{buttonLabel}</span>
           {isFree && daysLeft && daysLeft <= 7 && (
-            <span className="text-xs opacity-75 font-medium whitespace-nowrap">
+            <span className="text-xs font-medium whitespace-nowrap opacity-75">
               ({daysLeft} day{daysLeft === 1 ? '' : 's'} left)
             </span>
           )}

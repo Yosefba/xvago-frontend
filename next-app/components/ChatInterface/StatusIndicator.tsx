@@ -46,16 +46,16 @@ export function StatusIndicator({ status, message }: StatusIndicatorProps) {
 
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
-      <div className="flex items-center gap-3 p-3 rounded-lg bg-card">
+      <div className="flex items-center gap-3 rounded-lg p-3">
         <div className="relative flex items-center justify-center">
           {/* Spinner */}
-          <div className={`absolute w-6 h-6 border-2 border-t-transparent rounded-full animate-spin ${config.spinnerClass}`} />
-          <Icon className={`w-4 h-4 ${config.colorClass}`} />
+          <div className={`absolute h-6 w-6 animate-spin rounded-full border-2 border-t-transparent ${config.spinnerClass}`} />
+          <Icon className={`h-4 w-4 ${config.colorClass}`} />
         </div>
 
         {/* Text with radiate animation */}
         <motion.p
-          className="text-sm font-medium text-muted-foreground italic"
+          className="text-muted-foreground text-sm font-medium italic"
           animate={{
             opacity: [0.5, 1, 0.5],
           }}

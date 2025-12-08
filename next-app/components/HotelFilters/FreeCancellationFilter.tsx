@@ -19,7 +19,7 @@ export const FreeCancellationFilter = memo(function FreeCancellationFilter({ fil
       <Checkbox id="free-cancellation" checked={isChecked} onCheckedChange={handleChange} />
       <label
         htmlFor="free-cancellation"
-        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer text-foreground"
       >
         Free Cancellation
       </label>

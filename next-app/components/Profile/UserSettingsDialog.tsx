@@ -60,14 +60,15 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({ onCancel, loading, isDirt
 
   return (
     <div className={cn('flex gap-2', fullWidth && 'w-full')}>
-      <Button variant="outline" onClick={onCancel} disabled={loading} className={cn('rounded-2xl', fullWidth && 'flex-1')}>
+      <Button variant="outline" onClick={onCancel} disabled={loading} size="lg" className={cn('rounded-xl', fullWidth && 'flex-1')}>
         {t('settings.cancel')}
       </Button>
       <Button
         type="submit"
         variant="default"
         disabled={loading || !isDirty || success}
-        className={cn('rounded-2xl', fullWidth && 'flex-1')}
+        size="lg"
+        className={cn('rounded-xl', fullWidth && 'flex-1')}
       >
         {loading ? (
           <div className="h-6 w-6 animate-spin rounded-full border-2 border-current border-t-transparent" />
@@ -121,7 +122,7 @@ const MobileView: React.FC<MobileViewProps> = ({ open, onClose, onSubmit, curren
 
   return (
     <Drawer open={open} onOpenChange={handleDrawerClose} dismissible={!formProps.loading} modal={true}>
-      <DrawerContent className="bg-background fixed right-0 bottom-0 left-0 z-50 flex h-[80vh] max-h-[90vh] flex-col rounded-t-3xl! outline-none">
+      <DrawerContent className="text-foreground bg-background fixed right-0 bottom-0 left-0 z-50 flex h-[80vh] max-h-[90vh] flex-col rounded-t-3xl! text-base leading-relaxed outline-none">
         {/* Header - fixed */}
         <div className="flex shrink-0 items-center justify-between px-4 py-3">
           <DrawerTitle className="text-foreground text-lg font-semibold">{t('settings.title')}</DrawerTitle>
@@ -186,7 +187,7 @@ const DesktopView: React.FC<DesktopViewProps> = ({ open, onClose, onSubmit, curr
   return (
     <Dialog open={open} onOpenChange={open => !open && !formProps.loading && onClose()}>
       <DialogContent
-        className="flex h-[500px] max-h-[90vh] w-[750px] flex-col rounded-3xl px-6 pt-5 pb-0 sm:max-w-[750px]"
+        className="bg-background text-foreground flex h-[500px] max-h-[90vh] w-[750px] flex-col rounded-3xl px-6 pt-5 pb-0 text-base leading-relaxed sm:max-w-[750px]"
         showCloseButton={false}
         onInteractOutside={e => formProps.loading && e.preventDefault()}
         onEscapeKeyDown={e => formProps.loading && e.preventDefault()}

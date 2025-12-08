@@ -65,8 +65,8 @@ const Counter: React.FC<CounterProps> = ({ label, caption, value, onIncrement, o
       <div className={cn('flex items-center', 'gap-1.5')}>
         {icon}
         <div>
-          <div className={cn('font-medium', isMobile ? 'text-[0.9375rem] text-foreground' : 'text-sm ')}>{label}</div>
-          {caption && <div className={cn('text-[0.725rem] text-muted-foreground/100 mt-0.25')}>{caption}</div>}
+          <div className={cn('text-foreground font-semibold tracking-tight', isMobile ? 'text-[1rem]' : 'text-sm')}>{label}</div>
+          {caption && <div className={cn('text-muted-foreground mt-0.5 text-xs leading-snug')}>{caption}</div>}
         </div>
       </div>
       <div className={cn('flex items-center', 'gap-1')}>
@@ -76,18 +76,15 @@ const Counter: React.FC<CounterProps> = ({ label, caption, value, onIncrement, o
           onClick={onDecrement}
           disabled={disabled?.decrement}
           className={cn(
-            'border border-border hover:bg-accent/50 rounded-full',
+            'border-border hover:bg-accent/50 rounded-full border',
             isMobile ? 'h-9 w-9' : 'h-8 w-8',
-            disabled?.decrement && 'opacity-30 border-border/50',
+            disabled?.decrement && 'border-border/50 opacity-30',
           )}
         >
-          <Minus className={isMobile ? 'h-[1.125rem] w-[1.125rem]' : 'h-4 w-4'} />
+          <Minus className={isMobile ? 'h-4.5 w-4.5' : 'h-4 w-4'} />
         </Button>
         <div
-          className={cn(
-            'text-center text-foreground',
-            isMobile ? 'min-w-[40px] text-base font-semibold' : 'min-w-[32px] text-[0.9375rem] font-medium',
-          )}
+          className={cn('text-foreground text-center font-semibold', isMobile ? 'min-w-[40px] text-base' : 'min-w-[36px] text-[0.95rem]')}
         >
           {value}
         </div>
@@ -97,12 +94,12 @@ const Counter: React.FC<CounterProps> = ({ label, caption, value, onIncrement, o
           onClick={onIncrement}
           disabled={disabled?.increment}
           className={cn(
-            'border border-border hover:bg-accent/50 rounded-full',
+            'border-border hover:bg-accent/50 rounded-full border',
             isMobile ? 'h-9 w-9' : 'h-8 w-8',
-            disabled?.increment && 'opacity-30 border-border/50',
+            disabled?.increment && 'border-border/50 opacity-30',
           )}
         >
-          <Plus className={isMobile ? 'h-[1.125rem] w-[1.125rem]' : 'h-4 w-4'} />
+          <Plus className={isMobile ? 'h-4.5 w-4.5' : 'h-4 w-4'} />
         </Button>
       </div>
     </div>
@@ -120,8 +117,8 @@ const ChildAgeSelector: React.FC<ChildAgeSelectorProps> = ({
   const isMobile = variant === 'mobile';
 
   return (
-    <div className={cn('flex items-center gap-1.5', isMobile ? 'pl-[4.5rem] mb-1.5' : 'pl-16 mb-0')}>
-      <div className={cn('font-medium text-muted-foreground', isMobile ? 'text-sm min-w-[80px]' : 'text-xs min-w-[60px]')}>
+    <div className={cn('flex items-center gap-1.5', isMobile ? 'mb-1.5 pl-18' : 'mb-0 pl-16')}>
+      <div className={cn('text-foreground/90 font-medium', isMobile ? 'min-w-[92px] text-sm' : 'min-w-[72px] text-sm')}>
         Child {childIndex + 1} age
       </div>
 
@@ -129,10 +126,10 @@ const ChildAgeSelector: React.FC<ChildAgeSelectorProps> = ({
         // Native select for mobile - better UX with native picker
         <select
           value={age.toString()}
-          onChange={(e) => onAgeChange(Number(e.target.value))}
+          onChange={e => onAgeChange(Number(e.target.value))}
           className={cn(
-            'flex-1 h-10 rounded-md border border-input bg-background px-3 py-2 text-[0.9375rem] border-[1.5px]',
-            'focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
+            'border-input bg-background text-foreground h-10 flex-1 rounded-md border px-3 py-2 text-[0.9375rem] font-medium',
+            'focus:ring-ring focus:ring-2 focus:ring-offset-2 focus:outline-none',
           )}
         >
           {Array.from({ length: maxChildAge + 1 }, (_, i) => i).map(ageOption => (
@@ -145,21 +142,14 @@ const ChildAgeSelector: React.FC<ChildAgeSelectorProps> = ({
         // DropdownMenu for desktop - better control and styling
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
-            <Button
-              variant="outline"
-              className={cn('flex-1 justify-between bg-background font-normal text-sm')}
-            >
+            <Button variant="outline" className={cn('bg-background text-foreground flex-1 justify-between text-sm font-medium')}>
               <span>
                 {age} {age === 1 ? 'year' : 'years'}
               </span>
-              <ChevronDown className={cn('opacity-50 h-4 w-4')} />
+              <ChevronDown className={cn('h-4 w-4 opacity-50')} />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent 
-            align="start" 
-            className="max-h-[300px] overflow-y-auto z-[2500]" 
-            data-search-widget-nested-portal
-          >
+          <DropdownMenuContent align="start" className="z-2500 max-h-[300px] overflow-y-auto" data-search-widget-nested-portal>
             <DropdownMenuRadioGroup value={age.toString()} onValueChange={(value: string) => onAgeChange(Number(value))}>
               {Array.from({ length: maxChildAge + 1 }, (_, i) => i).map(ageOption => (
                 <DropdownMenuRadioItem key={ageOption} value={ageOption.toString()}>
@@ -180,7 +170,7 @@ const ChildAgeSelector: React.FC<ChildAgeSelectorProps> = ({
           isMobile ? 'h-9 w-9' : 'h-8 w-8',
         )}
       >
-        <X className={isMobile ? 'h-[1.125rem] w-[1.125rem]' : 'h-4 w-4'} />
+        <X className={isMobile ? 'h-4.5 w-4.5' : 'h-4 w-4'} />
       </Button>
     </div>
   );
@@ -208,18 +198,15 @@ const RoomCard: React.FC<RoomCardProps> = ({
   const canRemoveAdult = room.adults > 1;
 
   return (
-    <Card className={'p-4 mb-2 rounded-2xl border border-border shadow-none'}>
+    <Card className={'border-border mb-2 rounded-2xl border p-4 shadow-none'}>
       <div className={`flex items-center justify-between ${isMobile ? 'mb-2.5' : 'mb-2'}`}>
-        <h3 className={'font-semibold text-foreground'}>Room {roomIndex + 1}</h3>
+        <h3 className={'text-foreground font-semibold'}>Room {roomIndex + 1}</h3>
         {canRemove && (
           <Button
             size="sm"
             variant="ghost"
             onClick={onRemoveRoom}
-            className={`
-          ${isMobile ? 'px-2 py-0.75 text-[0.8125rem] font-semibold rounded-xl' : 'px-1.5 py-0.5 text-xs font-medium rounded'}
-          text-destructive hover:bg-destructive/10 min-w-0
-        `}
+            className={` ${isMobile ? 'rounded-xl px-2 py-0.75 text-[0.8125rem] font-semibold' : 'rounded px-1.5 py-0.5 text-xs font-medium'} text-destructive hover:bg-destructive/10 min-w-0`}
           >
             Remove
           </Button>
@@ -352,13 +339,12 @@ export const OccupancyPickerContent: React.FC<OccupancyPickerContentProps> = ({
       {/* Add Room Button */}
       {occupancy.length < maxRooms && (
         <Button
-          variant="outline"
+          variant="secondary"
+          size="lg"
           onClick={addRoom}
           className={cn(
-            'w-full text-left font-medium transition-colors',
-            isMobile
-              ? 'mb-2.5 rounded-lg border-[1.5px] py-3 text-[0.9375rem] font-semibold text-foreground hover:bg-primary/10'
-              : 'rounded-xl border py-2.5 text-sm font-medium text-muted-foreground hover:bg-accent',
+            'w-full border text-left font-semibold transition-colors',
+            isMobile ? 'mb-2.5 rounded-lg py-3 text-[0.95rem]' : 'rounded-xl py-2.5 text-sm',
           )}
         >
           <Plus className={cn('mr-2', isMobile ? 'h-5 w-5' : 'h-4 w-4')} />

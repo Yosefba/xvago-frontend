@@ -2,21 +2,12 @@
 
 // components/Bookings/CancellationModal.tsx
 import { useState } from 'react';
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  Typography,
-  Box,
-  Alert,
-  IconButton,
-  CircularProgress,
-  alpha,
-} from '@mui/material';
-import { Close, WarningAmber, CheckCircle, InfoOutlined } from '@mui/icons-material';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import { X, AlertTriangle, CheckCircle2, Info, Loader2 } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Booking, cancelBooking, CancelBookingResponse } from '../../lib/api/bookings';
 import { formatDate } from '../../utils/dateHelpers';
 
@@ -29,6 +20,8 @@ interface CancellationModalProps {
 export function CancellationModal({ booking, onClose, onSuccess }: CancellationModalProps) {
   const isFree = booking.cancellation.isCancellable;
   const cost = booking.cancellation.currentCancellationCost;
+  const refundAmount = (parseFloat(booking.totalAmount || '0') - parseFloat(cost || '0')).toFixed(2);
+
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successResponse, setSuccessResponse] = useState<CancelBookingResponse | null>(null);
@@ -55,33 +48,28 @@ export function CancellationModal({ booking, onClose, onSuccess }: CancellationM
   return (
     <Dialog
       open
-      onClose={isProcessing ? undefined : onClose}
-      maxWidth="sm"
-      fullWidth
-      PaperProps={{
-        sx: {
-          borderRadius: 3,
-        },
+      onOpenChange={open => {
+        if (!open && !isProcessing) {
+          onClose();
+        }
       }}
     >
-      <DialogTitle
-        sx={{
-          p: 3,
-          pb: 2,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}
+      <DialogContent
+        showCloseButton={false}
+        className="text-foreground w-full max-w-xl rounded-2xl p-5 text-base leading-relaxed sm:p-6"
+        onInteractOutside={event => isProcessing && event.preventDefault()}
+        onEscapeKeyDown={event => isProcessing && event.preventDefault()}
       >
-        <Typography variant="h6">Cancel Booking?</Typography>
-        {!isProcessing && !successResponse && (
-          <IconButton onClick={onClose} size="small">
-            <Close fontSize="small" />
-          </IconButton>
-        )}
-      </DialogTitle>
+        <div className="flex items-start justify-between gap-4 pb-1">
+          <DialogTitle className="text-lg font-semibold">Cancel Booking?</DialogTitle>
+          {!isProcessing && !successResponse && (
+            <Button type="button" variant="ghost" size="icon-sm" onClick={onClose} className="text-muted-foreground hover:text-foreground">
+              <X className="h-4 w-4" />
+              <span className="sr-only">Close</span>
+            </Button>
+          )}
+        </div>
 
-      <DialogContent sx={{ p: 3 }}>
         <AnimatePresence mode="wait">
           {!successResponse ? (
             <motion.div
@@ -90,118 +78,83 @@ export function CancellationModal({ booking, onClose, onSuccess }: CancellationM
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
+              className="space-y-4"
             >
               {/* Booking Info */}
-              <Box
-                sx={{
-                  p: 2,
-                  mb: 2,
-                  bgcolor: 'background.elevated',
-                  borderRadius: 2,
-                  border: 1,
-                  borderColor: 'grey.300',
-                }}
-              >
-                <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 0.5 }}>
-                  {booking.hotel.name}
-                </Typography>
-                <Typography variant="body2" sx={{ mb: 0.5 }}>
+              <div className="border-border bg-card/70 text-foreground rounded-2xl border p-4 shadow-sm">
+                <div className="text-base font-semibold">{booking.hotel.name}</div>
+                <div className="text-muted-foreground text-sm">
                   {formatDate(booking.checkIn)} - {formatDate(booking.checkOut)}
-                </Typography>
-                <Typography variant="caption" sx={{ color: 'text.secondary', fontFamily: 'monospace' }}>
-                  Ref: {booking.bookingReference}
-                </Typography>
-              </Box>
+                </div>
+                <div className="text-muted-foreground mt-1 font-mono text-xs">Ref: {booking.bookingReference}</div>
+              </div>
 
               {/* Cancellation Cost Info */}
               {isFree ? (
-                <Alert
-                  icon={<CheckCircle />}
-                  severity="success"
-                  sx={{
-                    mb: 2,
-                    borderRadius: 2,
-                  }}
-                >
-                  <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 0.5 }}>
-                    Free cancellation available
-                  </Typography>
-                  <Typography variant="body2">You will receive a full refund</Typography>
-                  {booking.cancellation.daysUntilDeadline && (
-                    <Typography variant="caption" sx={{ display: 'block', mt: 0.75, fontWeight: 500 }}>
-                      Free cancellation ends in {booking.cancellation.daysUntilDeadline} day
-                      {booking.cancellation.daysUntilDeadline > 1 ? 's' : ''}
-                    </Typography>
-                  )}
+                <Alert className="border-primary/5 bg-primary/5 text-foreground">
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 text-green-500!" />
+                  <div className="flex gap-2">
+                    <div className="flex flex-col">
+                      <AlertTitle className="font-semibold">Free cancellation available</AlertTitle>
+                      <AlertDescription className="text-foreground/80 text-sm">
+                        You will receive a full refund.
+                        {booking.cancellation.daysUntilDeadline && (
+                          <span className="mt-1 block font-medium">
+                            Free cancellation ends in {booking.cancellation.daysUntilDeadline} day
+                            {booking.cancellation.daysUntilDeadline > 1 ? 's' : ''}
+                          </span>
+                        )}
+                      </AlertDescription>
+                    </div>
+                  </div>
                 </Alert>
               ) : (
-                <Alert
-                  icon={<WarningAmber />}
-                  severity="warning"
-                  sx={{
-                    mb: 2,
-                    borderRadius: 2,
-                  }}
-                >
-                  <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 0.5 }}>
-                    Cancellation fee applies
-                  </Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>
-                    Cost: {cost} {booking.currency}
-                  </Typography>
-                  <Typography variant="body2">
-                    Refund: {(parseFloat(booking.totalAmount) - parseFloat(cost)).toFixed(2)} {booking.currency}
-                  </Typography>
+                <Alert className="border-destructive/30 bg-destructive/10 text-destructive">
+                  <AlertTriangle className="text-destructive h-5 w-5" />
+                  <div>
+                    <AlertTitle className="font-semibold">Cancellation fee applies</AlertTitle>
+                    <AlertDescription className="text-destructive/90 space-y-0.5 text-sm">
+                      <div className="font-semibold">
+                        Cost: {cost} {booking.currency}
+                      </div>
+                      <div>
+                        Refund: {refundAmount} {booking.currency}
+                      </div>
+                    </AlertDescription>
+                  </div>
                 </Alert>
               )}
 
               {/* Cancellation Policy */}
               {booking.cancellation.policies.length > 0 && (
-                <Box sx={{ mb: 2 }}>
-                  <Typography variant="subtitle2" sx={{ mb: 1.5, fontWeight: 600 }}>
-                    Cancellation Policy
-                  </Typography>
-                  <Box
-                    sx={{
-                      border: 1,
-                      borderColor: 'grey.300',
-                      borderRadius: 2,
-                      overflow: 'hidden',
-                    }}
-                  >
+                <div className="space-y-2">
+                  <div className="text-foreground text-sm font-semibold">Cancellation Policy</div>
+                  <div className="border-border overflow-hidden rounded-xl border">
                     {booking.cancellation.policies.map((policy, idx) => (
-                      <Box
-                        key={idx}
-                        sx={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          p: 1.5,
-                          bgcolor: idx % 2 === 0 ? 'background.elevated' : 'background.paper',
-                        }}
+                      <div
+                        key={`${policy.startAt ?? 'now'}-${policy.endAt ?? 'checkin'}-${idx}`}
+                        className={[
+                          'flex items-center justify-between px-3 py-2.5 text-sm',
+                          idx % 2 === 0 ? 'bg-muted/60 dark:bg-muted/40' : 'bg-background',
+                        ].join(' ')}
                       >
-                        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                        <span className="text-muted-foreground">
                           {policy.startAt ? formatDate(policy.startAt) : 'Now'} - {policy.endAt ? formatDate(policy.endAt) : 'Check-in'}
-                        </Typography>
-                        <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                        </span>
+                        <span className="text-foreground font-semibold">
                           {policy.amountCharge === '0.00' ? 'Free' : `${policy.amountShow} ${booking.currency}`}
-                        </Typography>
-                      </Box>
+                        </span>
+                      </div>
                     ))}
-                  </Box>
-                </Box>
+                  </div>
+                </div>
               )}
 
               {/* Error Message */}
               {error && (
-                <Alert
-                  severity="error"
-                  icon={<InfoOutlined />}
-                  sx={{
-                    mb: 2,
-                    borderRadius: 2,
-                  }}
-                >
-                  <Typography variant="body2">{error}</Typography>
+                <Alert variant="destructive" className="border-destructive/30 bg-destructive/10 text-destructive">
+                  <Info className="h-4 w-4" />
+                  <AlertDescription className="text-sm">{error}</AlertDescription>
                 </Alert>
               )}
             </motion.div>
@@ -212,81 +165,66 @@ export function CancellationModal({ booking, onClose, onSuccess }: CancellationM
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.3 }}
             >
-              <Box sx={{ textAlign: 'center', py: 3 }}>
+              <div className="text-center">
                 <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.1, type: 'spring', stiffness: 200 }}>
-                  <CheckCircle sx={{ fontSize: '4rem', color: 'success.main', mb: 2 }} />
+                  <CheckCircle2 className="mx-auto mb-3 h-14 w-14 text-emerald-500 dark:text-emerald-400" />
                 </motion.div>
-                <Typography variant="h6" sx={{ fontWeight: 700, color: 'success.dark', mb: 1.5 }}>
-                  Booking Cancelled Successfully!
-                </Typography>
-                <Box
-                  sx={theme => ({
-                    p: 2,
-                    bgcolor: alpha(theme.palette.success.light, 0.2),
-                    borderRadius: 2,
-                    border: 1,
-                    borderColor: 'success.light',
-                  })}
-                >
-                  <Typography variant="body2" sx={{ fontWeight: 600, color: 'success.dark', mb: 0.5 }}>
+                <div className="text-foreground text-lg font-semibold">Booking Cancelled Successfully!</div>
+                <div className="border-primary/10 bg-primary/10 text-foreground mt-3 rounded-2xl border px-4 py-3 text-left shadow-sm">
+                  <div className="text-sm font-semibold">
                     Refund Amount: {successResponse.refund.amount} {successResponse.refund.currency}
-                  </Typography>
-                  <Typography variant="caption" sx={{ color: 'success.dark', display: 'block', mb: 1 }}>
+                  </div>
+                  <div className="text-foreground/70 text-xs">
                     Status:{' '}
                     {successResponse.refund.status === 'processed'
                       ? 'Processed'
                       : successResponse.refund.status === 'pending_manual_review'
-                      ? 'Pending Manual Review'
-                      : 'Not Applicable'}
-                  </Typography>
-                  <Typography variant="body2" sx={{ color: 'success.dark' }}>
-                    {successResponse.message}
-                  </Typography>
-                </Box>
-              </Box>
+                        ? 'Pending Manual Review'
+                        : 'Not Applicable'}
+                  </div>
+                  <div className="text-foreground/80 mt-1 text-sm">{successResponse.message}</div>
+                </div>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
-      </DialogContent>
 
-      {!successResponse && (
-        <>
-          <DialogActions sx={{ p: 3, gap: 1 }}>
+        {!successResponse && (
+          <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
             <Button
-              onClick={onClose}
+              type="button"
+              variant="outline"
               disabled={isProcessing}
-              variant="outlined"
-              color="inherit"
-              sx={{
-                px: 3,
-                fontWeight: 600,
-                borderColor: 'grey.300',
-                color: 'text.secondary',
-                '&:hover': {
-                  borderColor: 'grey.400',
-                  bgcolor: 'background.elevated',
-                },
-              }}
+              onClick={onClose}
+              size="lg"
+              className="border-border text-muted-foreground hover:bg-muted rounded-xl"
             >
               Keep Booking
             </Button>
             <Button
-              onClick={handleCancel}
+              type="button"
+              size="lg"
               disabled={isProcessing}
-              variant="contained"
-              color={isFree ? 'success' : 'error'}
-              disableElevation
-              startIcon={isProcessing ? <CircularProgress size={16} color="inherit" /> : null}
-              sx={{
-                px: 3,
-                fontWeight: 600,
-              }}
+              onClick={handleCancel}
+              className={[
+                'rounded-xl px-4 font-semibold',
+                isFree
+                  ? 'bg-primary text-primary-foreground hover:bg-primary/90'
+                  : 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
+              ].join(' ')}
             >
-              {isProcessing ? 'Processing...' : 'Confirm Cancellation'}
+              {isProcessing ? (
+                <span className="flex items-center gap-2">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Processing...
+                </span>
+              ) : (
+                'Confirm Cancellation'
+              )}
             </Button>
-          </DialogActions>
-        </>
-      )}
+          </div>
+        )}
+      </DialogContent>
     </Dialog>
   );
 }

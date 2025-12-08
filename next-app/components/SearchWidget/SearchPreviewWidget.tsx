@@ -12,21 +12,15 @@ import { CompactSearchButton } from './CompactSearchButton';
 import { FullScreenSearchDialog } from './FullScreenSearchDialog';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 interface SearchPreviewWidgetProps {
   size?: 'large' | 'medium' | 'compact' | 'mobile-compact';
 }
 
 export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size = 'large' }) => {
-  const [isMobile, setIsMobile] = useState(false);
+  const isMobile = useMediaQuery('(max-width: 767px)');
   const { selectedDestination, performSearch, dateRange, setDateRange, occupancy, setOccupancy, setSelectedDestination } = useSearch();
-
-  useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
 
   const [activeTab, setActiveTab] = useState<number | null>(null);
   const [pillStyle, setPillStyle] = useState<React.CSSProperties>({});
@@ -245,6 +239,8 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
 
   const containerMaxWidth =
     size === 'large' ? 'max-w-screen-md sm:max-w-screen-lg' : size === 'medium' ? 'max-w-screen-sm sm:max-w-screen-md' : 'max-w-screen-sm';
+  const dropdownWidth = activeTab === 1 ? 'min(760px, calc(100vw - 32px))' : 'min(520px, calc(100vw - 32px))';
+  const dropdownMinWidth = activeTab === 1 ? 'min(560px, calc(100vw - 64px))' : 'min(360px, calc(100vw - 64px))';
 
   return (
     <div className={cn('flex', containerMaxWidth)}>
@@ -391,7 +387,7 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
                       disabled={!selectedDestination}
                       size="icon"
                       className={cn(
-                        'from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 disabled:bg-muted disabled:text-muted-foreground shrink-0 cursor-pointer rounded-full bg-gradient-to-br',
+                        'from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 disabled:bg-muted disabled:text-muted-foreground shrink-0 cursor-pointer rounded-full bg-linear-to-br',
                       )}
                       style={{
                         width: `${config.searchButtonSize}px`,
@@ -413,22 +409,18 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
           createPortal(
             <div
               data-portal-dropdown
-              className="fixed z-2400 w-[90vw] max-w-[95vw] transition-[transform,width] duration-350 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] sm:w-[80vw] md:w-[400px]"
+              className="fixed z-2400 max-w-[calc(100vw-24px)] transition-[transform,width] duration-350 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]"
               style={{
                 top: `${dropdownPosition.top}px`,
                 left: `${dropdownPosition.left}px`,
                 transform: `translateX(calc(-50% + ${dropdownOffset}px - ${
                   anchorRef.current?.offsetWidth ? anchorRef.current.offsetWidth / 2 : 0
                 }px))`,
-                width: activeTab === 1 ? '500px' : '400px',
+                width: dropdownWidth,
+                minWidth: dropdownMinWidth,
               }}
             >
-              <div
-                className="bg-background rounded-3xl border p-4"
-                style={{
-                  boxShadow: '0 12px 48px rgba(0, 0, 0, 0.15)',
-                }}
-              >
+              <div className="bg-card border-border rounded-3xl border p-4 shadow-2xl shadow-black/10">
                 <div className="relative *:transition-opacity *:duration-200 *:ease-in-out">
                   {/* Destination Panel */}
                   <div className={activeTab === 0 ? 'block' : 'hidden'}>

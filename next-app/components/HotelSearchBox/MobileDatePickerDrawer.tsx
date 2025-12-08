@@ -162,8 +162,8 @@ export const MobileDatePickerDrawer: React.FC<MobileDatePickerDrawerProps> = ({ 
           {/* Calendar Content */}
           <Box sx={{ flex: 1, overflow: 'auto', pb: 2 }}>
             <DatePickerContent
-              checkIn={dateRange.checkIn}
-              checkOut={dateRange.checkOut}
+              checkIn={tempCheckIn}
+              checkOut={tempCheckOut}
               onDatesChange={handleDatesChange}
               showTabs={true}
               enableTouchGestures={true}

@@ -1,15 +1,14 @@
 'use client';
 
-// components/Bookings/BookingsList.tsx
 import { useState, useCallback } from 'react';
-import { Box, Typography, Alert, Skeleton, Button, Stack } from '@mui/material';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
+
 import { useBookings } from '../../hooks/useBookings';
 import { BookingCard } from './BookingCard';
 import { Pagination } from './Pagination';
 import { BookingsSearch } from './BookingsSearch';
-import { Hotel as HotelIcon } from '@mui/icons-material';
+import { BedDouble } from 'lucide-react';
 
 type FilterType = 'all' | 'upcoming' | 'past';
 
@@ -43,15 +42,15 @@ export function BookingsList() {
   // Loading skeleton
   if (loading && bookings.length === 0) {
     return (
-      <Box>
-        <Skeleton variant="rectangular" width="100%" height={50} sx={{ mb: 3, borderRadius: 2 }} />
-        <Skeleton variant="rectangular" width="100%" height={56} sx={{ mb: 3, borderRadius: 3 }} />
-        <Stack spacing={2}>
+      <div className="text-foreground space-y-3 text-base leading-relaxed">
+        <div className="bg-muted h-[50px] w-full animate-pulse rounded-xl" />
+        <div className="bg-muted h-14 w-full animate-pulse rounded-2xl" />
+        <div className="space-y-2">
           {[1, 2, 3].map(i => (
-            <Skeleton key={i} variant="rectangular" width="100%" height={200} sx={{ borderRadius: 2 }} />
+            <div key={i} className="bg-muted h-[200px] w-full animate-pulse rounded-xl" />
           ))}
-        </Stack>
-      </Box>
+        </div>
+      </div>
     );
   }
 
@@ -59,58 +58,45 @@ export function BookingsList() {
   if (error) {
     return (
       <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.3 }}>
-        <Alert severity="error" sx={{ borderRadius: 2 }}>
-          <Typography variant="subtitle1" fontWeight={600} gutterBottom>
-            Error loading bookings
-          </Typography>
-          <Typography variant="body2">{error}</Typography>
-        </Alert>
+        <div className="border-destructive/30 bg-destructive/10 text-destructive-foreground rounded-2xl border px-4 py-3 text-sm">
+          <div className="text-base font-semibold">Error loading bookings</div>
+          <div className="text-muted-foreground mt-1">{error}</div>
+        </div>
       </motion.div>
     );
   }
 
   return (
-    <Box>
+    <div className="text-foreground text-base leading-relaxed">
       {/* Search */}
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.15 }}>
-        <Box sx={{ mb: 3 }}>
+        <div className="mb-3">
           <BookingsSearch onSearch={handleSearch} />
-        </Box>
+        </div>
       </motion.div>
 
       {/* Filter Tabs - Horizontal Scrollable on Mobile */}
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.25 }}>
-        <Box
-          sx={{
-            display: 'flex',
-            gap: { xs: 1, sm: 2 },
-            mb: 4,
-            overflowX: 'auto',
-            WebkitOverflowScrolling: 'touch',
-            scrollbarWidth: 'none',
-            '&::-webkit-scrollbar': {
-              display: 'none',
-            },
-          }}
-        >
-          {TABS.map(tab => (
-            <Button
-              key={tab.value}
-              onClick={() => handleFilterChange(tab.value)}
-              variant={filter === tab.value ? 'contained' : 'outlined'}
-              sx={{
-                px: { xs: 1, sm: 2 },
-                py: 1,
-                fontSize: { xs: '0.875rem', sm: '0.9375rem' },
-                transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-                whiteSpace: 'nowrap',
-                minWidth: 'fit-content',
-              }}
-            >
-              {tab.label}
-            </Button>
-          ))}
-        </Box>
+        <div className="mb-4 flex gap-2 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] sm:gap-3 [&::-webkit-scrollbar]:hidden">
+          {TABS.map(tab => {
+            const isActive = filter === tab.value;
+            return (
+              <button
+                key={tab.value}
+                type="button"
+                onClick={() => handleFilterChange(tab.value)}
+                className={[
+                  'min-w-fit rounded-lg border px-3 py-2 text-sm font-medium whitespace-nowrap transition sm:px-4',
+                  isActive
+                    ? 'bg-primary text-primary-foreground border-transparent shadow-sm'
+                    : 'border-border text-foreground hover:bg-muted bg-transparent',
+                ].join(' ')}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
       </motion.div>
 
       {/* Bookings List */}
@@ -123,17 +109,7 @@ export function BookingsList() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
           >
-            <Box
-              sx={{
-                textAlign: 'center',
-                py: { xs: 8, md: 12 },
-                px: 3,
-                bgcolor: 'background.paper',
-                borderRadius: 3,
-                border: 1,
-                borderColor: 'divider',
-              }}
-            >
+            <div className="border-border bg-card rounded-2xl border px-4 py-10 text-center shadow-sm md:py-14">
               <motion.div
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
@@ -143,53 +119,28 @@ export function BookingsList() {
                   ease: [0.34, 1.56, 0.64, 1],
                 }}
               >
-                <Box
-                  sx={{
-                    display: 'inline-flex',
-                    p: 3,
-                    borderRadius: '50%',
-                    bgcolor: 'action.hover',
-                    mb: 3,
-                  }}
-                >
-                  <HotelIcon sx={{ fontSize: '2.5rem', color: 'text.disabled' }} />
-                </Box>
+                <div className="bg-muted mx-auto mb-3 inline-flex rounded-full p-3">
+                  <BedDouble className="text-muted-foreground h-10 w-10" />
+                </div>
               </motion.div>
               <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.3 }}>
-                <Typography variant="h6" fontWeight={600} gutterBottom sx={{ mb: 1 }}>
-                  {searchQuery ? 'No bookings found' : 'No bookings yet'}
-                </Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 4, maxWidth: 400, mx: 'auto' }}>
+                <div className="mb-1 text-lg font-semibold">{searchQuery ? 'No bookings found' : 'No bookings yet'}</div>
+                <p className="text-muted-foreground mx-auto mb-4 max-w-xl text-sm">
                   {searchQuery
                     ? "Try adjusting your search terms or filters to find what you're looking for."
                     : 'Your hotel reservations will appear here once you complete a booking.'}
-                </Typography>
+                </p>
                 {!searchQuery && (
-                  <Button
-                    variant="contained"
-                    size="large"
+                  <button
+                    type="button"
                     onClick={() => router.push('/')}
-                    sx={{
-                      textTransform: 'none',
-                      px: 4,
-                      py: 1.25,
-                      fontWeight: 600,
-                      fontSize: '0.9375rem',
-                      borderRadius: 2,
-                      transition: 'all 0.2s ease',
-                      '&:hover': {
-                        transform: 'translateY(-2px)',
-                      },
-                      '&:active': {
-                        transform: 'translateY(0)',
-                      },
-                    }}
+                    className="bg-primary text-primary-foreground rounded-xl px-6 py-2.5 text-base font-semibold shadow-sm transition hover:-translate-y-[2px] hover:shadow-md active:translate-y-0"
                   >
                     Explore Hotels
-                  </Button>
+                  </button>
                 )}
               </motion.div>
-            </Box>
+            </div>
           </motion.div>
         ) : (
           <motion.div
@@ -199,7 +150,7 @@ export function BookingsList() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
           >
-            <Stack spacing={2}>
+            <div className="space-y-3">
               {bookings.map((booking, index) => (
                 <motion.div
                   key={booking.bookingReference}
@@ -214,7 +165,7 @@ export function BookingsList() {
                   <BookingCard booking={booking} onUpdate={refetch} />
                 </motion.div>
               ))}
-            </Stack>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -222,11 +173,11 @@ export function BookingsList() {
       {/* Pagination */}
       {pagination && pagination.totalPages > 1 && (
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.3 }}>
-          <Box sx={{ mt: 4 }}>
+          <div className="mt-4">
             <Pagination current={pagination.page} total={pagination.totalPages} onChange={setPage} />
-          </Box>
+          </div>
         </motion.div>
       )}
-    </Box>
+    </div>
   );
 }

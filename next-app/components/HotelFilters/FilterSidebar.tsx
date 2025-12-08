@@ -26,9 +26,9 @@ interface FilterSidebarProps {
 
 const FilterSkeleton = () => (
   <div className="mb-6">
-    <Skeleton className="h-6 w-2/5 mb-3" />
-    <Skeleton className="h-5 mb-2" />
-    <Skeleton className="h-5 mb-2" />
+    <Skeleton className="mb-3 h-6 w-2/5" />
+    <Skeleton className="mb-2 h-5" />
+    <Skeleton className="mb-2 h-5" />
     <Skeleton className="h-5" />
   </div>
 );
@@ -44,12 +44,12 @@ export const FilterSidebar = memo(function FilterSidebar({
   onClearFilters,
 }: FilterSidebarProps) {
   return (
-    <div className="scrollable-thin w-[280px] min-w-[280px] h-full border-r overflow-y-auto p-6 relative">
+    <div className="scrollable-thin relative h-full w-[280px] min-w-[280px] overflow-y-auto border-r p-6">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="mb-6 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Filter className="w-5 h-5" />
-          <h2 className="text-lg font-semibold">Filters</h2>
+          <Filter className="text-foreground h-5 w-5" />
+          <h2 className="text-foreground text-lg font-semibold">Filters</h2>
           {activeFilterCount > 0 && (
             <Badge variant="default" className="ml-2">
               {activeFilterCount}
@@ -59,7 +59,7 @@ export const FilterSidebar = memo(function FilterSidebar({
 
         {hasFilters && (
           <Button size="sm" variant="ghost" onClick={onClearFilters} className="h-auto px-2 py-1">
-            <X className="w-4 h-4 mr-1" />
+            <X className="mr-1 h-4 w-4" />
             Clear
           </Button>
         )}
@@ -126,8 +126,8 @@ export const FilterSidebar = memo(function FilterSidebar({
           )}
         </>
       ) : (
-        <div className="text-center py-8">
-          <p className="text-sm text-muted-foreground">No filters available</p>
+        <div className="py-8 text-center">
+          <p className="text-muted-foreground text-sm">No filters available</p>
         </div>
       )}
     </div>

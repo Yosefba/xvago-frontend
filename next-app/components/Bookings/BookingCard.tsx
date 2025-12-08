@@ -25,7 +25,7 @@ const HotelImage = ({ imageUrl, hotelName, onError }: { imageUrl: string; hotelN
       src={imageUrl}
       alt={hotelName}
       onError={onError}
-      className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+      className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
     />
   );
 };
@@ -33,10 +33,10 @@ const HotelImage = ({ imageUrl, hotelName, onError }: { imageUrl: string; hotelN
 const HotelInfo = ({ booking }: { booking: Booking }) => {
   return (
     <div>
-      <h2 className="text-lg font-semibold text-foreground mb-2">{booking.hotel.name}</h2>
+      <h2 className="text-foreground mb-2 text-lg font-semibold">{booking.hotel.name}</h2>
 
       {booking.hotel.starRating > 0 && (
-        <div className="flex items-center gap-0.5 mb-3">
+        <div className="mb-3 flex items-center gap-0.5">
           {Array.from({ length: booking.hotel.starRating }).map((_, i) => (
             <Star key={i} className="h-4 w-4 fill-amber-500 text-amber-500 dark:fill-amber-400 dark:text-amber-400" />
           ))}
@@ -44,8 +44,8 @@ const HotelInfo = ({ booking }: { booking: Booking }) => {
       )}
 
       <div className="flex items-start gap-1">
-        <MapPin className="size-4.5  mt-0.5 shrink-0" strokeWidth={1.5} />
-        <p className="text-sm text-muted-foreground leading-relaxed">{booking.hotel.address}</p>
+        <MapPin className="mt-0.5 size-4.5 shrink-0" strokeWidth={1.5} />
+        <p className="text-muted-foreground text-sm leading-relaxed">{booking.hotel.address}</p>
       </div>
     </div>
   );
@@ -55,12 +55,12 @@ const DateInfo = ({ checkIn, checkOut }: { checkIn: string; checkOut: string }) 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex justify-between">
-        <span className="text-sm text-muted-foreground font-medium">Check-in</span>
-        <span className="text-sm font-semibold text-foreground">{formatDate(checkIn)}</span>
+        <span className="text-muted-foreground text-sm font-medium">Check-in</span>
+        <span className="text-foreground text-sm font-semibold">{formatDate(checkIn)}</span>
       </div>
       <div className="flex justify-between">
-        <span className="text-sm text-muted-foreground font-medium">Check-out</span>
-        <span className="text-sm font-semibold text-foreground">{formatDate(checkOut)}</span>
+        <span className="text-muted-foreground text-sm font-medium">Check-out</span>
+        <span className="text-foreground text-sm font-semibold">{formatDate(checkOut)}</span>
       </div>
     </div>
   );
@@ -68,12 +68,12 @@ const DateInfo = ({ checkIn, checkOut }: { checkIn: string; checkOut: string }) 
 
 const RoomInfo = ({ room }: { room: Booking['room'] }) => {
   return (
-    <div className="p-4 bg-card rounded-xl border">
-      <p className={`text-sm font-semibold text-foreground ${room.mealPlan ? 'mb-1' : ''}`}>{room.name}</p>
+    <div className="bg-card rounded-xl border p-4">
+      <p className={`text-foreground text-sm font-semibold ${room.mealPlan ? 'mb-1' : ''}`}>{room.name}</p>
       {room.mealPlan && (
         <div className="flex items-center gap-1.5">
-          <UtensilsCrossed className="w-3.5 h-3.5 text-muted-foreground" />
-          <p className="text-xs text-muted-foreground">{room.mealPlan}</p>
+          <UtensilsCrossed className="text-muted-foreground h-3.5 w-3.5" />
+          <p className="text-muted-foreground text-xs">{room.mealPlan}</p>
         </div>
       )}
     </div>
@@ -108,7 +108,7 @@ const BookingStats = ({
   );
 
   return (
-    <div className="flex gap-2 flex-wrap">
+    <div className="flex flex-wrap gap-2">
       {stats.map((stat, index) => (
         <Badge key={index} variant="outline" className="gap-1.5">
           <stat.icon className="h-3.5 w-3.5" />
@@ -129,11 +129,11 @@ const PriceBox = ({
   variant?: 'default' | 'compact';
 }) => {
   return (
-    <div className={cn('rounded-lg bg-card p-4', variant === 'compact' ? 'flex items-center justify-between' : 'min-w-[180px] text-right')}>
-      <span className={cn('font-medium text-muted-foreground', variant === 'compact' ? 'text-sm' : 'mb-1 block text-xs')}>
+    <div className={cn('bg-card rounded-lg p-4', variant === 'compact' ? 'flex items-center justify-between' : 'min-w-[180px] text-right')}>
+      <span className={cn('text-muted-foreground font-medium', variant === 'compact' ? 'text-sm' : 'mb-1 block text-xs')}>
         Total Amount
       </span>
-      <span className={cn('font-bold text-foreground', variant === 'compact' ? 'text-xl' : 'text-2xl')}>
+      <span className={cn('text-foreground font-bold', variant === 'compact' ? 'text-xl' : 'text-2xl')}>
         {totalAmount} {currency}
       </span>
     </div>
@@ -142,11 +142,11 @@ const PriceBox = ({
 
 const BookingReference = ({ reference, variant = 'default' }: { reference: string; variant?: 'default' | 'inline' }) => {
   return (
-    <div className={variant === 'default' ? 'mt-4 pt-4 border-t' : ''}>
-      <span className={`text-xs text-muted-foreground ${variant === 'inline' ? 'mr-2 inline' : 'block mb-1'}`}>
+    <div className={variant === 'default' ? 'mt-4 border-t pt-4' : ''}>
+      <span className={`text-muted-foreground text-xs ${variant === 'inline' ? 'mr-2 inline' : 'mb-1 block'}`}>
         {variant === 'inline' ? 'Ref:' : 'Booking Reference'}
       </span>
-      <span className={`font-semibold text-muted-foreground font-mono inline ${variant === 'default' ? 'text-sm' : 'text-xs'}`}>
+      <span className={`text-muted-foreground inline font-mono font-semibold ${variant === 'default' ? 'text-sm' : 'text-xs'}`}>
         {reference}
       </span>
     </div>
@@ -164,14 +164,20 @@ const ActionButtons = ({
   downloading: boolean;
   onDownload: () => void;
 }) => (
-  <div className="flex flex-col sm:flex-row  gap-2 flex-wrap">
-    {booking.actions.canCancel && <CancellationButton booking={booking} onSuccess={onUpdate} />}
+  <div className="flex flex-col flex-wrap gap-2 sm:flex-row">
     {booking.actions.canDownloadConfirmation && (
-      <Button variant="outline" size="default" onClick={onDownload} disabled={downloading}>
-        <Download className=" h-4 w-4" />
+      <Button
+        variant="outline"
+        size="default"
+        onClick={onDownload}
+        disabled={downloading}
+        className="h-10 gap-2 rounded-xl px-4 text-sm leading-none font-semibold shadow-none transition-colors duration-200 hover:shadow-sm"
+      >
+        <Download className="h-4 w-4" />
         {downloading ? 'Downloading...' : 'Confirmation'}
       </Button>
     )}
+    {booking.actions.canCancel && <CancellationButton booking={booking} onSuccess={onUpdate} />}
   </div>
 );
 
@@ -201,9 +207,9 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
   // Mobile/Vertical Layout
   if (isMobile) {
     return (
-      <Card className="shadow-none border rounded-2xl py-0 overflow-hidden gap-0">
+      <Card className="text-foreground gap-0 overflow-hidden rounded-2xl border py-0 text-base leading-relaxed shadow-none">
         {/* Image */}
-        <div className="relative overflow-hidden h-[200px]">
+        <div className="relative h-[200px] overflow-hidden">
           <HotelImage imageUrl={imageError ? '/placeholder.jpg' : imageUrl} hotelName={booking.hotel.name} onError={handleImageError} />
           <div className="absolute top-3 left-3">
             <StatusBadge booking={booking} />
@@ -216,13 +222,13 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
             <HotelInfo booking={booking} />
           </div>
 
-          <div className="border-t border-border" />
+          <div className="border-border border-t" />
 
           <div className="my-4">
             <DateInfo checkIn={booking.checkIn} checkOut={booking.checkOut} />
           </div>
 
-          <div className="border-t border-border" />
+          <div className="border-border border-t" />
 
           <div className="my-4">
             <RoomInfo room={booking.room} />
@@ -250,9 +256,9 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
 
   // Desktop/Horizontal Layout
   return (
-    <Card className="flex flex-row py-0 overflow-hidden rounded-2xl gap-0">
+    <Card className="text-foreground flex flex-row gap-0 overflow-hidden rounded-2xl py-0 text-base leading-relaxed">
       {/* Image Section */}
-      <div className="relative w-80 flex-shrink-0 overflow-hidden">
+      <div className="relative w-80 shrink-0 overflow-hidden">
         <HotelImage imageUrl={imageError ? '/placeholder.jpg' : imageUrl} hotelName={booking.hotel.name} onError={handleImageError} />
         <div className="absolute top-1.5 left-1.5">
           <StatusBadge booking={booking} />
@@ -260,10 +266,10 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
       </div>
 
       {/* Content Section */}
-      <div className="flex-1 p-6 flex flex-col">
+      <div className="flex flex-1 flex-col p-6">
         {/* Header Row */}
-        <div className="flex justify-between items-start mb-4">
-          <div className="flex-1 mr-4">
+        <div className="mb-4 flex items-start justify-between">
+          <div className="mr-4 flex-1">
             <HotelInfo booking={booking} />
           </div>
 
@@ -271,21 +277,21 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
         </div>
 
         {/* Info Grid */}
-        <div className="grid grid-cols-2 gap-4 mb-4">
+        <div className="mb-4 grid grid-cols-2 gap-4">
           {/* Dates with Icon */}
-          <div className="p-4  rounded-xl border">
-            <div className="flex items-center gap-2 mb-3">
-              <CalendarDays className="h-4 w-4 text-foreground" />
-              <span className="text-sm font-semibold text-foreground">Dates</span>
+          <div className="rounded-xl border p-4">
+            <div className="mb-3 flex items-center gap-2">
+              <CalendarDays className="text-foreground h-4 w-4" />
+              <span className="text-foreground text-sm font-semibold">Dates</span>
             </div>
             <div className="space-y-2">
               <div className="flex justify-between">
-                <span className="text-xs text-muted-foreground">Check-in</span>
-                <span className="text-xs font-semibold text-foreground">{formatDate(booking.checkIn)}</span>
+                <span className="text-muted-foreground text-xs">Check-in</span>
+                <span className="text-foreground text-xs font-semibold">{formatDate(booking.checkIn)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-xs text-muted-foreground">Check-out</span>
-                <span className="text-xs font-semibold text-foreground">{formatDate(booking.checkOut)}</span>
+                <span className="text-muted-foreground text-xs">Check-out</span>
+                <span className="text-foreground text-xs font-semibold">{formatDate(booking.checkOut)}</span>
               </div>
             </div>
           </div>
@@ -295,7 +301,7 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
         </div>
 
         {/* Stats and Actions Row */}
-        <div className="flex justify-between items-center mt-auto">
+        <div className="mt-auto flex items-center justify-between">
           <BookingStats
             numberOfNights={booking.numberOfNights}
             numberOfRooms={booking.numberOfRooms}

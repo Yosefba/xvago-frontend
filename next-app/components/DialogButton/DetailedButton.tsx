@@ -95,7 +95,7 @@ export const DetailedButton = memo(function DetailedButton({ photoPath, onOpen, 
         </div>
 
         {/* Vertical Divider */}
-        <Separator orientation="vertical" className={cn('mx-1 my-3 opacity-60 sm:mx-2 sm:my-4', 'hidden sm:block')} />
+        <Separator orientation="vertical" className={cn('mx-1 my-3 sm:mx-2 sm:my-4', 'hidden sm:block')} />
 
         {/* Arrow Icon */}
         <div

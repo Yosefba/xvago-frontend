@@ -63,13 +63,13 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({ filters, minPri
 
   return (
     <div>
-      <h3 className="text-sm font-semibold mb-2">Price Range</h3>
-      <div className="px-1 mb-4">
+      <h3 className="text-foreground mb-2 text-sm font-semibold">Price Range</h3>
+      <div className="mb-4 px-1">
         <Slider value={localRange} onValueChange={handleSliderChange} min={minPrice} max={maxPrice} step={1} className="w-full" />
       </div>
-      <div className="flex gap-1 items-center">
+      <div className="flex items-center gap-1">
         <div className="relative flex-1">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">€</span>
+          <span className="text-foreground/70 absolute top-1/2 left-3 -translate-y-1/2 text-sm">€</span>
           <Input
             type="number"
             inputMode="numeric"
@@ -77,12 +77,12 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({ filters, minPri
             onChange={handleMinInputChange}
             min={minPrice}
             max={localRange[1]}
-            className="pl-7"
+            className="text-foreground/70 pl-7"
           />
         </div>
-        <span className="text-sm text-muted-foreground">to</span>
+        <span className="text-foreground/70 text-sm">to</span>
         <div className="relative flex-1">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">€</span>
+          <span className="text-foreground/70 absolute top-1/2 left-3 -translate-y-1/2 text-sm">€</span>
           <Input
             type="number"
             inputMode="numeric"
@@ -90,7 +90,7 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({ filters, minPri
             onChange={handleMaxInputChange}
             min={localRange[0]}
             max={maxPrice}
-            className="pl-7"
+            className="text-foreground/70 pl-7"
           />
         </div>
       </div>

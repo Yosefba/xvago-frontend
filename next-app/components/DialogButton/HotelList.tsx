@@ -142,9 +142,6 @@ export const HotelList = memo(function HotelList({
             onScroll={onScroll}
             onHotelClick={onHotelClick}
             searchId={searchId}
-            sx={{
-              paddingTop: { xs: '2rem', md: '2rem' },
-            }}
           />
         )}
       </div>

@@ -13,6 +13,8 @@ import HotelDescription from './HotelDescription';
 import HotelAmenities from './HotelAmenities';
 import HotelMetapolicies from './HotelMetapolicies';
 import RoomAvailability from './RoomAvailability';
+import HotelMapPreview from './HotelMapPreview';
+import PopularAmenitiesCard from './PopularAmenitiesCard';
 
 interface HotelPageProps {
   hotelId: string | number;
@@ -37,6 +39,7 @@ export default function HotelPage({ hotelId, checkIn, checkOut, guests, searchId
   const [roomsLoading, setRoomsLoading] = useState(false);
   const containerRef = useRef<React.ElementRef<typeof ScrollArea>>(null);
   const roomsRef = useRef<HTMLDivElement>(null);
+  const amenitiesRef = useRef<HTMLDivElement>(null);
 
   // Fetch hotel details
   useEffect(() => {
@@ -110,7 +113,24 @@ export default function HotelPage({ hotelId, checkIn, checkOut, guests, searchId
         const offset = targetTop - containerTop + viewport.scrollTop;
 
         viewport.scrollTo({
-          top: offset,
+          top: offset - 20, // Small offset
+          behavior: 'smooth',
+        });
+      }
+    }
+  };
+
+  const scrollToAmenities = () => {
+    if (amenitiesRef.current && containerRef.current) {
+      const viewport = containerRef.current.querySelector('[data-slot="scroll-area-viewport"]') as HTMLElement;
+      if (viewport) {
+        const target = amenitiesRef.current;
+        const containerTop = viewport.getBoundingClientRect().top;
+        const targetTop = target.getBoundingClientRect().top;
+        const offset = targetTop - containerTop + viewport.scrollTop;
+
+        viewport.scrollTo({
+          top: offset - 20,
           behavior: 'smooth',
         });
       }
@@ -131,17 +151,20 @@ export default function HotelPage({ hotelId, checkIn, checkOut, guests, searchId
   }
 
   const lowestPrice = getLowestPrice();
+  const hasMap = typeof hotel.latitude === 'number' && typeof hotel.longitude === 'number';
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+    <div className="text-foreground flex min-h-0 flex-1 flex-col overflow-hidden text-base leading-relaxed">
       <ScrollArea className="h-full" ref={containerRef}>
         <div className="mx-auto max-w-[1400px] px-0 py-0 sm:px-2 md:px-3 md:py-8">
           <div className="flex flex-col items-stretch gap-2 md:gap-2">
-            <div className="w-full">
-              <div className={cn('overflow-hidden rounded-none shadow-lg md:my-0 md:rounded-4xl')}>
-                {hotel?.images && <ImageGallery rawImages={hotel.images} hotelName={hotel.name ?? 'Hotel'} hotelHid={hid} />}
-              </div>
+            {/* Gallery Section */}
+            <div className={cn('overflow-hidden rounded-none shadow-lg md:my-0 md:rounded-4xl')}>
+              {hotel?.images && <ImageGallery rawImages={hotel.images} hotelName={hotel.name ?? 'Hotel'} hotelHid={hid} />}
+            </div>
 
+            {/* Header Section */}
+            <div className="w-full">
               <div className="-mt-4.5 md:mt-0">
                 <HotelPageHeader
                   address={hotel.address}
@@ -157,28 +180,55 @@ export default function HotelPage({ hotelId, checkIn, checkOut, guests, searchId
               </div>
             </div>
 
+            {/* Map & Amenities Row */}
+            {((hotel?.amenities && hotel.amenities.length > 0) || hasMap) && (
+              <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-12">
+                {hasMap && (
+                  <div className={cn(hotel?.amenities && hotel.amenities.length > 0 ? 'md:col-span-8' : 'md:col-span-12')}>
+                    <HotelMapPreview
+                      hotelName={hotel.name ?? ''}
+                      coordinates={[hotel.longitude, hotel.latitude]}
+                      pointsOfInterest={hotel.pointsOfInterest}
+                    />
+                  </div>
+                )}
+
+                {hotel?.amenities && hotel.amenities.length > 0 && (
+                  <div className={cn(hasMap ? 'md:col-span-4' : 'md:col-span-12')}>
+                    <PopularAmenitiesCard amenities={hotel.amenities} onSeeAll={scrollToAmenities} />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Description Section */}
             <div className="w-full">
               <HotelDescription description={hotel?.description} />
             </div>
 
-            {hotel?.amenities && hotel.amenities.length > 0 && (
-              <div className="w-full">
-                <HotelAmenities amenities={hotel.amenities} />
-              </div>
-            )}
+            {/* Full Width Sections */}
+            <div className="flex flex-col gap-8">
+              {/* Rooms Section */}
+              {checkIn && checkOut && (
+                <div className="w-full scroll-mt-24" ref={roomsRef}>
+                  <RoomAvailability roomsData={roomsData || null} loading={roomsLoading} onBook={handleBookRoom} />
+                </div>
+              )}
 
-            {hotel?.metapolicies?.hasAnyPolicies && (
-              <div className="w-full">
-                <HotelMetapolicies metapolicies={hotel.metapolicies} extraInfo={hotel.extraInfo} />
-              </div>
-            )}
+              {/* Amenities Section */}
+              {hotel?.amenities && hotel.amenities.length > 0 && (
+                <div className="w-full scroll-mt-24" ref={amenitiesRef}>
+                  <HotelAmenities amenities={hotel.amenities} />
+                </div>
+              )}
 
-            {/* Room Availability Section */}
-            {checkIn && checkOut && (
-              <div className="w-full" ref={roomsRef}>
-                <RoomAvailability roomsData={roomsData || null} loading={roomsLoading} onBook={handleBookRoom} />
-              </div>
-            )}
+              {/* Policies Section */}
+              {hotel?.metapolicies?.hasAnyPolicies && (
+                <div className="w-full">
+                  <HotelMetapolicies metapolicies={hotel.metapolicies} extraInfo={hotel.extraInfo} />
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </ScrollArea>
@@ -189,14 +239,25 @@ export default function HotelPage({ hotelId, checkIn, checkOut, guests, searchId
 const HotelPageSkeleton = () => {
   return (
     <div className="mx-auto max-w-7xl py-4">
-      <div className="flex flex-col gap-3">
-        <Skeleton className="h-[400px] rounded-xl" />
-        <div>
-          <Skeleton className="h-12 w-[60%]" />
-          <Skeleton className="mt-1 h-6 w-[40%]" />
+      <div className="flex flex-col gap-6">
+        <div className="flex items-start justify-between">
+          <div className="space-y-2">
+            <Skeleton className="h-8 w-64" />
+            <Skeleton className="h-4 w-48" />
+          </div>
+          <Skeleton className="h-12 w-32" />
         </div>
-        <Skeleton className="h-[200px] rounded-lg" />
-        <Skeleton className="h-[300px] rounded-lg" />
+        <Skeleton className="h-[400px] rounded-xl" />
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <div className="space-y-6 lg:col-span-8">
+            <Skeleton className="h-32 w-full" />
+            <Skeleton className="h-64 w-full" />
+          </div>
+          <div className="space-y-6 lg:col-span-4">
+            <Skeleton className="h-48 w-full" />
+            <Skeleton className="h-40 w-full" />
+          </div>
+        </div>
       </div>
     </div>
   );

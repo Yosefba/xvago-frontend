@@ -30,7 +30,7 @@ export const StarRatingFilter = memo(function StarRatingFilter({ filters, availa
 
   return (
     <div>
-      <h3 className="text-sm font-semibold mb-3">Star Rating</h3>
+      <h3 className="text-sm font-semibold mb-3 text-foreground">Star Rating</h3>
 
       <div className="space-y-2">
         {availableRatings
@@ -43,7 +43,7 @@ export const StarRatingFilter = memo(function StarRatingFilter({ filters, availa
                 onCheckedChange={checked => handleRatingChange(rating, checked)}
                 className="h-4 w-4"
               />
-              <label htmlFor={`rating-${rating}`} className="ml-2 flex items-center cursor-pointer text-sm">
+              <label htmlFor={`rating-${rating}`} className="ml-2 flex items-center cursor-pointer text-sm text-foreground">
                 <div className="flex items-center gap-0.5">
                   {Array.from({ length: rating }).map((_, i) => (
                     <Star key={i} className="h-4 w-4 fill-amber-500 text-amber-500 dark:fill-amber-400 dark:text-amber-400" />

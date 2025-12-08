@@ -1,9 +1,9 @@
 'use client';
 
-import { Box, Container, Typography } from '@mui/material';
 import { motion } from 'framer-motion';
-import { BookingsList } from '../../../../components/Bookings/BookingsList';
 import { useEffect, useState } from 'react';
+
+import { BookingsList } from '../../../../components/Bookings/BookingsList';
 
 export default function MyBookingsPage() {
   const [isLoaded, setIsLoaded] = useState(false);
@@ -18,54 +18,23 @@ export default function MyBookingsPage() {
   }
 
   return (
-    <Box
-      sx={{
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        overflow: 'hidden',
-      }}
-    >
-      <Box
-        sx={{
-          flex: 1,
-          overflow: 'auto',
-        }}
-      >
-        <Box>
-          <Container maxWidth="xl">
+    <div className="text-foreground flex h-full flex-col overflow-hidden text-base leading-relaxed">
+      <div className="flex-1 overflow-auto">
+        <div className="w-full">
+          <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
             {/* Header */}
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.1 }}>
-              <Box sx={{ mb: 4 }}>
-                <Typography
-                  variant="h4"
-                  component="h1"
-                  sx={{
-                    fontSize: { xs: '1.75rem', md: '2rem' },
-                    fontWeight: 700,
-                    color: 'text.primary',
-                    mb: 1,
-                  }}
-                >
-                  My Bookings
-                </Typography>
-                <Typography
-                  variant="body2"
-                  sx={{
-                    color: 'text.secondary',
-                    fontSize: '0.9375rem',
-                  }}
-                >
-                  Manage your hotel reservations
-                </Typography>
-              </Box>
+              <div className="mb-6">
+                <h1 className="text-foreground mb-1 text-[1.75rem] leading-tight font-bold md:text-[2rem]">My Bookings</h1>
+                <p className="text-muted-foreground text-[0.9375rem]">Manage your hotel reservations</p>
+              </div>
             </motion.div>
 
             {/* Main Content */}
             <BookingsList />
-          </Container>
-        </Box>
-      </Box>
-    </Box>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

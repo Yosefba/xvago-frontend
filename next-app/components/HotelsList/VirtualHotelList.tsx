@@ -2,10 +2,12 @@
 
 import { useRef, useEffect, useCallback, memo, useState, useMemo } from 'react';
 import { useVirtualizer, VirtualizerOptions } from '@tanstack/react-virtual';
-import { Box, CircularProgress, Typography } from '@mui/material';
+import { Loader2 } from 'lucide-react';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { HotelCard } from './HotelCard';
 import { HotelDto } from '@/types/searchResultDto';
 import { useRouter } from 'next/navigation';
+import { cn } from '@/lib/utils';
 
 interface VirtualHotelListProps {
   hotels: HotelDto[];
@@ -17,7 +19,7 @@ interface VirtualHotelListProps {
   onScroll?: (scrollTop: number) => void;
   onHotelClick?: (hotelId: number) => void; // Optional custom click handler (e.g., for dialog navigation)
   searchId?: string;
-  sx: any;
+  className?: string;
 }
 
 const DESKTOP_ITEM_SIZE = 320;
@@ -40,8 +42,9 @@ export const VirtualHotelList = memo(function VirtualHotelList({
   onScroll,
   onHotelClick,
   searchId,
-  sx,
+  className,
 }: VirtualHotelListProps) {
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
   const scrollElementRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const scrollStateRef = useRef<ScrollState>({ scrollOffset: 0, measurementsCache: [] });
@@ -53,6 +56,44 @@ export const VirtualHotelList = memo(function VirtualHotelList({
     const handleResize = () => setIsMobile(window.innerWidth < 768);
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  // Get the ScrollArea viewport element for the virtualizer
+  useEffect(() => {
+    const updateViewportRef = () => {
+      if (scrollAreaRef.current) {
+        const viewport = scrollAreaRef.current.querySelector('[data-slot="scroll-area-viewport"]') as HTMLDivElement;
+        if (viewport && scrollElementRef.current !== viewport) {
+          scrollElementRef.current = viewport;
+        }
+      }
+    };
+
+    // Try immediately
+    updateViewportRef();
+
+    // Use requestAnimationFrame for next paint
+    const rafId = requestAnimationFrame(() => {
+      updateViewportRef();
+    });
+
+    // Also try after a short delay to ensure ScrollArea has rendered
+    const timeoutId = setTimeout(updateViewportRef, 100);
+
+    // Use MutationObserver to watch for viewport changes
+    let observer: MutationObserver | null = null;
+    if (scrollAreaRef.current) {
+      observer = new MutationObserver(updateViewportRef);
+      observer.observe(scrollAreaRef.current, { childList: true, subtree: true });
+    }
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(timeoutId);
+      if (observer) {
+        observer.disconnect();
+      }
+    };
   }, []);
 
   const itemSize = isMobile ? MOBILE_ITEM_SIZE : DESKTOP_ITEM_SIZE;
@@ -159,7 +200,7 @@ export const VirtualHotelList = memo(function VirtualHotelList({
         onHotelClick(hotelId);
       } else {
         // Default behavior: navigate to hotel detail page
-        const url = searchId ? `./${hotelId}?searchId=${searchId}` : `./${hotelId}`;
+        const url = searchId ? `/hotels/${hotelId}` : `./${hotelId}`;
         router.push(url);
       }
     },
@@ -200,108 +241,58 @@ export const VirtualHotelList = memo(function VirtualHotelList({
   const virtualItems = rowVirtualizer.getVirtualItems();
   const totalSize = rowVirtualizer.getTotalSize();
 
-  // Extract paddingTop from sx prop
-  const paddingTop = sx?.paddingTop || 0;
-  const paddingTopValue = typeof paddingTop === 'object' ? paddingTop.xs || paddingTop.md || '0' : paddingTop;
-  const paddingTopPx =
-    typeof paddingTopValue === 'string' ? parseFloat(paddingTopValue.replace('rem', '')) * 16 || 0 : paddingTopValue || 0;
-
   if (hotels.length === 0) {
     return null;
   }
 
   return (
-    <Box
-      ref={scrollElementRef}
-      sx={{
-        height: '100%',
-        overflow: 'auto',
-        position: 'relative',
-        paddingX: { xs: 0, md: 5 },
-        WebkitOverflowScrolling: 'touch',
-        '&::-webkit-scrollbar': {
-          ...(!isMobile && { width: '8px' }),
-        },
-        '&::-webkit-scrollbar-track': {
-          background: 'transparent',
-        },
-        '&::-webkit-scrollbar-thumb': {
-          background: 'rgba(0, 0, 0, 0.2)',
-          borderRadius: '4px',
-          '&:hover': {
-            background: 'rgba(0, 0, 0, 0.3)',
-          },
-        },
-        ...sx,
-      }}
-    >
-      <Box
-        sx={{
-          height: `${totalSize + paddingTopPx}px`,
-          width: '100%',
-          position: 'relative',
-          paddingTop: paddingTop || 0,
-        }}
-      >
-        {virtualItems.map(virtualItem => (
-          <Box
-            key={virtualItem.key}
-            data-index={virtualItem.index}
-            ref={rowVirtualizer.measureElement}
-            sx={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              width: '100%',
-              transform: `translate3d(0, ${virtualItem.start + paddingTopPx}px, 0)`,
-              willChange: 'transform',
-            }}
-          >
-            <HotelCard hotel={hotels[virtualItem.index]} onClick={handleHotelClick} />
-          </Box>
-        ))}
+    <div ref={scrollAreaRef} className={cn('relative h-full', className)}>
+      <ScrollArea className="h-full">
+        <div
+          className="relative w-full px-0 pt-8 md:px-5"
+          style={{
+            height: `${totalSize + 32}px`,
+          }}
+        >
+          {virtualItems.map(virtualItem => (
+            <div
+              key={virtualItem.key}
+              data-index={virtualItem.index}
+              ref={rowVirtualizer.measureElement}
+              className="absolute top-0 left-0 w-full"
+              style={{
+                transform: `translate3d(0, ${virtualItem.start + 32}px, 0)`,
+                willChange: 'transform',
+              }}
+            >
+              <HotelCard hotel={hotels[virtualItem.index]} onClick={handleHotelClick} />
+            </div>
+          ))}
 
-        {isLoading && (
-          <Box
-            sx={{
-              position: 'absolute',
-              top: `${totalSize + paddingTopPx}px`,
-              left: 0,
-              right: 0,
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              py: 3,
-              gap: 2,
-              backgroundColor: 'background.default',
-            }}
-          >
-            <CircularProgress size={24} />
-            <Typography variant="body2" color="text.secondary">
-              Loading more hotels...
-            </Typography>
-          </Box>
-        )}
+          {isLoading && (
+            <div
+              className="bg-background absolute right-0 left-0 flex items-center justify-center gap-2 py-3"
+              style={{
+                top: `${totalSize + 32}px`,
+              }}
+            >
+              <Loader2 className="text-muted-foreground h-6 w-6 animate-spin" />
+              <p className="text-muted-foreground text-sm">Loading more hotels...</p>
+            </div>
+          )}
 
-        {!hasMore && hotels.length > 0 && (
-          <Box
-            sx={{
-              position: 'absolute',
-              top: `${totalSize + paddingTopPx}px`,
-              left: 0,
-              right: 0,
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              py: 3,
-            }}
-          >
-            <Typography variant="body2" color="text.secondary">
-              All hotels loaded
-            </Typography>
-          </Box>
-        )}
-      </Box>
-    </Box>
+          {!hasMore && hotels.length > 0 && (
+            <div
+              className="absolute right-0 left-0 flex items-center justify-center py-3"
+              style={{
+                top: `${totalSize + 32}px`,
+              }}
+            >
+              <p className="text-muted-foreground text-sm">All hotels loaded</p>
+            </div>
+          )}
+        </div>
+      </ScrollArea>
+    </div>
   );
 });

@@ -31,7 +31,7 @@ export const PropertyTypeFilter = memo(function PropertyTypeFilter({ filters, av
 
   return (
     <div>
-      <h3 className="text-sm font-semibold mb-3">Property Type</h3>
+      <h3 className="text-sm font-semibold mb-3 text-foreground">Property Type</h3>
 
       <div className="space-y-2">
         {availableKinds.map(kind => (
@@ -41,7 +41,7 @@ export const PropertyTypeFilter = memo(function PropertyTypeFilter({ filters, av
               checked={selectedKinds.includes(kind)}
               onCheckedChange={checked => handleKindChange(kind, checked)}
             />
-            <Label htmlFor={`kind-${kind}`} className="text-sm font-normal cursor-pointer">
+            <Label htmlFor={`kind-${kind}`} className="text-sm font-normal cursor-pointer text-foreground">
               {formatKindName(kind)}
             </Label>
           </div>

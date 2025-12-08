@@ -38,7 +38,7 @@ export const AmenitiesFilter = memo(function AmenitiesFilter({ filters, availabl
 
   return (
     <div>
-      <h3 className="text-sm font-semibold mb-3">Amenities</h3>
+      <h3 className="text-sm font-semibold mb-3 text-foreground">Amenities</h3>
 
       <div className="space-y-2">
         {displayedFeatures.map(feature => (
@@ -48,7 +48,7 @@ export const AmenitiesFilter = memo(function AmenitiesFilter({ filters, availabl
               checked={selectedFeatures.includes(feature)}
               onCheckedChange={checked => handleFeatureChange(feature, checked)}
             />
-            <Label htmlFor={feature} className="text-sm font-normal cursor-pointer">
+            <Label htmlFor={feature} className="text-sm font-normal cursor-pointer text-foreground">
               {formatFeatureName(feature)}
             </Label>
           </div>

@@ -31,13 +31,13 @@ export const MealPlanFilter = memo(function MealPlanFilter({ filters, availableM
 
   return (
     <div>
-      <h3 className="mb-6 text-sm font-semibold">Meal Plan</h3>
+      <h3 className="mb-6 text-sm font-semibold text-foreground">Meal Plan</h3>
 
       <div className="space-y-2">
         {availableMealPlans.map(meal => (
           <div key={meal} className="flex items-center space-x-2">
             <Checkbox id={meal} checked={selectedMeals.includes(meal)} onCheckedChange={checked => handleMealChange(meal, checked)} />
-            <Label htmlFor={meal} className="text-sm font-normal cursor-pointer">
+            <Label htmlFor={meal} className="text-sm font-normal cursor-pointer text-foreground">
               {formatMealName(meal)}
             </Label>
           </div>
