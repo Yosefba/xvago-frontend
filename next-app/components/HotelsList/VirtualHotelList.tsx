@@ -8,6 +8,9 @@ import { HotelCard } from './HotelCard';
 import { HotelDto } from '@/types/searchResultDto';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { useSearch } from '@/contexts/SearchContext';
+import { RoomOccupancyConfig } from '@/types/general';
+import { slugify } from '@/lib/slugify';
 
 interface VirtualHotelListProps {
   hotels: HotelDto[];
@@ -190,6 +193,40 @@ export const VirtualHotelList = memo(function VirtualHotelList({
     },
   });
 
+  const { getCheckInString, getCheckOutString, occupancy } = useSearch();
+
+  const buildQuerySuffix = useCallback(
+    (searchIdParam?: string, hotelName?: string) => {
+      const params = new URLSearchParams();
+
+      const checkIn = getCheckInString();
+      const checkOut = getCheckOutString();
+
+      if (checkIn) params.set('checkIn', checkIn);
+      if (checkOut) params.set('checkOut', checkOut);
+
+      if (hotelName) {
+        params.set('hotelName', hotelName);
+      }
+
+      const serializeOccupancy = (config: RoomOccupancyConfig) =>
+        config
+          .map(room => {
+            const childrenPart = room.children?.length ? room.children.join('.') : '';
+            return childrenPart ? `${room.adults}-${childrenPart}` : `${room.adults}`;
+          })
+          .join('|');
+
+      const guestsParam = serializeOccupancy(occupancy);
+      if (guestsParam) params.set('guests', guestsParam);
+      if (searchIdParam) params.set('searchId', searchIdParam);
+
+      const qs = params.toString();
+      return qs ? `?${qs}` : '';
+    },
+    [getCheckInString, getCheckOutString, occupancy],
+  );
+
   const handleHotelClick = useCallback(
     (hotelId: number) => {
       // Save current scroll state before navigating
@@ -200,11 +237,16 @@ export const VirtualHotelList = memo(function VirtualHotelList({
         onHotelClick(hotelId);
       } else {
         // Default behavior: navigate to hotel detail page
-        const url = searchId ? `/hotels/${hotelId}` : `./${hotelId}`;
+        const hotel = hotels.find(h => String(h.id) === String(hotelId));
+        const slug = slugify(hotel?.name || `${hotelId}`);
+        const sluggedId = `${slug}-${hotelId}`;
+        const url = searchId
+          ? `/hotels/${sluggedId}${buildQuerySuffix(searchId, hotel?.name)}`
+          : `./${sluggedId}${buildQuerySuffix(undefined, hotel?.name)}`;
         router.push(url);
       }
     },
-    [router, saveScrollState, searchId, onHotelClick],
+    [router, saveScrollState, searchId, onHotelClick, buildQuerySuffix],
   );
 
   // Reset scroll state when dialog closes

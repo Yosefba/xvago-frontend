@@ -1,7 +1,9 @@
 'use client';
 
 import React from 'react';
-import { Box, Button, CircularProgress, Alert } from '@mui/material';
+import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Loader2 } from 'lucide-react';
 
 interface CreateBookingButtonProps {
   isCreating: boolean;
@@ -14,80 +16,29 @@ interface CreateBookingButtonProps {
 /**
  * Component for creating a booking and initializing payment
  */
-export const CreateBookingButton: React.FC<CreateBookingButtonProps> = ({
-  isCreating,
-  error,
-  isFormValid,
-  onCreateBooking,
-  onBack,
-}) => {
+export const CreateBookingButton: React.FC<CreateBookingButtonProps> = ({ isCreating, error, isFormValid, onCreateBooking, onBack }) => {
   return (
     <>
       {error && (
-        <Alert severity="error" sx={{ mb: 3 }}>
-          {error}
+        <Alert variant="destructive" className="mb-3">
+          <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
 
       {error ? (
-        <Box sx={{ display: 'flex', gap: 2 }}>
-          <Button
-            onClick={onBack}
-            variant="outlined"
-            fullWidth
-            size="large"
-            sx={{
-              py: 1.5,
-              fontSize: '1rem',
-              fontWeight: 600,
-              textTransform: 'none',
-              borderRadius: 2,
-            }}
-          >
+        <div className="flex gap-3">
+          <Button onClick={onBack} variant="outline" size="lg" className="w-1/2">
             Go Back
           </Button>
-          <Button
-            onClick={onCreateBooking}
-            variant="contained"
-            fullWidth
-            size="large"
-            sx={{
-              py: 1.5,
-              fontSize: '1rem',
-              fontWeight: 600,
-              textTransform: 'none',
-              borderRadius: 2,
-              backgroundColor: '#2563eb',
-              '&:hover': {
-                backgroundColor: '#1d4ed8',
-              },
-            }}
-          >
+          <Button onClick={onCreateBooking} size="lg" className="w-1/2">
             Try Again
           </Button>
-        </Box>
+        </div>
       ) : (
-        <Button
-          onClick={onCreateBooking}
-          variant="contained"
-          fullWidth
-          size="large"
-          disabled={isCreating || !isFormValid}
-          sx={{
-            py: 1.5,
-            fontSize: '1rem',
-            fontWeight: 600,
-            textTransform: 'none',
-            borderRadius: 2,
-            backgroundColor: '#2563eb',
-            '&:hover': {
-              backgroundColor: '#1d4ed8',
-            },
-          }}
-        >
+        <Button onClick={onCreateBooking} size="lg" className="w-full" disabled={isCreating || !isFormValid}>
           {isCreating ? (
             <>
-              <CircularProgress size={20} sx={{ mr: 1, color: 'white' }} />
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               Creating Booking...
             </>
           ) : (

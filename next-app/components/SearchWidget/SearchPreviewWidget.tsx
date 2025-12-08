@@ -320,6 +320,12 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
                             setActiveTab(0);
                           }
                         }}
+                        onKeyDown={e => {
+                          if (e.key === 'Enter') {
+                            // Prevent accidental form submissions triggering search
+                            e.preventDefault();
+                          }
+                        }}
                         onFocus={() => {
                           // Open dropdown when focused
                           if (activeTab !== 0) {

@@ -107,7 +107,6 @@ const HotelMapPreview: React.FC<HotelMapPreviewProps> = ({ coordinates, hotelNam
         <CardHeader className="pb-0">
           <CardTitle className="flex items-center justify-between">
             <span>Location</span>
-            {hasPois && <span className="text-muted-foreground text-sm font-medium">Nearby • {totalPois}</span>}
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4 pt-4 pb-6 md:flex-row">

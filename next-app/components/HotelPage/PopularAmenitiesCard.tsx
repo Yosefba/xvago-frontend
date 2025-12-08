@@ -36,7 +36,6 @@ const PopularAmenitiesCard: React.FC<PopularAmenitiesCardProps> = ({ amenities, 
           <p className="text-foreground text-lg font-semibold tracking-tight">Popular amenities</p>
           <p className="text-muted-foreground text-sm">Guest favorites at this stay</p>
         </div>
-        <span className="text-muted-foreground text-sm">#{total}</span>
       </div>
 
       <div className="flex flex-1 flex-col gap-2.5 py-2">
@@ -62,4 +61,3 @@ const PopularAmenitiesCard: React.FC<PopularAmenitiesCardProps> = ({ amenities, 
 };
 
 export default PopularAmenitiesCard;
-

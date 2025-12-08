@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { Paper, Skeleton } from '@mui/material';
 import { PrebookResponse } from '@/lib/api/bookings';
 import { BookingSummary } from '../BookingSummary';
 
@@ -16,22 +15,14 @@ interface BookingSummarySectionProps {
 export const BookingSummarySection: React.FC<BookingSummarySectionProps> = ({ prebookData, isLoading }) => {
   if (isLoading) {
     return (
-      <Paper
-        elevation={0}
-        sx={{
-          p: { xs: 2.5, md: 3 },
-          mt: 3,
-          borderRadius: 2,
-          border: '1px solid',
-          borderColor: 'divider',
-          backgroundColor: 'var(--muted)',
-        }}
-      >
-        <Skeleton variant="text" width="40%" height={20} sx={{ mb: 2 }} />
-        <Skeleton variant="text" width="100%" height={20} sx={{ mb: 1 }} />
-        <Skeleton variant="text" width="100%" height={20} sx={{ mb: 1 }} />
-        <Skeleton variant="text" width="60%" height={24} />
-      </Paper>
+      <div className="mt-3 rounded-xl border border-border/60 bg-muted/40 p-4">
+        <div className="mb-2 h-4 w-40 animate-pulse rounded bg-muted/60" />
+        <div className="space-y-2">
+          <div className="h-4 w-full animate-pulse rounded bg-muted/60" />
+          <div className="h-4 w-full animate-pulse rounded bg-muted/60" />
+          <div className="h-5 w-3/5 animate-pulse rounded bg-muted/60" />
+        </div>
+      </div>
     );
   }
 

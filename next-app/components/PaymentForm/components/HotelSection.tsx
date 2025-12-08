@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { Paper, Skeleton, Box } from '@mui/material';
 import { PrebookResponse } from '@/lib/api/bookings';
 import { HotelInfoSummary } from '../HotelInfoSummary';
 
@@ -16,26 +15,17 @@ interface HotelSectionProps {
 export const HotelSection: React.FC<HotelSectionProps> = ({ prebookData, isLoading }) => {
   if (isLoading) {
     return (
-      <Paper
-        elevation={0}
-        sx={{
-          p: { xs: 2.5, md: 3 },
-          borderRadius: 2,
-          border: '1px solid',
-          borderColor: 'divider',
-          backgroundColor: 'white',
-        }}
-      >
-        <Skeleton variant="text" width="40%" height={20} sx={{ mb: 2 }} />
-        <Box sx={{ display: 'flex', gap: 2 }}>
-          <Skeleton variant="rectangular" width={120} height={120} sx={{ borderRadius: 2 }} />
-          <Box sx={{ flex: 1 }}>
-            <Skeleton variant="text" width="80%" height={24} sx={{ mb: 1 }} />
-            <Skeleton variant="text" width="60%" height={20} sx={{ mb: 1 }} />
-            <Skeleton variant="text" width="90%" height={20} />
-          </Box>
-        </Box>
-      </Paper>
+      <div className="rounded-xl border border-border/60 bg-card p-4">
+        <div className="mb-3 h-4 w-40 animate-pulse rounded bg-muted/70" />
+        <div className="flex gap-3">
+          <div className="h-28 w-28 animate-pulse rounded-lg bg-muted/70" />
+          <div className="flex-1 space-y-2">
+            <div className="h-5 w-4/5 animate-pulse rounded bg-muted/70" />
+            <div className="h-4 w-3/5 animate-pulse rounded bg-muted/70" />
+            <div className="h-4 w-full animate-pulse rounded bg-muted/70" />
+          </div>
+        </div>
+      </div>
     );
   }
 

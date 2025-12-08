@@ -1,11 +1,13 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Box, Button, CircularProgress, Alert } from '@mui/material';
 import { PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import { PrebookResponse } from '@/lib/api/bookings';
 import { CustomerDetails } from '../hooks';
 import { ExpressCheckout } from './ExpressCheckout';
+import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Loader2 } from 'lucide-react';
 
 interface StripePaymentFormProps {
   customerDetails: CustomerDetails;
@@ -75,48 +77,27 @@ export const StripePaymentForm: React.FC<StripePaymentFormProps> = ({
   return (
     <form onSubmit={handleSubmit}>
       {showExpressCheckout && (
-        <ExpressCheckout
-          customerDetails={customerDetails}
-          bookingReference={bookingReference}
-          onPaymentSuccess={onPaymentSuccess}
-        />
+        <ExpressCheckout customerDetails={customerDetails} bookingReference={bookingReference} onPaymentSuccess={onPaymentSuccess} />
       )}
 
-      <Box sx={{ mb: 3 }}>
+      <div className="border-border/60 bg-background/50 mb-4 rounded-lg border p-3">
         <PaymentElement
           options={{
             layout: 'tabs',
           }}
         />
-      </Box>
+      </div>
 
       {paymentError && (
-        <Alert severity="error" sx={{ mb: 3 }}>
-          {paymentError}
+        <Alert variant="destructive" className="mb-3">
+          <AlertDescription>{paymentError}</AlertDescription>
         </Alert>
       )}
 
-      <Button
-        type="submit"
-        variant="contained"
-        fullWidth
-        size="large"
-        disabled={!stripe || isProcessing}
-        sx={{
-          py: 1.5,
-          fontSize: '1rem',
-          fontWeight: 600,
-          textTransform: 'none',
-          borderRadius: 2,
-          backgroundColor: '#2563eb',
-          '&:hover': {
-            backgroundColor: '#1d4ed8',
-          },
-        }}
-      >
+      <Button type="submit" size="lg" className="w-full" disabled={!stripe || isProcessing}>
         {isProcessing ? (
           <>
-            <CircularProgress size={20} sx={{ mr: 1, color: 'white' }} />
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             Processing...
           </>
         ) : (

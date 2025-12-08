@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Box, Typography, Divider, Alert } from '@mui/material';
 import { ExpressCheckoutElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import { CustomerDetails } from '../hooks';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Separator } from '@/components/ui/separator';
 
 interface ExpressCheckoutProps {
   customerDetails: CustomerDetails;
@@ -69,12 +70,12 @@ export const ExpressCheckout: React.FC<ExpressCheckoutProps> = ({ customerDetail
   return (
     <>
       {error && (
-        <Alert severity="error" sx={{ mb: 3 }}>
-          {error}
+        <Alert variant="destructive" className="mb-3">
+          <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
 
-      <Box sx={{ mb: 3 }}>
+      <div className="mb-3">
         <ExpressCheckoutElement
           onConfirm={handleConfirm}
           onReady={handleReady}
@@ -84,14 +85,14 @@ export const ExpressCheckout: React.FC<ExpressCheckoutProps> = ({ customerDetail
             },
           }}
         />
-      </Box>
+      </div>
 
       {isExpressCheckoutReady && (
-        <Divider sx={{ my: 3 }}>
-          <Typography variant="body2" color="text.secondary">
-            Or pay with card
-          </Typography>
-        </Divider>
+        <div className="my-4 flex items-center gap-3 text-sm text-muted-foreground">
+          <Separator className="flex-1" />
+          <span className="whitespace-nowrap">Or pay with card</span>
+          <Separator className="flex-1" />
+        </div>
       )}
     </>
   );

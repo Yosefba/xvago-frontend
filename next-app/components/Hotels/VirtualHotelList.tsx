@@ -6,6 +6,9 @@ import { Box, CircularProgress, Typography } from '@mui/material';
 import { useRouter, useParams } from 'next/navigation';
 import { HotelCard } from './HotelCard';
 import { HotelDto } from '@/lib/api/hotels';
+import { useSearch } from '@/contexts/SearchContext';
+import { RoomOccupancyConfig } from '@/types/general';
+import { slugify } from '@/lib/slugify';
 
 interface VirtualHotelListProps {
   hotels: HotelDto[];
@@ -43,9 +46,10 @@ export const VirtualHotelList = memo(function VirtualHotelList({
   const scrollElementRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const params = useParams();
-  const locale = params?.locale as string || 'en';
+  const locale = (params?.locale as string) || 'en';
   const scrollStateRef = useRef<ScrollState>({ scrollOffset: 0, measurementsCache: [] });
   const lastScrollTime = useRef<number>(0);
+  const searchContext = useSearch();
 
   const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768);
 
@@ -153,10 +157,38 @@ export const VirtualHotelList = memo(function VirtualHotelList({
     (hotelId: number) => {
       // Save current scroll state before navigating
       saveScrollState(scrollStateRef.current);
-      const url = searchId ? `/${locale}/hotels/${hotelId}?searchId=${searchId}` : `/${locale}/hotels/${hotelId}`;
+
+      const { getCheckInString, getCheckOutString, occupancy } = searchContext;
+      const params = new URLSearchParams();
+      const checkIn = getCheckInString();
+      const checkOut = getCheckOutString();
+      if (checkIn) params.set('checkIn', checkIn);
+      if (checkOut) params.set('checkOut', checkOut);
+
+      const serializeOccupancy = (config: RoomOccupancyConfig) =>
+        config
+          .map(room => {
+            const childrenPart = room.children?.length ? room.children.join('.') : '';
+            return childrenPart ? `${room.adults}-${childrenPart}` : `${room.adults}`;
+          })
+          .join('|');
+
+      const guestsParam = serializeOccupancy(occupancy);
+      if (guestsParam) params.set('guests', guestsParam);
+      if (searchId) params.set('searchId', searchId);
+
+      const hotel = hotels.find(h => h.id === hotelId);
+      const slug = slugify(hotel?.name || `${hotelId}`);
+      const sluggedId = `${slug}-${hotelId}`;
+      if (hotel?.name) {
+        params.set('hotelName', hotel.name);
+      }
+
+      const query = params.toString();
+      const url = query ? `/${locale}/hotels/${sluggedId}?${query}` : `/${locale}/hotels/${sluggedId}`;
       router.push(url);
     },
-    [router, saveScrollState, searchId, locale],
+    [router, saveScrollState, searchId, locale, searchContext, hotels],
   );
 
   // Reset scroll state when dialog closes

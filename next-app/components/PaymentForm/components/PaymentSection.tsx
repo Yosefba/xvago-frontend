@@ -1,11 +1,13 @@
 'use client';
 
 import React from 'react';
-import { Paper, Typography, Alert, Box, Skeleton, CircularProgress } from '@mui/material';
 import { PrebookResponse, BookingResponse } from '@/lib/api/bookings';
 import { GuestData } from '@/hooks/useBooking';
 import { CustomerDetails } from '../hooks';
 import { CheckoutForm } from './CheckoutForm';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Loader2 } from 'lucide-react';
 
 interface PaymentSectionProps {
   rateHash: string;
@@ -38,60 +40,44 @@ export const PaymentSection: React.FC<PaymentSectionProps> = ({
   onBack,
 }) => {
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        p: { xs: 2.5, md: 3 },
-        mt: 3,
-        borderRadius: 2,
-        border: '1px solid',
-        borderColor: 'divider',
-        backgroundColor: 'white',
-      }}
-    >
-      <Typography
-        variant="h6"
-        sx={{
-          mb: 2.5,
-          fontSize: '1.125rem',
-          fontWeight: 600,
-          color: 'text.primary',
-        }}
-      >
-        Payment
-      </Typography>
+    <Card className="mt-3 border-border/60 bg-card">
+      <CardHeader className="pb-4">
+        <CardTitle className="text-lg font-semibold text-foreground">Payment</CardTitle>
+      </CardHeader>
 
       {error && (
-        <Alert severity="error" sx={{ mb: 3 }}>
-          {error}
+        <Alert variant="destructive" className="mx-6 mb-4">
+          <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
 
       {isLoading ? (
-        <Box>
-          <Skeleton variant="rectangular" height={40} sx={{ mb: 2, borderRadius: 1 }} />
-          <Skeleton variant="rectangular" height={40} sx={{ mb: 2, borderRadius: 1 }} />
-          <Skeleton variant="rectangular" height={40} sx={{ mb: 2, borderRadius: 1 }} />
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 3 }}>
-            <CircularProgress size={16} />
-            <Typography variant="body2" color="text.secondary">
-              Preparing your booking... This may take up to 20 seconds
-            </Typography>
-          </Box>
-        </Box>
+        <CardContent>
+          <div className="space-y-3">
+            <div className="h-10 animate-pulse rounded-lg bg-muted/60" />
+            <div className="h-10 animate-pulse rounded-lg bg-muted/60" />
+            <div className="h-10 animate-pulse rounded-lg bg-muted/60" />
+            <div className="flex items-center gap-2 pt-2 text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              <span>Preparing your booking... This may take up to 20 seconds</span>
+            </div>
+          </div>
+        </CardContent>
       ) : prebookData ? (
-        <CheckoutForm
-          rateHash={rateHash}
-          customerDetails={customerDetails}
-          prebookData={prebookData}
-          createBooking={createBooking}
-          onPaymentSuccess={onPaymentSuccess}
-          onDetailsLock={onDetailsLock}
-          isDetailsLocked={isDetailsLocked}
-          resetTrigger={resetTrigger}
-          onBack={onBack}
-        />
+        <CardContent>
+          <CheckoutForm
+            rateHash={rateHash}
+            customerDetails={customerDetails}
+            prebookData={prebookData}
+            createBooking={createBooking}
+            onPaymentSuccess={onPaymentSuccess}
+            onDetailsLock={onDetailsLock}
+            isDetailsLocked={isDetailsLocked}
+            resetTrigger={resetTrigger}
+            onBack={onBack}
+          />
+        </CardContent>
       ) : null}
-    </Paper>
+    </Card>
   );
 };

@@ -7,6 +7,9 @@ import { Star, Heart, MapPin } from 'lucide-react';
 import { FavoriteHotel } from '../../lib/api/favorites';
 import { useFavorites } from '../../contexts/FavoritesContext';
 import { useRouter } from 'next/navigation';
+import { useSearch } from '@/contexts/SearchContext';
+import { RoomOccupancyConfig } from '@/types/general';
+import { slugify } from '@/lib/slugify';
 
 interface FavoriteHotelCardProps {
   favorite: FavoriteHotel;
@@ -16,6 +19,7 @@ interface FavoriteHotelCardProps {
 export function FavoriteHotelCard({ favorite, onRemove }: FavoriteHotelCardProps) {
   const { toggleFavorite } = useFavorites();
   const router = useRouter();
+  const { getCheckInString, getCheckOutString, occupancy } = useSearch();
   const { hotel } = favorite;
 
   const handleToggleFavorite = async (e: React.MouseEvent) => {
@@ -25,20 +29,46 @@ export function FavoriteHotelCard({ favorite, onRemove }: FavoriteHotelCardProps
   };
 
   const handleCardClick = () => {
-    router.push(`/hotels/${hotel.hid}`);
+    const params = new URLSearchParams();
+    const checkIn = getCheckInString();
+    const checkOut = getCheckOutString();
+    if (checkIn) params.set('checkIn', checkIn);
+    if (checkOut) params.set('checkOut', checkOut);
+
+    const serializeOccupancy = (config: RoomOccupancyConfig) =>
+      config
+        .map(room => {
+          const childrenPart = room.children?.length ? room.children.join('.') : '';
+          return childrenPart ? `${room.adults}-${childrenPart}` : `${room.adults}`;
+        })
+        .join('|');
+
+    const guestsParam = serializeOccupancy(occupancy);
+    if (guestsParam) params.set('guests', guestsParam);
+
+    const slug = slugify(hotel.name || `${hotel.hid}`);
+    const sluggedId = `${slug}-${hotel.hid}`;
+
+    const qs = params.toString();
+    const fullQs = hotel.name
+      ? qs
+        ? `${qs}&hotelName=${encodeURIComponent(hotel.name)}`
+        : `hotelName=${encodeURIComponent(hotel.name)}`
+      : qs;
+    router.push(fullQs ? `/hotels/${sluggedId}?${fullQs}` : `/hotels/${sluggedId}`);
   };
 
   return (
     <Card
-      className="flex flex-col cursor-pointer transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] h-full hover:shadow-lg overflow-hidden group pt-0"
+      className="group flex h-full cursor-pointer flex-col overflow-hidden pt-0 transition-all duration-300 ease-in-out hover:shadow-lg"
       onClick={handleCardClick}
     >
-      <div className="relative w-full aspect-[5/3] flex-shrink-0 overflow-hidden">
+      <div className="relative aspect-5/3 w-full shrink-0 overflow-hidden">
         <img
           src={hotel.mainImage?.replace('{size}', 'x500') || hotel.images[0]?.replace('{size}', 'x500')}
           alt={hotel.name}
           loading="lazy"
-          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
         <TooltipProvider>
           <Tooltip>
@@ -47,10 +77,10 @@ export function FavoriteHotelCard({ favorite, onRemove }: FavoriteHotelCardProps
                 onClick={handleToggleFavorite}
                 variant="secondary"
                 size="icon"
-                className="absolute top-3 right-3 w-10 h-10 backdrop-blur-sm transition-all duration-200 hover:scale-110 z-10 rounded-full shadow-md"
+                className="absolute top-3 right-3 z-10 h-10 w-10 rounded-full shadow-md backdrop-blur-sm transition-all duration-200 hover:scale-110"
                 aria-label="Remove from favorites"
               >
-                <Heart className="h-5 w-5 fill-destructive text-destructive" />
+                <Heart className="fill-destructive text-destructive h-5 w-5" />
               </Button>
             </TooltipTrigger>
             <TooltipContent>
@@ -60,8 +90,8 @@ export function FavoriteHotelCard({ favorite, onRemove }: FavoriteHotelCardProps
         </TooltipProvider>
       </div>
 
-      <CardContent className="flex-1 p-4 my-0 py-0 flex flex-col justify-between min-h-0">
-        <div className="flex-1 min-h-0 space-y-2">
+      <CardContent className="my-0 flex min-h-0 flex-1 flex-col justify-between p-4 py-0">
+        <div className="min-h-0 flex-1 space-y-2">
           {hotel.starRating > 0 && (
             <div className="flex items-center gap-0.5">
               {[...Array(hotel.starRating)].map((_, i) => (
@@ -70,24 +100,24 @@ export function FavoriteHotelCard({ favorite, onRemove }: FavoriteHotelCardProps
             </div>
           )}
 
-          <h3 className="text-lg font-semibold text-foreground line-clamp-2 leading-snug">{hotel.name}</h3>
+          <h3 className="text-foreground line-clamp-2 text-lg leading-snug font-semibold">{hotel.name}</h3>
 
           <div className="space-y-1">
             <div className="flex items-start gap-1.5">
-              <MapPin className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5" />
-              <p className="text-sm text-muted-foreground line-clamp-2 flex-1">{hotel.address}</p>
+              <MapPin className="text-muted-foreground mt-0.5 h-4 w-4 shrink-0" />
+              <p className="text-muted-foreground line-clamp-2 flex-1 text-sm">{hotel.address}</p>
             </div>
 
             {hotel.region && (
-              <p className="text-sm text-muted-foreground line-clamp-1 pl-5">
+              <p className="text-muted-foreground line-clamp-1 pl-5 text-sm">
                 {hotel.region.name}, {hotel.region.countryCode}
               </p>
             )}
           </div>
         </div>
 
-        <div className="pt-3 mt-auto flex justify-end">
-          <p className="text-xs text-muted-foreground">
+        <div className="mt-auto flex justify-end pt-3">
+          <p className="text-muted-foreground text-xs">
             Added{' '}
             {new Date(favorite.favoritedAt).toLocaleDateString('en-US', {
               month: 'short',

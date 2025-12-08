@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useRef } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { getHotelPage, getRoomAvailability, HotelPageDto } from '@/lib/api/hotels';
 import { RoomAvailabilityDto } from '@/types/RoomAvailabilityDto';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -23,20 +23,23 @@ interface HotelPageProps {
   guests?: any;
   searchId?: string;
   onBook?: (rateHash: string) => void;
+  initialHotel?: HotelPageDto | null;
+  initialRooms?: RoomAvailabilityDto | null;
 }
 
 /**
  * HotelPage component - Reusable component for displaying hotel details
  * Can be used in Next.js pages or within dialogs/modals
  */
-export default function HotelPage({ hotelId, checkIn, checkOut, guests, searchId, onBook }: HotelPageProps) {
+export default function HotelPage({ hotelId, checkIn, checkOut, guests, searchId, onBook, initialHotel, initialRooms }: HotelPageProps) {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const hid = typeof hotelId === 'string' ? Number(hotelId) : hotelId;
 
-  const [hotel, setHotel] = useState<HotelPageDto>();
-  const [roomsData, setRoomsData] = useState<RoomAvailabilityDto>();
-  const [loading, setLoading] = useState(false);
-  const [roomsLoading, setRoomsLoading] = useState(false);
+  const [hotel, setHotel] = useState<HotelPageDto | undefined>(initialHotel ?? undefined);
+  const [roomsData, setRoomsData] = useState<RoomAvailabilityDto | undefined>(initialRooms ?? undefined);
+  const [loading, setLoading] = useState(!initialHotel);
+  const [roomsLoading, setRoomsLoading] = useState(!initialRooms);
   const containerRef = useRef<React.ElementRef<typeof ScrollArea>>(null);
   const roomsRef = useRef<HTMLDivElement>(null);
   const amenitiesRef = useRef<HTMLDivElement>(null);
@@ -44,6 +47,7 @@ export default function HotelPage({ hotelId, checkIn, checkOut, guests, searchId
   // Fetch hotel details
   useEffect(() => {
     if (!hid || Number.isNaN(hid)) return;
+    if (initialHotel) return;
 
     let abort = false;
     setLoading(true);
@@ -59,11 +63,12 @@ export default function HotelPage({ hotelId, checkIn, checkOut, guests, searchId
     return () => {
       abort = true;
     };
-  }, [hid, checkIn, checkOut, guests]);
+  }, [hid, checkIn, checkOut, guests, initialHotel]);
 
   // Fetch room availability
   useEffect(() => {
     if (!hid || !checkIn || !checkOut || Number.isNaN(hid)) return;
+    if (initialRooms) return;
 
     let abort = false;
     setRoomsLoading(true);
@@ -85,7 +90,7 @@ export default function HotelPage({ hotelId, checkIn, checkOut, guests, searchId
     return () => {
       abort = true;
     };
-  }, [hid, checkIn, checkOut, guests, searchId, searchParams]);
+  }, [hid, checkIn, checkOut, guests, searchId, searchParams, initialRooms]);
 
   const getLowestPrice = (): number | null => {
     if (!roomsData?.roomsAvailable || roomsData.roomsAvailable.length === 0) return null;
@@ -140,7 +145,10 @@ export default function HotelPage({ hotelId, checkIn, checkOut, guests, searchId
   const handleBookRoom = (rateHash: string) => {
     if (onBook) {
       onBook(rateHash);
+      return;
     }
+    // Default navigation to payment page when no handler provided
+    router.push(`/hotels/${hotelId}/payment?rateHash=${rateHash}`);
   };
 
   // Calculate number of nights

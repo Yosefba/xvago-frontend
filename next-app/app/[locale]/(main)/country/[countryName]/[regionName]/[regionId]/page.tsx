@@ -1,12 +1,67 @@
 'use client';
 
 import { useCallback } from 'react';
-import { useParams } from 'next/navigation';
+import { useMemo } from 'react';
+import { useParams, useSearchParams } from 'next/navigation';
 import { Box, Container, Typography, CircularProgress, Alert } from '@mui/material';
 import { motion } from 'framer-motion';
 import { HotelList } from '@/components/DialogButton/HotelList';
-import { useSearch } from '@/contexts/SearchContext';
 import { useRegionSearch } from '@/hooks/useRegionSearch';
+import { RoomOccupancyConfig } from '@/types/general';
+
+const DEFAULT_OCCUPANCY: RoomOccupancyConfig = [{ adults: 2, children: [] }];
+
+const parseDate = (value: string | null): Date | null => {
+  if (!value) return null;
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+};
+
+const ensureValidDateRange = (checkIn: Date | null, checkOut: Date | null) => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const safeCheckIn = checkIn ?? today;
+
+  const nextDay = new Date(safeCheckIn);
+  nextDay.setDate(safeCheckIn.getDate() + 1);
+  nextDay.setHours(0, 0, 0, 0);
+
+  const safeCheckOut = checkOut && checkOut > safeCheckIn ? checkOut : nextDay;
+  return { checkIn: safeCheckIn, checkOut: safeCheckOut };
+};
+
+const formatDate = (date: Date | null) => {
+  if (!date) return '';
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
+const parseOccupancy = (raw: string | null): RoomOccupancyConfig | null => {
+  if (!raw) return null;
+
+  const rooms = raw
+    .split('|')
+    .map(room => {
+      const [adultsPart, childrenPart] = room.split('-');
+      const adults = parseInt(adultsPart, 10);
+      if (!Number.isFinite(adults) || adults <= 0) return null;
+
+      const children = childrenPart?.length
+        ? childrenPart
+            .split('.')
+            .filter(part => part !== '')
+            .map(age => parseInt(age, 10))
+            .filter(Number.isFinite)
+        : [];
+
+      return { adults, children };
+    })
+    .filter((room): room is NonNullable<typeof room> => Boolean(room));
+
+  return rooms.length ? rooms : null;
+};
 
 /**
  * RegionSearchPage displays hotel search results for a specific region
@@ -16,14 +71,20 @@ import { useRegionSearch } from '@/hooks/useRegionSearch';
  */
 export default function RegionSearchPage() {
   const params = useParams();
+  const searchParams = useSearchParams();
   const countryName = params?.countryName as string;
   const regionName = params?.regionName as string;
   const regionId = params?.regionId as string;
 
-  const { getCheckInString, getCheckOutString, occupancy } = useSearch();
-
-  const checkIn = getCheckInString();
-  const checkOut = getCheckOutString();
+  const { checkIn, checkOut, occupancy } = useMemo(() => {
+    const range = ensureValidDateRange(parseDate(searchParams?.get('checkIn')), parseDate(searchParams?.get('checkOut')));
+    const guests = parseOccupancy(searchParams?.get('guests')) ?? DEFAULT_OCCUPANCY;
+    return {
+      checkIn: formatDate(range.checkIn),
+      checkOut: formatDate(range.checkOut),
+      occupancy: guests,
+    };
+  }, [searchParams]);
 
   // Use the region search hook for all state management
   const {

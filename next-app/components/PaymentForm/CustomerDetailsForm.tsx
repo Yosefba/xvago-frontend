@@ -1,12 +1,11 @@
 'use client';
 
 import React from 'react';
-import { Box, TextField, Typography, Paper, Button } from '@mui/material';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import PersonIcon from '@mui/icons-material/Person';
-import EmailIcon from '@mui/icons-material/Email';
-import PhoneIcon from '@mui/icons-material/Phone';
-import PublicIcon from '@mui/icons-material/Public';
+import { CheckCircle2, Globe2, Mail, Phone, User } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 interface CustomerDetails {
   firstName: string;
@@ -25,182 +24,102 @@ interface CustomerDetailsFormProps {
   onEdit?: () => void;
 }
 
-export const CustomerDetailsForm: React.FC<CustomerDetailsFormProps> = ({
-  customerDetails,
-  onInputChange,
-  locked = false,
-  onEdit,
-}) => {
-  // Render locked summary view
+export const CustomerDetailsForm: React.FC<CustomerDetailsFormProps> = ({ customerDetails, onInputChange, locked = false, onEdit }) => {
   if (locked) {
     return (
-      <Paper
-        elevation={0}
-        sx={{
-          p: { xs: 2.5, md: 3 },
-          mb: 3,
-          borderRadius: 2,
-          border: '1px solid',
-          borderColor: 'divider',
-          backgroundColor: 'var(--muted)',
-        }}
-      >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2.5 }}>
-          <Typography
-            variant="h6"
-            sx={{
-              fontSize: '1.125rem',
-              fontWeight: 600,
-              color: 'text.primary',
-            }}
-          >
-            Your Details
-          </Typography>
-          <CheckCircleIcon sx={{ fontSize: '1.25rem', color: 'success.main' }} />
-        </Box>
-
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mb: 3 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <PersonIcon sx={{ fontSize: '1.25rem', color: 'text.secondary' }} />
-            <Box>
-              <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', fontSize: '0.75rem' }}>
-                Name
-              </Typography>
-              <Typography variant="body1" sx={{ fontWeight: 500 }}>
+      <Card className="border-border/60 bg-muted/40 mb-3">
+        <CardHeader className="flex flex-row items-center gap-2 pb-4">
+          <CardTitle className="text-foreground text-lg font-semibold">Your Details</CardTitle>
+          <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center gap-3">
+            <User className="text-muted-foreground h-4 w-4" />
+            <div>
+              <p className="text-muted-foreground text-xs tracking-wide uppercase">Name</p>
+              <p className="text-foreground text-sm font-medium">
                 {customerDetails.firstName} {customerDetails.lastName}
-              </Typography>
-            </Box>
-          </Box>
+              </p>
+            </div>
+          </div>
 
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <EmailIcon sx={{ fontSize: '1.25rem', color: 'text.secondary' }} />
-            <Box>
-              <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', fontSize: '0.75rem' }}>
-                Email
-              </Typography>
-              <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                {customerDetails.email}
-              </Typography>
-            </Box>
-          </Box>
+          <div className="flex items-center gap-3">
+            <Mail className="text-muted-foreground h-4 w-4" />
+            <div>
+              <p className="text-muted-foreground text-xs tracking-wide uppercase">Email</p>
+              <p className="text-foreground text-sm font-medium">{customerDetails.email}</p>
+            </div>
+          </div>
 
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <PhoneIcon sx={{ fontSize: '1.25rem', color: 'text.secondary' }} />
-            <Box>
-              <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', fontSize: '0.75rem' }}>
-                Phone
-              </Typography>
-              <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                {customerDetails.phone}
-              </Typography>
-            </Box>
-          </Box>
+          <div className="flex items-center gap-3">
+            <Phone className="text-muted-foreground h-4 w-4" />
+            <div>
+              <p className="text-muted-foreground text-xs tracking-wide uppercase">Phone</p>
+              <p className="text-foreground text-sm font-medium">{customerDetails.phone}</p>
+            </div>
+          </div>
 
           {customerDetails.nationality && (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <PublicIcon sx={{ fontSize: '1.25rem', color: 'text.secondary' }} />
-              <Box>
-                <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', fontSize: '0.75rem' }}>
-                  Country/Region
-                </Typography>
-                <Typography variant="body1" sx={{ fontWeight: 500 }}>
+            <div className="flex items-center gap-3">
+              <Globe2 className="text-muted-foreground h-4 w-4" />
+              <div>
+                <p className="text-muted-foreground text-xs tracking-wide uppercase">Country/Region</p>
+                <p className="text-foreground text-sm font-medium">
                   {customerDetails.nationalityName || customerDetails.nationality || 'Not specified'}
-                </Typography>
-              </Box>
-            </Box>
+                </p>
+              </div>
+            </div>
           )}
-        </Box>
 
-        {onEdit && (
-          <Button
-            variant="outlined"
-            fullWidth
-            onClick={onEdit}
-            sx={{
-              py: 1.5,
-              textTransform: 'none',
-              fontWeight: 600,
-              borderRadius: 1.5,
-              borderColor: 'divider',
-              color: 'text.primary',
-              '&:hover': {
-                borderColor: 'text.secondary',
-                backgroundColor: 'rgba(0, 0, 0, 0.02)',
-              },
-            }}
-          >
-            Change Details
-          </Button>
-        )}
-      </Paper>
+          {onEdit && (
+            <Button variant="outline" size="lg" className="mt-2 w-full" onClick={onEdit}>
+              Change Details
+            </Button>
+          )}
+        </CardContent>
+      </Card>
     );
   }
 
-  // Render editable form view
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        p: { xs: 2.5, md: 3 },
-        mb: 3,
-        borderRadius: 2,
-        border: '1px solid',
-        borderColor: 'divider',
-        backgroundColor: 'white',
-      }}
-    >
-      <Typography
-        variant="h6"
-        sx={{
-          mb: 2.5,
-          fontSize: '1.125rem',
-          fontWeight: 600,
-          color: 'text.primary',
-        }}
-      >
-        Your Details
-      </Typography>
+    <Card className="border-border/60 bg-card mb-3">
+      <CardHeader className="pb-4">
+        <CardTitle className="text-foreground text-lg font-semibold">Your Details</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="firstName">First Name</Label>
+            <Input
+              id="firstName"
+              value={customerDetails.firstName}
+              onChange={onInputChange('firstName')}
+              required
+              autoComplete="given-name"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="lastName">Last Name</Label>
+            <Input
+              id="lastName"
+              value={customerDetails.lastName}
+              onChange={onInputChange('lastName')}
+              required
+              autoComplete="family-name"
+            />
+          </div>
+        </div>
 
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-        <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
-          <TextField
-            label="First Name"
-            value={customerDetails.firstName}
-            onChange={onInputChange('firstName')}
-            fullWidth
-            required
-            variant="outlined"
-          />
-          <TextField
-            label="Last Name"
-            value={customerDetails.lastName}
-            onChange={onInputChange('lastName')}
-            fullWidth
-            required
-            variant="outlined"
-          />
-        </Box>
+        <div className="space-y-1.5">
+          <Label htmlFor="email">Email</Label>
+          <Input id="email" type="email" value={customerDetails.email} onChange={onInputChange('email')} required autoComplete="email" />
+        </div>
 
-        <TextField
-          label="Email"
-          type="email"
-          value={customerDetails.email}
-          onChange={onInputChange('email')}
-          fullWidth
-          required
-          variant="outlined"
-        />
-
-        <TextField
-          label="Phone"
-          type="tel"
-          value={customerDetails.phone}
-          onChange={onInputChange('phone')}
-          fullWidth
-          required
-          variant="outlined"
-        />
-      </Box>
-    </Paper>
+        <div className="space-y-1.5">
+          <Label htmlFor="phone">Phone</Label>
+          <Input id="phone" type="tel" value={customerDetails.phone} onChange={onInputChange('phone')} required autoComplete="tel" />
+        </div>
+      </CardContent>
+    </Card>
   );
 };

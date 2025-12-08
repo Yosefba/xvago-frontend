@@ -1,8 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Box, Typography, Paper, Rating } from '@mui/material';
-import { LocationOn } from '@mui/icons-material';
+import { MapPin, Star } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 interface HotelInfoSummaryProps {
   hotel: {
@@ -15,129 +15,44 @@ interface HotelInfoSummaryProps {
 
 export const HotelInfoSummary: React.FC<HotelInfoSummaryProps> = ({ hotel }) => {
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        p: { xs: 2.5, md: 3 },
-        borderRadius: 2,
-        border: '1px solid',
-        borderColor: 'divider',
-        backgroundColor: 'white',
-      }}
-    >
-      <Typography
-        variant="subtitle2"
-        sx={{
-          mb: 2,
-          fontSize: '0.875rem',
-          fontWeight: 600,
-          color: 'text.secondary',
-          textTransform: 'uppercase',
-          letterSpacing: '0.05em',
-        }}
-      >
-        Hotel Information
-      </Typography>
-
-      <Box sx={{ display: 'flex', gap: 2 }}>
-        {/* Hotel Image */}
+    <Card className="border-border/60 bg-card">
+      <CardHeader className="pb-4">
+        <CardTitle className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+          Hotel Information
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="flex gap-3 sm:gap-4">
         {hotel.image && (
-          <Box
-            sx={{
-              width: { xs: 100, sm: 120 },
-              height: { xs: 100, sm: 120 },
-              flexShrink: 0,
-              borderRadius: 2,
-              overflow: 'hidden',
-              backgroundColor: 'grey.100',
-            }}
-          >
+          <div className="h-24 w-24 flex-shrink-0 overflow-hidden rounded-lg bg-muted sm:h-28 sm:w-28">
             <img
               src={hotel.image.replace('{size}', 'x500')}
               alt={hotel.name}
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-              }}
+              className="h-full w-full object-cover"
+              loading="lazy"
             />
-          </Box>
+          </div>
         )}
 
-        {/* Hotel Details */}
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography
-            variant="h6"
-            sx={{
-              fontSize: { xs: '1rem', sm: '1.125rem' },
-              fontWeight: 600,
-              color: 'text.primary',
-              mb: 0.5,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              display: '-webkit-box',
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: 'vertical',
-            }}
-          >
-            {hotel.name}
-          </Typography>
+        <div className="min-w-0 flex-1 space-y-2">
+          <h3 className="text-lg font-semibold text-foreground line-clamp-2">{hotel.name}</h3>
 
-          {/* Star Rating */}
           {hotel.starRating > 0 && (
-            <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-              <Rating
-                value={hotel.starRating}
-                readOnly
-                precision={0.5}
-                size="small"
-                sx={{
-                  color: 'orange',
-                }}
-              />
-              <Typography
-                variant="body2"
-                sx={{
-                  ml: 0.5,
-                  fontSize: '0.875rem',
-                  color: 'text.secondary',
-                }}
-              >
-                ({hotel.starRating})
-              </Typography>
-            </Box>
+            <div className="flex items-center gap-1 text-amber-500">
+              {Array.from({ length: Math.round(hotel.starRating) }).map((_, idx) => (
+                <Star key={idx} className="h-4 w-4 fill-amber-500 text-amber-500" />
+              ))}
+              <span className="text-sm text-muted-foreground">({hotel.starRating})</span>
+            </div>
           )}
 
-          {/* Address */}
           {hotel.address && (
-            <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.5 }}>
-              <LocationOn
-                sx={{
-                  fontSize: '1rem',
-                  color: 'text.secondary',
-                  mt: 0.25,
-                  flexShrink: 0,
-                }}
-              />
-              <Typography
-                variant="body2"
-                sx={{
-                  fontSize: '0.875rem',
-                  color: 'text.secondary',
-                  lineHeight: 1.5,
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  display: '-webkit-box',
-                  WebkitLineClamp: 2,
-                  WebkitBoxOrient: 'vertical',
-                }}
-              >
-                {hotel.address}
-              </Typography>
-            </Box>
+            <div className="flex items-start gap-2 text-sm text-muted-foreground">
+              <MapPin className="mt-[2px] h-4 w-4 flex-shrink-0" />
+              <p className="line-clamp-2">{hotel.address}</p>
+            </div>
           )}
-        </Box>
-      </Box>
-    </Paper>
+        </div>
+      </CardContent>
+    </Card>
   );
 };

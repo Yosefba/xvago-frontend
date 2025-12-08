@@ -1,131 +1,81 @@
 'use client';
 
 import React from 'react';
-import { Box, Typography, Paper, Alert } from '@mui/material';
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import { Info } from 'lucide-react';
 import { PrebookResponse } from '@/lib/api/bookings';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 interface BookingSummaryProps {
   prebookData: PrebookResponse;
 }
 
 export const BookingSummary: React.FC<BookingSummaryProps> = ({ prebookData }) => {
+  const taxes = prebookData.rate.taxesNotIncluded || [];
+  const freeCancellation = prebookData.cancellation.freeCancellationBefore;
+
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        p: { xs: 2.5, md: 3 },
-        mt: 3,
-        borderRadius: 2,
-        border: '1px solid',
-        borderColor: 'divider',
-        backgroundColor: 'var(--muted)',
-      }}
-    >
-      <Typography
-        variant="subtitle2"
-        sx={{
-          mb: 1.5,
-          fontSize: '0.875rem',
-          fontWeight: 600,
-          color: 'text.secondary',
-          textTransform: 'uppercase',
-          letterSpacing: '0.05em',
-        }}
-      >
-        Booking Summary
-      </Typography>
+    <Card className="mt-3 border-border/60 bg-muted/40">
+      <CardHeader className="pb-3">
+        <CardTitle className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+          Booking Summary
+        </CardTitle>
+      </CardHeader>
 
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-          <Typography variant="body2" color="text.secondary">
-            Room
-          </Typography>
-          <Typography variant="body2" fontWeight={500}>
-            {prebookData.rate.roomName}
-          </Typography>
-        </Box>
+      <CardContent className="space-y-3 text-sm">
+        <div className="flex items-center justify-between text-muted-foreground">
+          <span>Room</span>
+          <span className="font-medium text-foreground">{prebookData.rate.roomName}</span>
+        </div>
 
-        <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-          <Typography variant="body2" color="text.secondary">
-            Meal Plan
-          </Typography>
-          <Typography variant="body2" fontWeight={500}>
-            {prebookData.rate.meal}
-          </Typography>
-        </Box>
+        <div className="flex items-center justify-between text-muted-foreground">
+          <span>Meal Plan</span>
+          <span className="font-medium text-foreground">{prebookData.rate.meal}</span>
+        </div>
 
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            pt: 1.5,
-            mt: 1.5,
-            borderTop: '1px solid',
-            borderColor: 'divider',
-          }}
-        >
-          <Typography variant="body1" fontWeight={600} color="text.primary">
-            Payment total
-          </Typography>
-          <Typography variant="body1" fontWeight={600} color="text.primary">
+        <div className="flex items-center justify-between border-t border-border/60 pt-3 text-base font-semibold text-foreground">
+          <span>Payment total</span>
+          <span>
             {prebookData.rate.currency} {prebookData.rate.amount}
-          </Typography>
-        </Box>
+          </span>
+        </div>
 
-        {prebookData.rate.taxesNotIncluded && prebookData.rate.taxesNotIncluded.length > 0 && (
-          <Box
-            sx={{
-              mt: 2,
-              p: 2,
-              borderRadius: 1.5,
-              backgroundColor: 'grey.50',
-              border: '1px solid',
-              borderColor: 'grey.200',
-            }}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
-              <InfoOutlinedIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
-              <Typography variant="body2" fontWeight={500} color="text.secondary">
-                To pay upon arrival (not included in the price):
-              </Typography>
-            </Box>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
-              {prebookData.rate.taxesNotIncluded.map((tax, index) => (
-                <Box
-                  key={index}
-                  sx={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                  }}
-                >
-                  <Typography variant="body2" color="text.secondary">
-                    {tax.name}
-                  </Typography>
-                  <Typography variant="body2" fontWeight={500} color="text.primary">
+        {taxes.length > 0 && (
+          <div className="rounded-lg border border-border/60 bg-card/60 p-3">
+            <div className="mb-2 flex items-center gap-2 text-sm font-medium text-muted-foreground">
+              <Info className="h-4 w-4" />
+              <span>To pay upon arrival (not included in the price):</span>
+            </div>
+            <div className="space-y-2 text-sm">
+              {taxes.map((tax, index) => (
+                <div key={`${tax.name}-${index}`} className="flex items-center justify-between">
+                  <span className="text-muted-foreground">{tax.name}</span>
+                  <span className="font-medium text-foreground">
                     {tax.currency} {tax.amount}
-                  </Typography>
-                </Box>
+                  </span>
+                </div>
               ))}
-            </Box>
-          </Box>
+            </div>
+          </div>
         )}
 
-        {prebookData.cancellation.freeCancellationBefore && (
-          <Alert severity="success" sx={{ mt: 2 }}>
-            Free cancellation until{' '}
-            {new Date(prebookData.cancellation.freeCancellationBefore).toLocaleString('en-US', {
-              month: 'short',
-              day: 'numeric',
-              hour: '2-digit',
-              minute: '2-digit',
-              timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-              timeZoneName: 'shortGeneric',
-            })}
+        {freeCancellation && (
+          <Alert className="border-emerald-500/30 bg-emerald-500/10 text-emerald-900 dark:bg-emerald-500/15 dark:text-emerald-50">
+            <AlertTitle className="font-semibold">Free cancellation</AlertTitle>
+            <AlertDescription className="text-sm">
+              Free cancellation until{' '}
+              {new Date(freeCancellation).toLocaleString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                timeZoneName: 'shortGeneric',
+              })}
+            </AlertDescription>
           </Alert>
         )}
-      </Box>
-    </Paper>
+      </CardContent>
+    </Card>
   );
 };

@@ -1,16 +1,11 @@
 'use client';
 
 import React from 'react';
-import { Box } from '@mui/material';
 import { PrebookResponse, BookingResponse } from '@/lib/api/bookings';
 import { GuestData } from '@/hooks/useBooking';
 import { CustomerDetailsForm } from './CustomerDetailsForm';
 import { usePrebook, useCustomerDetails } from './hooks';
-import {
-  HotelSection,
-  BookingSummarySection,
-  PaymentSection,
-} from './components';
+import { HotelSection, BookingSummarySection, PaymentSection } from './components';
 
 interface PaymentFormProps {
   rateHash: string;
@@ -24,61 +19,32 @@ interface PaymentFormProps {
  * Main payment form component
  * Orchestrates prebooking, customer details, and payment processing
  */
-export const PaymentForm: React.FC<PaymentFormProps> = ({
-  rateHash,
-  onBack,
-  onSuccess,
-  prebook,
-  createBooking,
-}) => {
+export const PaymentForm: React.FC<PaymentFormProps> = ({ rateHash, onBack, onSuccess, prebook, createBooking }) => {
   // Custom hooks for data fetching and state management
-  const { prebookData, isLoading: prebookLoading, error: prebookError } = usePrebook({
+  const {
+    prebookData,
+    isLoading: prebookLoading,
+    error: prebookError,
+  } = usePrebook({
     rateHash,
     prebook,
   });
 
-  const {
-    customerDetails,
-    handleInputChange,
-    handleNationalityChange,
-    isDetailsLocked,
-    lockDetails,
-    unlockDetails,
-    resetTrigger,
-  } = useCustomerDetails();
+  const { customerDetails, handleInputChange, handleNationalityChange, isDetailsLocked, lockDetails, unlockDetails, resetTrigger } =
+    useCustomerDetails();
 
   return (
-    <Box
-      sx={{
-        maxWidth: 1200,
-        mx: 'auto',
-        my: { xs: 8, md: 10 },
-        px: { xs: 2, md: 3 },
-      }}
-    >
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: { xs: 'column', md: 'row' },
-          gap: { xs: 2, md: 3 },
-          alignItems: 'flex-start',
-        }}
-      >
+    <div className="mx-auto my-10 max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="flex flex-col items-start gap-4 md:flex-row md:gap-6">
         {/* Right Column: Hotel Information & Booking Summary (Mobile First) */}
-        <Box sx={{ flex: { md: '1 1 42%' }, width: '100%', order: { xs: 1, md: 2 } }}>
-          <HotelSection
-            prebookData={prebookData}
-            isLoading={prebookLoading}
-          />
+        <div className="order-1 w-full md:order-2 md:basis-[42%]">
+          <HotelSection prebookData={prebookData} isLoading={prebookLoading} />
 
-          <BookingSummarySection
-            prebookData={prebookData}
-            isLoading={prebookLoading}
-          />
-        </Box>
+          <BookingSummarySection prebookData={prebookData} isLoading={prebookLoading} />
+        </div>
 
         {/* Left Column: Customer Details & Payment (Mobile Second) */}
-        <Box sx={{ flex: { md: '1 1 58%' }, width: '100%', order: { xs: 2, md: 1 } }}>
+        <div className="order-2 w-full md:order-1 md:basis-[58%]">
           <CustomerDetailsForm
             customerDetails={customerDetails}
             onInputChange={handleInputChange}
@@ -100,8 +66,8 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
             resetTrigger={resetTrigger}
             onBack={onBack}
           />
-        </Box>
-      </Box>
-    </Box>
+        </div>
+      </div>
+    </div>
   );
 };
