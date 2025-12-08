@@ -1,13 +1,13 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Box, Button, Typography, Alert, IconButton } from '@mui/material';
 import { useForm, SubmitHandler, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { otpCodeSchema, OTPCodePayload } from './types';
 import OTPInput from './OTPInput';
-import LockIcon from '@mui/icons-material/Lock';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { ArrowLeft, AlertCircle, Lock } from 'lucide-react';
+import { Button } from '../ui/button';
+import { Alert, AlertDescription } from '../ui/alert';
 
 interface CodeStepProps {
   email: string;
@@ -88,92 +88,35 @@ export default function CodeStep({ email, onSubmit, onResend, onBack, isSubmitti
   }, [codeValue, errors.code, isSubmitting, lastSubmittedCode]);
 
   return (
-    <Box
-      component="form"
-      onSubmit={handleSubmit(handleFormSubmit)}
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 2,
-        width: '100%',
-      }}
-    >
-      <IconButton
-        onClick={onBack}
-        disabled={isSubmitting}
-        size="small"
-        sx={{
-          alignSelf: 'flex-start',
-          ml: -0.5,
-          color: 'text.secondary',
-          '&:hover': {
-            bgcolor: 'action.hover',
-          },
-        }}
-        aria-label="Go back to email entry"
-      >
-        <ArrowBackIcon fontSize="small" />
-      </IconButton>
-
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: 'center',
-          mb: 2,
-          mt: 1,
-        }}
-      >
-        <Box
-          sx={{
-            width: 56,
-            height: 56,
-            borderRadius: '50%',
-            bgcolor: 'rgba(0, 0, 0, 0.04)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: 'text.secondary',
-          }}
+    <form className="space-y-6" onSubmit={handleSubmit(handleFormSubmit)}>
+      <div className="flex">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={onBack}
+          disabled={isSubmitting}
+          className="h-9 w-9"
+          aria-label="Go back to email entry"
         >
-          <LockIcon sx={{ fontSize: 28 }} />
-        </Box>
-      </Box>
+          <ArrowLeft className="h-4 w-4" />
+        </Button>
+      </div>
 
-      <Typography
-        variant="h5"
-        align="center"
-        sx={{
-          fontWeight: 600,
-          fontSize: { xs: '1.25rem', sm: '1.5rem' },
-          color: 'text.primary',
-          mb: 1,
-        }}
-      >
-        Check your email
-      </Typography>
+      <div className="flex justify-center">
+        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <Lock className="h-5 w-5" />
+        </div>
+      </div>
 
-      <Typography
-        variant="body2"
-        align="center"
-        sx={{
-          color: 'text.secondary',
-          fontSize: '0.875rem',
-        }}
-      >
-        We sent a 6-digit code to
-        <br />
-        <Box
-          component="span"
-          sx={{
-            color: 'text.primary',
-            fontWeight: 500,
-          }}
-        >
-          {email}
-        </Box>
-      </Typography>
+      <div className="space-y-2 text-center">
+        <h2 className="text-2xl font-semibold text-foreground">Check your email</h2>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          We sent a 6-digit code to <span className="font-semibold text-foreground">{email}</span>
+        </p>
+      </div>
 
-      <Box sx={{ mt: 3, mb: 1 }}>
+      <div className="space-y-3">
         <Controller
           name="code"
           control={control}
@@ -186,92 +129,53 @@ export default function CodeStep({ email, onSubmit, onResend, onBack, isSubmitti
             />
           )}
         />
-        {errors.code && (
-          <Typography
-            variant="caption"
-            align="center"
-            display="block"
-            sx={{
-              mt: 1.5,
-              color: 'error.main',
-              fontSize: '0.75rem',
-            }}
-          >
-            {errors.code.message}
-          </Typography>
-        )}
-      </Box>
+        {errors.code && <p className="text-center text-sm text-destructive">{errors.code.message}</p>}
+      </div>
+
+      <Button
+        type="submit"
+        size="lg"
+        className="w-full"
+        disabled={isSubmitting || codeValue.length !== 6 || codeValue === lastSubmittedCode}
+      >
+        {isSubmitting ? 'Verifying...' : 'Verify code'}
+      </Button>
 
       {attemptsLeft < 3 && (
         <Alert
-          severity={attemptsLeft === 0 ? 'error' : 'warning'}
-          sx={{
-            mt: 1,
-            bgcolor: attemptsLeft === 0 ? 'error.light' : 'warning.light',
-            color: attemptsLeft === 0 ? 'error.dark' : 'warning.dark',
-            '& .MuiAlert-icon': {
-              color: attemptsLeft === 0 ? 'error.main' : 'warning.main',
-            },
-            fontSize: '0.875rem',
-            py: 0.75,
-          }}
+          variant={attemptsLeft === 0 ? 'destructive' : 'default'}
+          className={
+            attemptsLeft === 0
+              ? 'border-destructive/40 bg-destructive/10 text-destructive'
+              : 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/60 dark:text-amber-100'
+          }
         >
-          {attemptsLeft > 0
-            ? `${attemptsLeft} attempt${attemptsLeft !== 1 ? 's' : ''} remaining`
-            : 'Maximum attempts reached. Please request a new code.'}
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>
+            {attemptsLeft > 0
+              ? `${attemptsLeft} attempt${attemptsLeft !== 1 ? 's' : ''} remaining`
+              : 'Maximum attempts reached. Please request a new code.'}
+          </AlertDescription>
         </Alert>
       )}
 
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: 0.5,
-          mt: 3,
-        }}
-      >
+      <div className="flex flex-col items-center gap-1.5">
         {canResend ? (
           <Button
+            type="button"
+            variant="link"
             onClick={handleResend}
             disabled={isResending}
-            variant="text"
-            size="small"
-            sx={{
-              textTransform: 'none',
-              fontWeight: 500,
-              fontSize: '0.875rem',
-              color: 'primary.main',
-              '&:hover': {
-                bgcolor: 'action.hover',
-              },
-            }}
+            className="px-0 text-primary"
           >
             {isResending ? 'Sending...' : 'Resend code'}
           </Button>
         ) : (
-          <Typography
-            variant="body2"
-            sx={{
-              color: 'text.secondary',
-              fontSize: '0.875rem',
-              py: 0.5,
-            }}
-          >
-            Resend code in {countdown}s
-          </Typography>
+          <p className="text-sm text-muted-foreground">Resend code in {countdown}s</p>
         )}
 
-        <Typography
-          variant="caption"
-          sx={{
-            color: 'text.disabled',
-            fontSize: '0.75rem',
-          }}
-        >
-          Didn't receive it? Check your spam folder
-        </Typography>
-      </Box>
-    </Box>
+        <p className="text-xs text-muted-foreground">Didn't receive it? Check your spam folder</p>
+      </div>
+    </form>
   );
 }

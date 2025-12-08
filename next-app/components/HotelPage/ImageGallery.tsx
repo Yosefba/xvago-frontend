@@ -74,6 +74,13 @@ const ImageWithLoading = memo(({ src, srcSet, alt, loading = 'lazy', onLoad }: I
     onLoad?.();
   }, [onLoad]);
 
+  // Handle already-cached images where onLoad may not fire
+  useEffect(() => {
+    if (imgRef.current && imgRef.current.complete && imgRef.current.naturalWidth > 0) {
+      handleLoad();
+    }
+  }, [handleLoad]);
+
   return (
     <div className="relative h-full w-full">
       {showSkeleton && <Skeleton className="absolute inset-0 h-full w-full rounded-lg" />}
@@ -179,7 +186,7 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGa
           closeButton: true,
           closeOnOutsideClick: true,
           svg: {
-            close: renderToStaticMarkup(<X className="h-6 w-6" />),
+            close: renderToStaticMarkup(<X className="h-6 w-6" strokeWidth={2} stroke="white" />),
             next: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>',
             prev: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>',
           },

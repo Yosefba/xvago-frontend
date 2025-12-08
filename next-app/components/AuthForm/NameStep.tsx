@@ -1,11 +1,13 @@
 'use client';
 
 import React from 'react';
-import { Box, TextField, Button, Typography } from '@mui/material';
 import { useForm, SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { otpNameSchema, OTPNamePayload } from './types';
-import PersonAddIcon from '@mui/icons-material/PersonAdd';
+import { UserPlus } from 'lucide-react';
+import { Button } from '../ui/button';
+import { Input } from '../ui/input';
+import { Label } from '../ui/label';
 
 interface NameStepProps {
   email: string;
@@ -27,78 +29,56 @@ export default function NameStep({ email, onSubmit, isSubmitting }: NameStepProp
   };
 
   return (
-    <Box
-      component="form"
-      onSubmit={handleSubmit(handleFormSubmit)}
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 2,
-        width: '100%',
-      }}
-    >
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: 'center',
-          mb: 1,
-        }}
-      >
-        <Box
-          sx={{
-            width: 64,
-            height: 64,
-            borderRadius: '50%',
-            bgcolor: 'success.main',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: 'white',
-          }}
-        >
-          <PersonAddIcon sx={{ fontSize: 32 }} />
-        </Box>
-      </Box>
+    <form className="space-y-6" onSubmit={handleSubmit(handleFormSubmit)}>
+      <div className="flex justify-center">
+        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
+          <UserPlus className="h-5 w-5" />
+        </div>
+      </div>
 
-      <Typography variant="h5" align="center" fontWeight={600}>
-        Complete your profile
-      </Typography>
+      <div className="space-y-2 text-center">
+        <h2 className="text-2xl font-semibold text-foreground">Complete your profile</h2>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          You're almost there! Let us know your name to finish setting up your account.
+        </p>
+      </div>
 
-      <Typography variant="body2" align="center" color="text.secondary">
-        You're almost there! Let us know your name to complete your account.
-      </Typography>
+      <div className="grid gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="firstName">First name</Label>
+          <Input
+            id="firstName"
+            placeholder="John"
+            autoComplete="given-name"
+            autoFocus
+            disabled={isSubmitting}
+            {...register('firstName')}
+            className={errors.firstName ? 'border-destructive focus-visible:ring-destructive' : ''}
+          />
+          {errors.firstName && <p className="text-sm text-destructive">{errors.firstName.message}</p>}
+        </div>
 
-      <TextField
-        {...register('firstName')}
-        label="First name"
-        placeholder="John"
-        autoComplete="given-name"
-        autoFocus
-        fullWidth
-        error={!!errors.firstName}
-        helperText={errors.firstName?.message}
-        disabled={isSubmitting}
-        sx={{ mt: 2 }}
-      />
+        <div className="space-y-2">
+          <Label htmlFor="lastName">Last name</Label>
+          <Input
+            id="lastName"
+            placeholder="Doe"
+            autoComplete="family-name"
+            disabled={isSubmitting}
+            {...register('lastName')}
+            className={errors.lastName ? 'border-destructive focus-visible:ring-destructive' : ''}
+          />
+          {errors.lastName && <p className="text-sm text-destructive">{errors.lastName.message}</p>}
+        </div>
+      </div>
 
-      <TextField
-        {...register('lastName')}
-        label="Last name"
-        placeholder="Doe"
-        autoComplete="family-name"
-        fullWidth
-        error={!!errors.lastName}
-        helperText={errors.lastName?.message}
-        disabled={isSubmitting}
-      />
+      <p className="text-sm text-muted-foreground">
+        Creating account for: <span className="font-semibold text-foreground">{email}</span>
+      </p>
 
-      <Typography variant="caption" color="text.secondary" sx={{ mt: 1 }}>
-        Creating account for: <strong>{email}</strong>
-      </Typography>
-
-      <Button type="submit" variant="contained" size="large" fullWidth disabled={isSubmitting} sx={{ mt: 2, py: 1.5 }}>
+      <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
         {isSubmitting ? 'Creating account...' : 'Create account'}
       </Button>
-    </Box>
+    </form>
   );
 }

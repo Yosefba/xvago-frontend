@@ -1,7 +1,7 @@
 import React from 'react';
-import { Box, CircularProgress, Typography, Alert } from '@mui/material';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import ErrorIcon from '@mui/icons-material/Error';
+import { Loader2, CheckCircle2, XCircle, CircleAlert } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Card } from '@/components/ui/card';
 import { BookingStatus } from '../../types/booking-api';
 
 interface BookingStatusDisplayProps {
@@ -9,91 +9,74 @@ interface BookingStatusDisplayProps {
   errorMessage?: string;
 }
 
+const StatusCard = ({ children }: { children: React.ReactNode }) => (
+  <Card className="w-full max-w-xl border bg-card text-card-foreground shadow-sm">
+    <div className="flex flex-col items-center gap-3 px-6 py-8 text-center">{children}</div>
+  </Card>
+);
+
 export const BookingStatusDisplay: React.FC<BookingStatusDisplayProps> = ({ status, errorMessage }) => {
   switch (status) {
     case 'pending_payment':
       return (
-        <Box sx={{ textAlign: 'center', py: 4 }}>
-          <CircularProgress size={60} sx={{ mb: 2 }} />
-          <Typography variant="h6" sx={{ mb: 1 }}>
-            Waiting for payment...
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Please complete the payment to confirm your booking
-          </Typography>
-        </Box>
+        <StatusCard>
+          <Loader2 className="h-12 w-12 animate-spin text-muted-foreground" aria-hidden="true" />
+          <h2 className="text-lg font-semibold">Waiting for payment...</h2>
+          <p className="text-sm text-muted-foreground">Please complete the payment to confirm your booking.</p>
+        </StatusCard>
       );
 
     case 'payment_received':
     case 'submitted':
     case 'processing':
       return (
-        <Box sx={{ textAlign: 'center', py: 4 }}>
-          <CircularProgress size={60} sx={{ mb: 2 }} />
-          <Typography variant="h6" sx={{ mb: 1 }}>
-            Confirming your booking...
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Please wait while we process your reservation. This may take a few moments.
-          </Typography>
-        </Box>
+        <StatusCard>
+          <Loader2 className="h-12 w-12 animate-spin text-muted-foreground" aria-hidden="true" />
+          <h2 className="text-lg font-semibold">Confirming your booking...</h2>
+          <p className="text-sm text-muted-foreground">Please wait while we process your reservation. This may take a few moments.</p>
+        </StatusCard>
       );
 
     case 'confirmed':
       return (
-        <Box sx={{ textAlign: 'center', py: 4 }}>
-          <CheckCircleIcon sx={{ fontSize: 80, color: 'success.main', mb: 2 }} />
-          <Typography variant="h5" sx={{ mb: 1, fontWeight: 600 }}>
-            Booking Confirmed!
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
-            Your booking has been successfully confirmed. You will receive a confirmation email shortly.
-          </Typography>
-        </Box>
+        <StatusCard>
+          <CheckCircle2 className="h-16 w-16 text-emerald-500" aria-hidden="true" />
+          <h2 className="text-xl font-semibold">Booking Confirmed!</h2>
+          <p className="text-base text-muted-foreground">Your booking has been successfully confirmed. You will receive a confirmation email shortly.</p>
+        </StatusCard>
       );
 
     case 'failed':
       return (
-        <Box sx={{ textAlign: 'center', py: 4 }}>
-          <ErrorIcon sx={{ fontSize: 80, color: 'error.main', mb: 2 }} />
-          <Typography variant="h5" sx={{ mb: 1, fontWeight: 600 }}>
-            Booking Failed
-          </Typography>
-          <Typography variant="body1" color="text.secondary" sx={{ mb: 2 }}>
-            We encountered an issue while processing your booking.
-          </Typography>
+        <StatusCard>
+          <XCircle className="h-16 w-16 text-destructive" aria-hidden="true" />
+          <h2 className="text-xl font-semibold">Booking Failed</h2>
+          <p className="text-sm text-muted-foreground">We encountered an issue while processing your booking.</p>
           {errorMessage && (
-            <Alert severity="error" sx={{ mt: 2 }}>
-              {errorMessage}
+            <Alert variant="destructive" className="mt-2 w-full max-w-md text-left">
+              <AlertTitle>Details</AlertTitle>
+              <AlertDescription>{errorMessage}</AlertDescription>
             </Alert>
           )}
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-            Please contact support for assistance.
-          </Typography>
-        </Box>
+          <p className="text-sm text-muted-foreground">Please contact support for assistance.</p>
+        </StatusCard>
       );
 
     case 'payment_failed':
       return (
-        <Box sx={{ textAlign: 'center', py: 4 }}>
-          <ErrorIcon sx={{ fontSize: 80, color: 'error.main', mb: 2 }} />
-          <Typography variant="h5" sx={{ mb: 1, fontWeight: 600 }}>
-            Payment Failed
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
-            Your payment could not be processed. Please try again.
-          </Typography>
-        </Box>
+        <StatusCard>
+          <CircleAlert className="h-16 w-16 text-amber-500" aria-hidden="true" />
+          <h2 className="text-xl font-semibold">Payment Failed</h2>
+          <p className="text-sm text-muted-foreground">Your payment could not be processed. Please try again.</p>
+        </StatusCard>
       );
 
     default:
       return (
-        <Box sx={{ textAlign: 'center', py: 4 }}>
-          <CircularProgress size={60} sx={{ mb: 2 }} />
-          <Typography variant="h6" sx={{ mb: 1 }}>
-            Processing...
-          </Typography>
-        </Box>
+        <StatusCard>
+          <Loader2 className="h-12 w-12 animate-spin text-muted-foreground" aria-hidden="true" />
+          <h2 className="text-lg font-semibold">Processing...</h2>
+        </StatusCard>
       );
   }
 };

@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { MapPin, Calendar, Users, Search } from 'lucide-react';
 import { useSearch } from '../../contexts/SearchContext';
-import { MobileDatePickerDrawer, MobileOccupancyPickerDrawer, useHotelSearch, SearchResults } from '../HotelSearchBox';
+import { useHotelSearch, SearchResults } from '../HotelSearchBox';
 import { DatePickerContent } from '../HotelSearchBox/DatePickerContent';
 import { OccupancyPickerContent } from '../HotelSearchBox/OccupancyPickerContent';
 import { format } from 'date-fns';
@@ -470,20 +470,6 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
             </div>,
             document.body,
           )}
-
-        {/* Mobile Drawers */}
-        {isMobile && (
-          <>
-            <MobileDatePickerDrawer open={drawerOpen && drawerType === 'date'} onOpenChange={setDrawerOpen} />
-            <MobileOccupancyPickerDrawer
-              open={drawerOpen && drawerType === 'occupancy'}
-              onOpenChange={setDrawerOpen}
-              maxRooms={5}
-              maxGuestsPerRoom={10}
-              maxChildAge={17}
-            />
-          </>
-        )}
       </div>
     </div>
   );

@@ -1,8 +1,10 @@
 'use client';
 
-import { TextField, Box, Paper, Typography, InputAdornment } from '@mui/material';
-import { Person, Email, Phone, CheckCircle } from '@mui/icons-material';
 import { ChangeEvent } from 'react';
+import { CheckCircle2, Mail, Phone, User } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
 
 export type CustomerInfo = {
   firstName: string;
@@ -11,8 +13,6 @@ export type CustomerInfo = {
   emailConfirm: string;
   phone: string;
 };
-
-type FieldError = string | undefined;
 
 export interface CustomerInfoFormProps {
   info: CustomerInfo;
@@ -36,156 +36,152 @@ export function CustomerInfoForm({
   onChange,
   onBlur,
 }: CustomerInfoFormProps) {
-  return (
-    <Paper
-      elevation={0}
-      sx={{
-        p: 3,
-        backgroundColor: 'background.paper',
-        borderRadius: 2,
-        border: '1px solid',
-        borderColor: 'divider',
-      }}
-    >
-      <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, fontSize: '1.125rem' }}>
-        Customer Information
-      </Typography>
+  const renderHelperText = (field: keyof CustomerInfo, fallback = ' ') => {
+    const hasError = touchedFields.has(field) && !!fieldErrors[field];
+    const message = touchedFields.has(field) ? fieldErrors[field] || fallback : fallback;
+    return (
+      <p
+        className={cn(
+          'min-h-[18px] text-xs leading-relaxed',
+          hasError ? 'text-destructive' : 'text-muted-foreground',
+        )}
+        aria-live="polite"
+        role={hasError ? 'alert' : undefined}
+      >
+        {message}
+      </p>
+    );
+  };
 
-      <Box sx={{ display: 'grid', gap: 2.5 }}>
+  return (
+    <div className="rounded-xl border bg-card text-card-foreground shadow-sm">
+      <div className="px-4 pb-2 pt-4 sm:px-6">
+        <h2 className="text-lg font-semibold leading-tight">Customer Information</h2>
+      </div>
+
+      <div className="grid gap-4 px-4 pb-5 sm:px-6">
         {/* First Name */}
-        <TextField
-          label="First Name"
-          name="firstName"
-          value={info.firstName}
-          onChange={onChange}
-          onBlur={() => onBlur('firstName')}
-          error={touchedFields.has('firstName') && !!fieldErrors.firstName}
-          helperText={touchedFields.has('firstName') ? fieldErrors.firstName : ' '}
-          required
-          fullWidth
-          autoComplete="given-name"
-          disabled={isLoading}
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Person fontSize="small" color="action" />
-                </InputAdornment>
-              ),
-            },
-          }}
-          sx={{
-            '& .MuiOutlinedInput-root': {
-              transition: 'all 0.2s ease',
-            },
-          }}
-        />
+        <div className="space-y-1.5">
+          <Label htmlFor="firstName" className="text-sm font-medium">
+            First Name
+          </Label>
+          <div className="relative">
+            <User className="text-muted-foreground absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" aria-hidden="true" />
+            <Input
+              id="firstName"
+              name="firstName"
+              value={info.firstName}
+              onChange={onChange}
+              onBlur={() => onBlur('firstName')}
+              autoComplete="given-name"
+              required
+              disabled={isLoading}
+              className="pl-9"
+              aria-invalid={touchedFields.has('firstName') && !!fieldErrors.firstName}
+            />
+          </div>
+          {renderHelperText('firstName')}
+        </div>
 
         {/* Last Name */}
-        <TextField
-          label="Last Name"
-          name="lastName"
-          value={info.lastName}
-          onChange={onChange}
-          onBlur={() => onBlur('lastName')}
-          error={touchedFields.has('lastName') && !!fieldErrors.lastName}
-          helperText={touchedFields.has('lastName') ? fieldErrors.lastName : ' '}
-          required
-          fullWidth
-          autoComplete="family-name"
-          disabled={isLoading}
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Person fontSize="small" color="action" />
-                </InputAdornment>
-              ),
-            },
-          }}
-        />
+        <div className="space-y-1.5">
+          <Label htmlFor="lastName" className="text-sm font-medium">
+            Last Name
+          </Label>
+          <div className="relative">
+            <User className="text-muted-foreground absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" aria-hidden="true" />
+            <Input
+              id="lastName"
+              name="lastName"
+              value={info.lastName}
+              onChange={onChange}
+              onBlur={() => onBlur('lastName')}
+              autoComplete="family-name"
+              required
+              disabled={isLoading}
+              className="pl-9"
+              aria-invalid={touchedFields.has('lastName') && !!fieldErrors.lastName}
+            />
+          </div>
+          {renderHelperText('lastName')}
+        </div>
 
         {/* Email */}
-        <TextField
-          label="Email Address"
-          name="email"
-          type="email"
-          value={info.email}
-          onChange={onChange}
-          onBlur={() => onBlur('email')}
-          error={touchedFields.has('email') && !!fieldErrors.email}
-          helperText={touchedFields.has('email') ? fieldErrors.email : ' '}
-          required
-          fullWidth
-          autoComplete="email"
-          disabled={isLoading}
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Email fontSize="small" color="action" />
-                </InputAdornment>
-              ),
-            },
-          }}
-        />
+        <div className="space-y-1.5">
+          <Label htmlFor="email" className="text-sm font-medium">
+            Email Address
+          </Label>
+          <div className="relative">
+            <Mail className="text-muted-foreground absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" aria-hidden="true" />
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              value={info.email}
+              onChange={onChange}
+              onBlur={() => onBlur('email')}
+              autoComplete="email"
+              required
+              disabled={isLoading}
+              className="pl-9"
+              aria-invalid={touchedFields.has('email') && !!fieldErrors.email}
+            />
+          </div>
+          {renderHelperText('email')}
+        </div>
 
         {/* Confirm Email */}
-        <TextField
-          label="Confirm Email"
-          name="emailConfirm"
-          type="email"
-          value={info.emailConfirm}
-          onChange={onChange}
-          onBlur={() => onBlur('emailConfirm')}
-          error={touchedFields.has('emailConfirm') && !!fieldErrors.emailConfirm}
-          helperText={touchedFields.has('emailConfirm') ? fieldErrors.emailConfirm : ' '}
-          required
-          fullWidth
-          autoComplete="email"
-          disabled={isLoading}
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Email fontSize="small" color="action" />
-                </InputAdornment>
-              ),
-              endAdornment: info.email && info.emailConfirm && info.email === info.emailConfirm && (
-                <InputAdornment position="end">
-                  <CheckCircle fontSize="small" color="success" />
-                </InputAdornment>
-              ),
-            },
-          }}
-        />
+        <div className="space-y-1.5">
+          <Label htmlFor="emailConfirm" className="text-sm font-medium">
+            Confirm Email
+          </Label>
+          <div className="relative">
+            <Mail className="text-muted-foreground absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" aria-hidden="true" />
+            <Input
+              id="emailConfirm"
+              name="emailConfirm"
+              type="email"
+              value={info.emailConfirm}
+              onChange={onChange}
+              onBlur={() => onBlur('emailConfirm')}
+              autoComplete="email"
+              required
+              disabled={isLoading}
+              className="pl-9 pr-10"
+              aria-invalid={touchedFields.has('emailConfirm') && !!fieldErrors.emailConfirm}
+            />
+            {info.email && info.emailConfirm && info.email === info.emailConfirm && (
+              <CheckCircle2 className="text-emerald-500 absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2" aria-hidden="true" />
+            )}
+          </div>
+          {renderHelperText('emailConfirm')}
+        </div>
 
         {/* Phone */}
-        <TextField
-          label="Phone Number"
-          name="phone"
-          type="tel"
-          value={info.phone}
-          onChange={onChange}
-          onBlur={() => onBlur('phone')}
-          error={touchedFields.has('phone') && !!fieldErrors.phone}
-          helperText={touchedFields.has('phone') ? fieldErrors.phone : 'Include country code (e.g., +1)'}
-          required
-          fullWidth
-          autoComplete="tel"
-          disabled={isLoading}
-          placeholder="+1 (555) 123-4567"
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Phone fontSize="small" color="action" />
-                </InputAdornment>
-              ),
-            },
-          }}
-        />
-      </Box>
-    </Paper>
+        <div className="space-y-1.5">
+          <Label htmlFor="phone" className="text-sm font-medium">
+            Phone Number
+          </Label>
+          <div className="relative">
+            <Phone className="text-muted-foreground absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" aria-hidden="true" />
+            <Input
+              id="phone"
+              name="phone"
+              type="tel"
+              value={info.phone}
+              onChange={onChange}
+              onBlur={() => onBlur('phone')}
+              autoComplete="tel"
+              required
+              disabled={isLoading}
+              placeholder="+1 (555) 123-4567"
+              className="pl-9"
+              aria-invalid={touchedFields.has('phone') && !!fieldErrors.phone}
+            />
+          </div>
+          {renderHelperText('phone', 'Include country code (e.g., +1)')}
+        </div>
+      </div>
+    </div>
   );
 }

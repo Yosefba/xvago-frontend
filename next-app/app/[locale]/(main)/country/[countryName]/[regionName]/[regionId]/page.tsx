@@ -1,10 +1,9 @@
 'use client';
 
-import { useCallback } from 'react';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
-import { Box, Container, Typography, CircularProgress, Alert } from '@mui/material';
-import { motion } from 'framer-motion';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Loader2, TriangleAlert } from 'lucide-react';
 import { HotelList } from '@/components/DialogButton/HotelList';
 import { useRegionSearch } from '@/hooks/useRegionSearch';
 import { RoomOccupancyConfig } from '@/types/general';
@@ -135,96 +134,62 @@ export default function RegionSearchPage() {
   // Loading state
   if (loading) {
     return (
-      <Box
-        sx={{
-          height: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-        }}
-      >
-        <Box
-          sx={{
-            flex: 1,
-            overflow: 'auto',
-          }}
-        >
-          <Container maxWidth="xl" sx={{ py: 4, display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}>
-            <Box sx={{ textAlign: 'center' }}>
-              <CircularProgress size={48} />
-              <Typography variant="body1" sx={{ mt: 2 }}>
-                Searching hotels in {decodeURIComponent(regionName)}...
-              </Typography>
-            </Box>
-          </Container>
-        </Box>
-      </Box>
+      <div className="flex h-full flex-col overflow-hidden">
+        <div className="flex-1 overflow-auto">
+          <div className="mx-auto flex min-h-[60vh] max-w-6xl items-center justify-center px-4 py-6">
+            <div className="text-center">
+              <Loader2 className="mx-auto h-10 w-10 animate-spin text-muted-foreground" aria-hidden="true" />
+              <p className="mt-3 text-sm text-muted-foreground">Searching hotels in {decodeURIComponent(regionName)}...</p>
+            </div>
+          </div>
+        </div>
+      </div>
     );
   }
 
   // Error state
   if (error) {
     return (
-      <Box
-        sx={{
-          height: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-        }}
-      >
-        <Box
-          sx={{
-            flex: 1,
-            overflow: 'auto',
-          }}
-        >
-          <Container maxWidth="xl" sx={{ py: 4 }}>
-            <Alert severity="error">
-              <Typography variant="subtitle1" fontWeight={600} gutterBottom>
+      <div className="flex h-full flex-col overflow-hidden">
+        <div className="flex-1 overflow-auto">
+          <div className="mx-auto max-w-6xl px-4 py-6">
+            <Alert variant="destructive" className="border-destructive/60 bg-destructive/10">
+              <AlertTitle className="flex items-center gap-2 text-base font-semibold">
+                <TriangleAlert className="h-4 w-4" aria-hidden="true" />
                 Error loading hotels
-              </Typography>
-              <Typography variant="body2">{error}</Typography>
+              </AlertTitle>
+              <AlertDescription className="text-sm leading-relaxed text-destructive-foreground/90">{error}</AlertDescription>
             </Alert>
-          </Container>
-        </Box>
-      </Box>
+          </div>
+        </div>
+      </div>
     );
   }
 
   // Results view
   return (
-    <Box
-      sx={{
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        overflow: 'hidden',
-      }}
-    >
-      {/* Header */}
-
-      {/* Hotel List with virtualization */}
-      <Box sx={{ flex: 1, overflow: 'hidden', position: 'relative' }}>
-        <HotelList
-          hotels={allHotels}
-          onLoadMore={loadMoreHotels}
-          hasMore={hasMore}
-          isLoading={loadingMore}
-          initialLoading={loading}
-          searchId={searchId}
-          scrollKey={`region-${regionId}`}
-          // Filter props
-          filters={filters}
-          availableFilters={availableFilters}
-          loadingFilters={loadingFilters}
-          applyingFilters={applyingFilters}
-          activeFilterCount={activeFilterCount}
-          hasFilters={hasFilters}
-          onFilterChange={updateFilter}
-          onClearFilters={clearFilters}
-        />
-      </Box>
-    </Box>
+    <div className="flex h-full flex-col overflow-hidden">
+      <div className="relative flex flex-1 flex-col overflow-hidden">
+        <div className="flex-1 overflow-hidden">
+          <HotelList
+            hotels={allHotels}
+            onLoadMore={loadMoreHotels}
+            hasMore={hasMore}
+            isLoading={loadingMore}
+            initialLoading={loading}
+            searchId={searchId}
+            scrollKey={`region-${regionId}`}
+            filters={filters}
+            availableFilters={availableFilters}
+            loadingFilters={loadingFilters}
+            applyingFilters={applyingFilters}
+            activeFilterCount={activeFilterCount}
+            hasFilters={hasFilters}
+            onFilterChange={updateFilter}
+            onClearFilters={clearFilters}
+          />
+        </div>
+      </div>
+    </div>
   );
 }

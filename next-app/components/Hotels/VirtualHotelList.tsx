@@ -1,14 +1,15 @@
 'use client';
 
-import { useRef, useEffect, useCallback, memo, useState, useMemo } from 'react';
+import { CSSProperties, useRef, useEffect, useCallback, memo, useState, useMemo } from 'react';
 import { useVirtualizer, VirtualizerOptions } from '@tanstack/react-virtual';
-import { Box, CircularProgress, Typography } from '@mui/material';
+import { Loader2 } from 'lucide-react';
 import { useRouter, useParams } from 'next/navigation';
 import { HotelCard } from './HotelCard';
 import { HotelDto } from '@/lib/api/hotels';
 import { useSearch } from '@/contexts/SearchContext';
 import { RoomOccupancyConfig } from '@/types/general';
 import { slugify } from '@/lib/slugify';
+import { cn } from '@/lib/utils';
 
 interface VirtualHotelListProps {
   hotels: HotelDto[];
@@ -19,7 +20,12 @@ interface VirtualHotelListProps {
   scrollKey?: string;
   onScroll?: (scrollTop: number) => void;
   searchId?: string;
-  sx?: any;
+  className?: string;
+  style?: CSSProperties;
+  /**
+   * @deprecated use `style` + `className` instead
+   */
+  sx?: CSSProperties;
 }
 
 const DESKTOP_ITEM_SIZE = 320;
@@ -41,6 +47,8 @@ export const VirtualHotelList = memo(function VirtualHotelList({
   scrollKey,
   onScroll,
   searchId,
+  className,
+  style,
   sx,
 }: VirtualHotelListProps) {
   const scrollElementRef = useRef<HTMLDivElement>(null);
@@ -230,96 +238,47 @@ export const VirtualHotelList = memo(function VirtualHotelList({
   }
 
   return (
-    <Box
+    <div
       ref={scrollElementRef}
-      sx={{
-        height: '100%',
-        overflow: 'auto',
-        position: 'relative',
-        paddingX: { xs: 0, md: 5 },
-        WebkitOverflowScrolling: 'touch',
-        '&::-webkit-scrollbar': {
-          ...(!isMobile && { width: '8px' }),
-        },
-        '&::-webkit-scrollbar-track': {
-          background: 'transparent',
-        },
-        '&::-webkit-scrollbar-thumb': {
-          background: 'rgba(0, 0, 0, 0.2)',
-          borderRadius: '4px',
-          '&:hover': {
-            background: 'rgba(0, 0, 0, 0.3)',
-          },
-        },
-        ...sx,
-      }}
+      className={cn(
+        'relative h-full overflow-auto px-0 md:px-5 text-foreground',
+        'scroll-smooth',
+        className,
+      )}
+      style={{ ...style, ...sx }}
     >
-      <Box
-        sx={{
-          height: `${totalSize}px`,
-          width: '100%',
-          position: 'relative',
-        }}
-      >
+      <div className="relative h-full w-full" style={{ height: `${totalSize}px` }}>
         {virtualItems.map(virtualItem => (
-          <Box
+          <div
             key={virtualItem.key}
             data-index={virtualItem.index}
             ref={rowVirtualizer.measureElement}
-            sx={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              width: '100%',
-              transform: `translate3d(0, ${virtualItem.start}px, 0)`,
-              willChange: 'transform',
-            }}
+            className="absolute left-0 w-full will-change-transform"
+            style={{ transform: `translate3d(0, ${virtualItem.start}px, 0)` }}
           >
             <HotelCard hotel={hotels[virtualItem.index]} onClick={handleHotelClick} />
-          </Box>
+          </div>
         ))}
 
         {isLoading && (
-          <Box
-            sx={{
-              position: 'absolute',
-              top: `${totalSize}px`,
-              left: 0,
-              right: 0,
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              py: 3,
-              gap: 2,
-              backgroundColor: 'background.default',
-            }}
+          <div
+            className="absolute left-0 right-0 flex items-center justify-center gap-2 bg-background py-3 text-muted-foreground"
+            style={{ top: `${totalSize}px` }}
           >
-            <CircularProgress size={24} />
-            <Typography variant="body2" color="text.secondary">
-              Loading more hotels...
-            </Typography>
-          </Box>
+            <Loader2 className="h-5 w-5 animate-spin" />
+            <p className="text-sm font-medium">Loading more hotels…</p>
+          </div>
         )}
 
         {!hasMore && hotels.length > 0 && (
-          <Box
-            sx={{
-              position: 'absolute',
-              top: `${totalSize}px`,
-              left: 0,
-              right: 0,
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              py: 3,
-            }}
+          <div
+            className="absolute left-0 right-0 flex items-center justify-center py-3"
+            style={{ top: `${totalSize}px` }}
           >
-            <Typography variant="body2" color="text.secondary">
-              All hotels loaded
-            </Typography>
-          </Box>
+            <p className="text-sm font-medium text-muted-foreground">All hotels loaded</p>
+          </div>
         )}
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 });

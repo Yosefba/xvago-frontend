@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState, useEffect } from 'react';
-import { Box, TextField } from '@mui/material';
+import { cn } from '@/lib/utils';
 
 interface OTPInputProps {
   value: string;
@@ -12,27 +12,12 @@ interface OTPInputProps {
   autoFocus?: boolean;
 }
 
-export default function OTPInput({
-  value,
-  onChange,
-  length = 6,
-  disabled = false,
-  error = false,
-  autoFocus = true,
-}: OTPInputProps) {
-  const [otp, setOtp] = useState<string[]>(
-    value
-      .split('')
-      .concat(Array(length).fill(''))
-      .slice(0, length),
-  );
+export default function OTPInput({ value, onChange, length = 6, disabled = false, error = false, autoFocus = true }: OTPInputProps) {
+  const [otp, setOtp] = useState<string[]>(value.split('').concat(Array(length).fill('')).slice(0, length));
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   useEffect(() => {
-    const newOtp = value
-      .split('')
-      .concat(Array(length).fill(''))
-      .slice(0, length);
+    const newOtp = value.split('').concat(Array(length).fill('')).slice(0, length);
     setOtp(newOtp);
 
     // Focus on first input when value is cleared (becomes empty)
@@ -145,68 +130,31 @@ export default function OTPInput({
   };
 
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        gap: 1,
-        justifyContent: 'center',
-      }}
-    >
+    <div className="flex justify-center gap-2 sm:gap-3">
       {otp.map((digit, index) => (
-        <TextField
+        <input
           key={index}
-          inputRef={el => (inputRefs.current[index] = el)}
+          ref={el => {
+            inputRefs.current[index] = el;
+          }}
           value={digit}
           onChange={e => handleChange(index, e.target.value)}
           onKeyDown={e => handleKeyDown(index, e)}
           onFocus={handleFocus}
           onPaste={handlePaste}
           disabled={disabled}
-          error={error}
-          inputProps={{
-            maxLength: 1,
-            inputMode: 'numeric',
-            pattern: '[0-9]*',
-            style: {
-              textAlign: 'center',
-              fontSize: '1.5rem',
-              fontFamily: 'monospace',
-              fontWeight: 'bold',
-            },
-            'aria-label': `Digit ${index + 1} of ${length}`,
-          }}
-          sx={{
-            width: { xs: '2.5rem', sm: '3rem' },
-            '& .MuiOutlinedInput-root': {
-              '& fieldset': {
-                borderWidth: 1.5,
-                borderColor: 'divider',
-              },
-              '&:hover fieldset': {
-                borderColor: 'text.secondary',
-              },
-              '&.Mui-focused fieldset': {
-                borderWidth: 2,
-                borderColor: 'primary.main',
-              },
-              '&.Mui-error fieldset': {
-                borderColor: 'error.main',
-              },
-              '&.Mui-disabled': {
-                bgcolor: 'action.disabledBackground',
-              },
-            },
-            '& .MuiInputBase-input': {
-              fontSize: { xs: '1.25rem', sm: '1.5rem' },
-              padding: { xs: '10px', sm: '14px' },
-              color: 'text.primary',
-            },
-            '& .MuiInputBase-input.Mui-disabled': {
-              WebkitTextFillColor: 'text.disabled',
-            },
-          }}
+          maxLength={1}
+          inputMode="numeric"
+          pattern="[0-9]*"
+          aria-label={`Digit ${index + 1} of ${length}`}
+          aria-invalid={error}
+          className={cn(
+            'border-input bg-background text-foreground focus-visible:ring-ring ring-offset-background h-12 w-10 rounded-md border text-center font-mono text-lg font-semibold shadow-sm transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none sm:h-14 sm:w-12 sm:text-2xl',
+            error && 'border-destructive focus-visible:ring-destructive',
+            disabled && 'cursor-not-allowed opacity-60',
+          )}
         />
       ))}
-    </Box>
+    </div>
   );
 }

@@ -1,10 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { Box, Chip, IconButton } from '@mui/material';
-import { Camera, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Camera, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Close } from '@mui/icons-material';
 import useEmblaCarousel from 'embla-carousel-react';
+import { cn } from '@/lib/utils';
 
 interface RoomImageProps {
   images: string[];
@@ -47,21 +46,15 @@ const LazyImage: React.FC<{
   }, []);
 
   return (
-    <Box
+    <img
       ref={imgRef}
-      component="img"
       src={isInView ? src : undefined}
       alt={alt}
       loading="lazy"
-      sx={{
-        width: '100%',
-        height: '100%',
-        objectFit: 'cover',
-        transition: 'transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1)',
-        transform: isHovered ? 'scale(1.06)' : 'scale(1)',
-        filter: isHovered ? 'brightness(0.95)' : 'brightness(1)',
-        backgroundColor: theme => theme.palette.grey[100],
-      }}
+      className={cn(
+        'h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,0.61,0.36,1)]',
+        isHovered ? 'scale-[1.06] brightness-95' : 'scale-100',
+      )}
       onError={onError}
     />
   );
@@ -86,6 +79,11 @@ export const RoomImage: React.FC<RoomImageProps> = React.memo(
     const handleMouseLeave = useCallback(() => setIsHovered(false), []);
     const handleImageError = useCallback((e: React.SyntheticEvent<HTMLImageElement>) => {
       e.currentTarget.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>';
+    }, []);
+    const handleSlideClick = useCallback((event: React.MouseEvent<HTMLAnchorElement>, index: number) => {
+      // Always prevent browser navigation; delegate to lightbox when ready
+      event.preventDefault();
+      lightboxRef.current?.openAt?.(index);
     }, []);
 
     // Memoize high-res image URLs
@@ -119,18 +117,21 @@ export const RoomImage: React.FC<RoomImageProps> = React.memo(
       let isMounted = true;
 
       const initLightbox = async () => {
-        if (!galleryRef.current) return;
-
-        const galleryElements = galleryRef.current.querySelectorAll('.glightbox-room');
-        if (galleryElements.length === 0) return;
-
         try {
           const GLightbox = await loadGLightbox();
-
           if (!isMounted) return;
 
-          lightboxRef.current = GLightbox({
-            selector: '.glightbox-room',
+          // Build slides explicitly to avoid missing elements (especially single-image galleries)
+          const elements = highResImages.map((href, index) => ({
+            href,
+            type: 'image',
+            alt: `${roomName} - Image ${index + 1}`,
+            title: `${roomName} - Image ${index + 1}`,
+            description: `Image ${index + 1} of ${highResImages.length}`,
+          }));
+
+          lightboxRef.current = (GLightbox as unknown as any)({
+            elements,
             touchNavigation: true,
             loop: true,
             autoplayVideos: false,
@@ -142,7 +143,7 @@ export const RoomImage: React.FC<RoomImageProps> = React.memo(
             closeButton: true,
             closeOnOutsideClick: true,
             svg: {
-              close: renderToStaticMarkup(<Close />),
+              close: renderToStaticMarkup(<X strokeWidth={2} stroke="white" />),
               next: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>',
               prev: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>',
             },
@@ -161,7 +162,7 @@ export const RoomImage: React.FC<RoomImageProps> = React.memo(
           lightboxRef.current = null;
         }
       };
-    }, [highResImages]);
+    }, [highResImages, roomName]);
 
     if (!images || images.length === 0) {
       return null;
@@ -198,16 +199,9 @@ export const RoomImage: React.FC<RoomImageProps> = React.memo(
         `}
         </style>
 
-        <Box
+        <div
           ref={galleryRef}
-          sx={{
-            position: 'relative',
-            width: '100%',
-            height: { xs: 240, md: 300 },
-            overflow: 'hidden',
-            backgroundColor: theme => theme.palette.grey[50],
-            borderRadius: { xs: 0, md: 4 },
-          }}
+          className="bg-muted relative h-[240px] w-full overflow-hidden md:h-[300px] md:rounded-lg"
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
         >
@@ -218,12 +212,12 @@ export const RoomImage: React.FC<RoomImageProps> = React.memo(
                 <div className="embla__slide" key={index}>
                   <a
                     href={highResImages[index]}
-                    className="glightbox-room"
                     data-gallery={`room-${roomName.replace(/\s+/g, '-')}`}
                     data-title={`${roomName} - Image ${index + 1}`}
                     data-description={`Image ${index + 1} of ${images.length}`}
                     aria-label={`View ${roomName} image ${index + 1} of ${images.length}`}
-                    style={{ display: 'block', width: '100%', height: '100%', cursor: 'pointer' }}
+                    className="glightbox-room block h-full w-full cursor-pointer"
+                    onClick={event => handleSlideClick(event, index)}
                   >
                     <LazyImage
                       src={image.replace('{size}', 'x500')}
@@ -240,141 +234,76 @@ export const RoomImage: React.FC<RoomImageProps> = React.memo(
           {/* Navigation Buttons - Desktop Only */}
           {images.length > 1 && (
             <>
-              <IconButton
+              <button
+                type="button"
                 onClick={e => {
                   e.preventDefault();
                   scrollPrev();
                 }}
-                sx={{
-                  display: { xs: 'none', md: 'flex' },
-                  position: 'absolute',
-                  left: 8,
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  backgroundColor: 'rgba(255, 255, 255, 1)',
-                  backdropFilter: 'blur(8px)',
-                  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
-                  opacity: canScrollPrev ? (isHovered ? 1 : 0) : 0,
-                  transition: 'all 0.2s ease',
-                  zIndex: 10,
-                  '&:hover': {
-                    backgroundColor: 'rgba(255, 255, 255, 1)',
-                    transform: 'translateY(-50%) scale(1.1)',
-                  },
-                  '&:disabled': {
-                    opacity: 0,
-                  },
-                }}
+                aria-label="Previous image"
+                className={cn(
+                  'border-border bg-background/80 text-foreground hover:bg-background focus-visible:ring-ring absolute top-1/2 left-2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border shadow-sm transition-all duration-200 hover:scale-105 focus-visible:ring-2 focus-visible:outline-none md:flex',
+                  canScrollPrev ? (isHovered ? 'opacity-100' : 'opacity-0') : 'opacity-0',
+                )}
                 disabled={!canScrollPrev}
               >
-                <ChevronLeft size={16} />
-              </IconButton>
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              </button>
 
-              <IconButton
+              <button
+                type="button"
                 onClick={e => {
                   e.preventDefault();
                   scrollNext();
                 }}
-                sx={{
-                  display: { xs: 'none', md: 'flex' },
-                  position: 'absolute',
-                  right: 8,
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                  backdropFilter: 'blur(8px)',
-                  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
-                  opacity: canScrollNext ? (isHovered ? 1 : 0) : 0,
-                  transition: 'all 0.2s ease',
-                  zIndex: 10,
-                  '&:hover': {
-                    backgroundColor: 'rgba(255, 255, 255, 1)',
-                    transform: 'translateY(-50%) scale(1.1)',
-                  },
-                  '&:disabled': {
-                    opacity: 0,
-                  },
-                }}
+                aria-label="Next image"
+                className={cn(
+                  'border-border bg-background/80 text-foreground hover:bg-background focus-visible:ring-ring absolute top-1/2 right-2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border shadow-sm transition-all duration-200 hover:scale-105 focus-visible:ring-2 focus-visible:outline-none md:flex',
+                  canScrollNext ? (isHovered ? 'opacity-100' : 'opacity-0') : 'opacity-0',
+                )}
                 disabled={!canScrollNext}
               >
-                <ChevronRight size={16} />
-              </IconButton>
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </button>
             </>
           )}
 
           {/* Progress Dots */}
           {images.length > 1 && (
-            <Box
-              sx={{
-                display: { xs: 'flex' },
-                position: 'absolute',
-                bottom: 8,
-                left: '50%',
-                transform: 'translateX(-50%)',
-                gap: 0.75,
-                zIndex: 10,
-                pointerEvents: 'none',
-              }}
-            >
+            <div className="pointer-events-none absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 gap-1.5">
               {images.map((_, index) => (
-                <Box
+                <div
                   key={index}
-                  sx={{
-                    width: selectedIndex === index ? 20 : 6,
-                    height: 6,
-                    borderRadius: 3,
-                    backgroundColor: selectedIndex === index ? 'rgba(255, 255, 255, 0.95)' : 'rgba(255, 255, 255, 0.5)',
-                    transition: 'all 0.3s ease',
-                    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.2)',
-                  }}
+                  className={cn(
+                    'h-1.5 rounded-full bg-white/50 shadow transition-all duration-300',
+                    selectedIndex === index ? 'w-5 bg-white/90' : 'w-1.5',
+                  )}
                 />
               ))}
-            </Box>
+            </div>
           )}
 
           {/* Overlay gradient for better badge visibility */}
-          <Box
-            sx={{
-              position: 'absolute',
-              bottom: 0,
-              left: 0,
-              right: 0,
-              height: '40%',
-              background: 'linear-gradient(to top, rgba(0, 0, 0, 0.15), transparent)',
-              pointerEvents: 'none',
-              opacity: isHovered ? 0.6 : 0.3,
-              transition: 'opacity 0.3s ease',
-            }}
+          <div
+            className={cn(
+              'pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-black/20 to-transparent transition-opacity duration-300',
+              isHovered ? 'opacity-60' : 'opacity-30',
+            )}
           />
 
           {/* Photo Count Badge & Current Index - Desktop Only */}
           {images.length > 1 && (
-            <Chip
-              component={motion.div}
+            <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.15, ease: [0.22, 0.61, 0.36, 1] }}
-              icon={<Camera size={16} className="text-muted-foreground" style={{ strokeWidth: 2 }} />}
-              label={`${selectedIndex + 1}/${images.length}`}
-              sx={{
-                display: { xs: 'none', md: 'flex' },
-                position: 'absolute',
-                bottom: 14,
-                right: 14,
-                backgroundColor: 'rgba(255, 255, 255, 0.8)',
-                backdropFilter: 'blur(8px)',
-                color: 'text.primary',
-                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
-                pointerEvents: 'none',
-                borderRadius: 3,
-                zIndex: 5,
-                '& .MuiChip-icon': {
-                  color: 'text.primary',
-                },
-              }}
-            />
+              className="bg-background/80 text-foreground absolute right-3 bottom-3 hidden items-center gap-1 rounded-md px-3 py-1 text-sm font-medium shadow-sm backdrop-blur-md md:flex"
+            >
+              <Camera className="text-muted-foreground h-4 w-4" aria-hidden="true" />
+              <span className="font-medium tracking-tight">{`${selectedIndex + 1}/${images.length}`}</span>
+            </motion.div>
           )}
-        </Box>
+        </div>
       </>
     );
   },

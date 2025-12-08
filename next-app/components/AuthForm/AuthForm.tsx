@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { Container, Box } from '@mui/material';
 import OTPAuthForm from './OTPAuthForm';
 
 /** ------------------------------------------------------------------ */
@@ -11,18 +10,8 @@ interface AuthFormProps {
 
 export default React.memo(function AuthForm({ onSuccess }: AuthFormProps = {}) {
   return (
-    <Container maxWidth="xs">
-      <Box
-        sx={{
-          marginTop: onSuccess ? 0 : 8,
-          marginBottom: onSuccess ? 0 : 4,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-        }}
-      >
-        <OTPAuthForm onSuccess={onSuccess} />
-      </Box>
-    </Container>
+    <div className="w-full max-w-md">
+      <OTPAuthForm onSuccess={onSuccess} />
+    </div>
   );
 });

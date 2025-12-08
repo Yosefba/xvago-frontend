@@ -1,12 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { ThemeProvider, CssBaseline } from '@mui/material';
 import { ThemeProvider as NextThemesProvider } from 'next-themes';
 import { CookiesProvider } from 'react-cookie';
 import { SnackbarProvider } from 'notistack';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import theme from '@/theme/chatTheme';
 import { AuthProvider } from '@/contexts/authContext';
 import { FavoritesProvider } from '@/contexts/FavoritesContext';
 import { ChatProvider } from '@/contexts/ChatContext';
@@ -17,8 +15,6 @@ import AuthModalContainer from '@/components/AuthForm/AuthModalContainer';
  * Client-side providers wrapper for the Next.js app
  * This component wraps the app with:
  * - React Query for server state management
- * - MUI Theme Provider
- * - CSS Baseline (MUI normalization)
  * - Cookies Provider for cookie management
  * - Snackbar Provider for notifications
  * - Auth Provider for authentication state
@@ -51,28 +47,25 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <NextThemesProvider attribute="class" defaultTheme="system" enableSystem>
         <CookiesProvider>
-          <ThemeProvider theme={theme}>
-            <CssBaseline />
-            <SnackbarProvider
-              maxSnack={3}
-              anchorOrigin={{
-                vertical: 'bottom',
-                horizontal: 'right',
-              }}
-              autoHideDuration={4000}
-            >
-              <AuthProvider>
-                <ChatProvider>
-                  <SearchProvider>
-                    <FavoritesProvider>
-                      {children}
-                      <AuthModalContainer />
-                    </FavoritesProvider>
-                  </SearchProvider>
-                </ChatProvider>
-              </AuthProvider>
-            </SnackbarProvider>
-          </ThemeProvider>
+          <SnackbarProvider
+            maxSnack={3}
+            anchorOrigin={{
+              vertical: 'bottom',
+              horizontal: 'right',
+            }}
+            autoHideDuration={4000}
+          >
+            <AuthProvider>
+              <ChatProvider>
+                <SearchProvider>
+                  <FavoritesProvider>
+                    {children}
+                    <AuthModalContainer />
+                  </FavoritesProvider>
+                </SearchProvider>
+              </ChatProvider>
+            </AuthProvider>
+          </SnackbarProvider>
         </CookiesProvider>
       </NextThemesProvider>
     </QueryClientProvider>

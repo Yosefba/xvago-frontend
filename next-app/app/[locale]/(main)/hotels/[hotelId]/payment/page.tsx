@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
-import { Box, Container, CircularProgress } from '@mui/material';
+import { AlertTriangle, Loader2 } from 'lucide-react';
 import { useBooking } from '@/hooks/useBooking';
 import { PaymentForm } from '@/components/PaymentForm';
 
@@ -37,28 +37,25 @@ function PaymentPageContent() {
   // Validation - only rateHash is required
   if (!rateHash) {
     return (
-      <Container maxWidth="xl" sx={{ py: 4 }}>
-        <Box sx={{ textAlign: 'center' }}>
-          <Box sx={{ fontSize: '3rem', mb: 2 }}>⚠️</Box>
-          <Box sx={{ fontSize: '1.25rem', fontWeight: 600, color: 'text.primary' }}>
-            Missing Rate Information
-          </Box>
-          <Box sx={{ color: 'text.secondary', mt: 1 }}>
-            Unable to process payment. Please return to the hotel page and try again.
-          </Box>
-        </Box>
-      </Container>
+      <div className="mx-auto max-w-5xl px-4 py-10">
+        <div className="rounded-xl border bg-card text-card-foreground shadow-sm">
+          <div className="px-6 py-10 text-center">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-amber-500/10 text-amber-500">
+              <AlertTriangle className="h-7 w-7" aria-hidden="true" />
+            </div>
+            <h2 className="text-xl font-semibold">Missing Rate Information</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Unable to process payment. Please return to the hotel page and try again.
+            </p>
+          </div>
+        </div>
+      </div>
     );
   }
 
   return (
-    <Box
-      sx={{
-        flex: 1,
-        overflow: 'auto',
-      }}
-    >
-      <Container maxWidth="lg" sx={{ py: 3 }}>
+    <div className="flex flex-1 overflow-auto">
+      <div className="mx-auto w-full max-w-5xl px-4 py-4 sm:px-6 sm:py-6">
         <PaymentForm
           rateHash={rateHash}
           onBack={handleBack}
@@ -66,8 +63,8 @@ function PaymentPageContent() {
           prebook={prebook}
           createBooking={createBooking}
         />
-      </Container>
-    </Box>
+      </div>
+    </div>
   );
 }
 
@@ -75,16 +72,9 @@ export default function PaymentPage() {
   return (
     <Suspense
       fallback={
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            minHeight: '60vh',
-          }}
-        >
-          <CircularProgress />
-        </Box>
+        <div className="flex min-h-[60vh] items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" aria-hidden="true" />
+        </div>
       }
     >
       <PaymentPageContent />

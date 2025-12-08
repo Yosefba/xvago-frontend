@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Box, Divider, Backdrop, CircularProgress } from '@mui/material';
 import { useRouter, useParams } from 'next/navigation';
 import { useSnackbar } from 'notistack';
 import { GoogleLogin } from '@react-oauth/google';
+import { Loader2 } from 'lucide-react';
 
 import { sendOTP, verifyOTP, completeSignup, loginWithGoogle } from '../../lib/api/auth';
 import { useAuth } from '../../contexts/authContext';
@@ -14,6 +14,7 @@ import { OTPStep, GooglePayload } from './types';
 import EmailStep from './EmailStep';
 import CodeStep from './CodeStep';
 import NameStep from './NameStep';
+import { Separator } from '../ui/separator';
 
 interface OTPAuthFormProps {
   onSuccess?: () => void;
@@ -148,50 +149,52 @@ export default function OTPAuthForm({ onSuccess }: OTPAuthFormProps = {}) {
   };
 
   return (
-    <Box
-      sx={{
-        width: '100%',
-        maxWidth: 400,
-        mx: 'auto',
-        px: 3,
-        py: 4,
-      }}
-    >
-      {/* Loading Backdrop */}
-      <Backdrop open={isSubmitting} sx={{ zIndex: t => t.zIndex.drawer + 1 }}>
-        <CircularProgress color="inherit" />
-      </Backdrop>
-
-      {/* Step Rendering */}
-      {step === 'email' && <EmailStep onSubmit={handleSendOTP} isSubmitting={isSubmitting} />}
-
-      {step === 'code' && (
-        <CodeStep
-          email={email}
-          onSubmit={handleVerifyOTP}
-          onResend={handleResendOTP}
-          onBack={handleBackToEmail}
-          isSubmitting={isSubmitting}
-          attemptsLeft={attemptsLeft}
-        />
+    <div className="relative w-full max-w-[420px]">
+      {isSubmitting && (
+        <div className="absolute inset-0 z-20 flex items-center justify-center rounded-2xl bg-background/80 backdrop-blur-sm">
+          <Loader2 className="h-6 w-6 animate-spin text-primary" />
+          <span className="sr-only">Processing</span>
+        </div>
       )}
 
-      {step === 'name' && <NameStep email={email} onSubmit={handleCompleteSignup} isSubmitting={isSubmitting} />}
+      <div className="relative overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-sm">
+        <div className="p-6 sm:p-8">
+          {/* Step Rendering */}
+          {step === 'email' && <EmailStep onSubmit={handleSendOTP} isSubmitting={isSubmitting} />}
 
-      {/* Google Sign-in (only on email step) */}
-      {step === 'email' && (
-        <>
-          <Divider sx={{ my: 3 }}>OR</Divider>
-          <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-            <GoogleLogin
-              onSuccess={handleGoogleSuccess}
-              onError={() => enqueueSnackbar('Google sign-in failed', { variant: 'error' })}
-              shape="rectangular"
-              width="300"
+          {step === 'code' && (
+            <CodeStep
+              email={email}
+              onSubmit={handleVerifyOTP}
+              onResend={handleResendOTP}
+              onBack={handleBackToEmail}
+              isSubmitting={isSubmitting}
+              attemptsLeft={attemptsLeft}
             />
-          </Box>
-        </>
-      )}
-    </Box>
+          )}
+
+          {step === 'name' && <NameStep email={email} onSubmit={handleCompleteSignup} isSubmitting={isSubmitting} />}
+
+          {/* Google Sign-in (only on email step) */}
+          {step === 'email' && (
+            <div className="mt-8 space-y-4">
+              <div className="flex items-center gap-3 text-muted-foreground">
+                <Separator className="flex-1" />
+                <span className="text-xs font-medium uppercase tracking-[0.08em]">Or</span>
+                <Separator className="flex-1" />
+              </div>
+              <div className="flex justify-center">
+                <GoogleLogin
+                  onSuccess={handleGoogleSuccess}
+                  onError={() => enqueueSnackbar('Google sign-in failed', { variant: 'error' })}
+                  shape="rectangular"
+                  width="280"
+                />
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }

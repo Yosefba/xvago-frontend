@@ -1,9 +1,16 @@
 "use client";
 
-import { Button, Menu, MenuItem } from '@mui/material';
 import { useState, useTransition } from 'react';
+import { Languages, Check } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter, usePathname } from '@/i18n/routing';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Button } from '@/components/ui/button';
 
 /**
  * Language switcher component
@@ -15,51 +22,54 @@ export default function LanguageSwitcher() {
   const locale = useLocale();
   const t = useTranslations('settings');
   const [isPending, startTransition] = useTransition();
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-
-  const handleClick = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-
-  const handleClose = () => {
-    setAnchorEl(null);
-  };
+  const [open, setOpen] = useState(false);
 
   const handleLocaleChange = (newLocale: 'en' | 'he') => {
     startTransition(() => {
       // The router.replace from next-intl routing handles locale switching
       router.replace(pathname, { locale: newLocale });
     });
-    handleClose();
+    setOpen(false);
   };
 
   return (
-    <>
-      <Button
-        onClick={handleClick}
-        variant="outlined"
-        disabled={isPending}
-      >
-        {locale === 'en' ? t('languageEnglish') : t('languageHebrew')}
-      </Button>
-      <Menu
-        anchorEl={anchorEl}
-        open={Boolean(anchorEl)}
-        onClose={handleClose}
-      >
-        <MenuItem
+    <DropdownMenu open={open} onOpenChange={setOpen}>
+      <DropdownMenuTrigger asChild>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={isPending}
+          className="gap-2"
+          aria-label="Select language"
+        >
+          <Languages className="h-4 w-4" />
+          <span className="font-medium">
+            {locale === 'en' ? t('languageEnglish') : t('languageHebrew')}
+          </span>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-44">
+        <DropdownMenuItem
           onClick={() => handleLocaleChange('en')}
-          selected={locale === 'en'}
+          className="flex items-center justify-between gap-2 text-sm"
         >
-          {t('languageEnglish')}
-        </MenuItem>
-        <MenuItem
+          <span>{t('languageEnglish')}</span>
+          <Check
+            className={`h-4 w-4 text-primary ${locale === 'en' ? 'opacity-100' : 'opacity-0'}`}
+            aria-hidden={locale !== 'en'}
+          />
+        </DropdownMenuItem>
+        <DropdownMenuItem
           onClick={() => handleLocaleChange('he')}
-          selected={locale === 'he'}
+          className="flex items-center justify-between gap-2 text-sm"
         >
-          {t('languageHebrew')}
-        </MenuItem>
-      </Menu>
-    </>
+          <span>{t('languageHebrew')}</span>
+          <Check
+            className={`h-4 w-4 text-primary ${locale === 'he' ? 'opacity-100' : 'opacity-0'}`}
+            aria-hidden={locale !== 'he'}
+          />
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
