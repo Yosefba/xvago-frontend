@@ -7,9 +7,9 @@
     "build": "next build",
     "start": "next start -p 3001",
     "lint": "eslint",
-    "pages:build": "npx opennextjs-cloudflare",
-    "preview": "npx opennextjs-cloudflare && wrangler pages dev .open-next",
-    "deploy": "npx opennextjs-cloudflare && wrangler pages deploy .open-next",
+    "pages:build": "npx opennextjs-cloudflare build",
+    "preview": "npx opennextjs-cloudflare build && wrangler pages dev .open-next",
+    "deploy": "npx opennextjs-cloudflare build && wrangler pages deploy .open-next",
     "cf:dev": "wrangler pages dev .open-next --compatibility-flag=nodejs_compat"
   },
   "dependencies": {

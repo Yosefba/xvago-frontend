@@ -7,5 +7,5 @@ compatibility_flags = ["nodejs_compat"]
 pages_build_output_dir = ".open-next"
 
 # Note: Build command is configured in Cloudflare Dashboard, not in wrangler.toml
-# Build command (set in dashboard): npx opennextjs-cloudflare
+# Build command (set in dashboard): npx opennextjs-cloudflare build
 # Build output directory (set in dashboard): .open-next
