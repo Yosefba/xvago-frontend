@@ -37,7 +37,7 @@ const buildUrl = (path: string, params?: RequestConfig['params']) => {
   return url.toString();
 };
 
-async function request<T = any>(method: string, url: string, body?: unknown, config?: RequestConfig) {
+async function request<T = unknown>(method: string, url: string, body?: unknown, config?: RequestConfig) {
   const headers: Record<string, string> = {
     ...defaults.headers.common,
     ...(config?.headers ?? {}),
@@ -90,8 +90,9 @@ async function request<T = any>(method: string, url: string, body?: unknown, con
 
 export const http = {
   defaults,
-  get: <T = any>(url: string, config?: RequestConfig) => request<T>('GET', url, undefined, config),
-  post: <T = any>(url: string, body?: unknown, config?: RequestConfig) => request<T>('POST', url, body, config),
-  put: <T = any>(url: string, body?: unknown, config?: RequestConfig) => request<T>('PUT', url, body, config),
-  delete: <T = any>(url: string, config?: RequestConfig) => request<T>('DELETE', url, undefined, config),
+  get: <T = unknown>(url: string, config?: RequestConfig) => request<T>('GET', url, undefined, config),
+  post: <T = unknown>(url: string, body?: unknown, config?: RequestConfig) => request<T>('POST', url, body, config),
+  put: <T = unknown>(url: string, body?: unknown, config?: RequestConfig) => request<T>('PUT', url, body, config),
+  patch: <T = unknown>(url: string, body?: unknown, config?: RequestConfig) => request<T>('PATCH', url, body, config),
+  delete: <T = unknown>(url: string, config?: RequestConfig) => request<T>('DELETE', url, undefined, config),
 };
