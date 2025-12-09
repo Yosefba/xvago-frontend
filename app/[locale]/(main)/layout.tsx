@@ -10,7 +10,7 @@ interface MainLayoutProps {
   hotel: React.ReactNode;
 }
 
-export default function MainLayout({ children, hotel }: MainLayoutProps) {
+export default function MainLayout({ children }: MainLayoutProps) {
   const [isExpanded, setIsExpanded] = useSidebarState(false);
   const [mounted, setMounted] = useState(false);
 

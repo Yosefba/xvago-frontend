@@ -45,11 +45,11 @@ export const useHotelSearch = () => {
             ? {
                 hid: item.hid || item.id,
                 region_id: item.region_id || '',
-                regionName: item.regionName || ''
+                regionName: item.regionName || '',
               }
             : {
                 country_code: item.country_code || '',
-                country_name: item.country_name || ''
+                country_name: item.country_name || '',
               }),
         })) as SearchOption[];
         setRecentSearches(searches);
@@ -102,11 +102,11 @@ export const useHotelSearch = () => {
           ? {
               hid: item.hid || item.id,
               region_id: item.region_id || '',
-              regionName: item.regionName || ''
+              regionName: item.regionName || '',
             }
           : {
               country_code: item.country_code || '',
-              country_name: item.country_name || ''
+              country_name: item.country_name || '',
             }),
       })) as SearchOption[];
 
@@ -163,7 +163,7 @@ export const useHotelSearch = () => {
           },
           {
             signal: abortControllerRef.current.signal,
-          }
+          },
         );
 
         if (response.data.success) {
@@ -187,9 +187,19 @@ export const useHotelSearch = () => {
         }
         console.error('Error fetching suggestions:', err);
         setOptions([]);
-        const errorMessage = err && typeof err === 'object' && 'response' in err && err.response && typeof err.response === 'object' && 'data' in err.response && err.response.data && typeof err.response.data === 'object' && 'message' in err.response.data && typeof err.response.data.message === 'string'
-          ? err.response.data.message
-          : 'Failed to fetch suggestions. Please try again.';
+        const errorMessage =
+          err &&
+          typeof err === 'object' &&
+          'response' in err &&
+          err.response &&
+          typeof err.response === 'object' &&
+          'data' in err.response &&
+          err.response.data &&
+          typeof err.response.data === 'object' &&
+          'message' in err.response.data &&
+          typeof err.response.data.message === 'string'
+            ? err.response.data.message
+            : 'Failed to fetch suggestions. Please try again.';
         setError(errorMessage);
       } finally {
         setLoading(false);

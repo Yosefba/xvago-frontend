@@ -10,6 +10,7 @@ type RequestConfig = {
   params?: Record<string, string | number | boolean | null | undefined>;
   headers?: Record<string, string>;
   responseType?: ResponseType;
+  signal?: AbortSignal;
 };
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ? `${process.env.NEXT_PUBLIC_API_URL}/api` : 'http://localhost/api';
@@ -36,7 +37,7 @@ const buildUrl = (path: string, params?: RequestConfig['params']) => {
   return url.toString();
 };
 
-async function request<T>(method: string, url: string, body?: unknown, config?: RequestConfig) {
+async function request<T = any>(method: string, url: string, body?: unknown, config?: RequestConfig) {
   const headers: Record<string, string> = {
     ...defaults.headers.common,
     ...(config?.headers ?? {}),
@@ -47,6 +48,10 @@ async function request<T>(method: string, url: string, body?: unknown, config?: 
     credentials: 'include',
     headers,
   };
+
+  if (config?.signal) {
+    init.signal = config.signal;
+  }
 
   if (body !== undefined && body !== null) {
     const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
@@ -85,7 +90,8 @@ async function request<T>(method: string, url: string, body?: unknown, config?: 
 
 export const http = {
   defaults,
-  get: <T>(url: string, config?: RequestConfig) => request<T>('GET', url, undefined, config),
-  post: <T>(url: string, body?: unknown, config?: RequestConfig) => request<T>('POST', url, body, config),
-  delete: <T>(url: string, config?: RequestConfig) => request<T>('DELETE', url, undefined, config),
+  get: <T = any>(url: string, config?: RequestConfig) => request<T>('GET', url, undefined, config),
+  post: <T = any>(url: string, body?: unknown, config?: RequestConfig) => request<T>('POST', url, body, config),
+  put: <T = any>(url: string, body?: unknown, config?: RequestConfig) => request<T>('PUT', url, body, config),
+  delete: <T = any>(url: string, config?: RequestConfig) => request<T>('DELETE', url, undefined, config),
 };
