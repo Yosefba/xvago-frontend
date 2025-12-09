@@ -7,10 +7,10 @@
     "build": "next build",
     "start": "next start -p 3001",
     "lint": "eslint",
-    "pages:build": "npx @opennextjs/cloudflare",
-    "preview": "npm run pages:build && wrangler pages dev",
-    "deploy": "npm run pages:build && wrangler pages deploy",
-    "cf:dev": "wrangler pages dev .vercel/output/static --compatibility-flag=nodejs_compat"
+    "pages:build": "npx opennextjs-cloudflare",
+    "preview": "npx opennextjs-cloudflare && wrangler pages dev .open-next",
+    "deploy": "npx opennextjs-cloudflare && wrangler pages deploy .open-next",
+    "cf:dev": "wrangler pages dev .open-next --compatibility-flag=nodejs_compat"
   },
   "dependencies": {
     "@emotion/react": "^11.11.1",
