@@ -2,9 +2,7 @@ name = "xvago-frontend"
 compatibility_date = "2025-11-08"
 compatibility_flags = ["nodejs_compat"]
 
-# Cloudflare Pages configuration for Next.js with SSR
-# The @opennextjs/cloudflare adapter outputs to .open-next
-pages_build_output_dir = ".open-next"
+
 
 # Note: Build command is configured in Cloudflare Dashboard, not in wrangler.toml
 # Build command (set in dashboard): npx opennextjs-cloudflare build
