@@ -10,7 +10,11 @@ const nextConfig: NextConfig = {
 
   // Configure image remote patterns (replaces deprecated domains)
   images: {
+    // Disable default Next.js image optimization for Cloudflare
+    // Use Cloudflare Images or external image service instead
+    unoptimized: true,
     remotePatterns: [
+      // Development
       {
         protocol: 'http',
         hostname: 'localhost',
@@ -19,6 +23,17 @@ const nextConfig: NextConfig = {
         protocol: 'http',
         hostname: '192.168.10.23',
       },
+      // Production - Add your production API domain
+      // Uncomment and update with your actual domain:
+      // {
+      //   protocol: 'https',
+      //   hostname: 'api.yourdomain.com',
+      // },
+      // If you use a CDN or image service, add it here:
+      // {
+      //   protocol: 'https',
+      //   hostname: 'images.yourdomain.com',
+      // },
     ],
   },
 

@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/drawer';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
-const MAPBOX_API_KEY = 'pk.eyJ1IjoicGFpbWVpOTgiLCJhIjoiY21mYmllZWlwMG1nbDJrczQ2cGZqN3hpdyJ9.yczj70NpfW0iicOzz8t-SA';
+const MAPBOX_API_KEY = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
 const MAX_VISIBLE_POIS = 5;
 
 type PoiItem = {

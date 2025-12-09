@@ -58,7 +58,7 @@ export const GeneralTab: React.FC<GeneralTabProps> = () => {
 
   return (
     <div className="text-foreground flex flex-col gap-6 px-2 py-2 text-sm leading-6">
-      <div className="flex items-center justify-between gap-2">
+      {/* <div className="flex items-center justify-between gap-2">
         <span className="text-foreground min-w-[100px] text-sm font-medium">{t('settings.language')}</span>
         <Select value={locale} onValueChange={handleLanguageChange} disabled={isPending}>
           <SelectTrigger className="dark:bg-muted dark:hover:bg-muted/80 bg-muted hover:bg-muted/80 w-auto cursor-pointer rounded-xl border-none px-4 py-2 font-medium transition-colors">
@@ -69,7 +69,7 @@ export const GeneralTab: React.FC<GeneralTabProps> = () => {
             <SelectItem value="he">{t('settings.languageHebrew')}</SelectItem>
           </SelectContent>
         </Select>
-      </div>
+      </div> */}
 
       <div className="flex flex-col gap-3">
         <span className="text-sm font-medium">{t('settings.theme')}</span>

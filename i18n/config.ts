@@ -1,5 +1,4 @@
 import { getRequestConfig } from 'next-intl/server';
-import { notFound } from 'next/navigation';
 
 // Supported locales
 export const locales = ['en', 'he'] as const;
@@ -15,11 +14,8 @@ export const rtlLocales: Locale[] = ['he'];
  * Load messages for the given locale
  */
 export default getRequestConfig(async ({ locale }) => {
-  // Validate that the incoming locale parameter is valid
-  const validLocale = locale as string;
-  if (!locales.includes(validLocale as Locale)) {
-    notFound();
-  }
+  // Fallback to default locale if invalid
+  const validLocale = locales.includes(locale as Locale) ? locale : defaultLocale;
 
   return {
     locale: validLocale,

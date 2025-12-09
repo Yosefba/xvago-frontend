@@ -1,5 +1,20 @@
 name = "orange-sun-a60d"
 compatibility_date = "2025-11-08"
+compatibility_flags = ["nodejs_compat"]
 
-# For Pages deployments (if using Cloudflare Pages)
-pages_build_output_dir = "dist"
+# Cloudflare Pages configuration for Next.js with SSR
+# The @opennextjs/cloudflare adapter outputs to .vercel/output/static
+pages_build_output_dir = ".vercel/output/static"
+
+# Build configuration
+[build]
+command = "npx @opennextjs/cloudflare"
+
+# Environment variables for production
+# Add your production environment variables in the Cloudflare dashboard
+# Or uncomment and set them here (not recommended for sensitive data)
+[env.production]
+# NEXT_PUBLIC_API_URL = ""
+# NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY = ""
+# NEXT_PUBLIC_GOOGLE_CLIENT_ID = ""
+# NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN = ""
