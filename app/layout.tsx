@@ -3,6 +3,9 @@ import { getLocale } from 'next-intl/server';
 import { rtlLocales } from '@/i18n/config';
 import './globals.css';
 
+// Run entire app on the Edge runtime for Cloudflare Pages
+export const runtime = 'edge';
+
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
