@@ -123,7 +123,7 @@ export const HotelList = memo(function HotelList({
             <SearchX size={64} strokeWidth={1.5} className="text-muted-foreground mb-6" />
             <h6 className="text-foreground mb-1 text-lg font-semibold">No hotels found</h6>
             <p className="text-muted-foreground mb-3 max-w-[400px]">
-              We couldn't find any hotels matching your criteria. Try adjusting your filters or changing your search dates.
+              We couldn&apos;t find any hotels matching your criteria. Try adjusting your filters or changing your search dates.
             </p>
             {hasFilters && (
               <Button variant="outline" onClick={onClearFilters} className="mt-1">

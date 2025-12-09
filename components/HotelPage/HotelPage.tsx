@@ -4,6 +4,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { getHotelPage, getRoomAvailability, HotelPageDto } from '@/lib/api/hotels';
 import { RoomAvailabilityDto } from '@/types/RoomAvailabilityDto';
+import { RoomOccupancyConfig } from '@/types/general';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
@@ -20,7 +21,7 @@ interface HotelPageProps {
   hotelId: string | number;
   checkIn?: string;
   checkOut?: string;
-  guests?: any;
+  guests?: Array<{ adults: number; children: number[] }>;
   searchId?: string;
   onBook?: (rateHash: string) => void;
   initialHotel?: HotelPageDto | null;
@@ -50,9 +51,15 @@ export default function HotelPage({ hotelId, checkIn, checkOut, guests, searchId
     if (initialHotel) return;
 
     let abort = false;
-    setLoading(true);
+    // Defer setState to avoid synchronous setState in effect
+    requestAnimationFrame(() => {
+      if (!abort) {
+        setLoading(true);
+      }
+    });
 
-    getHotelPage({ hid, checkin: checkIn, checkout: checkOut, guests })
+    const guestsConfig: RoomOccupancyConfig = guests ?? [{ adults: 2, children: [] }];
+    getHotelPage({ hid, checkin: checkIn, checkout: checkOut, guests: guestsConfig })
       .then(r => {
         if (abort) return;
         setHotel(r);
@@ -71,13 +78,19 @@ export default function HotelPage({ hotelId, checkIn, checkOut, guests, searchId
     if (initialRooms) return;
 
     let abort = false;
-    setRoomsLoading(true);
+    // Defer setState to avoid synchronous setState in effect
+    requestAnimationFrame(() => {
+      if (!abort) {
+        setRoomsLoading(true);
+      }
+    });
 
+    const guestsConfig: RoomOccupancyConfig = guests ?? [{ adults: 2, children: [] }];
     getRoomAvailability({
       hid,
       checkin: checkIn,
       checkout: checkOut,
-      guests,
+      guests: guestsConfig,
       searchId: searchId || searchParams?.get('searchId') || undefined,
     })
       .then(data => {

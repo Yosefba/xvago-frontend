@@ -10,6 +10,6 @@ export const CustomAssistantMessage = (msg: Message) => {
     case 'dialogButton':
       return <DialogButton id={msg.id} data={msg.content} metadata={msg.content} />;
     default:
-      'this should never happen';
+      return null;
   }
 };

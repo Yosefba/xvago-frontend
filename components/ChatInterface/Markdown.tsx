@@ -51,7 +51,7 @@ export const markdownComponents: Components = {
   ),
 
   // Code blocks
-  code: ({ inline, children, className, ...props }: any) => {
+  code: ({ inline, children, className, ...props }: { inline?: boolean; children?: React.ReactNode; className?: string }) => {
     const language = className?.replace('language-', '') || '';
 
     return inline ? (

@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { ArrowUp } from 'lucide-react';
@@ -19,6 +20,12 @@ export const RecordingView: React.FC<RecordingViewProps> = ({ recordingDuration,
     const secs = seconds % 60;
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
+
+  // Generate random heights once to avoid impure function calls during render
+  // Use useState with lazy initialization to avoid calling Math.random during render
+  const [waveformHeights] = useState(() => {
+    return Array.from({ length: 30 }, () => Math.random() * 24 + 8);
+  });
 
   return (
     <motion.div key="recording" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="w-full">
@@ -54,11 +61,11 @@ export const RecordingView: React.FC<RecordingViewProps> = ({ recordingDuration,
           className="flex flex-1 items-center gap-1 overflow-hidden px-0.5 sm:gap-1.5"
         >
           {/* Responsive waveform bars - fewer on mobile */}
-          {[...Array(30)].map((_, i) => (
+          {waveformHeights.map((height, i) => (
             <motion.div
               key={i}
               animate={{
-                height: [8, Math.random() * 24 + 8, 8],
+                height: [8, height, 8],
               }}
               transition={{
                 duration: 0.8,

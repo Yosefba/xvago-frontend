@@ -25,7 +25,6 @@ interface RoomCardProps {
 export const RoomCard: React.FC<RoomCardProps> = React.memo(
   ({ roomName, bathroom, images, rates, showRoomAmenities, onBook, index }) => {
     const [isExpanded, setIsExpanded] = useState(false);
-    const [isHovered, setIsHovered] = useState(false);
     const hasImages = images && images.length > 0;
     const initialDisplayCount = 2;
 
@@ -53,8 +52,6 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
         transition={{ duration: 0.5, delay: index * 0.08, ease: [0.22, 0.61, 0.36, 1] }}
       >
         <Card
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
           className={cn(
             'bg-card relative overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.22,0.61,0.36,1)]',
             'border-border rounded-none border shadow-sm md:rounded-2xl md:p-2',

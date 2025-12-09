@@ -5,9 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useRouter, useParams } from 'next/navigation';
-import { chatApi } from '../../lib/api/chat';
-import { useChat } from '../../contexts/ChatContext';
-import { Message, MessageStatus } from '../../types/chat';
+import { Message } from '../../types/chat';
 import { CustomAssistantMessage } from './CustomAssistantMessage';
 import { StatusIndicator } from './StatusIndicator';
 import { markdownComponents } from './Markdown';
@@ -19,39 +17,13 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
   const endRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const params = useParams();
-  const chatId = params?.chatId as string | undefined;
   const locale = (params?.locale as string) || 'en';
 
-  const { patchMessage, appendMessages, setChats } = useChat();
-  const [resuming, setResuming] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'instant' });
   }, [messages, loading]);
-
-  const handleContinue = async (message: Message) => {
-    if (!chatId || resuming) return;
-    setResuming(message.id);
-    let buffer = message.content || '';
-
-    try {
-      await chatApi.resumeStream(
-        chatId,
-        (chunk: string) => {
-          buffer += chunk;
-          patchMessage(message.id, { content: buffer });
-        },
-        customData => appendMessages([customData]),
-        title => setChats(prev => prev.map(c => (c.id === chatId ? { ...c, title } : c))),
-      );
-      patchMessage(message.id, { status: MessageStatus.COMPLETED });
-    } catch (e) {
-      console.error('❌ Resume error', e);
-    } finally {
-      setResuming(null);
-    }
-  };
 
   const handleCopy = async (message: Message) => {
     const textToCopy = typeof message.content === 'string' ? message.content : JSON.stringify(message.content);
@@ -175,5 +147,7 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
     </div>
   );
 });
+
+MessageList.displayName = 'MessageList';
 
 export default MessageList;

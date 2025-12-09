@@ -19,7 +19,6 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  output: 'standalone',
   // Remove or comment out for Cloudflare deployment
   // compiler: {
   //   emotion: true,

@@ -16,7 +16,6 @@ interface CheckoutFormProps {
   createBooking: (hash: string, prebookId: string, guestData: GuestData) => Promise<BookingResponse>;
   onPaymentSuccess: (bookingReference: string) => void;
   onDetailsLock: () => void;
-  isDetailsLocked: boolean;
   resetTrigger: number;
   onBack: () => void;
 }
@@ -31,7 +30,6 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
   createBooking,
   onPaymentSuccess,
   onDetailsLock,
-  isDetailsLocked,
   resetTrigger,
   onBack,
 }) => {

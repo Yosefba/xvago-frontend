@@ -31,7 +31,10 @@ const HotelImageGallery = React.memo(({ hotel, isFavorite, onToggleFavorite }: H
   useEffect(() => {
     if (!emblaApi) return;
 
-    onSelect();
+    // Defer initial onSelect call to avoid synchronous setState in effect
+    requestAnimationFrame(() => {
+      onSelect();
+    });
     emblaApi.on('select', onSelect);
     emblaApi.on('reInit', onSelect);
 

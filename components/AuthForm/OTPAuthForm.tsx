@@ -65,12 +65,12 @@ export default function OTPAuthForm({ onSuccess }: OTPAuthFormProps = {}) {
         }
         handleSuccess();
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       const { message } = parseAxiosError(err);
 
       // Handle rate limiting or attempt tracking
-      if (err.response?.data?.attemptsLeft !== undefined) {
-        setAttemptsLeft(err.response.data.attemptsLeft);
+      if (err && typeof err === 'object' && 'response' in err && err.response && typeof err.response === 'object' && 'data' in err.response && err.response.data && typeof err.response.data === 'object' && 'attemptsLeft' in err.response.data) {
+        setAttemptsLeft(err.response.data.attemptsLeft as number);
       } else {
         setAttemptsLeft(prev => Math.max(0, prev - 1));
       }
@@ -112,7 +112,7 @@ export default function OTPAuthForm({ onSuccess }: OTPAuthFormProps = {}) {
   };
 
   /** ------------------- Google Sign-in ------------------- */
-  const handleGoogleSuccess = async (credentialResponse: any) => {
+  const handleGoogleSuccess = async (credentialResponse: { credential?: string }) => {
     const idToken = credentialResponse?.credential;
     if (!idToken) {
       enqueueSnackbar('Google did not return an ID token', { variant: 'error' });

@@ -4,7 +4,7 @@ import { useState, useCallback, useRef, memo } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { chatApi } from '../../lib/api/chat';
 import { useChat } from '../../contexts/ChatContext';
-import { MessageStatus } from '../../types/chat';
+import { MessageStatus, Message } from '../../types/chat';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAutocomplete } from '../../hooks/useAutocomplete';
 import { useVoiceRecorder } from '../../hooks/useVoiceRecorder';
@@ -29,7 +29,7 @@ export const MessageInput: React.FC = memo(() => {
   const { chatId, setChats, appendMessages, patchMessage, markChatAsFresh, markChatAsNotFresh, createAndSelectNewChat } = useChat();
 
   // Autocomplete hook with debouncing
-  const { suggestions, isLoading: autoLoading, clearSuggestions } = useAutocomplete(text);
+  const { suggestions, clearSuggestions } = useAutocomplete(text);
 
   // Voice recorder hook
   const { recordingState, startRecording, stopRecording, cancelRecording, recordingDuration, error: recordingError } = useVoiceRecorder();
@@ -137,7 +137,15 @@ export const MessageInput: React.FC = memo(() => {
             patchMessage(assistantId, { content: buffer });
           }
         },
-        customData => appendMessages([customData]),
+        customData => {
+          // Ensure customData has required Message fields
+          const message: Message = {
+            ...(customData as unknown as Message),
+            chatId: targetChatId,
+            status: (customData as unknown as Message).status || MessageStatus.COMPLETED,
+          };
+          appendMessages([message]);
+        },
         title => setChats(prev => prev.map(c => (c.id === targetChatId ? { ...c, title } : c))),
         (status: string, message?: string) => {
           // Update status indicator (only if content hasn't started streaming yet)
@@ -261,7 +269,15 @@ export const MessageInput: React.FC = memo(() => {
             }
           },
           // Handle custom data (hotel results, etc.)
-          customData => appendMessages([customData]),
+          customData => {
+            // Ensure customData has required Message fields
+            const message: Message = {
+              ...(customData as unknown as Message),
+              chatId: targetChatId,
+              status: (customData as unknown as Message).status || MessageStatus.COMPLETED,
+            };
+            appendMessages([message]);
+          },
           // Handle title
           title => setChats(prev => prev.map(c => (c.id === targetChatId ? { ...c, title } : c))),
           // Handle status updates

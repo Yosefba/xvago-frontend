@@ -71,7 +71,7 @@ export const RoomImage: React.FC<RoomImageProps> = React.memo(
     const [selectedIndex, setSelectedIndex] = useState(0);
     const [canScrollPrev, setCanScrollPrev] = useState(false);
     const [canScrollNext, setCanScrollNext] = useState(false);
-    const lightboxRef = useRef<any>(null);
+    const lightboxRef = useRef<{ destroy: () => void; openAt?: (index: number) => void } | null>(null);
     const galleryRef = useRef<HTMLDivElement>(null);
 
     // Memoize event handlers
@@ -103,7 +103,10 @@ export const RoomImage: React.FC<RoomImageProps> = React.memo(
     // Update carousel state on change
     useEffect(() => {
       if (!emblaApi) return;
-      onSelect();
+      // Defer initial onSelect call to avoid synchronous setState in effect
+      requestAnimationFrame(() => {
+        onSelect();
+      });
       emblaApi.on('select', onSelect);
       emblaApi.on('reInit', onSelect);
       return () => {
@@ -130,7 +133,20 @@ export const RoomImage: React.FC<RoomImageProps> = React.memo(
             description: `Image ${index + 1} of ${highResImages.length}`,
           }));
 
-          lightboxRef.current = (GLightbox as unknown as any)({
+          lightboxRef.current = (GLightbox as unknown as (options: {
+            elements: Array<{ href: string; type: string; alt: string; title: string; description: string }>;
+            touchNavigation: boolean;
+            loop: boolean;
+            autoplayVideos: boolean;
+            zoomable: boolean;
+            draggable: boolean;
+            dragToleranceX: number;
+            dragToleranceY: number;
+            preload: boolean;
+            closeButton: boolean;
+            closeOnOutsideClick: boolean;
+            svg: Record<string, string>;
+          }) => { destroy: () => void; openAt?: (index: number) => void })({
             elements,
             touchNavigation: true,
             loop: true,

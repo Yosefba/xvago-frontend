@@ -32,7 +32,7 @@ export const ResponsiveSidebar: React.FC<{
   try {
     const chatContext = useChat();
     selectedChat = chatContext.selectedChat;
-  } catch (e) {
+  } catch {
     // No ChatProvider, that's ok
   }
 

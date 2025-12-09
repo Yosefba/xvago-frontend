@@ -19,8 +19,9 @@ export function FavoritesList() {
       setError(null);
       const data = await getAllFavorites();
       setFavorites(data.favorites);
-    } catch (err: any) {
-      setError(err?.response?.data?.message || 'Failed to load favorites');
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { message?: string } } };
+      setError(error?.response?.data?.message || 'Failed to load favorites');
     } finally {
       setLoading(false);
     }

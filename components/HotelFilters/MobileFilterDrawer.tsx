@@ -31,19 +31,24 @@ interface MobileFilterDrawerProps {
 export const MobileFilterDrawer = memo(function MobileFilterDrawer({
   filters,
   availableFilters,
-  loadingFilters,
-  applyingFilters,
   activeFilterCount,
   hasFilters,
   onFilterChange,
   onClearFilters,
+  applyingFilters,
 }: MobileFilterDrawerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   // Ensure we're in the browser before rendering portal
+  // Use startTransition to avoid synchronous setState in effect
   useEffect(() => {
-    setMounted(true);
+    if (typeof window !== 'undefined') {
+      // Use requestAnimationFrame to defer state update
+      requestAnimationFrame(() => {
+        setMounted(true);
+      });
+    }
   }, []);
 
   const floatingButton = (
@@ -55,7 +60,7 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
       className={cn(
         'fixed right-4 bottom-4 z-[1300]',
         'h-14 w-14 rounded-full',
-        'border border-border bg-background/80 backdrop-blur-md',
+        'border-border bg-background/80 border backdrop-blur-md',
         'shadow-xs hover:shadow-md',
         'transition-all duration-200 ease-in-out',
         'hover:text-foreground',

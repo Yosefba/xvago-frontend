@@ -1,60 +1,55 @@
 'use client';
 
-import React, { useTransition, useEffect, useState } from 'react';
-import { useTranslations, useLocale } from 'next-intl';
-import { useRouter, usePathname } from '@/i18n/routing';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import React, { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 import { Moon, Sun, Monitor } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-type LanguageOption = 'en' | 'he';
+type GeneralTabProps = Record<string, never>;
 
-interface GeneralTabProps {
-  // No form props needed since language changes are applied immediately
+interface ThemeBadgeProps {
+  value: string;
+  label: string;
+  icon: React.ElementType;
+  theme: string | undefined;
+  setTheme: (value: string) => void;
 }
+
+const ThemeBadge: React.FC<ThemeBadgeProps> = ({ value, label, icon: Icon, theme, setTheme }) => {
+  const isActive = theme === value;
+  return (
+    <button
+      onClick={() => setTheme(value)}
+      className={cn(
+        'focus-visible:ring-ring flex flex-1 flex-col items-center justify-center gap-3 rounded-2xl border-2 p-4 transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+        isActive
+          ? 'border-primary bg-primary/5 text-primary'
+          : 'bg-secondary/50 hover:bg-secondary text-muted-foreground hover:text-foreground border-transparent',
+      )}
+      type="button"
+      aria-label={`Select ${label} theme`}
+      aria-pressed={isActive}
+    >
+      <Icon className={cn('h-8 w-8', isActive && 'fill-current')} />
+      <span className="text-sm font-semibold">{label}</span>
+    </button>
+  );
+};
 
 export const GeneralTab: React.FC<GeneralTabProps> = () => {
   const t = useTranslations();
-  const locale = useLocale();
-  const router = useRouter();
-  const pathname = usePathname();
-  const [isPending, startTransition] = useTransition();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
-  // Avoid hydration mismatch
+  // Avoid hydration mismatch - defer setState to avoid synchronous setState in effect
   useEffect(() => {
-    setMounted(true);
+    if (typeof window !== 'undefined') {
+      requestAnimationFrame(() => {
+        setMounted(true);
+      });
+    }
   }, []);
-
-  const handleLanguageChange = (newValue: string) => {
-    // Use next-intl's router to change locale via URL
-    startTransition(() => {
-      router.replace(pathname, { locale: newValue as LanguageOption });
-    });
-  };
-
-  const ThemeBadge = ({ value, label, icon: Icon }: { value: string; label: string; icon: React.ElementType }) => {
-    const isActive = theme === value;
-    return (
-      <button
-        onClick={() => setTheme(value)}
-        className={cn(
-          'focus-visible:ring-ring flex flex-1 flex-col items-center justify-center gap-3 rounded-2xl border-2 p-4 transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
-          isActive
-            ? 'border-primary bg-primary/5 text-primary'
-            : 'bg-secondary/50 hover:bg-secondary text-muted-foreground hover:text-foreground border-transparent',
-        )}
-        type="button"
-        aria-label={`Select ${label} theme`}
-        aria-pressed={isActive}
-      >
-        <Icon className={cn('h-8 w-8', isActive && 'fill-current')} />
-        <span className="text-sm font-semibold">{label}</span>
-      </button>
-    );
-  };
 
   return (
     <div className="text-foreground flex flex-col gap-6 px-2 py-2 text-sm leading-6">
@@ -75,9 +70,9 @@ export const GeneralTab: React.FC<GeneralTabProps> = () => {
         <span className="text-sm font-medium">{t('settings.theme')}</span>
         {mounted ? (
           <div className="flex w-full gap-3">
-            <ThemeBadge value="light" label={t('settings.themeLight')} icon={Sun} />
-            <ThemeBadge value="dark" label={t('settings.themeDark')} icon={Moon} />
-            <ThemeBadge value="system" label={t('settings.themeSystem')} icon={Monitor} />
+            <ThemeBadge value="light" label={t('settings.themeLight')} icon={Sun} theme={theme} setTheme={setTheme} />
+            <ThemeBadge value="dark" label={t('settings.themeDark')} icon={Moon} theme={theme} setTheme={setTheme} />
+            <ThemeBadge value="system" label={t('settings.themeSystem')} icon={Monitor} theme={theme} setTheme={setTheme} />
           </div>
         ) : (
           <div className="bg-muted/20 h-[104px] w-full animate-pulse rounded-2xl" />

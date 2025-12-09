@@ -180,14 +180,17 @@ export const useHotelSearch = () => {
           setOptions([]);
           setError('Failed to fetch suggestions');
         }
-      } catch (err: any) {
-        if (err.name === 'AbortError' || err.name === 'CanceledError') {
+      } catch (err: unknown) {
+        if (err instanceof Error && (err.name === 'AbortError' || err.name === 'CanceledError')) {
           // Request was cancelled, don't show error
           return;
         }
         console.error('Error fetching suggestions:', err);
         setOptions([]);
-        setError(err.response?.data?.message || 'Failed to fetch suggestions. Please try again.');
+        const errorMessage = err && typeof err === 'object' && 'response' in err && err.response && typeof err.response === 'object' && 'data' in err.response && err.response.data && typeof err.response.data === 'object' && 'message' in err.response.data && typeof err.response.data.message === 'string'
+          ? err.response.data.message
+          : 'Failed to fetch suggestions. Please try again.';
+        setError(errorMessage);
       } finally {
         setLoading(false);
       }

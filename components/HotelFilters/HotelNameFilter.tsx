@@ -11,11 +11,6 @@ interface HotelNameFilterProps {
 export const HotelNameFilter = memo(function HotelNameFilter({ filters, onFilterChange }: HotelNameFilterProps) {
   const [localValue, setLocalValue] = useState(filters.hotelName || '');
 
-  // Sync local state with filter changes from outside
-  useEffect(() => {
-    setLocalValue(filters.hotelName || '');
-  }, [filters.hotelName]);
-
   // Debounce filter changes
   useEffect(() => {
     const timer = setTimeout(() => {

@@ -29,8 +29,6 @@ export const CompactSearchButton: React.FC<CompactSearchButtonProps> = ({ onClic
     return `${totalGuests} ${guestText}`;
   };
 
-  const hasCompleteSearch = selectedDestination && dateRange.checkIn && dateRange.checkOut;
-
   return (
     <div
       onClick={onClick}

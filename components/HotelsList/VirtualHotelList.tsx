@@ -246,7 +246,7 @@ export const VirtualHotelList = memo(function VirtualHotelList({
         router.push(url);
       }
     },
-    [router, saveScrollState, searchId, onHotelClick, buildQuerySuffix],
+    [router, saveScrollState, searchId, onHotelClick, buildQuerySuffix, hotels],
   );
 
   // Reset scroll state when dialog closes

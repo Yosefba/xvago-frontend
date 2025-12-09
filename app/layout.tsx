@@ -22,8 +22,8 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   // Derive locale on the server to set correct lang/dir on <html>
-  const locale = await getLocale();
-  const dir = rtlLocales.includes(locale as any) ? 'rtl' : 'ltr';
+  const locale = await getLocale() as 'en' | 'he';
+  const dir = rtlLocales.includes(locale) ? 'rtl' : 'ltr';
 
   return (
     <html lang={locale} dir={dir} suppressHydrationWarning>

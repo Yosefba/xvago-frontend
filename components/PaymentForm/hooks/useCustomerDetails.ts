@@ -37,13 +37,16 @@ export const useCustomerDetails = (): UseCustomerDetailsReturn => {
   // Autofill form with user details when user is logged in
   useEffect(() => {
     if (user) {
-      setCustomerDetails(prev => ({
-        ...prev,
-        firstName: user.firstName || prev.firstName,
-        lastName: user.lastName || prev.lastName,
-        email: user.email || prev.email,
-        phone: user.phone || prev.phone,
-      }));
+      // Defer setState to avoid synchronous setState in effect
+      requestAnimationFrame(() => {
+        setCustomerDetails(prev => ({
+          ...prev,
+          firstName: user.firstName || prev.firstName,
+          lastName: user.lastName || prev.lastName,
+          email: user.email || prev.email,
+          phone: user.phone || prev.phone,
+        }));
+      });
     }
   }, [user]);
 

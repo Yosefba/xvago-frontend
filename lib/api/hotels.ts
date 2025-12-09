@@ -163,7 +163,7 @@ export interface HotelPageDto {
   metapolicies?: ProcessedMetapolicies;
 
   /** Additional information about the hotel */
-  extraInfo?: any;
+  extraInfo?: Record<string, unknown>;
 
   /** Points of interest near the hotel, grouped by type */
   pointsOfInterest?: Record<string, PoiItem[]>;

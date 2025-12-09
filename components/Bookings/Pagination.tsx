@@ -55,10 +55,10 @@ export function Pagination({ current, total, onChange }: PaginationProps) {
     return () => media.removeEventListener('change', handler);
   }, []);
 
-  if (total <= 1) return null;
-
   const siblingCount = isMobile ? 0 : 1;
   const pages = useMemo(() => buildPages(current, total, siblingCount), [current, total, siblingCount]);
+
+  if (total <= 1) return null;
 
   const goToPage = (page: number) => {
     if (page === current || page < 1 || page > total) return;

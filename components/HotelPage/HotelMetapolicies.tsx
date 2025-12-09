@@ -53,7 +53,7 @@ interface ProcessedMetapolicies {
 
 interface HotelMetapoliciesProps {
   metapolicies: ProcessedMetapolicies;
-  extraInfo?: any;
+  extraInfo?: string | Record<string, unknown>;
 }
 
 const INITIAL_GROUPS_TO_SHOW = 3;
@@ -61,12 +61,11 @@ const INITIAL_GROUPS_TO_SHOW = 3;
 const HotelMetapolicies: React.FC<HotelMetapoliciesProps> = ({ metapolicies, extraInfo }) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
-  if (!metapolicies?.hasAnyPolicies || !metapolicies.policies?.length) {
-    return null;
-  }
-
-  // Group policies by type
+  // Group policies by type - moved before early return to avoid conditional hook
   const groupedPolicies = useMemo(() => {
+    if (!metapolicies?.hasAnyPolicies || !metapolicies.policies?.length) {
+      return [];
+    }
     const groups = new Map<string, string[]>();
 
     metapolicies.policies.forEach(policy => {
@@ -79,7 +78,11 @@ const HotelMetapolicies: React.FC<HotelMetapoliciesProps> = ({ metapolicies, ext
       type,
       descriptions,
     }));
-  }, [metapolicies.policies]);
+  }, [metapolicies?.hasAnyPolicies, metapolicies.policies]);
+
+  if (!metapolicies?.hasAnyPolicies || !metapolicies.policies?.length) {
+    return null;
+  }
 
   const totalGroups = groupedPolicies.length;
   const shouldShowExpandButton = totalGroups > INITIAL_GROUPS_TO_SHOW;

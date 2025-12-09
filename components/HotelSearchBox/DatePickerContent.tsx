@@ -38,12 +38,22 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
   }, []);
 
   useEffect(() => {
-    setCheckIn(controlledCheckIn ?? null);
-  }, [controlledCheckIn]);
+    // Only update if value actually changed to avoid unnecessary updates
+    if (checkIn !== controlledCheckIn) {
+      requestAnimationFrame(() => {
+        setCheckIn(controlledCheckIn ?? null);
+      });
+    }
+  }, [controlledCheckIn, checkIn]);
 
   useEffect(() => {
-    setCheckOut(controlledCheckOut ?? null);
-  }, [controlledCheckOut]);
+    // Only update if value actually changed to avoid unnecessary updates
+    if (checkOut !== controlledCheckOut) {
+      requestAnimationFrame(() => {
+        setCheckOut(controlledCheckOut ?? null);
+      });
+    }
+  }, [controlledCheckOut, checkOut]);
 
   const emitChange = useCallback(
     (nextCheckIn: Date | null, nextCheckOut: Date | null) => {

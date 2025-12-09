@@ -39,7 +39,7 @@ export default function NameStep({ email, onSubmit, isSubmitting }: NameStepProp
       <div className="space-y-2 text-center">
         <h2 className="text-2xl font-semibold text-foreground">Complete your profile</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          You're almost there! Let us know your name to finish setting up your account.
+          You&apos;re almost there! Let us know your name to finish setting up your account.
         </p>
       </div>
 

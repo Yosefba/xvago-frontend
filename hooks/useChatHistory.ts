@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useCallback, useRef, useState } from 'react';
+import { useEffect, useCallback, useRef, useState, RefObject } from 'react';
 import { useChat } from '../contexts/ChatContext';
 import { chatApi } from '../lib/api/chat';
 
@@ -14,7 +14,8 @@ const PAGE_LIMIT = 30;
  *   – keeps the scroll position stable when we prepend,
  *   – returns a stable sentinel ref for the IntersectionObserver.
  */
-export const useChatHistory = (listEl: HTMLUListElement | null) => {
+export const useChatHistory = (listRef: RefObject<HTMLElement | null>) => {
+  const listEl = listRef.current;
   const { selectedChat, appendMessages, prependMessages, resetMessages, setLoadingHistory, loadingHistory, isFresh } = useChat();
 
   const pageRef = useRef(1); // 1‑based page counter

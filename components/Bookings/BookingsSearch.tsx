@@ -28,11 +28,11 @@ export function BookingsSearch({ onSearch }: BookingsSearchProps) {
   const [isFocused, setIsFocused] = useState(false);
   const debouncedQuery = useDebounce(query, 400);
 
-  const memoizedOnSearch = useCallback(onSearch, []);
+  const memoizedOnSearch = useCallback(() => onSearch(debouncedQuery), [onSearch, debouncedQuery]);
 
   useEffect(() => {
-    memoizedOnSearch(debouncedQuery);
-  }, [debouncedQuery, memoizedOnSearch]);
+    memoizedOnSearch();
+  }, [memoizedOnSearch]);
 
   const handleClear = () => {
     setQuery('');

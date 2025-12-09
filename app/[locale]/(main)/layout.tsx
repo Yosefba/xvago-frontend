@@ -7,7 +7,7 @@ import { useMediaQuery } from '../../../hooks/useMediaQuery';
 
 interface MainLayoutProps {
   children: React.ReactNode;
-  hotel?: React.ReactNode;
+  hotel: React.ReactNode;
 }
 
 export default function MainLayout({ children, hotel }: MainLayoutProps) {
@@ -20,7 +20,9 @@ export default function MainLayout({ children, hotel }: MainLayoutProps) {
 
   // Prevent hydration mismatch by only applying margin after mount
   useEffect(() => {
-    setMounted(true);
+    // Use setTimeout to avoid setState during render
+    const timer = setTimeout(() => setMounted(true), 0);
+    return () => clearTimeout(timer);
   }, []);
 
   // Only apply margin after component is mounted and not on mobile

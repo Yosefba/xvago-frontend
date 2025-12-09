@@ -13,6 +13,7 @@ import { FullScreenSearchDialog } from './FullScreenSearchDialog';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { SearchOption } from '@/types/search';
 
 interface SearchPreviewWidgetProps {
   size?: 'large' | 'medium' | 'compact' | 'mobile-compact';
@@ -26,8 +27,9 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
   const [pillStyle, setPillStyle] = useState<React.CSSProperties>({});
   const [dropdownOffset, setDropdownOffset] = useState<number>(0);
   const [dropdownPosition, setDropdownPosition] = useState<{ top: number; left: number; width: number }>({ top: 0, left: 0, width: 0 });
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [drawerType, setDrawerType] = useState<'date' | 'occupancy' | null>(null);
+  const [anchorWidth, setAnchorWidth] = useState<number>(0);
+  const [, setDrawerOpen] = useState(false);
+  const [, setDrawerType] = useState<'date' | 'occupancy' | null>(null);
   const [fullScreenDialogOpen, setFullScreenDialogOpen] = useState(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -73,6 +75,7 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
           left: containerRect.left + containerRect.width / 2,
           width: containerRect.width,
         });
+        setAnchorWidth(anchorRef.current.offsetWidth);
       }
     } else {
       setPillStyle(prev => ({ ...prev, opacity: 0 }));
@@ -81,7 +84,7 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
 
   // Handle option selection from search results
   const handleOptionClick = useCallback(
-    (option: any) => {
+    (option: SearchOption) => {
       // Save to recent searches
       saveToRecentSearches(option);
 
@@ -420,7 +423,7 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
                 top: `${dropdownPosition.top}px`,
                 left: `${dropdownPosition.left}px`,
                 transform: `translateX(calc(-50% + ${dropdownOffset}px - ${
-                  anchorRef.current?.offsetWidth ? anchorRef.current.offsetWidth / 2 : 0
+                  anchorWidth ? anchorWidth / 2 : 0
                 }px))`,
                 width: dropdownWidth,
                 minWidth: dropdownMinWidth,

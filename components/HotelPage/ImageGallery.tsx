@@ -77,7 +77,10 @@ const ImageWithLoading = memo(({ src, srcSet, alt, loading = 'lazy', onLoad }: I
   // Handle already-cached images where onLoad may not fire
   useEffect(() => {
     if (imgRef.current && imgRef.current.complete && imgRef.current.naturalWidth > 0) {
-      handleLoad();
+      // Defer to avoid synchronous setState in effect
+      requestAnimationFrame(() => {
+        handleLoad();
+      });
     }
   }, [handleLoad]);
 
@@ -111,7 +114,7 @@ interface ImageGalleryProps {
 }
 
 const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGalleryProps) => {
-  const lightboxRef = useRef<any>(null);
+  const lightboxRef = useRef<{ destroy: () => void; on: (event: string, callback: () => void) => void; elements?: unknown[]; insertSlide: (slide: unknown) => void; openAt?: (index: number) => void } | null>(null);
   const galleryContainerRef = useRef<HTMLDivElement>(null);
   const { isFavorite, toggleFavorite } = useFavorites();
   const [isMobile, setIsMobile] = useState(false);
@@ -150,7 +153,6 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGa
   const remainingPhotosDesktop = images.length - 7;
   const remainingPhotosMobile = images.length - 1;
   const remainingPhotos = isMobile ? remainingPhotosMobile : remainingPhotosDesktop;
-  const visibleImagesCount = isMobile ? 1 : 7;
 
   // Store images in ref to avoid unnecessary re-initialization
   const imagesDataRef = useRef({ highResImages, hotelName, totalImages: images.length });
@@ -173,7 +175,7 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGa
 
         if (!isMounted) return;
 
-        lightboxRef.current = GLightbox({
+        const lightboxInstance = GLightbox({
           selector: '.glightbox-gallery',
           touchNavigation: true,
           loop: true,
@@ -190,7 +192,9 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGa
             next: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>',
             prev: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>',
           },
-        });
+        }) as { destroy: () => void; on: (event: string, callback: () => void) => void; elements?: unknown[]; insertSlide: (slide: unknown) => void; openAt?: (index: number) => void };
+        
+        lightboxRef.current = lightboxInstance;
 
         // Add event listener for dynamic image injection
         if (lightboxRef.current) {

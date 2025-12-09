@@ -37,8 +37,9 @@ export function CancellationModal({ booking, onClose, onSuccess }: CancellationM
         onSuccess();
         onClose();
       }, 2000);
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.error || err.message || 'Failed to cancel booking. Please contact support.';
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { error?: string } }; message?: string };
+      const errorMessage = error.response?.data?.error || error.message || 'Failed to cancel booking. Please contact support.';
       setError(errorMessage);
     } finally {
       setIsProcessing(false);

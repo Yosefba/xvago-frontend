@@ -1,5 +1,5 @@
 'use client';
-import { MessageCirclePlus, MoreVertical, Trash2, Edit3, Pin, PinOff, XCircle, X } from 'lucide-react';
+import { MessageCirclePlus, MoreVertical, Trash2, Edit3, Pin, PinOff, X } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -169,7 +169,6 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
         onClick={handleChatRowClick}
         onKeyDown={handleChatRowKeyDown}
         onContextMenu={e => handleOpenMenu(e, chat?.id)}
-        aria-selected={isSelected}
         className={`group hover:bg-accent focus-visible:ring-ring relative flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none ${isSelected ? 'bg-accent' : ''} `}
       >
         {/* Text ------------------------------------------------------ */}

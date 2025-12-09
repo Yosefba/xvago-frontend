@@ -21,7 +21,7 @@ export const ExpressCheckout: React.FC<ExpressCheckoutProps> = ({ customerDetail
   const [error, setError] = useState<string | null>(null);
   const [isExpressCheckoutReady, setIsExpressCheckoutReady] = useState(false);
 
-  const handleConfirm = async (event: any) => {
+  const handleConfirm = async () => {
     if (!stripe || !elements) {
       return;
     }
@@ -62,9 +62,9 @@ export const ExpressCheckout: React.FC<ExpressCheckoutProps> = ({ customerDetail
     }
   };
 
-  const handleReady = (event: any) => {
+  const handleReady = (event: { availablePaymentMethods?: unknown }) => {
     // Express checkout element is ready and available
-    setIsExpressCheckoutReady(event.availablePaymentMethods);
+    setIsExpressCheckoutReady(!!event.availablePaymentMethods);
   };
 
   return (

@@ -9,8 +9,10 @@ export default function MyBookingsPage() {
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    setIsLoaded(true);
+    // Use setTimeout to avoid setState during render
+    const timer = setTimeout(() => setIsLoaded(true), 0);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    return () => clearTimeout(timer);
   }, []);
 
   if (!isLoaded) {

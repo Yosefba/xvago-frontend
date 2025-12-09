@@ -17,13 +17,17 @@ export default function OTPInput({ value, onChange, length = 6, disabled = false
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   useEffect(() => {
-    const newOtp = value.split('').concat(Array(length).fill('')).slice(0, length);
-    setOtp(newOtp);
+    // Use setTimeout to avoid setState during render
+    const timer = setTimeout(() => {
+      const newOtp = value.split('').concat(Array(length).fill('')).slice(0, length);
+      setOtp(newOtp);
 
-    // Focus on first input when value is cleared (becomes empty)
-    if (value === '' && !disabled && inputRefs.current[0]) {
-      inputRefs.current[0].focus();
-    }
+      // Focus on first input when value is cleared (becomes empty)
+      if (value === '' && !disabled && inputRefs.current[0]) {
+        inputRefs.current[0].focus();
+      }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [value, length, disabled]);
 
   useEffect(() => {

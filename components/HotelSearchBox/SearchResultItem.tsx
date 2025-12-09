@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { History, Hotel, MapPin } from 'lucide-react';
+import { Hotel, MapPin } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { SearchOption } from './types';
 import { cn } from '@/lib/utils';
@@ -12,7 +12,7 @@ interface SearchResultItemProps {
   isRecent?: boolean;
 }
 
-export const SearchResultItem: React.FC<SearchResultItemProps> = ({ option, onClick, isRecent = false }) => {
+export const SearchResultItem: React.FC<SearchResultItemProps> = ({ option, onClick }) => {
   const isHotel = option.type === 'hotel';
 
   return (

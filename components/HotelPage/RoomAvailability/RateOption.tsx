@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Bed, Utensils, Shield, Clock, AlertCircle, HelpCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
@@ -41,10 +41,7 @@ const BedQuestionIcon: React.FC<{ size?: 'small' | 'default' | 'large' }> = ({ s
 };
 
 export const RateOption: React.FC<RateOptionProps> = React.memo(
-  ({ bedding, showMeal, noChildMeal, allotment, freeCancellation, cancellationPolicy, price, onBook, isDisabled, index = 0 }) => {
-    const [isHovered, setIsHovered] = useState(false);
-    const isLowAvailability = allotment <= 3;
-    const isVeryLowAvailability = allotment <= 2;
+  ({ bedding, showMeal, noChildMeal, freeCancellation, cancellationPolicy, price, onBook, isDisabled, index = 0 }) => {
 
     return (
       <motion.div
@@ -53,8 +50,6 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
         transition={{ duration: 0.4, delay: index * 0.05, ease: [0.22, 0.61, 0.36, 1] }}
       >
         <div
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
           className="border-border bg-card relative grid grid-cols-1 gap-5 overflow-hidden rounded-2xl border p-5 transition-all duration-300 ease-[cubic-bezier(0.22,0.61,0.36,1)] sm:grid-cols-[1fr_auto] sm:gap-6 md:p-6"
         >
           {/* Left: Details */}

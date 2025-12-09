@@ -174,7 +174,7 @@ export default function CodeStep({ email, onSubmit, onResend, onBack, isSubmitti
           <p className="text-sm text-muted-foreground">Resend code in {countdown}s</p>
         )}
 
-        <p className="text-xs text-muted-foreground">Didn't receive it? Check your spam folder</p>
+        <p className="text-xs text-muted-foreground">Didn&apos;t receive it? Check your spam folder</p>
       </div>
     </form>
   );

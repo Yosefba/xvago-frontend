@@ -71,7 +71,7 @@ export const chatApi = {
     chatId: string,
     content: string,
     onChunk: (delta: string) => void,
-    onCustomData: (customData: any) => void,
+    onCustomData: (customData: Record<string, unknown>) => void,
     onTitle: (title: string) => void,
     onStatus?: (status: string, message?: string) => void,
     signal?: AbortSignal,
@@ -130,7 +130,7 @@ export const chatApi = {
               throw new Error(parsed.errorMessage ?? 'Streaming error');
             case 'message':
               if (parsed.message) {
-                onCustomData(parsed.message);
+                onCustomData(parsed.message as unknown as Record<string, unknown>);
               }
               break;
             case 'title':
@@ -161,8 +161,8 @@ export const chatApi = {
 
   // 3️⃣ Get whole history (JSON array)
   async getHistory(chatId: string): Promise<Message[]> {
-    const { data } = await http.get<Message[]>(`/chats/${chatId}/history`);
-    return (data as any).history;
+    const { data } = await http.get<{ history: Message[] }>(`/chats/${chatId}/history`);
+    return data.history;
   },
 
   // 4️⃣ Paginated messages (page starts at 1)
@@ -177,10 +177,10 @@ export const chatApi = {
     page = 1,
     limit = 30,
   ): Promise<Chat[]> {
-    const { data } = await http.get<Chat[]>('/users/chats', {
+    const { data } = await http.get<{ chats: Chat[] }>('/users/chats', {
       params: { page, limit },
     });
-    return (data as any).chats;
+    return data.chats;
   },
 
   // 6️⃣ Cancel an ongoing stream
@@ -203,7 +203,7 @@ export const chatApi = {
   async resumeStream(
     chatId: string,
     onChunk: (delta: string) => void,
-    onCustomData: (customData: any) => void,
+    onCustomData: (customData: Record<string, unknown>) => void,
     onTitle: (title: string) => void,
     onStatus?: (status: string, message?: string) => void,
     signal?: AbortSignal,
@@ -262,7 +262,7 @@ export const chatApi = {
               throw new Error(parsed.errorMessage ?? 'Streaming error');
             case 'message':
               if (parsed.message) {
-                onCustomData(parsed.message);
+                onCustomData(parsed.message as unknown as Record<string, unknown>);
               }
               break;
             case 'title':
@@ -319,7 +319,7 @@ export const chatApi = {
     audioFile: File,
     onTranscription: (text: string) => void,
     onChunk: (delta: string) => void,
-    onCustomData: (customData: any) => void,
+    onCustomData: (customData: Record<string, unknown>) => void,
     onTitle: (title: string) => void,
     onStatus?: (status: string, message?: string) => void,
     signal?: AbortSignal,
@@ -382,7 +382,7 @@ export const chatApi = {
               throw new Error(parsed.errorMessage ?? 'Streaming error');
             case 'message':
               if (parsed.message) {
-                onCustomData(parsed.message);
+                onCustomData(parsed.message as unknown as Record<string, unknown>);
               }
               break;
             case 'title':

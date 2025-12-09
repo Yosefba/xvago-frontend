@@ -13,6 +13,7 @@ import { useHotelSearch, SearchResults } from '../HotelSearchBox';
 import { DatePickerContent } from '../HotelSearchBox/DatePickerContent';
 import { OccupancyPickerContent } from '../HotelSearchBox/OccupancyPickerContent';
 import { AnimatePresence, motion } from 'framer-motion';
+import { SearchOption } from '@/types/search';
 
 interface FullScreenSearchDialogProps {
   open: boolean;
@@ -68,7 +69,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ 
 
   // Handle option selection from search results
   const handleOptionClick = useCallback(
-    (option: any) => {
+    (option: SearchOption) => {
       saveToRecentSearches(option);
       setSelectedDestination(option);
       setInputValue(option.name);

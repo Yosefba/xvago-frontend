@@ -36,12 +36,11 @@ const FilterSkeleton = () => (
 export const FilterSidebar = memo(function FilterSidebar({
   filters,
   availableFilters,
-  loadingFilters,
-  applyingFilters,
   activeFilterCount,
   hasFilters,
   onFilterChange,
   onClearFilters,
+  loadingFilters,
 }: FilterSidebarProps) {
   return (
     <div className="scrollable-thin relative h-full w-[280px] min-w-[280px] overflow-y-auto border-r p-6">

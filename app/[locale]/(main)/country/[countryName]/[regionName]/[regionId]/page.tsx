@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Loader2, TriangleAlert } from 'lucide-react';
@@ -71,7 +71,6 @@ const parseOccupancy = (raw: string | null): RoomOccupancyConfig | null => {
 export default function RegionSearchPage() {
   const params = useParams();
   const searchParams = useSearchParams();
-  const countryName = params?.countryName as string;
   const regionName = params?.regionName as string;
   const regionId = params?.regionId as string;
 
@@ -88,7 +87,6 @@ export default function RegionSearchPage() {
   // Use the region search hook for all state management
   const {
     allHotels,
-    totalHotels,
     loading,
     loadingMore,
     error,
@@ -112,24 +110,6 @@ export default function RegionSearchPage() {
     checkOut: checkOut || '',
     guests: occupancy,
   });
-
-  // Calculate number of nights
-  const calculateNights = useCallback((): number => {
-    if (!checkIn || !checkOut) return 1;
-
-    const checkInDate = new Date(checkIn);
-    const checkOutDate = new Date(checkOut);
-    const diffTime = Math.abs(checkOutDate.getTime() - checkInDate.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    return diffDays || 1;
-  }, [checkIn, checkOut]);
-
-  // Calculate total guests
-  const getTotalGuests = useCallback((): number => {
-    return occupancy.reduce((total, room) => {
-      return total + room.adults + room.children.length;
-    }, 0);
-  }, [occupancy]);
 
   // Loading state
   if (loading) {

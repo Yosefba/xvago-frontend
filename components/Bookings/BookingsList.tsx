@@ -23,7 +23,7 @@ export function BookingsList() {
   const [filter, setFilter] = useState<FilterType>('all');
   const [page, setPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
-  const { bookings, pagination, summary, loading, error, refetch } = useBookings(
+  const { bookings, pagination, loading, error, refetch } = useBookings(
     filter === 'past' ? 'past' : filter === 'upcoming' ? 'upcoming' : 'all',
     page,
     searchQuery,

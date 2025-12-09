@@ -1,4 +1,4 @@
-import { memo, useState, useEffect, useMemo } from 'react';
+import { memo, useState, useEffect, useMemo, useRef } from 'react';
 import { Slider } from '@/components/ui/slider';
 import { Input } from '@/components/ui/input';
 import { HotelFilters } from '@/types/searchResultDto';
@@ -16,8 +16,24 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({ filters, minPri
   const [localRange, setLocalRange] = useState<number[]>([Number(filters.minPrice) || minPrice, Number(filters.maxPrice) || maxPrice]);
 
   // Sync local state with filter changes from outside
+  // Use a ref to track previous values and only update when they actually change
+  const prevFiltersRef = useRef({ minPrice: filters.minPrice, maxPrice: filters.maxPrice });
+  
   useEffect(() => {
-    setLocalRange([Number(filters.minPrice) || minPrice, Number(filters.maxPrice) || maxPrice]);
+    const newMin = Number(filters.minPrice) || minPrice;
+    const newMax = Number(filters.maxPrice) || maxPrice;
+    
+    // Only update if values actually changed
+    if (
+      prevFiltersRef.current.minPrice !== filters.minPrice ||
+      prevFiltersRef.current.maxPrice !== filters.maxPrice
+    ) {
+      prevFiltersRef.current = { minPrice: filters.minPrice, maxPrice: filters.maxPrice };
+      // Use startTransition or defer the update
+      requestAnimationFrame(() => {
+        setLocalRange([newMin, newMax]);
+      });
+    }
   }, [filters.minPrice, filters.maxPrice, minPrice, maxPrice]);
 
   // Debounced filter update

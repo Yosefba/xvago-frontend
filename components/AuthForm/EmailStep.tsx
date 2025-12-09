@@ -38,7 +38,7 @@ export default function EmailStep({ onSubmit, isSubmitting }: EmailStepProps) {
       <div className="space-y-2 text-center">
         <h2 className="text-2xl font-semibold text-foreground">Welcome</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Enter your email to get started. We'll send you a secure code to sign in.
+          Enter your email to get started. We&apos;ll send you a secure code to sign in.
         </p>
       </div>
 
