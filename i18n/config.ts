@@ -15,7 +15,7 @@ export const rtlLocales: Locale[] = ['he'];
  */
 export default getRequestConfig(async ({ locale }) => {
   // Fallback to default locale if invalid
-  const validLocale = locales.includes(locale as Locale) ? locale : defaultLocale;
+  const validLocale: Locale = locales.includes(locale as Locale) ? (locale as Locale) : defaultLocale;
 
   return {
     locale: validLocale,
