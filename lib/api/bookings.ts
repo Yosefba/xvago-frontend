@@ -126,7 +126,7 @@ export interface VoucherResponse {
 }
 
 export async function downloadReceipt(bookingReference: string): Promise<Blob> {
-  const { data } = await http.get(`/bookings/${bookingReference}/receipt`, {
+  const { data }: { data: Blob } = await http.get<Blob>(`/bookings/${bookingReference}/receipt`, {
     responseType: 'blob',
   });
   return data;
