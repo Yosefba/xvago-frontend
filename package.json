@@ -8,8 +8,8 @@
     "start": "next start -p 3001",
     "lint": "eslint",
     "pages:build": "npx @opennextjs/cloudflare",
-    "preview": "npx @opennextjs/cloudflare && wrangler pages dev .worker-next --compatibility-flag=nodejs_compat",
-    "deploy": "npx @opennextjs/cloudflare && wrangler pages deploy .worker-next",
+    "preview": "npx @opennextjs/cloudflare && wrangler pages dev .open-next --compatibility-flag=nodejs_compat",
+    "deploy": "npx @opennextjs/cloudflare && wrangler pages deploy .open-next",
     "cf:dev": "wrangler pages dev .open-next --compatibility-flag=nodejs_compat"
   },
   "dependencies": {
