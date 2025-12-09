@@ -1,32 +1,91 @@
 // lib/api/client.ts
-import axios from 'axios';
+/**
+ * Lightweight fetch-based client that works in Cloudflare Workers and browsers.
+ * Mimics the small subset of axios used across the app (defaults + get/post/delete).
+ */
 
-const API_BASE = `${process.env.NEXT_PUBLIC_API_URL}/api`;
+type ResponseType = 'json' | 'blob';
 
-export const http = axios.create({
+type RequestConfig = {
+  params?: Record<string, string | number | boolean | null | undefined>;
+  headers?: Record<string, string>;
+  responseType?: ResponseType;
+};
+
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ? `${process.env.NEXT_PUBLIC_API_URL}/api` : 'http://localhost/api';
+
+const defaults = {
   baseURL: API_BASE,
-  timeout: 30_000,
-  withCredentials: true, // crucial for HttpOnly cookies / CSRF
-});
+  headers: {
+    common: {} as Record<string, string>,
+  },
+};
 
-// Interceptor to attach JWT token from cookies (handled automatically by browser)
-// or from custom headers if needed
-http.interceptors.request.use((cfg) => {
-  // X-XSRF-Token header is automatically added by axios when withCredentials is true
-  // The JWT token will be sent via HttpOnly cookie automatically
-  cfg.withCredentials = true;
-  return cfg;
-});
+const buildUrl = (path: string, params?: RequestConfig['params']) => {
+  const base = defaults.baseURL.replace(/\/+$/, '');
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const url = new URL(`${base}${normalizedPath}`);
 
-// Optional: Add response interceptor for error handling
-http.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    // Handle 401 errors globally if needed
-    if (error.response?.status === 401) {
-      // Could trigger logout or redirect to login
-      console.warn('Unauthorized request');
-    }
-    return Promise.reject(error);
+  if (params) {
+    Object.entries(params).forEach(([key, value]) => {
+      if (value === undefined || value === null) return;
+      url.searchParams.append(key, String(value));
+    });
   }
-);
+
+  return url.toString();
+};
+
+async function request<T>(method: string, url: string, body?: unknown, config?: RequestConfig) {
+  const headers: Record<string, string> = {
+    ...defaults.headers.common,
+    ...(config?.headers ?? {}),
+  };
+
+  const init: RequestInit = {
+    method,
+    credentials: 'include',
+    headers,
+  };
+
+  if (body !== undefined && body !== null) {
+    const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
+    const isBlob = typeof Blob !== 'undefined' && body instanceof Blob;
+
+    if (!isFormData && !isBlob && typeof body === 'object') {
+      headers['Content-Type'] = headers['Content-Type'] ?? 'application/json';
+      init.body = JSON.stringify(body);
+    } else {
+      init.body = body as BodyInit;
+    }
+  }
+
+  const target = buildUrl(url, config?.params);
+  const res = await fetch(target, init);
+
+  if (!res.ok) {
+    const message = await res.text().catch(() => res.statusText);
+    throw new Error(`Request failed (${res.status}): ${message}`);
+  }
+
+  let data: unknown;
+  const responseType = config?.responseType ?? 'json';
+
+  if (responseType === 'blob') {
+    data = await res.blob();
+  } else if (res.status === 204) {
+    data = null;
+  } else {
+    const isJson = res.headers.get('content-type')?.includes('application/json');
+    data = isJson ? await res.json() : await res.text();
+  }
+
+  return { data: data as T, status: res.status };
+}
+
+export const http = {
+  defaults,
+  get: <T>(url: string, config?: RequestConfig) => request<T>('GET', url, undefined, config),
+  post: <T>(url: string, body?: unknown, config?: RequestConfig) => request<T>('POST', url, body, config),
+  delete: <T>(url: string, config?: RequestConfig) => request<T>('DELETE', url, undefined, config),
+};
