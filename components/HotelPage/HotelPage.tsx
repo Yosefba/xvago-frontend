@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useRef } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { getHotelPage, getRoomAvailability, HotelPageDto } from '@/lib/api/hotels';
 import { RoomAvailabilityDto } from '@/types/RoomAvailabilityDto';
 import { RoomOccupancyConfig } from '@/types/general';
@@ -33,7 +33,6 @@ interface HotelPageProps {
  * Can be used in Next.js pages or within dialogs/modals
  */
 export default function HotelPage({ hotelId, checkIn, checkOut, guests, searchId, onBook, initialHotel, initialRooms }: HotelPageProps) {
-  const searchParams = useSearchParams();
   const router = useRouter();
   const hid = typeof hotelId === 'string' ? Number(hotelId) : hotelId;
 
@@ -91,7 +90,7 @@ export default function HotelPage({ hotelId, checkIn, checkOut, guests, searchId
       checkin: checkIn,
       checkout: checkOut,
       guests: guestsConfig,
-      searchId: searchId || searchParams?.get('searchId') || undefined,
+      searchId: searchId || undefined,
     })
       .then(data => {
         if (abort) return;
@@ -103,7 +102,7 @@ export default function HotelPage({ hotelId, checkIn, checkOut, guests, searchId
     return () => {
       abort = true;
     };
-  }, [hid, checkIn, checkOut, guests, searchId, searchParams, initialRooms]);
+  }, [hid, checkIn, checkOut, guests, searchId, initialRooms]);
 
   const getLowestPrice = (): number | null => {
     if (!roomsData?.roomsAvailable || roomsData.roomsAvailable.length === 0) return null;
