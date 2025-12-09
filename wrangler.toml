@@ -1,5 +1,11 @@
 name = "orange-sun-a60d"
 compatibility_date = "2025-11-08"
+compatibility_flags = ["nodejs_compat"]
 
-# For Pages deployments (if using Cloudflare Pages)
-pages_build_output_dir = "dist"
+# Cloudflare Pages configuration for Next.js with SSR
+# The @opennextjs/cloudflare adapter outputs to .open-next
+pages_build_output_dir = ".open-next"
+
+# Note: Build command is configured in Cloudflare Dashboard, not in wrangler.toml
+# Build command (set in dashboard): npx opennextjs-cloudflare build
+# Build output directory (set in dashboard): .open-next

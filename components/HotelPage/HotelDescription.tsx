@@ -1,0 +1,84 @@
+'use client';
+
+import React, { useState } from 'react';
+import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { ChevronDown, ChevronUp } from 'lucide-react';
+
+interface DescriptionItem {
+  title: string;
+  paragraphs: string[];
+}
+
+interface HotelDescriptionProps {
+  description?: DescriptionItem[];
+}
+
+const HotelDescription: React.FC<HotelDescriptionProps> = ({ description }) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  if (!description || description.length === 0) {
+    return null;
+  }
+
+  // Determine if content is long enough to warrant collapsing
+  const isLongContent = description.length > 1 || (description[0]?.paragraphs?.length ?? 0) > 3;
+
+  return (
+    <section className="border-border bg-background/60 rounded-2xl border px-6 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-10">
+      <header className="mb-6">
+        <h2 className="text-foreground text-2xl leading-tight font-semibold tracking-tight sm:text-3xl">About This Hotel</h2>
+      </header>
+
+      <div className="relative">
+        <div
+          className={cn(
+            'relative space-y-8 overflow-hidden transition-all duration-500 ease-in-out',
+            !isExpanded && isLongContent ? 'max-h-[280px]' : 'max-h-[2000px]',
+          )}
+        >
+          {description.map((item, index) => (
+            <div key={index} className="space-y-3">
+              {item.title && <h3 className="text-foreground text-lg font-semibold tracking-tight">{item.title}</h3>}
+              <div className="text-foreground/90 space-y-4 leading-relaxed">
+                {item.paragraphs.map((p, pIndex) => (
+                  <p key={pIndex} className="text-[15px] sm:text-base">
+                    {p}
+                  </p>
+                ))}
+              </div>
+            </div>
+          ))}
+
+          {/* Gradient overlay when collapsed */}
+          {!isExpanded && isLongContent && (
+            <div className="from-background pointer-events-none absolute right-0 bottom-0 left-0 h-32 bg-linear-to-t to-transparent" />
+          )}
+        </div>
+
+        {isLongContent && (
+          <div className="mt-4 flex justify-start">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsExpanded(!isExpanded)}
+              className="text-primary hover:text-primary/80 h-auto px-0 font-medium hover:bg-transparent"
+            >
+              {isExpanded ? (
+                <span className="flex items-center gap-1">
+                  Read less <ChevronUp className="h-4 w-4" />
+                </span>
+              ) : (
+                <span className="flex items-center gap-1">
+                  Read more <ChevronDown className="h-4 w-4" />
+                </span>
+              )}
+            </Button>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+};
+
+export default HotelDescription;

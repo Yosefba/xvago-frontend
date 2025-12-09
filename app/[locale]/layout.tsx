@@ -1,0 +1,16 @@
+import { NextIntlClientProvider } from 'next-intl';
+import { getMessages } from 'next-intl/server';
+import Providers from '../Providers';
+
+export default async function LocaleLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+
+  // Fetch messages on the server
+  const messages = await getMessages({ locale });
+
+  return (
+    <NextIntlClientProvider messages={messages} locale={locale}>
+      <Providers>{children}</Providers>
+    </NextIntlClientProvider>
+  );
+}

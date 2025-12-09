@@ -1,0 +1,369 @@
+'use client';
+
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import { Moon, ChevronLeft, ChevronRight } from 'lucide-react';
+
+interface DatePickerContentProps {
+  checkIn?: Date | null;
+  checkOut?: Date | null;
+  onDatesChange?: (checkIn: Date | null, checkOut: Date | null) => void;
+  showTabs?: boolean;
+  enableTouchGestures?: boolean;
+  compact?: boolean;
+}
+
+export const DatePickerContent: React.FC<DatePickerContentProps> = ({
+  checkIn: controlledCheckIn = null,
+  checkOut: controlledCheckOut = null,
+  onDatesChange,
+}) => {
+  const [checkIn, setCheckIn] = useState<Date | null>(controlledCheckIn);
+  const [checkOut, setCheckOut] = useState<Date | null>(controlledCheckOut);
+  const [hoveredDate, setHoveredDate] = useState<Date | null>(null);
+  const [currentMonth, setCurrentMonth] = useState<Date>(new Date());
+  const [isMobile, setIsMobile] = useState<boolean>(false);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+
+  const today = useMemo(() => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }, []);
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  useEffect(() => {
+    setCheckIn(controlledCheckIn ?? null);
+  }, [controlledCheckIn]);
+
+  useEffect(() => {
+    setCheckOut(controlledCheckOut ?? null);
+  }, [controlledCheckOut]);
+
+  const emitChange = useCallback(
+    (nextCheckIn: Date | null, nextCheckOut: Date | null) => {
+      onDatesChange?.(nextCheckIn, nextCheckOut);
+    },
+    [onDatesChange],
+  );
+
+  const isSameDay = (d1: Date | null, d2: Date | null) => {
+    if (!d1 || !d2) return false;
+    return d1.getDate() === d2.getDate() && d1.getMonth() === d2.getMonth() && d1.getFullYear() === d2.getFullYear();
+  };
+
+  const isInRange = (date: Date | null) => {
+    if (!date || !checkIn || !checkOut) return false;
+    return date > checkIn && date < checkOut;
+  };
+
+  const isHoverPreview = (date: Date | null) => {
+    if (!date || !checkIn || checkOut || !hoveredDate) return false;
+    return date > checkIn && date <= hoveredDate;
+  };
+
+  const getDaysInMonth = (date: Date) => {
+    const year = date.getFullYear();
+    const month = date.getMonth();
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    const daysInMonth = lastDay.getDate();
+    const startingDayOfWeek = firstDay.getDay();
+
+    const days: Array<Date | null> = [];
+    for (let i = 0; i < startingDayOfWeek; i++) {
+      days.push(null);
+    }
+    for (let i = 1; i <= daysInMonth; i++) {
+      days.push(new Date(year, month, i));
+    }
+    return days;
+  };
+
+  const handleDateClick = (date: Date) => {
+    if (date < today) return;
+
+    let nextCheckIn = checkIn;
+    let nextCheckOut = checkOut;
+
+    if (!checkIn || (checkIn && checkOut)) {
+      nextCheckIn = date;
+      nextCheckOut = null;
+    } else if (date > checkIn) {
+      nextCheckOut = date;
+    } else {
+      nextCheckIn = date;
+      nextCheckOut = null;
+    }
+
+    setCheckIn(nextCheckIn);
+    setCheckOut(nextCheckOut);
+    setHoveredDate(null);
+    emitChange(nextCheckIn, nextCheckOut);
+  };
+
+  const formatDate = (date: Date | null) => {
+    if (!date) return 'Select';
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  };
+
+  const formatMonthYear = (date: Date) => {
+    return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  };
+
+  const getWeekendRange = useCallback(
+    (weeksFromNow: number = 0) => {
+      const base = new Date(today);
+      base.setDate(base.getDate() + weeksFromNow * 7);
+      const currentDay = base.getDay();
+      const daysUntilFriday = (5 - currentDay + 7) % 7;
+      const friday = new Date(base);
+      friday.setDate(base.getDate() + daysUntilFriday);
+      const sunday = new Date(friday);
+      sunday.setDate(friday.getDate() + 2);
+      return { start: friday, end: sunday };
+    },
+    [today],
+  );
+
+  const nextMonth = () => {
+    setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1));
+  };
+
+  const prevMonth = () => {
+    const prev = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1);
+    if (prev >= new Date(today.getFullYear(), today.getMonth())) {
+      setCurrentMonth(prev);
+    }
+  };
+
+  const nights = useMemo(() => {
+    if (!checkIn || !checkOut) return 0;
+    return Math.ceil((checkOut.getTime() - checkIn.getTime()) / (1000 * 60 * 60 * 24));
+  }, [checkIn, checkOut]);
+
+  const renderMonth = (monthOffset: number = 0) => {
+    const monthDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + monthOffset);
+    const days = getDaysInMonth(monthDate);
+    const weekDays = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+
+    return (
+      <div className="min-w-[220px] flex-1 px-2">
+        <div className="text-foreground mb-4 text-center text-sm font-semibold tracking-tight sm:text-base">
+          {formatMonthYear(monthDate)}
+        </div>
+        <div className="grid grid-cols-7 gap-1">
+          {weekDays.map(day => (
+            <div key={day} className="text-muted-foreground/80 py-1 text-center text-[11px] font-semibold tracking-[0.08em] uppercase">
+              {day}
+            </div>
+          ))}
+          {days.map((date, idx) => {
+            if (!date) return <div key={`empty-${idx}`} className="h-10" />;
+
+            const isPast = date < today;
+            const isSelected = isSameDay(date, checkIn) || isSameDay(date, checkOut);
+            const inRange = isInRange(date);
+            const inHoverRange = isHoverPreview(date);
+            const isToday = isSameDay(date, today);
+            const isStart = isSameDay(date, checkIn);
+            const isEnd = isSameDay(date, checkOut);
+
+            return (
+              <button
+                key={idx}
+                onClick={() => handleDateClick(date)}
+                onMouseEnter={() => {
+                  if (checkIn && !checkOut && date >= checkIn) {
+                    setHoveredDate(date);
+                  }
+                }}
+                onMouseLeave={() => setHoveredDate(null)}
+                disabled={isPast}
+                className={`relative h-10 w-full rounded-lg text-sm leading-none font-semibold transition-all duration-200 ${
+                  isPast ? 'text-muted-foreground/50 cursor-not-allowed opacity-70' : 'text-foreground cursor-pointer'
+                } ${isSelected ? 'bg-primary text-primary-foreground z-10 scale-105 shadow-lg' : ''} ${
+                  inRange || inHoverRange ? 'bg-primary/10 text-primary' : ''
+                } ${
+                  !isSelected && !inRange && !inHoverRange && !isPast
+                    ? 'hover:border-primary hover:bg-muted focus-visible:outline-primary/60 hover:scale-105 hover:border focus-visible:outline-2'
+                    : ''
+                } ${isToday && !isSelected ? 'bg-primary/5 text-primary font-extrabold' : ''} ${isStart ? 'rounded-r-none' : ''} ${
+                  isEnd ? 'rounded-l-none' : ''
+                } `}
+              >
+                {date.getDate()}
+                {isToday && !isSelected && (
+                  <div className="bg-primary absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 transform rounded-full" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  const renderMobileMonths = () => {
+    const months: React.ReactElement[] = [];
+    for (let i = 0; i < 12; i++) {
+      const monthDate = new Date(today.getFullYear(), today.getMonth() + i);
+      const days = getDaysInMonth(monthDate);
+      const weekDays = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+
+      months.push(
+        <div key={i} className="mb-6">
+          <div className="bg-background text-foreground sticky top-0 z-20 mb-3 py-2 text-center text-sm font-semibold tracking-tight">
+            {formatMonthYear(monthDate)}
+          </div>
+          <div className="grid grid-cols-7 gap-1 px-2">
+            {weekDays.map(day => (
+              <div key={day} className="text-muted-foreground/80 py-1 text-center text-[11px] font-semibold tracking-[0.08em] uppercase">
+                {day}
+              </div>
+            ))}
+            {days.map((date, idx) => {
+              if (!date) return <div key={`empty-${idx}`} className="h-10" />;
+
+              const isPast = date < today;
+              const isSelected = isSameDay(date, checkIn) || isSameDay(date, checkOut);
+              const inRange = isInRange(date);
+              const isToday = isSameDay(date, today);
+              const isStart = isSameDay(date, checkIn);
+              const isEnd = isSameDay(date, checkOut);
+
+              return (
+                <button
+                  key={idx}
+                  onClick={() => handleDateClick(date)}
+                  disabled={isPast}
+                  className={`relative h-10 w-full rounded-lg text-sm leading-none font-semibold transition-all duration-200 ${
+                    isPast ? 'text-muted-foreground/50 cursor-not-allowed opacity-70' : 'text-foreground cursor-pointer'
+                  } ${isSelected ? 'bg-primary text-primary-foreground z-10 scale-105 shadow-lg' : ''} ${
+                    inRange ? 'bg-primary/10 text-primary' : ''
+                  } ${
+                    !isSelected && !inRange && !isPast
+                      ? 'active:bg-muted focus-visible:outline-primary/60 focus-visible:outline-2 active:scale-95'
+                      : ''
+                  } ${isToday && !isSelected ? 'bg-primary/5 text-primary font-extrabold' : ''} ${isStart ? 'rounded-r-none' : ''} ${
+                    isEnd ? 'rounded-l-none' : ''
+                  } `}
+                >
+                  {date.getDate()}
+                  {isToday && !isSelected && (
+                    <div className="bg-primary absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 transform rounded-full" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>,
+      );
+    }
+    return months;
+  };
+
+  return (
+    <div className="w-full">
+      {/* Horizontal Date Selection Bar (desktop only) */}
+      {!isMobile && (
+        <div className="border-border bg-card/60 border-b p-4">
+          <div className="flex items-center gap-3">
+            <div className="border-border bg-card hover:border-primary flex min-w-[120px] flex-1 flex-col items-start rounded-lg border p-2 transition-all hover:shadow-sm">
+              <span className="text-muted-foreground text-[10px] font-semibold tracking-wide uppercase">Check-in</span>
+              <span className="text-foreground text-sm font-semibold">{formatDate(checkIn)}</span>
+            </div>
+
+            <div className="text-muted-foreground/70 text-base font-semibold">→</div>
+
+            <div className="border-border bg-card hover:border-primary flex min-w-[120px] flex-1 flex-col items-start rounded-lg border p-2 transition-all hover:shadow-sm">
+              <span className="text-muted-foreground text-[10px] font-semibold tracking-wide uppercase">Check-out</span>
+              <span className="text-foreground text-sm font-semibold">{formatDate(checkOut)}</span>
+            </div>
+
+            {nights > 0 && (
+              <div className="border-primary/25 bg-primary/10 text-primary flex items-center gap-1 rounded-lg border px-3 py-2">
+                <Moon className="text-primary h-4 w-4" />
+                <span className="text-sm font-semibold">{nights}</span>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Calendar */}
+      <div className="p-3">
+        {/* Desktop: Two Months Horizontal with Navigation */}
+        {!isMobile && (
+          <>
+            <div className="relative mb-3">
+              <div className="flex items-center justify-between">
+                <button
+                  onClick={prevMonth}
+                  className="hover:bg-muted cursor-pointer rounded-lg p-1.5 transition-colors disabled:opacity-30"
+                  disabled={currentMonth <= new Date(today.getFullYear(), today.getMonth())}
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+                <button onClick={nextMonth} className="hover:bg-muted cursor-pointer rounded-lg p-1.5 transition-colors">
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap justify-center gap-4">
+              {renderMonth(0)}
+              {renderMonth(1)}
+            </div>
+          </>
+        )}
+
+        {/* Mobile: Infinite Scroll */}
+        {isMobile && (
+          <div ref={scrollRef} className="-mx-3 max-h-[400px] overflow-y-auto scroll-smooth px-3">
+            {renderMobileMonths()}
+          </div>
+        )}
+
+        {/* Quick Presets */}
+        <div className="border-border mt-4 border-t pt-4">
+          <div className="flex flex-wrap justify-center gap-2">
+            {[
+              {
+                label: 'Tonight',
+                getRange: () => {
+                  const start = new Date(today);
+                  const end = new Date(start);
+                  end.setDate(end.getDate() + 1);
+                  return { start, end };
+                },
+              },
+              { label: 'Weekend', getRange: () => getWeekendRange(0) },
+              { label: 'Next Weekend', getRange: () => getWeekendRange(1) },
+            ].map(preset => (
+              <button
+                key={preset.label}
+                onClick={() => {
+                  const { start, end } = preset.getRange();
+                  setCheckIn(start);
+                  setCheckOut(end);
+                  emitChange(start, end);
+                }}
+                className="border-border hover:border-primary hover:bg-primary/10 hover:text-primary text-foreground/90 cursor-pointer rounded-full border px-3 py-1.5 text-[11px] font-semibold tracking-[0.06em] uppercase transition-all active:scale-95"
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default DatePickerContent;

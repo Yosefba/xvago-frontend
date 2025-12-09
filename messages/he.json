@@ -1,0 +1,77 @@
+{
+  "sidebar": {
+    "collapseMenu": "כווץ תפריט",
+    "openMenu": "פתח תפריט",
+    "menu": "תפריט",
+    "myBookings": "ההזמנות שלי",
+    "myFavorites": "המועדפים שלי",
+    "loading": "טוען...",
+    "newChat": "צ'אט חדש",
+    "account": "חשבון"
+  },
+  "auth": {
+    "loginSignup": "התחברות / הרשמה",
+    "login": "התחברות",
+    "signUpFree": "הרשמה בחינם",
+    "logout": "התנתקות",
+    "settings": "הגדרות"
+  },
+  "settings": {
+    "title": "הגדרות",
+    "general": "כללי",
+    "profile": "פרופיל",
+    "language": "שפה",
+    "languageSystem": "ברירת מחדל של המערכת",
+    "languageEnglish": "English (אנגלית)",
+    "languageHebrew": "עברית",
+    "theme": "ערכת נושא",
+    "themeLight": "בהיר",
+    "themeDark": "כהה",
+    "themeSystem": "מערכת",
+    "cancel": "ביטול",
+    "saveChanges": "שמור שינויים",
+    "profileUpdated": "הפרופיל עודכן בהצלחה!"
+  },
+  "chatList": {
+    "newChat": "צ'אט חדש",
+    "untitledChat": "צ'אט ללא כותרת",
+    "pinned": "נעוץ",
+    "allChats": "כל הצ'אטים",
+    "moreOptions": "אפשרויות נוספות",
+    "emptyStateTitle": "אין עדיין צ'אטים",
+    "emptyStateDescription": "התחל שיחה חדשה כדי להתחיל",
+    "contextMenu": {
+      "rename": "שנה שם",
+      "pin": "נעץ",
+      "unpin": "בטל נעיצה",
+      "delete": "מחק"
+    },
+    "deleteDialog": {
+      "title": "למחוק צ'אט?",
+      "description": "האם אתה בטוח שברצונך למחוק צ'אט זה? פעולה זו אינה ניתנת לביטול.",
+      "cancel": "ביטול",
+      "confirm": "מחק"
+    },
+    "renameDialog": {
+      "title": "שנה שם צ'אט",
+      "label": "כותרת הצ'אט",
+      "charactersHelper": "תווים",
+      "cancel": "ביטול",
+      "confirm": "שנה שם"
+    },
+    "errors": {
+      "deleteFailed": "נכשל במחיקת הצ'אט.",
+      "renameFailed": "נכשל בשינוי שם הצ'אט.",
+      "pinFailed": "נכשל בנעיצת הצ'אט.",
+      "unpinFailed": "נכשל בביטול נעיצת הצ'אט."
+    }
+  },
+  "messageInput": {
+    "placeholder": "הודעה ל-Xvago",
+    "sendVoiceMessage": "שלח הודעת קול",
+    "startVoiceRecording": "התחל הקלטת קול",
+    "cancelRecording": "בטל הקלטה",
+    "pauseStream": "השהה זרימה",
+    "sendMessage": "שלח הודעה"
+  }
+}

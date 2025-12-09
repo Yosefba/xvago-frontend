@@ -1,0 +1,150 @@
+'use client';
+
+import { memo } from 'react';
+import { HotelDto, HotelFilters, AvailableFilters } from '@/types/searchResultDto';
+import { VirtualHotelList } from '../HotelsList/VirtualHotelList';
+import { FilterSidebar } from '../HotelFilters/FilterSidebar';
+import { MobileFilterDrawer } from '../HotelFilters/MobileFilterDrawer';
+import { SearchX } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { cn } from '@/lib/utils';
+
+export interface HotelListProps {
+  hotels?: HotelDto[];
+  onLoadMore: () => void;
+  hasMore: boolean;
+  isLoading: boolean;
+  initialLoading?: boolean; // True during initial fetch
+  isDialogOpen?: boolean;
+  scrollKey?: string;
+  onScroll?: (scrollTop: number) => void;
+  onHotelClick?: (hotelId: number) => void; // Optional callback for hotel card clicks
+  searchId?: string;
+  // Filter props
+  filters?: HotelFilters;
+  availableFilters?: AvailableFilters | null;
+  loadingFilters?: boolean;
+  applyingFilters?: boolean;
+  activeFilterCount?: number;
+  hasFilters?: boolean;
+  onFilterChange?: <K extends keyof HotelFilters>(key: K, value: HotelFilters[K]) => void;
+  onClearFilters?: () => void;
+  className?: string;
+}
+
+/**
+ * HotelList renders a virtualized list of hotels within the dialog.
+ * It supports infinite scroll pagination and scroll restoration.
+ *
+ * The component passes through pagination callbacks to VirtualHotelList
+ * which handles the actual infinite scroll implementation.
+ *
+ * On desktop, it displays a FilterSidebar alongside the hotel list.
+ */
+export const HotelList = memo(function HotelList({
+  hotels,
+  onLoadMore,
+  hasMore,
+  isLoading,
+  initialLoading = false,
+  isDialogOpen,
+  scrollKey,
+  onScroll,
+  onHotelClick,
+  searchId,
+  // Filter props
+  filters = {},
+  availableFilters = null,
+  loadingFilters = false,
+  applyingFilters = false,
+  activeFilterCount = 0,
+  hasFilters = false,
+  onFilterChange = () => {},
+  onClearFilters = () => {},
+  className,
+}: HotelListProps) {
+  // Tailwind md breakpoint is 768px, matching Material-UI's md breakpoint
+  const isMobile = useMediaQuery('(max-width: 767px)');
+
+  const hasNoHotels = !hotels || hotels.length === 0;
+  const showEmptyState = hasNoHotels && !initialLoading && !applyingFilters;
+  const showLoadingSkeleton = initialLoading || (hasNoHotels && applyingFilters);
+
+  return (
+    <div className={cn('bg-background relative flex h-full flex-row', className)}>
+      {/* Filter Sidebar - Desktop only */}
+      {!isMobile && (
+        <FilterSidebar
+          filters={filters}
+          availableFilters={availableFilters}
+          loadingFilters={loadingFilters}
+          applyingFilters={applyingFilters}
+          activeFilterCount={activeFilterCount}
+          hasFilters={hasFilters}
+          onFilterChange={onFilterChange}
+          onClearFilters={onClearFilters}
+        />
+      )}
+
+      {/* Mobile Filter Drawer - Mobile only */}
+      {isMobile && (
+        <MobileFilterDrawer
+          filters={filters}
+          availableFilters={availableFilters}
+          loadingFilters={loadingFilters}
+          applyingFilters={applyingFilters}
+          activeFilterCount={activeFilterCount}
+          hasFilters={hasFilters}
+          onFilterChange={onFilterChange}
+          onClearFilters={onClearFilters}
+        />
+      )}
+
+      {/* Hotel List, Loading Skeleton, or Empty State */}
+      <div className="flex flex-1 flex-col">
+        {showLoadingSkeleton ? (
+          <div className="flex flex-col gap-2 p-2 pt-16 md:pt-16">
+            {Array.from({ length: 5 }).map((_, index) => (
+              <div key={index} className="flex gap-2">
+                <Skeleton className="h-[150px] w-[200px] rounded-lg" />
+                <div className="flex flex-1 flex-col gap-1">
+                  <Skeleton className="h-8 w-[60%]" />
+                  <Skeleton className="h-6 w-[40%]" />
+                  <Skeleton className="h-5 w-[80%]" />
+                  <Skeleton className="h-7 w-[30%]" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : showEmptyState ? (
+          <div className="flex h-full flex-col items-center justify-center p-4 pt-16 text-center md:pt-16">
+            <SearchX size={64} strokeWidth={1.5} className="text-muted-foreground mb-6" />
+            <h6 className="text-foreground mb-1 text-lg font-semibold">No hotels found</h6>
+            <p className="text-muted-foreground mb-3 max-w-[400px]">
+              We couldn't find any hotels matching your criteria. Try adjusting your filters or changing your search dates.
+            </p>
+            {hasFilters && (
+              <Button variant="outline" onClick={onClearFilters} className="mt-1">
+                Clear all filters
+              </Button>
+            )}
+          </div>
+        ) : (
+          <VirtualHotelList
+            hotels={hotels || []}
+            onLoadMore={onLoadMore}
+            hasMore={hasMore}
+            isLoading={isLoading}
+            isDialogOpen={isDialogOpen}
+            scrollKey={scrollKey}
+            onScroll={onScroll}
+            onHotelClick={onHotelClick}
+            searchId={searchId}
+          />
+        )}
+      </div>
+    </div>
+  );
+});
