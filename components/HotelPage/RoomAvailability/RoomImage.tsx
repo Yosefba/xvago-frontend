@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import Image from 'next/image';
 import { Camera, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -46,11 +47,14 @@ const LazyImage: React.FC<{
   }, []);
 
   return (
-    <img
+    <Image
       ref={imgRef}
-      src={isInView ? src : undefined}
+      src={isInView ? src : 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='}
       alt={alt}
       loading="lazy"
+      width={1200}
+      height={900}
+      unoptimized
       className={cn(
         'h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,0.61,0.36,1)]',
         isHovered ? 'scale-[1.06] brightness-95' : 'scale-100',
@@ -133,20 +137,22 @@ export const RoomImage: React.FC<RoomImageProps> = React.memo(
             description: `Image ${index + 1} of ${highResImages.length}`,
           }));
 
-          lightboxRef.current = (GLightbox as unknown as (options: {
-            elements: Array<{ href: string; type: string; alt: string; title: string; description: string }>;
-            touchNavigation: boolean;
-            loop: boolean;
-            autoplayVideos: boolean;
-            zoomable: boolean;
-            draggable: boolean;
-            dragToleranceX: number;
-            dragToleranceY: number;
-            preload: boolean;
-            closeButton: boolean;
-            closeOnOutsideClick: boolean;
-            svg: Record<string, string>;
-          }) => { destroy: () => void; openAt?: (index: number) => void })({
+          lightboxRef.current = (
+            GLightbox as unknown as (options: {
+              elements: Array<{ href: string; type: string; alt: string; title: string; description: string }>;
+              touchNavigation: boolean;
+              loop: boolean;
+              autoplayVideos: boolean;
+              zoomable: boolean;
+              draggable: boolean;
+              dragToleranceX: number;
+              dragToleranceY: number;
+              preload: boolean;
+              closeButton: boolean;
+              closeOnOutsideClick: boolean;
+              svg: Record<string, string>;
+            }) => { destroy: () => void; openAt?: (index: number) => void }
+          )({
             elements,
             touchNavigation: true,
             loop: true,

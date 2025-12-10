@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import Image from 'next/image';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -66,11 +67,14 @@ export function FavoriteHotelCard({ favorite, onRemove }: FavoriteHotelCardProps
       onClick={handleCardClick}
     >
       <div className="relative aspect-5/3 w-full shrink-0 overflow-hidden">
-        <img
-          src={hotel.mainImage?.replace('{size}', 'x500') || hotel.images[0]?.replace('{size}', 'x500')}
+        <Image
+          src={hotel.mainImage?.replace('{size}', 'x500') || hotel.images[0]?.replace('{size}', 'x500') || '/placeholder.jpg'}
           alt={hotel.name}
+          fill
+          sizes="(max-width: 768px) 100vw, 400px"
+          unoptimized
+          className="object-cover transition-transform duration-300 group-hover:scale-105"
           loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
         <TooltipProvider>
           <Tooltip>

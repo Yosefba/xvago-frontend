@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useCallback, useEffect, useMemo } from 'react';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Heart, ChevronLeft, ChevronRight } from 'lucide-react';
 import useEmblaCarousel from 'embla-carousel-react';
@@ -85,19 +86,22 @@ const HotelImageGallery = React.memo(({ hotel, isFavorite, onToggleFavorite }: H
 
   return (
     <div
-      className="relative w-full md:w-80 h-[250px] md:h-auto overflow-hidden rounded-[20px]"
+      className="relative h-[250px] w-full overflow-hidden rounded-[20px] md:h-auto md:w-80"
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      <div ref={emblaRef} className="overflow-hidden h-full">
+      <div ref={emblaRef} className="h-full overflow-hidden">
         <div className="flex h-full">
           {images.map((image, index) => (
-            <div key={index} className="flex-[0_0_100%] min-w-0 relative overflow-hidden">
-              <img
+            <div key={index} className="relative min-w-0 flex-[0_0_100%] overflow-hidden">
+              <Image
                 src={image.replace('{size}', 'x500')}
                 alt={`${hotel.name} - Image ${index + 1}`}
                 loading="lazy"
-                className="w-full h-full object-cover"
+                fill
+                sizes="(max-width: 768px) 100vw, 320px"
+                unoptimized
+                className="object-cover"
               />
             </div>
           ))}
@@ -108,9 +112,13 @@ const HotelImageGallery = React.memo(({ hotel, isFavorite, onToggleFavorite }: H
         variant="ghost"
         size="icon"
         onClick={toggleFavorite}
-        className="absolute top-3 left-3 bg-background/80 backdrop-blur-sm hover:bg-background hover:scale-110 w-9 h-9 transition-all duration-100 shadow-sm z-[2] rounded-full"
+        className="bg-background/80 hover:bg-background absolute top-3 left-3 z-[2] h-9 w-9 rounded-full shadow-sm backdrop-blur-sm transition-all duration-100 hover:scale-110"
       >
-        <Heart fill={isFavorite ? 'currentColor' : 'none'} className={`size-5.5 ${isFavorite ? 'text-destructive dark:text-destructive' : 'text-muted-foreground'}`} strokeWidth={1.5} />
+        <Heart
+          fill={isFavorite ? 'currentColor' : 'none'}
+          className={`size-5.5 ${isFavorite ? 'text-destructive dark:text-destructive' : 'text-muted-foreground'}`}
+          strokeWidth={1.5}
+        />
       </Button>
 
       {imageCount > 1 && (
@@ -119,7 +127,7 @@ const HotelImageGallery = React.memo(({ hotel, isFavorite, onToggleFavorite }: H
             variant="ghost"
             size="icon"
             onClick={scrollPrev}
-            className={`absolute left-2 top-1/2 -translate-y-1/2 bg-background/80 backdrop-blur-sm hover:bg-background hover:scale-110 w-8 h-8 transition-all duration-100 shadow-sm z-[2] rounded-full ${
+            className={`bg-background/80 hover:bg-background absolute top-1/2 left-2 z-[2] h-8 w-8 -translate-y-1/2 rounded-full shadow-sm backdrop-blur-sm transition-all duration-100 hover:scale-110 ${
               isHovered ? 'opacity-100' : 'opacity-100 md:opacity-0'
             }`}
           >
@@ -130,20 +138,20 @@ const HotelImageGallery = React.memo(({ hotel, isFavorite, onToggleFavorite }: H
             variant="ghost"
             size="icon"
             onClick={scrollNext}
-            className={`absolute right-2 top-1/2 -translate-y-1/2 bg-background/80 backdrop-blur-sm hover:bg-background hover:scale-110 w-8 h-8 transition-all duration-100 shadow-sm z-[2] rounded-full ${
+            className={`bg-background/80 hover:bg-background absolute top-1/2 right-2 z-[2] h-8 w-8 -translate-y-1/2 rounded-full shadow-sm backdrop-blur-sm transition-all duration-100 hover:scale-110 ${
               isHovered ? 'opacity-100' : 'opacity-100 md:opacity-0'
             }`}
           >
             <ChevronRight size={20} />
           </Button>
 
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1 z-[2]">
+          <div className="absolute bottom-3 left-1/2 z-[2] flex -translate-x-1/2 gap-1">
             {images.map((_, index) => (
               <button
                 key={index}
                 onClick={scrollTo(index)}
-                className={`h-2 rounded-full cursor-pointer transition-all duration-300 shadow-md hover:bg-foreground/95 ${
-                  selectedIndex === index ? 'w-6 bg-foreground/95' : 'w-2 bg-foreground/50'
+                className={`hover:bg-foreground/95 h-2 cursor-pointer rounded-full shadow-md transition-all duration-300 ${
+                  selectedIndex === index ? 'bg-foreground/95 w-6' : 'bg-foreground/50 w-2'
                 }`}
                 aria-label={`Go to image ${index + 1}`}
               />

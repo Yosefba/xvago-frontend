@@ -7,7 +7,6 @@ import { useMediaQuery } from '../../../hooks/useMediaQuery';
 
 interface MainLayoutProps {
   children: React.ReactNode;
-  hotel: React.ReactNode;
 }
 
 export default function MainLayout({ children }: MainLayoutProps) {
@@ -39,12 +38,6 @@ export default function MainLayout({ children }: MainLayoutProps) {
           >
             <ResponsiveSidebar isExpanded={isExpanded} setIsExpanded={setIsExpanded} />
             <div className="mt-16 flex min-h-0 flex-1 flex-col overflow-hidden">{children}</div>
-            {/* Parallel route for hotel overlay */}
-            {/* {hotel && (
-              <div className="absolute inset-0 z-[1200] flex items-center justify-center bg-black/50">
-                {hotel}
-              </div>
-            )} */}
           </div>
         </div>
       </div>

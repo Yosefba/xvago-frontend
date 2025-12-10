@@ -2,6 +2,7 @@
 
 // components/Bookings/BookingCard.tsx
 import { useState, useCallback, useMemo } from 'react';
+import Image from 'next/image';
 import { Booking, downloadVoucher } from '../../lib/api/bookings';
 import { formatDate } from '../../utils/dateHelpers';
 import { StatusBadge } from './StatusBadge';
@@ -22,10 +23,14 @@ interface BookingCardProps {
 // Extracted sub-components for reusability
 const HotelImage = ({ imageUrl, hotelName, onError }: { imageUrl: string; hotelName: string; onError: () => void }) => {
   return (
-    <img
+    <Image
       src={imageUrl}
       alt={hotelName}
       onError={onError}
+      width={800}
+      height={600}
+      sizes="(max-width: 768px) 100vw, 320px"
+      unoptimized
       className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
     />
   );

@@ -45,7 +45,7 @@ export const StripePaymentForm: React.FC<StripePaymentFormProps> = ({
     try {
       console.log('[StripePaymentForm] Confirming payment...');
 
-      const { error } = await stripe.confirmPayment({
+      const { error, paymentIntent } = await stripe.confirmPayment({
         elements,
         confirmParams: {
           return_url: `${window.location.origin}/booking/${bookingReference}`,
@@ -63,10 +63,20 @@ export const StripePaymentForm: React.FC<StripePaymentFormProps> = ({
       if (error) {
         setPaymentError(error.message || 'An error occurred during payment');
         setIsProcessing(false);
-      } else {
-        // Payment successful
-        onPaymentSuccess(bookingReference);
+        return;
       }
+
+      const status = paymentIntent?.status;
+      if (status === 'succeeded' || status === 'requires_capture') {
+        onPaymentSuccess(bookingReference);
+      } else if (status === 'processing') {
+        setPaymentError('Payment is processing. We will update once completed.');
+      } else if (status === 'requires_action') {
+        setPaymentError('Additional authentication is required to complete payment.');
+      } else {
+        setPaymentError('Unable to confirm payment. Please try again.');
+      }
+      setIsProcessing(false);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'An unexpected error occurred';
       setPaymentError(errorMessage);

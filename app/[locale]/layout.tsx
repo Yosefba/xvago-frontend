@@ -5,8 +5,8 @@ import Providers from '../Providers';
 // Ensure all locale-scoped routes run on the Edge runtime
 export const runtime = 'edge';
 
-export default async function LocaleLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
+export default async function LocaleLayout({ children, params }: { children: React.ReactNode; params: { locale: string } }) {
+  const { locale } = params;
 
   // Fetch messages on the server
   const messages = await getMessages({ locale });

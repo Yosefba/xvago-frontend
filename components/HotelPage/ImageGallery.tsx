@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, memo, useMemo, useState, useCallback } from 'react';
+import Image from 'next/image';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Camera, Heart, X } from 'lucide-react';
 import { useFavorites } from '@/contexts/FavoritesContext';
@@ -22,21 +23,15 @@ const getImageUrl = (url: string, size: string): string => {
   return url.replace('{size}', size);
 };
 
-// Helper to generate srcset
-const getSrcSet = (url: string): string => {
-  return `${getImageUrl(url, '320x200')} 320w, ${getImageUrl(url, '640x400')} 640w, ${getImageUrl(url, '1024x768')} 1024w`;
-};
-
 // Image with loading state using Intersection Observer
 interface ImageWithLoadingProps {
   src: string;
-  srcSet?: string;
   alt: string;
   loading?: 'eager' | 'lazy';
   onLoad?: () => void;
 }
 
-const ImageWithLoading = memo(({ src, srcSet, alt, loading = 'lazy', onLoad }: ImageWithLoadingProps) => {
+const ImageWithLoading = memo(({ src, alt, loading = 'lazy', onLoad }: ImageWithLoadingProps) => {
   const [loaded, setLoaded] = useState(false);
   const [showSkeleton, setShowSkeleton] = useState(true);
   const [inView, setInView] = useState(loading === 'eager');
@@ -87,13 +82,15 @@ const ImageWithLoading = memo(({ src, srcSet, alt, loading = 'lazy', onLoad }: I
   return (
     <div className="relative h-full w-full">
       {showSkeleton && <Skeleton className="absolute inset-0 h-full w-full rounded-lg" />}
-      <img
+      <Image
         ref={imgRef}
-        src={inView ? src : undefined}
-        srcSet={inView && srcSet ? srcSet : undefined}
+        src={inView ? src : 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='}
         sizes="(max-width: 600px) 320px, (max-width: 960px) 640px, 1024px"
         alt={alt}
         loading={loading}
+        width={1024}
+        height={768}
+        unoptimized
         className={cn(
           'h-full w-full object-cover transition-all duration-400 ease-in-out',
           loaded ? 'scale-100 opacity-100' : 'scale-[0.98] opacity-0',
@@ -114,7 +111,13 @@ interface ImageGalleryProps {
 }
 
 const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGalleryProps) => {
-  const lightboxRef = useRef<{ destroy: () => void; on: (event: string, callback: () => void) => void; elements?: unknown[]; insertSlide: (slide: unknown) => void; openAt?: (index: number) => void } | null>(null);
+  const lightboxRef = useRef<{
+    destroy: () => void;
+    on: (event: string, callback: () => void) => void;
+    elements?: unknown[];
+    insertSlide: (slide: unknown) => void;
+    openAt?: (index: number) => void;
+  } | null>(null);
   const galleryContainerRef = useRef<HTMLDivElement>(null);
   const { isFavorite, toggleFavorite } = useFavorites();
   const [isMobile, setIsMobile] = useState(false);
@@ -144,7 +147,6 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGa
 
   const images = useMemo(() => rawImages.map(img => getImageUrl(img, '640x400')), [rawImages]);
   const highResImages = useMemo(() => rawImages.map(img => getImageUrl(img, '1920x1080')), [rawImages]);
-  const srcSets = useMemo(() => rawImages.map(img => getSrcSet(img)), [rawImages]);
 
   const [mainImage, ...gridImages] = images;
   const displayedGridImagesDesktop = useMemo(() => gridImages.slice(0, 6), [gridImages]);
@@ -192,8 +194,14 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGa
             next: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>',
             prev: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>',
           },
-        }) as { destroy: () => void; on: (event: string, callback: () => void) => void; elements?: unknown[]; insertSlide: (slide: unknown) => void; openAt?: (index: number) => void };
-        
+        }) as {
+          destroy: () => void;
+          on: (event: string, callback: () => void) => void;
+          elements?: unknown[];
+          insertSlide: (slide: unknown) => void;
+          openAt?: (index: number) => void;
+        };
+
         lightboxRef.current = lightboxInstance;
 
         // Add event listener for dynamic image injection
@@ -282,7 +290,7 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGa
                   aria-label={`View ${hotelName} image 1 of ${images.length}`}
                 >
                   <div className="h-full w-full transition-transform duration-400 ease-in-out group-hover:scale-105">
-                    <ImageWithLoading src={mainImage} srcSet={srcSets[0]} alt={`${hotelName} - Main view`} loading="eager" />
+                    <ImageWithLoading src={mainImage} alt={`${hotelName} - Main view`} loading="eager" />
                   </div>
                 </a>
 
@@ -362,7 +370,7 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGa
                           }
                         >
                           <div className="h-full w-full transition-transform duration-400 ease-in-out group-hover:scale-105">
-                            <ImageWithLoading src={image} srcSet={srcSets[imageIndex]} alt={`${hotelName} - Image ${imageIndex + 1}`} />
+                            <ImageWithLoading src={image} alt={`${hotelName} - Image ${imageIndex + 1}`} />
                           </div>
                         </a>
                         {showOverlay && (
