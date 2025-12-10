@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { getAmenityIcon } from '@/utils/amenityIconMapping';
 import { HotelPageDto } from '@/lib/api/hotels';
@@ -13,6 +14,7 @@ type PopularAmenitiesCardProps = {
 };
 
 const PopularAmenitiesCard: React.FC<PopularAmenitiesCardProps> = ({ amenities, onSeeAll }) => {
+  const t = useTranslations('hotel.amenities');
   if (!amenities || amenities.length === 0) return null;
 
   const preview: string[] = [];
@@ -33,8 +35,8 @@ const PopularAmenitiesCard: React.FC<PopularAmenitiesCardProps> = ({ amenities, 
     <div className="bg-card text-card-foreground flex h-full flex-col rounded-3xl border p-4 shadow-sm">
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="space-y-1">
-          <p className="text-foreground text-lg font-semibold tracking-tight">Popular amenities</p>
-          <p className="text-muted-foreground text-sm">Guest favorites at this stay</p>
+          <p className="text-foreground text-lg font-semibold tracking-tight">{t('title')}</p>
+          <p className="text-muted-foreground text-sm">{t('subtitle')}</p>
         </div>
       </div>
 
@@ -54,7 +56,7 @@ const PopularAmenitiesCard: React.FC<PopularAmenitiesCardProps> = ({ amenities, 
       </div>
 
       <Button variant="secondary" className="mt-3 w-full rounded-lg text-sm font-semibold" onClick={onSeeAll}>
-        All amenities • {total}
+        {t('all', { count: total })}
       </Button>
     </div>
   );

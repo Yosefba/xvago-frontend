@@ -4,6 +4,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Search, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 interface BookingsSearchProps {
   onSearch: (query: string) => void;
@@ -24,6 +25,7 @@ function useDebounce(value: string, delay: number): string {
 }
 
 export function BookingsSearch({ onSearch }: BookingsSearchProps) {
+  const t = useTranslations('bookings.search');
   const [query, setQuery] = useState('');
   const [isFocused, setIsFocused] = useState(false);
   const debouncedQuery = useDebounce(query, 400);
@@ -55,7 +57,7 @@ export function BookingsSearch({ onSearch }: BookingsSearchProps) {
           onChange={e => setQuery(e.target.value)}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
-          placeholder="Search by hotel name or booking reference..."
+          placeholder={t('placeholder')}
           className="peer border-input bg-background text-foreground focus-visible:ring-ring focus-visible:ring-offset-background w-full rounded-xl border px-11 py-3 text-sm shadow-sm transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
         />
 
@@ -71,7 +73,7 @@ export function BookingsSearch({ onSearch }: BookingsSearchProps) {
               <button
                 type="button"
                 onClick={handleClear}
-                aria-label="clear search"
+                aria-label={t('clear')}
                 className="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex h-8 w-8 items-center justify-center rounded-lg transition"
               >
                 <X className="h-4 w-4" />

@@ -2,6 +2,7 @@
 
 // components/Bookings/CancellationModal.tsx
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X, AlertTriangle, CheckCircle2, Info, Loader2 } from 'lucide-react';
 
@@ -18,6 +19,7 @@ interface CancellationModalProps {
 }
 
 export function CancellationModal({ booking, onClose, onSuccess }: CancellationModalProps) {
+  const t = useTranslations('bookings.cancellationModal');
   const isFree = booking.cancellation.isCancellable;
   const cost = booking.cancellation.currentCancellationCost;
   const refundAmount = (parseFloat(booking.totalAmount || '0') - parseFloat(cost || '0')).toFixed(2);
@@ -62,11 +64,11 @@ export function CancellationModal({ booking, onClose, onSuccess }: CancellationM
         onEscapeKeyDown={event => isProcessing && event.preventDefault()}
       >
         <div className="flex items-start justify-between gap-4 pb-1">
-          <DialogTitle className="text-lg font-semibold">Cancel Booking?</DialogTitle>
+          <DialogTitle className="text-lg font-semibold">{t('title')}</DialogTitle>
           {!isProcessing && !successResponse && (
             <Button type="button" variant="ghost" size="icon-sm" onClick={onClose} className="text-muted-foreground hover:text-foreground">
               <X className="h-4 w-4" />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">{t('close')}</span>
             </Button>
           )}
         </div>
@@ -87,7 +89,7 @@ export function CancellationModal({ booking, onClose, onSuccess }: CancellationM
                 <div className="text-muted-foreground text-sm">
                   {formatDate(booking.checkIn)} - {formatDate(booking.checkOut)}
                 </div>
-                <div className="text-muted-foreground mt-1 font-mono text-xs">Ref: {booking.bookingReference}</div>
+                <div className="text-muted-foreground mt-1 font-mono text-xs">{t('reference', { ref: booking.bookingReference })}</div>
               </div>
 
               {/* Cancellation Cost Info */}
@@ -96,13 +98,14 @@ export function CancellationModal({ booking, onClose, onSuccess }: CancellationM
                   <CheckCircle2 className="mt-0.5 h-5 w-5 text-green-500!" />
                   <div className="flex gap-2">
                     <div className="flex flex-col">
-                      <AlertTitle className="font-semibold">Free cancellation available</AlertTitle>
+                      <AlertTitle className="font-semibold">{t('free.title')}</AlertTitle>
                       <AlertDescription className="text-foreground/80 text-sm">
-                        You will receive a full refund.
+                        {t('free.refund')}
                         {booking.cancellation.daysUntilDeadline && (
                           <span className="mt-1 block font-medium">
-                            Free cancellation ends in {booking.cancellation.daysUntilDeadline} day
-                            {booking.cancellation.daysUntilDeadline > 1 ? 's' : ''}
+                            {t('free.endsIn', {
+                              count: booking.cancellation.daysUntilDeadline,
+                            })}
                           </span>
                         )}
                       </AlertDescription>
@@ -113,14 +116,10 @@ export function CancellationModal({ booking, onClose, onSuccess }: CancellationM
                 <Alert className="border-destructive/30 bg-destructive/10 text-destructive">
                   <AlertTriangle className="text-destructive h-5 w-5" />
                   <div>
-                    <AlertTitle className="font-semibold">Cancellation fee applies</AlertTitle>
+                    <AlertTitle className="font-semibold">{t('fee.title')}</AlertTitle>
                     <AlertDescription className="text-destructive/90 space-y-0.5 text-sm">
-                      <div className="font-semibold">
-                        Cost: {cost} {booking.currency}
-                      </div>
-                      <div>
-                        Refund: {refundAmount} {booking.currency}
-                      </div>
+                      <div className="font-semibold">{t('fee.cost', { amount: cost, currency: booking.currency })}</div>
+                      <div>{t('fee.refund', { amount: refundAmount, currency: booking.currency })}</div>
                     </AlertDescription>
                   </div>
                 </Alert>
@@ -129,7 +128,7 @@ export function CancellationModal({ booking, onClose, onSuccess }: CancellationM
               {/* Cancellation Policy */}
               {booking.cancellation.policies.length > 0 && (
                 <div className="space-y-2">
-                  <div className="text-foreground text-sm font-semibold">Cancellation Policy</div>
+                  <div className="text-foreground text-sm font-semibold">{t('policy.title')}</div>
                   <div className="border-border overflow-hidden rounded-xl border">
                     {booking.cancellation.policies.map((policy, idx) => (
                       <div
@@ -140,10 +139,13 @@ export function CancellationModal({ booking, onClose, onSuccess }: CancellationM
                         ].join(' ')}
                       >
                         <span className="text-muted-foreground">
-                          {policy.startAt ? formatDate(policy.startAt) : 'Now'} - {policy.endAt ? formatDate(policy.endAt) : 'Check-in'}
+                          {policy.startAt ? formatDate(policy.startAt) : t('policy.now')} -{' '}
+                          {policy.endAt ? formatDate(policy.endAt) : t('policy.checkIn')}
                         </span>
                         <span className="text-foreground font-semibold">
-                          {policy.amountCharge === '0.00' ? 'Free' : `${policy.amountShow} ${booking.currency}`}
+                          {policy.amountCharge === '0.00'
+                            ? t('policy.free')
+                            : t('policy.amount', { amount: policy.amountShow, currency: booking.currency })}
                         </span>
                       </div>
                     ))}
@@ -170,18 +172,18 @@ export function CancellationModal({ booking, onClose, onSuccess }: CancellationM
                 <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.1, type: 'spring', stiffness: 200 }}>
                   <CheckCircle2 className="mx-auto mb-3 h-14 w-14 text-emerald-500 dark:text-emerald-400" />
                 </motion.div>
-                <div className="text-foreground text-lg font-semibold">Booking Cancelled Successfully!</div>
+                <div className="text-foreground text-lg font-semibold">{t('success.title')}</div>
                 <div className="border-primary/10 bg-primary/10 text-foreground mt-3 rounded-2xl border px-4 py-3 text-left shadow-sm">
                   <div className="text-sm font-semibold">
-                    Refund Amount: {successResponse.refund.amount} {successResponse.refund.currency}
+                    {t('success.refundAmount', { amount: successResponse.refund.amount, currency: successResponse.refund.currency })}
                   </div>
                   <div className="text-foreground/70 text-xs">
-                    Status:{' '}
+                    {t('success.status')}{' '}
                     {successResponse.refund.status === 'processed'
-                      ? 'Processed'
+                      ? t('success.statusProcessed')
                       : successResponse.refund.status === 'pending_manual_review'
-                        ? 'Pending Manual Review'
-                        : 'Not Applicable'}
+                        ? t('success.statusPending')
+                        : t('success.statusNotApplicable')}
                   </div>
                   <div className="text-foreground/80 mt-1 text-sm">{successResponse.message}</div>
                 </div>
@@ -200,7 +202,7 @@ export function CancellationModal({ booking, onClose, onSuccess }: CancellationM
               size="lg"
               className="border-border text-muted-foreground hover:bg-muted rounded-xl"
             >
-              Keep Booking
+              {t('keepBooking')}
             </Button>
             <Button
               type="button"
@@ -217,10 +219,10 @@ export function CancellationModal({ booking, onClose, onSuccess }: CancellationM
               {isProcessing ? (
                 <span className="flex items-center gap-2">
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Processing...
+                  {t('processing')}
                 </span>
               ) : (
-                'Confirm Cancellation'
+                t('confirm')
               )}
             </Button>
           </div>

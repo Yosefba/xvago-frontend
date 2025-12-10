@@ -1,6 +1,7 @@
 'use client';
 
 import { memo, useMemo } from 'react';
+import { useTranslations } from 'next-intl';
 import { ChevronRight, Hotel } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -32,6 +33,7 @@ export interface DetailedButtonProps {
  * - Smooth hover effects
  */
 export const DetailedButton = memo(function DetailedButton({ photoPath, onOpen, label, checkIn, checkOut }: DetailedButtonProps) {
+  const t = useTranslations('dialogButton');
   const imgSrc = useMemo(() => {
     if (!photoPath || photoPath.trim() === '') return null;
     return photoPath.replace('{size}', '320x175');
@@ -83,12 +85,12 @@ export const DetailedButton = memo(function DetailedButton({ photoPath, onOpen, 
 
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-1">
-              <span className={cn('text-muted-foreground font-medium', 'text-[0.7rem] sm:text-[0.72rem] md:text-xs')}>Check-in:</span>
+              <span className={cn('text-muted-foreground font-medium', 'text-[0.7rem] sm:text-[0.72rem] md:text-xs')}>{t('checkIn')}</span>
               <span className={cn('text-foreground font-semibold', 'text-[0.7rem] sm:text-[0.72rem] md:text-xs')}>{checkIn}</span>
             </div>
 
             <div className="flex items-center gap-1">
-              <span className={cn('text-muted-foreground font-medium', 'text-[0.7rem] sm:text-[0.72rem] md:text-xs')}>Check-out:</span>
+              <span className={cn('text-muted-foreground font-medium', 'text-[0.7rem] sm:text-[0.72rem] md:text-xs')}>{t('checkOut')}</span>
               <span className={cn('text-foreground font-semibold', 'text-[0.7rem] sm:text-[0.72rem] md:text-xs')}>{checkOut}</span>
             </div>
           </div>

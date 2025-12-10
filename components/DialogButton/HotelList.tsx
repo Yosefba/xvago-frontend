@@ -1,6 +1,7 @@
 'use client';
 
 import { memo } from 'react';
+import { useTranslations } from 'next-intl';
 import { HotelDto, HotelFilters, AvailableFilters } from '@/types/searchResultDto';
 import { VirtualHotelList } from '../HotelsList/VirtualHotelList';
 import { FilterSidebar } from '../HotelFilters/FilterSidebar';
@@ -65,6 +66,7 @@ export const HotelList = memo(function HotelList({
   onClearFilters = () => {},
   className,
 }: HotelListProps) {
+  const t = useTranslations('dialogHotelList');
   // Tailwind md breakpoint is 768px, matching Material-UI's md breakpoint
   const isMobile = useMediaQuery('(max-width: 767px)');
 
@@ -121,13 +123,11 @@ export const HotelList = memo(function HotelList({
         ) : showEmptyState ? (
           <div className="flex h-full flex-col items-center justify-center p-4 pt-16 text-center md:pt-16">
             <SearchX size={64} strokeWidth={1.5} className="text-muted-foreground mb-6" />
-            <h6 className="text-foreground mb-1 text-lg font-semibold">No hotels found</h6>
-            <p className="text-muted-foreground mb-3 max-w-[400px]">
-              We couldn&apos;t find any hotels matching your criteria. Try adjusting your filters or changing your search dates.
-            </p>
+            <h6 className="text-foreground mb-1 text-lg font-semibold">{t('emptyTitle')}</h6>
+            <p className="text-muted-foreground mb-3 max-w-[400px]">{t('emptyDescription')}</p>
             {hasFilters && (
               <Button variant="outline" onClick={onClearFilters} className="mt-1">
-                Clear all filters
+                {t('clearFilters')}
               </Button>
             )}
           </div>

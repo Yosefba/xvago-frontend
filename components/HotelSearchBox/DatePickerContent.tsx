@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import { useTranslations } from 'next-intl';
 import { Moon, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface DatePickerContentProps {
@@ -17,6 +18,7 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
   checkOut: controlledCheckOut = null,
   onDatesChange,
 }) => {
+  const t = useTranslations('search.datePicker');
   const [checkIn, setCheckIn] = useState<Date | null>(controlledCheckIn);
   const [checkOut, setCheckOut] = useState<Date | null>(controlledCheckOut);
   const [hoveredDate, setHoveredDate] = useState<Date | null>(null);
@@ -285,14 +287,14 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
         <div className="border-border bg-card/60 border-b p-4">
           <div className="flex items-center gap-3">
             <div className="border-border bg-card hover:border-primary flex min-w-[120px] flex-1 flex-col items-start rounded-lg border p-2 transition-all hover:shadow-sm">
-              <span className="text-muted-foreground text-[10px] font-semibold tracking-wide uppercase">Check-in</span>
+              <span className="text-muted-foreground text-[10px] font-semibold tracking-wide uppercase">{t('checkIn')}</span>
               <span className="text-foreground text-sm font-semibold">{formatDate(checkIn)}</span>
             </div>
 
             <div className="text-muted-foreground/70 text-base font-semibold">→</div>
 
             <div className="border-border bg-card hover:border-primary flex min-w-[120px] flex-1 flex-col items-start rounded-lg border p-2 transition-all hover:shadow-sm">
-              <span className="text-muted-foreground text-[10px] font-semibold tracking-wide uppercase">Check-out</span>
+              <span className="text-muted-foreground text-[10px] font-semibold tracking-wide uppercase">{t('checkOut')}</span>
               <span className="text-foreground text-sm font-semibold">{formatDate(checkOut)}</span>
             </div>
 

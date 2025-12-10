@@ -8,6 +8,7 @@ import { Mail } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
+import { useTranslations } from 'next-intl';
 
 interface EmailStepProps {
   onSubmit: (email: string) => Promise<void>;
@@ -15,6 +16,7 @@ interface EmailStepProps {
 }
 
 export default function EmailStep({ onSubmit, isSubmitting }: EmailStepProps) {
+  const t = useTranslations('auth.otp');
   const {
     register,
     handleSubmit,
@@ -30,40 +32,36 @@ export default function EmailStep({ onSubmit, isSubmitting }: EmailStepProps) {
   return (
     <form className="space-y-6" onSubmit={handleSubmit(handleFormSubmit)}>
       <div className="flex justify-center">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+        <div className="bg-primary/10 text-primary flex h-12 w-12 items-center justify-center rounded-full">
           <Mail className="h-5 w-5" />
         </div>
       </div>
 
       <div className="space-y-2 text-center">
-        <h2 className="text-2xl font-semibold text-foreground">Welcome</h2>
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          Enter your email to get started. We&apos;ll send you a secure code to sign in.
-        </p>
+        <h2 className="text-foreground text-2xl font-semibold">{t('welcomeTitle')}</h2>
+        <p className="text-muted-foreground text-sm leading-relaxed">{t('welcomeDescription')}</p>
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="email">Email address</Label>
+        <Label htmlFor="email">{t('fields.email')}</Label>
         <Input
           id="email"
           type="email"
-          placeholder="you@example.com"
+          placeholder={t('placeholders.email')}
           autoComplete="email"
           autoFocus
           disabled={isSubmitting}
           {...register('email')}
           className={errors.email ? 'border-destructive focus-visible:ring-destructive' : ''}
         />
-        {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
+        {errors.email && <p className="text-destructive text-sm">{errors.email.message}</p>}
       </div>
 
       <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
-        {isSubmitting ? 'Sending...' : 'Continue'}
+        {isSubmitting ? t('sending') : t('continue')}
       </Button>
 
-      <p className="text-center text-xs text-muted-foreground">
-        By continuing, you agree to our Terms of Service and Privacy Policy
-      </p>
+      <p className="text-muted-foreground text-center text-xs">{t('termsNotice')}</p>
     </form>
   );
 }

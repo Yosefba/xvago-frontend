@@ -9,12 +9,76 @@
     "newChat": "New chat",
     "account": "Account"
   },
+  "bookingStatus": {
+    "pending": {
+      "title": "Waiting for payment...",
+      "subtitle": "Please complete the payment to confirm your booking."
+    },
+    "processing": {
+      "title": "Confirming your booking...",
+      "subtitle": "Please wait while we process your reservation. This may take a few moments."
+    },
+    "confirmed": {
+      "title": "Booking Confirmed!",
+      "subtitle": "Your booking has been successfully confirmed. You will receive a confirmation email shortly."
+    },
+    "failed": {
+      "title": "Booking Failed",
+      "subtitle": "We encountered an issue while processing your booking.",
+      "details": "Details",
+      "help": "Please contact support for assistance."
+    },
+    "paymentFailed": {
+      "title": "Payment Failed",
+      "subtitle": "Your payment could not be processed. Please try again."
+    },
+    "processingGeneric": "Processing..."
+  },
   "auth": {
     "loginSignup": "Login / Sign Up",
     "login": "Login",
     "signUpFree": "Sign Up for free",
     "logout": "Logout",
-    "settings": "Settings"
+    "settings": "Settings",
+    "otp": {
+      "processing": "Processing",
+      "orDivider": "Or",
+      "codeSent": "Code sent! Check your email.",
+      "accountCreated": "Account created successfully!",
+      "newCodeSent": "New code sent!",
+      "googleMissingToken": "Google did not return an ID token",
+      "googleFailed": "Google sign-in failed",
+      "welcomeTitle": "Welcome",
+      "welcomeDescription": "Enter your email to get started. We'll send you a secure code to sign in.",
+      "fields": {
+        "email": "Email address",
+        "firstName": "First name",
+        "lastName": "Last name"
+      },
+      "placeholders": {
+        "email": "you@example.com",
+        "firstName": "John",
+        "lastName": "Doe"
+      },
+      "sending": "Sending...",
+      "continue": "Continue",
+      "termsNotice": "By continuing, you agree to our Terms of Service and Privacy Policy",
+      "completeProfileTitle": "Complete your profile",
+      "completeProfileDescription": "You're almost there! Let us know your name to finish setting up your account.",
+      "creatingAccountFor": "Creating account for <email>{email}</email>",
+      "creatingAccount": "Creating account...",
+      "createAccount": "Create account",
+      "backToEmail": "Go back to email entry",
+      "checkEmailTitle": "Check your email",
+      "sentCodeTo": "We sent a 6-digit code to <email>{email}</email>",
+      "verifying": "Verifying...",
+      "verifyCode": "Verify code",
+      "attemptsRemaining": "{count, plural, one {{count} attempt remaining} other {{count} attempts remaining}}",
+      "attemptsMaxed": "Maximum attempts reached. Please request a new code.",
+      "resendCode": "Resend code",
+      "resendIn": "Resend code in {seconds}s",
+      "spamReminder": "Didn't receive it? Check your spam folder"
+    }
   },
   "settings": {
     "title": "Settings",
@@ -66,6 +130,11 @@
       "unpinFailed": "Failed to unpin chat."
     }
   },
+  "chat": {
+    "messageList": {
+      "copy": "Copy"
+    }
+  },
   "messageInput": {
     "placeholder": "Message Xvago",
     "sendVoiceMessage": "Send voice message",
@@ -73,5 +142,257 @@
     "cancelRecording": "Cancel recording",
     "pauseStream": "Pause stream",
     "sendMessage": "Send message"
+  },
+  "virtualHotelList": {
+    "loadingMore": "Loading more hotels...",
+    "allLoaded": "All hotels loaded"
+  },
+  "filters": {
+    "title": "Filters",
+    "ariaLabel": "filters",
+    "clear": "Clear",
+    "none": "No filters available",
+    "applying": "Applying...",
+    "showResults": "Show Results",
+    "showResultsWithCount": "Show Results ({count} active)",
+    "priceRange": {
+      "title": "Price Range",
+      "to": "to"
+    },
+    "hotelName": {
+      "title": "Hotel Name",
+      "placeholder": "Search hotel name..."
+    },
+    "amenities": "Amenities",
+    "showLess": "Show Less",
+    "showAll": "Show All ({count})",
+    "propertyType": "Property Type",
+    "starRating": "Star Rating",
+    "mealPlan": "Meal Plan",
+    "freeCancellation": "Free Cancellation"
+  },
+  "search": {
+    "datePicker": {
+      "checkIn": "Check-in",
+      "checkOut": "Check-out"
+    },
+    "results": {
+      "noRecent": "No recent searches",
+      "startTyping": "Start typing to search for hotels",
+      "typeMore": "Type at least 2 characters to search",
+      "noResults": "No results found",
+      "tryDifferentKeywords": "Try searching with different keywords",
+      "recentSearches": "Recent Searches",
+      "hotels": "Hotels",
+      "destinations": "Destinations"
+    }
+  },
+  "favorites": {
+    "loadFailed": "Failed to load favorites",
+    "emptyTitle": "No favorites yet",
+    "emptyDescription": "Start adding hotels to your favorites to see them here",
+    "remove": "Remove from favorites",
+    "addedOn": "Added {date}"
+  },
+  "bookings": {
+    "cancellationModal": {
+      "title": "Cancel Booking?",
+      "close": "Close",
+      "reference": "Ref: {ref}",
+      "free": {
+        "title": "Free cancellation available",
+        "refund": "You will receive a full refund.",
+        "endsIn": "Free cancellation ends in {count, plural, one {# day} other {# days}}"
+      },
+      "fee": {
+        "title": "Cancellation fee applies",
+        "cost": "Cost: {amount} {currency}",
+        "refund": "Refund: {amount} {currency}"
+      },
+      "policy": {
+        "title": "Cancellation Policy",
+        "now": "Now",
+        "checkIn": "Check-in",
+        "free": "Free",
+        "amount": "{amount} {currency}"
+      },
+      "success": {
+        "title": "Booking Cancelled Successfully!",
+        "refundAmount": "Refund Amount: {amount} {currency}",
+        "status": "Status:",
+        "statusProcessed": "Processed",
+        "statusPending": "Pending Manual Review",
+        "statusNotApplicable": "Not Applicable"
+      },
+      "keepBooking": "Keep Booking",
+      "confirm": "Confirm Cancellation",
+      "processing": "Processing..."
+    },
+    "search": {
+      "placeholder": "Search by hotel name or booking reference...",
+      "clear": "Clear search"
+    },
+    "list": {
+      "errorTitle": "Error loading bookings",
+      "tabs": {
+        "all": "All Bookings",
+        "upcoming": "Upcoming",
+        "past": "Completed"
+      },
+      "empty": {
+        "searchTitle": "No bookings found",
+        "defaultTitle": "No bookings yet",
+        "searchDescription": "Try adjusting your search terms or filters to find what you're looking for.",
+        "defaultDescription": "Your hotel reservations will appear here once you complete a booking.",
+        "explore": "Explore Hotels"
+      }
+    },
+    "card": {
+      "checkIn": "Check-in",
+      "checkOut": "Check-out",
+      "dates": "Dates",
+      "totalAmount": "Total Amount",
+      "downloadConfirmation": "Confirmation",
+      "downloading": "Downloading...",
+      "downloadError": "Failed to download confirmation. Please try again.",
+      "reference": {
+        "label": "Booking Reference",
+        "inline": "Ref:"
+      },
+      "nights": "{count, plural, one {{count} night} other {{count} nights}}",
+      "rooms": "{count, plural, one {{count} room} other {{count} rooms}}",
+      "guests": "{count, plural, one {{count} guest} other {{count} guests}}"
+    },
+    "pagination": {
+      "aria": {
+        "pagination": "Pagination",
+        "first": "First page",
+        "previous": "Previous page",
+        "next": "Next page",
+        "last": "Last page"
+      }
+    }
+  },
+  "payment": {
+    "section": {
+      "title": "Payment",
+      "preparing": "Preparing your booking... This may take up to 20 seconds"
+    },
+    "expressCheckout": {
+      "orPayWithCard": "Or pay with card",
+      "error": {
+        "generic": "We couldn't process your payment. Please try again."
+      }
+    },
+    "customerDetails": {
+      "title": "Your Details",
+      "locked": {
+        "nameLabel": "Name",
+        "emailLabel": "Email",
+        "phoneLabel": "Phone",
+        "countryLabel": "Country/Region",
+        "notSpecified": "Not specified",
+        "changeDetails": "Change Details"
+      },
+      "fields": {
+        "firstName": "First Name",
+        "lastName": "Last Name",
+        "email": "Email",
+        "phone": "Phone"
+      }
+    },
+    "bookingSummary": {
+      "title": "Booking Summary",
+      "room": "Room",
+      "mealPlan": "Meal Plan",
+      "paymentTotal": "Payment total",
+      "payOnArrivalTitle": "To pay upon arrival (not included in the price):",
+      "freeCancellationTitle": "Free cancellation",
+      "freeCancellationUntil": "Free cancellation until {date}"
+    }
+  },
+  "hotel": {
+    "rooms": {
+      "header": {
+        "title": "Available Rooms",
+        "count": "{count, plural, one {# room} other {# rooms}}",
+        "subtitle": "Compare options and select the perfect room for your stay"
+      },
+      "none": {
+        "title": "No rooms available",
+        "subtitle": "Please try different dates or check back later"
+      },
+      "rate": {
+        "freeCancellation": "Free cancellation",
+        "childMealsNotIncluded": "Child meals not included",
+        "freeUntil": "Free cancellation until",
+        "totalPrice": "Total Price",
+        "includesTaxes": "Including taxes and fees",
+        "reserve": "Reserve"
+      }
+    },
+    "amenities": {
+      "title": "Popular amenities",
+      "subtitle": "Guest favorites at this stay",
+      "all": "All amenities • {count}"
+    },
+    "description": {
+      "title": "About This Hotel",
+      "readMore": "Read more",
+      "readLess": "Read less"
+    },
+    "header": {
+      "ecoCertified": "Eco-certified",
+      "ecoTooltip": "This property is certified eco-friendly",
+      "showOnMap": "Show on the map",
+      "from": "From",
+      "totalFor": "total for {count, plural, one {# night} other {# nights}}",
+      "viewRooms": "View Rooms"
+    },
+    "allAmenities": {
+      "title": "All Amenities"
+    },
+    "map": {
+      "title": "Location",
+      "nearby": "A few places close to {hotel}",
+      "seeAll": "See all nearby places ({count})",
+      "expand": "Expand",
+      "allPois": "All points of interest",
+      "drawerDescription": "Places close to {hotel}",
+      "close": "Close",
+      "locationFallback": "Hotel location"
+    }
+  },
+  "dialogHotelList": {
+    "emptyTitle": "No hotels found",
+    "emptyDescription": "We couldn't find any hotels matching your criteria. Try adjusting your filters or changing your search dates.",
+    "clearFilters": "Clear all filters"
+  },
+  "dialogButton": {
+    "checkIn": "Check-in",
+    "checkOut": "Check-out"
+  },
+  "searchWidget": {
+    "fullscreen": {
+      "title": "Search Hotels",
+      "where": "Where to?",
+      "destinationPlaceholder": "Search destinations...",
+      "when": "When?",
+      "continueGuests": "Continue to Guests",
+      "who": "Who?",
+      "occupancy": "{rooms, plural, one {# room} other {# rooms}}, {guests, plural, one {# guest} other {# guests}}",
+      "searchCta": "Search Hotels"
+    }
+  },
+  "occupancyPicker": {
+    "roomLabel": "Room {index}",
+    "removeRoom": "Remove",
+    "adults": "Adults",
+    "adultsCaption": "Ages 18 or above",
+    "children": "Children",
+    "childrenCaption": "Ages 0-17",
+    "childAge": "Child {index} age",
+    "years": "{count, plural, one {# year} other {# years}}",
+    "addRoom": "Add Another Room"
   }
 }

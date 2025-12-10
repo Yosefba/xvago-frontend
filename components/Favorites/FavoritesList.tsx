@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { Loader2 } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { FavoriteHotel, getAllFavorites } from '../../lib/api/favorites';
@@ -8,6 +9,7 @@ import { FavoriteHotelCard } from './FavoriteHotelCard';
 import { useFavorites } from '../../contexts/FavoritesContext';
 
 export function FavoritesList() {
+  const t = useTranslations('favorites');
   const [favorites, setFavorites] = useState<FavoriteHotel[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -21,7 +23,7 @@ export function FavoritesList() {
       setFavorites(data.favorites);
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } };
-      setError(error?.response?.data?.message || 'Failed to load favorites');
+      setError(error?.response?.data?.message || t('loadFailed'));
     } finally {
       setLoading(false);
     }
@@ -40,8 +42,8 @@ export function FavoritesList() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center min-h-[400px]">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      <div className="flex min-h-[400px] items-center justify-center">
+        <Loader2 className="text-muted-foreground h-8 w-8 animate-spin" />
       </div>
     );
   }
@@ -56,10 +58,10 @@ export function FavoritesList() {
 
   if (favorites.length === 0) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="text-center max-w-md px-4">
-          <h2 className="text-2xl font-medium text-muted-foreground mb-2">No favorites yet</h2>
-          <p className="text-muted-foreground/70">Start adding hotels to your favorites to see them here</p>
+      <div className="flex min-h-[400px] items-center justify-center">
+        <div className="max-w-md px-4 text-center">
+          <h2 className="text-muted-foreground mb-2 text-2xl font-medium">{t('emptyTitle')}</h2>
+          <p className="text-muted-foreground/70">{t('emptyDescription')}</p>
         </div>
       </div>
     );
@@ -67,7 +69,7 @@ export function FavoritesList() {
 
   return (
     <div className="mt-4 sm:mt-6">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
         {favorites.map(favorite => (
           <FavoriteHotelCard key={favorite.favoriteId} favorite={favorite} onRemove={() => handleRemoveFavorite(favorite.hotelHid)} />
         ))}

@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useTranslations } from 'next-intl';
 import { RoomOccupancy } from '../../types/general';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -114,12 +115,13 @@ const ChildAgeSelector: React.FC<ChildAgeSelectorProps> = ({
   onRemove,
   variant = 'desktop',
 }) => {
+  const t = useTranslations('occupancyPicker');
   const isMobile = variant === 'mobile';
 
   return (
     <div className={cn('flex items-center gap-1.5', isMobile ? 'mb-1.5 pl-18' : 'mb-0 pl-16')}>
       <div className={cn('text-foreground/90 font-medium', isMobile ? 'min-w-[92px] text-sm' : 'min-w-[72px] text-sm')}>
-        Child {childIndex + 1} age
+        {t('childAge', { index: childIndex + 1 })}
       </div>
 
       {isMobile ? (
@@ -134,7 +136,7 @@ const ChildAgeSelector: React.FC<ChildAgeSelectorProps> = ({
         >
           {Array.from({ length: maxChildAge + 1 }, (_, i) => i).map(ageOption => (
             <option key={ageOption} value={ageOption.toString()}>
-              {ageOption} {ageOption === 1 ? 'year' : 'years'}
+              {t('years', { count: ageOption })}
             </option>
           ))}
         </select>
@@ -143,9 +145,7 @@ const ChildAgeSelector: React.FC<ChildAgeSelectorProps> = ({
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" className={cn('bg-background text-foreground flex-1 justify-between text-sm font-medium')}>
-              <span>
-                {age} {age === 1 ? 'year' : 'years'}
-              </span>
+              <span>{t('years', { count: age })}</span>
               <ChevronDown className={cn('h-4 w-4 opacity-50')} />
             </Button>
           </DropdownMenuTrigger>
@@ -153,7 +153,7 @@ const ChildAgeSelector: React.FC<ChildAgeSelectorProps> = ({
             <DropdownMenuRadioGroup value={age.toString()} onValueChange={(value: string) => onAgeChange(Number(value))}>
               {Array.from({ length: maxChildAge + 1 }, (_, i) => i).map(ageOption => (
                 <DropdownMenuRadioItem key={ageOption} value={ageOption.toString()}>
-                  {ageOption} {ageOption === 1 ? 'year' : 'years'}
+                  {t('years', { count: ageOption })}
                 </DropdownMenuRadioItem>
               ))}
             </DropdownMenuRadioGroup>
@@ -189,6 +189,7 @@ const RoomCard: React.FC<RoomCardProps> = ({
   onRemoveRoom,
   variant = 'desktop',
 }) => {
+  const t = useTranslations('occupancyPicker');
   const isMobile = variant === 'mobile';
   const maxAdults = 6;
   const maxChildren = 4;
@@ -200,7 +201,7 @@ const RoomCard: React.FC<RoomCardProps> = ({
   return (
     <Card className={'border-border mb-2 rounded-2xl border p-4 shadow-none'}>
       <div className={`flex items-center justify-between ${isMobile ? 'mb-2.5' : 'mb-2'}`}>
-        <h3 className={'text-foreground font-semibold'}>Room {roomIndex + 1}</h3>
+        <h3 className={'text-foreground font-semibold'}>{t('roomLabel', { index: roomIndex + 1 })}</h3>
         {canRemove && (
           <Button
             size="sm"
@@ -208,14 +209,14 @@ const RoomCard: React.FC<RoomCardProps> = ({
             onClick={onRemoveRoom}
             className={` ${isMobile ? 'rounded-xl px-2 py-0.75 text-[0.8125rem] font-semibold' : 'rounded px-1.5 py-0.5 text-xs font-medium'} text-destructive hover:bg-destructive/10 min-w-0`}
           >
-            Remove
+            {t('removeRoom')}
           </Button>
         )}
       </div>
 
       <Counter
-        label="Adults"
-        caption="Ages 18 or above"
+        label={t('adults')}
+        caption={t('adultsCaption')}
         value={room.adults}
         onIncrement={() => onAdultsChange(1)}
         onDecrement={() => onAdultsChange(-1)}
@@ -225,8 +226,8 @@ const RoomCard: React.FC<RoomCardProps> = ({
       />
 
       <Counter
-        label="Children"
-        caption="Ages 0-17"
+        label={t('children')}
+        caption={t('childrenCaption')}
         value={room.children.length}
         onIncrement={onAddChild}
         onDecrement={() => onRemoveChild(room.children.length - 1)}
@@ -262,6 +263,7 @@ export const OccupancyPickerContent: React.FC<OccupancyPickerContentProps> = ({
   maxChildAge = 17,
   variant = 'desktop',
 }) => {
+  const t = useTranslations('occupancyPicker');
   const isMobile = variant === 'mobile';
   const maxAdults = 6;
   const maxChildren = 4;
@@ -348,7 +350,7 @@ export const OccupancyPickerContent: React.FC<OccupancyPickerContentProps> = ({
           )}
         >
           <Plus className={cn('mr-2', isMobile ? 'h-5 w-5' : 'h-4 w-4')} />
-          Add Another Room
+          {t('addRoom')}
         </Button>
       )}
     </>

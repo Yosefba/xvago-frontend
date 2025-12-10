@@ -1,4 +1,7 @@
+'use client';
+
 import { memo } from 'react';
+import { useTranslations } from 'next-intl';
 import { Filter, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -42,13 +45,15 @@ export const FilterSidebar = memo(function FilterSidebar({
   onClearFilters,
   loadingFilters,
 }: FilterSidebarProps) {
+  const t = useTranslations('filters');
+
   return (
     <div className="scrollable-thin relative h-full w-[280px] min-w-[280px] overflow-y-auto border-r p-6">
       {/* Header */}
       <div className="mb-6 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Filter className="text-foreground h-5 w-5" />
-          <h2 className="text-foreground text-lg font-semibold">Filters</h2>
+          <h2 className="text-foreground text-lg font-semibold">{t('title')}</h2>
           {activeFilterCount > 0 && (
             <Badge variant="default" className="ml-2">
               {activeFilterCount}
@@ -59,7 +64,7 @@ export const FilterSidebar = memo(function FilterSidebar({
         {hasFilters && (
           <Button size="sm" variant="ghost" onClick={onClearFilters} className="h-auto px-2 py-1">
             <X className="mr-1 h-4 w-4" />
-            Clear
+            {t('clear')}
           </Button>
         )}
       </div>
@@ -126,7 +131,7 @@ export const FilterSidebar = memo(function FilterSidebar({
         </>
       ) : (
         <div className="py-8 text-center">
-          <p className="text-muted-foreground text-sm">No filters available</p>
+          <p className="text-muted-foreground text-sm">{t('none')}</p>
         </div>
       )}
     </div>

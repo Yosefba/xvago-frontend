@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useEffect, useCallback, memo, useState, useMemo } from 'react';
+import { useTranslations } from 'next-intl';
 import { useVirtualizer, VirtualizerOptions } from '@tanstack/react-virtual';
 import { Loader2 } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -47,8 +48,10 @@ export const VirtualHotelList = memo(function VirtualHotelList({
   searchId,
   className,
 }: VirtualHotelListProps) {
+  const t = useTranslations('virtualHotelList');
   const scrollAreaRef = useRef<HTMLDivElement>(null);
-  const scrollElementRef = useRef<HTMLDivElement>(null);
+  const scrollElementRef = useRef<HTMLDivElement | null>(null);
+  const [scrollElement, setScrollElement] = useState<HTMLDivElement | null>(null);
   const router = useRouter();
   const scrollStateRef = useRef<ScrollState>({ scrollOffset: 0, measurementsCache: [] });
   const lastScrollTime = useRef<number>(0);
@@ -68,6 +71,7 @@ export const VirtualHotelList = memo(function VirtualHotelList({
         const viewport = scrollAreaRef.current.querySelector('[data-slot="scroll-area-viewport"]') as HTMLDivElement;
         if (viewport && scrollElementRef.current !== viewport) {
           scrollElementRef.current = viewport;
+          setScrollElement(viewport);
         }
       }
     };
@@ -162,7 +166,7 @@ export const VirtualHotelList = memo(function VirtualHotelList({
 
   const rowVirtualizer = useVirtualizer({
     count: hotels.length,
-    getScrollElement: () => scrollElementRef.current,
+    getScrollElement: () => scrollElement,
     estimateSize: () => itemSize,
     overscan: OVERSCAN,
     initialOffset: initialScrollState.scrollOffset,
@@ -258,7 +262,6 @@ export const VirtualHotelList = memo(function VirtualHotelList({
 
   // Infinite scroll handler
   useEffect(() => {
-    const scrollElement = scrollElementRef.current;
     if (!scrollElement) return;
 
     const handleScroll = () => {
@@ -278,13 +281,30 @@ export const VirtualHotelList = memo(function VirtualHotelList({
 
     scrollElement.addEventListener('scroll', handleScroll, { passive: true });
     return () => scrollElement.removeEventListener('scroll', handleScroll);
-  }, [hasMore, isLoading, onLoadMore, onScroll]);
+  }, [hasMore, isLoading, onLoadMore, onScroll, scrollElement]);
 
-  const virtualItems = rowVirtualizer.getVirtualItems();
-  const totalSize = rowVirtualizer.getTotalSize();
+  const virtualItems = scrollElement ? rowVirtualizer.getVirtualItems() : [];
+  const totalSize = scrollElement ? rowVirtualizer.getTotalSize() : hotels.length * itemSize;
 
   if (hotels.length === 0) {
     return null;
+  }
+
+  // Fallback render while the scroll viewport is not yet bound (prevents blank screen)
+  if (!scrollElement) {
+    return (
+      <div ref={scrollAreaRef} className={cn('relative h-full', className)}>
+        <ScrollArea className="h-full">
+          <div className="relative w-full space-y-4 px-0 pt-8 md:px-5">
+            {hotels.map(hotel => (
+              <div key={hotel.id}>
+                <HotelCard hotel={hotel} onClick={handleHotelClick} />
+              </div>
+            ))}
+          </div>
+        </ScrollArea>
+      </div>
+    );
   }
 
   return (
@@ -319,7 +339,7 @@ export const VirtualHotelList = memo(function VirtualHotelList({
               }}
             >
               <Loader2 className="text-muted-foreground h-6 w-6 animate-spin" />
-              <p className="text-muted-foreground text-sm">Loading more hotels...</p>
+              <p className="text-muted-foreground text-sm">{t('loadingMore')}</p>
             </div>
           )}
 
@@ -330,7 +350,7 @@ export const VirtualHotelList = memo(function VirtualHotelList({
                 top: `${totalSize + 32}px`,
               }}
             >
-              <p className="text-muted-foreground text-sm">All hotels loaded</p>
+              <p className="text-muted-foreground text-sm">{t('allLoaded')}</p>
             </div>
           )}
         </div>

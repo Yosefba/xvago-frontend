@@ -1,4 +1,7 @@
+'use client';
+
 import { memo, useState, useEffect, useMemo, useRef } from 'react';
+import { useTranslations } from 'next-intl';
 import { Slider } from '@/components/ui/slider';
 import { Input } from '@/components/ui/input';
 import { HotelFilters } from '@/types/searchResultDto';
@@ -12,22 +15,20 @@ interface PriceRangeFilterProps {
 }
 
 export const PriceRangeFilter = memo(function PriceRangeFilter({ filters, minPrice, maxPrice, onFilterChange }: PriceRangeFilterProps) {
+  const t = useTranslations('filters');
   // Local state for smooth slider movement
   const [localRange, setLocalRange] = useState<number[]>([Number(filters.minPrice) || minPrice, Number(filters.maxPrice) || maxPrice]);
 
   // Sync local state with filter changes from outside
   // Use a ref to track previous values and only update when they actually change
   const prevFiltersRef = useRef({ minPrice: filters.minPrice, maxPrice: filters.maxPrice });
-  
+
   useEffect(() => {
     const newMin = Number(filters.minPrice) || minPrice;
     const newMax = Number(filters.maxPrice) || maxPrice;
-    
+
     // Only update if values actually changed
-    if (
-      prevFiltersRef.current.minPrice !== filters.minPrice ||
-      prevFiltersRef.current.maxPrice !== filters.maxPrice
-    ) {
+    if (prevFiltersRef.current.minPrice !== filters.minPrice || prevFiltersRef.current.maxPrice !== filters.maxPrice) {
       prevFiltersRef.current = { minPrice: filters.minPrice, maxPrice: filters.maxPrice };
       // Use startTransition or defer the update
       requestAnimationFrame(() => {
@@ -79,7 +80,7 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({ filters, minPri
 
   return (
     <div>
-      <h3 className="text-foreground mb-2 text-sm font-semibold">Price Range</h3>
+      <h3 className="text-foreground mb-2 text-sm font-semibold">{t('priceRange.title')}</h3>
       <div className="mb-4 px-1">
         <Slider value={localRange} onValueChange={handleSliderChange} min={minPrice} max={maxPrice} step={1} className="w-full" />
       </div>
@@ -96,7 +97,7 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({ filters, minPri
             className="text-foreground/70 pl-7"
           />
         </div>
-        <span className="text-foreground/70 text-sm">to</span>
+        <span className="text-foreground/70 text-sm">{t('priceRange.to')}</span>
         <div className="relative flex-1">
           <span className="text-foreground/70 absolute top-1/2 left-3 -translate-y-1/2 text-sm">€</span>
           <Input

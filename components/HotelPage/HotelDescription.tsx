@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { ChevronDown, ChevronUp } from 'lucide-react';
@@ -15,6 +16,7 @@ interface HotelDescriptionProps {
 }
 
 const HotelDescription: React.FC<HotelDescriptionProps> = ({ description }) => {
+  const t = useTranslations('hotel.description');
   const [isExpanded, setIsExpanded] = useState(false);
 
   if (!description || description.length === 0) {
@@ -27,7 +29,7 @@ const HotelDescription: React.FC<HotelDescriptionProps> = ({ description }) => {
   return (
     <section className="border-border bg-background/60 rounded-2xl border px-6 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-10">
       <header className="mb-6">
-        <h2 className="text-foreground text-2xl leading-tight font-semibold tracking-tight sm:text-3xl">About This Hotel</h2>
+        <h2 className="text-foreground text-2xl leading-tight font-semibold tracking-tight sm:text-3xl">{t('title')}</h2>
       </header>
 
       <div className="relative">
@@ -66,11 +68,11 @@ const HotelDescription: React.FC<HotelDescriptionProps> = ({ description }) => {
             >
               {isExpanded ? (
                 <span className="flex items-center gap-1">
-                  Read less <ChevronUp className="h-4 w-4" />
+                  {t('readLess')} <ChevronUp className="h-4 w-4" />
                 </span>
               ) : (
                 <span className="flex items-center gap-1">
-                  Read more <ChevronDown className="h-4 w-4" />
+                  {t('readMore')} <ChevronDown className="h-4 w-4" />
                 </span>
               )}
             </Button>

@@ -1,4 +1,7 @@
+'use client';
+
 import { memo, useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 import { Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { HotelFilters } from '@/types/searchResultDto';
@@ -9,6 +12,7 @@ interface HotelNameFilterProps {
 }
 
 export const HotelNameFilter = memo(function HotelNameFilter({ filters, onFilterChange }: HotelNameFilterProps) {
+  const t = useTranslations('filters');
   const [localValue, setLocalValue] = useState(filters.hotelName || '');
 
   // Debounce filter changes
@@ -28,11 +32,11 @@ export const HotelNameFilter = memo(function HotelNameFilter({ filters, onFilter
 
   return (
     <div>
-      <h3 className="text-sm font-semibold mb-2 text-foreground">Hotel Name</h3>
+      <h3 className="text-foreground mb-2 text-sm font-semibold">{t('hotelName.title')}</h3>
 
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-foreground/60" />
-        <Input type="text" placeholder="Search hotel name..." value={localValue} onChange={handleChange} className="pl-10" />
+        <Search className="text-foreground/60 absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2" />
+        <Input type="text" placeholder={t('hotelName.placeholder')} value={localValue} onChange={handleChange} className="pl-10" />
       </div>
     </div>
   );

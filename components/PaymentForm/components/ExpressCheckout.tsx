@@ -5,6 +5,7 @@ import { ExpressCheckoutElement, useStripe, useElements } from '@stripe/react-st
 import { CustomerDetails } from '../hooks';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Separator } from '@/components/ui/separator';
+import { useTranslations } from 'next-intl';
 
 interface ExpressCheckoutProps {
   customerDetails: CustomerDetails;
@@ -18,6 +19,7 @@ interface ExpressCheckoutProps {
 export const ExpressCheckout: React.FC<ExpressCheckoutProps> = ({ customerDetails, bookingReference, onPaymentSuccess }) => {
   const stripe = useStripe();
   const elements = useElements();
+  const t = useTranslations('payment.expressCheckout');
   const [error, setError] = useState<string | null>(null);
   const [isExpressCheckoutReady, setIsExpressCheckoutReady] = useState(false);
 
@@ -31,7 +33,7 @@ export const ExpressCheckout: React.FC<ExpressCheckoutProps> = ({ customerDetail
 
       const { error: submitError } = await elements.submit();
       if (submitError) {
-        setError(submitError.message || 'An error occurred during payment');
+        setError(submitError.message || t('error.generic'));
         return;
       }
 
@@ -51,13 +53,13 @@ export const ExpressCheckout: React.FC<ExpressCheckoutProps> = ({ customerDetail
       });
 
       if (confirmError) {
-        setError(confirmError.message || 'An error occurred during payment');
+        setError(confirmError.message || t('error.generic'));
       } else {
         // Payment successful
         onPaymentSuccess(bookingReference);
       }
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'An unexpected error occurred';
+      const errorMessage = err instanceof Error ? err.message : t('error.generic');
       setError(errorMessage);
     }
   };
@@ -88,9 +90,9 @@ export const ExpressCheckout: React.FC<ExpressCheckoutProps> = ({ customerDetail
       </div>
 
       {isExpressCheckoutReady && (
-        <div className="my-4 flex items-center gap-3 text-sm text-muted-foreground">
+        <div className="text-muted-foreground my-4 flex items-center gap-3 text-sm">
           <Separator className="flex-1" />
-          <span className="whitespace-nowrap">Or pay with card</span>
+          <span className="whitespace-nowrap">{t('orPayWithCard')}</span>
           <Separator className="flex-1" />
         </div>
       )}

@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useTranslations } from 'next-intl';
 
 interface CustomerDetails {
   firstName: string;
@@ -25,18 +26,20 @@ interface CustomerDetailsFormProps {
 }
 
 export const CustomerDetailsForm: React.FC<CustomerDetailsFormProps> = ({ customerDetails, onInputChange, locked = false, onEdit }) => {
+  const t = useTranslations('payment.customerDetails');
+
   if (locked) {
     return (
       <Card className="border-border/60 bg-muted/40 mb-3">
         <CardHeader className="flex flex-row items-center gap-2 pb-4">
-          <CardTitle className="text-foreground text-lg font-semibold">Your Details</CardTitle>
+          <CardTitle className="text-foreground text-lg font-semibold">{t('title')}</CardTitle>
           <CheckCircle2 className="h-5 w-5 text-emerald-500" />
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center gap-3">
             <User className="text-muted-foreground h-4 w-4" />
             <div>
-              <p className="text-muted-foreground text-xs tracking-wide uppercase">Name</p>
+              <p className="text-muted-foreground text-xs tracking-wide uppercase">{t('locked.nameLabel')}</p>
               <p className="text-foreground text-sm font-medium">
                 {customerDetails.firstName} {customerDetails.lastName}
               </p>
@@ -46,7 +49,7 @@ export const CustomerDetailsForm: React.FC<CustomerDetailsFormProps> = ({ custom
           <div className="flex items-center gap-3">
             <Mail className="text-muted-foreground h-4 w-4" />
             <div>
-              <p className="text-muted-foreground text-xs tracking-wide uppercase">Email</p>
+              <p className="text-muted-foreground text-xs tracking-wide uppercase">{t('locked.emailLabel')}</p>
               <p className="text-foreground text-sm font-medium">{customerDetails.email}</p>
             </div>
           </div>
@@ -54,7 +57,7 @@ export const CustomerDetailsForm: React.FC<CustomerDetailsFormProps> = ({ custom
           <div className="flex items-center gap-3">
             <Phone className="text-muted-foreground h-4 w-4" />
             <div>
-              <p className="text-muted-foreground text-xs tracking-wide uppercase">Phone</p>
+              <p className="text-muted-foreground text-xs tracking-wide uppercase">{t('locked.phoneLabel')}</p>
               <p className="text-foreground text-sm font-medium">{customerDetails.phone}</p>
             </div>
           </div>
@@ -63,9 +66,9 @@ export const CustomerDetailsForm: React.FC<CustomerDetailsFormProps> = ({ custom
             <div className="flex items-center gap-3">
               <Globe2 className="text-muted-foreground h-4 w-4" />
               <div>
-                <p className="text-muted-foreground text-xs tracking-wide uppercase">Country/Region</p>
+                <p className="text-muted-foreground text-xs tracking-wide uppercase">{t('locked.countryLabel')}</p>
                 <p className="text-foreground text-sm font-medium">
-                  {customerDetails.nationalityName || customerDetails.nationality || 'Not specified'}
+                  {customerDetails.nationalityName || customerDetails.nationality || t('locked.notSpecified')}
                 </p>
               </div>
             </div>
@@ -73,7 +76,7 @@ export const CustomerDetailsForm: React.FC<CustomerDetailsFormProps> = ({ custom
 
           {onEdit && (
             <Button variant="outline" size="lg" className="mt-2 w-full" onClick={onEdit}>
-              Change Details
+              {t('locked.changeDetails')}
             </Button>
           )}
         </CardContent>
@@ -84,12 +87,12 @@ export const CustomerDetailsForm: React.FC<CustomerDetailsFormProps> = ({ custom
   return (
     <Card className="border-border/60 bg-card mb-3">
       <CardHeader className="pb-4">
-        <CardTitle className="text-foreground text-lg font-semibold">Your Details</CardTitle>
+        <CardTitle className="text-foreground text-lg font-semibold">{t('title')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="firstName">First Name</Label>
+            <Label htmlFor="firstName">{t('fields.firstName')}</Label>
             <Input
               id="firstName"
               value={customerDetails.firstName}
@@ -99,7 +102,7 @@ export const CustomerDetailsForm: React.FC<CustomerDetailsFormProps> = ({ custom
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="lastName">Last Name</Label>
+            <Label htmlFor="lastName">{t('fields.lastName')}</Label>
             <Input
               id="lastName"
               value={customerDetails.lastName}
@@ -111,12 +114,12 @@ export const CustomerDetailsForm: React.FC<CustomerDetailsFormProps> = ({ custom
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email">{t('fields.email')}</Label>
           <Input id="email" type="email" value={customerDetails.email} onChange={onInputChange('email')} required autoComplete="email" />
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="phone">Phone</Label>
+          <Label htmlFor="phone">{t('fields.phone')}</Label>
           <Input id="phone" type="tel" value={customerDetails.phone} onChange={onInputChange('phone')} required autoComplete="tel" />
         </div>
       </CardContent>

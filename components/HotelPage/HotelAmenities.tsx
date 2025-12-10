@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useTranslations } from 'next-intl';
 import { getAmenityIcon } from '../../utils/amenityIconMapping';
 
 interface AmenityGroup {
@@ -14,6 +15,7 @@ interface HotelAmenitiesProps {
 }
 
 const HotelAmenities: React.FC<HotelAmenitiesProps> = ({ amenities, amenitiesRef }) => {
+  const t = useTranslations('hotel.allAmenities');
   if (!amenities || amenities.length === 0) {
     return null;
   }
@@ -21,7 +23,7 @@ const HotelAmenities: React.FC<HotelAmenitiesProps> = ({ amenities, amenitiesRef
   return (
     <section ref={amenitiesRef} className="border-border bg-background/60 rounded-2xl border px-6 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-10">
       <header className="mb-6">
-        <h2 className="text-foreground text-2xl leading-tight font-semibold tracking-tight sm:text-3xl">All Amenities</h2>
+        <h2 className="text-foreground text-2xl leading-tight font-semibold tracking-tight sm:text-3xl">{t('title')}</h2>
       </header>
 
       <div className="grid grid-cols-1 gap-y-8 sm:grid-cols-2 sm:gap-y-10 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-12">

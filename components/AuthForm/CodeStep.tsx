@@ -8,6 +8,7 @@ import OTPInput from './OTPInput';
 import { ArrowLeft, AlertCircle, Lock } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Alert, AlertDescription } from '../ui/alert';
+import { useTranslations } from 'next-intl';
 
 interface CodeStepProps {
   email: string;
@@ -23,6 +24,7 @@ export default function CodeStep({ email, onSubmit, onResend, onBack, isSubmitti
   const [canResend, setCanResend] = useState(false);
   const [isResending, setIsResending] = useState(false);
   const [lastSubmittedCode, setLastSubmittedCode] = useState('');
+  const t = useTranslations('auth.otp');
 
   const {
     handleSubmit,
@@ -97,22 +99,24 @@ export default function CodeStep({ email, onSubmit, onResend, onBack, isSubmitti
           onClick={onBack}
           disabled={isSubmitting}
           className="h-9 w-9"
-          aria-label="Go back to email entry"
+          aria-label={t('backToEmail')}
         >
           <ArrowLeft className="h-4 w-4" />
         </Button>
       </div>
 
       <div className="flex justify-center">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+        <div className="bg-primary/10 text-primary flex h-12 w-12 items-center justify-center rounded-full">
           <Lock className="h-5 w-5" />
         </div>
       </div>
 
       <div className="space-y-2 text-center">
-        <h2 className="text-2xl font-semibold text-foreground">Check your email</h2>
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          We sent a 6-digit code to <span className="font-semibold text-foreground">{email}</span>
+        <h2 className="text-foreground text-2xl font-semibold">{t('checkEmailTitle')}</h2>
+        <p className="text-muted-foreground text-sm leading-relaxed">
+          {t.rich('sentCodeTo', {
+            email: () => <span className="text-foreground font-semibold">{email}</span>,
+          })}
         </p>
       </div>
 
@@ -121,15 +125,10 @@ export default function CodeStep({ email, onSubmit, onResend, onBack, isSubmitti
           name="code"
           control={control}
           render={({ field }) => (
-            <OTPInput
-              value={field.value}
-              onChange={field.onChange}
-              disabled={isSubmitting || attemptsLeft === 0}
-              error={!!errors.code}
-            />
+            <OTPInput value={field.value} onChange={field.onChange} disabled={isSubmitting || attemptsLeft === 0} error={!!errors.code} />
           )}
         />
-        {errors.code && <p className="text-center text-sm text-destructive">{errors.code.message}</p>}
+        {errors.code && <p className="text-destructive text-center text-sm">{errors.code.message}</p>}
       </div>
 
       <Button
@@ -138,7 +137,7 @@ export default function CodeStep({ email, onSubmit, onResend, onBack, isSubmitti
         className="w-full"
         disabled={isSubmitting || codeValue.length !== 6 || codeValue === lastSubmittedCode}
       >
-        {isSubmitting ? 'Verifying...' : 'Verify code'}
+        {isSubmitting ? t('verifying') : t('verifyCode')}
       </Button>
 
       {attemptsLeft < 3 && (
@@ -151,30 +150,20 @@ export default function CodeStep({ email, onSubmit, onResend, onBack, isSubmitti
           }
         >
           <AlertCircle className="h-4 w-4" />
-          <AlertDescription>
-            {attemptsLeft > 0
-              ? `${attemptsLeft} attempt${attemptsLeft !== 1 ? 's' : ''} remaining`
-              : 'Maximum attempts reached. Please request a new code.'}
-          </AlertDescription>
+          <AlertDescription>{attemptsLeft > 0 ? t('attemptsRemaining', { count: attemptsLeft }) : t('attemptsMaxed')}</AlertDescription>
         </Alert>
       )}
 
       <div className="flex flex-col items-center gap-1.5">
         {canResend ? (
-          <Button
-            type="button"
-            variant="link"
-            onClick={handleResend}
-            disabled={isResending}
-            className="px-0 text-primary"
-          >
-            {isResending ? 'Sending...' : 'Resend code'}
+          <Button type="button" variant="link" onClick={handleResend} disabled={isResending} className="text-primary px-0">
+            {isResending ? t('sending') : t('resendCode')}
           </Button>
         ) : (
-          <p className="text-sm text-muted-foreground">Resend code in {countdown}s</p>
+          <p className="text-muted-foreground text-sm">{t('resendIn', { seconds: countdown })}</p>
         )}
 
-        <p className="text-xs text-muted-foreground">Didn&apos;t receive it? Check your spam folder</p>
+        <p className="text-muted-foreground text-xs">{t('spamReminder')}</p>
       </div>
     </form>
   );

@@ -8,6 +8,7 @@ import { UserPlus } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
+import { useTranslations } from 'next-intl';
 
 interface NameStepProps {
   email: string;
@@ -16,6 +17,7 @@ interface NameStepProps {
 }
 
 export default function NameStep({ email, onSubmit, isSubmitting }: NameStepProps) {
+  const t = useTranslations('auth.otp');
   const {
     register,
     handleSubmit,
@@ -37,47 +39,47 @@ export default function NameStep({ email, onSubmit, isSubmitting }: NameStepProp
       </div>
 
       <div className="space-y-2 text-center">
-        <h2 className="text-2xl font-semibold text-foreground">Complete your profile</h2>
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          You&apos;re almost there! Let us know your name to finish setting up your account.
-        </p>
+        <h2 className="text-foreground text-2xl font-semibold">{t('completeProfileTitle')}</h2>
+        <p className="text-muted-foreground text-sm leading-relaxed">{t('completeProfileDescription')}</p>
       </div>
 
       <div className="grid gap-4">
         <div className="space-y-2">
-          <Label htmlFor="firstName">First name</Label>
+          <Label htmlFor="firstName">{t('fields.firstName')}</Label>
           <Input
             id="firstName"
-            placeholder="John"
+            placeholder={t('placeholders.firstName')}
             autoComplete="given-name"
             autoFocus
             disabled={isSubmitting}
             {...register('firstName')}
             className={errors.firstName ? 'border-destructive focus-visible:ring-destructive' : ''}
           />
-          {errors.firstName && <p className="text-sm text-destructive">{errors.firstName.message}</p>}
+          {errors.firstName && <p className="text-destructive text-sm">{errors.firstName.message}</p>}
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="lastName">Last name</Label>
+          <Label htmlFor="lastName">{t('fields.lastName')}</Label>
           <Input
             id="lastName"
-            placeholder="Doe"
+            placeholder={t('placeholders.lastName')}
             autoComplete="family-name"
             disabled={isSubmitting}
             {...register('lastName')}
             className={errors.lastName ? 'border-destructive focus-visible:ring-destructive' : ''}
           />
-          {errors.lastName && <p className="text-sm text-destructive">{errors.lastName.message}</p>}
+          {errors.lastName && <p className="text-destructive text-sm">{errors.lastName.message}</p>}
         </div>
       </div>
 
-      <p className="text-sm text-muted-foreground">
-        Creating account for: <span className="font-semibold text-foreground">{email}</span>
+      <p className="text-muted-foreground text-sm">
+        {t.rich('creatingAccountFor', {
+          email: () => <span className="text-foreground font-semibold">{email}</span>,
+        })}
       </p>
 
       <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
-        {isSubmitting ? 'Creating account...' : 'Create account'}
+        {isSubmitting ? t('creatingAccount') : t('createAccount')}
       </Button>
     </form>
   );

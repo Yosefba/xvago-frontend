@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import Map, { Marker } from 'react-map-gl/mapbox';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { MapPin } from 'lucide-react';
@@ -59,6 +60,7 @@ const PoiList: React.FC<{ pois: Record<string, PoiItem[]> }> = ({ pois }) => (
 );
 
 const HotelMapPreview: React.FC<HotelMapPreviewProps> = ({ coordinates, hotelName, pointsOfInterest }) => {
+  const t = useTranslations('hotel.map');
   const [poiDialogOpen, setPoiDialogOpen] = useState(false);
   const [poiDrawerOpen, setPoiDrawerOpen] = useState(false);
   const [mapDialogOpen, setMapDialogOpen] = useState(false);
@@ -106,17 +108,17 @@ const HotelMapPreview: React.FC<HotelMapPreviewProps> = ({ coordinates, hotelNam
       <Card className="h-full rounded-3xl border shadow-sm">
         <CardHeader className="pb-0">
           <CardTitle className="flex items-center justify-between">
-            <span>Location</span>
+            <span>{t('title')}</span>
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4 pt-4 pb-6 md:flex-row">
           {hasPois && (
             <div className="flex w-full flex-col gap-3 md:max-w-xs">
-              <p className="text-muted-foreground text-sm">A few places close to {hotelName}</p>
+              <p className="text-muted-foreground text-sm">{t('nearby', { hotel: hotelName })}</p>
               <PoiList pois={limitedPois} />
               {needsSeeAll && (
                 <Button variant="ghost" className="justify-start px-0 text-sm font-semibold" onClick={handleSeeAllClick}>
-                  See all nearby places ({totalPois})
+                  {t('seeAll', { count: totalPois })}
                 </Button>
               )}
             </div>
@@ -128,7 +130,7 @@ const HotelMapPreview: React.FC<HotelMapPreviewProps> = ({ coordinates, hotelNam
               className="bg-background/80 absolute top-3 right-3 z-10 rounded-full px-3 py-1 text-xs font-semibold shadow-md backdrop-blur"
               onClick={() => setMapDialogOpen(true)}
             >
-              Expand
+              {t('expand')}
             </button>
             <div className="h-[240px] w-full md:h-[320px]">
               <Map
@@ -155,7 +157,7 @@ const HotelMapPreview: React.FC<HotelMapPreviewProps> = ({ coordinates, hotelNam
       <Dialog open={poiDialogOpen} onOpenChange={setPoiDialogOpen}>
         <DialogContent className="max-h-[80vh] max-w-xl overflow-hidden">
           <DialogHeader>
-            <DialogTitle>All points of interest</DialogTitle>
+            <DialogTitle>{t('allPois')}</DialogTitle>
           </DialogHeader>
           <ScrollArea className="max-h-[60vh] pr-4">{pointsOfInterest && <PoiList pois={pointsOfInterest} />}</ScrollArea>
         </DialogContent>
@@ -167,14 +169,14 @@ const HotelMapPreview: React.FC<HotelMapPreviewProps> = ({ coordinates, hotelNam
           <DrawerOverlay />
           <DrawerContent>
             <DrawerHeader>
-              <DrawerTitle>All points of interest</DrawerTitle>
-              <DrawerDescription>Places close to {hotelName}</DrawerDescription>
+              <DrawerTitle>{t('allPois')}</DrawerTitle>
+              <DrawerDescription>{t('drawerDescription', { hotel: hotelName })}</DrawerDescription>
             </DrawerHeader>
             <div className="px-4 pb-6">
               <ScrollArea className="max-h-[60vh]">{pointsOfInterest && <PoiList pois={pointsOfInterest} />}</ScrollArea>
               <DrawerClose asChild>
                 <Button variant="secondary" className="mt-4 w-full">
-                  Close
+                  {t('close')}
                 </Button>
               </DrawerClose>
             </div>
@@ -186,7 +188,7 @@ const HotelMapPreview: React.FC<HotelMapPreviewProps> = ({ coordinates, hotelNam
       <Dialog open={mapDialogOpen} onOpenChange={setMapDialogOpen}>
         <DialogContent className="max-w-5xl">
           <DialogHeader>
-            <DialogTitle>{hotelName || 'Hotel location'}</DialogTitle>
+            <DialogTitle>{hotelName || t('locationFallback')}</DialogTitle>
           </DialogHeader>
           <div className="h-[70vh] w-full overflow-hidden rounded-xl border">
             <Map

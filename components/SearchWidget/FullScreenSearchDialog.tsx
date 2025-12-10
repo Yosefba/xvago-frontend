@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { useTranslations } from 'next-intl';
 import { Dialog, DialogOverlay, DialogPortal } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -42,6 +43,7 @@ const SlideUpDialogContent = ({ className, children, ...props }: React.Component
 );
 
 export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ open, onClose, onSearch }) => {
+  const t = useTranslations('searchWidget.fullscreen');
   const { selectedDestination, dateRange, setDateRange, occupancy, setOccupancy, setSelectedDestination, performSearch } = useSearch();
 
   const [activeStep, setActiveStep] = useState<SearchStep>('destination');
@@ -124,9 +126,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ 
     const totalChildren = occupancy.reduce((sum, room) => sum + room.children.length, 0);
     const totalGuests = totalAdults + totalChildren;
 
-    const roomText = occupancy.length === 1 ? 'room' : 'rooms';
-    const guestText = totalGuests === 1 ? 'guest' : 'guests';
-    return `${occupancy.length} ${roomText}, ${totalGuests} ${guestText}`;
+    return t('occupancy', { rooms: occupancy.length, guests: totalGuests });
   };
 
   return (
@@ -135,7 +135,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ 
         {/* Header */}
         <div className="sticky top-0 z-1100 border-b">
           <div className="flex items-center justify-between p-4 px-6">
-            <h2 className="text-xl font-semibold">Search Hotels</h2>
+            <h2 className="text-xl font-semibold">{t('title')}</h2>
             <Button variant="ghost" size="icon" onClick={handleClose} className="cursor-pointer rounded-full border shadow-md">
               <X className="h-4 w-4" />
             </Button>
@@ -168,8 +168,8 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ 
                   <MapPin size={20} />
                 </div>
                 <div className="flex flex-1 flex-col">
-                  <span className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">Where to?</span>
-                  <span className="text-foreground text-base font-semibold">{inputValue || 'Search destinations...'}</span>
+                  <span className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">{t('where')}</span>
+                  <span className="text-foreground text-base font-semibold">{inputValue || t('destinationPlaceholder')}</span>
                 </div>
               </div>
               <AnimatePresence initial={false}>
@@ -185,7 +185,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ 
                     <div className="max-h-[320px] overflow-auto px-4 pt-2 pb-4">
                       <Input
                         ref={destinationInputRef}
-                        placeholder="Search destinations..."
+                        placeholder={t('destinationPlaceholder')}
                         value={inputValue}
                         onChange={e => {
                           const newValue = e.target.value;
@@ -236,7 +236,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ 
                   <Calendar size={20} />
                 </div>
                 <div className="flex flex-1 flex-col">
-                  <span className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">When?</span>
+                  <span className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">{t('when')}</span>
                   <span className="text-foreground text-base font-semibold">{getDateRangeText()}</span>
                 </div>
               </div>
@@ -265,7 +265,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ 
                           onClick={() => setActiveStep('occupancy')}
                           className="mt-4 w-full rounded-lg py-5 font-semibold"
                         >
-                          Continue to Guests
+                          {t('continueGuests')}
                         </Button>
                       )}
                     </div>
@@ -294,7 +294,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ 
                   <Users size={20} />
                 </div>
                 <div className="flex flex-1 flex-col">
-                  <span className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">Who?</span>
+                  <span className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">{t('who')}</span>
                   <span className="text-foreground text-base font-semibold">{getOccupancyText()}</span>
                 </div>
               </div>
@@ -335,7 +335,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ 
             className="hover:shadow-primary/30 w-full cursor-pointer py-7 text-base font-semibold shadow-none transition-shadow hover:shadow-lg"
           >
             <Search size={20} className="mr-2" />
-            Search Hotels
+            {t('searchCta')}
           </Button>
         </div>
       </SlideUpDialogContent>

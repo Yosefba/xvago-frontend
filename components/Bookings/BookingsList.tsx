@@ -3,6 +3,7 @@
 import { useState, useCallback } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 
 import { useBookings } from '../../hooks/useBookings';
 import { BookingCard } from './BookingCard';
@@ -12,14 +13,11 @@ import { BedDouble } from 'lucide-react';
 
 type FilterType = 'all' | 'upcoming' | 'past';
 
-const TABS: { value: FilterType; label: string }[] = [
-  { value: 'all', label: 'All Bookings' },
-  { value: 'upcoming', label: 'Upcoming' },
-  { value: 'past', label: 'Completed' },
-];
+const TABS: { value: FilterType }[] = [{ value: 'all' }, { value: 'upcoming' }, { value: 'past' }];
 
 export function BookingsList() {
   const router = useRouter();
+  const t = useTranslations('bookings.list');
   const [filter, setFilter] = useState<FilterType>('all');
   const [page, setPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
@@ -59,7 +57,7 @@ export function BookingsList() {
     return (
       <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.3 }}>
         <div className="border-destructive/30 bg-destructive/10 text-destructive-foreground rounded-2xl border px-4 py-3 text-sm">
-          <div className="text-base font-semibold">Error loading bookings</div>
+          <div className="text-base font-semibold">{t('errorTitle')}</div>
           <div className="text-muted-foreground mt-1">{error}</div>
         </div>
       </motion.div>
@@ -92,7 +90,7 @@ export function BookingsList() {
                     : 'border-border text-foreground hover:bg-muted bg-transparent',
                 ].join(' ')}
               >
-                {tab.label}
+                {t(`tabs.${tab.value}`)}
               </button>
             );
           })}
@@ -124,11 +122,9 @@ export function BookingsList() {
                 </div>
               </motion.div>
               <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.3 }}>
-                <div className="mb-1 text-lg font-semibold">{searchQuery ? 'No bookings found' : 'No bookings yet'}</div>
+                <div className="mb-1 text-lg font-semibold">{searchQuery ? t('empty.searchTitle') : t('empty.defaultTitle')}</div>
                 <p className="text-muted-foreground mx-auto mb-4 max-w-xl text-sm">
-                  {searchQuery
-                    ? "Try adjusting your search terms or filters to find what you're looking for."
-                    : 'Your hotel reservations will appear here once you complete a booking.'}
+                  {searchQuery ? t('empty.searchDescription') : t('empty.defaultDescription')}
                 </p>
                 {!searchQuery && (
                   <button
@@ -136,7 +132,7 @@ export function BookingsList() {
                     onClick={() => router.push('/')}
                     className="bg-primary text-primary-foreground rounded-xl px-6 py-2.5 text-base font-semibold shadow-sm transition hover:-translate-y-[2px] hover:shadow-md active:translate-y-0"
                   >
-                    Explore Hotels
+                    {t('empty.explore')}
                   </button>
                 )}
               </motion.div>

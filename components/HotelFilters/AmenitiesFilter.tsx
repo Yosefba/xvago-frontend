@@ -1,4 +1,7 @@
+'use client';
+
 import { memo, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -13,6 +16,7 @@ interface AmenitiesFilterProps {
 }
 
 export const AmenitiesFilter = memo(function AmenitiesFilter({ filters, availableFeatures, onFilterChange }: AmenitiesFilterProps) {
+  const t = useTranslations('filters');
   const [showAll, setShowAll] = useState(false);
   const selectedFeatures = filters.features ? filters.features.split(',').filter(f => f) : [];
 
@@ -38,7 +42,7 @@ export const AmenitiesFilter = memo(function AmenitiesFilter({ filters, availabl
 
   return (
     <div>
-      <h3 className="text-sm font-semibold mb-3 text-foreground">Amenities</h3>
+      <h3 className="text-foreground mb-3 text-sm font-semibold">{t('amenities')}</h3>
 
       <div className="space-y-2">
         {displayedFeatures.map(feature => (
@@ -48,7 +52,7 @@ export const AmenitiesFilter = memo(function AmenitiesFilter({ filters, availabl
               checked={selectedFeatures.includes(feature)}
               onCheckedChange={checked => handleFeatureChange(feature, checked)}
             />
-            <Label htmlFor={feature} className="text-sm font-normal cursor-pointer text-foreground">
+            <Label htmlFor={feature} className="text-foreground cursor-pointer text-sm font-normal">
               {formatFeatureName(feature)}
             </Label>
           </div>
@@ -59,12 +63,12 @@ export const AmenitiesFilter = memo(function AmenitiesFilter({ filters, availabl
         <Button variant="ghost" size="sm" onClick={() => setShowAll(!showAll)} className="mt-2 h-8 px-2">
           {showAll ? (
             <>
-              Show Less
+              {t('showLess')}
               <ChevronUp className="ml-1 h-4 w-4" />
             </>
           ) : (
             <>
-              Show All ({availableFeatures.length})
+              {t('showAll', { count: availableFeatures.length })}
               <ChevronDown className="ml-1 h-4 w-4" />
             </>
           )}

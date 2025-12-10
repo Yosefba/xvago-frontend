@@ -1,6 +1,7 @@
 'use client';
 
 import { memo, useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 import { createPortal } from 'react-dom';
 import { Drawer } from 'vaul';
 import { X, Filter, Trash2 } from 'lucide-react';
@@ -37,6 +38,7 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
   onClearFilters,
   applyingFilters,
 }: MobileFilterDrawerProps) {
+  const t = useTranslations('filters');
   const [isOpen, setIsOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -53,7 +55,7 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
 
   const floatingButton = (
     <Button
-      aria-label="filters"
+      aria-label={t('ariaLabel')}
       onClick={() => setIsOpen(true)}
       size="icon"
       variant={'secondary'}
@@ -132,7 +134,7 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
               <div className="flex items-center gap-3">
                 <Filter className="h-5 w-5" />
                 <Drawer.Title asChild>
-                  <h2 className="text-lg font-semibold">Filters</h2>
+                  <h2 className="text-lg font-semibold">{t('title')}</h2>
                 </Drawer.Title>
                 {activeFilterCount > 0 && (
                   <Badge variant="default" className="relative transform-none">
@@ -150,7 +152,7 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
                     className="text-muted-foreground hover:text-foreground hover:bg-accent"
                   >
                     <Trash2 className="mr-2 h-4 w-4" />
-                    Clear
+                    {t('clear')}
                   </Button>
                 )}
                 <Button
@@ -231,7 +233,7 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
                 </>
               ) : (
                 <div className="py-16 text-center">
-                  <p className="text-muted-foreground text-sm">No filters available</p>
+                  <p className="text-muted-foreground text-sm">{t('none')}</p>
                 </div>
               )}
 
@@ -248,7 +250,11 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
                 onClick={() => setIsOpen(false)}
                 disabled={applyingFilters}
               >
-                {applyingFilters ? 'Applying...' : `Show Results${activeFilterCount > 0 ? ` (${activeFilterCount} active)` : ''}`}
+                {applyingFilters
+                  ? t('applying')
+                  : activeFilterCount > 0
+                    ? t('showResultsWithCount', { count: activeFilterCount })
+                    : t('showResults')}
               </Button>
             </div>
           </Drawer.Content>

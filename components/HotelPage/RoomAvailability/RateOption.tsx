@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useTranslations } from 'next-intl';
 import { Bed, Utensils, Shield, Clock, AlertCircle, HelpCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
@@ -42,6 +43,7 @@ const BedQuestionIcon: React.FC<{ size?: 'small' | 'default' | 'large' }> = ({ s
 
 export const RateOption: React.FC<RateOptionProps> = React.memo(
   ({ bedding, showMeal, noChildMeal, freeCancellation, cancellationPolicy, price, onBook, isDisabled, index = 0 }) => {
+    const t = useTranslations('hotel.rooms.rate');
 
     return (
       <motion.div
@@ -49,9 +51,7 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: index * 0.05, ease: [0.22, 0.61, 0.36, 1] }}
       >
-        <div
-          className="border-border bg-card relative grid grid-cols-1 gap-5 overflow-hidden rounded-2xl border p-5 transition-all duration-300 ease-[cubic-bezier(0.22,0.61,0.36,1)] sm:grid-cols-[1fr_auto] sm:gap-6 md:p-6"
-        >
+        <div className="border-border bg-card relative grid grid-cols-1 gap-5 overflow-hidden rounded-2xl border p-5 transition-all duration-300 ease-[cubic-bezier(0.22,0.61,0.36,1)] sm:grid-cols-[1fr_auto] sm:gap-6 md:p-6">
           {/* Left: Details */}
           <div>
             {/* Bedding */}
@@ -78,7 +78,9 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
                 >
                   <div className="border-border inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5">
                     <Shield size={14} className="text-green-600 dark:text-green-400" strokeWidth={2.5} />
-                    <span className="text-muted-foreground text-[0.8125rem] font-semibold tracking-[-0.005em]">Free cancellation</span>
+                    <span className="text-muted-foreground text-[0.8125rem] font-semibold tracking-[-0.005em]">
+                      {t('freeCancellation')}
+                    </span>
                   </div>
                 </motion.div>
               )}
@@ -99,7 +101,7 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
                         </div>
                       </TooltipTrigger>
                       <TooltipContent side="top">
-                        <p>Child meals not included</p>
+                        <p>{t('childMealsNotIncluded')}</p>
                       </TooltipContent>
                     </Tooltip>
                   ) : (
@@ -117,7 +119,7 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
               <div className="mt-4 flex items-center gap-2">
                 <Clock size={14} className="text-muted-foreground" strokeWidth={2} />
                 <p className="text-muted-foreground text-[0.8125rem] font-medium tracking-[-0.005em]">
-                  Free cancellation until{' '}
+                  {t('freeUntil')}{' '}
                   <span className="text-foreground font-semibold">
                     {new Date(cancellationPolicy.freeCancellationBefore).toLocaleString('en-US', {
                       month: 'short',
@@ -137,12 +139,12 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
           <div className="flex w-full flex-row items-center justify-between gap-4 md:w-auto md:flex-col md:items-end md:justify-start">
             {/* Price */}
             <div className="flex flex-col items-start md:items-end">
-              <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">Total Price</span>
+              <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">{t('totalPrice')}</span>
               <div className="-mt-1 flex items-baseline gap-1">
                 <span className="text-primary text-xl font-bold md:text-2xl">€</span>
                 <span className="text-primary text-xl font-bold md:text-2xl">{Number(price) ?? price}</span>
               </div>
-              <span className="text-muted-foreground text-xs font-medium">Including taxes and fees</span>
+              <span className="text-muted-foreground text-xs font-medium">{t('includesTaxes')}</span>
             </div>
 
             {/* Book Button */}
@@ -152,7 +154,7 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
               onClick={onBook}
               disabled={isDisabled}
             >
-              Reserve
+              {t('reserve')}
             </Button>
           </div>
         </div>

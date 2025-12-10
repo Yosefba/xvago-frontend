@@ -5,6 +5,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { useSnackbar } from 'notistack';
 import { GoogleLogin } from '@react-oauth/google';
 import { Loader2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 import { sendOTP, verifyOTP, completeSignup, loginWithGoogle } from '../../lib/api/auth';
 import { useAuth } from '../../contexts/authContext';
@@ -28,9 +29,10 @@ export default function OTPAuthForm({ onSuccess }: OTPAuthFormProps = {}) {
 
   const router = useRouter();
   const params = useParams();
-  const locale = params?.locale as string || 'en';
+  const locale = (params?.locale as string) || 'en';
   const { setUser } = useAuth();
   const { enqueueSnackbar } = useSnackbar();
+  const t = useTranslations('auth.otp');
 
   /** ------------------- Step 1: Send OTP ------------------- */
   const handleSendOTP = async (emailInput: string) => {
@@ -40,7 +42,7 @@ export default function OTPAuthForm({ onSuccess }: OTPAuthFormProps = {}) {
       setEmail(emailInput);
       setStep('code');
       setAttemptsLeft(3); // Reset attempts
-      enqueueSnackbar('Code sent! Check your email.', { variant: 'success' });
+      enqueueSnackbar(t('codeSent'), { variant: 'success' });
     } catch (err) {
       const { message } = parseAxiosError(err);
       enqueueSnackbar(message, { variant: 'error' });
@@ -69,7 +71,17 @@ export default function OTPAuthForm({ onSuccess }: OTPAuthFormProps = {}) {
       const { message } = parseAxiosError(err);
 
       // Handle rate limiting or attempt tracking
-      if (err && typeof err === 'object' && 'response' in err && err.response && typeof err.response === 'object' && 'data' in err.response && err.response.data && typeof err.response.data === 'object' && 'attemptsLeft' in err.response.data) {
+      if (
+        err &&
+        typeof err === 'object' &&
+        'response' in err &&
+        err.response &&
+        typeof err.response === 'object' &&
+        'data' in err.response &&
+        err.response.data &&
+        typeof err.response.data === 'object' &&
+        'attemptsLeft' in err.response.data
+      ) {
         setAttemptsLeft(err.response.data.attemptsLeft as number);
       } else {
         setAttemptsLeft(prev => Math.max(0, prev - 1));
@@ -88,7 +100,7 @@ export default function OTPAuthForm({ onSuccess }: OTPAuthFormProps = {}) {
     try {
       const result = await completeSignup(email, firstName, lastName);
       setUser(result.user);
-      enqueueSnackbar('Account created successfully!', { variant: 'success' });
+      enqueueSnackbar(t('accountCreated'), { variant: 'success' });
       handleSuccess();
     } catch (err) {
       const { message } = parseAxiosError(err);
@@ -103,7 +115,7 @@ export default function OTPAuthForm({ onSuccess }: OTPAuthFormProps = {}) {
     try {
       await sendOTP(email);
       setAttemptsLeft(3); // Reset attempts
-      enqueueSnackbar('New code sent!', { variant: 'success' });
+      enqueueSnackbar(t('newCodeSent'), { variant: 'success' });
     } catch (err) {
       const { message } = parseAxiosError(err);
       enqueueSnackbar(message, { variant: 'error' });
@@ -115,7 +127,7 @@ export default function OTPAuthForm({ onSuccess }: OTPAuthFormProps = {}) {
   const handleGoogleSuccess = async (credentialResponse: { credential?: string }) => {
     const idToken = credentialResponse?.credential;
     if (!idToken) {
-      enqueueSnackbar('Google did not return an ID token', { variant: 'error' });
+      enqueueSnackbar(t('googleMissingToken'), { variant: 'error' });
       return;
     }
 
@@ -151,13 +163,13 @@ export default function OTPAuthForm({ onSuccess }: OTPAuthFormProps = {}) {
   return (
     <div className="relative w-full max-w-[420px]">
       {isSubmitting && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center rounded-2xl bg-background/80 backdrop-blur-sm">
-          <Loader2 className="h-6 w-6 animate-spin text-primary" />
-          <span className="sr-only">Processing</span>
+        <div className="bg-background/80 absolute inset-0 z-20 flex items-center justify-center rounded-2xl backdrop-blur-sm">
+          <Loader2 className="text-primary h-6 w-6 animate-spin" />
+          <span className="sr-only">{t('processing')}</span>
         </div>
       )}
 
-      <div className="relative overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-sm">
+      <div className="bg-card text-card-foreground relative overflow-hidden rounded-2xl border shadow-sm">
         <div className="p-6 sm:p-8">
           {/* Step Rendering */}
           {step === 'email' && <EmailStep onSubmit={handleSendOTP} isSubmitting={isSubmitting} />}
@@ -178,15 +190,15 @@ export default function OTPAuthForm({ onSuccess }: OTPAuthFormProps = {}) {
           {/* Google Sign-in (only on email step) */}
           {step === 'email' && (
             <div className="mt-8 space-y-4">
-              <div className="flex items-center gap-3 text-muted-foreground">
+              <div className="text-muted-foreground flex items-center gap-3">
                 <Separator className="flex-1" />
-                <span className="text-xs font-medium uppercase tracking-[0.08em]">Or</span>
+                <span className="text-xs font-medium tracking-[0.08em] uppercase">{t('orDivider')}</span>
                 <Separator className="flex-1" />
               </div>
               <div className="flex justify-center">
                 <GoogleLogin
                   onSuccess={handleGoogleSuccess}
-                  onError={() => enqueueSnackbar('Google sign-in failed', { variant: 'error' })}
+                  onError={() => enqueueSnackbar(t('googleFailed'), { variant: 'error' })}
                   shape="rectangular"
                   width="280"
                 />

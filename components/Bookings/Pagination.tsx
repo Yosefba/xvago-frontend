@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ChevronsLeft, ChevronLeft, ChevronRight, ChevronsRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
 
 interface PaginationProps {
   current: number;
@@ -44,9 +45,8 @@ const buildPages = (current: number, total: number, siblingCount: number): PageI
 };
 
 export function Pagination({ current, total, onChange }: PaginationProps) {
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== 'undefined' ? window.matchMedia('(max-width: 640px)').matches : false,
-  );
+  const t = useTranslations('bookings.pagination');
+  const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.matchMedia('(max-width: 640px)').matches : false));
 
   useEffect(() => {
     const media = window.matchMedia('(max-width: 640px)');
@@ -74,10 +74,10 @@ export function Pagination({ current, total, onChange }: PaginationProps) {
     );
 
   return (
-    <div className="flex justify-center text-base leading-relaxed text-foreground">
+    <div className="text-foreground flex justify-center text-base leading-relaxed">
       <nav
-        className="flex items-center gap-2 rounded-lg border border-border bg-card/60 px-2 py-3 shadow-sm backdrop-blur"
-        aria-label="Pagination"
+        className="border-border bg-card/60 flex items-center gap-2 rounded-lg border px-2 py-3 shadow-sm backdrop-blur"
+        aria-label={t('aria.pagination')}
       >
         <Button
           variant="ghost"
@@ -85,7 +85,7 @@ export function Pagination({ current, total, onChange }: PaginationProps) {
           className="h-9 w-9"
           onClick={() => goToPage(1)}
           disabled={current === 1}
-          aria-label="First page"
+          aria-label={t('aria.first')}
         >
           <ChevronsLeft className="h-4 w-4" />
         </Button>
@@ -95,7 +95,7 @@ export function Pagination({ current, total, onChange }: PaginationProps) {
           className="h-9 w-9"
           onClick={() => goToPage(current - 1)}
           disabled={current === 1}
-          aria-label="Previous page"
+          aria-label={t('aria.previous')}
         >
           <ChevronLeft className="h-4 w-4" />
         </Button>
@@ -103,7 +103,7 @@ export function Pagination({ current, total, onChange }: PaginationProps) {
         <ul className="flex items-center gap-2">
           {pages.map((page, idx) =>
             page === 'ellipsis' ? (
-              <li key={`ellipsis-${idx}`} className="px-1 text-sm text-muted-foreground">
+              <li key={`ellipsis-${idx}`} className="text-muted-foreground px-1 text-sm">
                 …
               </li>
             ) : (
@@ -127,7 +127,7 @@ export function Pagination({ current, total, onChange }: PaginationProps) {
           className="h-9 w-9"
           onClick={() => goToPage(current + 1)}
           disabled={current === total}
-          aria-label="Next page"
+          aria-label={t('aria.next')}
         >
           <ChevronRight className="h-4 w-4" />
         </Button>
@@ -137,7 +137,7 @@ export function Pagination({ current, total, onChange }: PaginationProps) {
           className="h-9 w-9"
           onClick={() => goToPage(total)}
           disabled={current === total}
-          aria-label="Last page"
+          aria-label={t('aria.last')}
         >
           <ChevronsRight className="h-4 w-4" />
         </Button>

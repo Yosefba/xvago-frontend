@@ -8,6 +8,7 @@ import { CheckoutForm } from './CheckoutForm';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Loader2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 interface PaymentSectionProps {
   rateHash: string;
@@ -39,10 +40,12 @@ export const PaymentSection: React.FC<PaymentSectionProps> = ({
   resetTrigger,
   onBack,
 }) => {
+  const t = useTranslations('payment.section');
+
   return (
-    <Card className="mt-3 border-border/60 bg-card">
+    <Card className="border-border/60 bg-card mt-3">
       <CardHeader className="pb-4">
-        <CardTitle className="text-lg font-semibold text-foreground">Payment</CardTitle>
+        <CardTitle className="text-foreground text-lg font-semibold">{t('title')}</CardTitle>
       </CardHeader>
 
       {error && (
@@ -54,12 +57,12 @@ export const PaymentSection: React.FC<PaymentSectionProps> = ({
       {isLoading ? (
         <CardContent>
           <div className="space-y-3">
-            <div className="h-10 animate-pulse rounded-lg bg-muted/60" />
-            <div className="h-10 animate-pulse rounded-lg bg-muted/60" />
-            <div className="h-10 animate-pulse rounded-lg bg-muted/60" />
-            <div className="flex items-center gap-2 pt-2 text-sm text-muted-foreground">
+            <div className="bg-muted/60 h-10 animate-pulse rounded-lg" />
+            <div className="bg-muted/60 h-10 animate-pulse rounded-lg" />
+            <div className="bg-muted/60 h-10 animate-pulse rounded-lg" />
+            <div className="text-muted-foreground flex items-center gap-2 pt-2 text-sm">
               <Loader2 className="h-4 w-4 animate-spin" />
-              <span>Preparing your booking... This may take up to 20 seconds</span>
+              <span>{t('preparing')}</span>
             </div>
           </div>
         </CardContent>

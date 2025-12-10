@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useTranslations } from 'next-intl';
 
 interface BookingCardProps {
   booking: Booking;
@@ -51,15 +52,25 @@ const HotelInfo = ({ booking }: { booking: Booking }) => {
   );
 };
 
-const DateInfo = ({ checkIn, checkOut }: { checkIn: string; checkOut: string }) => {
+const DateInfo = ({
+  checkIn,
+  checkOut,
+  labelCheckIn,
+  labelCheckOut,
+}: {
+  checkIn: string;
+  checkOut: string;
+  labelCheckIn: string;
+  labelCheckOut: string;
+}) => {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex justify-between">
-        <span className="text-muted-foreground text-sm font-medium">Check-in</span>
+        <span className="text-muted-foreground text-sm font-medium">{labelCheckIn}</span>
         <span className="text-foreground text-sm font-semibold">{formatDate(checkIn)}</span>
       </div>
       <div className="flex justify-between">
-        <span className="text-muted-foreground text-sm font-medium">Check-out</span>
+        <span className="text-muted-foreground text-sm font-medium">{labelCheckOut}</span>
         <span className="text-foreground text-sm font-semibold">{formatDate(checkOut)}</span>
       </div>
     </div>
@@ -84,27 +95,29 @@ const BookingStats = ({
   numberOfNights,
   numberOfRooms,
   numberOfGuests,
+  formatLabel,
 }: {
   numberOfNights: number;
   numberOfRooms: number;
   numberOfGuests: number;
+  formatLabel: (type: 'nights' | 'rooms' | 'guests', count: number) => string;
 }) => {
   const stats = useMemo(
     () => [
       {
         icon: Moon,
-        label: `${numberOfNights} night${numberOfNights > 1 ? 's' : ''}`,
+        label: formatLabel('nights', numberOfNights),
       },
       {
         icon: Hotel,
-        label: `${numberOfRooms} room${numberOfRooms > 1 ? 's' : ''}`,
+        label: formatLabel('rooms', numberOfRooms),
       },
       {
         icon: Users,
-        label: `${numberOfGuests} guest${numberOfGuests > 1 ? 's' : ''}`,
+        label: formatLabel('guests', numberOfGuests),
       },
     ],
-    [numberOfNights, numberOfRooms, numberOfGuests],
+    [formatLabel, numberOfGuests, numberOfNights, numberOfRooms],
   );
 
   return (
@@ -123,16 +136,16 @@ const PriceBox = ({
   totalAmount,
   currency,
   variant = 'default',
+  label,
 }: {
   totalAmount: number | string;
   currency: string;
   variant?: 'default' | 'compact';
+  label: string;
 }) => {
   return (
     <div className={cn('bg-card rounded-lg p-4', variant === 'compact' ? 'flex items-center justify-between' : 'min-w-[180px] text-right')}>
-      <span className={cn('text-muted-foreground font-medium', variant === 'compact' ? 'text-sm' : 'mb-1 block text-xs')}>
-        Total Amount
-      </span>
+      <span className={cn('text-muted-foreground font-medium', variant === 'compact' ? 'text-sm' : 'mb-1 block text-xs')}>{label}</span>
       <span className={cn('text-foreground font-bold', variant === 'compact' ? 'text-xl' : 'text-2xl')}>
         {totalAmount} {currency}
       </span>
@@ -140,11 +153,21 @@ const PriceBox = ({
   );
 };
 
-const BookingReference = ({ reference, variant = 'default' }: { reference: string; variant?: 'default' | 'inline' }) => {
+const BookingReference = ({
+  reference,
+  variant = 'default',
+  label,
+  inlineLabel,
+}: {
+  reference: string;
+  variant?: 'default' | 'inline';
+  label: string;
+  inlineLabel: string;
+}) => {
   return (
     <div className={variant === 'default' ? 'mt-4 border-t pt-4' : ''}>
       <span className={`text-muted-foreground text-xs ${variant === 'inline' ? 'mr-2 inline' : 'mb-1 block'}`}>
-        {variant === 'inline' ? 'Ref:' : 'Booking Reference'}
+        {variant === 'inline' ? inlineLabel : label}
       </span>
       <span className={`text-muted-foreground inline font-mono font-semibold ${variant === 'default' ? 'text-sm' : 'text-xs'}`}>
         {reference}
@@ -158,11 +181,15 @@ const ActionButtons = ({
   onUpdate,
   downloading,
   onDownload,
+  downloadLabel,
+  downloadingLabel,
 }: {
   booking: Booking;
   onUpdate: () => void;
   downloading: boolean;
   onDownload: () => void;
+  downloadLabel: string;
+  downloadingLabel: string;
 }) => (
   <div className="flex flex-col flex-wrap gap-2 sm:flex-row">
     {booking.actions.canDownloadConfirmation && (
@@ -174,7 +201,7 @@ const ActionButtons = ({
         className="h-10 gap-2 rounded-xl px-4 text-sm leading-none font-semibold shadow-none transition-colors duration-200 hover:shadow-sm"
       >
         <Download className="h-4 w-4" />
-        {downloading ? 'Downloading...' : 'Confirmation'}
+        {downloading ? downloadingLabel : downloadLabel}
       </Button>
     )}
     {booking.actions.canCancel && <CancellationButton booking={booking} onSuccess={onUpdate} />}
@@ -185,6 +212,9 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
   const [downloading, setDownloading] = useState(false);
   const [imageError, setImageError] = useState(false);
   const isMobile = useMediaQuery('(max-width: 767px)');
+  const t = useTranslations('bookings.card');
+
+  const formatStatLabel = useCallback((type: 'nights' | 'rooms' | 'guests', count: number) => t(type, { count }), [t]);
 
   const handleDownloadReceipt = useCallback(async () => {
     try {
@@ -194,11 +224,11 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
       window.open(data.voucherUrl, '_blank');
     } catch (error) {
       console.error('Failed to download confirmation:', error);
-      alert('Failed to download confirmation. Please try again.');
+      alert(t('downloadError'));
     } finally {
       setDownloading(false);
     }
-  }, [booking.bookingReference]);
+  }, [booking.bookingReference, t]);
 
   const handleImageError = useCallback(() => setImageError(true), []);
 
@@ -225,7 +255,7 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
           <div className="border-border border-t" />
 
           <div className="my-4">
-            <DateInfo checkIn={booking.checkIn} checkOut={booking.checkOut} />
+            <DateInfo checkIn={booking.checkIn} checkOut={booking.checkOut} labelCheckIn={t('checkIn')} labelCheckOut={t('checkOut')} />
           </div>
 
           <div className="border-border border-t" />
@@ -239,16 +269,24 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
               numberOfNights={booking.numberOfNights}
               numberOfRooms={booking.numberOfRooms}
               numberOfGuests={booking.numberOfGuests}
+              formatLabel={formatStatLabel}
             />
           </div>
 
           <div className="mb-4">
-            <PriceBox totalAmount={booking.totalAmount} currency={booking.currency} variant="compact" />
+            <PriceBox totalAmount={booking.totalAmount} currency={booking.currency} variant="compact" label={t('totalAmount')} />
           </div>
 
-          <ActionButtons booking={booking} onUpdate={onUpdate} downloading={downloading} onDownload={handleDownloadReceipt} />
+          <ActionButtons
+            booking={booking}
+            onUpdate={onUpdate}
+            downloading={downloading}
+            onDownload={handleDownloadReceipt}
+            downloadLabel={t('downloadConfirmation')}
+            downloadingLabel={t('downloading')}
+          />
 
-          <BookingReference reference={booking.bookingReference} />
+          <BookingReference reference={booking.bookingReference} label={t('reference.label')} inlineLabel={t('reference.inline')} />
         </div>
       </Card>
     );
@@ -273,7 +311,7 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
             <HotelInfo booking={booking} />
           </div>
 
-          <PriceBox totalAmount={booking.totalAmount} currency={booking.currency} />
+          <PriceBox totalAmount={booking.totalAmount} currency={booking.currency} label={t('totalAmount')} />
         </div>
 
         {/* Info Grid */}
@@ -282,15 +320,15 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
           <div className="rounded-xl border p-4">
             <div className="mb-3 flex items-center gap-2">
               <CalendarDays className="text-foreground h-4 w-4" />
-              <span className="text-foreground text-sm font-semibold">Dates</span>
+              <span className="text-foreground text-sm font-semibold">{t('dates')}</span>
             </div>
             <div className="space-y-2">
               <div className="flex justify-between">
-                <span className="text-muted-foreground text-xs">Check-in</span>
+                <span className="text-muted-foreground text-xs">{t('checkIn')}</span>
                 <span className="text-foreground text-xs font-semibold">{formatDate(booking.checkIn)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground text-xs">Check-out</span>
+                <span className="text-muted-foreground text-xs">{t('checkOut')}</span>
                 <span className="text-foreground text-xs font-semibold">{formatDate(booking.checkOut)}</span>
               </div>
             </div>
@@ -306,12 +344,25 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
             numberOfNights={booking.numberOfNights}
             numberOfRooms={booking.numberOfRooms}
             numberOfGuests={booking.numberOfGuests}
+            formatLabel={formatStatLabel}
           />
 
-          <ActionButtons booking={booking} onUpdate={onUpdate} downloading={downloading} onDownload={handleDownloadReceipt} />
+          <ActionButtons
+            booking={booking}
+            onUpdate={onUpdate}
+            downloading={downloading}
+            onDownload={handleDownloadReceipt}
+            downloadLabel={t('downloadConfirmation')}
+            downloadingLabel={t('downloading')}
+          />
         </div>
 
-        <BookingReference reference={booking.bookingReference} variant="inline" />
+        <BookingReference
+          reference={booking.bookingReference}
+          variant="inline"
+          label={t('reference.label')}
+          inlineLabel={t('reference.inline')}
+        />
       </div>
     </Card>
   );

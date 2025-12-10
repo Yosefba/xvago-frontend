@@ -12,12 +12,15 @@ import { markdownComponents } from './Markdown';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
 import { Check, Copy, MessageCirclePlus } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 const MessageList = React.memo(({ messages, loading }: { messages: Message[]; loading: boolean }) => {
   const endRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const params = useParams();
   const locale = (params?.locale as string) || 'en';
+  const t = useTranslations('chat.messageList');
+  const tChatList = useTranslations('chatList');
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -108,7 +111,7 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
                             </Button>
                           </TooltipTrigger>
                           <TooltipContent side="bottom">
-                            <p>Copy</p>
+                            <p>{t('copy')}</p>
                           </TooltipContent>
                         </Tooltip>
                       </TooltipProvider>
@@ -141,7 +144,7 @@ const MessageList = React.memo(({ messages, loading }: { messages: Message[]; lo
           className="mb-4 h-9 rounded-xl border px-2 font-medium shadow-sm"
         >
           <MessageCirclePlus className="mr-1 h-4 w-4" />
-          New chat
+          {tChatList('newChat')}
         </Button>
       </motion.div>
     </div>

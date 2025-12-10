@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -17,6 +18,7 @@ interface FavoriteHotelCardProps {
 }
 
 export function FavoriteHotelCard({ favorite, onRemove }: FavoriteHotelCardProps) {
+  const t = useTranslations('favorites');
   const { toggleFavorite } = useFavorites();
   const router = useRouter();
   const { getCheckInString, getCheckOutString, occupancy } = useSearch();
@@ -78,13 +80,13 @@ export function FavoriteHotelCard({ favorite, onRemove }: FavoriteHotelCardProps
                 variant="secondary"
                 size="icon"
                 className="absolute top-3 right-3 z-10 h-10 w-10 rounded-full shadow-md backdrop-blur-sm transition-all duration-200 hover:scale-110"
-                aria-label="Remove from favorites"
+                aria-label={t('remove')}
               >
                 <Heart className="fill-destructive text-destructive h-5 w-5" />
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>Remove from favorites</p>
+              <p>{t('remove')}</p>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
@@ -118,11 +120,12 @@ export function FavoriteHotelCard({ favorite, onRemove }: FavoriteHotelCardProps
 
         <div className="mt-auto flex justify-end pt-3">
           <p className="text-muted-foreground text-xs">
-            Added{' '}
-            {new Date(favorite.favoritedAt).toLocaleDateString('en-US', {
-              month: 'short',
-              day: 'numeric',
-              year: 'numeric',
+            {t('addedOn', {
+              date: new Date(favorite.favoritedAt).toLocaleDateString(undefined, {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+              }),
             })}
           </p>
         </div>

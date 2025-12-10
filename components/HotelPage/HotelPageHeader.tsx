@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Star } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -43,6 +44,7 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
   isPriceLoading = false,
   totalNights = 1,
 }) => {
+  const t = useTranslations('hotel.header');
   const getCurrencySymbol = (currencyCode: string) => {
     const symbols: Record<string, string> = {
       EUR: '€',
@@ -95,11 +97,11 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
                     className="h-[26px] cursor-default gap-2 border-0 px-3 text-[12px] font-semibold hover:scale-102 sm:h-[30px] sm:text-[13px]"
                   >
                     <span className="h-2 w-2 animate-pulse rounded-full bg-green-600 dark:bg-green-400" />
-                    Eco-certified
+                    {t('ecoCertified')}
                   </Badge>
                 </TooltipTrigger>
                 <TooltipContent side="top">
-                  <p>This property is certified eco-friendly</p>
+                  <p>{t('ecoTooltip')}</p>
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
@@ -117,7 +119,7 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
             }}
             className="group text-primary hover:text-primary/90 focus-visible:outline-primary relative cursor-pointer text-[14px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-[15px]"
           >
-            Show on the map
+            {t('showOnMap')}
             <span className="bg-primary absolute bottom-[-2px] left-0 h-[2px] w-0 transition-all duration-200 group-hover:w-full" />
           </button>
         </div>
@@ -127,19 +129,17 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
       <div className="flex w-full flex-row items-end justify-between gap-4 md:w-auto md:flex-col md:justify-start">
         {priceFrom && !isPriceLoading && (
           <div className="flex flex-col items-start md:items-end">
-            <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">From</span>
+            <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">{t('from')}</span>
             <div className="-mt-1 flex items-baseline gap-1">
               <span className="text-primary text-3xl font-bold">{formatPrice(priceFrom, currency).symbol}</span>
               <span className="text-primary text-3xl font-bold">{formatPrice(priceFrom, currency).formattedNumber}</span>
             </div>
-            <span className="text-muted-foreground text-xs font-medium">
-              total for {totalNights} {totalNights === 1 ? 'night' : 'nights'}
-            </span>
+            <span className="text-muted-foreground text-xs font-medium">{t('totalFor', { count: totalNights })}</span>
           </div>
         )}
         {onShowRooms && (
           <Button size="lg" className="h-12 min-w-[140px] rounded-xl shadow-sm md:min-w-[160px]" onClick={onShowRooms}>
-            View Rooms
+            {t('viewRooms')}
           </Button>
         )}
       </div>
