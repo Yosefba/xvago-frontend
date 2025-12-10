@@ -1,12 +1,6 @@
-'use client';
-
-import { useMemo } from 'react';
-import { useParams, useSearchParams } from 'next/navigation';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Loader2, TriangleAlert } from 'lucide-react';
-import { HotelList } from '@/components/DialogButton/HotelList';
-import { useRegionSearch } from '@/hooks/useRegionSearch';
+import { hotelsSearch } from '@/lib/api/hotels';
 import { RoomOccupancyConfig } from '@/types/general';
+import RegionSearchClient from './RegionSearchClient';
 
 const DEFAULT_OCCUPANCY: RoomOccupancyConfig = [{ adults: 2, children: [] }];
 
@@ -63,113 +57,50 @@ const parseOccupancy = (raw: string | null): RoomOccupancyConfig | null => {
 };
 
 /**
- * RegionSearchPage displays hotel search results for a specific region
+ * RegionSearchPage - Server Component for SEO
+ * Fetches initial hotel results on the server for better SEO and performance
+ * Passes data to RegionSearchClient for client-side interactivity (filters, pagination)
  *
- * Route: /[locale]/hotels/[countryName]/[regionName]/[regionId]
- * Example: /en/hotels/Greece/Crete/12345
+ * Route: /[locale]/country/[countryName]/[regionName]/[regionId]
+ * Example: /en/country/Greece/Crete/12345
  */
-export default function RegionSearchPage() {
-  const params = useParams();
-  const searchParams = useSearchParams();
-  const regionName = params?.regionName as string;
-  const regionId = params?.regionId as string;
+export default async function RegionSearchPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ regionName: string; regionId: string }>;
+  searchParams: Promise<{ checkIn?: string; checkOut?: string; guests?: string }>;
+}) {
+  const { regionName, regionId } = await params;
+  const awaitedSearchParams = await searchParams;
 
-  const { checkIn, checkOut, occupancy } = useMemo(() => {
-    const range = ensureValidDateRange(parseDate(searchParams?.get('checkIn')), parseDate(searchParams?.get('checkOut')));
-    const guests = parseOccupancy(searchParams?.get('guests')) ?? DEFAULT_OCCUPANCY;
-    return {
-      checkIn: formatDate(range.checkIn),
-      checkOut: formatDate(range.checkOut),
-      occupancy: guests,
-    };
-  }, [searchParams]);
+  // Parse dates and occupancy on the server
+  const range = ensureValidDateRange(
+    parseDate(awaitedSearchParams.checkIn ?? null),
+    parseDate(awaitedSearchParams.checkOut ?? null),
+  );
+  const guests = parseOccupancy(awaitedSearchParams.guests ?? null) ?? DEFAULT_OCCUPANCY;
 
-  // Use the region search hook for all state management
-  const {
-    allHotels,
-    loading,
-    loadingMore,
-    error,
-    hasMore,
-    searchId,
-    // Filter-related
-    filters,
-    updateFilter,
-    clearFilters,
-    hasFilters,
-    activeFilterCount,
-    availableFilters,
-    loadingFilters,
-    applyingFilters,
-    // Actions
-    loadMoreHotels,
-  } = useRegionSearch({
-    regionId: parseInt(regionId, 10),
-    regionName: decodeURIComponent(regionName),
-    checkIn: checkIn || '',
-    checkOut: checkOut || '',
-    guests: occupancy,
-  });
+  const checkIn = formatDate(range.checkIn);
+  const checkOut = formatDate(range.checkOut);
 
-  // Loading state
-  if (loading) {
-    return (
-      <div className="flex h-full flex-col overflow-hidden">
-        <div className="flex-1 overflow-auto">
-          <div className="mx-auto flex min-h-[60vh] max-w-6xl items-center justify-center px-4 py-6">
-            <div className="text-center">
-              <Loader2 className="mx-auto h-10 w-10 animate-spin text-muted-foreground" aria-hidden="true" />
-              <p className="mt-3 text-sm text-muted-foreground">Searching hotels in {decodeURIComponent(regionName)}...</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  // Fetch initial hotel results on the server for SEO
+  const searchMetadata = {
+    region_id: parseInt(regionId, 10),
+    region_name: decodeURIComponent(regionName),
+    check_in: checkIn,
+    check_out: checkOut,
+    guests: guests,
+  };
 
-  // Error state
-  if (error) {
-    return (
-      <div className="flex h-full flex-col overflow-hidden">
-        <div className="flex-1 overflow-auto">
-          <div className="mx-auto max-w-6xl px-4 py-6">
-            <Alert variant="destructive" className="border-destructive/60 bg-destructive/10">
-              <AlertTitle className="flex items-center gap-2 text-base font-semibold">
-                <TriangleAlert className="h-4 w-4" aria-hidden="true" />
-                Error loading hotels
-              </AlertTitle>
-              <AlertDescription className="text-sm leading-relaxed text-destructive-foreground/90">{error}</AlertDescription>
-            </Alert>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const initialData = await hotelsSearch(searchMetadata);
 
-  // Results view
+  // Return client component with server-fetched data
   return (
-    <div className="flex h-full flex-col overflow-hidden">
-      <div className="relative flex flex-1 flex-col overflow-hidden">
-        <div className="flex-1 overflow-hidden">
-          <HotelList
-            hotels={allHotels}
-            onLoadMore={loadMoreHotels}
-            hasMore={hasMore}
-            isLoading={loadingMore}
-            initialLoading={loading}
-            searchId={searchId}
-            scrollKey={`region-${regionId}`}
-            filters={filters}
-            availableFilters={availableFilters}
-            loadingFilters={loadingFilters}
-            applyingFilters={applyingFilters}
-            activeFilterCount={activeFilterCount}
-            hasFilters={hasFilters}
-            onFilterChange={updateFilter}
-            onClearFilters={clearFilters}
-          />
-        </div>
-      </div>
-    </div>
+    <RegionSearchClient
+      regionId={parseInt(regionId, 10)}
+      regionName={decodeURIComponent(regionName)}
+      initialData={initialData}
+    />
   );
 }
