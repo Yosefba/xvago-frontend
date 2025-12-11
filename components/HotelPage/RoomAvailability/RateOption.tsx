@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 
-import { CancellationPolicyDto } from '@/types/RoomAvailabilityDto';
+import { CancellationPolicyDto, TaxNotIncluded } from '@/types/RoomAvailabilityDto';
 
 interface RateOptionProps {
   bedding?: string;
@@ -18,6 +18,7 @@ interface RateOptionProps {
   freeCancellation: boolean;
   cancellationPolicy: CancellationPolicyDto;
   price: string;
+  taxesNotIncluded?: TaxNotIncluded[];
   onBook: () => void;
   isDisabled?: boolean;
   index?: number;
@@ -42,8 +43,39 @@ const BedQuestionIcon: React.FC<{ size?: 'small' | 'default' | 'large' }> = ({ s
 };
 
 export const RateOption: React.FC<RateOptionProps> = React.memo(
-  ({ bedding, showMeal, noChildMeal, freeCancellation, cancellationPolicy, price, onBook, isDisabled, index = 0 }) => {
+  ({
+    bedding,
+    showMeal,
+    noChildMeal,
+    freeCancellation,
+    cancellationPolicy,
+    price,
+    taxesNotIncluded = [],
+    onBook,
+    isDisabled,
+    index = 0,
+  }) => {
     const t = useTranslations('hotel.rooms.rate');
+
+    // Group taxes by currency and sum amounts
+    const groupedTaxes = React.useMemo(() => {
+      if (taxesNotIncluded.length === 0) return null;
+
+      const grouped = taxesNotIncluded.reduce(
+        (acc, tax) => {
+          const existing = acc.find(g => g.currency === tax.currency);
+          if (existing) {
+            existing.amount += parseFloat(tax.amount);
+          } else {
+            acc.push({ currency: tax.currency, amount: parseFloat(tax.amount) });
+          }
+          return acc;
+        },
+        [] as { currency: string; amount: number }[],
+      );
+
+      return grouped;
+    }, [taxesNotIncluded]);
 
     return (
       <motion.div
@@ -144,7 +176,27 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
                 <span className="text-primary text-xl font-bold md:text-2xl">€</span>
                 <span className="text-primary text-xl font-bold md:text-2xl">{Number(price) ?? price}</span>
               </div>
-              <span className="text-muted-foreground text-xs font-medium">{t('includesTaxes')}</span>
+              {!groupedTaxes ? (
+                <span className="text-muted-foreground text-xs font-medium">{t('includesTaxes')}</span>
+              ) : (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <span className="text-muted-foreground max-w-[140px] truncate text-xs font-medium md:max-w-[160px]">
+                      + {groupedTaxes.map(tax => `${tax.amount.toFixed(2)} ${tax.currency}`).join(', ')}
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent side="top">
+                    <div className="space-y-1">
+                      <p className="font-semibold">Taxes not included:</p>
+                      {groupedTaxes.map((tax, idx) => (
+                        <p key={idx}>
+                          {tax.amount.toFixed(2)} {tax.currency}
+                        </p>
+                      ))}
+                    </div>
+                  </TooltipContent>
+                </Tooltip>
+              )}
             </div>
 
             {/* Book Button */}

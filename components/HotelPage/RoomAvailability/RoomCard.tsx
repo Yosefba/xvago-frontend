@@ -73,10 +73,7 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.3, delay: 0.2 }}
                   >
-                    <Badge
-                      variant="outline"
-                      className="h-7 px-3 text-xs font-semibold"
-                    >
+                    <Badge variant="outline" className="h-7 px-3 text-xs font-semibold">
                       <Layers size={14} />
                       {rates.length} options
                     </Badge>
@@ -101,6 +98,7 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
                       freeCancellation={rate.freeCancellation}
                       cancellationPolicy={rate.cancellationPolicy}
                       price={rate.net}
+                      taxesNotIncluded={rate.taxesNotIncluded}
                       onBook={() => handleBookRate(rateIndex)}
                       isDisabled={!onBook}
                       index={rateIndex}

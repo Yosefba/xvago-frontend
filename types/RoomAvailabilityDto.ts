@@ -28,6 +28,14 @@ export interface RateDto {
   cancellationPolicy: CancellationPolicyDto;
   /** Whether child meals are not included in this rate. */
   noChildMeal: boolean;
+  /** Taxes not included in the price */
+  taxesNotIncluded: TaxNotIncluded[];
+}
+
+export interface TaxNotIncluded {
+  name: string;
+  amount: string;
+  currency: string;
 }
 
 /** Frontend-friendly cancellation policy details */
