@@ -322,6 +322,40 @@
         "title": "No rooms available",
         "subtitle": "Please try different dates or check back later"
       },
+      "error": {
+        "noAvailability": {
+          "title": "No Rooms Available",
+          "message": "Unfortunately, there are no rooms available for your selected dates."
+        },
+        "serviceUnavailable": {
+          "title": "Service Temporarily Unavailable",
+          "message": "Our hotel provider is temporarily unavailable. Please try again in a few moments."
+        },
+        "serverError": {
+          "title": "Something Went Wrong",
+          "message": "Something went wrong. Please contact support if this persists."
+        },
+        "badRequest": {
+          "title": "Invalid Request",
+          "message": "Invalid request parameters. Please try again."
+        },
+        "unknown": {
+          "title": "Error Loading Rooms",
+          "message": "An unexpected error occurred. Please try again."
+        },
+        "actions": {
+          "retry": "Try Again"
+        },
+        "suggestions": {
+          "title": "Try:",
+          "changeDates": "Adjusting your dates",
+          "changeGuests": "Changing number of guests",
+          "similarHotels": "Viewing similar hotels nearby"
+        },
+        "support": {
+          "message": "If this problem persists, please contact our support team."
+        }
+      },
       "rate": {
         "freeCancellation": "Free cancellation",
         "childMealsNotIncluded": "Child meals not included",

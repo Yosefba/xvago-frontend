@@ -13,6 +13,21 @@ type RequestConfig = {
   signal?: AbortSignal;
 };
 
+/**
+ * Custom error class that includes HTTP status code and parsed error data
+ */
+export class HttpError extends Error {
+  status: number;
+  data: unknown;
+
+  constructor(status: number, message: string, data?: unknown) {
+    super(message);
+    this.name = 'HttpError';
+    this.status = status;
+    this.data = data;
+  }
+}
+
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ? `${process.env.NEXT_PUBLIC_API_URL}/api` : 'http://localhost/api';
 
 const defaults = {
@@ -69,8 +84,33 @@ async function request<T = unknown>(method: string, url: string, body?: unknown,
   const res = await fetch(target, init);
 
   if (!res.ok) {
-    const message = await res.text().catch(() => res.statusText);
-    throw new Error(`Request failed (${res.status}): ${message}`);
+    // Parse error response to provide detailed error information
+    let errorData: unknown;
+    let errorMessage: string;
+
+    try {
+      const isJson = res.headers.get('content-type')?.includes('application/json');
+      if (isJson) {
+        errorData = await res.json();
+        // Extract message from common error response formats
+        errorMessage =
+          (errorData && typeof errorData === 'object' && 'message' in errorData
+            ? String((errorData as any).message)
+            : null) ||
+          (errorData && typeof errorData === 'object' && 'error' in errorData
+            ? String((errorData as any).error)
+            : null) ||
+          res.statusText;
+      } else {
+        errorMessage = await res.text().catch(() => res.statusText);
+        errorData = { error: errorMessage };
+      }
+    } catch {
+      errorMessage = res.statusText;
+      errorData = { error: errorMessage };
+    }
+
+    throw new HttpError(res.status, errorMessage, errorData);
   }
 
   let data: unknown;

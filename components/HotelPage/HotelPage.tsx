@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { getHotelPage, getRoomAvailability, HotelPageDto } from '@/lib/api/hotels';
+import { getHotelPage, getRoomAvailability, HotelPageDto, parseRoomAvailabilityError, RoomAvailabilityError } from '@/lib/api/hotels';
 import { RoomAvailabilityDto } from '@/types/RoomAvailabilityDto';
 import { RoomOccupancyConfig } from '@/types/general';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -40,6 +40,7 @@ export default function HotelPage({ hotelId, checkIn, checkOut, guests, searchId
   const [roomsData, setRoomsData] = useState<RoomAvailabilityDto | undefined>(initialRooms ?? undefined);
   const [loading, setLoading] = useState(!initialHotel);
   const [roomsLoading, setRoomsLoading] = useState(!initialRooms);
+  const [roomsError, setRoomsError] = useState<RoomAvailabilityError | null>(null);
   const containerRef = useRef<React.ElementRef<typeof ScrollArea>>(null);
   const roomsRef = useRef<HTMLDivElement>(null);
   const amenitiesRef = useRef<HTMLDivElement>(null);
@@ -81,6 +82,7 @@ export default function HotelPage({ hotelId, checkIn, checkOut, guests, searchId
     requestAnimationFrame(() => {
       if (!abort) {
         setRoomsLoading(true);
+        setRoomsError(null);
       }
     });
 
@@ -95,14 +97,48 @@ export default function HotelPage({ hotelId, checkIn, checkOut, guests, searchId
       .then(data => {
         if (abort) return;
         setRoomsData(data);
+        setRoomsError(null);
       })
-      .catch(err => console.error('Failed to fetch room availability:', err))
+      .catch(err => {
+        if (abort) return;
+        console.error('Failed to fetch room availability:', err);
+        const parsedError = parseRoomAvailabilityError(err);
+        setRoomsError(parsedError);
+        setRoomsData(undefined);
+      })
       .finally(() => !abort && setRoomsLoading(false));
 
     return () => {
       abort = true;
     };
   }, [hid, checkIn, checkOut, guests, searchId, initialRooms]);
+
+  const retryFetchRooms = () => {
+    if (!hid || !checkIn || !checkOut || Number.isNaN(hid)) return;
+
+    setRoomsLoading(true);
+    setRoomsError(null);
+
+    const guestsConfig: RoomOccupancyConfig = guests ?? [{ adults: 2, children: [] }];
+    getRoomAvailability({
+      hid,
+      checkin: checkIn,
+      checkout: checkOut,
+      guests: guestsConfig,
+      searchId: searchId || undefined,
+    })
+      .then(data => {
+        setRoomsData(data);
+        setRoomsError(null);
+      })
+      .catch(err => {
+        console.error('Failed to fetch room availability:', err);
+        const parsedError = parseRoomAvailabilityError(err);
+        setRoomsError(parsedError);
+        setRoomsData(undefined);
+      })
+      .finally(() => setRoomsLoading(false));
+  };
 
   const getLowestPrice = (): number | null => {
     if (!roomsData?.roomsAvailable || roomsData.roomsAvailable.length === 0) return null;
@@ -231,7 +267,7 @@ export default function HotelPage({ hotelId, checkIn, checkOut, guests, searchId
               {/* Rooms Section */}
               {checkIn && checkOut && (
                 <div className="w-full scroll-mt-24" ref={roomsRef}>
-                  <RoomAvailability roomsData={roomsData || null} loading={roomsLoading} onBook={handleBookRoom} />
+                  <RoomAvailability roomsData={roomsData || null} loading={roomsLoading} error={roomsError} onRetry={retryFetchRooms} onBook={handleBookRoom} />
                 </div>
               )}
 

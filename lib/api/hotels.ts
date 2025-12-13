@@ -5,6 +5,23 @@ import { RoomAvailabilityDto } from '../../types/RoomAvailabilityDto';
 
 // ============== TYPES ==============
 
+/** Error response types for room availability */
+export type RoomAvailabilityErrorType =
+  | 'NO_AVAILABILITY'      // 404 - No rooms available
+  | 'SERVICE_UNAVAILABLE'  // 503 - Provider service down
+  | 'SERVER_ERROR'         // 500 - Internal server error
+  | 'BAD_REQUEST'          // 400 - Invalid request parameters
+  | 'UNKNOWN';             // Other errors
+
+export interface RoomAvailabilityError {
+  type: RoomAvailabilityErrorType;
+  status: number;
+  message: string;
+  canRetry: boolean;
+  showAlternatives: boolean;
+  showSupport: boolean;
+}
+
 /** Filter types for hotel search */
 export interface HotelFilters {
   hotelName?: string;
@@ -269,6 +286,64 @@ export async function getHotelPage(args: {
 }): Promise<HotelPageDto> {
   const { data } = await http.post<HotelPageDto>('/hotels/hotel-page', args);
   return data;
+}
+
+/**
+ * Convert HTTP error to structured room availability error
+ */
+export function parseRoomAvailabilityError(error: unknown): RoomAvailabilityError {
+  // Import HttpError type dynamically to avoid circular dependency
+  const httpError = error as { status?: number; message?: string; data?: unknown };
+  const status = httpError.status || 500;
+  const message = httpError.message || 'An unknown error occurred';
+
+  switch (status) {
+    case 404:
+      return {
+        type: 'NO_AVAILABILITY',
+        status: 404,
+        message: 'No rooms available for your selected dates',
+        canRetry: false,
+        showAlternatives: true,
+        showSupport: false,
+      };
+    case 503:
+      return {
+        type: 'SERVICE_UNAVAILABLE',
+        status: 503,
+        message: 'Our hotel provider is temporarily unavailable. Please try again in a few moments.',
+        canRetry: true,
+        showAlternatives: false,
+        showSupport: false,
+      };
+    case 500:
+      return {
+        type: 'SERVER_ERROR',
+        status: 500,
+        message: 'Something went wrong. Please contact support if this persists.',
+        canRetry: false,
+        showAlternatives: false,
+        showSupport: true,
+      };
+    case 400:
+      return {
+        type: 'BAD_REQUEST',
+        status: 400,
+        message: 'Invalid request parameters. Please try again.',
+        canRetry: false,
+        showAlternatives: false,
+        showSupport: true,
+      };
+    default:
+      return {
+        type: 'UNKNOWN',
+        status,
+        message: message || 'An unexpected error occurred. Please try again.',
+        canRetry: true,
+        showAlternatives: false,
+        showSupport: false,
+      };
+  }
 }
 
 /**
