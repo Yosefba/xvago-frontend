@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslations } from 'next-intl';
 import { RoomAvailabilityDto } from '@/types/RoomAvailabilityDto';
-import { RoomAvailabilityError } from '@/lib/api/hotels';
+import type { RoomAvailabilityError } from '@/lib/api/hotels';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';

@@ -233,10 +233,10 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
     }
   };
 
-  // Handle search button click
+  // Handle search button click - use CSR route for interactive searches
   const handleSearch = () => {
     if (selectedDestination) {
-      performSearch();
+      performSearch({ useCSR: true });
     }
   };
 

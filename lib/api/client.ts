@@ -95,10 +95,10 @@ async function request<T = unknown>(method: string, url: string, body?: unknown,
         // Extract message from common error response formats
         errorMessage =
           (errorData && typeof errorData === 'object' && 'message' in errorData
-            ? String((errorData as any).message)
+            ? String((errorData as Record<string, unknown>).message)
             : null) ||
           (errorData && typeof errorData === 'object' && 'error' in errorData
-            ? String((errorData as any).error)
+            ? String((errorData as Record<string, unknown>).error)
             : null) ||
           res.statusText;
       } else {

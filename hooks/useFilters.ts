@@ -42,7 +42,7 @@ export function useFilters(options: UseFiltersOptions | HotelFilters = {}) {
     filterKeys.forEach(key => {
       const value = current[key];
       if (value !== undefined && value !== null && value !== '') {
-        extracted[key] = value;
+        extracted[key as keyof HotelFilters] = value;
       }
     });
 

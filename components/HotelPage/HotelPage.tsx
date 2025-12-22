@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { getHotelPage, getRoomAvailability, HotelPageDto, parseRoomAvailabilityError, RoomAvailabilityError } from '@/lib/api/hotels';
-import { RoomAvailabilityDto } from '@/types/RoomAvailabilityDto';
-import { RoomOccupancyConfig } from '@/types/general';
-import { Skeleton } from '@/components/ui/skeleton';
+import type { HotelPageDto } from '@/lib/api/hotels';
+import type { RoomAvailabilityDto } from '@/types/RoomAvailabilityDto';
+import type { RoomOccupancyConfig } from '@/types/general';
+import { useHotelPage } from '@/lib/hooks/use-hotel-page';
+import { useRoomAvailability, getLowestPrice } from '@/lib/hooks/use-room-availability';
+import { calculateNights } from '@/lib/search/dates';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import ImageGallery from './ImageGallery';
@@ -16,12 +18,13 @@ import HotelMetapolicies from './HotelMetapolicies';
 import RoomAvailability from './RoomAvailability';
 import HotelMapPreview from './HotelMapPreview';
 import PopularAmenitiesCard from './PopularAmenitiesCard';
+import { HotelPageSkeleton } from './HotelPageSkeleton';
 
 interface HotelPageProps {
   hotelId: string | number;
   checkIn?: string;
   checkOut?: string;
-  guests?: Array<{ adults: number; children: number[] }>;
+  guests?: RoomOccupancyConfig;
   searchId?: string;
   onBook?: (rateHash: string) => void;
   initialHotel?: HotelPageDto | null;
@@ -30,135 +33,58 @@ interface HotelPageProps {
 
 /**
  * HotelPage component - Reusable component for displaying hotel details
+ * Uses React Query for data fetching and caching
  * Can be used in Next.js pages or within dialogs/modals
  */
-export default function HotelPage({ hotelId, checkIn, checkOut, guests, searchId, onBook, initialHotel, initialRooms }: HotelPageProps) {
+export default function HotelPage({
+  hotelId,
+  checkIn,
+  checkOut,
+  guests,
+  searchId,
+  onBook,
+  initialHotel,
+  initialRooms,
+}: HotelPageProps) {
   const router = useRouter();
   const hid = typeof hotelId === 'string' ? Number(hotelId) : hotelId;
 
-  const [hotel, setHotel] = useState<HotelPageDto | undefined>(initialHotel ?? undefined);
-  const [roomsData, setRoomsData] = useState<RoomAvailabilityDto | undefined>(initialRooms ?? undefined);
-  const [loading, setLoading] = useState(!initialHotel);
-  const [roomsLoading, setRoomsLoading] = useState(!initialRooms);
-  const [roomsError, setRoomsError] = useState<RoomAvailabilityError | null>(null);
   const containerRef = useRef<React.ElementRef<typeof ScrollArea>>(null);
   const roomsRef = useRef<HTMLDivElement>(null);
   const amenitiesRef = useRef<HTMLDivElement>(null);
 
-  // Fetch hotel details
-  useEffect(() => {
-    if (!hid || Number.isNaN(hid)) return;
-    if (initialHotel) return;
+  // Fetch hotel details using React Query
+  const { data: hotel, isLoading: hotelLoading } = useHotelPage({
+    hotelId: hid,
+    checkIn,
+    checkOut,
+    guests,
+    initialData: initialHotel ?? undefined,
+    // Skip fetch if SSR provided data (data already in cache via initialData)
+    enabled: !initialHotel,
+  });
 
-    let abort = false;
-    // Defer setState to avoid synchronous setState in effect
-    requestAnimationFrame(() => {
-      if (!abort) {
-        setLoading(true);
-      }
-    });
-
-    const guestsConfig: RoomOccupancyConfig = guests ?? [{ adults: 2, children: [] }];
-    getHotelPage({ hid, checkin: checkIn, checkout: checkOut, guests: guestsConfig })
-      .then(r => {
-        if (abort) return;
-        setHotel(r);
-      })
-      .catch(err => console.error('Failed to fetch hotel details:', err))
-      .finally(() => !abort && setLoading(false));
-
-    return () => {
-      abort = true;
-    };
-  }, [hid, checkIn, checkOut, guests, initialHotel]);
-
-  // Fetch room availability
-  useEffect(() => {
-    if (!hid || !checkIn || !checkOut || Number.isNaN(hid)) return;
-    if (initialRooms) return;
-
-    let abort = false;
-    // Defer setState to avoid synchronous setState in effect
-    requestAnimationFrame(() => {
-      if (!abort) {
-        setRoomsLoading(true);
-        setRoomsError(null);
-      }
-    });
-
-    const guestsConfig: RoomOccupancyConfig = guests ?? [{ adults: 2, children: [] }];
-    getRoomAvailability({
-      hid,
-      checkin: checkIn,
-      checkout: checkOut,
-      guests: guestsConfig,
-      searchId: searchId || undefined,
-    })
-      .then(data => {
-        if (abort) return;
-        setRoomsData(data);
-        setRoomsError(null);
-      })
-      .catch(err => {
-        if (abort) return;
-        console.error('Failed to fetch room availability:', err);
-        const parsedError = parseRoomAvailabilityError(err);
-        setRoomsError(parsedError);
-        setRoomsData(undefined);
-      })
-      .finally(() => !abort && setRoomsLoading(false));
-
-    return () => {
-      abort = true;
-    };
-  }, [hid, checkIn, checkOut, guests, searchId, initialRooms]);
-
-  const retryFetchRooms = () => {
-    if (!hid || !checkIn || !checkOut || Number.isNaN(hid)) return;
-
-    setRoomsLoading(true);
-    setRoomsError(null);
-
-    const guestsConfig: RoomOccupancyConfig = guests ?? [{ adults: 2, children: [] }];
-    getRoomAvailability({
-      hid,
-      checkin: checkIn,
-      checkout: checkOut,
-      guests: guestsConfig,
-      searchId: searchId || undefined,
-    })
-      .then(data => {
-        setRoomsData(data);
-        setRoomsError(null);
-      })
-      .catch(err => {
-        console.error('Failed to fetch room availability:', err);
-        const parsedError = parseRoomAvailabilityError(err);
-        setRoomsError(parsedError);
-        setRoomsData(undefined);
-      })
-      .finally(() => setRoomsLoading(false));
-  };
-
-  const getLowestPrice = (): number | null => {
-    if (!roomsData?.roomsAvailable || roomsData.roomsAvailable.length === 0) return null;
-
-    let lowestPrice: number | null = null;
-    roomsData.roomsAvailable.forEach(room => {
-      room.rates.forEach(rate => {
-        const price = parseFloat(rate.net);
-        if (lowestPrice === null || price < lowestPrice) {
-          lowestPrice = price;
-        }
-      });
-    });
-
-    return lowestPrice;
-  };
+  // Fetch room availability using React Query
+  const {
+    data: roomsData,
+    isLoading: roomsLoading,
+    error: roomsError,
+    retry: retryRooms,
+  } = useRoomAvailability({
+    hotelId: hid,
+    checkIn: checkIn ?? '',
+    checkOut: checkOut ?? '',
+    guests,
+    searchId,
+    initialData: initialRooms ?? undefined,
+    enabled: Boolean(checkIn) && Boolean(checkOut) && !initialRooms,
+  });
 
   const scrollToRooms = () => {
     if (roomsRef.current && containerRef.current) {
-      const viewport = containerRef.current.querySelector('[data-slot="scroll-area-viewport"]') as HTMLElement;
+      const viewport = containerRef.current.querySelector(
+        '[data-slot="scroll-area-viewport"]',
+      ) as HTMLElement;
       if (viewport) {
         const target = roomsRef.current;
         const containerTop = viewport.getBoundingClientRect().top;
@@ -166,7 +92,7 @@ export default function HotelPage({ hotelId, checkIn, checkOut, guests, searchId
         const offset = targetTop - containerTop + viewport.scrollTop;
 
         viewport.scrollTo({
-          top: offset - 20, // Small offset
+          top: offset - 20,
           behavior: 'smooth',
         });
       }
@@ -175,7 +101,9 @@ export default function HotelPage({ hotelId, checkIn, checkOut, guests, searchId
 
   const scrollToAmenities = () => {
     if (amenitiesRef.current && containerRef.current) {
-      const viewport = containerRef.current.querySelector('[data-slot="scroll-area-viewport"]') as HTMLElement;
+      const viewport = containerRef.current.querySelector(
+        '[data-slot="scroll-area-viewport"]',
+      ) as HTMLElement;
       if (viewport) {
         const target = amenitiesRef.current;
         const containerTop = viewport.getBoundingClientRect().top;
@@ -195,18 +123,15 @@ export default function HotelPage({ hotelId, checkIn, checkOut, guests, searchId
       onBook(rateHash);
       return;
     }
-    // Default navigation to payment page when no handler provided
     router.push(`/hotels/${hotelId}/payment?rateHash=${rateHash}`);
   };
 
-  // Calculate number of nights
-  const nights = checkIn && checkOut ? Math.ceil((new Date(checkOut).getTime() - new Date(checkIn).getTime()) / (1000 * 60 * 60 * 24)) : 0;
-
-  if (loading || !hotel) {
+  if (hotelLoading || !hotel) {
     return <HotelPageSkeleton />;
   }
 
-  const lowestPrice = getLowestPrice();
+  const nights = checkIn && checkOut ? calculateNights(checkIn, checkOut) : 0;
+  const lowestPrice = getLowestPrice(roomsData);
   const hasMap = typeof hotel.latitude === 'number' && typeof hotel.longitude === 'number';
 
   return (
@@ -267,7 +192,13 @@ export default function HotelPage({ hotelId, checkIn, checkOut, guests, searchId
               {/* Rooms Section */}
               {checkIn && checkOut && (
                 <div className="w-full scroll-mt-24" ref={roomsRef}>
-                  <RoomAvailability roomsData={roomsData || null} loading={roomsLoading} error={roomsError} onRetry={retryFetchRooms} onBook={handleBookRoom} />
+                  <RoomAvailability
+                    roomsData={roomsData || null}
+                    loading={roomsLoading}
+                    error={roomsError}
+                    onRetry={retryRooms}
+                    onBook={handleBookRoom}
+                  />
                 </div>
               )}
 
@@ -291,30 +222,3 @@ export default function HotelPage({ hotelId, checkIn, checkOut, guests, searchId
     </div>
   );
 }
-
-const HotelPageSkeleton = () => {
-  return (
-    <div className="mx-auto max-w-7xl py-4">
-      <div className="flex flex-col gap-6">
-        <div className="flex items-start justify-between">
-          <div className="space-y-2">
-            <Skeleton className="h-8 w-64" />
-            <Skeleton className="h-4 w-48" />
-          </div>
-          <Skeleton className="h-12 w-32" />
-        </div>
-        <Skeleton className="h-[400px] rounded-xl" />
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-8">
-            <Skeleton className="h-32 w-full" />
-            <Skeleton className="h-64 w-full" />
-          </div>
-          <div className="space-y-6 lg:col-span-4">
-            <Skeleton className="h-48 w-full" />
-            <Skeleton className="h-40 w-full" />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};

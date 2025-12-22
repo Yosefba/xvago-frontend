@@ -27,7 +27,7 @@ export function useFiltersFromUrl() {
     filterKeys.forEach(key => {
       const value = current[key];
       if (value !== undefined && value !== null && value !== '') {
-        filtered[key] = value;
+        filtered[key as keyof HotelFilters] = value;
       }
     });
 

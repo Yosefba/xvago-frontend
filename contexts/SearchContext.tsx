@@ -4,16 +4,22 @@ import { ReactNode, useCallback, useEffect, useTransition } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { create } from 'zustand';
 import { slugify } from '@/lib/slugify';
-import { RoomOccupancyConfig } from '@/types/general';
-import { SearchOption } from '@/types/search';
-import { formatDate, parseGuests, serializeGuests } from '@/lib/search/params';
+import type { RoomOccupancyConfig } from '@/types/general';
+import type { SearchOption } from '@/types/search';
+import {
+  formatDate,
+  parseDate,
+  getDefaultCheckIn,
+  getDefaultCheckOut,
+  ensureValidDateRange,
+  type DateRange,
+} from '@/lib/search/dates';
+import { parseOccupancy, serializeOccupancy, DEFAULT_OCCUPANCY, cloneOccupancy } from '@/lib/search/occupancy';
+import { parseHotelSlug } from '@/lib/search/hotel-slug';
 
-interface DateRange {
-  checkIn: Date | null;
-  checkOut: Date | null;
+interface SearchOptions {
+  useCSR?: boolean;
 }
-
-const DEFAULT_OCCUPANCY: RoomOccupancyConfig = [{ adults: 2, children: [] }];
 
 interface SearchContextProps {
   dateRange: DateRange;
@@ -23,51 +29,13 @@ interface SearchContextProps {
   selectedDestination: SearchOption | null;
   setSelectedDestination: (destination: SearchOption | null) => void;
   isNavigationPending: boolean;
-  getCheckInString: () => string | null;
-  getCheckOutString: () => string | null;
+  getCheckInString: () => string;
+  getCheckOutString: () => string;
   resetSearch: () => void;
-  performSearch: () => void;
+  performSearch: (options?: SearchOptions) => void;
+  navigateToHotel: (hotelId: string | number, hotelName: string, options?: SearchOptions) => void;
   updateSearchParams: (params: { dateRange?: DateRange; occupancy?: RoomOccupancyConfig }) => void;
 }
-
-const getDefaultCheckIn = (): Date => {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return today;
-};
-
-const getDefaultCheckOut = (fromDate?: Date): Date => {
-  const base = fromDate ? new Date(fromDate) : new Date();
-  const tomorrow = new Date(base);
-  tomorrow.setDate(base.getDate() + 1);
-  tomorrow.setHours(0, 0, 0, 0);
-  return tomorrow;
-};
-
-const toDate = (value?: string | null): Date | null => {
-  if (!value) return null;
-  const parsed = new Date(value);
-  return Number.isNaN(parsed.getTime()) ? null : parsed;
-};
-
-const ensureValidDateRange = (checkIn: Date | null, checkOut: Date | null): DateRange => {
-  const safeCheckIn = checkIn ?? getDefaultCheckIn();
-  const nextDay = getDefaultCheckOut(safeCheckIn);
-  const safeCheckOut = checkOut && checkOut > safeCheckIn ? checkOut : nextDay;
-  return { checkIn: safeCheckIn, checkOut: safeCheckOut };
-};
-
-const parseHotelSlug = (raw: string | undefined): { id: string | undefined; nameFromSlug: string | undefined } => {
-  if (!raw) return { id: undefined, nameFromSlug: undefined };
-  const trimmed = decodeURIComponent(raw);
-  const parts = trimmed.split('-');
-  if (parts.length < 2) {
-    return { id: trimmed, nameFromSlug: undefined };
-  }
-  const id = parts.pop();
-  const nameFromSlug = parts.join('-').replace(/-/g, ' ');
-  return { id, nameFromSlug };
-};
 
 type SearchState = {
   dateRange: DateRange;
@@ -84,7 +52,7 @@ const useSearchStore = create<SearchState>(set => ({
     checkIn: getDefaultCheckIn(),
     checkOut: getDefaultCheckOut(),
   },
-  occupancy: DEFAULT_OCCUPANCY.map(room => ({ ...room, children: [...room.children] })),
+  occupancy: cloneOccupancy(DEFAULT_OCCUPANCY),
   selectedDestination: null,
   setDateRange: range => set({ dateRange: range }),
   setOccupancy: config => set({ occupancy: config }),
@@ -92,7 +60,7 @@ const useSearchStore = create<SearchState>(set => ({
   reset: () =>
     set({
       dateRange: { checkIn: getDefaultCheckIn(), checkOut: getDefaultCheckOut() },
-      occupancy: DEFAULT_OCCUPANCY.map(room => ({ ...room, children: [...room.children] })),
+      occupancy: cloneOccupancy(DEFAULT_OCCUPANCY),
       selectedDestination: null,
     }),
 }));
@@ -108,12 +76,12 @@ const useSyncFromUrl = () => {
     const rawGuests = searchParams?.get('guests');
 
     if (rawCheckIn || rawCheckOut) {
-      const range = ensureValidDateRange(toDate(rawCheckIn), toDate(rawCheckOut));
+      const range = ensureValidDateRange(parseDate(rawCheckIn), parseDate(rawCheckOut));
       setDateRange(range);
     }
 
     if (rawGuests) {
-      const guests = parseGuests(rawGuests);
+      const guests = parseOccupancy(rawGuests);
       if (guests) {
         setOccupancy(guests);
       }
@@ -141,8 +109,8 @@ export const useSearch = (): SearchContextProps => {
 
   const { dateRange, setDateRange, occupancy, setOccupancy, selectedDestination, setSelectedDestination, reset } = useSearchStore();
 
-  const getCheckInString = useCallback((): string | null => formatDate(dateRange.checkIn), [dateRange.checkIn]);
-  const getCheckOutString = useCallback((): string | null => formatDate(dateRange.checkOut), [dateRange.checkOut]);
+  const getCheckInString = useCallback((): string => formatDate(dateRange.checkIn), [dateRange.checkIn]);
+  const getCheckOutString = useCallback((): string => formatDate(dateRange.checkOut), [dateRange.checkOut]);
 
   const buildQueryString = useCallback(() => {
     const query = new URLSearchParams();
@@ -152,13 +120,13 @@ export const useSearch = (): SearchContextProps => {
     if (checkIn) query.set('checkIn', checkIn);
     if (checkOut) query.set('checkOut', checkOut);
 
-    const guestsParam = serializeGuests(occupancy);
-
+    const guestsParam = serializeOccupancy(occupancy);
     if (guestsParam) query.set('guests', guestsParam);
 
     return query.toString();
   }, [getCheckInString, getCheckOutString, occupancy]);
 
+  // Sync destination from URL params
   useEffect(() => {
     if (regionId && regionName) {
       setSelectedDestination({
@@ -190,32 +158,61 @@ export const useSearch = (): SearchContextProps => {
     }
   }, [countryName, hotelId, regionId, regionName, searchParams, setSelectedDestination]);
 
-  const performSearch = useCallback(() => {
-    if (!selectedDestination) return;
+  /**
+   * Navigate to search results page
+   * @param options.useCSR - If true, navigates to CSR route (/s/) for interactive search
+   */
+  const performSearch = useCallback(
+    (options?: SearchOptions) => {
+      if (!selectedDestination) return;
 
-    const query = buildQueryString();
-    const suffix = query ? `?${query}` : '';
+      const query = buildQueryString();
+      const suffix = query ? `?${query}` : '';
+      const routePrefix = options?.useCSR ? '/s' : '';
 
-    startTransition(() => {
-      if (selectedDestination.type === 'hotel') {
-        const slug = slugify(selectedDestination.name || selectedDestination.hid || selectedDestination.id);
-        const slugWithId = `${slug}-${selectedDestination.hid}`;
-        router.push(`/${locale}/hotels/${slugWithId}${suffix}`);
-      } else {
-        router.push(
-          `/${locale}/country/${selectedDestination.country_name}/${encodeURI(selectedDestination.name)}/${selectedDestination.id}${suffix}`,
-        );
-      }
-    });
-  }, [buildQueryString, locale, router, selectedDestination, startTransition]);
+      startTransition(() => {
+        if (selectedDestination.type === 'hotel') {
+          const slug = slugify(selectedDestination.name || selectedDestination.hid || selectedDestination.id);
+          const slugWithId = `${slug}-${selectedDestination.hid}`;
+          router.push(`/${locale}${routePrefix}/hotels/${slugWithId}${suffix}`);
+        } else {
+          router.push(
+            `/${locale}${routePrefix}/country/${selectedDestination.country_name}/${encodeURI(selectedDestination.name)}/${selectedDestination.id}${suffix}`,
+          );
+        }
+      });
+    },
+    [buildQueryString, locale, router, selectedDestination, startTransition],
+  );
+
+  /**
+   * Navigate directly to a hotel page
+   * @param hotelId - Hotel ID
+   * @param hotelName - Hotel name for URL slug
+   * @param options.useCSR - If true, navigates to CSR route (/s/) for interactive navigation
+   */
+  const navigateToHotel = useCallback(
+    (hotelId: string | number, hotelName: string, options?: SearchOptions) => {
+      const query = buildQueryString();
+      const suffix = query ? `?${query}` : '';
+      const routePrefix = options?.useCSR ? '/s' : '';
+      const slug = slugify(hotelName || `${hotelId}`);
+      const slugWithId = `${slug}-${hotelId}`;
+
+      startTransition(() => {
+        router.push(`/${locale}${routePrefix}/hotels/${slugWithId}${suffix}`);
+      });
+    },
+    [buildQueryString, locale, router, startTransition],
+  );
 
   const updateSearchParams = useCallback(
-    (params: { dateRange?: DateRange; occupancy?: RoomOccupancyConfig }) => {
-      if (params.dateRange !== undefined) {
-        setDateRange(params.dateRange);
+    (newParams: { dateRange?: DateRange; occupancy?: RoomOccupancyConfig }) => {
+      if (newParams.dateRange !== undefined) {
+        setDateRange(newParams.dateRange);
       }
-      if (params.occupancy !== undefined) {
-        setOccupancy(params.occupancy);
+      if (newParams.occupancy !== undefined) {
+        setOccupancy(newParams.occupancy);
       }
     },
     [setDateRange, setOccupancy],
@@ -233,6 +230,10 @@ export const useSearch = (): SearchContextProps => {
     getCheckOutString,
     resetSearch: reset,
     performSearch,
+    navigateToHotel,
     updateSearchParams,
   };
 };
+
+// Legacy exports for backward compatibility
+export { parseOccupancy as parseGuests, serializeOccupancy as serializeGuests } from '@/lib/search/occupancy';
