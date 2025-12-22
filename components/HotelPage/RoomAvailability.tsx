@@ -7,7 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import { RoomHeader } from './RoomAvailability/RoomHeader'
 import { RoomCard } from './RoomAvailability/RoomCard'
-import { motion } from 'framer-motion'
+import { LayoutGroup, motion } from 'framer-motion'
 import { AlertCircle, RefreshCw, Calendar, HelpCircle } from 'lucide-react'
 
 interface RoomAvailabilityProps {
@@ -26,6 +26,7 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({
   onBook,
 }) => {
   const t = useTranslations('hotel.rooms')
+  const [activeRoomIndex, setActiveRoomIndex] = React.useState<number | null>(null)
 
   if (loading) {
     return <RoomAvailabilitySkeleton />
@@ -57,22 +58,32 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({
   }
 
   return (
-    <div className="bg-card text-card-foreground flex h-full w-full flex-col rounded-[60px] border p-8">
-      <RoomHeader roomCount={roomsData.roomsAvailable.length} />
+    <div className="w-full">
+      <div className="bg-card text-card-foreground rounded-[36px] border p-6 md:rounded-[44px] md:p-8">
+        <RoomHeader roomCount={roomsData.roomsAvailable.length} />
 
-      {roomsData.roomsAvailable.map((room, roomIndex) => (
-        <div key={roomIndex}>
-          <RoomCard
-            roomName={room.roomName}
-            bathroom={room.bathroom}
-            images={room.images}
-            rates={room.rates}
-            showRoomAmenities={room.showRoomAmenities}
-            onBook={onBook}
-            index={roomIndex}
-          />
-        </div>
-      ))}
+        <LayoutGroup>
+          <div className="flex flex-col gap-4 md:gap-6">
+            {roomsData.roomsAvailable.map((room, roomIndex) => (
+              <RoomCard
+                // Room names are not guaranteed unique; use index for stability.
+                key={roomIndex}
+                roomName={room.roomName}
+                bathroom={room.bathroom}
+                images={room.images}
+                rates={room.rates}
+                showRoomAmenities={room.showRoomAmenities}
+                onBook={onBook}
+                index={roomIndex}
+                isActive={activeRoomIndex === roomIndex}
+                onOpen={() => setActiveRoomIndex(roomIndex)}
+                onClose={() => setActiveRoomIndex(null)}
+                ariaLabelOpen={t('card.openAria', { defaultValue: 'View room details and rates' })}
+              />
+            ))}
+          </div>
+        </LayoutGroup>
+      </div>
     </div>
   )
 }

@@ -73,5 +73,71 @@
     "cancelRecording": "בטל הקלטה",
     "pauseStream": "השהה זרימה",
     "sendMessage": "שלח הודעה"
+  },
+  "hotel": {
+    "rooms": {
+      "header": {
+        "title": "חדרים זמינים",
+        "count": "{count, plural, one {# חדר} other {# חדרים}}",
+        "subtitle": "השוו אפשרויות ובחרו את החדר המושלם לשהייה שלכם"
+      },
+      "none": {
+        "title": "אין חדרים זמינים",
+        "subtitle": "נסו תאריכים אחרים או בדקו שוב מאוחר יותר"
+      },
+      "error": {
+        "noAvailability": {
+          "title": "אין חדרים זמינים",
+          "message": "לצערנו אין חדרים זמינים לתאריכים שבחרתם."
+        },
+        "serviceUnavailable": {
+          "title": "השירות אינו זמין זמנית",
+          "message": "ספק המלון אינו זמין כרגע. נסו שוב בעוד כמה רגעים."
+        },
+        "serverError": {
+          "title": "משהו השתבש",
+          "message": "משהו השתבש. אם זה נמשך, אנא פנו לתמיכה."
+        },
+        "badRequest": {
+          "title": "בקשה לא תקינה",
+          "message": "פרטי הבקשה אינם תקינים. אנא נסו שוב."
+        },
+        "unknown": {
+          "title": "שגיאה בטעינת חדרים",
+          "message": "אירעה שגיאה לא צפויה. אנא נסו שוב."
+        },
+        "actions": {
+          "retry": "נסו שוב"
+        },
+        "suggestions": {
+          "title": "נסו:",
+          "changeDates": "לשנות את התאריכים",
+          "changeGuests": "לשנות את מספר האורחים",
+          "similarHotels": "לצפות במלונות דומים בקרבת מקום"
+        },
+        "support": {
+          "message": "אם הבעיה נמשכת, אנא פנו לצוות התמיכה שלנו."
+        }
+      },
+      "rate": {
+        "freeCancellation": "ביטול חינם",
+        "childMealsNotIncluded": "ארוחות ילדים לא כלולות",
+        "freeUntil": "ביטול חינם עד",
+        "totalPrice": "מחיר כולל",
+        "includesTaxes": "כולל מיסים ועמלות",
+        "reserve": "להזמין",
+        "beddingUnknown": "סוגי מיטות שונים",
+        "taxesNotIncludedShort": "מיסים לא כלולים"
+      },
+      "card": {
+        "openAria": "הצג פרטי חדר ותעריפים",
+        "openCta": "צפו בפרטים ובתעריפים",
+        "fromLabel": "החל מ-",
+        "optionsCount": "{count} אפשרויות",
+        "modalDescription": "פרטי חדר, מתקנים ותעריפים",
+        "amenitiesTitle": "מתקני החדר",
+        "ratesTitle": "תעריפים"
+      }
+    }
   }
 }

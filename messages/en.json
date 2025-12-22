@@ -362,7 +362,18 @@
         "freeUntil": "Free cancellation until",
         "totalPrice": "Total Price",
         "includesTaxes": "Including taxes and fees",
-        "reserve": "Reserve"
+        "reserve": "Reserve",
+        "beddingUnknown": "Various bed types",
+        "taxesNotIncludedShort": "Taxes not included"
+      },
+      "card": {
+        "openAria": "View room details and rates",
+        "openCta": "View details & rates",
+        "fromLabel": "From",
+        "optionsCount": "{count} options",
+        "modalDescription": "Room details, amenities, and rates",
+        "amenitiesTitle": "Room amenities",
+        "ratesTitle": "Rates"
       }
     },
     "amenities": {
