@@ -1,38 +1,38 @@
-'use client';
+'use client'
 
-import { memo } from 'react';
-import { useTranslations } from 'next-intl';
-import { HotelDto, HotelFilters, AvailableFilters } from '@/types/searchResultDto';
-import { VirtualHotelList } from '../HotelsList/VirtualHotelList';
-import { FilterSidebar } from '../HotelFilters/FilterSidebar';
-import { MobileFilterDrawer } from '../HotelFilters/MobileFilterDrawer';
-import { SearchX } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { cn } from '@/lib/utils';
+import { memo } from 'react'
+import { useTranslations } from 'next-intl'
+import { HotelDto, HotelFilters, AvailableFilters } from '@/types/searchResultDto'
+import { VirtualHotelList } from '../HotelsList/VirtualHotelList'
+import { FilterSidebar } from '../HotelFilters/FilterSidebar'
+import { MobileFilterDrawer } from '../HotelFilters/MobileFilterDrawer'
+import { SearchX } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { cn } from '@/lib/utils'
 
 export interface HotelListProps {
-  hotels?: HotelDto[];
-  onLoadMore: () => void;
-  hasMore: boolean;
-  isLoading: boolean;
-  initialLoading?: boolean; // True during initial fetch
-  isDialogOpen?: boolean;
-  scrollKey?: string;
-  onScroll?: (scrollTop: number) => void;
-  onHotelClick?: (hotelId: number) => void; // Optional callback for hotel card clicks
-  searchId?: string;
+  hotels?: HotelDto[]
+  onLoadMore: () => void
+  hasMore: boolean
+  isLoading: boolean
+  initialLoading?: boolean // True during initial fetch
+  isDialogOpen?: boolean
+  scrollKey?: string
+  onScroll?: (scrollTop: number) => void
+  onHotelClick?: (hotelId: number) => void // Optional callback for hotel card clicks
+  searchId?: string
   // Filter props
-  filters?: HotelFilters;
-  availableFilters?: AvailableFilters | null;
-  loadingFilters?: boolean;
-  applyingFilters?: boolean;
-  activeFilterCount?: number;
-  hasFilters?: boolean;
-  onFilterChange?: <K extends keyof HotelFilters>(key: K, value: HotelFilters[K]) => void;
-  onClearFilters?: () => void;
-  className?: string;
+  filters?: HotelFilters
+  availableFilters?: AvailableFilters | null
+  loadingFilters?: boolean
+  applyingFilters?: boolean
+  activeFilterCount?: number
+  hasFilters?: boolean
+  onFilterChange?: <K extends keyof HotelFilters>(key: K, value: HotelFilters[K]) => void
+  onClearFilters?: () => void
+  className?: string
 }
 
 /**
@@ -66,13 +66,13 @@ export const HotelList = memo(function HotelList({
   onClearFilters = () => {},
   className,
 }: HotelListProps) {
-  const t = useTranslations('dialogHotelList');
+  const t = useTranslations('dialogHotelList')
   // Tailwind md breakpoint is 768px, matching Material-UI's md breakpoint
-  const isMobile = useMediaQuery('(max-width: 767px)');
+  const isMobile = useMediaQuery('(max-width: 767px)')
 
-  const hasNoHotels = !hotels || hotels.length === 0;
-  const showEmptyState = hasNoHotels && !initialLoading && !applyingFilters;
-  const showLoadingSkeleton = initialLoading || (hasNoHotels && applyingFilters);
+  const hasNoHotels = !hotels || hotels.length === 0
+  const showEmptyState = hasNoHotels && !initialLoading && !applyingFilters
+  const showLoadingSkeleton = initialLoading || (hasNoHotels && applyingFilters)
 
   return (
     <div className={cn('bg-background relative flex h-full flex-row', className)}>
@@ -146,5 +146,5 @@ export const HotelList = memo(function HotelList({
         )}
       </div>
     </div>
-  );
-});
+  )
+})

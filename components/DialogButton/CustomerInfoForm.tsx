@@ -1,26 +1,26 @@
-'use client';
+'use client'
 
-import { ChangeEvent } from 'react';
-import { CheckCircle2, Mail, Phone, User } from 'lucide-react';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { cn } from '@/lib/utils';
+import { ChangeEvent } from 'react'
+import { CheckCircle2, Mail, Phone, User } from 'lucide-react'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { cn } from '@/lib/utils'
 
 export type CustomerInfo = {
-  firstName: string;
-  lastName: string;
-  email: string;
-  emailConfirm: string;
-  phone: string;
-};
+  firstName: string
+  lastName: string
+  email: string
+  emailConfirm: string
+  phone: string
+}
 
 export interface CustomerInfoFormProps {
-  info: CustomerInfo;
-  fieldErrors: Partial<CustomerInfo>;
-  touchedFields: Set<keyof CustomerInfo>;
-  isLoading: boolean;
-  onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
-  onBlur: (field: keyof CustomerInfo) => void;
+  info: CustomerInfo
+  fieldErrors: Partial<CustomerInfo>
+  touchedFields: Set<keyof CustomerInfo>
+  isLoading: boolean
+  onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void
+  onBlur: (field: keyof CustomerInfo) => void
 }
 
 /**
@@ -37,26 +37,26 @@ export function CustomerInfoForm({
   onBlur,
 }: CustomerInfoFormProps) {
   const renderHelperText = (field: keyof CustomerInfo, fallback = ' ') => {
-    const hasError = touchedFields.has(field) && !!fieldErrors[field];
-    const message = touchedFields.has(field) ? fieldErrors[field] || fallback : fallback;
+    const hasError = touchedFields.has(field) && !!fieldErrors[field]
+    const message = touchedFields.has(field) ? fieldErrors[field] || fallback : fallback
     return (
       <p
         className={cn(
           'min-h-[18px] text-xs leading-relaxed',
-          hasError ? 'text-destructive' : 'text-muted-foreground',
+          hasError ? 'text-destructive' : 'text-muted-foreground'
         )}
         aria-live="polite"
         role={hasError ? 'alert' : undefined}
       >
         {message}
       </p>
-    );
-  };
+    )
+  }
 
   return (
-    <div className="rounded-xl border bg-card text-card-foreground shadow-sm">
-      <div className="px-4 pb-2 pt-4 sm:px-6">
-        <h2 className="text-lg font-semibold leading-tight">Customer Information</h2>
+    <div className="bg-card text-card-foreground rounded-xl border shadow-sm">
+      <div className="px-4 pt-4 pb-2 sm:px-6">
+        <h2 className="text-lg leading-tight font-semibold">Customer Information</h2>
       </div>
 
       <div className="grid gap-4 px-4 pb-5 sm:px-6">
@@ -66,7 +66,10 @@ export function CustomerInfoForm({
             First Name
           </Label>
           <div className="relative">
-            <User className="text-muted-foreground absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" aria-hidden="true" />
+            <User
+              className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2"
+              aria-hidden="true"
+            />
             <Input
               id="firstName"
               name="firstName"
@@ -89,7 +92,10 @@ export function CustomerInfoForm({
             Last Name
           </Label>
           <div className="relative">
-            <User className="text-muted-foreground absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" aria-hidden="true" />
+            <User
+              className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2"
+              aria-hidden="true"
+            />
             <Input
               id="lastName"
               name="lastName"
@@ -112,7 +118,10 @@ export function CustomerInfoForm({
             Email Address
           </Label>
           <div className="relative">
-            <Mail className="text-muted-foreground absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" aria-hidden="true" />
+            <Mail
+              className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2"
+              aria-hidden="true"
+            />
             <Input
               id="email"
               name="email"
@@ -136,7 +145,10 @@ export function CustomerInfoForm({
             Confirm Email
           </Label>
           <div className="relative">
-            <Mail className="text-muted-foreground absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" aria-hidden="true" />
+            <Mail
+              className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2"
+              aria-hidden="true"
+            />
             <Input
               id="emailConfirm"
               name="emailConfirm"
@@ -147,11 +159,14 @@ export function CustomerInfoForm({
               autoComplete="email"
               required
               disabled={isLoading}
-              className="pl-9 pr-10"
+              className="pr-10 pl-9"
               aria-invalid={touchedFields.has('emailConfirm') && !!fieldErrors.emailConfirm}
             />
             {info.email && info.emailConfirm && info.email === info.emailConfirm && (
-              <CheckCircle2 className="text-emerald-500 absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2" aria-hidden="true" />
+              <CheckCircle2
+                className="absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-emerald-500"
+                aria-hidden="true"
+              />
             )}
           </div>
           {renderHelperText('emailConfirm')}
@@ -163,7 +178,10 @@ export function CustomerInfoForm({
             Phone Number
           </Label>
           <div className="relative">
-            <Phone className="text-muted-foreground absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" aria-hidden="true" />
+            <Phone
+              className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2"
+              aria-hidden="true"
+            />
             <Input
               id="phone"
               name="phone"
@@ -183,5 +201,5 @@ export function CustomerInfoForm({
         </div>
       </div>
     </div>
-  );
+  )
 }

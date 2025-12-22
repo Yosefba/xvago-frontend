@@ -1,11 +1,11 @@
-'use client';
+'use client'
 
-import React from 'react';
-import OTPAuthForm from './OTPAuthForm';
+import React from 'react'
+import OTPAuthForm from './OTPAuthForm'
 
 /** ------------------------------------------------------------------ */
 interface AuthFormProps {
-  onSuccess?: () => void;
+  onSuccess?: () => void
 }
 
 export default React.memo(function AuthForm({ onSuccess }: AuthFormProps = {}) {
@@ -13,5 +13,5 @@ export default React.memo(function AuthForm({ onSuccess }: AuthFormProps = {}) {
     <div className="w-full max-w-md">
       <OTPAuthForm onSuccess={onSuccess} />
     </div>
-  );
-});
+  )
+})

@@ -1,8 +1,8 @@
-'use client';
+'use client'
 
-import { useState } from 'react';
-import { ThemeProvider as NextThemesProvider } from 'next-themes';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useState } from 'react'
+import { ThemeProvider as NextThemesProvider } from 'next-themes'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 /**
  * Minimal providers for the booking confirmation page
@@ -26,8 +26,8 @@ export default function MinimalProviders({ children }: { children: React.ReactNo
             retry: 1,
           },
         },
-      }),
-  );
+      })
+  )
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -35,5 +35,5 @@ export default function MinimalProviders({ children }: { children: React.ReactNo
         {children}
       </NextThemesProvider>
     </QueryClientProvider>
-  );
+  )
 }

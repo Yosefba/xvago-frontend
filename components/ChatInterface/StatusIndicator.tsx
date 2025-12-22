@@ -1,12 +1,12 @@
-'use client';
+'use client'
 
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Brain, Search, BarChart3, Settings } from 'lucide-react';
+import React from 'react'
+import { motion } from 'framer-motion'
+import { Brain, Search, BarChart3, Settings } from 'lucide-react'
 
 interface StatusIndicatorProps {
-  status: 'thinking' | 'searching' | 'analyzing' | 'processing';
-  message?: string;
+  status: 'thinking' | 'searching' | 'analyzing' | 'processing'
+  message?: string
 }
 
 const statusConfig = {
@@ -34,22 +34,29 @@ const statusConfig = {
     colorClass: 'text-primary',
     spinnerClass: 'border-primary',
   },
-};
+}
 
 export function StatusIndicator({ status, message }: StatusIndicatorProps) {
-  const config = statusConfig[status];
+  const config = statusConfig[status]
 
-  if (!config) return null;
+  if (!config) return null
 
-  const Icon = config.icon;
-  const displayMessage = message || config.defaultMessage;
+  const Icon = config.icon
+  const displayMessage = message || config.defaultMessage
 
   return (
-    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -10 }}
+      transition={{ duration: 0.2 }}
+    >
       <div className="flex items-center gap-3 rounded-lg p-3">
         <div className="relative flex items-center justify-center">
           {/* Spinner */}
-          <div className={`absolute h-6 w-6 animate-spin rounded-full border-2 border-t-transparent ${config.spinnerClass}`} />
+          <div
+            className={`absolute h-6 w-6 animate-spin rounded-full border-2 border-t-transparent ${config.spinnerClass}`}
+          />
           <Icon className={`h-4 w-4 ${config.colorClass}`} />
         </div>
 
@@ -69,5 +76,5 @@ export function StatusIndicator({ status, message }: StatusIndicatorProps) {
         </motion.p>
       </div>
     </motion.div>
-  );
+  )
 }

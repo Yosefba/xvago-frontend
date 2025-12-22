@@ -1,7 +1,7 @@
-'use client';
+'use client'
 
-import { ChatView } from '@/components/ChatView/ChatView';
+import { ChatView } from '@/components/ChatView/ChatView'
 
 export default function ChatPage() {
-  return <ChatView />;
+  return <ChatView />
 }

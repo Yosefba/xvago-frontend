@@ -2,7 +2,7 @@
  * Hotel page loading skeleton
  */
 
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/ui/skeleton'
 
 export function HotelPageSkeleton() {
   return (
@@ -28,5 +28,5 @@ export function HotelPageSkeleton() {
         </div>
       </div>
     </div>
-  );
+  )
 }

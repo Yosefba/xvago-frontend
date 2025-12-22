@@ -1,6 +1,7 @@
 # Favorites API - Frontend Integration Guide
 
 ## Setup
+
 ```bash
 # Run migration first
 psql -U postgres -d your_db -f migrations/add-favorite-hotels.sql
@@ -9,6 +10,7 @@ psql -U postgres -d your_db -f migrations/add-favorite-hotels.sql
 ## API Endpoints
 
 ### 1. Get All Favorites
+
 ```typescript
 GET /api/favorites/hotels
 
@@ -33,6 +35,7 @@ GET /api/favorites/hotels
 ```
 
 ### 2. Add to Favorites
+
 ```typescript
 POST /api/favorites/hotels
 Body: { "hotelHid": 123 }
@@ -41,6 +44,7 @@ Body: { "hotelHid": 123 }
 ```
 
 ### 3. Remove from Favorites
+
 ```typescript
 DELETE /api/favorites/hotels/123
 
@@ -49,6 +53,7 @@ DELETE /api/favorites/hotels/123
 ```
 
 ### 4. Check if Favorited
+
 ```typescript
 GET /api/favorites/hotels/123/check
 
@@ -57,24 +62,25 @@ GET /api/favorites/hotels/123/check
 ```
 
 ## React Example
+
 ```tsx
 // Add/Remove favorite
 const toggleFavorite = async (hotelHid: number) => {
-  const isFav = favorites.includes(hotelHid);
+  const isFav = favorites.includes(hotelHid)
 
   if (isFav) {
-    await fetch(`/api/favorites/hotels/${hotelHid}`, { method: 'DELETE' });
+    await fetch(`/api/favorites/hotels/${hotelHid}`, { method: 'DELETE' })
   } else {
     await fetch('/api/favorites/hotels', {
       method: 'POST',
       body: JSON.stringify({ hotelHid }),
-      headers: { 'Content-Type': 'application/json' }
-    });
+      headers: { 'Content-Type': 'application/json' },
+    })
   }
-};
+}
 
 // Display favorites page
-const { data } = await fetch('/api/favorites/hotels').then(r => r.json());
+const { data } = await fetch('/api/favorites/hotels').then(r => r.json())
 data.favorites.map(fav => (
   <HotelCard
     key={fav.hotelHid}
@@ -88,6 +94,7 @@ data.favorites.map(fav => (
 ```
 
 ## Notes
+
 - All endpoints require authentication (auth_token cookie)
 - Use `?idsOnly=true` for quick favorite checks without full data
 - `mainImage` is always the first image in the array for convenience

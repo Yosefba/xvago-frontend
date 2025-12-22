@@ -1,59 +1,59 @@
 export interface RoomAvailabilityDto {
-  roomsAvailable: RoomDto[];
+  roomsAvailable: RoomDto[]
 }
 
 export interface RoomDto {
-  roomName: string;
-  rates: RateDto[];
-  images: string[];
-  bathroom: string;
+  roomName: string
+  rates: RateDto[]
+  images: string[]
+  bathroom: string
   /** Room amenities (original values) */
-  roomAmenities: string[];
+  roomAmenities: string[]
   /** Translated room amenities for display */
-  showRoomAmenities: Array<{ value: string; name: string }>;
+  showRoomAmenities: Array<{ value: string; name: string }>
 }
 
 export interface RateDto {
-  hash: string;
-  allotment: number;
-  bedding: string;
-  net: string;
+  hash: string
+  allotment: number
+  bedding: string
+  net: string
   /** Meal plan for this rate (e.g. "nomeal", "breakfast", "all_inclusive"). */
-  meal: string;
+  meal: string
   /** Translated meal plan for display */
-  showMeal: string;
+  showMeal: string
   /** Whether this rate has free cancellation. */
-  freeCancellation: boolean;
+  freeCancellation: boolean
   /** Detailed cancellation policy information. */
-  cancellationPolicy: CancellationPolicyDto;
+  cancellationPolicy: CancellationPolicyDto
   /** Whether child meals are not included in this rate. */
-  noChildMeal: boolean;
+  noChildMeal: boolean
   /** Taxes not included in the price */
-  taxesNotIncluded: TaxNotIncluded[];
+  taxesNotIncluded: TaxNotIncluded[]
 }
 
 export interface TaxNotIncluded {
-  name: string;
-  amount: string;
-  currency: string;
+  name: string
+  amount: string
+  currency: string
 }
 
 /** Frontend-friendly cancellation policy details */
 export interface CancellationPolicyDto {
   /** ISO datetime string until when free cancellation is available, or null if non-refundable */
-  freeCancellationBefore: string | null;
+  freeCancellationBefore: string | null
   /** List of cancellation penalty periods */
-  policies: CancellationPolicyPeriod[];
+  policies: CancellationPolicyPeriod[]
 }
 
 /** Individual cancellation policy period with charges */
 export interface CancellationPolicyPeriod {
   /** ISO datetime when this policy starts (null = from now) */
-  startAt: string | null;
+  startAt: string | null
   /** ISO datetime when this policy ends (null = until check-in) */
-  endAt: string | null;
+  endAt: string | null
   /** Amount charged in the display currency */
-  chargeAmount: string;
+  chargeAmount: string
   /** Currency code for the charge */
-  currencyCode: string;
+  currencyCode: string
 }

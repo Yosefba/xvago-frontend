@@ -1,18 +1,18 @@
-import { useState, useEffect } from 'react';
-import { HotelPageDto, getHotelPage } from '@/lib/api/hotels';
-import { RoomOccupancyConfig } from '@/lib/api/bookings';
+import { useState, useEffect } from 'react'
+import { HotelPageDto, getHotelPage } from '@/lib/api/hotels'
+import { RoomOccupancyConfig } from '@/lib/api/bookings'
 
 interface UseHotelDataParams {
-  hotelId: string;
-  checkIn: string;
-  checkOut: string;
-  guests: RoomOccupancyConfig;
+  hotelId: string
+  checkIn: string
+  checkOut: string
+  guests: RoomOccupancyConfig
 }
 
 interface UseHotelDataReturn {
-  hotelData: HotelPageDto | null;
-  isLoading: boolean;
-  error: string | null;
+  hotelData: HotelPageDto | null
+  isLoading: boolean
+  error: string | null
 }
 
 /**
@@ -24,30 +24,30 @@ export const useHotelData = ({
   checkOut,
   guests,
 }: UseHotelDataParams): UseHotelDataReturn => {
-  const [hotelData, setHotelData] = useState<HotelPageDto | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [hotelData, setHotelData] = useState<HotelPageDto | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     const fetchHotelData = async () => {
-      setIsLoading(true);
-      setError(null);
+      setIsLoading(true)
+      setError(null)
 
       try {
-        const hid = Number(hotelId);
-        const hotel = await getHotelPage({ hid, guests });
-        setHotelData(hotel);
+        const hid = Number(hotelId)
+        const hotel = await getHotelPage({ hid, guests })
+        setHotelData(hotel)
       } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : 'Failed to load hotel details';
-        console.error('[useHotelData] Hotel fetch error:', err);
-        setError(errorMessage);
+        const errorMessage = err instanceof Error ? err.message : 'Failed to load hotel details'
+        console.error('[useHotelData] Hotel fetch error:', err)
+        setError(errorMessage)
       } finally {
-        setIsLoading(false);
+        setIsLoading(false)
       }
-    };
+    }
 
-    fetchHotelData();
-  }, [hotelId, checkIn, checkOut, guests]);
+    fetchHotelData()
+  }, [hotelId, checkIn, checkOut, guests])
 
-  return { hotelData, isLoading, error };
-};
+  return { hotelData, isLoading, error }
+}

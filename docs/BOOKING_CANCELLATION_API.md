@@ -59,8 +59,8 @@ const canCancel = booking => {
     booking.freeCancellationBefore &&
     new Date(booking.freeCancellationBefore) > new Date() &&
     new Date(booking.checkIn) > new Date()
-  );
-};
+  )
+}
 ```
 
 ### Display Cancellation Policy:
@@ -68,8 +68,8 @@ const canCancel = booking => {
 ```javascript
 // Show this info near the cancel button
 if (booking.freeCancellationBefore) {
-  const deadline = new Date(booking.freeCancellationBefore);
-  return `Free cancellation until ${deadline.toLocaleDateString()}`;
+  const deadline = new Date(booking.freeCancellationBefore)
+  return `Free cancellation until ${deadline.toLocaleDateString()}`
 }
 ```
 
@@ -79,7 +79,7 @@ if (booking.freeCancellationBefore) {
 const cancelBooking = async bookingReference => {
   // Show confirmation dialog first
   if (!confirm('Are you sure you want to cancel this booking?')) {
-    return;
+    return
   }
 
   try {
@@ -88,25 +88,29 @@ const cancelBooking = async bookingReference => {
       headers: {
         Authorization: `Bearer ${userToken}`, // if authenticated
       },
-    });
+    })
 
-    const data = await response.json();
+    const data = await response.json()
 
     if (!response.ok) {
       // Show error message to user
-      alert(data.error || 'Failed to cancel booking');
-      return;
+      alert(data.error || 'Failed to cancel booking')
+      return
     }
 
     // Show success message with refund details
-    alert(`Booking cancelled successfully!\n` + `Refund: ${data.refund.amount} ${data.refund.currency}\n` + `${data.message}`);
+    alert(
+      `Booking cancelled successfully!\n` +
+        `Refund: ${data.refund.amount} ${data.refund.currency}\n` +
+        `${data.message}`
+    )
 
     // Refresh booking list or redirect
-    window.location.href = '/my-bookings';
+    window.location.href = '/my-bookings'
   } catch (error) {
-    alert('Failed to cancel booking. Please contact support.');
+    alert('Failed to cancel booking. Please contact support.')
   }
-};
+}
 ```
 
 ## Critical Implementation Notes
@@ -114,14 +118,12 @@ const cancelBooking = async bookingReference => {
 ### ⚠️ Security & Financial Safety
 
 1. **Order of Operations (CRITICAL):**
-
    - ✅ Backend validates requirements
    - ✅ Backend cancels with RateHawk **FIRST**
    - ✅ Only if RateHawk succeeds → Update DB + Refund customer
    - ⚠️ **Never refund customer before provider confirms cancellation**
 
 2. **Amount Protection:**
-
    - Backend uses `booking.totalAmount` from database (what customer paid you)
    - **Never exposes RateHawk's amounts** (protects your margin)
    - Refund amount is always based on your pricing
@@ -174,8 +176,8 @@ Add this to the controller when Stripe refund fails:
 await AppDataSource.query(
   `INSERT INTO pending_refunds (booking_reference, amount, currency, payment_intent_id)
    VALUES ($1, $2, $3, $4)`,
-  [booking.bookingReference, customerPaidAmount, currency, booking.paymentIntentId],
-);
+  [booking.bookingReference, customerPaidAmount, currency, booking.paymentIntentId]
+)
 
 // Send alert (email, Slack, PagerDuty, etc.)
 await alertFinanceTeam({
@@ -183,7 +185,7 @@ await alertFinanceTeam({
   booking: booking.bookingReference,
   amount: customerPaidAmount,
   currency: currency,
-});
+})
 ```
 
 ### Monitoring & Alerts

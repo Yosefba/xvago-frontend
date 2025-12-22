@@ -1,25 +1,31 @@
-'use client';
+'use client'
 
-import React from 'react';
-import { PrebookResponse, BookingResponse } from '@/lib/api/bookings';
-import { GuestData } from '@/hooks/useBooking';
-import { CustomerDetailsForm } from './CustomerDetailsForm';
-import { usePrebook, useCustomerDetails } from './hooks';
-import { HotelSection, BookingSummarySection, PaymentSection } from './components';
+import React from 'react'
+import { PrebookResponse, BookingResponse } from '@/lib/api/bookings'
+import { GuestData } from '@/hooks/useBooking'
+import { CustomerDetailsForm } from './CustomerDetailsForm'
+import { usePrebook, useCustomerDetails } from './hooks'
+import { HotelSection, BookingSummarySection, PaymentSection } from './components'
 
 interface PaymentFormProps {
-  rateHash: string;
-  onBack: () => void;
-  onSuccess: (bookingReference: string) => void;
-  prebook: (hash: string) => Promise<PrebookResponse>;
-  createBooking: (hash: string, prebookId: string, guestData: GuestData) => Promise<BookingResponse>;
+  rateHash: string
+  onBack: () => void
+  onSuccess: (bookingReference: string) => void
+  prebook: (hash: string) => Promise<PrebookResponse>
+  createBooking: (hash: string, prebookId: string, guestData: GuestData) => Promise<BookingResponse>
 }
 
 /**
  * Main payment form component
  * Orchestrates prebooking, customer details, and payment processing
  */
-export const PaymentForm: React.FC<PaymentFormProps> = ({ rateHash, onBack, onSuccess, prebook, createBooking }) => {
+export const PaymentForm: React.FC<PaymentFormProps> = ({
+  rateHash,
+  onBack,
+  onSuccess,
+  prebook,
+  createBooking,
+}) => {
   // Custom hooks for data fetching and state management
   const {
     prebookData,
@@ -28,10 +34,17 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ rateHash, onBack, onSu
   } = usePrebook({
     rateHash,
     prebook,
-  });
+  })
 
-  const { customerDetails, handleInputChange, handleNationalityChange, isDetailsLocked, lockDetails, unlockDetails, resetTrigger } =
-    useCustomerDetails();
+  const {
+    customerDetails,
+    handleInputChange,
+    handleNationalityChange,
+    isDetailsLocked,
+    lockDetails,
+    unlockDetails,
+    resetTrigger,
+  } = useCustomerDetails()
 
   return (
     <div className="mx-auto my-10 max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -69,5 +82,5 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ rateHash, onBack, onSu
         </div>
       </div>
     </div>
-  );
-};
+  )
+}

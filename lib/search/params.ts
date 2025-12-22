@@ -3,16 +3,16 @@
  * Central module for URL <-> search criteria conversion
  */
 
-import { z } from 'zod';
-import type { HotelFilters } from '@/lib/api/hotels';
-import type { RoomOccupancyConfig } from '@/types/general';
-import { parseDate, formatDate, ensureValidDateRange } from './dates';
-import { parseOccupancy, serializeOccupancy, DEFAULT_OCCUPANCY } from './occupancy';
+import { z } from 'zod'
+import type { HotelFilters } from '@/lib/api/hotels'
+import type { RoomOccupancyConfig } from '@/types/general'
+import { parseDate, formatDate, ensureValidDateRange } from './dates'
+import { parseOccupancy, serializeOccupancy, DEFAULT_OCCUPANCY } from './occupancy'
 
 // Re-export utilities for convenience
-export { formatDate, parseDate, ensureValidDateRange } from './dates';
-export { parseOccupancy, serializeOccupancy, DEFAULT_OCCUPANCY } from './occupancy';
-export { parseHotelSlug, buildHotelSlug, buildHotelPath } from './hotel-slug';
+export { formatDate, parseDate, ensureValidDateRange } from './dates'
+export { parseOccupancy, serializeOccupancy, DEFAULT_OCCUPANCY } from './occupancy'
+export { parseHotelSlug, buildHotelSlug, buildHotelPath } from './hotel-slug'
 
 const filterKeys = [
   'hotelName',
@@ -25,7 +25,7 @@ const filterKeys = [
   'mealPlans',
   'features',
   'maxDistanceToCenter',
-] as const;
+] as const
 
 export const searchParamsSchema = z.object({
   checkIn: z.string().optional(),
@@ -41,29 +41,29 @@ export const searchParamsSchema = z.object({
   mealPlans: z.string().optional(),
   features: z.string().optional(),
   maxDistanceToCenter: z.string().optional(),
-});
+})
 
 export type ParsedSearchCriteria = {
-  regionId: number;
-  regionName: string;
-  checkIn: string;
-  checkOut: string;
-  guests: RoomOccupancyConfig;
-  filters: HotelFilters;
-};
+  regionId: number
+  regionName: string
+  checkIn: string
+  checkOut: string
+  guests: RoomOccupancyConfig
+  filters: HotelFilters
+}
 
 const extractFilters = (validated: z.infer<typeof searchParamsSchema>): HotelFilters => {
-  const filters: HotelFilters = {};
+  const filters: HotelFilters = {}
 
   for (const key of filterKeys) {
-    const value = validated[key];
+    const value = validated[key]
     if (value !== undefined && value !== null && value !== '') {
-      filters[key] = value;
+      filters[key] = value
     }
   }
 
-  return filters;
-};
+  return filters
+}
 
 /**
  * Parse URL search params into structured search criteria
@@ -71,20 +71,17 @@ const extractFilters = (validated: z.infer<typeof searchParamsSchema>): HotelFil
 export function parseSearchParams(
   searchParams: URLSearchParams | Record<string, string | undefined> | null,
   regionId: string | number,
-  regionName: string,
+  regionName: string
 ): ParsedSearchCriteria {
   const paramsObject =
     searchParams instanceof URLSearchParams
       ? Object.fromEntries(searchParams.entries())
-      : (searchParams ?? {});
+      : (searchParams ?? {})
 
-  const validated = searchParamsSchema.parse(paramsObject);
+  const validated = searchParamsSchema.parse(paramsObject)
 
-  const range = ensureValidDateRange(
-    parseDate(validated.checkIn),
-    parseDate(validated.checkOut),
-  );
-  const guests = parseOccupancy(validated.guests) ?? DEFAULT_OCCUPANCY;
+  const range = ensureValidDateRange(parseDate(validated.checkIn), parseDate(validated.checkOut))
+  const guests = parseOccupancy(validated.guests) ?? DEFAULT_OCCUPANCY
 
   return {
     regionId: typeof regionId === 'number' ? regionId : Number.parseInt(regionId, 10),
@@ -93,7 +90,7 @@ export function parseSearchParams(
     checkOut: formatDate(range.checkOut),
     guests,
     filters: extractFilters(validated),
-  };
+  }
 }
 
 /**
@@ -101,34 +98,34 @@ export function parseSearchParams(
  */
 export function buildSearchQuery(
   next: Partial<{
-    checkIn: string;
-    checkOut: string;
-    guests: RoomOccupancyConfig;
-    filters: HotelFilters;
-  }>,
+    checkIn: string
+    checkOut: string
+    guests: RoomOccupancyConfig
+    filters: HotelFilters
+  }>
 ): URLSearchParams {
-  const params = new URLSearchParams();
+  const params = new URLSearchParams()
 
-  if (next.checkIn) params.set('checkIn', next.checkIn);
-  if (next.checkOut) params.set('checkOut', next.checkOut);
-  if (next.guests) params.set('guests', serializeOccupancy(next.guests));
+  if (next.checkIn) params.set('checkIn', next.checkIn)
+  if (next.checkOut) params.set('checkOut', next.checkOut)
+  if (next.guests) params.set('guests', serializeOccupancy(next.guests))
 
   Object.entries(next.filters ?? {}).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== '') {
-      params.set(key, String(value));
+      params.set(key, String(value))
     }
-  });
+  })
 
-  return params;
+  return params
 }
 
 /**
  * Get list of all filter keys
  */
 export function getFilterKeys(): string[] {
-  return [...filterKeys];
+  return [...filterKeys]
 }
 
 // Legacy alias for backward compatibility
-export const parseGuests = parseOccupancy;
-export const serializeGuests = serializeOccupancy;
+export const parseGuests = parseOccupancy
+export const serializeGuests = serializeOccupancy

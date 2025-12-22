@@ -1,14 +1,14 @@
-'use client';
+'use client'
 
-import React, { useState, useEffect } from 'react';
-import { ResponsiveSidebar } from '../../../components/Sidebar/Sidebar';
-import { useSidebarState } from '../../../hooks/useSidebarState';
-import { useMediaQuery } from '../../../hooks/useMediaQuery';
-import MainLayoutProviders from './MainLayoutProviders';
-import AuthModalContainer from '@/components/AuthForm/AuthModalContainer';
+import React, { useState, useEffect } from 'react'
+import { ResponsiveSidebar } from '../../../components/Sidebar/Sidebar'
+import { useSidebarState } from '../../../hooks/useSidebarState'
+import { useMediaQuery } from '../../../hooks/useMediaQuery'
+import MainLayoutProviders from './MainLayoutProviders'
+import AuthModalContainer from '@/components/AuthForm/AuthModalContainer'
 
 interface SidebarStateWrapperProps {
-  children: React.ReactNode;
+  children: React.ReactNode
 }
 
 /**
@@ -19,22 +19,22 @@ interface SidebarStateWrapperProps {
  * to prevent hydration issues
  */
 export default function SidebarStateWrapper({ children }: SidebarStateWrapperProps) {
-  const [isExpanded, setIsExpanded] = useSidebarState(false);
-  const [mounted, setMounted] = useState(false);
+  const [isExpanded, setIsExpanded] = useSidebarState(false)
+  const [mounted, setMounted] = useState(false)
 
   // Use custom useMediaQuery hook which handles SSR properly (starts with false)
   // Match the breakpoint used in TopBar (639px = sm - 1)
-  const isMobile = useMediaQuery('(max-width: 639px)');
+  const isMobile = useMediaQuery('(max-width: 639px)')
 
   // Prevent hydration mismatch by only applying margin after mount
   useEffect(() => {
     // Use setTimeout to avoid setState during render
-    const timer = setTimeout(() => setMounted(true), 0);
-    return () => clearTimeout(timer);
-  }, []);
+    const timer = setTimeout(() => setMounted(true), 0)
+    return () => clearTimeout(timer)
+  }, [])
 
   // Only apply margin after component is mounted and not on mobile
-  const shouldApplyMargin = mounted && !isMobile && isExpanded;
+  const shouldApplyMargin = mounted && !isMobile && isExpanded
 
   return (
     <MainLayoutProviders>
@@ -54,5 +54,5 @@ export default function SidebarStateWrapper({ children }: SidebarStateWrapperPro
       </div>
       <AuthModalContainer />
     </MainLayoutProviders>
-  );
+  )
 }

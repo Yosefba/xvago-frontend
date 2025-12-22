@@ -1,20 +1,20 @@
-'use client';
+'use client'
 
-import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowUp, Mic, Pause } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
+import { motion, AnimatePresence } from 'framer-motion'
+import { ArrowUp, Mic, Pause } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip'
 
 interface AutocompleteSuggestionsProps {
-  suggestions: string[];
-  sending: boolean;
-  text: string;
-  recordingState: 'idle' | 'recording' | 'processing';
-  recordingError?: string | null;
-  onSuggestionClick: (suggestion: string) => void;
-  onSend: () => void;
-  onPause: () => void;
-  onVoiceClick: () => void;
+  suggestions: string[]
+  sending: boolean
+  text: string
+  recordingState: 'idle' | 'recording' | 'processing'
+  recordingError?: string | null
+  onSuggestionClick: (suggestion: string) => void
+  onSend: () => void
+  onPause: () => void
+  onVoiceClick: () => void
 }
 
 export const AutocompleteSuggestions: React.FC<AutocompleteSuggestionsProps> = ({
@@ -28,19 +28,25 @@ export const AutocompleteSuggestions: React.FC<AutocompleteSuggestionsProps> = (
   onPause,
   onVoiceClick,
 }) => {
-  const t = useTranslations();
+  const t = useTranslations()
 
   return (
-    <motion.div key="autocomplete" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="w-full">
-      <div className="flex items-end mr-3 pb-2 md:ml-4 min-h-14 bg-transparent">
+    <motion.div
+      key="autocomplete"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="w-full"
+    >
+      <div className="mr-3 flex min-h-14 items-end bg-transparent pb-2 md:ml-4">
         {/* Suggestions */}
         {suggestions.length > 0 && !sending && (
-          <div className="flex flex-row flex-nowrap sm:flex-wrap gap-1 flex-1 overflow-x-auto sm:overflow-x-visible overflow-y-hidden scroll-smooth [-webkit-overflow-scrolling:touch] [&::-webkit-scrollbar]:hidden [scrollbar-width:none] [-ms-overflow-style:none] px-3 sm:px-0">
+          <div className="flex flex-1 flex-row flex-nowrap gap-1 overflow-x-auto overflow-y-hidden scroll-smooth px-3 [-ms-overflow-style:none] [-webkit-overflow-scrolling:touch] [scrollbar-width:none] sm:flex-wrap sm:overflow-x-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
             {suggestions.map((suggestion, index) => (
               <button
                 key={index}
                 onClick={() => onSuggestionClick(suggestion)}
-                className="inline-flex items-center justify-center h-8 px-4 rounded-3xl text-sm font-medium bg-background text-muted-foreground border border-border cursor-pointer transition-all duration-200 hover:bg-accent hover:text-accent-foreground flex-shrink-0 sm:flex-shrink snap-start sm:snap-align-none overflow-hidden text-ellipsis whitespace-nowrap"
+                className="bg-background text-muted-foreground border-border hover:bg-accent hover:text-accent-foreground inline-flex h-8 flex-shrink-0 cursor-pointer snap-start items-center justify-center overflow-hidden rounded-3xl border px-4 text-sm font-medium text-ellipsis whitespace-nowrap transition-all duration-200 sm:flex-shrink sm:snap-align-none"
               >
                 {suggestion}
               </button>
@@ -49,10 +55,10 @@ export const AutocompleteSuggestions: React.FC<AutocompleteSuggestionsProps> = (
         )}
 
         {/* Spacer when no suggestions */}
-        {(suggestions.length === 0 || sending) && <div className="flex-1 h-8" />}
+        {(suggestions.length === 0 || sending) && <div className="h-8 flex-1" />}
 
         {/* Voice/Send Button */}
-        <div className="flex items-center bg-transparent flex">
+        <div className="flex items-center bg-transparent">
           <AnimatePresence mode="wait">
             {!text.trim() && !sending ? (
               <motion.div
@@ -67,10 +73,10 @@ export const AutocompleteSuggestions: React.FC<AutocompleteSuggestionsProps> = (
                     <button
                       onClick={onVoiceClick}
                       disabled={recordingState === 'processing'}
-                      className="p-2.25 cursor-pointer rounded-full text-muted-foreground transition-colors duration-200 hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="text-muted-foreground hover:bg-accent cursor-pointer rounded-full p-2.25 transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50"
                       aria-label={t('messageInput.startVoiceRecording')}
                     >
-                      <Mic className="w-5 h-5" />
+                      <Mic className="h-5 w-5" />
                     </button>
                   </TooltipTrigger>
                   <TooltipContent>
@@ -90,10 +96,12 @@ export const AutocompleteSuggestions: React.FC<AutocompleteSuggestionsProps> = (
                 <button
                   onClick={sending ? onPause : onSend}
                   disabled={!sending && !text.trim()}
-                  className="p-2.25 cursor-pointer rounded-full bg-primary text-primary-foreground transition-all duration-200 hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
-                  aria-label={sending ? t('messageInput.pauseStream') : t('messageInput.sendMessage')}
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer rounded-full p-2.25 transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50"
+                  aria-label={
+                    sending ? t('messageInput.pauseStream') : t('messageInput.sendMessage')
+                  }
                 >
-                  {sending ? <Pause className="w-5 h-5" /> : <ArrowUp className="w-5 h-5" />}
+                  {sending ? <Pause className="h-5 w-5" /> : <ArrowUp className="h-5 w-5" />}
                 </button>
               </motion.div>
             )}
@@ -101,5 +109,5 @@ export const AutocompleteSuggestions: React.FC<AutocompleteSuggestionsProps> = (
         </div>
       </div>
     </motion.div>
-  );
-};
+  )
+}

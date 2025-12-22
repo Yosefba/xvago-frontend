@@ -1,4 +1,4 @@
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/ui/skeleton'
 
 /**
  * Loading skeleton for region search page
@@ -60,5 +60,5 @@ export default function RegionSearchLoading() {
         </div>
       </div>
     </div>
-  );
+  )
 }

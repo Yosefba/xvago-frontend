@@ -1,6 +1,7 @@
 # Payment Flow Refactoring - Complete
 
 ## Summary
+
 Successfully refactored the payment flow to remove redundant API parameters and make the payment page fully shareable via URL. The `rateHash` now contains all booking details server-side, eliminating the need to pass dates, occupancy, and hotel info separately.
 
 ## Key Changes
@@ -8,12 +9,14 @@ Successfully refactored the payment flow to remove redundant API parameters and 
 ### 1. API Type Simplification
 
 **Before:**
+
 ```typescript
 prebook({ hash: string, roomOccupancy: RoomOccupancyConfig })
 createBooking({ prebookId, holder, email, phone, checkIn, checkOut })
 ```
 
 **After:**
+
 ```typescript
 prebook({ hash: string })
 createBooking({ prebookId, holder, email, phone })
@@ -24,11 +27,13 @@ The `rateHash` and `prebookId` already contain all necessary booking details on 
 ### 2. Payment Page Architecture
 
 **Before:**
+
 - Required SearchContext for dates and occupancy
 - URL: `/hotels/[hotelId]/payment?rateHash=xxx`
 - Not shareable (relied on client-side context)
 
 **After:**
+
 - No SearchContext dependency
 - URL: `/hotels/[hotelId]/payment?rateHash=xxx`
 - Fully shareable (all data in rateHash)
@@ -37,27 +42,28 @@ The `rateHash` and `prebookId` already contain all necessary booking details on 
 ### 3. Component Prop Reduction
 
 **PaymentForm:**
+
 ```typescript
 // Before
 interface PaymentFormProps {
-  rateHash: string;
-  hotelId: string;
-  checkIn: string;
-  checkOut: string;
-  guests: RoomOccupancyConfig;
-  onBack: () => void;
-  onSuccess: (bookingReference: string) => void;
-  prebook: (input: { hash: string; roomOccupancy: RoomOccupancyConfig }) => Promise<PrebookResponse>;
-  createBooking: (prebookId: string, guestData: GuestData) => Promise<BookingResponse>;
+  rateHash: string
+  hotelId: string
+  checkIn: string
+  checkOut: string
+  guests: RoomOccupancyConfig
+  onBack: () => void
+  onSuccess: (bookingReference: string) => void
+  prebook: (input: { hash: string; roomOccupancy: RoomOccupancyConfig }) => Promise<PrebookResponse>
+  createBooking: (prebookId: string, guestData: GuestData) => Promise<BookingResponse>
 }
 
 // After
 interface PaymentFormProps {
-  rateHash: string;
-  onBack: () => void;
-  onSuccess: (bookingReference: string) => void;
-  prebook: (hash: string) => Promise<PrebookResponse>;
-  createBooking: (prebookId: string, guestData: GuestData) => Promise<BookingResponse>;
+  rateHash: string
+  onBack: () => void
+  onSuccess: (bookingReference: string) => void
+  prebook: (hash: string) => Promise<PrebookResponse>
+  createBooking: (prebookId: string, guestData: GuestData) => Promise<BookingResponse>
 }
 ```
 
@@ -84,29 +90,35 @@ interface PrebookResponse {
 ## Files Modified
 
 ### API Layer
+
 - ✅ `next-app/lib/api/bookings.ts` - Updated types and API contracts
 
 ### Hooks
+
 - ✅ `next-app/hooks/useBooking.ts` - Simplified prebook/createBooking signatures
 - ✅ `next-app/components/PaymentForm/hooks/usePrebook.ts` - Removed roomOccupancy param
 - ✅ `next-app/components/PaymentForm/hooks/useBookingCreation.ts` - Removed checkIn/checkOut params
 
 ### Components
+
 - ✅ `next-app/components/PaymentForm/PaymentForm.tsx` - Removed hotelId, checkIn, checkOut, guests props
 - ✅ `next-app/components/PaymentForm/components/HotelSection.tsx` - Now uses prebookData instead of hotelData
 - ✅ `next-app/components/PaymentForm/components/PaymentSection.tsx` - Removed checkIn/checkOut props
 - ✅ `next-app/components/PaymentForm/components/CheckoutForm.tsx` - Removed checkIn/checkOut props
 
 ### Routes
+
 - ✅ `next-app/app/[locale]/(main)/hotels/[hotelId]/payment/page.tsx` - Removed SearchContext dependency
 - ✅ `next-app/app/[locale]/(main)/hotels/[hotelId]/page.tsx` - Added onBook handler
 
 ### Dialog Integration
+
 - ✅ `next-app/components/DialogButton/DialogButton.tsx` - Replaced payment placeholder with PaymentForm
 
 ## Integration Points
 
 ### 1. Standalone Hotel Page Flow
+
 ```
 User visits /hotels/[hotelId]
   → Views hotel details and room rates
@@ -118,6 +130,7 @@ User visits /hotels/[hotelId]
 ```
 
 ### 2. Dialog-Based Flow (Chat Search)
+
 ```
 User searches in chat
   → DialogButton opens with hotel list
@@ -132,21 +145,27 @@ User searches in chat
 ## Benefits
 
 ### 1. **Shareable Payment Links**
+
 Payment URLs can now be shared and work independently:
+
 ```
 /en/hotels/12345/payment?rateHash=abc123xyz
 ```
 
 ### 2. **Reduced Data Transfer**
+
 No need to pass dates, occupancy, or hotel info multiple times - it's all in the hash.
 
 ### 3. **Server-Side Validation**
+
 All booking details are validated server-side when the hash is created. No client-side data can be manipulated.
 
 ### 4. **Cleaner Component APIs**
+
 Components have fewer props and are easier to maintain.
 
 ### 5. **Single Source of Truth**
+
 The backend owns all booking data. Frontend just displays what the backend provides.
 
 ## Testing Checklist

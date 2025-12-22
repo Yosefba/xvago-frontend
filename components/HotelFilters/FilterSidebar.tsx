@@ -1,30 +1,30 @@
-'use client';
+'use client'
 
-import { memo } from 'react';
-import { useTranslations } from 'next-intl';
-import { Filter, X } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
-import { Skeleton } from '@/components/ui/skeleton';
-import { HotelFilters, AvailableFilters } from '@/types/searchResultDto';
-import { HotelNameFilter } from './HotelNameFilter';
-import { PriceRangeFilter } from './PriceRangeFilter';
-import { StarRatingFilter } from './StarRatingFilter';
-import { PropertyTypeFilter } from './PropertyTypeFilter';
-import { MealPlanFilter } from './MealPlanFilter';
-import { AmenitiesFilter } from './AmenitiesFilter';
-import { FreeCancellationFilter } from './FreeCancellationFilter';
+import { memo } from 'react'
+import { useTranslations } from 'next-intl'
+import { Filter, X } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Separator } from '@/components/ui/separator'
+import { Skeleton } from '@/components/ui/skeleton'
+import { HotelFilters, AvailableFilters } from '@/types/searchResultDto'
+import { HotelNameFilter } from './HotelNameFilter'
+import { PriceRangeFilter } from './PriceRangeFilter'
+import { StarRatingFilter } from './StarRatingFilter'
+import { PropertyTypeFilter } from './PropertyTypeFilter'
+import { MealPlanFilter } from './MealPlanFilter'
+import { AmenitiesFilter } from './AmenitiesFilter'
+import { FreeCancellationFilter } from './FreeCancellationFilter'
 
 interface FilterSidebarProps {
-  filters: HotelFilters;
-  availableFilters: AvailableFilters | null;
-  loadingFilters: boolean;
-  applyingFilters: boolean;
-  activeFilterCount: number;
-  hasFilters: boolean;
-  onFilterChange: <K extends keyof HotelFilters>(key: K, value: HotelFilters[K]) => void;
-  onClearFilters: () => void;
+  filters: HotelFilters
+  availableFilters: AvailableFilters | null
+  loadingFilters: boolean
+  applyingFilters: boolean
+  activeFilterCount: number
+  hasFilters: boolean
+  onFilterChange: <K extends keyof HotelFilters>(key: K, value: HotelFilters[K]) => void
+  onClearFilters: () => void
 }
 
 const FilterSkeleton = () => (
@@ -34,7 +34,7 @@ const FilterSkeleton = () => (
     <Skeleton className="mb-2 h-5" />
     <Skeleton className="h-5" />
   </div>
-);
+)
 
 export const FilterSidebar = memo(function FilterSidebar({
   filters,
@@ -45,7 +45,7 @@ export const FilterSidebar = memo(function FilterSidebar({
   onClearFilters,
   loadingFilters,
 }: FilterSidebarProps) {
-  const t = useTranslations('filters');
+  const t = useTranslations('filters')
 
   return (
     <div className="scrollable-thin relative h-full w-[280px] min-w-[280px] overflow-y-auto border-r p-6">
@@ -86,7 +86,11 @@ export const FilterSidebar = memo(function FilterSidebar({
           {/* Property Type */}
           {availableFilters.kinds.length > 0 && (
             <>
-              <PropertyTypeFilter filters={filters} availableKinds={availableFilters.kinds} onFilterChange={onFilterChange} />
+              <PropertyTypeFilter
+                filters={filters}
+                availableKinds={availableFilters.kinds}
+                onFilterChange={onFilterChange}
+              />
               <Separator className="my-6" />
             </>
           )}
@@ -94,7 +98,11 @@ export const FilterSidebar = memo(function FilterSidebar({
           {/* Star Rating */}
           {availableFilters.starRatings.length > 0 && (
             <>
-              <StarRatingFilter filters={filters} availableRatings={availableFilters.starRatings} onFilterChange={onFilterChange} />
+              <StarRatingFilter
+                filters={filters}
+                availableRatings={availableFilters.starRatings}
+                onFilterChange={onFilterChange}
+              />
               <Separator className="my-6" />
             </>
           )}
@@ -119,14 +127,22 @@ export const FilterSidebar = memo(function FilterSidebar({
           {/* Meal Plans */}
           {availableFilters.mealPlans.length > 0 && (
             <>
-              <MealPlanFilter filters={filters} availableMealPlans={availableFilters.mealPlans} onFilterChange={onFilterChange} />
+              <MealPlanFilter
+                filters={filters}
+                availableMealPlans={availableFilters.mealPlans}
+                onFilterChange={onFilterChange}
+              />
               <Separator className="my-6" />
             </>
           )}
 
           {/* Amenities */}
           {availableFilters.features.length > 0 && (
-            <AmenitiesFilter filters={filters} availableFeatures={availableFilters.features} onFilterChange={onFilterChange} />
+            <AmenitiesFilter
+              filters={filters}
+              availableFeatures={availableFilters.features}
+              onFilterChange={onFilterChange}
+            />
           )}
         </>
       ) : (
@@ -135,5 +151,5 @@ export const FilterSidebar = memo(function FilterSidebar({
         </div>
       )}
     </div>
-  );
-});
+  )
+})

@@ -1,32 +1,32 @@
-'use client';
+'use client'
 
-import { memo, useState, useEffect } from 'react';
-import { useTranslations } from 'next-intl';
-import { createPortal } from 'react-dom';
-import { Drawer } from 'vaul';
-import { X, Filter, Trash2 } from 'lucide-react';
-import { HotelFilters, AvailableFilters } from '@/types/searchResultDto';
-import { HotelNameFilter } from './HotelNameFilter';
-import { PriceRangeFilter } from './PriceRangeFilter';
-import { StarRatingFilter } from './StarRatingFilter';
-import { PropertyTypeFilter } from './PropertyTypeFilter';
-import { MealPlanFilter } from './MealPlanFilter';
-import { AmenitiesFilter } from './AmenitiesFilter';
-import { FreeCancellationFilter } from './FreeCancellationFilter';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
-import { cn } from '@/lib/utils';
+import { memo, useState, useEffect } from 'react'
+import { useTranslations } from 'next-intl'
+import { createPortal } from 'react-dom'
+import { Drawer } from 'vaul'
+import { X, Filter, Trash2 } from 'lucide-react'
+import { HotelFilters, AvailableFilters } from '@/types/searchResultDto'
+import { HotelNameFilter } from './HotelNameFilter'
+import { PriceRangeFilter } from './PriceRangeFilter'
+import { StarRatingFilter } from './StarRatingFilter'
+import { PropertyTypeFilter } from './PropertyTypeFilter'
+import { MealPlanFilter } from './MealPlanFilter'
+import { AmenitiesFilter } from './AmenitiesFilter'
+import { FreeCancellationFilter } from './FreeCancellationFilter'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Separator } from '@/components/ui/separator'
+import { cn } from '@/lib/utils'
 
 interface MobileFilterDrawerProps {
-  filters: HotelFilters;
-  availableFilters: AvailableFilters | null;
-  loadingFilters: boolean;
-  applyingFilters: boolean;
-  activeFilterCount: number;
-  hasFilters: boolean;
-  onFilterChange: <K extends keyof HotelFilters>(key: K, value: HotelFilters[K]) => void;
-  onClearFilters: () => void;
+  filters: HotelFilters
+  availableFilters: AvailableFilters | null
+  loadingFilters: boolean
+  applyingFilters: boolean
+  activeFilterCount: number
+  hasFilters: boolean
+  onFilterChange: <K extends keyof HotelFilters>(key: K, value: HotelFilters[K]) => void
+  onClearFilters: () => void
 }
 
 export const MobileFilterDrawer = memo(function MobileFilterDrawer({
@@ -38,9 +38,9 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
   onClearFilters,
   applyingFilters,
 }: MobileFilterDrawerProps) {
-  const t = useTranslations('filters');
-  const [isOpen, setIsOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const t = useTranslations('filters')
+  const [isOpen, setIsOpen] = useState(false)
+  const [mounted, setMounted] = useState(false)
 
   // Ensure we're in the browser before rendering portal
   // Use startTransition to avoid synchronous setState in effect
@@ -48,10 +48,10 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
     if (typeof window !== 'undefined') {
       // Use requestAnimationFrame to defer state update
       requestAnimationFrame(() => {
-        setMounted(true);
-      });
+        setMounted(true)
+      })
     }
-  }, []);
+  }, [])
 
   const floatingButton = (
     <Button
@@ -65,7 +65,7 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
         'border-border bg-background/80 border backdrop-blur-md',
         'shadow-xs hover:shadow-md',
         'transition-all duration-200 ease-in-out',
-        'hover:text-foreground',
+        'hover:text-foreground'
       )}
     >
       <div className="relative">
@@ -78,7 +78,7 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
               'h-2 w-2 p-1',
               'flex items-center justify-center',
               'text-[8px] font-semibold',
-              'rounded-full',
+              'rounded-full'
             )}
           >
             {activeFilterCount}
@@ -86,7 +86,7 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
         )}
       </div>
     </Button>
-  );
+  )
 
   return (
     <>
@@ -94,7 +94,13 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
       {mounted && typeof window !== 'undefined' && createPortal(floatingButton, document.body)}
 
       {/* Drawer */}
-      <Drawer.Root open={isOpen} onOpenChange={setIsOpen} dismissible shouldScaleBackground autoFocus>
+      <Drawer.Root
+        open={isOpen}
+        onOpenChange={setIsOpen}
+        dismissible
+        shouldScaleBackground
+        autoFocus
+      >
         <Drawer.Portal>
           {/* Overlay */}
           <Drawer.Overlay
@@ -173,7 +179,7 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
                 '[&::-webkit-scrollbar]:w-1.5',
                 '[&::-webkit-scrollbar-track]:bg-transparent',
                 '[&::-webkit-scrollbar-thumb]:rounded-sm [&::-webkit-scrollbar-thumb]:bg-black/12',
-                '[&::-webkit-scrollbar-thumb]:hover:bg-black/18',
+                '[&::-webkit-scrollbar-thumb]:hover:bg-black/18'
               )}
               style={{ WebkitOverflowScrolling: 'touch' }}
             >
@@ -186,7 +192,11 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
                   {/* Property Type */}
                   {availableFilters.kinds.length > 0 && (
                     <>
-                      <PropertyTypeFilter filters={filters} availableKinds={availableFilters.kinds} onFilterChange={onFilterChange} />
+                      <PropertyTypeFilter
+                        filters={filters}
+                        availableKinds={availableFilters.kinds}
+                        onFilterChange={onFilterChange}
+                      />
                       <Separator className="my-6" />
                     </>
                   )}
@@ -194,7 +204,11 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
                   {/* Star Rating */}
                   {availableFilters.starRatings.length > 0 && (
                     <>
-                      <StarRatingFilter filters={filters} availableRatings={availableFilters.starRatings} onFilterChange={onFilterChange} />
+                      <StarRatingFilter
+                        filters={filters}
+                        availableRatings={availableFilters.starRatings}
+                        onFilterChange={onFilterChange}
+                      />
                       <Separator className="my-6" />
                     </>
                   )}
@@ -219,7 +233,11 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
                   {/* Meal Plans */}
                   {availableFilters.mealPlans.length > 0 && (
                     <>
-                      <MealPlanFilter filters={filters} availableMealPlans={availableFilters.mealPlans} onFilterChange={onFilterChange} />
+                      <MealPlanFilter
+                        filters={filters}
+                        availableMealPlans={availableFilters.mealPlans}
+                        onFilterChange={onFilterChange}
+                      />
                       <Separator className="my-6" />
                     </>
                   )}
@@ -227,7 +245,11 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
                   {/* Amenities */}
                   {availableFilters.features.length > 0 && (
                     <>
-                      <AmenitiesFilter filters={filters} availableFeatures={availableFilters.features} onFilterChange={onFilterChange} />
+                      <AmenitiesFilter
+                        filters={filters}
+                        availableFeatures={availableFilters.features}
+                        onFilterChange={onFilterChange}
+                      />
                     </>
                   )}
                 </>
@@ -261,5 +283,5 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
         </Drawer.Portal>
       </Drawer.Root>
     </>
-  );
-});
+  )
+})

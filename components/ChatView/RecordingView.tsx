@@ -1,34 +1,44 @@
-'use client';
+'use client'
 
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { X } from 'lucide-react';
-import { ArrowUp } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useState } from 'react'
+import { motion } from 'framer-motion'
+import { X } from 'lucide-react'
+import { ArrowUp } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 
 interface RecordingViewProps {
-  recordingDuration: number;
-  onCancel: () => void;
-  onSend: () => void;
+  recordingDuration: number
+  onCancel: () => void
+  onSend: () => void
 }
 
-export const RecordingView: React.FC<RecordingViewProps> = ({ recordingDuration, onCancel, onSend }) => {
-  const t = useTranslations();
+export const RecordingView: React.FC<RecordingViewProps> = ({
+  recordingDuration,
+  onCancel,
+  onSend,
+}) => {
+  const t = useTranslations()
 
   const formatDuration = (seconds: number): string => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  };
+    const mins = Math.floor(seconds / 60)
+    const secs = seconds % 60
+    return `${mins}:${secs.toString().padStart(2, '0')}`
+  }
 
   // Generate random heights once to avoid impure function calls during render
   // Use useState with lazy initialization to avoid calling Math.random during render
   const [waveformHeights] = useState(() => {
-    return Array.from({ length: 30 }, () => Math.random() * 24 + 8);
-  });
+    return Array.from({ length: 30 }, () => Math.random() * 24 + 8)
+  })
 
   return (
-    <motion.div key="recording" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="w-full">
+    <motion.div
+      key="recording"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="w-full"
+    >
       <div className="flex min-h-14 items-center gap-0.75 px-1.5 pb-1 sm:gap-1">
         {/* Cancel Button */}
         <motion.div
@@ -105,5 +115,5 @@ export const RecordingView: React.FC<RecordingViewProps> = ({ recordingDuration,
         </motion.div>
       </div>
     </motion.div>
-  );
-};
+  )
+}

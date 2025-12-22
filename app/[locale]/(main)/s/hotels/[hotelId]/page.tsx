@@ -1,11 +1,11 @@
-'use client';
+'use client'
 
-import { useMemo } from 'react';
-import { useParams, useSearchParams, useRouter } from 'next/navigation';
-import HotelPage from '@/components/HotelPage/HotelPage';
-import { parseHotelSlug } from '@/lib/search/hotel-slug';
-import { parseDate, ensureValidDateRange, formatDate } from '@/lib/search/dates';
-import { parseOccupancy, DEFAULT_OCCUPANCY } from '@/lib/search/occupancy';
+import { useMemo } from 'react'
+import { useParams, useSearchParams, useRouter } from 'next/navigation'
+import HotelPage from '@/components/HotelPage/HotelPage'
+import { parseHotelSlug } from '@/lib/search/hotel-slug'
+import { parseDate, ensureValidDateRange, formatDate } from '@/lib/search/dates'
+import { parseOccupancy, DEFAULT_OCCUPANCY } from '@/lib/search/occupancy'
 
 /**
  * CSR Hotel Page
@@ -13,33 +13,33 @@ import { parseOccupancy, DEFAULT_OCCUPANCY } from '@/lib/search/occupancy';
  * No server-side data fetching - all data loaded via React Query
  */
 export default function CSRHotelPage() {
-  const params = useParams();
-  const searchParams = useSearchParams();
-  const router = useRouter();
-  const locale = params.locale as string;
+  const params = useParams()
+  const searchParams = useSearchParams()
+  const router = useRouter()
+  const locale = params.locale as string
 
-  const { id: hotelId } = parseHotelSlug(params.hotelId as string);
+  const { id: hotelId } = parseHotelSlug(params.hotelId as string)
 
   const parsedParams = useMemo(() => {
-    const rawCheckIn = searchParams?.get('checkIn');
-    const rawCheckOut = searchParams?.get('checkOut');
-    const rawGuests = searchParams?.get('guests');
-    const searchId = searchParams?.get('searchId') ?? undefined;
+    const rawCheckIn = searchParams?.get('checkIn')
+    const rawCheckOut = searchParams?.get('checkOut')
+    const rawGuests = searchParams?.get('guests')
+    const searchId = searchParams?.get('searchId') ?? undefined
 
-    const range = ensureValidDateRange(parseDate(rawCheckIn), parseDate(rawCheckOut));
-    const guests = parseOccupancy(rawGuests) ?? DEFAULT_OCCUPANCY;
+    const range = ensureValidDateRange(parseDate(rawCheckIn), parseDate(rawCheckOut))
+    const guests = parseOccupancy(rawGuests) ?? DEFAULT_OCCUPANCY
 
     return {
       checkIn: formatDate(range.checkIn),
       checkOut: formatDate(range.checkOut),
       guests,
       searchId,
-    };
-  }, [searchParams]);
+    }
+  }, [searchParams])
 
   if (!hotelId) {
-    router.replace(`/${locale}`);
-    return null;
+    router.replace(`/${locale}`)
+    return null
   }
 
   return (
@@ -51,5 +51,5 @@ export default function CSRHotelPage() {
       searchId={parsedParams.searchId}
       // No initialHotel/initialRooms - pure CSR
     />
-  );
+  )
 }

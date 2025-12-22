@@ -1,149 +1,172 @@
-'use client';
+'use client'
 
-import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { createPortal } from 'react-dom';
-import { MapPin, Calendar, Users, Search } from 'lucide-react';
-import { useSearch } from '../../contexts/SearchContext';
-import { useHotelSearch, SearchResults } from '../HotelSearchBox';
-import { DatePickerContent } from '../HotelSearchBox/DatePickerContent';
-import { OccupancyPickerContent } from '../HotelSearchBox/OccupancyPickerContent';
-import { format } from 'date-fns';
-import { CompactSearchButton } from './CompactSearchButton';
-import { FullScreenSearchDialog } from './FullScreenSearchDialog';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { SearchOption } from '@/types/search';
+import React, { useState, useRef, useEffect, useCallback } from 'react'
+import { createPortal } from 'react-dom'
+import { MapPin, Calendar, Users, Search } from 'lucide-react'
+import { useSearch } from '../../contexts/SearchContext'
+import { useHotelSearch, SearchResults } from '../HotelSearchBox'
+import { DatePickerContent } from '../HotelSearchBox/DatePickerContent'
+import { OccupancyPickerContent } from '../HotelSearchBox/OccupancyPickerContent'
+import { format } from 'date-fns'
+import { CompactSearchButton } from './CompactSearchButton'
+import { FullScreenSearchDialog } from './FullScreenSearchDialog'
+import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { SearchOption } from '@/types/search'
 
 interface SearchPreviewWidgetProps {
-  size?: 'large' | 'medium' | 'compact' | 'mobile-compact';
+  size?: 'large' | 'medium' | 'compact' | 'mobile-compact'
 }
 
 export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size = 'large' }) => {
-  const isMobile = useMediaQuery('(max-width: 767px)');
-  const { selectedDestination, performSearch, dateRange, setDateRange, occupancy, setOccupancy, setSelectedDestination } = useSearch();
+  const isMobile = useMediaQuery('(max-width: 767px)')
+  const {
+    selectedDestination,
+    performSearch,
+    dateRange,
+    setDateRange,
+    occupancy,
+    setOccupancy,
+    setSelectedDestination,
+  } = useSearch()
 
-  const [activeTab, setActiveTab] = useState<number | null>(null);
-  const [pillStyle, setPillStyle] = useState<React.CSSProperties>({});
-  const [dropdownOffset, setDropdownOffset] = useState<number>(0);
-  const [dropdownPosition, setDropdownPosition] = useState<{ top: number; left: number; width: number }>({ top: 0, left: 0, width: 0 });
-  const [anchorWidth, setAnchorWidth] = useState<number>(0);
-  const [, setDrawerOpen] = useState(false);
-  const [, setDrawerType] = useState<'date' | 'occupancy' | null>(null);
-  const [fullScreenDialogOpen, setFullScreenDialogOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<number | null>(null)
+  const [pillStyle, setPillStyle] = useState<React.CSSProperties>({})
+  const [dropdownOffset, setDropdownOffset] = useState<number>(0)
+  const [dropdownPosition, setDropdownPosition] = useState<{
+    top: number
+    left: number
+    width: number
+  }>({ top: 0, left: 0, width: 0 })
+  const [anchorWidth, setAnchorWidth] = useState<number>(0)
+  const [, setDrawerOpen] = useState(false)
+  const [, setDrawerType] = useState<'date' | 'occupancy' | null>(null)
+  const [fullScreenDialogOpen, setFullScreenDialogOpen] = useState(false)
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tabRefs = useRef<(HTMLButtonElement | HTMLDivElement | null)[]>([]);
-  const anchorRef = useRef<HTMLDivElement>(null);
-  const destinationInputRef = useRef<HTMLInputElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null)
+  const tabRefs = useRef<(HTMLButtonElement | HTMLDivElement | null)[]>([])
+  const anchorRef = useRef<HTMLDivElement>(null)
+  const destinationInputRef = useRef<HTMLInputElement>(null)
 
   // Hotel search functionality
-  const { inputValue, setInputValue, options, loading, error, recentSearches, saveToRecentSearches, clearRecentSearches } =
-    useHotelSearch();
+  const {
+    inputValue,
+    setInputValue,
+    options,
+    loading,
+    error,
+    recentSearches,
+    saveToRecentSearches,
+    clearRecentSearches,
+  } = useHotelSearch()
 
   const tabs = [
     { id: 0, label: 'Destination', icon: MapPin, caption: 'Where to?' },
     { id: 1, label: 'Dates', icon: Calendar, caption: 'Check in - Check out' },
     { id: 2, label: 'Guests', icon: Users, caption: 'Rooms & Guests' },
-  ];
+  ]
 
   // Sync input value with selected destination only when destination changes
   useEffect(() => {
     if (selectedDestination) {
-      setInputValue(selectedDestination.name);
+      setInputValue(selectedDestination.name)
     }
-  }, [selectedDestination, setInputValue]);
+  }, [selectedDestination, setInputValue])
 
   // Update pill position and dropdown offset when active tab changes
   useEffect(() => {
     if (activeTab !== null && tabRefs.current[activeTab]) {
-      const tab = tabRefs.current[activeTab];
+      const tab = tabRefs.current[activeTab]
       if (tab && anchorRef.current && containerRef.current) {
-        const tabRect = tab.getBoundingClientRect();
-        const anchorRect = anchorRef.current.getBoundingClientRect();
-        const containerRect = containerRef.current.getBoundingClientRect();
-        const offset = tabRect.left - anchorRect.left + tabRect.width / 2;
+        const tabRect = tab.getBoundingClientRect()
+        const anchorRect = anchorRef.current.getBoundingClientRect()
+        const containerRect = containerRef.current.getBoundingClientRect()
+        const offset = tabRect.left - anchorRect.left + tabRect.width / 2
 
         setPillStyle({
           width: tab.offsetWidth,
           transform: `translateX(${tab.offsetLeft}px)`,
           opacity: 1,
-        });
-        setDropdownOffset(offset);
+        })
+        setDropdownOffset(offset)
         setDropdownPosition({
           top: containerRect.bottom + 8,
           left: containerRect.left + containerRect.width / 2,
           width: containerRect.width,
-        });
-        setAnchorWidth(anchorRef.current.offsetWidth);
+        })
+        setAnchorWidth(anchorRef.current.offsetWidth)
       }
     } else {
-      setPillStyle(prev => ({ ...prev, opacity: 0 }));
+      setPillStyle(prev => ({ ...prev, opacity: 0 }))
     }
-  }, [activeTab]);
+  }, [activeTab])
 
   // Handle option selection from search results
   const handleOptionClick = useCallback(
     (option: SearchOption) => {
       // Save to recent searches
-      saveToRecentSearches(option);
+      saveToRecentSearches(option)
 
       // Update selected destination in context
-      setSelectedDestination(option);
+      setSelectedDestination(option)
 
       // Update input to show selected destination name
-      setInputValue(option.name);
+      setInputValue(option.name)
 
       // Close dropdown
-      setActiveTab(null);
+      setActiveTab(null)
     },
-    [setSelectedDestination, setInputValue, saveToRecentSearches],
-  );
+    [setSelectedDestination, setInputValue, saveToRecentSearches]
+  )
 
   // Handle date change
   const handleDatesChange = useCallback(
     (checkIn: Date | null, checkOut: Date | null) => {
-      setDateRange({ checkIn, checkOut });
+      setDateRange({ checkIn, checkOut })
     },
-    [setDateRange],
-  );
+    [setDateRange]
+  )
 
   // Handle occupancy change
   const handleOccupancyChange = useCallback(
     (newOccupancy: typeof occupancy) => {
-      setOccupancy(newOccupancy);
+      setOccupancy(newOccupancy)
     },
-    [setOccupancy],
-  );
+    [setOccupancy]
+  )
 
   // ClickAway handler for desktop
   useEffect(() => {
-    if (isMobile || activeTab === null) return;
+    if (isMobile || activeTab === null) return
 
     const handleClickAway = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
+      const target = e.target as HTMLElement
       if (
         containerRef.current &&
         !containerRef.current.contains(target) &&
         !document.querySelector('[data-portal-dropdown]')?.contains(target) &&
         !target.closest('[data-search-widget-nested-portal]')
       ) {
-        setActiveTab(null);
+        setActiveTab(null)
       }
-    };
+    }
 
-    document.addEventListener('mousedown', handleClickAway);
-    return () => document.removeEventListener('mousedown', handleClickAway);
-  }, [isMobile, activeTab]);
+    document.addEventListener('mousedown', handleClickAway)
+    return () => document.removeEventListener('mousedown', handleClickAway)
+  }, [isMobile, activeTab])
 
   // Mobile compact variant - render compact button with full screen dialog
   if (size === 'mobile-compact') {
     return (
       <div className="max-w-screen-sm px-2">
         <CompactSearchButton onClick={() => setFullScreenDialogOpen(true)} />
-        <FullScreenSearchDialog open={fullScreenDialogOpen} onClose={() => setFullScreenDialogOpen(false)} />
+        <FullScreenSearchDialog
+          open={fullScreenDialogOpen}
+          onClose={() => setFullScreenDialogOpen(false)}
+        />
       </div>
-    );
+    )
   }
 
   // Size-dependent configurations
@@ -184,66 +207,72 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
       containerMaxWidth: 'sm',
       searchButtonSize: 36,
     },
-  };
+  }
 
-  const config = sizeConfig[size];
+  const config = sizeConfig[size]
 
   // Format date range for display
   const getDateRangeText = () => {
     if (!dateRange.checkIn || !dateRange.checkOut) {
-      return size === 'compact' ? 'Dates' : 'Select dates';
+      return size === 'compact' ? 'Dates' : 'Select dates'
     }
     if (size === 'compact') {
-      return `${format(dateRange.checkIn, 'MM/dd')} - ${format(dateRange.checkOut, 'MM/dd')}`;
+      return `${format(dateRange.checkIn, 'MM/dd')} - ${format(dateRange.checkOut, 'MM/dd')}`
     }
-    return `${format(dateRange.checkIn, 'MMM d')} - ${format(dateRange.checkOut, 'MMM d')}`;
-  };
+    return `${format(dateRange.checkIn, 'MMM d')} - ${format(dateRange.checkOut, 'MMM d')}`
+  }
 
   // Format occupancy for display
   const getOccupancyText = () => {
-    const totalAdults = occupancy.reduce((sum, room) => sum + room.adults, 0);
-    const totalChildren = occupancy.reduce((sum, room) => sum + room.children.length, 0);
-    const totalGuests = totalAdults + totalChildren;
+    const totalAdults = occupancy.reduce((sum, room) => sum + room.adults, 0)
+    const totalChildren = occupancy.reduce((sum, room) => sum + room.children.length, 0)
+    const totalGuests = totalAdults + totalChildren
 
     if (size === 'compact') {
-      return `${occupancy.length}R, ${totalGuests}G`;
+      return `${occupancy.length}R, ${totalGuests}G`
     }
 
-    const roomText = occupancy.length === 1 ? 'room' : 'rooms';
-    const guestText = totalGuests === 1 ? 'guest' : 'guests';
-    return `${occupancy.length} ${roomText}, ${totalGuests} ${guestText}`;
-  };
+    const roomText = occupancy.length === 1 ? 'room' : 'rooms'
+    const guestText = totalGuests === 1 ? 'guest' : 'guests'
+    return `${occupancy.length} ${roomText}, ${totalGuests} ${guestText}`
+  }
 
   // Handle tab click
   const handleTabClick = (index: number) => {
     if (isMobile) {
       // On mobile, open the appropriate drawer
       if (index === 1) {
-        setDrawerType('date');
-        setDrawerOpen(true);
+        setDrawerType('date')
+        setDrawerOpen(true)
       } else if (index === 2) {
-        setDrawerType('occupancy');
-        setDrawerOpen(true);
+        setDrawerType('occupancy')
+        setDrawerOpen(true)
       } else {
-        setActiveTab(activeTab === index ? null : index);
+        setActiveTab(activeTab === index ? null : index)
       }
     } else {
       // On desktop, toggle the panel
-      setActiveTab(activeTab === index ? null : index);
+      setActiveTab(activeTab === index ? null : index)
     }
-  };
+  }
 
   // Handle search button click - use CSR route for interactive searches
   const handleSearch = () => {
     if (selectedDestination) {
-      performSearch({ useCSR: true });
+      performSearch({ useCSR: true })
     }
-  };
+  }
 
   const containerMaxWidth =
-    size === 'large' ? 'max-w-screen-md sm:max-w-screen-lg' : size === 'medium' ? 'max-w-screen-sm sm:max-w-screen-md' : 'max-w-screen-sm';
-  const dropdownWidth = activeTab === 1 ? 'min(760px, calc(100vw - 32px))' : 'min(520px, calc(100vw - 32px))';
-  const dropdownMinWidth = activeTab === 1 ? 'min(560px, calc(100vw - 64px))' : 'min(360px, calc(100vw - 64px))';
+    size === 'large'
+      ? 'max-w-screen-md sm:max-w-screen-lg'
+      : size === 'medium'
+        ? 'max-w-screen-sm sm:max-w-screen-md'
+        : 'max-w-screen-sm'
+  const dropdownWidth =
+    activeTab === 1 ? 'min(760px, calc(100vw - 32px))' : 'min(520px, calc(100vw - 32px))'
+  const dropdownMinWidth =
+    activeTab === 1 ? 'min(560px, calc(100vw - 64px))' : 'min(360px, calc(100vw - 64px))'
 
   return (
     <div className={cn('flex', containerMaxWidth)}>
@@ -253,7 +282,7 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
           ref={anchorRef}
           className={cn(
             'overflow-hidden rounded-full border p-0 transition-all duration-300',
-            activeTab !== null ? 'bg-muted shadow-none' : 'bg-card shadow-md',
+            activeTab !== null ? 'bg-muted shadow-none' : 'bg-card shadow-md'
           )}
         >
           <div className="relative flex gap-0">
@@ -269,8 +298,8 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
 
             {/* Tab Buttons */}
             {tabs.map((tab, index) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === index;
+              const Icon = tab.icon
+              const isActive = activeTab === index
 
               // For destination tab, show input box
               if (index === 0) {
@@ -278,21 +307,23 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
                   <div
                     key={tab.id}
                     ref={el => {
-                      tabRefs.current[index] = el;
+                      tabRefs.current[index] = el
                     }}
                     onClick={() => {
                       if (!isActive) {
-                        handleTabClick(index);
+                        handleTabClick(index)
                       }
                       // Focus the input when clicking the box
                       setTimeout(() => {
-                        destinationInputRef.current?.focus();
-                      }, 0);
+                        destinationInputRef.current?.focus()
+                      }, 0)
                     }}
                     className={cn(
                       'text-foreground relative z-10 flex flex-1 cursor-pointer transition-colors duration-300',
-                      config.showCaptions ? 'flex-col items-start justify-center' : 'flex-row items-center justify-center',
-                      !isActive && 'hover:bg-accent',
+                      config.showCaptions
+                        ? 'flex-col items-start justify-center'
+                        : 'flex-row items-center justify-center',
+                      !isActive && 'hover:bg-accent'
                     )}
                     style={{
                       height: `${config.height}px`,
@@ -312,27 +343,27 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
                         placeholder={config.showCaptions ? 'Search destinations...' : 'Destination'}
                         value={inputValue}
                         onChange={e => {
-                          const newValue = e.target.value;
-                          setInputValue(newValue);
+                          const newValue = e.target.value
+                          setInputValue(newValue)
                           // Clear selected destination when user starts typing something different
                           if (selectedDestination && newValue !== selectedDestination.name) {
-                            setSelectedDestination(null);
+                            setSelectedDestination(null)
                           }
                           // Open dropdown if not already open
                           if (activeTab !== 0) {
-                            setActiveTab(0);
+                            setActiveTab(0)
                           }
                         }}
                         onKeyDown={e => {
                           if (e.key === 'Enter') {
                             // Prevent accidental form submissions triggering search
-                            e.preventDefault();
+                            e.preventDefault()
                           }
                         }}
                         onFocus={() => {
                           // Open dropdown when focused
                           if (activeTab !== 0) {
-                            setActiveTab(0);
+                            setActiveTab(0)
                           }
                         }}
                         className="flex-1 cursor-pointer border-none bg-transparent p-0 font-semibold outline-none placeholder:opacity-70"
@@ -340,27 +371,27 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
                       />
                     </div>
                   </div>
-                );
+                )
               }
 
               // For other tabs, show button with value
-              let displayText = tab.label;
+              let displayText = tab.label
               if (index === 1) {
-                displayText = getDateRangeText();
+                displayText = getDateRangeText()
               } else if (index === 2) {
-                displayText = getOccupancyText();
+                displayText = getOccupancyText()
               }
 
               return (
                 <div
                   key={tab.id}
                   ref={el => {
-                    tabRefs.current[index] = el;
+                    tabRefs.current[index] = el
                   }}
                   onClick={() => handleTabClick(index)}
                   className={cn(
                     'text-foreground relative z-10 flex flex-1 cursor-pointer flex-row items-center justify-between gap-4 px-4 font-semibold transition-colors duration-300',
-                    !isActive && 'hover:bg-accent',
+                    !isActive && 'hover:bg-accent'
                   )}
                   style={{
                     height: `${config.height}px`,
@@ -371,7 +402,9 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
                   <div
                     className={cn(
                       'flex flex-1',
-                      config.showCaptions ? 'flex-col items-start justify-center' : 'flex-row items-center justify-center',
+                      config.showCaptions
+                        ? 'flex-col items-start justify-center'
+                        : 'flex-row items-center justify-center'
                     )}
                     style={{ gap: config.showCaptions ? 0 : '0.75rem' }}
                   >
@@ -390,13 +423,13 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
                   {index === 2 && (
                     <Button
                       onClick={e => {
-                        e.stopPropagation();
-                        handleSearch();
+                        e.stopPropagation()
+                        handleSearch()
                       }}
                       disabled={!selectedDestination}
                       size="icon"
                       className={cn(
-                        'from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 disabled:bg-muted disabled:text-muted-foreground shrink-0 cursor-pointer rounded-full bg-linear-to-br',
+                        'from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 disabled:bg-muted disabled:text-muted-foreground shrink-0 cursor-pointer rounded-full bg-linear-to-br'
                       )}
                       style={{
                         width: `${config.searchButtonSize}px`,
@@ -407,7 +440,7 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
                     </Button>
                   )}
                 </div>
-              );
+              )
             })}
           </div>
         </div>
@@ -471,9 +504,9 @@ export const SearchPreviewWidget: React.FC<SearchPreviewWidgetProps> = ({ size =
                 </div>
               </div>
             </div>,
-            document.body,
+            document.body
           )}
       </div>
     </div>
-  );
-};
+  )
+}

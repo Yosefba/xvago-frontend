@@ -1,6 +1,6 @@
-import { parseSearchParams } from '@/lib/search/params';
-import { searchHotels } from '@/lib/search/api';
-import SearchClient from './search-client';
+import { parseSearchParams } from '@/lib/search/params'
+import { searchHotels } from '@/lib/search/api'
+import SearchClient from './search-client'
 
 /**
  * RegionSearchPage - Server Component for SEO
@@ -14,18 +14,24 @@ export default async function RegionSearchPage({
   params,
   searchParams,
 }: {
-  params: Promise<{ regionName: string; regionId: string }>;
-  searchParams: Promise<Record<string, string | undefined>>;
+  params: Promise<{ regionName: string; regionId: string }>
+  searchParams: Promise<Record<string, string | undefined>>
 }) {
-  const { regionName, regionId } = await params;
-  const awaitedSearchParams = await searchParams;
+  const { regionName, regionId } = await params
+  const awaitedSearchParams = await searchParams
 
   // Parse search params using shared helper (DRY - same logic as client)
-  const searchCriteria = parseSearchParams(awaitedSearchParams, regionId, regionName);
+  const searchCriteria = parseSearchParams(awaitedSearchParams, regionId, regionName)
 
   // Fetch initial hotel results on the server for SEO
-  const initialData = await searchHotels(searchCriteria);
+  const initialData = await searchHotels(searchCriteria)
 
   // Return client component with server-fetched data
-  return <SearchClient regionId={searchCriteria.regionId} regionName={searchCriteria.regionName} initialData={initialData} />;
+  return (
+    <SearchClient
+      regionId={searchCriteria.regionId}
+      regionName={searchCriteria.regionName}
+      initialData={initialData}
+    />
+  )
 }

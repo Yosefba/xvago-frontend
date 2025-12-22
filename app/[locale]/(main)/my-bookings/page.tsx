@@ -1,22 +1,22 @@
-'use client';
+'use client'
 
-import { motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion'
+import { useEffect, useState } from 'react'
 
-import { BookingsList } from '../../../../components/Bookings/BookingsList';
+import { BookingsList } from '../../../../components/Bookings/BookingsList'
 
 export default function MyBookingsPage() {
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false)
 
   useEffect(() => {
     // Use setTimeout to avoid setState during render
-    const timer = setTimeout(() => setIsLoaded(true), 0);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    return () => clearTimeout(timer);
-  }, []);
+    const timer = setTimeout(() => setIsLoaded(true), 0)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    return () => clearTimeout(timer)
+  }, [])
 
   if (!isLoaded) {
-    return null;
+    return null
   }
 
   return (
@@ -25,10 +25,18 @@ export default function MyBookingsPage() {
         <div className="w-full">
           <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
             {/* Header */}
-            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.1 }}>
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.1 }}
+            >
               <div className="mb-6">
-                <h1 className="text-foreground mb-1 text-[1.75rem] leading-tight font-bold md:text-[2rem]">My Bookings</h1>
-                <p className="text-muted-foreground text-[0.9375rem]">Manage your hotel reservations</p>
+                <h1 className="text-foreground mb-1 text-[1.75rem] leading-tight font-bold md:text-[2rem]">
+                  My Bookings
+                </h1>
+                <p className="text-muted-foreground text-[0.9375rem]">
+                  Manage your hotel reservations
+                </p>
               </div>
             </motion.div>
 
@@ -38,5 +46,5 @@ export default function MyBookingsPage() {
         </div>
       </div>
     </div>
-  );
+  )
 }

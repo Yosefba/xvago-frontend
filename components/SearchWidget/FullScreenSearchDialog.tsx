@@ -1,31 +1,35 @@
-'use client';
+'use client'
 
-import React, { useState, useEffect, useCallback } from 'react';
-import { useTranslations } from 'next-intl';
-import { Dialog, DialogOverlay, DialogPortal } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { X, MapPin, Calendar, Users, Search } from 'lucide-react';
-import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
-import { useSearch } from '../../contexts/SearchContext';
-import { useHotelSearch, SearchResults } from '../HotelSearchBox';
-import { DatePickerContent } from '../HotelSearchBox/DatePickerContent';
-import { OccupancyPickerContent } from '../HotelSearchBox/OccupancyPickerContent';
-import { AnimatePresence, motion } from 'framer-motion';
-import { SearchOption } from '@/types/search';
+import React, { useState, useEffect, useCallback } from 'react'
+import { useTranslations } from 'next-intl'
+import { Dialog, DialogOverlay, DialogPortal } from '@/components/ui/dialog'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { X, MapPin, Calendar, Users, Search } from 'lucide-react'
+import * as DialogPrimitive from '@radix-ui/react-dialog'
+import { cn } from '@/lib/utils'
+import { format } from 'date-fns'
+import { useSearch } from '../../contexts/SearchContext'
+import { useHotelSearch, SearchResults } from '../HotelSearchBox'
+import { DatePickerContent } from '../HotelSearchBox/DatePickerContent'
+import { OccupancyPickerContent } from '../HotelSearchBox/OccupancyPickerContent'
+import { AnimatePresence, motion } from 'framer-motion'
+import { SearchOption } from '@/types/search'
 
 interface FullScreenSearchDialogProps {
-  open: boolean;
-  onClose: () => void;
-  onSearch?: () => void;
+  open: boolean
+  onClose: () => void
+  onSearch?: () => void
 }
 
-type SearchStep = 'destination' | 'dates' | 'occupancy';
+type SearchStep = 'destination' | 'dates' | 'occupancy'
 
 // Custom DialogContent with slide-up animation
-const SlideUpDialogContent = ({ className, children, ...props }: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>) => (
+const SlideUpDialogContent = ({
+  className,
+  children,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>) => (
   <DialogPortal>
     <DialogOverlay className="bg-black/50" />
     <DialogPrimitive.Content
@@ -33,101 +37,121 @@ const SlideUpDialogContent = ({ className, children, ...props }: React.Component
         'bg-background fixed inset-0 z-50 flex flex-col',
         'data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom data-[state=open]:duration-300',
         'data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=closed]:duration-200',
-        className,
+        className
       )}
       {...props}
     >
       {children}
     </DialogPrimitive.Content>
   </DialogPortal>
-);
+)
 
-export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ open, onClose, onSearch }) => {
-  const t = useTranslations('searchWidget.fullscreen');
-  const { selectedDestination, dateRange, setDateRange, occupancy, setOccupancy, setSelectedDestination, performSearch } = useSearch();
+export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
+  open,
+  onClose,
+  onSearch,
+}) => {
+  const t = useTranslations('searchWidget.fullscreen')
+  const {
+    selectedDestination,
+    dateRange,
+    setDateRange,
+    occupancy,
+    setOccupancy,
+    setSelectedDestination,
+    performSearch,
+  } = useSearch()
 
-  const [activeStep, setActiveStep] = useState<SearchStep>('destination');
-  const destinationInputRef = React.useRef<HTMLInputElement>(null);
+  const [activeStep, setActiveStep] = useState<SearchStep>('destination')
+  const destinationInputRef = React.useRef<HTMLInputElement>(null)
 
   // Hotel search functionality
-  const { inputValue, setInputValue, options, loading, error, recentSearches, saveToRecentSearches, clearRecentSearches } =
-    useHotelSearch();
+  const {
+    inputValue,
+    setInputValue,
+    options,
+    loading,
+    error,
+    recentSearches,
+    saveToRecentSearches,
+    clearRecentSearches,
+  } = useHotelSearch()
 
   // Sync input value with selected destination
   useEffect(() => {
     if (selectedDestination) {
-      setInputValue(selectedDestination.name);
+      setInputValue(selectedDestination.name)
     }
-  }, [selectedDestination, setInputValue]);
+  }, [selectedDestination, setInputValue])
 
   // Auto-focus destination input when dialog opens
   useEffect(() => {
     if (open && activeStep === 'destination') {
       setTimeout(() => {
-        destinationInputRef.current?.focus();
-      }, 100);
+        destinationInputRef.current?.focus()
+      }, 100)
     }
-  }, [open, activeStep]);
+  }, [open, activeStep])
 
   // Handle option selection from search results
   const handleOptionClick = useCallback(
     (option: SearchOption) => {
-      saveToRecentSearches(option);
-      setSelectedDestination(option);
-      setInputValue(option.name);
+      saveToRecentSearches(option)
+      setSelectedDestination(option)
+      setInputValue(option.name)
       // Move to next step
-      setActiveStep('dates');
+      setActiveStep('dates')
     },
-    [setSelectedDestination, setInputValue, saveToRecentSearches],
-  );
+    [setSelectedDestination, setInputValue, saveToRecentSearches]
+  )
 
   // Handle date change
   const handleDatesChange = useCallback(
     (checkIn: Date | null, checkOut: Date | null) => {
-      setDateRange({ checkIn, checkOut });
+      setDateRange({ checkIn, checkOut })
     },
-    [setDateRange],
-  );
+    [setDateRange]
+  )
 
   // Handle occupancy change
   const handleOccupancyChange = useCallback(
     (newOccupancy: typeof occupancy) => {
-      setOccupancy(newOccupancy);
+      setOccupancy(newOccupancy)
     },
-    [setOccupancy],
-  );
+    [setOccupancy]
+  )
 
   const handleSearch = () => {
     if (selectedDestination && dateRange.checkIn && dateRange.checkOut) {
-      performSearch({ useCSR: true });
-      onSearch?.();
-      onClose();
+      performSearch({ useCSR: true })
+      onSearch?.()
+      onClose()
     }
-  };
+  }
 
   const handleClose = () => {
-    setActiveStep('destination');
-    onClose();
-  };
+    setActiveStep('destination')
+    onClose()
+  }
 
-  const canSearch = selectedDestination && dateRange.checkIn && dateRange.checkOut;
+  const canSearch = selectedDestination && dateRange.checkIn && dateRange.checkOut
 
   // Format date range for display
   const getDateRangeText = () => {
     if (!dateRange.checkIn || !dateRange.checkOut) {
-      return 'Select dates';
+      return 'Select dates'
     }
-    return `${format(dateRange.checkIn, 'MMM d')} - ${format(dateRange.checkOut, 'MMM d, yyyy')}`;
-  };
+    return `${format(dateRange.checkIn, 'MMM d')} - ${format(dateRange.checkOut, 'MMM d, yyyy')}`
+  }
 
   // Format occupancy for display
   const getOccupancyText = () => {
-    const totalAdults = occupancy.reduce((sum, room) => sum + room.adults, 0);
-    const totalChildren = occupancy.reduce((sum, room) => sum + room.children.length, 0);
-    const totalGuests = totalAdults + totalChildren;
+    const totalAdults = occupancy.reduce((sum, room) => sum + room.adults, 0)
+    const totalChildren = occupancy.reduce((sum, room) => sum + room.children.length, 0)
+    const totalGuests = totalAdults + totalChildren
 
-    return t('occupancy', { rooms: occupancy.length, guests: totalGuests });
-  };
+    return t('occupancy', { rooms: occupancy.length, guests: totalGuests })
+  }
 
   return (
     <Dialog open={open} onOpenChange={isOpen => !isOpen && handleClose()}>
@@ -136,7 +160,12 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ 
         <div className="sticky top-0 z-1100 border-b">
           <div className="flex items-center justify-between p-4 px-6">
             <h2 className="text-xl font-semibold">{t('title')}</h2>
-            <Button variant="ghost" size="icon" onClick={handleClose} className="cursor-pointer rounded-full border shadow-md">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={handleClose}
+              className="cursor-pointer rounded-full border shadow-md"
+            >
               <X className="h-4 w-4" />
             </Button>
           </div>
@@ -148,28 +177,34 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ 
             <motion.div
               layout
               onClick={() => {
-                setActiveStep('destination');
-                setTimeout(() => destinationInputRef.current?.focus(), 100);
+                setActiveStep('destination')
+                setTimeout(() => destinationInputRef.current?.focus(), 100)
               }}
               className={cn(
                 'bg-card/60 rounded-2xl border backdrop-blur-sm transition-all duration-200',
                 activeStep === 'destination'
                   ? 'border-primary shadow-primary/10 ring-primary/20 shadow-lg ring-1'
-                  : 'border-border hover:border-primary/50',
+                  : 'border-border hover:border-primary/50'
               )}
             >
               <div className="flex items-start gap-3 p-4">
                 <div
                   className={cn(
                     'flex h-10 w-10 items-center justify-center rounded-xl',
-                    activeStep === 'destination' ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground',
+                    activeStep === 'destination'
+                      ? 'bg-primary/10 text-primary'
+                      : 'bg-muted text-muted-foreground'
                   )}
                 >
                   <MapPin size={20} />
                 </div>
                 <div className="flex flex-1 flex-col">
-                  <span className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">{t('where')}</span>
-                  <span className="text-foreground text-base font-semibold">{inputValue || t('destinationPlaceholder')}</span>
+                  <span className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
+                    {t('where')}
+                  </span>
+                  <span className="text-foreground text-base font-semibold">
+                    {inputValue || t('destinationPlaceholder')}
+                  </span>
                 </div>
               </div>
               <AnimatePresence initial={false}>
@@ -188,12 +223,12 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ 
                         placeholder={t('destinationPlaceholder')}
                         value={inputValue}
                         onChange={e => {
-                          const newValue = e.target.value;
-                          setInputValue(newValue);
+                          const newValue = e.target.value
+                          setInputValue(newValue)
                           if (selectedDestination && newValue !== selectedDestination.name) {
-                            setSelectedDestination(null);
+                            setSelectedDestination(null)
                           }
-                          setActiveStep('destination');
+                          setActiveStep('destination')
                         }}
                         onFocus={() => setActiveStep('destination')}
                         className="h-10 border-0 bg-transparent p-0 text-base font-medium focus-visible:ring-0 focus-visible:ring-offset-0"
@@ -223,21 +258,27 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ 
                 'bg-card/60 rounded-2xl border backdrop-blur-sm transition-all duration-200',
                 activeStep === 'dates'
                   ? 'border-primary shadow-primary/10 ring-primary/20 shadow-lg ring-1'
-                  : 'border-border hover:border-primary/50',
+                  : 'border-border hover:border-primary/50'
               )}
             >
               <div className="flex items-start gap-3 p-4">
                 <div
                   className={cn(
                     'flex h-10 w-10 items-center justify-center rounded-xl',
-                    activeStep === 'dates' ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground',
+                    activeStep === 'dates'
+                      ? 'bg-primary/10 text-primary'
+                      : 'bg-muted text-muted-foreground'
                   )}
                 >
                   <Calendar size={20} />
                 </div>
                 <div className="flex flex-1 flex-col">
-                  <span className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">{t('when')}</span>
-                  <span className="text-foreground text-base font-semibold">{getDateRangeText()}</span>
+                  <span className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
+                    {t('when')}
+                  </span>
+                  <span className="text-foreground text-base font-semibold">
+                    {getDateRangeText()}
+                  </span>
                 </div>
               </div>
               <AnimatePresence initial={false}>
@@ -281,21 +322,27 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ 
                 'bg-card/60 rounded-2xl border backdrop-blur-sm transition-all duration-200',
                 activeStep === 'occupancy'
                   ? 'border-primary shadow-primary/10 ring-primary/20 shadow-lg ring-1'
-                  : 'border-border hover:border-primary/50',
+                  : 'border-border hover:border-primary/50'
               )}
             >
               <div className="flex items-start gap-3 p-4">
                 <div
                   className={cn(
                     'flex h-10 w-10 items-center justify-center rounded-xl',
-                    activeStep === 'occupancy' ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground',
+                    activeStep === 'occupancy'
+                      ? 'bg-primary/10 text-primary'
+                      : 'bg-muted text-muted-foreground'
                   )}
                 >
                   <Users size={20} />
                 </div>
                 <div className="flex flex-1 flex-col">
-                  <span className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">{t('who')}</span>
-                  <span className="text-foreground text-base font-semibold">{getOccupancyText()}</span>
+                  <span className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
+                    {t('who')}
+                  </span>
+                  <span className="text-foreground text-base font-semibold">
+                    {getOccupancyText()}
+                  </span>
                 </div>
               </div>
               <AnimatePresence initial={false}>
@@ -340,5 +387,5 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({ 
         </div>
       </SlideUpDialogContent>
     </Dialog>
-  );
-};
+  )
+}

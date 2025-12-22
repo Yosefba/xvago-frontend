@@ -1,6 +1,6 @@
 // hooks/useBookings.ts
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { getUserBookings, Booking, BookingsSummary, Pagination } from '../lib/api/bookings';
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { getUserBookings, Booking, BookingsSummary, Pagination } from '../lib/api/bookings'
 
 /**
  * React Query hook for fetching user bookings with automatic caching and state management
@@ -23,7 +23,7 @@ export function useBookings(
   page = 1,
   search = ''
 ) {
-  const queryClient = useQueryClient();
+  const queryClient = useQueryClient()
 
   const query = useQuery({
     // Query key includes all parameters that affect the data
@@ -38,24 +38,33 @@ export function useBookings(
 
     // Retry configuration
     retry: 2, // Retry failed requests twice
-    retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000), // Exponential backoff
-  });
+    retryDelay: attemptIndex => Math.min(1000 * 2 ** attemptIndex, 30000), // Exponential backoff
+  })
 
   /**
    * Clear all bookings cache (useful after booking cancellation or other mutations)
    */
   const clearCache = () => {
-    queryClient.invalidateQueries({ queryKey: ['bookings'] });
-  };
+    queryClient.invalidateQueries({ queryKey: ['bookings'] })
+  }
 
   /**
    * Clear cache for a specific filter/page/search combination
    */
-  const clearCacheForKey = (specificFilter?: string, specificPage?: number, specificSearch?: string) => {
+  const clearCacheForKey = (
+    specificFilter?: string,
+    specificPage?: number,
+    specificSearch?: string
+  ) => {
     queryClient.invalidateQueries({
-      queryKey: ['bookings', specificFilter ?? filter, specificPage ?? page, specificSearch ?? search],
-    });
-  };
+      queryKey: [
+        'bookings',
+        specificFilter ?? filter,
+        specificPage ?? page,
+        specificSearch ?? search,
+      ],
+    })
+  }
 
   return {
     // Data
@@ -66,11 +75,15 @@ export function useBookings(
     // State
     loading: query.isLoading, // Initial loading
     isFetching: query.isFetching, // Loading including background refetches
-    error: query.error ? (query.error instanceof Error ? query.error.message : 'Failed to fetch bookings') : null,
+    error: query.error
+      ? query.error instanceof Error
+        ? query.error.message
+        : 'Failed to fetch bookings'
+      : null,
 
     // Actions
     refetch: query.refetch, // Manual refetch
     clearCache, // Clear all bookings cache
     clearCacheForKey, // Clear specific cache entry
-  };
+  }
 }

@@ -1,34 +1,34 @@
-'use client';
+'use client'
 
-import React, { useRef } from 'react';
-import { useRouter } from 'next/navigation';
-import type { HotelPageDto } from '@/lib/api/hotels';
-import type { RoomAvailabilityDto } from '@/types/RoomAvailabilityDto';
-import type { RoomOccupancyConfig } from '@/types/general';
-import { useHotelPage } from '@/lib/hooks/use-hotel-page';
-import { useRoomAvailability, getLowestPrice } from '@/lib/hooks/use-room-availability';
-import { calculateNights } from '@/lib/search/dates';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { cn } from '@/lib/utils';
-import ImageGallery from './ImageGallery';
-import HotelPageHeader from './HotelPageHeader';
-import HotelDescription from './HotelDescription';
-import HotelAmenities from './HotelAmenities';
-import HotelMetapolicies from './HotelMetapolicies';
-import RoomAvailability from './RoomAvailability';
-import HotelMapPreview from './HotelMapPreview';
-import PopularAmenitiesCard from './PopularAmenitiesCard';
-import { HotelPageSkeleton } from './HotelPageSkeleton';
+import React, { useRef } from 'react'
+import { useRouter } from 'next/navigation'
+import type { HotelPageDto } from '@/lib/api/hotels'
+import type { RoomAvailabilityDto } from '@/types/RoomAvailabilityDto'
+import type { RoomOccupancyConfig } from '@/types/general'
+import { useHotelPage } from '@/lib/hooks/use-hotel-page'
+import { useRoomAvailability, getLowestPrice } from '@/lib/hooks/use-room-availability'
+import { calculateNights } from '@/lib/search/dates'
+import { ScrollArea } from '@/components/ui/scroll-area'
+import { cn } from '@/lib/utils'
+import ImageGallery from './ImageGallery'
+import HotelPageHeader from './HotelPageHeader'
+import HotelDescription from './HotelDescription'
+import HotelAmenities from './HotelAmenities'
+import HotelMetapolicies from './HotelMetapolicies'
+import RoomAvailability from './RoomAvailability'
+import HotelMapPreview from './HotelMapPreview'
+import PopularAmenitiesCard from './PopularAmenitiesCard'
+import { HotelPageSkeleton } from './HotelPageSkeleton'
 
 interface HotelPageProps {
-  hotelId: string | number;
-  checkIn?: string;
-  checkOut?: string;
-  guests?: RoomOccupancyConfig;
-  searchId?: string;
-  onBook?: (rateHash: string) => void;
-  initialHotel?: HotelPageDto | null;
-  initialRooms?: RoomAvailabilityDto | null;
+  hotelId: string | number
+  checkIn?: string
+  checkOut?: string
+  guests?: RoomOccupancyConfig
+  searchId?: string
+  onBook?: (rateHash: string) => void
+  initialHotel?: HotelPageDto | null
+  initialRooms?: RoomAvailabilityDto | null
 }
 
 /**
@@ -46,12 +46,12 @@ export default function HotelPage({
   initialHotel,
   initialRooms,
 }: HotelPageProps) {
-  const router = useRouter();
-  const hid = typeof hotelId === 'string' ? Number(hotelId) : hotelId;
+  const router = useRouter()
+  const hid = typeof hotelId === 'string' ? Number(hotelId) : hotelId
 
-  const containerRef = useRef<React.ElementRef<typeof ScrollArea>>(null);
-  const roomsRef = useRef<HTMLDivElement>(null);
-  const amenitiesRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<React.ElementRef<typeof ScrollArea>>(null)
+  const roomsRef = useRef<HTMLDivElement>(null)
+  const amenitiesRef = useRef<HTMLDivElement>(null)
 
   // Fetch hotel details using React Query
   const { data: hotel, isLoading: hotelLoading } = useHotelPage({
@@ -62,7 +62,7 @@ export default function HotelPage({
     initialData: initialHotel ?? undefined,
     // Skip fetch if SSR provided data (data already in cache via initialData)
     enabled: !initialHotel,
-  });
+  })
 
   // Fetch room availability using React Query
   const {
@@ -78,61 +78,61 @@ export default function HotelPage({
     searchId,
     initialData: initialRooms ?? undefined,
     enabled: Boolean(checkIn) && Boolean(checkOut) && !initialRooms,
-  });
+  })
 
   const scrollToRooms = () => {
     if (roomsRef.current && containerRef.current) {
       const viewport = containerRef.current.querySelector(
-        '[data-slot="scroll-area-viewport"]',
-      ) as HTMLElement;
+        '[data-slot="scroll-area-viewport"]'
+      ) as HTMLElement
       if (viewport) {
-        const target = roomsRef.current;
-        const containerTop = viewport.getBoundingClientRect().top;
-        const targetTop = target.getBoundingClientRect().top;
-        const offset = targetTop - containerTop + viewport.scrollTop;
+        const target = roomsRef.current
+        const containerTop = viewport.getBoundingClientRect().top
+        const targetTop = target.getBoundingClientRect().top
+        const offset = targetTop - containerTop + viewport.scrollTop
 
         viewport.scrollTo({
           top: offset - 20,
           behavior: 'smooth',
-        });
+        })
       }
     }
-  };
+  }
 
   const scrollToAmenities = () => {
     if (amenitiesRef.current && containerRef.current) {
       const viewport = containerRef.current.querySelector(
-        '[data-slot="scroll-area-viewport"]',
-      ) as HTMLElement;
+        '[data-slot="scroll-area-viewport"]'
+      ) as HTMLElement
       if (viewport) {
-        const target = amenitiesRef.current;
-        const containerTop = viewport.getBoundingClientRect().top;
-        const targetTop = target.getBoundingClientRect().top;
-        const offset = targetTop - containerTop + viewport.scrollTop;
+        const target = amenitiesRef.current
+        const containerTop = viewport.getBoundingClientRect().top
+        const targetTop = target.getBoundingClientRect().top
+        const offset = targetTop - containerTop + viewport.scrollTop
 
         viewport.scrollTo({
           top: offset - 20,
           behavior: 'smooth',
-        });
+        })
       }
     }
-  };
+  }
 
   const handleBookRoom = (rateHash: string) => {
     if (onBook) {
-      onBook(rateHash);
-      return;
+      onBook(rateHash)
+      return
     }
-    router.push(`/hotels/${hotelId}/payment?rateHash=${rateHash}`);
-  };
-
-  if (hotelLoading || !hotel) {
-    return <HotelPageSkeleton />;
+    router.push(`/hotels/${hotelId}/payment?rateHash=${rateHash}`)
   }
 
-  const nights = checkIn && checkOut ? calculateNights(checkIn, checkOut) : 0;
-  const lowestPrice = getLowestPrice(roomsData);
-  const hasMap = typeof hotel.latitude === 'number' && typeof hotel.longitude === 'number';
+  if (hotelLoading || !hotel) {
+    return <HotelPageSkeleton />
+  }
+
+  const nights = checkIn && checkOut ? calculateNights(checkIn, checkOut) : 0
+  const lowestPrice = getLowestPrice(roomsData)
+  const hasMap = typeof hotel.latitude === 'number' && typeof hotel.longitude === 'number'
 
   return (
     <div className="text-foreground flex min-h-0 flex-1 flex-col overflow-hidden text-base leading-relaxed">
@@ -141,7 +141,13 @@ export default function HotelPage({
           <div className="flex flex-col items-stretch gap-2 md:gap-2">
             {/* Gallery Section */}
             <div className={cn('overflow-hidden rounded-none shadow-lg md:my-0 md:rounded-4xl')}>
-              {hotel?.images && <ImageGallery rawImages={hotel.images} hotelName={hotel.name ?? 'Hotel'} hotelHid={hid} />}
+              {hotel?.images && (
+                <ImageGallery
+                  rawImages={hotel.images}
+                  hotelName={hotel.name ?? 'Hotel'}
+                  hotelHid={hid}
+                />
+              )}
             </div>
 
             {/* Header Section */}
@@ -165,7 +171,13 @@ export default function HotelPage({
             {((hotel?.amenities && hotel.amenities.length > 0) || hasMap) && (
               <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-12">
                 {hasMap && (
-                  <div className={cn(hotel?.amenities && hotel.amenities.length > 0 ? 'md:col-span-8' : 'md:col-span-12')}>
+                  <div
+                    className={cn(
+                      hotel?.amenities && hotel.amenities.length > 0
+                        ? 'md:col-span-8'
+                        : 'md:col-span-12'
+                    )}
+                  >
                     <HotelMapPreview
                       hotelName={hotel.name ?? ''}
                       coordinates={[hotel.longitude, hotel.latitude]}
@@ -176,7 +188,10 @@ export default function HotelPage({
 
                 {hotel?.amenities && hotel.amenities.length > 0 && (
                   <div className={cn(hasMap ? 'md:col-span-4' : 'md:col-span-12')}>
-                    <PopularAmenitiesCard amenities={hotel.amenities} onSeeAll={scrollToAmenities} />
+                    <PopularAmenitiesCard
+                      amenities={hotel.amenities}
+                      onSeeAll={scrollToAmenities}
+                    />
                   </div>
                 )}
               </div>
@@ -212,7 +227,10 @@ export default function HotelPage({
               {/* Policies Section */}
               {hotel?.metapolicies?.hasAnyPolicies && (
                 <div className="w-full">
-                  <HotelMetapolicies metapolicies={hotel.metapolicies} extraInfo={hotel.extraInfo} />
+                  <HotelMetapolicies
+                    metapolicies={hotel.metapolicies}
+                    extraInfo={hotel.extraInfo}
+                  />
                 </div>
               )}
             </div>
@@ -220,5 +238,5 @@ export default function HotelPage({
         </div>
       </ScrollArea>
     </div>
-  );
+  )
 }

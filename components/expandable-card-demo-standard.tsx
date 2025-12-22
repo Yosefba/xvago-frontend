@@ -1,33 +1,33 @@
-'use client';
+'use client'
 
-import React, { useEffect, useId, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { useOutsideClick } from '@/hooks/use-outside-click';
+import React, { useEffect, useId, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useOutsideClick } from '@/hooks/use-outside-click'
 
 export default function ExpandableCardDemo() {
-  const [active, setActive] = useState<(typeof cards)[number] | boolean | null>(null);
-  const ref = useRef<HTMLDivElement>(null);
-  const id = useId();
+  const [active, setActive] = useState<(typeof cards)[number] | boolean | null>(null)
+  const ref = useRef<HTMLDivElement>(null)
+  const id = useId()
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
-        setActive(false);
+        setActive(false)
       }
     }
 
     if (active && typeof active === 'object') {
-      document.body.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden'
     } else {
-      document.body.style.overflow = 'auto';
+      document.body.style.overflow = 'auto'
     }
 
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [active]);
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [active])
 
   // Type assertion to satisfy the expected argument type
-  useOutsideClick(ref as React.RefObject<HTMLDivElement>, () => setActive(null));
+  useOutsideClick(ref as React.RefObject<HTMLDivElement>, () => setActive(null))
 
   return (
     <>
@@ -82,10 +82,16 @@ export default function ExpandableCardDemo() {
               <div>
                 <div className="flex items-start justify-between p-4">
                   <div className="">
-                    <motion.h3 layoutId={`title-${active.title}-${id}`} className="font-bold text-neutral-700 dark:text-neutral-200">
+                    <motion.h3
+                      layoutId={`title-${active.title}-${id}`}
+                      className="font-bold text-neutral-700 dark:text-neutral-200"
+                    >
                       {active.title}
                     </motion.h3>
-                    <motion.p layoutId={`description-${active.description}-${id}`} className="text-neutral-600 dark:text-neutral-400">
+                    <motion.p
+                      layoutId={`description-${active.description}-${id}`}
+                      className="text-neutral-600 dark:text-neutral-400"
+                    >
                       {active.description}
                     </motion.p>
                   </div>
@@ -116,7 +122,7 @@ export default function ExpandableCardDemo() {
         ) : null}
       </AnimatePresence>
       <ul className="mx-auto w-full max-w-2xl gap-4">
-        {cards.map((card) => (
+        {cards.map(card => (
           <motion.div
             layoutId={`card-${card.title}-${id}`}
             key={`card-${card.title}-${id}`}
@@ -158,7 +164,7 @@ export default function ExpandableCardDemo() {
         ))}
       </ul>
     </>
-  );
+  )
 }
 
 export const CloseIcon = () => {
@@ -191,8 +197,8 @@ export const CloseIcon = () => {
       <path d="M18 6l-12 12" />
       <path d="M6 6l12 12" />
     </motion.svg>
-  );
-};
+  )
+}
 
 const cards = [
   {
@@ -204,13 +210,16 @@ const cards = [
     content: () => {
       return (
         <p>
-          Lana Del Rey, an iconic American singer-songwriter, is celebrated for her melancholic and cinematic music style. Born Elizabeth
-          Woolridge Grant in New York City, she has captivated audiences worldwide with her haunting voice and introspective lyrics. <br />{' '}
-          <br /> Her songs often explore themes of tragic romance, glamour, and melancholia, drawing inspiration from both contemporary and
-          vintage pop culture. With a career that has seen numerous critically acclaimed albums, Lana Del Rey has established herself as a
-          unique and influential figure in the music industry, earning a dedicated fan base and numerous accolades.
+          Lana Del Rey, an iconic American singer-songwriter, is celebrated for her melancholic and
+          cinematic music style. Born Elizabeth Woolridge Grant in New York City, she has captivated
+          audiences worldwide with her haunting voice and introspective lyrics. <br /> <br /> Her
+          songs often explore themes of tragic romance, glamour, and melancholia, drawing
+          inspiration from both contemporary and vintage pop culture. With a career that has seen
+          numerous critically acclaimed albums, Lana Del Rey has established herself as a unique and
+          influential figure in the music industry, earning a dedicated fan base and numerous
+          accolades.
         </p>
-      );
+      )
     },
   },
   {
@@ -222,13 +231,15 @@ const cards = [
     content: () => {
       return (
         <p>
-          Babu Maan, a legendary Punjabi singer, is renowned for his soulful voice and profound lyrics that resonate deeply with his
-          audience. Born in the village of Khant Maanpur in Punjab, India, he has become a cultural icon in the Punjabi music industry.{' '}
-          <br /> <br /> His songs often reflect the struggles and triumphs of everyday life, capturing the essence of Punjabi culture and
-          traditions. With a career spanning over two decades, Babu Maan has released numerous hit albums and singles that have garnered him
-          a massive fan following both in India and abroad.
+          Babu Maan, a legendary Punjabi singer, is renowned for his soulful voice and profound
+          lyrics that resonate deeply with his audience. Born in the village of Khant Maanpur in
+          Punjab, India, he has become a cultural icon in the Punjabi music industry. <br /> <br />{' '}
+          His songs often reflect the struggles and triumphs of everyday life, capturing the essence
+          of Punjabi culture and traditions. With a career spanning over two decades, Babu Maan has
+          released numerous hit albums and singles that have garnered him a massive fan following
+          both in India and abroad.
         </p>
-      );
+      )
     },
   },
 
@@ -241,13 +252,15 @@ const cards = [
     content: () => {
       return (
         <p>
-          Metallica, an iconic American heavy metal band, is renowned for their powerful sound and intense performances that resonate deeply
-          with their audience. Formed in Los Angeles, California, they have become a cultural icon in the heavy metal music industry. <br />{' '}
-          <br /> Their songs often reflect themes of aggression, social issues, and personal struggles, capturing the essence of the heavy
-          metal genre. With a career spanning over four decades, Metallica has released numerous hit albums and singles that have garnered
+          Metallica, an iconic American heavy metal band, is renowned for their powerful sound and
+          intense performances that resonate deeply with their audience. Formed in Los Angeles,
+          California, they have become a cultural icon in the heavy metal music industry. <br />{' '}
+          <br /> Their songs often reflect themes of aggression, social issues, and personal
+          struggles, capturing the essence of the heavy metal genre. With a career spanning over
+          four decades, Metallica has released numerous hit albums and singles that have garnered
           them a massive fan following both in the United States and abroad.
         </p>
-      );
+      )
     },
   },
   {
@@ -259,13 +272,14 @@ const cards = [
     content: () => {
       return (
         <p>
-          Led Zeppelin, a legendary British rock band, is renowned for their innovative sound and profound impact on the music industry.
-          Formed in London in 1968, they have become a cultural icon in the rock music world. <br /> <br /> Their songs often reflect a
-          blend of blues, hard rock, and folk music, capturing the essence of the 1970s rock era. With a career spanning over a decade, Led
-          Zeppelin has released numerous hit albums and singles that have garnered them a massive fan following both in the United Kingdom
-          and abroad.
+          Led Zeppelin, a legendary British rock band, is renowned for their innovative sound and
+          profound impact on the music industry. Formed in London in 1968, they have become a
+          cultural icon in the rock music world. <br /> <br /> Their songs often reflect a blend of
+          blues, hard rock, and folk music, capturing the essence of the 1970s rock era. With a
+          career spanning over a decade, Led Zeppelin has released numerous hit albums and singles
+          that have garnered them a massive fan following both in the United Kingdom and abroad.
         </p>
-      );
+      )
     },
   },
   {
@@ -277,13 +291,15 @@ const cards = [
     content: () => {
       return (
         <p>
-          &quot;Aawarapan&quot;, a Bollywood movie starring Emraan Hashmi, is renowned for its intense storyline and powerful performances.
-          Directed by Mohit Suri, the film has become a significant work in the Indian film industry. <br /> <br /> The movie explores
-          themes of love, redemption, and sacrifice, capturing the essence of human emotions and relationships. With a gripping narrative
-          and memorable music, &quot;Aawarapan&quot; has garnered a massive fan following both in India and abroad, solidifying Emraan
+          &quot;Aawarapan&quot;, a Bollywood movie starring Emraan Hashmi, is renowned for its
+          intense storyline and powerful performances. Directed by Mohit Suri, the film has become a
+          significant work in the Indian film industry. <br /> <br /> The movie explores themes of
+          love, redemption, and sacrifice, capturing the essence of human emotions and
+          relationships. With a gripping narrative and memorable music, &quot;Aawarapan&quot; has
+          garnered a massive fan following both in India and abroad, solidifying Emraan
           Hashmi&apos;s status as a versatile actor.
         </p>
-      );
+      )
     },
   },
-];
+]

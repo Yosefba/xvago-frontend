@@ -1,22 +1,22 @@
-import { useState, useEffect } from 'react';
-import { BookingResponse, Guest } from '@/lib/api/bookings';
-import { GuestData } from '@/hooks/useBooking';
-import { CustomerDetails } from './useCustomerDetails';
+import { useState, useEffect } from 'react'
+import { BookingResponse, Guest } from '@/lib/api/bookings'
+import { GuestData } from '@/hooks/useBooking'
+import { CustomerDetails } from './useCustomerDetails'
 
 interface UseBookingCreationParams {
-  rateHash: string;
-  prebookId: string | null;
-  customerDetails: CustomerDetails;
-  createBooking: (hash: string, prebookId: string, guestData: GuestData) => Promise<BookingResponse>;
-  resetTrigger: number;
+  rateHash: string
+  prebookId: string | null
+  customerDetails: CustomerDetails
+  createBooking: (hash: string, prebookId: string, guestData: GuestData) => Promise<BookingResponse>
+  resetTrigger: number
 }
 
 interface UseBookingCreationReturn {
-  clientSecret: string;
-  bookingReference: string;
-  isCreating: boolean;
-  error: string | null;
-  handleCreateBooking: () => Promise<void>;
+  clientSecret: string
+  bookingReference: string
+  isCreating: boolean
+  error: string | null
+  handleCreateBooking: () => Promise<void>
 }
 
 /**
@@ -29,58 +29,63 @@ export const useBookingCreation = ({
   createBooking,
   resetTrigger,
 }: UseBookingCreationParams): UseBookingCreationReturn => {
-  const [clientSecret, setClientSecret] = useState<string>('');
-  const [bookingReference, setBookingReference] = useState<string>('');
-  const [isCreating, setIsCreating] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [clientSecret, setClientSecret] = useState<string>('')
+  const [bookingReference, setBookingReference] = useState<string>('')
+  const [isCreating, setIsCreating] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   // Reset payment state when resetTrigger changes (when details are unlocked)
   useEffect(() => {
-    setClientSecret('');
-    setBookingReference('');
-    setError(null);
-  }, [resetTrigger]);
+    setClientSecret('')
+    setBookingReference('')
+    setError(null)
+  }, [resetTrigger])
 
   const handleCreateBooking = async () => {
     if (!prebookId) {
-      return;
+      return
     }
 
-    if (!customerDetails.firstName || !customerDetails.lastName || !customerDetails.email || !customerDetails.phone) {
-      setError('Please fill in all required fields');
-      return;
+    if (
+      !customerDetails.firstName ||
+      !customerDetails.lastName ||
+      !customerDetails.email ||
+      !customerDetails.phone
+    ) {
+      setError('Please fill in all required fields')
+      return
     }
 
-    setIsCreating(true);
-    setError(null);
+    setIsCreating(true)
+    setError(null)
 
     try {
       // Build guest data
       const holder: Guest = {
         firstName: customerDetails.firstName,
         lastName: customerDetails.lastName,
-      };
+      }
 
       const guestData: GuestData = {
         holder,
         email: customerDetails.email,
         phone: customerDetails.phone,
-      };
+      }
 
-      console.log('[useBookingCreation] Creating booking...');
-      const bookingResponse = await createBooking(rateHash, prebookId, guestData);
+      console.log('[useBookingCreation] Creating booking...')
+      const bookingResponse = await createBooking(rateHash, prebookId, guestData)
 
-      setClientSecret(bookingResponse.clientSecret);
-      setBookingReference(bookingResponse.bookingReference);
+      setClientSecret(bookingResponse.clientSecret)
+      setBookingReference(bookingResponse.bookingReference)
 
-      console.log('[useBookingCreation] Booking created successfully');
+      console.log('[useBookingCreation] Booking created successfully')
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to create booking';
-      setError(errorMessage);
+      const errorMessage = err instanceof Error ? err.message : 'Failed to create booking'
+      setError(errorMessage)
     } finally {
-      setIsCreating(false);
+      setIsCreating(false)
     }
-  };
+  }
 
   return {
     clientSecret,
@@ -88,5 +93,5 @@ export const useBookingCreation = ({
     isCreating,
     error,
     handleCreateBooking,
-  };
-};
+  }
+}

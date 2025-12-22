@@ -1,22 +1,28 @@
-'use client';
+'use client'
 
-import React from 'react';
-import { Button } from '@/components/ui/button';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Loader2 } from 'lucide-react';
+import React from 'react'
+import { Button } from '@/components/ui/button'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Loader2 } from 'lucide-react'
 
 interface CreateBookingButtonProps {
-  isCreating: boolean;
-  error: string | null;
-  isFormValid: boolean;
-  onCreateBooking: () => void;
-  onBack: () => void;
+  isCreating: boolean
+  error: string | null
+  isFormValid: boolean
+  onCreateBooking: () => void
+  onBack: () => void
 }
 
 /**
  * Component for creating a booking and initializing payment
  */
-export const CreateBookingButton: React.FC<CreateBookingButtonProps> = ({ isCreating, error, isFormValid, onCreateBooking, onBack }) => {
+export const CreateBookingButton: React.FC<CreateBookingButtonProps> = ({
+  isCreating,
+  error,
+  isFormValid,
+  onCreateBooking,
+  onBack,
+}) => {
   return (
     <>
       {error && (
@@ -35,7 +41,12 @@ export const CreateBookingButton: React.FC<CreateBookingButtonProps> = ({ isCrea
           </Button>
         </div>
       ) : (
-        <Button onClick={onCreateBooking} size="lg" className="w-full" disabled={isCreating || !isFormValid}>
+        <Button
+          onClick={onCreateBooking}
+          size="lg"
+          className="w-full"
+          disabled={isCreating || !isFormValid}
+        >
           {isCreating ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -47,5 +58,5 @@ export const CreateBookingButton: React.FC<CreateBookingButtonProps> = ({ isCrea
         </Button>
       )}
     </>
-  );
-};
+  )
+}

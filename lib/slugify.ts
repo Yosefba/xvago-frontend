@@ -6,7 +6,7 @@
  * - Collapses repeated dashes
  */
 export const slugify = (value: string): string => {
-  if (!value) return 'hotel';
+  if (!value) return 'hotel'
 
   const normalized = value
     .toString()
@@ -18,7 +18,7 @@ export const slugify = (value: string): string => {
     // Replace non-alphanumerics with dashes
     .replace(/[^a-z0-9]+/g, '-')
     // Trim leading/trailing dashes
-    .replace(/^-+|-+$/g, '');
+    .replace(/^-+|-+$/g, '')
 
-  return normalized || 'hotel';
-};
+  return normalized || 'hotel'
+}

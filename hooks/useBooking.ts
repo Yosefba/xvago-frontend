@@ -1,16 +1,10 @@
-import { useState, useCallback } from 'react';
-import {
-  prebook,
-  createBooking,
-  PrebookResponse,
-  BookingResponse,
-  Guest,
-} from '@/lib/api/bookings';
+import { useState, useCallback } from 'react'
+import { prebook, createBooking, PrebookResponse, BookingResponse, Guest } from '@/lib/api/bookings'
 
 export interface GuestData {
-  holder: Guest;
-  email: string;
-  phone: string;
+  holder: Guest
+  email: string
+  phone: string
 }
 
 /**
@@ -22,85 +16,97 @@ export interface GuestData {
  * - Providing reset functionality
  */
 export const useBooking = () => {
-  const [prebookId, setPrebookId] = useState<string | null>(null);
-  const [clientSecret, setClientSecret] = useState<string>('');
-  const [paymentIntentId, setPaymentIntentId] = useState<string>('');
-  const [loading, setLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
-  const [bookingRef, setBookingRef] = useState<string | null>(null);
+  const [prebookId, setPrebookId] = useState<string | null>(null)
+  const [clientSecret, setClientSecret] = useState<string>('')
+  const [paymentIntentId, setPaymentIntentId] = useState<string>('')
+  const [loading, setLoading] = useState<boolean>(false)
+  const [error, setError] = useState<string | null>(null)
+  const [bookingRef, setBookingRef] = useState<string | null>(null)
 
   const prebookRate = useCallback(async (hash: string): Promise<PrebookResponse> => {
-    console.log('[useBooking] prebook() called with hash:', hash);
-    setLoading(true);
-    setError(null);
+    console.log('[useBooking] prebook() called with hash:', hash)
+    setLoading(true)
+    setError(null)
 
     try {
-      console.log('[useBooking] Sending prebook request...');
-      const data = await prebook({ hash });
-      console.log('[useBooking] Prebook data received:', data);
+      console.log('[useBooking] Sending prebook request...')
+      const data = await prebook({ hash })
+      console.log('[useBooking] Prebook data received:', data)
 
       if (!data.prebookId) {
-        throw new Error('Invalid prebook response: missing prebookId');
+        throw new Error('Invalid prebook response: missing prebookId')
       }
 
       // Store the prebookId for payment initialization
-      setPrebookId(data.prebookId);
-      console.log('[useBooking] Prebook successful, returning data');
+      setPrebookId(data.prebookId)
+      console.log('[useBooking] Prebook successful, returning data')
 
-      return data;
+      return data
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'An unexpected error occurred';
-      console.error('[useBooking] Prebook error:', err);
-      setError(errorMessage);
-      throw err;
+      const errorMessage = err instanceof Error ? err.message : 'An unexpected error occurred'
+      console.error('[useBooking] Prebook error:', err)
+      setError(errorMessage)
+      throw err
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  }, []);
+  }, [])
 
-  const createBookingWithPayment = useCallback(async (hash: string, prebookIdParam: string, guestData: GuestData): Promise<BookingResponse> => {
-    console.log('[useBooking] createBooking() called with hash:', hash, 'prebookId:', prebookIdParam);
-    setLoading(true);
-    setError(null);
-
-    try {
-      const payload = {
+  const createBookingWithPayment = useCallback(
+    async (
+      hash: string,
+      prebookIdParam: string,
+      guestData: GuestData
+    ): Promise<BookingResponse> => {
+      console.log(
+        '[useBooking] createBooking() called with hash:',
         hash,
-        prebookId: prebookIdParam,
-        holder: guestData.holder,
-        email: guestData.email,
-        phone: guestData.phone,
-      };
+        'prebookId:',
+        prebookIdParam
+      )
+      setLoading(true)
+      setError(null)
 
-      console.log('[useBooking] Sending create-booking request...');
-      const data = await createBooking(payload);
-      console.log('[useBooking] Create-booking data received:', data);
+      try {
+        const payload = {
+          hash,
+          prebookId: prebookIdParam,
+          holder: guestData.holder,
+          email: guestData.email,
+          phone: guestData.phone,
+        }
 
-      // Store payment data
-      setClientSecret(data.clientSecret);
-      setPaymentIntentId(data.id);
-      setBookingRef(data.bookingReference);
+        console.log('[useBooking] Sending create-booking request...')
+        const data = await createBooking(payload)
+        console.log('[useBooking] Create-booking data received:', data)
 
-      console.log('[useBooking] Create-booking successful, returning data');
-      return data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'An unexpected error occurred';
-      console.error('[useBooking] Create-booking error:', err);
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+        // Store payment data
+        setClientSecret(data.clientSecret)
+        setPaymentIntentId(data.id)
+        setBookingRef(data.bookingReference)
+
+        console.log('[useBooking] Create-booking successful, returning data')
+        return data
+      } catch (err) {
+        const errorMessage = err instanceof Error ? err.message : 'An unexpected error occurred'
+        console.error('[useBooking] Create-booking error:', err)
+        setError(errorMessage)
+        throw err
+      } finally {
+        setLoading(false)
+      }
+    },
+    []
+  )
 
   const reset = useCallback(() => {
-    setPrebookId(null);
-    setClientSecret('');
-    setPaymentIntentId('');
-    setError(null);
-    setLoading(false);
-    setBookingRef(null);
-  }, []);
+    setPrebookId(null)
+    setClientSecret('')
+    setPaymentIntentId('')
+    setError(null)
+    setLoading(false)
+    setBookingRef(null)
+  }, [])
 
   return {
     prebookId,
@@ -112,5 +118,5 @@ export const useBooking = () => {
     prebook: prebookRate,
     createBooking: createBookingWithPayment,
     reset,
-  };
-};
+  }
+}

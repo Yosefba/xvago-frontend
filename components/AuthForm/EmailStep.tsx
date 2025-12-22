@@ -1,33 +1,33 @@
-'use client';
+'use client'
 
-import React from 'react';
-import { useForm, SubmitHandler } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { otpEmailSchema, OTPEmailPayload } from './types';
-import { Mail } from 'lucide-react';
-import { Button } from '../ui/button';
-import { Input } from '../ui/input';
-import { Label } from '../ui/label';
-import { useTranslations } from 'next-intl';
+import React from 'react'
+import { useForm, SubmitHandler } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { otpEmailSchema, OTPEmailPayload } from './types'
+import { Mail } from 'lucide-react'
+import { Button } from '../ui/button'
+import { Input } from '../ui/input'
+import { Label } from '../ui/label'
+import { useTranslations } from 'next-intl'
 
 interface EmailStepProps {
-  onSubmit: (email: string) => Promise<void>;
-  isSubmitting: boolean;
+  onSubmit: (email: string) => Promise<void>
+  isSubmitting: boolean
 }
 
 export default function EmailStep({ onSubmit, isSubmitting }: EmailStepProps) {
-  const t = useTranslations('auth.otp');
+  const t = useTranslations('auth.otp')
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm<OTPEmailPayload>({
     resolver: zodResolver(otpEmailSchema),
-  });
+  })
 
   const handleFormSubmit: SubmitHandler<OTPEmailPayload> = async data => {
-    await onSubmit(data.email);
-  };
+    await onSubmit(data.email)
+  }
 
   return (
     <form className="space-y-6" onSubmit={handleSubmit(handleFormSubmit)}>
@@ -63,5 +63,5 @@ export default function EmailStep({ onSubmit, isSubmitting }: EmailStepProps) {
 
       <p className="text-muted-foreground text-center text-xs">{t('termsNotice')}</p>
     </form>
-  );
+  )
 }

@@ -1,6 +1,6 @@
-import { getAvailableFilters, getSearchPage, hotelsSearch } from '@/lib/api/hotels';
-import { HotelFilters, SearchResultDto } from '@/lib/api/hotels';
-import { ParsedSearchCriteria } from '@/lib/search/params';
+import { getAvailableFilters, getSearchPage, hotelsSearch } from '@/lib/api/hotels'
+import { HotelFilters, SearchResultDto } from '@/lib/api/hotels'
+import { ParsedSearchCriteria } from '@/lib/search/params'
 
 export async function searchHotels(criteria: ParsedSearchCriteria): Promise<SearchResultDto> {
   const baseResult = await hotelsSearch({
@@ -9,22 +9,22 @@ export async function searchHotels(criteria: ParsedSearchCriteria): Promise<Sear
     check_in: criteria.checkIn,
     check_out: criteria.checkOut,
     guests: criteria.guests,
-  });
+  })
 
-  const hasFilters = Object.keys(criteria.filters).length > 0;
+  const hasFilters = Object.keys(criteria.filters).length > 0
   if (!hasFilters) {
-    return baseResult;
+    return baseResult
   }
 
-  const filtered = await getSearchPage(baseResult.searchId, 1, 20, criteria.filters);
-  return { ...filtered, searchId: baseResult.searchId };
+  const filtered = await getSearchPage(baseResult.searchId, 1, 20, criteria.filters)
+  return { ...filtered, searchId: baseResult.searchId }
 }
 
 export async function getHotelsPage(searchId: string, page: number, filters?: HotelFilters) {
-  return getSearchPage(searchId, page, 20, filters);
+  return getSearchPage(searchId, page, 20, filters)
 }
 
 export async function fetchAvailableFilters(searchId?: string) {
-  if (!searchId) return null;
-  return getAvailableFilters(searchId);
+  if (!searchId) return null
+  return getAvailableFilters(searchId)
 }

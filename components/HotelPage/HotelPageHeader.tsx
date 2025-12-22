@@ -1,27 +1,27 @@
-'use client';
+'use client'
 
-import { useTranslations } from 'next-intl';
-import { Star } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { cn } from '@/lib/utils';
+import { useTranslations } from 'next-intl'
+import { Star } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { cn } from '@/lib/utils'
 
 interface HotelCardProps {
-  name: string;
-  address: string;
-  rating: number;
-  isEcoCertified?: boolean;
-  distanceFromCenter: string;
-  distanceFromLandmark: string;
-  priceFrom: number | null;
-  currency?: string;
-  loyaltyPoints?: number;
-  onShowMap?: () => void;
-  onShowRooms?: () => void;
-  isLoading?: boolean;
-  isPriceLoading?: boolean;
-  totalNights?: number;
+  name: string
+  address: string
+  rating: number
+  isEcoCertified?: boolean
+  distanceFromCenter: string
+  distanceFromLandmark: string
+  priceFrom: number | null
+  currency?: string
+  loyaltyPoints?: number
+  onShowMap?: () => void
+  onShowRooms?: () => void
+  isLoading?: boolean
+  isPriceLoading?: boolean
+  totalNights?: number
 }
 
 const HotelPageHeader: React.FC<HotelCardProps> = ({
@@ -44,7 +44,7 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
   isPriceLoading = false,
   totalNights = 1,
 }) => {
-  const t = useTranslations('hotel.header');
+  const t = useTranslations('hotel.header')
   const getCurrencySymbol = (currencyCode: string) => {
     const symbols: Record<string, string> = {
       EUR: '€',
@@ -54,29 +54,33 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
       CHF: 'CHF',
       CAD: 'CA$',
       AUD: 'A$',
-    };
-    return symbols[currencyCode] || currencyCode;
-  };
+    }
+    return symbols[currencyCode] || currencyCode
+  }
 
   const formatPrice = (price: number, currencyCode: string) => {
-    const symbol = getCurrencySymbol(currencyCode);
+    const symbol = getCurrencySymbol(currencyCode)
     const formattedNumber = price.toLocaleString('en-US', {
       minimumFractionDigits: 0,
       maximumFractionDigits: 2,
-    });
-    return { symbol, formattedNumber };
-  };
+    })
+    return { symbol, formattedNumber }
+  }
 
   return (
     <article
       aria-label={`Hotel: ${name}`}
       className={cn(
-        'bg-background relative flex w-full max-w-[1400px] flex-col justify-between gap-7 rounded-3xl p-5 transition-all duration-300 md:mt-4 md:flex-row md:items-center md:gap-6 md:rounded-xl md:py-8 lg:py-10',
+        'bg-background relative flex w-full max-w-[1400px] flex-col justify-between gap-7 rounded-3xl p-5 transition-all duration-300 md:mt-4 md:flex-row md:items-center md:gap-6 md:rounded-xl md:py-8 lg:py-10'
       )}
     >
       <div className="flex-1">
         {/* Rating */}
-        <div className="mb-3 flex items-center gap-0.5" role="img" aria-label={`${rating} star rating`}>
+        <div
+          className="mb-3 flex items-center gap-0.5"
+          role="img"
+          aria-label={`${rating} star rating`}
+        >
           {[...Array(rating)].map((_, i) => (
             <Star
               key={i}
@@ -87,7 +91,9 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
 
         {/* Title & Eco Badge */}
         <div className="mb-3 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
-          <h2 className="text-foreground text-[22px] leading-[1.2] font-semibold tracking-tight sm:text-[26px] md:text-[30px]">{name}</h2>
+          <h2 className="text-foreground text-[22px] leading-[1.2] font-semibold tracking-tight sm:text-[26px] md:text-[30px]">
+            {name}
+          </h2>
           {isEcoCertified && (
             <TooltipProvider>
               <Tooltip>
@@ -111,11 +117,13 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
         {/* Address */}
         <div className="mb-2 flex flex-wrap items-center gap-2">
           <span className="text-foreground text-[14px] font-medium sm:text-[15px]">{address}</span>
-          <span className="text-muted-foreground hidden text-[14px] sm:block sm:text-[15px]">•</span>
+          <span className="text-muted-foreground hidden text-[14px] sm:block sm:text-[15px]">
+            •
+          </span>
           <button
             onClick={e => {
-              e.stopPropagation();
-              onShowMap?.();
+              e.stopPropagation()
+              onShowMap?.()
             }}
             className="group text-primary hover:text-primary/90 focus-visible:outline-primary relative cursor-pointer text-[14px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-[15px]"
           >
@@ -129,22 +137,34 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
       <div className="flex w-full flex-row items-end justify-between gap-4 md:w-auto md:flex-col md:justify-start">
         {priceFrom && !isPriceLoading && (
           <div className="flex flex-col items-start md:items-end">
-            <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">{t('from')}</span>
+            <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+              {t('from')}
+            </span>
             <div className="-mt-1 flex items-baseline gap-1">
-              <span className="text-primary text-3xl font-bold">{formatPrice(priceFrom, currency).symbol}</span>
-              <span className="text-primary text-3xl font-bold">{formatPrice(priceFrom, currency).formattedNumber}</span>
+              <span className="text-primary text-3xl font-bold">
+                {formatPrice(priceFrom, currency).symbol}
+              </span>
+              <span className="text-primary text-3xl font-bold">
+                {formatPrice(priceFrom, currency).formattedNumber}
+              </span>
             </div>
-            <span className="text-muted-foreground text-xs font-medium">{t('totalFor', { count: totalNights })}</span>
+            <span className="text-muted-foreground text-xs font-medium">
+              {t('totalFor', { count: totalNights })}
+            </span>
           </div>
         )}
         {onShowRooms && (
-          <Button size="lg" className="h-12 min-w-[140px] rounded-xl shadow-sm md:min-w-[160px]" onClick={onShowRooms}>
+          <Button
+            size="lg"
+            className="h-12 min-w-[140px] rounded-xl shadow-sm md:min-w-[160px]"
+            onClick={onShowRooms}
+          >
             {t('viewRooms')}
           </Button>
         )}
       </div>
     </article>
-  );
-};
+  )
+}
 
-export default HotelPageHeader;
+export default HotelPageHeader

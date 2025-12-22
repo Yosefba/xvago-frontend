@@ -1,22 +1,25 @@
-'use client';
+'use client'
 
-import { memo } from 'react';
-import { useTranslations } from 'next-intl';
-import { Checkbox } from '@/components/ui/checkbox';
-import { HotelFilters } from '@/types/searchResultDto';
+import { memo } from 'react'
+import { useTranslations } from 'next-intl'
+import { Checkbox } from '@/components/ui/checkbox'
+import { HotelFilters } from '@/types/searchResultDto'
 
 interface FreeCancellationFilterProps {
-  filters: HotelFilters;
-  onFilterChange: (key: keyof HotelFilters, value: string) => void;
+  filters: HotelFilters
+  onFilterChange: (key: keyof HotelFilters, value: string) => void
 }
 
-export const FreeCancellationFilter = memo(function FreeCancellationFilter({ filters, onFilterChange }: FreeCancellationFilterProps) {
-  const t = useTranslations('filters');
-  const isChecked = filters.freeCancellation === 'true';
+export const FreeCancellationFilter = memo(function FreeCancellationFilter({
+  filters,
+  onFilterChange,
+}: FreeCancellationFilterProps) {
+  const t = useTranslations('filters')
+  const isChecked = filters.freeCancellation === 'true'
 
   const handleChange = (checked: boolean) => {
-    onFilterChange('freeCancellation', checked ? 'true' : '');
-  };
+    onFilterChange('freeCancellation', checked ? 'true' : '')
+  }
 
   return (
     <div className="mb-4 flex items-center space-x-2">
@@ -28,5 +31,5 @@ export const FreeCancellationFilter = memo(function FreeCancellationFilter({ fil
         {t('freeCancellation')}
       </label>
     </div>
-  );
-});
+  )
+})

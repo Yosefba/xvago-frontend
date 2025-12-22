@@ -1,22 +1,22 @@
-'use client';
+'use client'
 
-import React from 'react';
-import { useTranslations } from 'next-intl';
-import { History, Search, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
-import { SearchOption } from './types';
-import { SearchResultItem } from './SearchResultItem';
+import React from 'react'
+import { useTranslations } from 'next-intl'
+import { History, Search, X } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Separator } from '@/components/ui/separator'
+import { SearchOption } from './types'
+import { SearchResultItem } from './SearchResultItem'
 
 interface SearchResultsProps {
-  inputValue: string;
-  options: SearchOption[];
-  recentSearches: SearchOption[];
-  loading?: boolean;
-  error?: string | null;
-  onOptionClick: (option: SearchOption) => void;
-  onClearRecentSearches?: () => void;
-  showSectionHeaders?: boolean;
+  inputValue: string
+  options: SearchOption[]
+  recentSearches: SearchOption[]
+  loading?: boolean
+  error?: string | null
+  onOptionClick: (option: SearchOption) => void
+  onClearRecentSearches?: () => void
+  showSectionHeaders?: boolean
 }
 
 export const SearchResults: React.FC<SearchResultsProps> = ({
@@ -29,10 +29,10 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
   onClearRecentSearches,
   showSectionHeaders = true,
 }) => {
-  const t = useTranslations('search.results');
-  const displayOptions = inputValue ? options : recentSearches;
-  const destinations = displayOptions.filter(opt => opt.type === 'destination');
-  const hotels = displayOptions.filter(opt => opt.type === 'hotel');
+  const t = useTranslations('search.results')
+  const displayOptions = inputValue ? options : recentSearches
+  const destinations = displayOptions.filter(opt => opt.type === 'destination')
+  const hotels = displayOptions.filter(opt => opt.type === 'hotel')
 
   // Empty state - no input and no recent searches
   if (!inputValue && recentSearches.length === 0) {
@@ -42,7 +42,7 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
         <p className="text-sm font-medium">{t('noRecent')}</p>
         <p className="mt-1 text-xs">{t('startTyping')}</p>
       </div>
-    );
+    )
   }
 
   // Minimum character requirement
@@ -52,7 +52,7 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
         <Search className="mx-auto mb-2 text-5xl opacity-30" size={48} />
         <p className="text-sm font-medium">{t('typeMore')}</p>
       </div>
-    );
+    )
   }
 
   // No results found
@@ -63,7 +63,7 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
         <p className="text-sm font-medium">{t('noResults')}</p>
         <p className="mt-1 text-xs">{t('tryDifferentKeywords')}</p>
       </div>
-    );
+    )
   }
 
   return (
@@ -73,10 +73,17 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
         <div className="mt-1 mb-2 flex items-center justify-between">
           <div className="flex items-center gap-1.5">
             <History className="text-muted-foreground" size={18} />
-            <span className="text-muted-foreground text-xs font-bold tracking-wider uppercase">{t('recentSearches')}</span>
+            <span className="text-muted-foreground text-xs font-bold tracking-wider uppercase">
+              {t('recentSearches')}
+            </span>
           </div>
           {onClearRecentSearches && (
-            <Button variant="ghost" size="icon" className="hover:text-destructive h-6 w-6" onClick={onClearRecentSearches}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="hover:text-destructive h-6 w-6"
+              onClick={onClearRecentSearches}
+            >
               <X size={16} />
             </Button>
           )}
@@ -87,10 +94,17 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
       {hotels.length > 0 && (
         <div className="mb-3">
           {inputValue && showSectionHeaders && (
-            <span className="text-muted-foreground block pb-2 text-xs font-bold tracking-wider uppercase">{t('hotels')}</span>
+            <span className="text-muted-foreground block pb-2 text-xs font-bold tracking-wider uppercase">
+              {t('hotels')}
+            </span>
           )}
           {hotels.map(hotel => (
-            <SearchResultItem key={`hotel-${hotel.id}`} option={hotel} onClick={() => onOptionClick(hotel)} isRecent={!inputValue} />
+            <SearchResultItem
+              key={`hotel-${hotel.id}`}
+              option={hotel}
+              onClick={() => onOptionClick(hotel)}
+              isRecent={!inputValue}
+            />
           ))}
         </div>
       )}
@@ -102,13 +116,20 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
       {destinations.length > 0 && (
         <div>
           {inputValue && showSectionHeaders && (
-            <span className="text-muted-foreground block pb-2 text-xs font-bold tracking-wider uppercase">{t('destinations')}</span>
+            <span className="text-muted-foreground block pb-2 text-xs font-bold tracking-wider uppercase">
+              {t('destinations')}
+            </span>
           )}
           {destinations.map(dest => (
-            <SearchResultItem key={`dest-${dest.id}`} option={dest} onClick={() => onOptionClick(dest)} isRecent={!inputValue} />
+            <SearchResultItem
+              key={`dest-${dest.id}`}
+              option={dest}
+              onClick={() => onOptionClick(dest)}
+              isRecent={!inputValue}
+            />
           ))}
         </div>
       )}
     </>
-  );
-};
+  )
+}

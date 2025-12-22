@@ -1,79 +1,77 @@
 # Voice Message Integration - Quick Start
 
 ## Endpoint
+
 ```
 POST /chats/:chatId/message/voice/stream
 ```
 
 ## Request
+
 ```javascript
-const formData = new FormData();
-formData.append('audio', audioBlob, 'recording.mp3');
+const formData = new FormData()
+formData.append('audio', audioBlob, 'recording.mp3')
 
 fetch(`/chats/${chatId}/message/voice/stream`, {
   method: 'POST',
-  headers: { 'Authorization': `Bearer ${token}` },
-  body: formData
-});
+  headers: { Authorization: `Bearer ${token}` },
+  body: formData,
+})
 ```
 
 ## Response Events (SSE)
 
-| Event | Data | When |
-|-------|------|------|
-| `transcription` | `{ text, messageId, seq }` | User's audio as text |
-| `data` | `{ token }` | AI response (streamed) |
-| `title` | `{ title }` | Chat title (first message only) |
-| `done` | `{}` | Stream complete |
-| `error` | `{ message }` | Error occurred |
+| Event           | Data                       | When                            |
+| --------------- | -------------------------- | ------------------------------- |
+| `transcription` | `{ text, messageId, seq }` | User's audio as text            |
+| `data`          | `{ token }`                | AI response (streamed)          |
+| `title`         | `{ title }`                | Chat title (first message only) |
+| `done`          | `{}`                       | Stream complete                 |
+| `error`         | `{ message }`              | Error occurred                  |
 
 ## Frontend Code
 
 ```javascript
-const eventSource = new EventSource(`/chats/${chatId}/message/voice/stream`);
+const eventSource = new EventSource(`/chats/${chatId}/message/voice/stream`)
 
 // User's transcribed message
-eventSource.addEventListener('transcription', (e) => {
-  const { text } = JSON.parse(e.data);
-  displayUserMessage(text);
-});
+eventSource.addEventListener('transcription', e => {
+  const { text } = JSON.parse(e.data)
+  displayUserMessage(text)
+})
 
 // AI response tokens
-eventSource.addEventListener('message', (e) => {
-  const { token } = JSON.parse(e.data);
-  appendToAIResponse(token);
-});
+eventSource.addEventListener('message', e => {
+  const { token } = JSON.parse(e.data)
+  appendToAIResponse(token)
+})
 
 // Completion
 eventSource.addEventListener('done', () => {
-  eventSource.close();
-});
+  eventSource.close()
+})
 ```
 
 ## React Hook
 
 ```typescript
 function useVoiceMessage(chatId: string, audioBlob: Blob) {
-  const [transcription, setTranscription] = useState('');
-  const [response, setResponse] = useState('');
+  const [transcription, setTranscription] = useState('')
+  const [response, setResponse] = useState('')
 
   useEffect(() => {
-    const es = new EventSource(`/chats/${chatId}/message/voice/stream`);
+    const es = new EventSource(`/chats/${chatId}/message/voice/stream`)
 
-    es.addEventListener('transcription', (e) =>
-      setTranscription(JSON.parse(e.data).text)
-    );
+    es.addEventListener('transcription', e => setTranscription(JSON.parse(e.data).text))
 
-    es.addEventListener('message', (e) =>
-      setResponse(prev => prev + JSON.parse(e.data).token)
-    );
+    es.addEventListener('message', e => setResponse(prev => prev + JSON.parse(e.data).token))
 
-    es.addEventListener('done', () => es.close());
+    es.addEventListener('done', () => es.close())
 
-    return () => es.close();
-  }, [chatId, audioBlob]);
+    return () => es.close()
+  }, [chatId, audioBlob])
 
-  return { transcription, response };
+  return { transcription, response }
 }
 ```
 

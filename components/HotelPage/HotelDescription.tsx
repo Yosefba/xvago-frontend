@@ -1,47 +1,53 @@
-'use client';
+'use client'
 
-import React, { useState } from 'react';
-import { useTranslations } from 'next-intl';
-import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import React, { useState } from 'react'
+import { useTranslations } from 'next-intl'
+import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
+import { ChevronDown, ChevronUp } from 'lucide-react'
 
 interface DescriptionItem {
-  title: string;
-  paragraphs: string[];
+  title: string
+  paragraphs: string[]
 }
 
 interface HotelDescriptionProps {
-  description?: DescriptionItem[];
+  description?: DescriptionItem[]
 }
 
 const HotelDescription: React.FC<HotelDescriptionProps> = ({ description }) => {
-  const t = useTranslations('hotel.description');
-  const [isExpanded, setIsExpanded] = useState(false);
+  const t = useTranslations('hotel.description')
+  const [isExpanded, setIsExpanded] = useState(false)
 
   if (!description || description.length === 0) {
-    return null;
+    return null
   }
 
   // Determine if content is long enough to warrant collapsing
-  const isLongContent = description.length > 1 || (description[0]?.paragraphs?.length ?? 0) > 3;
+  const isLongContent = description.length > 1 || (description[0]?.paragraphs?.length ?? 0) > 3
 
   return (
     <section className="border-border bg-background/60 rounded-2xl border px-6 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-10">
       <header className="mb-6">
-        <h2 className="text-foreground text-2xl leading-tight font-semibold tracking-tight sm:text-3xl">{t('title')}</h2>
+        <h2 className="text-foreground text-2xl leading-tight font-semibold tracking-tight sm:text-3xl">
+          {t('title')}
+        </h2>
       </header>
 
       <div className="relative">
         <div
           className={cn(
             'relative space-y-8 overflow-hidden transition-all duration-500 ease-in-out',
-            !isExpanded && isLongContent ? 'max-h-[280px]' : 'max-h-[2000px]',
+            !isExpanded && isLongContent ? 'max-h-[280px]' : 'max-h-[2000px]'
           )}
         >
           {description.map((item, index) => (
             <div key={index} className="space-y-3">
-              {item.title && <h3 className="text-foreground text-lg font-semibold tracking-tight">{item.title}</h3>}
+              {item.title && (
+                <h3 className="text-foreground text-lg font-semibold tracking-tight">
+                  {item.title}
+                </h3>
+              )}
               <div className="text-foreground/90 space-y-4 leading-relaxed">
                 {item.paragraphs.map((p, pIndex) => (
                   <p key={pIndex} className="text-[15px] sm:text-base">
@@ -80,7 +86,7 @@ const HotelDescription: React.FC<HotelDescriptionProps> = ({ description }) => {
         )}
       </div>
     </section>
-  );
-};
+  )
+}
 
-export default HotelDescription;
+export default HotelDescription

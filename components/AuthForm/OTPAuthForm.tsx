@@ -1,74 +1,74 @@
-'use client';
+'use client'
 
-import React, { useState } from 'react';
-import { useRouter, useParams } from 'next/navigation';
-import { useSnackbar } from 'notistack';
-import { GoogleLogin } from '@react-oauth/google';
-import { Loader2 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import React, { useState } from 'react'
+import { useRouter, useParams } from 'next/navigation'
+import { useSnackbar } from 'notistack'
+import { GoogleLogin } from '@react-oauth/google'
+import { Loader2 } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 
-import { sendOTP, verifyOTP, completeSignup, loginWithGoogle } from '../../lib/api/auth';
-import { useAuth } from '../../contexts/authContext';
-import { parseAxiosError } from '../../utils/errorHandler';
-import { OTPStep, GooglePayload } from './types';
+import { sendOTP, verifyOTP, completeSignup, loginWithGoogle } from '../../lib/api/auth'
+import { useAuth } from '../../contexts/authContext'
+import { parseAxiosError } from '../../utils/errorHandler'
+import { OTPStep, GooglePayload } from './types'
 
-import EmailStep from './EmailStep';
-import CodeStep from './CodeStep';
-import NameStep from './NameStep';
-import { Separator } from '../ui/separator';
+import EmailStep from './EmailStep'
+import CodeStep from './CodeStep'
+import NameStep from './NameStep'
+import { Separator } from '../ui/separator'
 
 interface OTPAuthFormProps {
-  onSuccess?: () => void;
+  onSuccess?: () => void
 }
 
 export default function OTPAuthForm({ onSuccess }: OTPAuthFormProps = {}) {
-  const [step, setStep] = useState<OTPStep>('email');
-  const [email, setEmail] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [attemptsLeft, setAttemptsLeft] = useState(3);
+  const [step, setStep] = useState<OTPStep>('email')
+  const [email, setEmail] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [attemptsLeft, setAttemptsLeft] = useState(3)
 
-  const router = useRouter();
-  const params = useParams();
-  const locale = (params?.locale as string) || 'en';
-  const { setUser } = useAuth();
-  const { enqueueSnackbar } = useSnackbar();
-  const t = useTranslations('auth.otp');
+  const router = useRouter()
+  const params = useParams()
+  const locale = (params?.locale as string) || 'en'
+  const { setUser } = useAuth()
+  const { enqueueSnackbar } = useSnackbar()
+  const t = useTranslations('auth.otp')
 
   /** ------------------- Step 1: Send OTP ------------------- */
   const handleSendOTP = async (emailInput: string) => {
-    setIsSubmitting(true);
+    setIsSubmitting(true)
     try {
-      await sendOTP(emailInput);
-      setEmail(emailInput);
-      setStep('code');
-      setAttemptsLeft(3); // Reset attempts
-      enqueueSnackbar(t('codeSent'), { variant: 'success' });
+      await sendOTP(emailInput)
+      setEmail(emailInput)
+      setStep('code')
+      setAttemptsLeft(3) // Reset attempts
+      enqueueSnackbar(t('codeSent'), { variant: 'success' })
     } catch (err) {
-      const { message } = parseAxiosError(err);
-      enqueueSnackbar(message, { variant: 'error' });
+      const { message } = parseAxiosError(err)
+      enqueueSnackbar(message, { variant: 'error' })
     } finally {
-      setIsSubmitting(false);
+      setIsSubmitting(false)
     }
-  };
+  }
 
   /** ------------------- Step 2: Verify OTP ------------------- */
   const handleVerifyOTP = async (code: string) => {
-    setIsSubmitting(true);
+    setIsSubmitting(true)
     try {
-      const result = await verifyOTP(email, code);
+      const result = await verifyOTP(email, code)
 
       if (result.isNewUser) {
         // New user → collect name
-        setStep('name');
+        setStep('name')
       } else {
         // Existing user → logged in
         if (result.user) {
-          setUser(result.user);
+          setUser(result.user)
         }
-        handleSuccess();
+        handleSuccess()
       }
     } catch (err: unknown) {
-      const { message } = parseAxiosError(err);
+      const { message } = parseAxiosError(err)
 
       // Handle rate limiting or attempt tracking
       if (
@@ -82,83 +82,83 @@ export default function OTPAuthForm({ onSuccess }: OTPAuthFormProps = {}) {
         typeof err.response.data === 'object' &&
         'attemptsLeft' in err.response.data
       ) {
-        setAttemptsLeft(err.response.data.attemptsLeft as number);
+        setAttemptsLeft(err.response.data.attemptsLeft as number)
       } else {
-        setAttemptsLeft(prev => Math.max(0, prev - 1));
+        setAttemptsLeft(prev => Math.max(0, prev - 1))
       }
 
-      enqueueSnackbar(message, { variant: 'error' });
-      throw err; // Re-throw to allow CodeStep to clear the input
+      enqueueSnackbar(message, { variant: 'error' })
+      throw err // Re-throw to allow CodeStep to clear the input
     } finally {
-      setIsSubmitting(false);
+      setIsSubmitting(false)
     }
-  };
+  }
 
   /** ------------------- Step 3: Complete Signup (new users) ------------------- */
   const handleCompleteSignup = async (firstName: string, lastName: string) => {
-    setIsSubmitting(true);
+    setIsSubmitting(true)
     try {
-      const result = await completeSignup(email, firstName, lastName);
-      setUser(result.user);
-      enqueueSnackbar(t('accountCreated'), { variant: 'success' });
-      handleSuccess();
+      const result = await completeSignup(email, firstName, lastName)
+      setUser(result.user)
+      enqueueSnackbar(t('accountCreated'), { variant: 'success' })
+      handleSuccess()
     } catch (err) {
-      const { message } = parseAxiosError(err);
-      enqueueSnackbar(message, { variant: 'error' });
+      const { message } = parseAxiosError(err)
+      enqueueSnackbar(message, { variant: 'error' })
     } finally {
-      setIsSubmitting(false);
+      setIsSubmitting(false)
     }
-  };
+  }
 
   /** ------------------- Resend OTP ------------------- */
   const handleResendOTP = async () => {
     try {
-      await sendOTP(email);
-      setAttemptsLeft(3); // Reset attempts
-      enqueueSnackbar(t('newCodeSent'), { variant: 'success' });
+      await sendOTP(email)
+      setAttemptsLeft(3) // Reset attempts
+      enqueueSnackbar(t('newCodeSent'), { variant: 'success' })
     } catch (err) {
-      const { message } = parseAxiosError(err);
-      enqueueSnackbar(message, { variant: 'error' });
-      throw err; // Re-throw to handle in CodeStep
+      const { message } = parseAxiosError(err)
+      enqueueSnackbar(message, { variant: 'error' })
+      throw err // Re-throw to handle in CodeStep
     }
-  };
+  }
 
   /** ------------------- Google Sign-in ------------------- */
   const handleGoogleSuccess = async (credentialResponse: { credential?: string }) => {
-    const idToken = credentialResponse?.credential;
+    const idToken = credentialResponse?.credential
     if (!idToken) {
-      enqueueSnackbar(t('googleMissingToken'), { variant: 'error' });
-      return;
+      enqueueSnackbar(t('googleMissingToken'), { variant: 'error' })
+      return
     }
 
-    setIsSubmitting(true);
-    const payload: GooglePayload = { idToken };
+    setIsSubmitting(true)
+    const payload: GooglePayload = { idToken }
     try {
-      const resp = await loginWithGoogle(payload);
-      setUser(resp.user);
-      handleSuccess();
+      const resp = await loginWithGoogle(payload)
+      setUser(resp.user)
+      handleSuccess()
     } catch (err) {
-      const { message } = parseAxiosError(err);
-      enqueueSnackbar(message, { variant: 'error' });
+      const { message } = parseAxiosError(err)
+      enqueueSnackbar(message, { variant: 'error' })
     } finally {
-      setIsSubmitting(false);
+      setIsSubmitting(false)
     }
-  };
+  }
 
   /** ------------------- Success Handler ------------------- */
   const handleSuccess = () => {
     if (onSuccess) {
-      onSuccess();
+      onSuccess()
     } else {
-      router.push(`/${locale}/`);
+      router.push(`/${locale}/`)
     }
-  };
+  }
 
   /** ------------------- Back to Email ------------------- */
   const handleBackToEmail = () => {
-    setStep('email');
-    setEmail('');
-  };
+    setStep('email')
+    setEmail('')
+  }
 
   return (
     <div className="relative w-full max-w-[420px]">
@@ -185,14 +185,18 @@ export default function OTPAuthForm({ onSuccess }: OTPAuthFormProps = {}) {
             />
           )}
 
-          {step === 'name' && <NameStep email={email} onSubmit={handleCompleteSignup} isSubmitting={isSubmitting} />}
+          {step === 'name' && (
+            <NameStep email={email} onSubmit={handleCompleteSignup} isSubmitting={isSubmitting} />
+          )}
 
           {/* Google Sign-in (only on email step) */}
           {step === 'email' && (
             <div className="mt-8 space-y-4">
               <div className="text-muted-foreground flex items-center gap-3">
                 <Separator className="flex-1" />
-                <span className="text-xs font-medium tracking-[0.08em] uppercase">{t('orDivider')}</span>
+                <span className="text-xs font-medium tracking-[0.08em] uppercase">
+                  {t('orDivider')}
+                </span>
                 <Separator className="flex-1" />
               </div>
               <div className="flex justify-center">
@@ -208,5 +212,5 @@ export default function OTPAuthForm({ onSuccess }: OTPAuthFormProps = {}) {
         </div>
       </div>
     </div>
-  );
+  )
 }

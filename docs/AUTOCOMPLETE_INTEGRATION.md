@@ -13,6 +13,7 @@ The Autocomplete API provides AI-powered query suggestions for the hotel booking
 **Rate Limiting:** 20 requests per minute per IP
 
 **Headers:**
+
 ```
 Authorization: Bearer <your-jwt-token>
 Content-Type: application/json
@@ -26,7 +27,7 @@ Content-Type: application/json
 
 ```typescript
 {
-  query: string; // The partial query (1-256 characters)
+  query: string // The partial query (1-256 characters)
 }
 ```
 
@@ -67,6 +68,7 @@ Content-Type: application/json
 ### Error Responses
 
 #### 400 Bad Request
+
 ```json
 {
   "error": "Query is required"
@@ -74,6 +76,7 @@ Content-Type: application/json
 ```
 
 #### 401 Unauthorized
+
 ```json
 {
   "error": "Authentication required"
@@ -81,6 +84,7 @@ Content-Type: application/json
 ```
 
 #### 429 Too Many Requests
+
 ```json
 {
   "error": "Too many autocomplete requests, please try again later."
@@ -88,6 +92,7 @@ Content-Type: application/json
 ```
 
 **Rate Limit Headers:**
+
 - `RateLimit-Limit`: Maximum requests allowed per window
 - `RateLimit-Remaining`: Remaining requests in current window
 - `RateLimit-Reset`: Time when the rate limit window resets
@@ -197,36 +202,36 @@ function SearchBar() {
 ### React with Axios
 
 ```typescript
-import axios from 'axios';
-import { useState, useCallback } from 'react';
+import axios from 'axios'
+import { useState, useCallback } from 'react'
 
 const api = axios.create({
   baseURL: 'http://localhost:3000/api',
   headers: {
     'Content-Type': 'application/json',
   },
-});
+})
 
 // Add auth token to all requests
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('authToken');
+api.interceptors.request.use(config => {
+  const token = localStorage.getItem('authToken')
   if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+    config.headers.Authorization = `Bearer ${token}`
   }
-  return config;
-});
+  return config
+})
 
 async function getAutocompleteSuggestions(query: string): Promise<string[]> {
   try {
     const { data } = await api.post<AutocompleteResponse>('/autocomplete', {
       query,
-    });
-    return data.suggestions;
+    })
+    return data.suggestions
   } catch (error) {
     if (axios.isAxiosError(error)) {
-      throw new Error(error.response?.data?.error || 'Failed to fetch suggestions');
+      throw new Error(error.response?.data?.error || 'Failed to fetch suggestions')
     }
-    throw error;
+    throw error
   }
 }
 ```
@@ -235,46 +240,46 @@ async function getAutocompleteSuggestions(query: string): Promise<string[]> {
 
 ```javascript
 async function getAutocompleteSuggestions(query) {
-  const authToken = localStorage.getItem('authToken');
+  const authToken = localStorage.getItem('authToken')
 
   try {
     const response = await fetch('http://localhost:3000/api/autocomplete', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${authToken}`,
+        Authorization: `Bearer ${authToken}`,
       },
       body: JSON.stringify({ query }),
-    });
+    })
 
     if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.error);
+      const error = await response.json()
+      throw new Error(error.error)
     }
 
-    const data = await response.json();
-    return data.suggestions;
+    const data = await response.json()
+    return data.suggestions
   } catch (error) {
-    console.error('Autocomplete error:', error);
-    return [];
+    console.error('Autocomplete error:', error)
+    return []
   }
 }
 
 // Usage with debouncing
-let debounceTimer;
-const searchInput = document.getElementById('search-input');
+let debounceTimer
+const searchInput = document.getElementById('search-input')
 
-searchInput.addEventListener('input', (e) => {
-  clearTimeout(debounceTimer);
+searchInput.addEventListener('input', e => {
+  clearTimeout(debounceTimer)
 
   debounceTimer = setTimeout(async () => {
-    const query = e.target.value;
+    const query = e.target.value
     if (query.length >= 3) {
-      const suggestions = await getAutocompleteSuggestions(query);
-      displaySuggestions(suggestions);
+      const suggestions = await getAutocompleteSuggestions(query)
+      displaySuggestions(suggestions)
     }
-  }, 300);
-});
+  }, 300)
+})
 ```
 
 ---
@@ -286,11 +291,11 @@ searchInput.addEventListener('input', (e) => {
 Always debounce autocomplete requests to avoid hitting rate limits:
 
 ```typescript
-import { debounce } from 'lodash';
+import { debounce } from 'lodash'
 
 const debouncedFetch = debounce((query: string) => {
-  fetchSuggestions(query);
-}, 300);
+  fetchSuggestions(query)
+}, 300)
 ```
 
 ### 2. Minimum Query Length
@@ -299,7 +304,7 @@ Only trigger autocomplete after a minimum number of characters (e.g., 3):
 
 ```typescript
 if (query.length >= 3) {
-  fetchSuggestions(query);
+  fetchSuggestions(query)
 }
 ```
 
@@ -309,9 +314,9 @@ Handle rate limiting gracefully:
 
 ```typescript
 if (response.status === 429) {
-  const retryAfter = response.headers.get('RateLimit-Reset');
+  const retryAfter = response.headers.get('RateLimit-Reset')
   // Show user a friendly message
-  showMessage('Too many requests. Please wait a moment and try again.');
+  showMessage('Too many requests. Please wait a moment and try again.')
 }
 ```
 
@@ -320,16 +325,16 @@ if (response.status === 429) {
 Consider caching recent suggestions to reduce API calls:
 
 ```typescript
-const cache = new Map<string, string[]>();
+const cache = new Map<string, string[]>()
 
 async function getCachedSuggestions(query: string) {
   if (cache.has(query)) {
-    return cache.get(query)!;
+    return cache.get(query)!
   }
 
-  const suggestions = await fetchSuggestions(query);
-  cache.set(query, suggestions);
-  return suggestions;
+  const suggestions = await fetchSuggestions(query)
+  cache.set(query, suggestions)
+  return suggestions
 }
 ```
 
@@ -343,13 +348,12 @@ Implement proper ARIA attributes for screen readers:
   role="combobox"
   aria-autocomplete="list"
   aria-controls="suggestions-list"
-  aria-expanded={suggestions.length > 0}
+  aria-expanded="{suggestions.length"
 />
+0} />
 <ul id="suggestions-list" role="listbox">
   {suggestions.map((suggestion, index) => (
-    <li role="option" tabIndex={0}>
-      {suggestion}
-    </li>
+  <li role="option" tabindex="{0}">{suggestion}</li>
   ))}
 </ul>
 ```
@@ -375,6 +379,7 @@ curl -X POST http://localhost:3000/api/autocomplete \
    - `Content-Type: application/json`
    - `Authorization: Bearer YOUR_JWT_TOKEN`
 4. Body (raw JSON):
+
 ```json
 {
   "query": "hotel in Paris"
@@ -396,13 +401,13 @@ curl -X POST http://localhost:3000/api/autocomplete \
 
 ```typescript
 function handleRateLimit(headers: Headers) {
-  const limit = headers.get('RateLimit-Limit');
-  const remaining = headers.get('RateLimit-Remaining');
-  const reset = headers.get('RateLimit-Reset');
+  const limit = headers.get('RateLimit-Limit')
+  const remaining = headers.get('RateLimit-Remaining')
+  const reset = headers.get('RateLimit-Reset')
 
   if (remaining === '0') {
-    const resetTime = new Date(parseInt(reset!) * 1000);
-    console.warn(`Rate limit reached. Resets at ${resetTime.toLocaleTimeString()}`);
+    const resetTime = new Date(parseInt(reset!) * 1000)
+    console.warn(`Rate limit reached. Resets at ${resetTime.toLocaleTimeString()}`)
   }
 }
 ```
@@ -414,18 +419,18 @@ function handleRateLimit(headers: Headers) {
 ```typescript
 // Request
 interface AutocompleteRequest {
-  query: string;
+  query: string
 }
 
 // Response
 interface AutocompleteResponse {
-  query: string;
-  suggestions: string[];
+  query: string
+  suggestions: string[]
 }
 
 // Error
 interface ApiError {
-  error: string;
+  error: string
 }
 ```
 
@@ -434,6 +439,7 @@ interface ApiError {
 ## Support
 
 For issues or questions:
+
 - Check the rate limit headers if you're getting 429 errors
 - Ensure your JWT token is valid and not expired
 - Verify the query length is between 1-256 characters

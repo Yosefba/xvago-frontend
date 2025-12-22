@@ -1,9 +1,15 @@
-'use client';
-import { MessageCirclePlus, MoreVertical, Trash2, Edit3, Pin, PinOff, X } from 'lucide-react';
-import { Button, buttonVariants } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+'use client'
+import { MessageCirclePlus, MoreVertical, Trash2, Edit3, Pin, PinOff, X } from 'lucide-react'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,153 +19,159 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+} from '@/components/ui/alert-dialog'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 
-import { useEffect, useMemo, useState } from 'react';
-import { useChat } from '../../../contexts/ChatContext';
-import { Chat } from '../../../types/chat';
-import { useTranslations } from 'next-intl';
-import EmptyStateComponent from './EmptyStateComponent';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { useEffect, useMemo, useState } from 'react'
+import { useChat } from '../../../contexts/ChatContext'
+import { Chat } from '../../../types/chat'
+import { useTranslations } from 'next-intl'
+import EmptyStateComponent from './EmptyStateComponent'
+import { ScrollArea } from '@/components/ui/scroll-area'
 
 interface ChatListProps {
   /** When `false` the sidebar collapses – only the avatar & title stay visible. */
-  isExpanded: boolean;
+  isExpanded: boolean
   /** Callback when a chat is selected */
-  onChatSelect?: () => void;
+  onChatSelect?: () => void
 }
 
 export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) => {
-  const t = useTranslations();
+  const t = useTranslations()
 
-  const { chats, selectedChat, selectChat, deselectChat, pinChat, deleteChat, renameChat } = useChat();
+  const { chats, selectedChat, selectChat, deselectChat, pinChat, deleteChat, renameChat } =
+    useChat()
 
-  const [error, setError] = useState<string | null>(null);
-  const [showErrorSnack, setShowErrorSnack] = useState(false);
-  const [openMenuChatId, setOpenMenuChatId] = useState<string | null>(null);
-  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
-  const [chatToDelete, setChatToDelete] = useState<string | null>(null);
-  const [renameDialogOpen, setRenameDialogOpen] = useState(false);
-  const [chatToRename, setChatToRename] = useState<string | null>(null);
-  const [newChatTitle, setNewChatTitle] = useState('');
+  const [error, setError] = useState<string | null>(null)
+  const [showErrorSnack, setShowErrorSnack] = useState(false)
+  const [openMenuChatId, setOpenMenuChatId] = useState<string | null>(null)
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
+  const [chatToDelete, setChatToDelete] = useState<string | null>(null)
+  const [renameDialogOpen, setRenameDialogOpen] = useState(false)
+  const [chatToRename, setChatToRename] = useState<string | null>(null)
+  const [newChatTitle, setNewChatTitle] = useState('')
 
   const { pinnedChats, unpinnedChats } = useMemo(() => {
     const pinned = chats
       .filter(c => c.isPinned)
-      .toSorted((c1, c2) => new Date(c2.finishedAt).getTime() - new Date(c1.finishedAt).getTime());
+      .toSorted((c1, c2) => new Date(c2.finishedAt).getTime() - new Date(c1.finishedAt).getTime())
     const unpinned = chats
       .filter(c => !c.isPinned)
-      .toSorted((c1, c2) => new Date(c2.finishedAt).getTime() - new Date(c1.finishedAt).getTime());
-    return { pinnedChats: pinned, unpinnedChats: unpinned };
-  }, [chats]);
+      .toSorted((c1, c2) => new Date(c2.finishedAt).getTime() - new Date(c1.finishedAt).getTime())
+    return { pinnedChats: pinned, unpinnedChats: unpinned }
+  }, [chats])
 
   /* -------------------------------------------------------------
    *  Context menu handlers
    * ------------------------------------------------------------- */
   const handleOpenMenu = (event: React.MouseEvent, chatId: string) => {
-    event.preventDefault();
-    event.stopPropagation();
-    setOpenMenuChatId(chatId);
-  };
+    event.preventDefault()
+    event.stopPropagation()
+    setOpenMenuChatId(chatId)
+  }
 
   const handleCloseMenu = () => {
-    setOpenMenuChatId(null);
-  };
+    setOpenMenuChatId(null)
+  }
 
   const handleDeleteChat = (chatId: string) => {
-    handleCloseMenu();
-    setChatToDelete(chatId);
-    setDeleteConfirmOpen(true);
-  };
+    handleCloseMenu()
+    setChatToDelete(chatId)
+    setDeleteConfirmOpen(true)
+  }
 
   useEffect(() => {
     if (showErrorSnack) {
       const timer = setTimeout(() => {
-        setShowErrorSnack(false);
-      }, 4000);
-      return () => clearTimeout(timer);
+        setShowErrorSnack(false)
+      }, 4000)
+      return () => clearTimeout(timer)
     }
-  }, [showErrorSnack]);
+  }, [showErrorSnack])
 
   const confirmDelete = async () => {
-    if (!chatToDelete) return;
+    if (!chatToDelete) return
 
     try {
-      await deleteChat(chatToDelete);
-      setDeleteConfirmOpen(false);
-      setChatToDelete(null);
+      await deleteChat(chatToDelete)
+      setDeleteConfirmOpen(false)
+      setChatToDelete(null)
     } catch (err) {
-      console.error('Failed to delete chat', err);
-      setError(t('chatList.errors.deleteFailed'));
-      setShowErrorSnack(true);
+      console.error('Failed to delete chat', err)
+      setError(t('chatList.errors.deleteFailed'))
+      setShowErrorSnack(true)
     }
-  };
+  }
 
   const handleRenameChat = (chatId: string) => {
-    handleCloseMenu();
-    const chat = chats.find(c => c.id === chatId);
+    handleCloseMenu()
+    const chat = chats.find(c => c.id === chatId)
     if (chat) {
-      setChatToRename(chatId);
-      setNewChatTitle(chat.title);
-      setRenameDialogOpen(true);
+      setChatToRename(chatId)
+      setNewChatTitle(chat.title)
+      setRenameDialogOpen(true)
     }
-  };
+  }
 
   const confirmRename = async () => {
-    if (!chatToRename || !newChatTitle.trim()) return;
+    if (!chatToRename || !newChatTitle.trim()) return
 
     try {
-      await renameChat(chatToRename, newChatTitle.trim());
-      setRenameDialogOpen(false);
-      setChatToRename(null);
-      setNewChatTitle('');
+      await renameChat(chatToRename, newChatTitle.trim())
+      setRenameDialogOpen(false)
+      setChatToRename(null)
+      setNewChatTitle('')
     } catch (err) {
-      console.error('Failed to rename chat', err);
-      setError(t('chatList.errors.renameFailed'));
-      setShowErrorSnack(true);
+      console.error('Failed to rename chat', err)
+      setError(t('chatList.errors.renameFailed'))
+      setShowErrorSnack(true)
     }
-  };
+  }
 
   const handlePinChat = async (chatId: string) => {
-    handleCloseMenu();
-    const chat = chats.find(c => c.id === chatId);
-    if (!chat) return;
+    handleCloseMenu()
+    const chat = chats.find(c => c.id === chatId)
+    if (!chat) return
 
-    const newPinStatus = !chat.isPinned;
+    const newPinStatus = !chat.isPinned
 
     try {
-      await pinChat(chatId, newPinStatus);
+      await pinChat(chatId, newPinStatus)
     } catch (err) {
-      console.error('Failed to pin/unpin chat', err);
-      setError(newPinStatus ? t('chatList.errors.pinFailed') : t('chatList.errors.unpinFailed'));
-      setShowErrorSnack(true);
+      console.error('Failed to pin/unpin chat', err)
+      setError(newPinStatus ? t('chatList.errors.pinFailed') : t('chatList.errors.unpinFailed'))
+      setShowErrorSnack(true)
     }
-  };
+  }
 
   const formatDate = (dateString?: string) => {
-    if (!dateString) return '';
-    const date = new Date(dateString);
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  };
+    if (!dateString) return ''
+    const date = new Date(dateString)
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  }
 
   const renderChatRow = (chat: Chat) => {
-    const isSelected = selectedChat?.id === chat?.id;
-    const isMenuOpen = openMenuChatId === chat?.id;
+    const isSelected = selectedChat?.id === chat?.id
+    const isMenuOpen = openMenuChatId === chat?.id
 
     const handleChatRowClick = () => {
-      selectChat(chat);
-      onChatSelect?.();
-    };
+      selectChat(chat)
+      onChatSelect?.()
+    }
 
     const handleChatRowKeyDown = (e: React.KeyboardEvent) => {
       if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        handleChatRowClick();
+        e.preventDefault()
+        handleChatRowClick()
       }
-    };
+    }
 
     const chatRow = isExpanded && (
       <div
@@ -173,13 +185,18 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
       >
         {/* Text ------------------------------------------------------ */}
         <div className="w-0 min-w-0 flex-1 overflow-hidden">
-          <p className="text-secondary-foreground truncate text-sm font-medium">{chat?.title || t('chatList.untitledChat')}</p>
+          <p className="text-secondary-foreground truncate text-sm font-medium">
+            {chat?.title || t('chatList.untitledChat')}
+          </p>
           <p className="text-muted-foreground text-xs">{formatDate(chat?.finishedAt)}</p>
         </div>
 
         {/* Context menu icon – visible on hover or when selected */}
         <div className="absolute top-1/2 right-2 flex -translate-y-1/2 items-center">
-          <DropdownMenu open={isMenuOpen} onOpenChange={open => setOpenMenuChatId(open ? chat?.id : null)}>
+          <DropdownMenu
+            open={isMenuOpen}
+            onOpenChange={open => setOpenMenuChatId(open ? chat?.id : null)}
+          >
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -195,7 +212,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
                         size="icon"
                         className={`chat-menu-button relative z-10 h-8 w-8 rounded-full transition-all ${isSelected || isMenuOpen ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} `}
                         onClick={e => {
-                          e.stopPropagation();
+                          e.stopPropagation()
                         }}
                       >
                         <MoreVertical className="h-4 w-4" />
@@ -211,8 +228,8 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
             <DropdownMenuContent align="end" className="w-36" onClick={e => e.stopPropagation()}>
               <DropdownMenuItem
                 onClick={e => {
-                  e.stopPropagation();
-                  handleRenameChat(chat?.id);
+                  e.stopPropagation()
+                  handleRenameChat(chat?.id)
                 }}
               >
                 <Edit3 className="h-4 w-4" />
@@ -220,8 +237,8 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={e => {
-                  e.stopPropagation();
-                  handlePinChat(chat?.id);
+                  e.stopPropagation()
+                  handlePinChat(chat?.id)
                 }}
               >
                 {chat?.isPinned ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}
@@ -232,8 +249,8 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
               <DropdownMenuItem
                 variant="destructive"
                 onClick={e => {
-                  e.stopPropagation();
-                  handleDeleteChat(chat?.id);
+                  e.stopPropagation()
+                  handleDeleteChat(chat?.id)
                 }}
               >
                 <Trash2 className="h-4 w-4" />
@@ -243,10 +260,10 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
           </DropdownMenu>
         </div>
       </div>
-    );
+    )
 
-    return chatRow;
-  };
+    return chatRow
+  }
 
   /* -------------------------------------------------------------
    *  Main markup
@@ -255,7 +272,11 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
     <div className="flex min-h-0 w-full flex-1 flex-col overflow-visible rounded-none bg-inherit shadow-none">
       {isExpanded && (
         <div className="flex items-center justify-end">
-          <Button onClick={deselectChat} variant="secondary" className="h-10 w-full rounded-xl border shadow-sm">
+          <Button
+            onClick={deselectChat}
+            variant="secondary"
+            className="h-10 w-full rounded-xl border shadow-sm"
+          >
             <span className="flex items-center gap-1.5 text-sm font-semibold">
               <MessageCirclePlus size={18} />
               {t('chatList.newChat')}
@@ -321,11 +342,18 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t('chatList.deleteDialog.title')}</AlertDialogTitle>
-            <AlertDialogDescription>{t('chatList.deleteDialog.description')}</AlertDialogDescription>
+            <AlertDialogDescription>
+              {t('chatList.deleteDialog.description')}
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setDeleteConfirmOpen(false)}>{t('chatList.deleteDialog.cancel')}</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete} className={buttonVariants({ variant: 'destructive' })}>
+            <AlertDialogCancel onClick={() => setDeleteConfirmOpen(false)}>
+              {t('chatList.deleteDialog.cancel')}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDelete}
+              className={buttonVariants({ variant: 'destructive' })}
+            >
               {t('chatList.deleteDialog.confirm')}
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -351,7 +379,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
                 onChange={e => setNewChatTitle(e.target.value)}
                 onKeyDown={e => {
                   if (e.key === 'Enter' && newChatTitle.trim()) {
-                    confirmRename();
+                    confirmRename()
                   }
                 }}
                 maxLength={200}
@@ -370,5 +398,5 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
         </DialogContent>
       </Dialog>
     </div>
-  );
-};
+  )
+}

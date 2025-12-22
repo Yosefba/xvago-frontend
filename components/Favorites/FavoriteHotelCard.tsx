@@ -1,65 +1,65 @@
-'use client';
+'use client'
 
-import { useTranslations } from 'next-intl';
-import Image from 'next/image';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Star, Heart, MapPin } from 'lucide-react';
-import { FavoriteHotel } from '../../lib/api/favorites';
-import { useFavorites } from '../../contexts/FavoritesContext';
-import { useRouter } from 'next/navigation';
-import { useSearch } from '@/contexts/SearchContext';
-import { RoomOccupancyConfig } from '@/types/general';
-import { slugify } from '@/lib/slugify';
+import { useTranslations } from 'next-intl'
+import Image from 'next/image'
+import { Card, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { Star, Heart, MapPin } from 'lucide-react'
+import { FavoriteHotel } from '../../lib/api/favorites'
+import { useFavorites } from '../../contexts/FavoritesContext'
+import { useRouter } from 'next/navigation'
+import { useSearch } from '@/contexts/SearchContext'
+import { RoomOccupancyConfig } from '@/types/general'
+import { slugify } from '@/lib/slugify'
 
 interface FavoriteHotelCardProps {
-  favorite: FavoriteHotel;
-  onRemove: () => void;
+  favorite: FavoriteHotel
+  onRemove: () => void
 }
 
 export function FavoriteHotelCard({ favorite, onRemove }: FavoriteHotelCardProps) {
-  const t = useTranslations('favorites');
-  const { toggleFavorite } = useFavorites();
-  const router = useRouter();
-  const { getCheckInString, getCheckOutString, occupancy } = useSearch();
-  const { hotel } = favorite;
+  const t = useTranslations('favorites')
+  const { toggleFavorite } = useFavorites()
+  const router = useRouter()
+  const { getCheckInString, getCheckOutString, occupancy } = useSearch()
+  const { hotel } = favorite
 
   const handleToggleFavorite = async (e: React.MouseEvent) => {
-    e.stopPropagation();
-    await toggleFavorite(hotel.hid);
-    onRemove();
-  };
+    e.stopPropagation()
+    await toggleFavorite(hotel.hid)
+    onRemove()
+  }
 
   const handleCardClick = () => {
-    const params = new URLSearchParams();
-    const checkIn = getCheckInString();
-    const checkOut = getCheckOutString();
-    if (checkIn) params.set('checkIn', checkIn);
-    if (checkOut) params.set('checkOut', checkOut);
+    const params = new URLSearchParams()
+    const checkIn = getCheckInString()
+    const checkOut = getCheckOutString()
+    if (checkIn) params.set('checkIn', checkIn)
+    if (checkOut) params.set('checkOut', checkOut)
 
     const serializeOccupancy = (config: RoomOccupancyConfig) =>
       config
         .map(room => {
-          const childrenPart = room.children?.length ? room.children.join('.') : '';
-          return childrenPart ? `${room.adults}-${childrenPart}` : `${room.adults}`;
+          const childrenPart = room.children?.length ? room.children.join('.') : ''
+          return childrenPart ? `${room.adults}-${childrenPart}` : `${room.adults}`
         })
-        .join('|');
+        .join('|')
 
-    const guestsParam = serializeOccupancy(occupancy);
-    if (guestsParam) params.set('guests', guestsParam);
+    const guestsParam = serializeOccupancy(occupancy)
+    if (guestsParam) params.set('guests', guestsParam)
 
-    const slug = slugify(hotel.name || `${hotel.hid}`);
-    const sluggedId = `${slug}-${hotel.hid}`;
+    const slug = slugify(hotel.name || `${hotel.hid}`)
+    const sluggedId = `${slug}-${hotel.hid}`
 
-    const qs = params.toString();
+    const qs = params.toString()
     const fullQs = hotel.name
       ? qs
         ? `${qs}&hotelName=${encodeURIComponent(hotel.name)}`
         : `hotelName=${encodeURIComponent(hotel.name)}`
-      : qs;
-    router.push(fullQs ? `/hotels/${sluggedId}?${fullQs}` : `/hotels/${sluggedId}`);
-  };
+      : qs
+    router.push(fullQs ? `/hotels/${sluggedId}?${fullQs}` : `/hotels/${sluggedId}`)
+  }
 
   return (
     <Card
@@ -68,7 +68,11 @@ export function FavoriteHotelCard({ favorite, onRemove }: FavoriteHotelCardProps
     >
       <div className="relative aspect-5/3 w-full shrink-0 overflow-hidden">
         <Image
-          src={hotel.mainImage?.replace('{size}', 'x500') || hotel.images[0]?.replace('{size}', 'x500') || '/placeholder.jpg'}
+          src={
+            hotel.mainImage?.replace('{size}', 'x500') ||
+            hotel.images[0]?.replace('{size}', 'x500') ||
+            '/placeholder.jpg'
+          }
           alt={hotel.name}
           fill
           sizes="(max-width: 768px) 100vw, 400px"
@@ -101,12 +105,17 @@ export function FavoriteHotelCard({ favorite, onRemove }: FavoriteHotelCardProps
           {hotel.starRating > 0 && (
             <div className="flex items-center gap-0.5">
               {[...Array(hotel.starRating)].map((_, i) => (
-                <Star key={i} className="h-4 w-4 fill-amber-500 text-amber-500 dark:fill-amber-400 dark:text-amber-400" />
+                <Star
+                  key={i}
+                  className="h-4 w-4 fill-amber-500 text-amber-500 dark:fill-amber-400 dark:text-amber-400"
+                />
               ))}
             </div>
           )}
 
-          <h3 className="text-foreground line-clamp-2 text-lg leading-snug font-semibold">{hotel.name}</h3>
+          <h3 className="text-foreground line-clamp-2 text-lg leading-snug font-semibold">
+            {hotel.name}
+          </h3>
 
           <div className="space-y-1">
             <div className="flex items-start gap-1.5">
@@ -135,5 +144,5 @@ export function FavoriteHotelCard({ favorite, onRemove }: FavoriteHotelCardProps
         </div>
       </CardContent>
     </Card>
-  );
+  )
 }

@@ -41,10 +41,10 @@ When you want to add DatePicker and OccupancyPicker to the hotel list view, foll
 
 ```tsx
 // In src/components/DialogButton/HotelList.tsx
-import DatePicker from '../HotelPage/DatePicker';
-import { OccupancyPicker } from '../HotelPage/OccupancyPicker';
+import DatePicker from '../HotelPage/DatePicker'
+import { OccupancyPicker } from '../HotelPage/OccupancyPicker'
 
-export const HotelList: React.FC<HotelListProps> = (props) => {
+export const HotelList: React.FC<HotelListProps> = props => {
   return (
     <Box>
       {/* Add search controls at the top */}
@@ -56,8 +56,8 @@ export const HotelList: React.FC<HotelListProps> = (props) => {
       {/* Rest of hotel list */}
       {/* ... */}
     </Box>
-  );
-};
+  )
+}
 ```
 
 ### Step 2: Update DialogButton to Support List-Level Changes
@@ -80,33 +80,33 @@ The `DialogButton` component already has an `updateBaseSearchParams` function pr
 interface HotelListProps {
   // ... existing props
   onSearchParamsChange?: (params: {
-    dateRange?: { checkIn: Date | null; checkOut: Date | null };
-    occupancy?: RoomOccupancyConfig;
-  }) => void;
+    dateRange?: { checkIn: Date | null; checkOut: Date | null }
+    occupancy?: RoomOccupancyConfig
+  }) => void
 }
 ```
 
 3. Listen to SearchContext changes in HotelList and call the callback:
 
 ```tsx
-import { useSearch } from '../../context/SearchContext';
+import { useSearch } from '../../context/SearchContext'
 
 export const HotelList: React.FC<HotelListProps> = ({
   onSearchParamsChange,
   // ... other props
 }) => {
-  const { dateRange, occupancy } = useSearch();
+  const { dateRange, occupancy } = useSearch()
 
   // When search params change via pickers, update base params
   React.useEffect(() => {
     onSearchParamsChange?.({
       dateRange,
-      occupancy
-    });
-  }, [dateRange, occupancy, onSearchParamsChange]);
+      occupancy,
+    })
+  }, [dateRange, occupancy, onSearchParamsChange])
 
   // ... rest of component
-};
+}
 ```
 
 ### Step 3: Add Search Button (Optional)
@@ -139,15 +139,15 @@ You may want to add a "Search" button to trigger a new hotel search with the upd
 
 ```tsx
 const {
-  dateRange,           // Current date range
-  setDateRange,        // Update date range
-  occupancy,           // Current occupancy config
-  setOccupancy,        // Update occupancy
-  getCheckInString,    // Get check-in as YYYY-MM-DD string
-  getCheckOutString,   // Get check-out as YYYY-MM-DD string
-  resetSearch,         // Reset to defaults
-  updateSearchParams,  // Batch update both params
-} = useSearch();
+  dateRange, // Current date range
+  setDateRange, // Update date range
+  occupancy, // Current occupancy config
+  setOccupancy, // Update occupancy
+  getCheckInString, // Get check-in as YYYY-MM-DD string
+  getCheckOutString, // Get check-out as YYYY-MM-DD string
+  resetSearch, // Reset to defaults
+  updateSearchParams, // Batch update both params
+} = useSearch()
 ```
 
 ### updateSearchParams
@@ -158,5 +158,5 @@ Convenience method to update both date and occupancy in one call:
 updateSearchParams({
   dateRange: { checkIn: new Date(), checkOut: new Date() },
   occupancy: [{ adults: 2, children: [] }],
-});
+})
 ```

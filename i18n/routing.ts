@@ -1,5 +1,5 @@
-import { defineRouting } from 'next-intl/routing';
-import { createNavigation } from 'next-intl/navigation';
+import { defineRouting } from 'next-intl/routing'
+import { createNavigation } from 'next-intl/navigation'
 
 export const routing = defineRouting({
   // All supported locales
@@ -9,10 +9,9 @@ export const routing = defineRouting({
   defaultLocale: 'en',
 
   // Always show locale prefix in URL
-  localePrefix: 'always'
-});
+  localePrefix: 'always',
+})
 
 // Lightweight wrappers around Next.js' navigation APIs
 // that will consider the routing configuration
-export const { Link, redirect, usePathname, useRouter, getPathname } =
-  createNavigation(routing);
+export const { Link, redirect, usePathname, useRouter, getPathname } = createNavigation(routing)

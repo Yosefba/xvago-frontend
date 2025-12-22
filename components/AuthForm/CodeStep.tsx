@@ -1,30 +1,37 @@
-'use client';
+'use client'
 
-import React, { useState, useEffect } from 'react';
-import { useForm, SubmitHandler, Controller } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { otpCodeSchema, OTPCodePayload } from './types';
-import OTPInput from './OTPInput';
-import { ArrowLeft, AlertCircle, Lock } from 'lucide-react';
-import { Button } from '../ui/button';
-import { Alert, AlertDescription } from '../ui/alert';
-import { useTranslations } from 'next-intl';
+import React, { useState, useEffect } from 'react'
+import { useForm, SubmitHandler, Controller } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { otpCodeSchema, OTPCodePayload } from './types'
+import OTPInput from './OTPInput'
+import { ArrowLeft, AlertCircle, Lock } from 'lucide-react'
+import { Button } from '../ui/button'
+import { Alert, AlertDescription } from '../ui/alert'
+import { useTranslations } from 'next-intl'
 
 interface CodeStepProps {
-  email: string;
-  onSubmit: (code: string) => Promise<void>;
-  onResend: () => Promise<void>;
-  onBack: () => void;
-  isSubmitting: boolean;
-  attemptsLeft?: number;
+  email: string
+  onSubmit: (code: string) => Promise<void>
+  onResend: () => Promise<void>
+  onBack: () => void
+  isSubmitting: boolean
+  attemptsLeft?: number
 }
 
-export default function CodeStep({ email, onSubmit, onResend, onBack, isSubmitting, attemptsLeft = 3 }: CodeStepProps) {
-  const [countdown, setCountdown] = useState(60);
-  const [canResend, setCanResend] = useState(false);
-  const [isResending, setIsResending] = useState(false);
-  const [lastSubmittedCode, setLastSubmittedCode] = useState('');
-  const t = useTranslations('auth.otp');
+export default function CodeStep({
+  email,
+  onSubmit,
+  onResend,
+  onBack,
+  isSubmitting,
+  attemptsLeft = 3,
+}: CodeStepProps) {
+  const [countdown, setCountdown] = useState(60)
+  const [canResend, setCanResend] = useState(false)
+  const [isResending, setIsResending] = useState(false)
+  const [lastSubmittedCode, setLastSubmittedCode] = useState('')
+  const t = useTranslations('auth.otp')
 
   const {
     handleSubmit,
@@ -35,59 +42,64 @@ export default function CodeStep({ email, onSubmit, onResend, onBack, isSubmitti
   } = useForm<OTPCodePayload>({
     resolver: zodResolver(otpCodeSchema),
     defaultValues: { code: '' },
-  });
+  })
 
-  const codeValue = watch('code');
+  const codeValue = watch('code')
 
   // Countdown timer
   useEffect(() => {
     if (countdown > 0) {
-      const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
-      return () => clearTimeout(timer);
+      const timer = setTimeout(() => setCountdown(countdown - 1), 1000)
+      return () => clearTimeout(timer)
     } else {
-      setCanResend(true);
+      setCanResend(true)
     }
-  }, [countdown]);
+  }, [countdown])
 
   const handleFormSubmit: SubmitHandler<OTPCodePayload> = async data => {
-    const submittedCode = data.code;
-    setLastSubmittedCode(submittedCode);
+    const submittedCode = data.code
+    setLastSubmittedCode(submittedCode)
     try {
-      await onSubmit(submittedCode);
+      await onSubmit(submittedCode)
     } catch (error) {
       // Clear the OTP input on error for better UX
-      setValue('code', '', { shouldValidate: false });
+      setValue('code', '', { shouldValidate: false })
       // Reset lastSubmittedCode so the user can resubmit
-      setLastSubmittedCode('');
-      throw error;
+      setLastSubmittedCode('')
+      throw error
     }
-  };
+  }
 
   const handleResend = async () => {
-    setIsResending(true);
+    setIsResending(true)
     try {
-      await onResend();
+      await onResend()
       // Clear the input and reset state when a new code is sent
-      setValue('code', '', { shouldValidate: false });
-      setLastSubmittedCode('');
-      setCountdown(60);
-      setCanResend(false);
+      setValue('code', '', { shouldValidate: false })
+      setLastSubmittedCode('')
+      setCountdown(60)
+      setCanResend(false)
     } catch (error) {
       // If resend fails, allow trying again
-      setCanResend(true);
-      throw error;
+      setCanResend(true)
+      throw error
     } finally {
-      setIsResending(false);
+      setIsResending(false)
     }
-  };
+  }
 
   // Auto-submit when code is complete (only if not already submitting and code is different from last submitted)
   useEffect(() => {
-    if (codeValue.length === 6 && !errors.code && !isSubmitting && codeValue !== lastSubmittedCode) {
-      handleSubmit(handleFormSubmit)();
+    if (
+      codeValue.length === 6 &&
+      !errors.code &&
+      !isSubmitting &&
+      codeValue !== lastSubmittedCode
+    ) {
+      handleSubmit(handleFormSubmit)()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [codeValue, errors.code, isSubmitting, lastSubmittedCode]);
+  }, [codeValue, errors.code, isSubmitting, lastSubmittedCode])
 
   return (
     <form className="space-y-6" onSubmit={handleSubmit(handleFormSubmit)}>
@@ -125,10 +137,17 @@ export default function CodeStep({ email, onSubmit, onResend, onBack, isSubmitti
           name="code"
           control={control}
           render={({ field }) => (
-            <OTPInput value={field.value} onChange={field.onChange} disabled={isSubmitting || attemptsLeft === 0} error={!!errors.code} />
+            <OTPInput
+              value={field.value}
+              onChange={field.onChange}
+              disabled={isSubmitting || attemptsLeft === 0}
+              error={!!errors.code}
+            />
           )}
         />
-        {errors.code && <p className="text-destructive text-center text-sm">{errors.code.message}</p>}
+        {errors.code && (
+          <p className="text-destructive text-center text-sm">{errors.code.message}</p>
+        )}
       </div>
 
       <Button
@@ -150,13 +169,23 @@ export default function CodeStep({ email, onSubmit, onResend, onBack, isSubmitti
           }
         >
           <AlertCircle className="h-4 w-4" />
-          <AlertDescription>{attemptsLeft > 0 ? t('attemptsRemaining', { count: attemptsLeft }) : t('attemptsMaxed')}</AlertDescription>
+          <AlertDescription>
+            {attemptsLeft > 0
+              ? t('attemptsRemaining', { count: attemptsLeft })
+              : t('attemptsMaxed')}
+          </AlertDescription>
         </Alert>
       )}
 
       <div className="flex flex-col items-center gap-1.5">
         {canResend ? (
-          <Button type="button" variant="link" onClick={handleResend} disabled={isResending} className="text-primary px-0">
+          <Button
+            type="button"
+            variant="link"
+            onClick={handleResend}
+            disabled={isResending}
+            className="text-primary px-0"
+          >
             {isResending ? t('sending') : t('resendCode')}
           </Button>
         ) : (
@@ -166,5 +195,5 @@ export default function CodeStep({ email, onSubmit, onResend, onBack, isSubmitti
         <p className="text-muted-foreground text-xs">{t('spamReminder')}</p>
       </div>
     </form>
-  );
+  )
 }

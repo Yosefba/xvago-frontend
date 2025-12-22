@@ -1,34 +1,34 @@
-'use client';
+'use client'
 
-import React from 'react';
-import { useForm, SubmitHandler } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { otpNameSchema, OTPNamePayload } from './types';
-import { UserPlus } from 'lucide-react';
-import { Button } from '../ui/button';
-import { Input } from '../ui/input';
-import { Label } from '../ui/label';
-import { useTranslations } from 'next-intl';
+import React from 'react'
+import { useForm, SubmitHandler } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { otpNameSchema, OTPNamePayload } from './types'
+import { UserPlus } from 'lucide-react'
+import { Button } from '../ui/button'
+import { Input } from '../ui/input'
+import { Label } from '../ui/label'
+import { useTranslations } from 'next-intl'
 
 interface NameStepProps {
-  email: string;
-  onSubmit: (firstName: string, lastName: string) => Promise<void>;
-  isSubmitting: boolean;
+  email: string
+  onSubmit: (firstName: string, lastName: string) => Promise<void>
+  isSubmitting: boolean
 }
 
 export default function NameStep({ email, onSubmit, isSubmitting }: NameStepProps) {
-  const t = useTranslations('auth.otp');
+  const t = useTranslations('auth.otp')
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm<OTPNamePayload>({
     resolver: zodResolver(otpNameSchema),
-  });
+  })
 
   const handleFormSubmit: SubmitHandler<OTPNamePayload> = async data => {
-    await onSubmit(data.firstName, data.lastName);
-  };
+    await onSubmit(data.firstName, data.lastName)
+  }
 
   return (
     <form className="space-y-6" onSubmit={handleSubmit(handleFormSubmit)}>
@@ -40,7 +40,9 @@ export default function NameStep({ email, onSubmit, isSubmitting }: NameStepProp
 
       <div className="space-y-2 text-center">
         <h2 className="text-foreground text-2xl font-semibold">{t('completeProfileTitle')}</h2>
-        <p className="text-muted-foreground text-sm leading-relaxed">{t('completeProfileDescription')}</p>
+        <p className="text-muted-foreground text-sm leading-relaxed">
+          {t('completeProfileDescription')}
+        </p>
       </div>
 
       <div className="grid gap-4">
@@ -55,7 +57,9 @@ export default function NameStep({ email, onSubmit, isSubmitting }: NameStepProp
             {...register('firstName')}
             className={errors.firstName ? 'border-destructive focus-visible:ring-destructive' : ''}
           />
-          {errors.firstName && <p className="text-destructive text-sm">{errors.firstName.message}</p>}
+          {errors.firstName && (
+            <p className="text-destructive text-sm">{errors.firstName.message}</p>
+          )}
         </div>
 
         <div className="space-y-2">
@@ -82,5 +86,5 @@ export default function NameStep({ email, onSubmit, isSubmitting }: NameStepProp
         {isSubmitting ? t('creatingAccount') : t('createAccount')}
       </Button>
     </form>
-  );
+  )
 }

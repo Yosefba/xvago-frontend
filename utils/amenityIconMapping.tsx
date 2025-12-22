@@ -1,5 +1,5 @@
-import { Suspense, ComponentType } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Suspense, ComponentType } from 'react'
+import { Loader2 } from 'lucide-react'
 import {
   Dumbbell,
   Waves,
@@ -31,20 +31,20 @@ import {
   Shield,
   HeartPulse,
   Star,
-} from 'lucide-react';
+} from 'lucide-react'
 
 // Fallback component for loading
-const LoadingFallback = () => <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />;
+const LoadingFallback = () => <Loader2 className="text-muted-foreground h-4 w-4 animate-spin" />
 
 // Type for Lucide icons
-type LucideIcon = ComponentType<{ className?: string; size?: number }>;
+type LucideIcon = ComponentType<{ className?: string; size?: number }>
 
 // Function to get amenity icon component
 const getAmenityIcon = (amenity: string) => {
   return function AmenityIconComponent(props: { className?: string; size?: number }) {
-    return <AmenityIcon amenity={amenity} {...props} />;
-  };
-};
+    return <AmenityIcon amenity={amenity} {...props} />
+  }
+}
 
 const iconImports = {
   // Building & Facilities
@@ -93,7 +93,7 @@ const iconImports = {
 
   // Default
   Default: Star,
-};
+}
 
 // Amenity to icon mapping (abbreviated for brevity - can expand as needed)
 const amenityIconMap: Record<string, keyof typeof iconImports> = {
@@ -338,42 +338,42 @@ const amenityIconMap: Record<string, keyof typeof iconImports> = {
   'Pets allowed (over 5 kg)': 'Default',
   'Pets allowed (under 5 kg)': 'Default',
   'Pets Not Allowed': 'Default',
-};
+}
 
 // Icon component with lazy loading
 interface AmenityIconProps {
-  amenity: string;
-  className?: string;
-  size?: number;
+  amenity: string
+  className?: string
+  size?: number
 }
 
 const AmenityIcon = ({ amenity, className = 'w-4 h-4', size }: AmenityIconProps) => {
-  const iconKey = amenityIconMap[amenity] || 'Default';
-  const LazyIcon = iconImports[iconKey];
+  const iconKey = amenityIconMap[amenity] || 'Default'
+  const LazyIcon = iconImports[iconKey]
 
   return (
     <Suspense fallback={<LoadingFallback />}>
       <LazyIcon className={className} size={size} />
     </Suspense>
-  );
-};
+  )
+}
 
 // Mapper function
 const mapAmenityToIcon = (amenity: string): React.ReactElement => {
-  return <AmenityIcon amenity={amenity} />;
-};
+  return <AmenityIcon amenity={amenity} />
+}
 
 // Hook version for more control
 const useAmenityIcon = (amenity: string) => {
-  const iconKey = amenityIconMap[amenity] || 'Default';
-  const LazyIcon = iconImports[iconKey];
+  const iconKey = amenityIconMap[amenity] || 'Default'
+  const LazyIcon = iconImports[iconKey]
 
   return {
     Icon: LazyIcon,
     iconKey,
     isLoading: false,
-  };
-};
+  }
+}
 
-export { AmenityIcon, mapAmenityToIcon, useAmenityIcon, amenityIconMap, getAmenityIcon };
-export type { AmenityIconProps };
+export { AmenityIcon, mapAmenityToIcon, useAmenityIcon, amenityIconMap, getAmenityIcon }
+export type { AmenityIconProps }

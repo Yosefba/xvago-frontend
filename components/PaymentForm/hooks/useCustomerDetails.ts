@@ -1,30 +1,32 @@
-import { useState, useCallback, useEffect } from 'react';
-import { useAuth } from '@/contexts/authContext';
+import { useState, useCallback, useEffect } from 'react'
+import { useAuth } from '@/contexts/authContext'
 
 export interface CustomerDetails {
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  nationality: string;
-  nationalityName?: string;
+  firstName: string
+  lastName: string
+  email: string
+  phone: string
+  nationality: string
+  nationalityName?: string
 }
 
 interface UseCustomerDetailsReturn {
-  customerDetails: CustomerDetails;
-  handleInputChange: (field: keyof CustomerDetails) => (e: React.ChangeEvent<HTMLInputElement>) => void;
-  handleNationalityChange: (countryCode: string, countryName: string) => void;
-  isDetailsLocked: boolean;
-  lockDetails: () => void;
-  unlockDetails: () => void;
-  resetTrigger: number;
+  customerDetails: CustomerDetails
+  handleInputChange: (
+    field: keyof CustomerDetails
+  ) => (e: React.ChangeEvent<HTMLInputElement>) => void
+  handleNationalityChange: (countryCode: string, countryName: string) => void
+  isDetailsLocked: boolean
+  lockDetails: () => void
+  unlockDetails: () => void
+  resetTrigger: number
 }
 
 /**
  * Custom hook to manage customer details state and locking behavior
  */
 export const useCustomerDetails = (): UseCustomerDetailsReturn => {
-  const { user } = useAuth();
+  const { user } = useAuth()
   const [customerDetails, setCustomerDetails] = useState<CustomerDetails>({
     firstName: '',
     lastName: '',
@@ -32,7 +34,7 @@ export const useCustomerDetails = (): UseCustomerDetailsReturn => {
     phone: '',
     nationality: '',
     nationalityName: '',
-  });
+  })
 
   // Autofill form with user details when user is logged in
   useEffect(() => {
@@ -45,40 +47,41 @@ export const useCustomerDetails = (): UseCustomerDetailsReturn => {
           lastName: user.lastName || prev.lastName,
           email: user.email || prev.email,
           phone: user.phone || prev.phone,
-        }));
-      });
+        }))
+      })
     }
-  }, [user]);
+  }, [user])
 
-  const [isDetailsLocked, setIsDetailsLocked] = useState(false);
-  const [resetTrigger, setResetTrigger] = useState(0);
+  const [isDetailsLocked, setIsDetailsLocked] = useState(false)
+  const [resetTrigger, setResetTrigger] = useState(0)
 
-  const handleInputChange = (field: keyof CustomerDetails) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    setCustomerDetails(prev => ({
-      ...prev,
-      [field]: e.target.value,
-    }));
-  };
+  const handleInputChange =
+    (field: keyof CustomerDetails) => (e: React.ChangeEvent<HTMLInputElement>) => {
+      setCustomerDetails(prev => ({
+        ...prev,
+        [field]: e.target.value,
+      }))
+    }
 
   const handleNationalityChange = useCallback((countryCode: string, countryName: string) => {
     setCustomerDetails(prev => ({
       ...prev,
       nationality: countryCode,
       nationalityName: countryName,
-    }));
-  }, []);
+    }))
+  }, [])
 
   // Memoize lockDetails to prevent unnecessary re-renders and effect triggers
   const lockDetails = useCallback(() => {
-    setIsDetailsLocked(true);
-  }, []);
+    setIsDetailsLocked(true)
+  }, [])
 
   // Memoize unlockDetails to prevent unnecessary re-renders and effect triggers
   const unlockDetails = useCallback(() => {
-    setIsDetailsLocked(false);
+    setIsDetailsLocked(false)
     // Increment reset trigger to clear payment state
-    setResetTrigger(prev => prev + 1);
-  }, []);
+    setResetTrigger(prev => prev + 1)
+  }, [])
 
   return {
     customerDetails,
@@ -88,5 +91,5 @@ export const useCustomerDetails = (): UseCustomerDetailsReturn => {
     lockDetails,
     unlockDetails,
     resetTrigger,
-  };
-};
+  }
+}

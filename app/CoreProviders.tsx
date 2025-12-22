@@ -1,10 +1,10 @@
-'use client';
+'use client'
 
-import { useState } from 'react';
-import { ThemeProvider as NextThemesProvider } from 'next-themes';
-import { SnackbarProvider } from 'notistack';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { AuthProvider } from '@/contexts/authContext';
+import { useState } from 'react'
+import { ThemeProvider as NextThemesProvider } from 'next-themes'
+import { SnackbarProvider } from 'notistack'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { AuthProvider } from '@/contexts/authContext'
 
 /**
  * Core client-side providers for the Next.js app
@@ -31,8 +31,8 @@ export default function CoreProviders({ children }: { children: React.ReactNode 
             retry: 1, // Retry failed requests once
           },
         },
-      }),
-  );
+      })
+  )
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -49,5 +49,5 @@ export default function CoreProviders({ children }: { children: React.ReactNode 
         </SnackbarProvider>
       </NextThemesProvider>
     </QueryClientProvider>
-  );
+  )
 }

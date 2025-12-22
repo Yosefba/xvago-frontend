@@ -1,23 +1,23 @@
 // MUI theme augmentation
-import '@mui/material/styles';
+import '@mui/material/styles'
 
 declare module '@mui/material/styles' {
   interface TypeBackground {
-    elevated?: string;
+    elevated?: string
   }
 
   interface PaletteColor {
-    main: string;
-    light?: string;
-    dark?: string;
-    contrastText?: string;
+    main: string
+    light?: string
+    dark?: string
+    contrastText?: string
   }
 
   interface Palette {
-    deal?: PaletteColor;
+    deal?: PaletteColor
   }
 
   interface PaletteOptions {
-    deal?: PaletteColor;
+    deal?: PaletteColor
   }
 }

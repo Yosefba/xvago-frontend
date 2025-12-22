@@ -3,12 +3,12 @@
  * Manages hotel URL slugs in format: hotel-name-{id}
  */
 
-import { slugify } from '@/lib/slugify';
+import { slugify } from '@/lib/slugify'
 
 export interface ParsedHotelSlug {
-  id: string | undefined;
-  slug: string | undefined;
-  nameFromSlug: string | undefined;
+  id: string | undefined
+  slug: string | undefined
+  nameFromSlug: string | undefined
 }
 
 /**
@@ -17,31 +17,31 @@ export interface ParsedHotelSlug {
  */
 export const parseHotelSlug = (raw: string | undefined): ParsedHotelSlug => {
   if (!raw) {
-    return { id: undefined, slug: undefined, nameFromSlug: undefined };
+    return { id: undefined, slug: undefined, nameFromSlug: undefined }
   }
 
-  const decoded = decodeURIComponent(raw);
-  const parts = decoded.split('-');
+  const decoded = decodeURIComponent(raw)
+  const parts = decoded.split('-')
 
   if (parts.length < 2) {
-    return { id: decoded, slug: undefined, nameFromSlug: undefined };
+    return { id: decoded, slug: undefined, nameFromSlug: undefined }
   }
 
-  const id = parts.pop();
-  const slug = parts.join('-');
-  const nameFromSlug = slug.replace(/-/g, ' ');
+  const id = parts.pop()
+  const slug = parts.join('-')
+  const nameFromSlug = slug.replace(/-/g, ' ')
 
-  return { id, slug, nameFromSlug };
-};
+  return { id, slug, nameFromSlug }
+}
 
 /**
  * Build a hotel URL slug from name and ID
  * Input: ("Grand Hotel", "123") -> "grand-hotel-123"
  */
 export const buildHotelSlug = (name: string, hotelId: string | number): string => {
-  const slug = slugify(name || `${hotelId}`);
-  return `${slug}-${hotelId}`;
-};
+  const slug = slugify(name || `${hotelId}`)
+  return `${slug}-${hotelId}`
+}
 
 /**
  * Check if a URL slug matches the canonical slug for a hotel
@@ -49,12 +49,12 @@ export const buildHotelSlug = (name: string, hotelId: string | number): string =
 export const isCanonicalSlug = (
   urlSlug: string | undefined,
   hotelName: string,
-  hotelId: string | number,
+  hotelId: string | number
 ): boolean => {
-  if (!urlSlug) return false;
-  const canonical = buildHotelSlug(hotelName, hotelId);
-  return `${urlSlug}-${hotelId}` === canonical;
-};
+  if (!urlSlug) return false
+  const canonical = buildHotelSlug(hotelName, hotelId)
+  return `${urlSlug}-${hotelId}` === canonical
+}
 
 /**
  * Build canonical hotel URL path
@@ -63,9 +63,9 @@ export const buildHotelPath = (
   locale: string,
   hotelName: string,
   hotelId: string | number,
-  options?: { useCSR?: boolean },
+  options?: { useCSR?: boolean }
 ): string => {
-  const slug = buildHotelSlug(hotelName, hotelId);
-  const prefix = options?.useCSR ? '/s' : '';
-  return `/${locale}${prefix}/hotels/${slug}`;
-};
+  const slug = buildHotelSlug(hotelName, hotelId)
+  const prefix = options?.useCSR ? '/s' : ''
+  return `/${locale}${prefix}/hotels/${slug}`
+}

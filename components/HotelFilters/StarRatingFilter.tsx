@@ -1,36 +1,40 @@
-'use client';
+'use client'
 
-import { memo } from 'react';
-import { useTranslations } from 'next-intl';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Star } from 'lucide-react';
-import { HotelFilters } from '@/types/searchResultDto';
-import { CheckedState } from '@radix-ui/react-checkbox';
+import { memo } from 'react'
+import { useTranslations } from 'next-intl'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Star } from 'lucide-react'
+import { HotelFilters } from '@/types/searchResultDto'
+import { CheckedState } from '@radix-ui/react-checkbox'
 
 interface StarRatingFilterProps {
-  filters: HotelFilters;
-  availableRatings: number[];
-  onFilterChange: (key: keyof HotelFilters, value: string) => void;
+  filters: HotelFilters
+  availableRatings: number[]
+  onFilterChange: (key: keyof HotelFilters, value: string) => void
 }
 
-export const StarRatingFilter = memo(function StarRatingFilter({ filters, availableRatings, onFilterChange }: StarRatingFilterProps) {
-  const t = useTranslations('filters');
+export const StarRatingFilter = memo(function StarRatingFilter({
+  filters,
+  availableRatings,
+  onFilterChange,
+}: StarRatingFilterProps) {
+  const t = useTranslations('filters')
   const isRatingSelected = (rating: number) => {
-    const minRating = filters.minStarRating ? parseInt(filters.minStarRating) : null;
-    const maxRating = filters.maxStarRating ? parseInt(filters.maxStarRating) : null;
+    const minRating = filters.minStarRating ? parseInt(filters.minStarRating) : null
+    const maxRating = filters.maxStarRating ? parseInt(filters.maxStarRating) : null
 
-    return minRating === rating && maxRating === rating;
-  };
+    return minRating === rating && maxRating === rating
+  }
 
   const handleRatingChange = (rating: number, checked: CheckedState) => {
     if (checked) {
-      onFilterChange('minStarRating', rating.toString());
-      onFilterChange('maxStarRating', rating.toString());
+      onFilterChange('minStarRating', rating.toString())
+      onFilterChange('maxStarRating', rating.toString())
     } else {
-      onFilterChange('minStarRating', '');
-      onFilterChange('maxStarRating', '');
+      onFilterChange('minStarRating', '')
+      onFilterChange('maxStarRating', '')
     }
-  };
+  }
 
   return (
     <div>
@@ -47,10 +51,16 @@ export const StarRatingFilter = memo(function StarRatingFilter({ filters, availa
                 onCheckedChange={checked => handleRatingChange(rating, checked)}
                 className="h-4 w-4"
               />
-              <label htmlFor={`rating-${rating}`} className="text-foreground ml-2 flex cursor-pointer items-center text-sm">
+              <label
+                htmlFor={`rating-${rating}`}
+                className="text-foreground ml-2 flex cursor-pointer items-center text-sm"
+              >
                 <div className="flex items-center gap-0.5">
                   {Array.from({ length: rating }).map((_, i) => (
-                    <Star key={i} className="h-4 w-4 fill-amber-500 text-amber-500 dark:fill-amber-400 dark:text-amber-400" />
+                    <Star
+                      key={i}
+                      className="h-4 w-4 fill-amber-500 text-amber-500 dark:fill-amber-400 dark:text-amber-400"
+                    />
                   ))}
                 </div>
               </label>
@@ -58,5 +68,5 @@ export const StarRatingFilter = memo(function StarRatingFilter({ filters, availa
           ))}
       </div>
     </div>
-  );
-});
+  )
+})

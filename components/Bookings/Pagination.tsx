@@ -1,77 +1,82 @@
-'use client';
+'use client'
 
-import { useEffect, useMemo, useState } from 'react';
-import { ChevronsLeft, ChevronLeft, ChevronRight, ChevronsRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
-import { useTranslations } from 'next-intl';
+import { useEffect, useMemo, useState } from 'react'
+import { ChevronsLeft, ChevronLeft, ChevronRight, ChevronsRight } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
+import { useTranslations } from 'next-intl'
 
 interface PaginationProps {
-  current: number;
-  total: number;
-  onChange: (page: number) => void;
+  current: number
+  total: number
+  onChange: (page: number) => void
 }
 
-type PageItem = number | 'ellipsis';
+type PageItem = number | 'ellipsis'
 
 const buildPages = (current: number, total: number, siblingCount: number): PageItem[] => {
-  const pages: PageItem[] = [];
-  const firstPage = 1;
-  const lastPage = total;
-  const start = Math.max(firstPage, current - siblingCount);
-  const end = Math.min(lastPage, current + siblingCount);
+  const pages: PageItem[] = []
+  const firstPage = 1
+  const lastPage = total
+  const start = Math.max(firstPage, current - siblingCount)
+  const end = Math.min(lastPage, current + siblingCount)
 
-  pages.push(firstPage);
+  pages.push(firstPage)
 
   if (start > firstPage + 1) {
-    pages.push('ellipsis');
+    pages.push('ellipsis')
   }
 
   for (let page = start; page <= end; page++) {
     if (page !== firstPage && page !== lastPage) {
-      pages.push(page);
+      pages.push(page)
     }
   }
 
   if (end < lastPage - 1) {
-    pages.push('ellipsis');
+    pages.push('ellipsis')
   }
 
   if (lastPage !== firstPage) {
-    pages.push(lastPage);
+    pages.push(lastPage)
   }
 
-  return Array.from(new Set(pages));
-};
+  return Array.from(new Set(pages))
+}
 
 export function Pagination({ current, total, onChange }: PaginationProps) {
-  const t = useTranslations('bookings.pagination');
-  const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.matchMedia('(max-width: 640px)').matches : false));
+  const t = useTranslations('bookings.pagination')
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 640px)').matches : false
+  )
 
   useEffect(() => {
-    const media = window.matchMedia('(max-width: 640px)');
-    const handler = (event: MediaQueryListEvent) => setIsMobile(event.matches);
-    media.addEventListener('change', handler);
-    return () => media.removeEventListener('change', handler);
-  }, []);
+    const media = window.matchMedia('(max-width: 640px)')
+    const handler = (event: MediaQueryListEvent) => setIsMobile(event.matches)
+    media.addEventListener('change', handler)
+    return () => media.removeEventListener('change', handler)
+  }, [])
 
-  const siblingCount = isMobile ? 0 : 1;
-  const pages = useMemo(() => buildPages(current, total, siblingCount), [current, total, siblingCount]);
+  const siblingCount = isMobile ? 0 : 1
+  const pages = useMemo(
+    () => buildPages(current, total, siblingCount),
+    [current, total, siblingCount]
+  )
 
-  if (total <= 1) return null;
+  if (total <= 1) return null
 
   const goToPage = (page: number) => {
-    if (page === current || page < 1 || page > total) return;
-    onChange(page);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+    if (page === current || page < 1 || page > total) return
+    onChange(page)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   const buttonClass = (active = false) =>
     cn(
       'inline-flex items-center justify-center rounded-md border px-3 py-2 text-sm font-medium transition-colors',
       'border-border bg-background text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-      active && 'border-primary bg-primary text-primary-foreground hover:bg-primary/90',
-    );
+      active && 'border-primary bg-primary text-primary-foreground hover:bg-primary/90'
+    )
 
   return (
     <div className="text-foreground flex justify-center text-base leading-relaxed">
@@ -117,7 +122,7 @@ export function Pagination({ current, total, onChange }: PaginationProps) {
                   {page}
                 </button>
               </li>
-            ),
+            )
           )}
         </ul>
 
@@ -143,5 +148,5 @@ export function Pagination({ current, total, onChange }: PaginationProps) {
         </Button>
       </nav>
     </div>
-  );
+  )
 }

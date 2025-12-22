@@ -1,40 +1,40 @@
-'use client';
+'use client'
 
-import React from 'react';
-import { TbAlignJustified, TbMessageCirclePlus } from 'react-icons/tb';
-import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
-import Image from 'next/image';
-import { useAuth } from '../../contexts/authContext';
-import { UserMenu } from './UserMenu';
-import { AuthButtons } from './AuthButtons';
-import { SearchPreviewWidget } from '../SearchWidget/SearchPreviewWidget';
-import { Button } from '@/components/ui/button';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { useMediaQuery } from '../../hooks/useMediaQuery';
+import React from 'react'
+import { TbAlignJustified, TbMessageCirclePlus } from 'react-icons/tb'
+import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
+import Image from 'next/image'
+import { useAuth } from '../../contexts/authContext'
+import { UserMenu } from './UserMenu'
+import { AuthButtons } from './AuthButtons'
+import { SearchPreviewWidget } from '../SearchWidget/SearchPreviewWidget'
+import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 
 interface TopBarProps {
   /** Title to display in the center */
-  title?: string;
+  title?: string
   /** Handler for sidebar toggle */
-  onMenuToggle: () => void;
+  onMenuToggle: () => void
   /** Handler for new chat action */
-  onNewChat?: () => void;
+  onNewChat?: () => void
 }
 
 export const TopBar: React.FC<TopBarProps> = ({ title, onMenuToggle, onNewChat }) => {
-  const t = useTranslations();
-  const router = useRouter();
-  const { user, loading } = useAuth();
-  const isMobile = useMediaQuery('(max-width: 639px)');
+  const t = useTranslations()
+  const router = useRouter()
+  const { user, loading } = useAuth()
+  const isMobile = useMediaQuery('(max-width: 639px)')
 
   const handleNewChat = () => {
     if (onNewChat) {
-      onNewChat();
+      onNewChat()
     } else {
-      router.push('/');
+      router.push('/')
     }
-  };
+  }
 
   return (
     <TooltipProvider>
@@ -50,7 +50,13 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onMenuToggle, onNewChat }
                   onClick={onMenuToggle}
                   className="text-foreground cursor-pointer rounded-full bg-transparent p-0 hover:bg-transparent"
                 >
-                  <Image src="/assets/Xvago-X.svg" alt="Xvago Logo" width={50} height={50} className="block" />
+                  <Image
+                    src="/assets/Xvago-X.svg"
+                    alt="Xvago Logo"
+                    width={50}
+                    height={50}
+                    className="block"
+                  />
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="bottom">{t('sidebar.openMenu')}</TooltipContent>
@@ -77,7 +83,11 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onMenuToggle, onNewChat }
             <div className="bg-card border-border flex items-center gap-1 rounded-full border p-1 shadow-sm">
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button variant="secondary" onClick={onMenuToggle} className="text-foreground h-8 w-8 rounded-full bg-transparent p-0">
+                  <Button
+                    variant="secondary"
+                    onClick={onMenuToggle}
+                    className="text-foreground h-8 w-8 rounded-full bg-transparent p-0"
+                  >
                     <TbAlignJustified className="size-5.25" strokeWidth={1.5} />
                   </Button>
                 </TooltipTrigger>
@@ -118,7 +128,12 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onMenuToggle, onNewChat }
           {isMobile && (
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button variant="secondary" size="icon" onClick={handleNewChat} className="ml-auto rounded-full bg-transparent">
+                <Button
+                  variant="secondary"
+                  size="icon"
+                  onClick={handleNewChat}
+                  className="ml-auto rounded-full bg-transparent"
+                >
                   <TbMessageCirclePlus className="size-5.25" strokeWidth={1.5} />
                 </Button>
               </TooltipTrigger>
@@ -145,5 +160,5 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onMenuToggle, onNewChat }
         </div>
       </header>
     </TooltipProvider>
-  );
-};
+  )
+}

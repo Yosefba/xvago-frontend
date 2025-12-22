@@ -1,8 +1,8 @@
-'use client';
+'use client'
 
-import { ChatProvider } from '@/contexts/ChatContext';
-import { SearchProvider } from '@/contexts/SearchContext';
-import { FavoritesProvider } from '@/contexts/FavoritesContext';
+import { ChatProvider } from '@/contexts/ChatContext'
+import { SearchProvider } from '@/contexts/SearchContext'
+import { FavoritesProvider } from '@/contexts/FavoritesContext'
 
 /**
  * Feature-specific providers for the main layout routes
@@ -21,5 +21,5 @@ export default function MainLayoutProviders({ children }: { children: React.Reac
         <FavoritesProvider>{children}</FavoritesProvider>
       </SearchProvider>
     </ChatProvider>
-  );
+  )
 }

@@ -1,34 +1,37 @@
-'use client';
+'use client'
 
-import { memo, useState, useEffect } from 'react';
-import { useTranslations } from 'next-intl';
-import { Search } from 'lucide-react';
-import { Input } from '@/components/ui/input';
-import { HotelFilters } from '@/types/searchResultDto';
+import { memo, useState, useEffect } from 'react'
+import { useTranslations } from 'next-intl'
+import { Search } from 'lucide-react'
+import { Input } from '@/components/ui/input'
+import { HotelFilters } from '@/types/searchResultDto'
 
 interface HotelNameFilterProps {
-  filters: HotelFilters;
-  onFilterChange: (key: keyof HotelFilters, value: string) => void;
+  filters: HotelFilters
+  onFilterChange: (key: keyof HotelFilters, value: string) => void
 }
 
-export const HotelNameFilter = memo(function HotelNameFilter({ filters, onFilterChange }: HotelNameFilterProps) {
-  const t = useTranslations('filters');
-  const [localValue, setLocalValue] = useState(filters.hotelName || '');
+export const HotelNameFilter = memo(function HotelNameFilter({
+  filters,
+  onFilterChange,
+}: HotelNameFilterProps) {
+  const t = useTranslations('filters')
+  const [localValue, setLocalValue] = useState(filters.hotelName || '')
 
   // Debounce filter changes
   useEffect(() => {
     const timer = setTimeout(() => {
       if (localValue !== filters.hotelName) {
-        onFilterChange('hotelName', localValue);
+        onFilterChange('hotelName', localValue)
       }
-    }, 500);
+    }, 500)
 
-    return () => clearTimeout(timer);
-  }, [localValue, filters.hotelName, onFilterChange]);
+    return () => clearTimeout(timer)
+  }, [localValue, filters.hotelName, onFilterChange])
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setLocalValue(event.target.value);
-  };
+    setLocalValue(event.target.value)
+  }
 
   return (
     <div>
@@ -36,8 +39,14 @@ export const HotelNameFilter = memo(function HotelNameFilter({ filters, onFilter
 
       <div className="relative">
         <Search className="text-foreground/60 absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2" />
-        <Input type="text" placeholder={t('hotelName.placeholder')} value={localValue} onChange={handleChange} className="pl-10" />
+        <Input
+          type="text"
+          placeholder={t('hotelName.placeholder')}
+          value={localValue}
+          onChange={handleChange}
+          className="pl-10"
+        />
       </div>
     </div>
-  );
-});
+  )
+})

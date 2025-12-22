@@ -1,8 +1,8 @@
-import SidebarStateWrapper from './SidebarStateWrapper';
+import SidebarStateWrapper from './SidebarStateWrapper'
 
 interface MainLayoutProps {
-  children: React.ReactNode;
-  hotel: React.ReactNode;
+  children: React.ReactNode
+  hotel: React.ReactNode
 }
 
 /**
@@ -16,5 +16,5 @@ export default function MainLayout({ children, hotel }: MainLayoutProps) {
       {children}
       {hotel}
     </SidebarStateWrapper>
-  );
+  )
 }

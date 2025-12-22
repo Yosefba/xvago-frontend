@@ -1,43 +1,48 @@
-'use client';
+'use client'
 
-import React from 'react';
-import { Hotel, MapPin } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { SearchOption } from './types';
-import { cn } from '@/lib/utils';
+import React from 'react'
+import { Hotel, MapPin } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { SearchOption } from './types'
+import { cn } from '@/lib/utils'
 
 interface SearchResultItemProps {
-  option: SearchOption;
-  onClick?: () => void;
-  isRecent?: boolean;
+  option: SearchOption
+  onClick?: () => void
+  isRecent?: boolean
 }
 
 export const SearchResultItem: React.FC<SearchResultItemProps> = ({ option, onClick }) => {
-  const isHotel = option.type === 'hotel';
+  const isHotel = option.type === 'hotel'
 
   return (
     <div
       onClick={onClick}
       className={cn(
-        'flex items-start gap-3 p-1 rounded-lg cursor-pointer',
+        'flex cursor-pointer items-start gap-3 rounded-lg p-1',
         'transition-colors duration-150',
-        'hover:bg-accent active:bg-accent/80',
+        'hover:bg-accent active:bg-accent/80'
       )}
     >
       {/* Icon Container */}
-      <div className={cn('flex items-center justify-center w-12 h-12 rounded-lg flex-shrink-0', 'bg-primary/10 text-primary')}>
-        {isHotel ? <Hotel className="w-4 h-4" /> : <MapPin className="w-4 h-4" />}
+      <div
+        className={cn(
+          'flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg',
+          'bg-primary/10 text-primary'
+        )}
+      >
+        {isHotel ? <Hotel className="h-4 w-4" /> : <MapPin className="h-4 w-4" />}
       </div>
 
       {/* Content */}
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-foreground truncate">{option.name}</p>
+      <div className="min-w-0 flex-1">
+        <p className="text-foreground truncate text-sm font-medium">{option.name}</p>
 
-        <div className="flex items-center gap-1.5 mt-1">
+        <div className="mt-1 flex items-center gap-1.5">
           {isHotel ? (
             <>
-              <MapPin className="w-3.5 h-3.5" />
-              <span className="text-xs text-muted-foreground">{option.regionName || 'Hotel'}</span>
+              <MapPin className="h-3.5 w-3.5" />
+              <span className="text-muted-foreground text-xs">{option.regionName || 'Hotel'}</span>
             </>
           ) : (
             option.country_name && (
@@ -49,5 +54,5 @@ export const SearchResultItem: React.FC<SearchResultItemProps> = ({ option, onCl
         </div>
       </div>
     </div>
-  );
-};
+  )
+}

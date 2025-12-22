@@ -1,6 +1,6 @@
 // hooks/useBookingMutations.ts
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { cancelBooking, CancelBookingResponse } from '../lib/api/bookings';
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { cancelBooking, CancelBookingResponse } from '../lib/api/bookings'
 
 /**
  * React Query mutation hook for cancelling a booking
@@ -14,7 +14,7 @@ import { cancelBooking, CancelBookingResponse } from '../lib/api/bookings';
  * @returns Mutation object with mutate function and state
  */
 export function useCancelBooking() {
-  const queryClient = useQueryClient();
+  const queryClient = useQueryClient()
 
   return useMutation<CancelBookingResponse, Error, string>({
     mutationFn: (bookingReference: string) => cancelBooking(bookingReference),
@@ -22,12 +22,12 @@ export function useCancelBooking() {
     // Automatically invalidate bookings cache after successful cancellation
     onSuccess: () => {
       // Invalidate all bookings queries to refetch fresh data
-      queryClient.invalidateQueries({ queryKey: ['bookings'] });
+      queryClient.invalidateQueries({ queryKey: ['bookings'] })
     },
 
     // Optional: Add retry logic for network errors
     retry: 1,
-  });
+  })
 }
 
 /**

@@ -1,13 +1,13 @@
-'use client';
+'use client'
 
-import React, { useEffect, useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
-import Map, { Marker } from 'react-map-gl/mapbox';
-import 'mapbox-gl/dist/mapbox-gl.css';
-import { MapPin } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import React, { useEffect, useMemo, useState } from 'react'
+import { useTranslations } from 'next-intl'
+import Map, { Marker } from 'react-map-gl/mapbox'
+import 'mapbox-gl/dist/mapbox-gl.css'
+import { MapPin } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import {
   Drawer,
   DrawerContent,
@@ -17,32 +17,34 @@ import {
   DrawerOverlay,
   DrawerPortal,
   DrawerClose,
-} from '@/components/ui/drawer';
-import { ScrollArea } from '@/components/ui/scroll-area';
+} from '@/components/ui/drawer'
+import { ScrollArea } from '@/components/ui/scroll-area'
 
-const MAPBOX_API_KEY = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
-const MAX_VISIBLE_POIS = 5;
+const MAPBOX_API_KEY = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN
+const MAX_VISIBLE_POIS = 5
 
 type PoiItem = {
-  name: string;
-  distance: number;
-};
+  name: string
+  distance: number
+}
 
 interface HotelMapPreviewProps {
-  coordinates: [number, number]; // [lng, lat]
-  hotelName: string;
-  pointsOfInterest?: Record<string, PoiItem[]>;
+  coordinates: [number, number] // [lng, lat]
+  hotelName: string
+  pointsOfInterest?: Record<string, PoiItem[]>
 }
 
 const formatDistance = (distance: number) => {
-  return distance >= 1000 ? `${(distance / 1000).toFixed(1)} km` : `${distance} m`;
-};
+  return distance >= 1000 ? `${(distance / 1000).toFixed(1)} km` : `${distance} m`
+}
 
 const PoiList: React.FC<{ pois: Record<string, PoiItem[]> }> = ({ pois }) => (
   <div className="flex flex-col gap-3">
     {Object.entries(pois).map(([category, items]) => (
       <div key={category} className="space-y-1.5">
-        <p className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">{category}</p>
+        <p className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
+          {category}
+        </p>
         <div className="flex flex-col gap-2">
           {items.map((poi, index) => (
             <div key={`${category}-${index}`} className="flex items-center justify-between gap-2">
@@ -50,58 +52,67 @@ const PoiList: React.FC<{ pois: Record<string, PoiItem[]> }> = ({ pois }) => (
                 <MapPin className="text-muted-foreground h-4 w-4" />
                 <span className="text-foreground truncate text-sm">{poi.name}</span>
               </div>
-              <span className="text-muted-foreground text-xs font-medium">{formatDistance(poi.distance)}</span>
+              <span className="text-muted-foreground text-xs font-medium">
+                {formatDistance(poi.distance)}
+              </span>
             </div>
           ))}
         </div>
       </div>
     ))}
   </div>
-);
+)
 
-const HotelMapPreview: React.FC<HotelMapPreviewProps> = ({ coordinates, hotelName, pointsOfInterest }) => {
-  const t = useTranslations('hotel.map');
-  const [poiDialogOpen, setPoiDialogOpen] = useState(false);
-  const [poiDrawerOpen, setPoiDrawerOpen] = useState(false);
-  const [mapDialogOpen, setMapDialogOpen] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-  const [lng, lat] = coordinates;
+const HotelMapPreview: React.FC<HotelMapPreviewProps> = ({
+  coordinates,
+  hotelName,
+  pointsOfInterest,
+}) => {
+  const t = useTranslations('hotel.map')
+  const [poiDialogOpen, setPoiDialogOpen] = useState(false)
+  const [poiDrawerOpen, setPoiDrawerOpen] = useState(false)
+  const [mapDialogOpen, setMapDialogOpen] = useState(false)
+  const [isMobile, setIsMobile] = useState(false)
+  const [lng, lat] = coordinates
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia('(max-width: 768px)');
-    const updateMatch = () => setIsMobile(mediaQuery.matches);
-    updateMatch();
-    mediaQuery.addEventListener('change', updateMatch);
-    return () => mediaQuery.removeEventListener('change', updateMatch);
-  }, []);
+    const mediaQuery = window.matchMedia('(max-width: 768px)')
+    const updateMatch = () => setIsMobile(mediaQuery.matches)
+    updateMatch()
+    mediaQuery.addEventListener('change', updateMatch)
+    return () => mediaQuery.removeEventListener('change', updateMatch)
+  }, [])
 
   const totalPois = useMemo(
-    () => (pointsOfInterest ? Object.values(pointsOfInterest).reduce((acc, pois) => acc + pois.length, 0) : 0),
-    [pointsOfInterest],
-  );
-  const needsSeeAll = totalPois > MAX_VISIBLE_POIS;
-  const hasPois = totalPois > 0;
+    () =>
+      pointsOfInterest
+        ? Object.values(pointsOfInterest).reduce((acc, pois) => acc + pois.length, 0)
+        : 0,
+    [pointsOfInterest]
+  )
+  const needsSeeAll = totalPois > MAX_VISIBLE_POIS
+  const hasPois = totalPois > 0
 
   const limitedPois = useMemo(() => {
-    if (!pointsOfInterest) return {};
-    const limited: Record<string, PoiItem[]> = {};
-    let count = 0;
+    if (!pointsOfInterest) return {}
+    const limited: Record<string, PoiItem[]> = {}
+    let count = 0
     for (const [category, pois] of Object.entries(pointsOfInterest)) {
-      if (count >= MAX_VISIBLE_POIS) break;
-      const remaining = MAX_VISIBLE_POIS - count;
-      limited[category] = pois.slice(0, remaining);
-      count += limited[category].length;
+      if (count >= MAX_VISIBLE_POIS) break
+      const remaining = MAX_VISIBLE_POIS - count
+      limited[category] = pois.slice(0, remaining)
+      count += limited[category].length
     }
-    return limited;
-  }, [pointsOfInterest]);
+    return limited
+  }, [pointsOfInterest])
 
   const handleSeeAllClick = () => {
     if (isMobile) {
-      setPoiDrawerOpen(true);
+      setPoiDrawerOpen(true)
     } else {
-      setPoiDialogOpen(true);
+      setPoiDialogOpen(true)
     }
-  };
+  }
 
   return (
     <>
@@ -117,7 +128,11 @@ const HotelMapPreview: React.FC<HotelMapPreviewProps> = ({ coordinates, hotelNam
               <p className="text-muted-foreground text-sm">{t('nearby', { hotel: hotelName })}</p>
               <PoiList pois={limitedPois} />
               {needsSeeAll && (
-                <Button variant="ghost" className="justify-start px-0 text-sm font-semibold" onClick={handleSeeAllClick}>
+                <Button
+                  variant="ghost"
+                  className="justify-start px-0 text-sm font-semibold"
+                  onClick={handleSeeAllClick}
+                >
                   {t('seeAll', { count: totalPois })}
                 </Button>
               )}
@@ -159,7 +174,9 @@ const HotelMapPreview: React.FC<HotelMapPreviewProps> = ({ coordinates, hotelNam
           <DialogHeader>
             <DialogTitle>{t('allPois')}</DialogTitle>
           </DialogHeader>
-          <ScrollArea className="max-h-[60vh] pr-4">{pointsOfInterest && <PoiList pois={pointsOfInterest} />}</ScrollArea>
+          <ScrollArea className="max-h-[60vh] pr-4">
+            {pointsOfInterest && <PoiList pois={pointsOfInterest} />}
+          </ScrollArea>
         </DialogContent>
       </Dialog>
 
@@ -173,7 +190,9 @@ const HotelMapPreview: React.FC<HotelMapPreviewProps> = ({ coordinates, hotelNam
               <DrawerDescription>{t('drawerDescription', { hotel: hotelName })}</DrawerDescription>
             </DrawerHeader>
             <div className="px-4 pb-6">
-              <ScrollArea className="max-h-[60vh]">{pointsOfInterest && <PoiList pois={pointsOfInterest} />}</ScrollArea>
+              <ScrollArea className="max-h-[60vh]">
+                {pointsOfInterest && <PoiList pois={pointsOfInterest} />}
+              </ScrollArea>
               <DrawerClose asChild>
                 <Button variant="secondary" className="mt-4 w-full">
                   {t('close')}
@@ -209,7 +228,7 @@ const HotelMapPreview: React.FC<HotelMapPreviewProps> = ({ coordinates, hotelNam
         </DialogContent>
       </Dialog>
     </>
-  );
-};
+  )
+}
 
-export default HotelMapPreview;
+export default HotelMapPreview

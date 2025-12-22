@@ -1,40 +1,44 @@
-'use client';
+'use client'
 
-import React, { useState } from 'react';
-import { ExpressCheckoutElement, useStripe, useElements } from '@stripe/react-stripe-js';
-import { CustomerDetails } from '../hooks';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Separator } from '@/components/ui/separator';
-import { useTranslations } from 'next-intl';
+import React, { useState } from 'react'
+import { ExpressCheckoutElement, useStripe, useElements } from '@stripe/react-stripe-js'
+import { CustomerDetails } from '../hooks'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Separator } from '@/components/ui/separator'
+import { useTranslations } from 'next-intl'
 
 interface ExpressCheckoutProps {
-  customerDetails: CustomerDetails;
-  bookingReference: string;
-  onPaymentSuccess: (bookingReference: string) => void;
+  customerDetails: CustomerDetails
+  bookingReference: string
+  onPaymentSuccess: (bookingReference: string) => void
 }
 
 /**
  * Component for Express Checkout (Apple Pay, Google Pay, etc.)
  */
-export const ExpressCheckout: React.FC<ExpressCheckoutProps> = ({ customerDetails, bookingReference, onPaymentSuccess }) => {
-  const stripe = useStripe();
-  const elements = useElements();
-  const t = useTranslations('payment.expressCheckout');
-  const [error, setError] = useState<string | null>(null);
-  const [isExpressCheckoutReady, setIsExpressCheckoutReady] = useState(false);
+export const ExpressCheckout: React.FC<ExpressCheckoutProps> = ({
+  customerDetails,
+  bookingReference,
+  onPaymentSuccess,
+}) => {
+  const stripe = useStripe()
+  const elements = useElements()
+  const t = useTranslations('payment.expressCheckout')
+  const [error, setError] = useState<string | null>(null)
+  const [isExpressCheckoutReady, setIsExpressCheckoutReady] = useState(false)
 
   const handleConfirm = async () => {
     if (!stripe || !elements) {
-      return;
+      return
     }
 
     try {
-      console.log('[ExpressCheckout] Confirming express payment...');
+      console.log('[ExpressCheckout] Confirming express payment...')
 
-      const { error: submitError } = await elements.submit();
+      const { error: submitError } = await elements.submit()
       if (submitError) {
-        setError(submitError.message || t('error.generic'));
-        return;
+        setError(submitError.message || t('error.generic'))
+        return
       }
 
       const { error: confirmError } = await stripe.confirmPayment({
@@ -50,24 +54,24 @@ export const ExpressCheckout: React.FC<ExpressCheckoutProps> = ({ customerDetail
           },
         },
         redirect: 'if_required',
-      });
+      })
 
       if (confirmError) {
-        setError(confirmError.message || t('error.generic'));
+        setError(confirmError.message || t('error.generic'))
       } else {
         // Payment successful
-        onPaymentSuccess(bookingReference);
+        onPaymentSuccess(bookingReference)
       }
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : t('error.generic');
-      setError(errorMessage);
+      const errorMessage = err instanceof Error ? err.message : t('error.generic')
+      setError(errorMessage)
     }
-  };
+  }
 
   const handleReady = (event: { availablePaymentMethods?: unknown }) => {
     // Express checkout element is ready and available
-    setIsExpressCheckoutReady(!!event.availablePaymentMethods);
-  };
+    setIsExpressCheckoutReady(!!event.availablePaymentMethods)
+  }
 
   return (
     <>
@@ -97,5 +101,5 @@ export const ExpressCheckout: React.FC<ExpressCheckoutProps> = ({ customerDetail
         </div>
       )}
     </>
-  );
-};
+  )
+}

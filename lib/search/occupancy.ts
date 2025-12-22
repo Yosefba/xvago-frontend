@@ -3,9 +3,9 @@
  * Handles room and guest configuration parsing/serialization
  */
 
-import type { RoomOccupancyConfig } from '@/types/general';
+import type { RoomOccupancyConfig } from '@/types/general'
 
-export const DEFAULT_OCCUPANCY: RoomOccupancyConfig = [{ adults: 2, children: [] }];
+export const DEFAULT_OCCUPANCY: RoomOccupancyConfig = [{ adults: 2, children: [] }]
 
 /**
  * Parse occupancy string from URL format
@@ -15,14 +15,14 @@ export const DEFAULT_OCCUPANCY: RoomOccupancyConfig = [{ adults: 2, children: []
  * - Child ages separated by .
  */
 export const parseOccupancy = (raw: string | null | undefined): RoomOccupancyConfig | null => {
-  if (!raw) return null;
+  if (!raw) return null
 
   const rooms = raw
     .split('|')
     .map(room => {
-      const [adultsPart, childrenPart] = room.split('-');
-      const adults = Number.parseInt(adultsPart, 10);
-      if (!Number.isFinite(adults) || adults <= 0) return null;
+      const [adultsPart, childrenPart] = room.split('-')
+      const adults = Number.parseInt(adultsPart, 10)
+      if (!Number.isFinite(adults) || adults <= 0) return null
 
       const children = childrenPart?.length
         ? childrenPart
@@ -30,14 +30,14 @@ export const parseOccupancy = (raw: string | null | undefined): RoomOccupancyCon
             .filter(Boolean)
             .map(age => Number.parseInt(age, 10))
             .filter(Number.isFinite)
-        : [];
+        : []
 
-      return { adults, children };
+      return { adults, children }
     })
-    .filter((room): room is NonNullable<typeof room> => Boolean(room));
+    .filter((room): room is NonNullable<typeof room> => Boolean(room))
 
-  return rooms.length > 0 ? rooms : null;
-};
+  return rooms.length > 0 ? rooms : null
+}
 
 /**
  * Serialize occupancy config to URL format
@@ -45,49 +45,49 @@ export const parseOccupancy = (raw: string | null | undefined): RoomOccupancyCon
 export const serializeOccupancy = (config: RoomOccupancyConfig): string =>
   config
     .map(room => {
-      const childrenPart = room.children?.length ? room.children.join('.') : '';
-      return childrenPart ? `${room.adults}-${childrenPart}` : `${room.adults}`;
+      const childrenPart = room.children?.length ? room.children.join('.') : ''
+      return childrenPart ? `${room.adults}-${childrenPart}` : `${room.adults}`
     })
-    .join('|');
+    .join('|')
 
 /**
  * Get total number of guests from occupancy config
  */
 export const getTotalGuests = (config: RoomOccupancyConfig): number =>
-  config.reduce((sum, room) => sum + room.adults + room.children.length, 0);
+  config.reduce((sum, room) => sum + room.adults + room.children.length, 0)
 
 /**
  * Get total number of adults from occupancy config
  */
 export const getTotalAdults = (config: RoomOccupancyConfig): number =>
-  config.reduce((sum, room) => sum + room.adults, 0);
+  config.reduce((sum, room) => sum + room.adults, 0)
 
 /**
  * Get total number of children from occupancy config
  */
 export const getTotalChildren = (config: RoomOccupancyConfig): number =>
-  config.reduce((sum, room) => sum + room.children.length, 0);
+  config.reduce((sum, room) => sum + room.children.length, 0)
 
 /**
  * Format occupancy for display
  */
 export const formatOccupancyDisplay = (
   config: RoomOccupancyConfig,
-  style: 'short' | 'long' = 'long',
+  style: 'short' | 'long' = 'long'
 ): string => {
-  const totalGuests = getTotalGuests(config);
+  const totalGuests = getTotalGuests(config)
 
   if (style === 'short') {
-    return `${config.length}R, ${totalGuests}G`;
+    return `${config.length}R, ${totalGuests}G`
   }
 
-  const roomText = config.length === 1 ? 'room' : 'rooms';
-  const guestText = totalGuests === 1 ? 'guest' : 'guests';
-  return `${config.length} ${roomText}, ${totalGuests} ${guestText}`;
-};
+  const roomText = config.length === 1 ? 'room' : 'rooms'
+  const guestText = totalGuests === 1 ? 'guest' : 'guests'
+  return `${config.length} ${roomText}, ${totalGuests} ${guestText}`
+}
 
 /**
  * Create a deep copy of occupancy config to avoid mutation issues
  */
 export const cloneOccupancy = (config: RoomOccupancyConfig): RoomOccupancyConfig =>
-  config.map(room => ({ adults: room.adults, children: [...room.children] }));
+  config.map(room => ({ adults: room.adults, children: [...room.children] }))

@@ -3,9 +3,11 @@
 ## ✅ Completed (Steps 3 & 4)
 
 ### Step 3: Port useHotelsDialog Hook ✅
+
 **File:** `next-app/hooks/useHotelsDialog.ts`
 
 **Features Implemented:**
+
 - ✅ State management for dialog navigation
 - ✅ Pagination and infinite scroll support
 - ✅ Filter application with debouncing
@@ -14,6 +16,7 @@
 - ✅ Integration with existing `useFilters` hook (already ported)
 
 **Key Functions:**
+
 - `openDialog()` - Opens hotel list dialog
 - `closeDialog()` - Closes dialog and returns to chat
 - `navigateToHotelDetail(hotelId)` - Navigate to hotel detail view
@@ -23,6 +26,7 @@
 - `loadMoreHotels()` - Infinite scroll pagination
 
 **State Provided:**
+
 - `open` - Dialog open state
 - `viewState` - Current view: 'list' | 'detail' | 'payment'
 - `allHotels` - Array of hotels
@@ -34,12 +38,15 @@
 - `activeFilterCount` - Number of active filters
 
 ### Step 4: Integrate into DialogButton ✅
+
 **Files Modified:**
+
 - `next-app/components/DialogButton/DialogButton.tsx`
 - `next-app/components/DialogButton/HotelList.tsx`
 - `next-app/components/HotelsList/VirtualHotelList.tsx`
 
 **Features Implemented:**
+
 - ✅ Integrated `useHotelsDialog` hook for complete state management
 - ✅ Added view switching based on URL state (list/detail/payment)
 - ✅ Dynamic header with back button for detail/payment views
@@ -49,6 +56,7 @@
 - ✅ Placeholder views for detail and payment (ready for component integration)
 
 **Navigation Flow:**
+
 ```
 Chat Message (DialogButton)
   ↓ (click "View Hotels")
@@ -62,6 +70,7 @@ Booking Confirmation
 ```
 
 **URL Structure:**
+
 ```
 /{locale}/chats/{chatId}                           → Chat view
 /{locale}/chats/{chatId}/{messageId}/hotels        → Hotel list
@@ -74,10 +83,12 @@ Booking Confirmation
 ### What's Needed:
 
 #### 5.1 Port PaymentForm Component
+
 **Source:** `src/components/PaymentForm.tsx`
 **Target:** `next-app/components/PaymentForm/PaymentForm.tsx`
 
 **Requirements:**
+
 - Port PaymentForm component from React app
 - Adapt for Next.js (remove react-router, use next/navigation)
 - Integrate Stripe payment elements
@@ -85,6 +96,7 @@ Booking Confirmation
 - Success/error handling
 
 **Key Features to Port:**
+
 - Customer information form
 - Payment method selection (Stripe Elements)
 - Booking summary
@@ -93,40 +105,52 @@ Booking Confirmation
 - Create booking API call
 
 #### 5.2 Integrate PaymentForm into DialogButton
+
 **File:** `next-app/components/DialogButton/DialogButton.tsx`
 
 **Current Placeholder:**
+
 ```tsx
-{/* Payment View - Placeholder until PaymentForm is ported */}
-{viewState === 'payment' && (
-  <Box>
-    <Typography>Payment View Placeholder</Typography>
-  </Box>
-)}
+{
+  /* Payment View - Placeholder until PaymentForm is ported */
+}
+{
+  viewState === 'payment' && (
+    <Box>
+      <Typography>Payment View Placeholder</Typography>
+    </Box>
+  )
+}
 ```
 
 **Replace with:**
+
 ```tsx
-{viewState === 'payment' && (
-  <PaymentForm
-    rateHash={rateHashFromUrl}
-    hotelId={hotelId}
-    checkIn={metadata.check_in}
-    checkOut={metadata.check_out}
-    guests={metadata.guests}
-    onBack={goBackFromPayment}
-    onSuccess={handlePaymentSuccess}
-  />
-)}
+{
+  viewState === 'payment' && (
+    <PaymentForm
+      rateHash={rateHashFromUrl}
+      hotelId={hotelId}
+      checkIn={metadata.check_in}
+      checkOut={metadata.check_out}
+      guests={metadata.guests}
+      onBack={goBackFromPayment}
+      onSuccess={handlePaymentSuccess}
+    />
+  )
+}
 ```
 
 #### 5.3 Handle Payment Success
+
 - Navigate to booking confirmation page
 - Show success message
 - Close dialog
 
 #### 5.4 API Integration Required
+
 Check if these are already ported to `next-app/lib/api/`:
+
 - ✅ `prebook` - For payment preparation
 - ✅ `createBooking` - For completing the booking
 - Already available in `next-app/lib/api/bookings.ts`
@@ -134,9 +158,11 @@ Check if these are already ported to `next-app/lib/api/`:
 ## 🔮 Future Enhancements (Hotel Detail View)
 
 ### Components Still to Port for Full Hotel Detail View:
+
 **Source:** `src/components/HotelPage/`
 
 #### Required Components:
+
 1. **RoomAvailability** - Shows available rooms with rates
    - RoomCard components
    - Rate selection
@@ -161,16 +187,20 @@ Check if these are already ported to `next-app/lib/api/`:
    - Navigates to payment
 
 **Current Placeholder:**
+
 ```tsx
-{viewState === 'detail' && hotelId && (
-  <Box>
-    <Typography>Hotel Detail View Placeholder</Typography>
-    <Typography>Hotel ID: {hotelId}</Typography>
-  </Box>
-)}
+{
+  viewState === 'detail' && hotelId && (
+    <Box>
+      <Typography>Hotel Detail View Placeholder</Typography>
+      <Typography>Hotel ID: {hotelId}</Typography>
+    </Box>
+  )
+}
 ```
 
 **Some components already ported:**
+
 - ✅ ImageGallery
 - ✅ HotelPageHeader
 - ✅ HotelDescription
@@ -198,11 +228,13 @@ Once PaymentForm is ported:
 ## 🎯 Next Steps
 
 ### Immediate Priority:
+
 1. **Port PaymentForm component** from `src/components/PaymentForm.tsx`
 2. **Integrate PaymentForm** into DialogButton payment view
 3. **Test complete booking flow** end-to-end
 
 ### After PaymentForm:
+
 4. Port HotelPage detail view components (optional enhancement)
 5. Replace detail placeholder with full HotelPage component
 
@@ -224,10 +256,12 @@ Hotel Detail View (Optional)           ░░░░░░░░░░░░░�
 ## 🔗 Related Files
 
 ### Hooks
+
 - `next-app/hooks/useHotelsDialog.ts` ✅
 - `next-app/hooks/useFilters.ts` ✅
 
 ### Components
+
 - `next-app/components/DialogButton/DialogButton.tsx` ✅
 - `next-app/components/DialogButton/HotelList.tsx` ✅
 - `next-app/components/DialogButton/DetailedButton.tsx` ✅
@@ -237,8 +271,10 @@ Hotel Detail View (Optional)           ░░░░░░░░░░░░░�
 - `next-app/components/HotelFilters/MobileFilterDrawer.tsx` ✅
 
 ### API Layer
+
 - `next-app/lib/api/hotels.ts` ✅
 - `next-app/lib/api/bookings.ts` ✅
 
 ### To Port
+
 - `src/components/PaymentForm.tsx` → `next-app/components/PaymentForm/PaymentForm.tsx` ⏳

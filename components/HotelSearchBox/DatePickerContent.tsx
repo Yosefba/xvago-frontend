@@ -1,16 +1,16 @@
-'use client';
+'use client'
 
-import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
-import { useTranslations } from 'next-intl';
-import { Moon, ChevronLeft, ChevronRight } from 'lucide-react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react'
+import { useTranslations } from 'next-intl'
+import { Moon, ChevronLeft, ChevronRight } from 'lucide-react'
 
 interface DatePickerContentProps {
-  checkIn?: Date | null;
-  checkOut?: Date | null;
-  onDatesChange?: (checkIn: Date | null, checkOut: Date | null) => void;
-  showTabs?: boolean;
-  enableTouchGestures?: boolean;
-  compact?: boolean;
+  checkIn?: Date | null
+  checkOut?: Date | null
+  onDatesChange?: (checkIn: Date | null, checkOut: Date | null) => void
+  showTabs?: boolean
+  enableTouchGestures?: boolean
+  compact?: boolean
 }
 
 export const DatePickerContent: React.FC<DatePickerContentProps> = ({
@@ -18,151 +18,155 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
   checkOut: controlledCheckOut = null,
   onDatesChange,
 }) => {
-  const t = useTranslations('search.datePicker');
-  const [checkIn, setCheckIn] = useState<Date | null>(controlledCheckIn);
-  const [checkOut, setCheckOut] = useState<Date | null>(controlledCheckOut);
-  const [hoveredDate, setHoveredDate] = useState<Date | null>(null);
-  const [currentMonth, setCurrentMonth] = useState<Date>(new Date());
-  const [isMobile, setIsMobile] = useState<boolean>(false);
-  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const t = useTranslations('search.datePicker')
+  const [checkIn, setCheckIn] = useState<Date | null>(controlledCheckIn)
+  const [checkOut, setCheckOut] = useState<Date | null>(controlledCheckOut)
+  const [hoveredDate, setHoveredDate] = useState<Date | null>(null)
+  const [currentMonth, setCurrentMonth] = useState<Date>(new Date())
+  const [isMobile, setIsMobile] = useState<boolean>(false)
+  const scrollRef = useRef<HTMLDivElement | null>(null)
 
   const today = useMemo(() => {
-    const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    return d;
-  }, []);
+    const d = new Date()
+    d.setHours(0, 0, 0, 0)
+    return d
+  }, [])
 
   useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
+    const checkMobile = () => setIsMobile(window.innerWidth < 768)
+    checkMobile()
+    window.addEventListener('resize', checkMobile)
+    return () => window.removeEventListener('resize', checkMobile)
+  }, [])
 
   useEffect(() => {
     // Only update if value actually changed to avoid unnecessary updates
     if (checkIn !== controlledCheckIn) {
       requestAnimationFrame(() => {
-        setCheckIn(controlledCheckIn ?? null);
-      });
+        setCheckIn(controlledCheckIn ?? null)
+      })
     }
-  }, [controlledCheckIn, checkIn]);
+  }, [controlledCheckIn, checkIn])
 
   useEffect(() => {
     // Only update if value actually changed to avoid unnecessary updates
     if (checkOut !== controlledCheckOut) {
       requestAnimationFrame(() => {
-        setCheckOut(controlledCheckOut ?? null);
-      });
+        setCheckOut(controlledCheckOut ?? null)
+      })
     }
-  }, [controlledCheckOut, checkOut]);
+  }, [controlledCheckOut, checkOut])
 
   const emitChange = useCallback(
     (nextCheckIn: Date | null, nextCheckOut: Date | null) => {
-      onDatesChange?.(nextCheckIn, nextCheckOut);
+      onDatesChange?.(nextCheckIn, nextCheckOut)
     },
-    [onDatesChange],
-  );
+    [onDatesChange]
+  )
 
   const isSameDay = (d1: Date | null, d2: Date | null) => {
-    if (!d1 || !d2) return false;
-    return d1.getDate() === d2.getDate() && d1.getMonth() === d2.getMonth() && d1.getFullYear() === d2.getFullYear();
-  };
+    if (!d1 || !d2) return false
+    return (
+      d1.getDate() === d2.getDate() &&
+      d1.getMonth() === d2.getMonth() &&
+      d1.getFullYear() === d2.getFullYear()
+    )
+  }
 
   const isInRange = (date: Date | null) => {
-    if (!date || !checkIn || !checkOut) return false;
-    return date > checkIn && date < checkOut;
-  };
+    if (!date || !checkIn || !checkOut) return false
+    return date > checkIn && date < checkOut
+  }
 
   const isHoverPreview = (date: Date | null) => {
-    if (!date || !checkIn || checkOut || !hoveredDate) return false;
-    return date > checkIn && date <= hoveredDate;
-  };
+    if (!date || !checkIn || checkOut || !hoveredDate) return false
+    return date > checkIn && date <= hoveredDate
+  }
 
   const getDaysInMonth = (date: Date) => {
-    const year = date.getFullYear();
-    const month = date.getMonth();
-    const firstDay = new Date(year, month, 1);
-    const lastDay = new Date(year, month + 1, 0);
-    const daysInMonth = lastDay.getDate();
-    const startingDayOfWeek = firstDay.getDay();
+    const year = date.getFullYear()
+    const month = date.getMonth()
+    const firstDay = new Date(year, month, 1)
+    const lastDay = new Date(year, month + 1, 0)
+    const daysInMonth = lastDay.getDate()
+    const startingDayOfWeek = firstDay.getDay()
 
-    const days: Array<Date | null> = [];
+    const days: Array<Date | null> = []
     for (let i = 0; i < startingDayOfWeek; i++) {
-      days.push(null);
+      days.push(null)
     }
     for (let i = 1; i <= daysInMonth; i++) {
-      days.push(new Date(year, month, i));
+      days.push(new Date(year, month, i))
     }
-    return days;
-  };
+    return days
+  }
 
   const handleDateClick = (date: Date) => {
-    if (date < today) return;
+    if (date < today) return
 
-    let nextCheckIn = checkIn;
-    let nextCheckOut = checkOut;
+    let nextCheckIn = checkIn
+    let nextCheckOut = checkOut
 
     if (!checkIn || (checkIn && checkOut)) {
-      nextCheckIn = date;
-      nextCheckOut = null;
+      nextCheckIn = date
+      nextCheckOut = null
     } else if (date > checkIn) {
-      nextCheckOut = date;
+      nextCheckOut = date
     } else {
-      nextCheckIn = date;
-      nextCheckOut = null;
+      nextCheckIn = date
+      nextCheckOut = null
     }
 
-    setCheckIn(nextCheckIn);
-    setCheckOut(nextCheckOut);
-    setHoveredDate(null);
-    emitChange(nextCheckIn, nextCheckOut);
-  };
+    setCheckIn(nextCheckIn)
+    setCheckOut(nextCheckOut)
+    setHoveredDate(null)
+    emitChange(nextCheckIn, nextCheckOut)
+  }
 
   const formatDate = (date: Date | null) => {
-    if (!date) return 'Select';
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  };
+    if (!date) return 'Select'
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  }
 
   const formatMonthYear = (date: Date) => {
-    return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-  };
+    return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+  }
 
   const getWeekendRange = useCallback(
     (weeksFromNow: number = 0) => {
-      const base = new Date(today);
-      base.setDate(base.getDate() + weeksFromNow * 7);
-      const currentDay = base.getDay();
-      const daysUntilFriday = (5 - currentDay + 7) % 7;
-      const friday = new Date(base);
-      friday.setDate(base.getDate() + daysUntilFriday);
-      const sunday = new Date(friday);
-      sunday.setDate(friday.getDate() + 2);
-      return { start: friday, end: sunday };
+      const base = new Date(today)
+      base.setDate(base.getDate() + weeksFromNow * 7)
+      const currentDay = base.getDay()
+      const daysUntilFriday = (5 - currentDay + 7) % 7
+      const friday = new Date(base)
+      friday.setDate(base.getDate() + daysUntilFriday)
+      const sunday = new Date(friday)
+      sunday.setDate(friday.getDate() + 2)
+      return { start: friday, end: sunday }
     },
-    [today],
-  );
+    [today]
+  )
 
   const nextMonth = () => {
-    setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1));
-  };
+    setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1))
+  }
 
   const prevMonth = () => {
-    const prev = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1);
+    const prev = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1)
     if (prev >= new Date(today.getFullYear(), today.getMonth())) {
-      setCurrentMonth(prev);
+      setCurrentMonth(prev)
     }
-  };
+  }
 
   const nights = useMemo(() => {
-    if (!checkIn || !checkOut) return 0;
-    return Math.ceil((checkOut.getTime() - checkIn.getTime()) / (1000 * 60 * 60 * 24));
-  }, [checkIn, checkOut]);
+    if (!checkIn || !checkOut) return 0
+    return Math.ceil((checkOut.getTime() - checkIn.getTime()) / (1000 * 60 * 60 * 24))
+  }, [checkIn, checkOut])
 
   const renderMonth = (monthOffset: number = 0) => {
-    const monthDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + monthOffset);
-    const days = getDaysInMonth(monthDate);
-    const weekDays = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+    const monthDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + monthOffset)
+    const days = getDaysInMonth(monthDate)
+    const weekDays = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
 
     return (
       <div className="min-w-[220px] flex-1 px-2">
@@ -171,20 +175,23 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
         </div>
         <div className="grid grid-cols-7 gap-1">
           {weekDays.map(day => (
-            <div key={day} className="text-muted-foreground/80 py-1 text-center text-[11px] font-semibold tracking-[0.08em] uppercase">
+            <div
+              key={day}
+              className="text-muted-foreground/80 py-1 text-center text-[11px] font-semibold tracking-[0.08em] uppercase"
+            >
               {day}
             </div>
           ))}
           {days.map((date, idx) => {
-            if (!date) return <div key={`empty-${idx}`} className="h-10" />;
+            if (!date) return <div key={`empty-${idx}`} className="h-10" />
 
-            const isPast = date < today;
-            const isSelected = isSameDay(date, checkIn) || isSameDay(date, checkOut);
-            const inRange = isInRange(date);
-            const inHoverRange = isHoverPreview(date);
-            const isToday = isSameDay(date, today);
-            const isStart = isSameDay(date, checkIn);
-            const isEnd = isSameDay(date, checkOut);
+            const isPast = date < today
+            const isSelected = isSameDay(date, checkIn) || isSameDay(date, checkOut)
+            const inRange = isInRange(date)
+            const inHoverRange = isHoverPreview(date)
+            const isToday = isSameDay(date, today)
+            const isStart = isSameDay(date, checkIn)
+            const isEnd = isSameDay(date, checkOut)
 
             return (
               <button
@@ -192,13 +199,15 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
                 onClick={() => handleDateClick(date)}
                 onMouseEnter={() => {
                   if (checkIn && !checkOut && date >= checkIn) {
-                    setHoveredDate(date);
+                    setHoveredDate(date)
                   }
                 }}
                 onMouseLeave={() => setHoveredDate(null)}
                 disabled={isPast}
                 className={`relative h-10 w-full rounded-lg text-sm leading-none font-semibold transition-all duration-200 ${
-                  isPast ? 'text-muted-foreground/50 cursor-not-allowed opacity-70' : 'text-foreground cursor-pointer'
+                  isPast
+                    ? 'text-muted-foreground/50 cursor-not-allowed opacity-70'
+                    : 'text-foreground cursor-pointer'
                 } ${isSelected ? 'bg-primary text-primary-foreground z-10 scale-105 shadow-lg' : ''} ${
                   inRange || inHoverRange ? 'bg-primary/10 text-primary' : ''
                 } ${
@@ -214,19 +223,19 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
                   <div className="bg-primary absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 transform rounded-full" />
                 )}
               </button>
-            );
+            )
           })}
         </div>
       </div>
-    );
-  };
+    )
+  }
 
   const renderMobileMonths = () => {
-    const months: React.ReactElement[] = [];
+    const months: React.ReactElement[] = []
     for (let i = 0; i < 12; i++) {
-      const monthDate = new Date(today.getFullYear(), today.getMonth() + i);
-      const days = getDaysInMonth(monthDate);
-      const weekDays = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+      const monthDate = new Date(today.getFullYear(), today.getMonth() + i)
+      const days = getDaysInMonth(monthDate)
+      const weekDays = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
 
       months.push(
         <div key={i} className="mb-6">
@@ -235,19 +244,22 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
           </div>
           <div className="grid grid-cols-7 gap-1 px-2">
             {weekDays.map(day => (
-              <div key={day} className="text-muted-foreground/80 py-1 text-center text-[11px] font-semibold tracking-[0.08em] uppercase">
+              <div
+                key={day}
+                className="text-muted-foreground/80 py-1 text-center text-[11px] font-semibold tracking-[0.08em] uppercase"
+              >
                 {day}
               </div>
             ))}
             {days.map((date, idx) => {
-              if (!date) return <div key={`empty-${idx}`} className="h-10" />;
+              if (!date) return <div key={`empty-${idx}`} className="h-10" />
 
-              const isPast = date < today;
-              const isSelected = isSameDay(date, checkIn) || isSameDay(date, checkOut);
-              const inRange = isInRange(date);
-              const isToday = isSameDay(date, today);
-              const isStart = isSameDay(date, checkIn);
-              const isEnd = isSameDay(date, checkOut);
+              const isPast = date < today
+              const isSelected = isSameDay(date, checkIn) || isSameDay(date, checkOut)
+              const inRange = isInRange(date)
+              const isToday = isSameDay(date, today)
+              const isStart = isSameDay(date, checkIn)
+              const isEnd = isSameDay(date, checkOut)
 
               return (
                 <button
@@ -255,7 +267,9 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
                   onClick={() => handleDateClick(date)}
                   disabled={isPast}
                   className={`relative h-10 w-full rounded-lg text-sm leading-none font-semibold transition-all duration-200 ${
-                    isPast ? 'text-muted-foreground/50 cursor-not-allowed opacity-70' : 'text-foreground cursor-pointer'
+                    isPast
+                      ? 'text-muted-foreground/50 cursor-not-allowed opacity-70'
+                      : 'text-foreground cursor-pointer'
                   } ${isSelected ? 'bg-primary text-primary-foreground z-10 scale-105 shadow-lg' : ''} ${
                     inRange ? 'bg-primary/10 text-primary' : ''
                   } ${
@@ -271,14 +285,14 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
                     <div className="bg-primary absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 transform rounded-full" />
                   )}
                 </button>
-              );
+              )
             })}
           </div>
-        </div>,
-      );
+        </div>
+      )
     }
-    return months;
-  };
+    return months
+  }
 
   return (
     <div className="w-full">
@@ -287,14 +301,18 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
         <div className="border-border bg-card/60 border-b p-4">
           <div className="flex items-center gap-3">
             <div className="border-border bg-card hover:border-primary flex min-w-[120px] flex-1 flex-col items-start rounded-lg border p-2 transition-all hover:shadow-sm">
-              <span className="text-muted-foreground text-[10px] font-semibold tracking-wide uppercase">{t('checkIn')}</span>
+              <span className="text-muted-foreground text-[10px] font-semibold tracking-wide uppercase">
+                {t('checkIn')}
+              </span>
               <span className="text-foreground text-sm font-semibold">{formatDate(checkIn)}</span>
             </div>
 
             <div className="text-muted-foreground/70 text-base font-semibold">→</div>
 
             <div className="border-border bg-card hover:border-primary flex min-w-[120px] flex-1 flex-col items-start rounded-lg border p-2 transition-all hover:shadow-sm">
-              <span className="text-muted-foreground text-[10px] font-semibold tracking-wide uppercase">{t('checkOut')}</span>
+              <span className="text-muted-foreground text-[10px] font-semibold tracking-wide uppercase">
+                {t('checkOut')}
+              </span>
               <span className="text-foreground text-sm font-semibold">{formatDate(checkOut)}</span>
             </div>
 
@@ -322,7 +340,10 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
                 >
                   <ChevronLeft className="h-5 w-5" />
                 </button>
-                <button onClick={nextMonth} className="hover:bg-muted cursor-pointer rounded-lg p-1.5 transition-colors">
+                <button
+                  onClick={nextMonth}
+                  className="hover:bg-muted cursor-pointer rounded-lg p-1.5 transition-colors"
+                >
                   <ChevronRight className="h-5 w-5" />
                 </button>
               </div>
@@ -349,10 +370,10 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
               {
                 label: 'Tonight',
                 getRange: () => {
-                  const start = new Date(today);
-                  const end = new Date(start);
-                  end.setDate(end.getDate() + 1);
-                  return { start, end };
+                  const start = new Date(today)
+                  const end = new Date(start)
+                  end.setDate(end.getDate() + 1)
+                  return { start, end }
                 },
               },
               { label: 'Weekend', getRange: () => getWeekendRange(0) },
@@ -361,10 +382,10 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
               <button
                 key={preset.label}
                 onClick={() => {
-                  const { start, end } = preset.getRange();
-                  setCheckIn(start);
-                  setCheckOut(end);
-                  emitChange(start, end);
+                  const { start, end } = preset.getRange()
+                  setCheckIn(start)
+                  setCheckOut(end)
+                  emitChange(start, end)
                 }}
                 className="border-border hover:border-primary hover:bg-primary/10 hover:text-primary text-foreground/90 cursor-pointer rounded-full border px-3 py-1.5 text-[11px] font-semibold tracking-[0.06em] uppercase transition-all active:scale-95"
               >
@@ -375,7 +396,7 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default DatePickerContent;
+export default DatePickerContent

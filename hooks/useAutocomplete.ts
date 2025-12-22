@@ -1,13 +1,13 @@
-'use client';
+'use client'
 
-import { useState, useCallback, useEffect, useRef } from 'react';
-import { chatApi } from '../lib/api/chat';
+import { useState, useCallback, useEffect, useRef } from 'react'
+import { chatApi } from '../lib/api/chat'
 
 interface UseAutocompleteReturn {
-  suggestions: string[];
-  isLoading: boolean;
-  error: string | null;
-  clearSuggestions: () => void;
+  suggestions: string[]
+  isLoading: boolean
+  error: string | null
+  clearSuggestions: () => void
 }
 
 /**
@@ -24,89 +24,89 @@ interface UseAutocompleteReturn {
  * @returns Autocomplete state and functions
  */
 export function useAutocomplete(query: string, debounceMs = 300): UseAutocompleteReturn {
-  const [suggestions, setSuggestions] = useState<string[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const abortControllerRef = useRef<AbortController | null>(null);
+  const [suggestions, setSuggestions] = useState<string[]>([])
+  const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const abortControllerRef = useRef<AbortController | null>(null)
 
   const clearSuggestions = useCallback(() => {
-    setSuggestions([]);
-    setError(null);
-  }, []);
+    setSuggestions([])
+    setError(null)
+  }, [])
 
   const fetchSuggestions = useCallback(async (searchQuery: string) => {
     // Cancel previous request if exists
     if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
+      abortControllerRef.current.abort()
     }
 
     // Don't fetch if query is too short
     if (!searchQuery || searchQuery.length < 3) {
-      setSuggestions([]);
-      setError(null);
-      return;
+      setSuggestions([])
+      setError(null)
+      return
     }
 
-    setIsLoading(true);
-    setError(null);
+    setIsLoading(true)
+    setError(null)
 
     // Create new abort controller for this request
-    const abortController = new AbortController();
-    abortControllerRef.current = abortController;
+    const abortController = new AbortController()
+    abortControllerRef.current = abortController
 
     try {
-      const data = await chatApi.getAutocompleteSuggestions(searchQuery);
+      const data = await chatApi.getAutocompleteSuggestions(searchQuery)
 
       // Only update state if this request wasn't aborted
       if (!abortController.signal.aborted) {
-        setSuggestions(data.suggestions || []);
+        setSuggestions(data.suggestions || [])
       }
     } catch (err) {
       // Only handle error if not aborted
       if (!abortController.signal.aborted) {
-        const errorMessage = err instanceof Error ? err.message : 'Failed to fetch suggestions';
-        setError(errorMessage);
-        setSuggestions([]);
+        const errorMessage = err instanceof Error ? err.message : 'Failed to fetch suggestions'
+        setError(errorMessage)
+        setSuggestions([])
       }
     } finally {
       // Only update loading state if not aborted
       if (!abortController.signal.aborted) {
-        setIsLoading(false);
-        abortControllerRef.current = null;
+        setIsLoading(false)
+        abortControllerRef.current = null
       }
     }
-  }, []);
+  }, [])
 
   // Debounce the autocomplete requests
   useEffect(() => {
     const timeoutId = setTimeout(() => {
       if (query) {
-        fetchSuggestions(query);
+        fetchSuggestions(query)
       } else {
         // Clear suggestions if query is empty
-        setSuggestions([]);
-        setError(null);
+        setSuggestions([])
+        setError(null)
       }
-    }, debounceMs);
+    }, debounceMs)
 
     return () => {
-      clearTimeout(timeoutId);
-    };
-  }, [query, debounceMs, fetchSuggestions]);
+      clearTimeout(timeoutId)
+    }
+  }, [query, debounceMs, fetchSuggestions])
 
   // Cleanup on unmount
   useEffect(() => {
     return () => {
       if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
+        abortControllerRef.current.abort()
       }
-    };
-  }, []);
+    }
+  }, [])
 
   return {
     suggestions,
     isLoading,
     error,
     clearSuggestions,
-  };
+  }
 }

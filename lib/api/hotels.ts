@@ -1,197 +1,197 @@
 // lib/api/hotels.ts
-import { http } from './client';
-import { RoomOccupancyConfig } from '../../types/general';
-import { RoomAvailabilityDto } from '../../types/RoomAvailabilityDto';
+import { http } from './client'
+import { RoomOccupancyConfig } from '../../types/general'
+import { RoomAvailabilityDto } from '../../types/RoomAvailabilityDto'
 
 // ============== TYPES ==============
 
 /** Error response types for room availability */
 export type RoomAvailabilityErrorType =
-  | 'NO_AVAILABILITY'      // 404 - No rooms available
-  | 'SERVICE_UNAVAILABLE'  // 503 - Provider service down
-  | 'SERVER_ERROR'         // 500 - Internal server error
-  | 'BAD_REQUEST'          // 400 - Invalid request parameters
-  | 'UNKNOWN';             // Other errors
+  | 'NO_AVAILABILITY' // 404 - No rooms available
+  | 'SERVICE_UNAVAILABLE' // 503 - Provider service down
+  | 'SERVER_ERROR' // 500 - Internal server error
+  | 'BAD_REQUEST' // 400 - Invalid request parameters
+  | 'UNKNOWN' // Other errors
 
 export interface RoomAvailabilityError {
-  type: RoomAvailabilityErrorType;
-  status: number;
-  message: string;
-  canRetry: boolean;
-  showAlternatives: boolean;
-  showSupport: boolean;
+  type: RoomAvailabilityErrorType
+  status: number
+  message: string
+  canRetry: boolean
+  showAlternatives: boolean
+  showSupport: boolean
 }
 
 /** Filter types for hotel search */
 export interface HotelFilters {
-  hotelName?: string;
-  kind?: string;
-  minStarRating?: string;
-  maxStarRating?: string;
-  minPrice?: string;
-  maxPrice?: string;
-  freeCancellation?: string;
-  mealPlans?: string;
-  features?: string;
-  maxDistanceToCenter?: string;
+  hotelName?: string
+  kind?: string
+  minStarRating?: string
+  maxStarRating?: string
+  minPrice?: string
+  maxPrice?: string
+  freeCancellation?: string
+  mealPlans?: string
+  features?: string
+  maxDistanceToCenter?: string
 }
 
 export interface AvailableFilters {
-  kinds: string[];
-  starRatings: number[];
+  kinds: string[]
+  starRatings: number[]
   priceRange: {
-    min: number;
-    max: number;
-  };
-  mealPlans: string[];
-  features: string[];
+    min: number
+    max: number
+  }
+  mealPlans: string[]
+  features: string[]
 }
 
 /** Search result pagination */
 export interface SearchPagination {
-  page: number;
-  pageSize: number;
-  totalPages: number;
+  page: number
+  pageSize: number
+  totalPages: number
 }
 
 /** One hotel in the search results list */
 export interface HotelDto {
   /** Supplier-wide identifier */
-  id: string;
+  id: string
 
   /** Numeric identifier */
-  hid: number;
+  hid: number
 
   /** Hotel name */
-  name?: string;
+  name?: string
 
   /** Hotel type (e.g., "hotel", "apartment", "resort") */
-  kind?: string;
+  kind?: string
 
   /** List of amenities/features */
-  features: string[];
+  features: string[]
 
-  isPackage: boolean;
+  isPackage: boolean
 
-  showPrice: string;
-  showCurrency: string;
-  showRoomName: string;
-  showBeddingType: string;
+  showPrice: string
+  showCurrency: string
+  showRoomName: string
+  showBeddingType: string
 
-  images: string[];
-  starRating: number;
-  address: string;
+  images: string[]
+  starRating: number
+  address: string
 
   /** Distance to city center in meters */
-  distanceToCenter?: number;
+  distanceToCenter?: number
 
   /** Meal plan for the cheapest rate */
-  meal: string;
-  showMeal: string;
+  meal: string
+  showMeal: string
 
   /** Whether the cheapest rate has free cancellation */
-  freeCancellation: boolean;
+  freeCancellation: boolean
 }
 
 /** Hotel search results response */
 export interface SearchResultDto {
   /** Total number of hotels that match the query */
-  total: number;
+  total: number
 
   /** Array of hotels for the current page */
-  hotels: HotelDto[];
+  hotels: HotelDto[]
 
-  pagination: SearchPagination;
+  pagination: SearchPagination
 
-  searchId: string;
+  searchId: string
 
   /** Applied filters information */
   appliedFilters?: {
-    kind?: string[];
-    starRating?: { min: number; max: number };
-    priceRange?: { min: number; max: number };
-    freeCancellation?: boolean;
-    mealPlans?: string[];
-    features?: string[];
-    hasFilters: boolean;
-    activeFilterCount: number;
-  };
+    kind?: string[]
+    starRating?: { min: number; max: number }
+    priceRange?: { min: number; max: number }
+    freeCancellation?: boolean
+    mealPlans?: string[]
+    features?: string[]
+    hasFilters: boolean
+    activeFilterCount: number
+  }
 
   /** Warning message if some filters couldn't be applied */
-  warning?: string;
+  warning?: string
 }
 
 /** Search status response */
 export interface SearchStatus {
-  searchId: string;
-  status: 'pending' | 'completed' | 'failed';
-  message?: string;
+  searchId: string
+  status: 'pending' | 'completed' | 'failed'
+  message?: string
 }
 
 /** Chat search request */
 export interface ChatSearchRequest {
-  destination?: string;
-  region_id?: number;
-  region_name?: string;
-  check_in: string;
-  check_out: string;
-  hotel_name?: string;
-  guests: RoomOccupancyConfig;
+  destination?: string
+  region_id?: number
+  region_name?: string
+  check_in: string
+  check_out: string
+  hotel_name?: string
+  guests: RoomOccupancyConfig
 }
 
 export interface DescriptionItem {
-  title: string;
-  paragraphs: string[];
+  title: string
+  paragraphs: string[]
 }
 
 interface AmenityGroup {
-  groupName: string;
-  features: string[];
+  groupName: string
+  features: string[]
 }
 
 interface PoiItem {
-  name: string;
-  distance: number;
+  name: string
+  distance: number
 }
 
 // Hotel page dto.
 export interface HotelPageDto {
-  description: DescriptionItem[];
-  longitude: number;
-  latitude: number;
-  amenities: AmenityGroup[];
+  description: DescriptionItem[]
+  longitude: number
+  latitude: number
+  amenities: AmenityGroup[]
 
   /** Supplier‑wide identifier (string, kept for later detail calls). */
-  id: string;
+  id: string
 
   /** Numeric identifier – often useful for DB indexing, but optional. */
-  hid: number;
+  hid: number
 
   /** Hotel name the UI may show. */
-  name?: string;
+  name?: string
 
-  images: string[];
+  images: string[]
 
-  starRating: number;
+  starRating: number
 
-  address: string;
+  address: string
 
   /** Processed metapolicies from backend - only present when hasAnyPolicies is true */
-  metapolicies?: ProcessedMetapolicies;
+  metapolicies?: ProcessedMetapolicies
 
   /** Additional information about the hotel */
-  extraInfo?: Record<string, unknown>;
+  extraInfo?: Record<string, unknown>
 
   /** Points of interest near the hotel, grouped by type */
-  pointsOfInterest?: Record<string, PoiItem[]>;
+  pointsOfInterest?: Record<string, PoiItem[]>
 }
 
 export interface ProcessedMetapolicies {
   policies: Array<{
-    type: string; // e.g., "parking", "internet", "meal"
-    description: string; // Pre-formatted text ready to display
-  }>;
-  hasAnyPolicies: boolean;
+    type: string // e.g., "parking", "internet", "meal"
+    description: string // Pre-formatted text ready to display
+  }>
+  hasAnyPolicies: boolean
 }
 
 // ============== API FUNCTIONS ==============
@@ -200,40 +200,40 @@ export interface ProcessedMetapolicies {
  * Start a hotel search and return the search ID
  */
 export async function startHotelsSearch(request: ChatSearchRequest): Promise<string> {
-  const { data } = await http.post<SearchStatus>('/hotels/chat-search', request);
-  return data.searchId;
+  const { data } = await http.post<SearchStatus>('/hotels/chat-search', request)
+  return data.searchId
 }
 
 /**
  * Check the status of a hotel search
  */
 export async function getSearchStatus(searchId: string): Promise<SearchStatus> {
-  const { data } = await http.post<SearchStatus>('/hotels/chat-search/status', { searchId });
-  return data;
+  const { data } = await http.post<SearchStatus>('/hotels/chat-search/status', { searchId })
+  return data
 }
 
 /**
  * Wait for search completion with polling
  */
 export async function waitForSearchCompletion(searchId: string): Promise<void> {
-  const checkStatus = async () => getSearchStatus(searchId);
+  const checkStatus = async () => getSearchStatus(searchId)
 
   // Check immediately
-  let status = await checkStatus();
-  if (status.status === 'completed') return;
-  if (status.status === 'failed') throw new Error(status.message || 'Search failed');
+  let status = await checkStatus()
+  if (status.status === 'completed') return
+  if (status.status === 'failed') throw new Error(status.message || 'Search failed')
 
   // Poll with exponential backoff
-  let delay = 500;
+  let delay = 500
   while (true) {
-    await new Promise(resolve => setTimeout(resolve, delay));
-    status = await checkStatus();
+    await new Promise(resolve => setTimeout(resolve, delay))
+    status = await checkStatus()
 
-    if (status.status === 'completed') return;
-    if (status.status === 'failed') throw new Error(status.message || 'Search failed');
+    if (status.status === 'completed') return
+    if (status.status === 'failed') throw new Error(status.message || 'Search failed')
 
     // Exponential backoff up to 5 seconds
-    delay = Math.min(delay * 1.2, 5000);
+    delay = Math.min(delay * 1.2, 5000)
   }
 }
 
@@ -244,15 +244,15 @@ export async function getSearchPage(
   searchId: string,
   page: number = 1,
   pageSize: number = 20,
-  filters?: HotelFilters,
+  filters?: HotelFilters
 ): Promise<SearchResultDto> {
   const { data } = await http.post<SearchResultDto>('/hotels/chat-search/results', {
     searchId,
     page,
     pageSize,
     filters,
-  });
-  return data;
+  })
+  return data
 }
 
 /**
@@ -261,8 +261,8 @@ export async function getSearchPage(
 export async function getAvailableFilters(searchId: string): Promise<AvailableFilters> {
   const { data } = await http.post<AvailableFilters>('/hotels/chat-search/filters', {
     searchId,
-  });
-  return data;
+  })
+  return data
 }
 
 /**
@@ -270,22 +270,22 @@ export async function getAvailableFilters(searchId: string): Promise<AvailableFi
  * Starts search, waits for completion, and returns first page of results
  */
 export async function hotelsSearch(request: ChatSearchRequest): Promise<SearchResultDto> {
-  const searchId = await startHotelsSearch(request);
-  await waitForSearchCompletion(searchId);
-  return await getSearchPage(searchId, 1, 20);
+  const searchId = await startHotelsSearch(request)
+  await waitForSearchCompletion(searchId)
+  return await getSearchPage(searchId, 1, 20)
 }
 
 /**
  * Get hotel page details
  */
 export async function getHotelPage(args: {
-  hid: number;
-  checkin?: string;
-  checkout?: string;
-  guests: RoomOccupancyConfig;
+  hid: number
+  checkin?: string
+  checkout?: string
+  guests: RoomOccupancyConfig
 }): Promise<HotelPageDto> {
-  const { data } = await http.post<HotelPageDto>('/hotels/hotel-page', args);
-  return data;
+  const { data } = await http.post<HotelPageDto>('/hotels/hotel-page', args)
+  return data
 }
 
 /**
@@ -293,9 +293,9 @@ export async function getHotelPage(args: {
  */
 export function parseRoomAvailabilityError(error: unknown): RoomAvailabilityError {
   // Import HttpError type dynamically to avoid circular dependency
-  const httpError = error as { status?: number; message?: string; data?: unknown };
-  const status = httpError.status || 500;
-  const message = httpError.message || 'An unknown error occurred';
+  const httpError = error as { status?: number; message?: string; data?: unknown }
+  const status = httpError.status || 500
+  const message = httpError.message || 'An unknown error occurred'
 
   switch (status) {
     case 404:
@@ -306,16 +306,17 @@ export function parseRoomAvailabilityError(error: unknown): RoomAvailabilityErro
         canRetry: false,
         showAlternatives: true,
         showSupport: false,
-      };
+      }
     case 503:
       return {
         type: 'SERVICE_UNAVAILABLE',
         status: 503,
-        message: 'Our hotel provider is temporarily unavailable. Please try again in a few moments.',
+        message:
+          'Our hotel provider is temporarily unavailable. Please try again in a few moments.',
         canRetry: true,
         showAlternatives: false,
         showSupport: false,
-      };
+      }
     case 500:
       return {
         type: 'SERVER_ERROR',
@@ -324,7 +325,7 @@ export function parseRoomAvailabilityError(error: unknown): RoomAvailabilityErro
         canRetry: false,
         showAlternatives: false,
         showSupport: true,
-      };
+      }
     case 400:
       return {
         type: 'BAD_REQUEST',
@@ -333,7 +334,7 @@ export function parseRoomAvailabilityError(error: unknown): RoomAvailabilityErro
         canRetry: false,
         showAlternatives: false,
         showSupport: true,
-      };
+      }
     default:
       return {
         type: 'UNKNOWN',
@@ -342,7 +343,7 @@ export function parseRoomAvailabilityError(error: unknown): RoomAvailabilityErro
         canRetry: true,
         showAlternatives: false,
         showSupport: false,
-      };
+      }
   }
 }
 
@@ -350,12 +351,12 @@ export function parseRoomAvailabilityError(error: unknown): RoomAvailabilityErro
  * Get room availability for a hotel
  */
 export async function getRoomAvailability(args: {
-  hid: number;
-  checkin: string;
-  checkout: string;
-  guests: RoomOccupancyConfig;
-  searchId?: string;
+  hid: number
+  checkin: string
+  checkout: string
+  guests: RoomOccupancyConfig
+  searchId?: string
 }): Promise<RoomAvailabilityDto> {
-  const { data } = await http.post<RoomAvailabilityDto>('/hotels/hotel-rooms', args);
-  return data;
+  const { data } = await http.post<RoomAvailabilityDto>('/hotels/hotel-rooms', args)
+  return data
 }

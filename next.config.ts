@@ -1,7 +1,7 @@
-import type { NextConfig } from 'next';
-import createNextIntlPlugin from 'next-intl/plugin';
+import type { NextConfig } from 'next'
+import createNextIntlPlugin from 'next-intl/plugin'
 
-const withNextIntl = createNextIntlPlugin('./i18n/config.ts');
+const withNextIntl = createNextIntlPlugin('./i18n/config.ts')
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -26,6 +26,6 @@ const nextConfig: NextConfig = {
 
   // Remove turbopack config for production
   // turbopack: {},
-};
+}
 
-export default withNextIntl(nextConfig);
+export default withNextIntl(nextConfig)

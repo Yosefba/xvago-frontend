@@ -9,38 +9,35 @@ Quick guide for frontend developers to integrate the user bookings API.
 ```typescript
 // api/bookings.ts
 interface GetBookingsParams {
-  filter?: 'all' | 'upcoming' | 'current' | 'past';
-  page?: number;
-  pageSize?: number;
-  search?: string;
-  sortBy?: 'checkIn' | 'createdAt';
-  sortOrder?: 'asc' | 'desc';
+  filter?: 'all' | 'upcoming' | 'current' | 'past'
+  page?: number
+  pageSize?: number
+  search?: string
+  sortBy?: 'checkIn' | 'createdAt'
+  sortOrder?: 'asc' | 'desc'
 }
 
 async function getUserBookings(params: GetBookingsParams = {}) {
-  const queryParams = new URLSearchParams();
+  const queryParams = new URLSearchParams()
 
-  if (params.filter) queryParams.append('filter', params.filter);
-  if (params.page) queryParams.append('page', params.page.toString());
-  if (params.pageSize) queryParams.append('pageSize', params.pageSize.toString());
-  if (params.search) queryParams.append('search', params.search);
-  if (params.sortBy) queryParams.append('sortBy', params.sortBy);
-  if (params.sortOrder) queryParams.append('sortOrder', params.sortOrder);
+  if (params.filter) queryParams.append('filter', params.filter)
+  if (params.page) queryParams.append('page', params.page.toString())
+  if (params.pageSize) queryParams.append('pageSize', params.pageSize.toString())
+  if (params.search) queryParams.append('search', params.search)
+  if (params.sortBy) queryParams.append('sortBy', params.sortBy)
+  if (params.sortOrder) queryParams.append('sortOrder', params.sortOrder)
 
-  const response = await fetch(
-    `/api/bookings/my-bookings?${queryParams.toString()}`,
-    {
-      headers: {
-        'Authorization': `Bearer ${getAuthToken()}`,
-      },
-    }
-  );
+  const response = await fetch(`/api/bookings/my-bookings?${queryParams.toString()}`, {
+    headers: {
+      Authorization: `Bearer ${getAuthToken()}`,
+    },
+  })
 
   if (!response.ok) {
-    throw new Error('Failed to fetch bookings');
+    throw new Error('Failed to fetch bookings')
   }
 
-  return response.json();
+  return response.json()
 }
 ```
 
@@ -48,34 +45,34 @@ async function getUserBookings(params: GetBookingsParams = {}) {
 
 ```typescript
 // hooks/useBookings.ts
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react'
 
 export function useBookings(filter = 'all', page = 1) {
-  const [bookings, setBookings] = useState([]);
-  const [pagination, setPagination] = useState(null);
-  const [summary, setSummary] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [bookings, setBookings] = useState([])
+  const [pagination, setPagination] = useState(null)
+  const [summary, setSummary] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
 
   useEffect(() => {
     async function fetchBookings() {
       try {
-        setLoading(true);
-        const data = await getUserBookings({ filter, page, pageSize: 10 });
-        setBookings(data.bookings);
-        setPagination(data.pagination);
-        setSummary(data.summary);
+        setLoading(true)
+        const data = await getUserBookings({ filter, page, pageSize: 10 })
+        setBookings(data.bookings)
+        setPagination(data.pagination)
+        setSummary(data.summary)
       } catch (err) {
-        setError(err.message);
+        setError(err.message)
       } finally {
-        setLoading(false);
+        setLoading(false)
       }
     }
 
-    fetchBookings();
-  }, [filter, page]);
+    fetchBookings()
+  }, [filter, page])
 
-  return { bookings, pagination, summary, loading, error };
+  return { bookings, pagination, summary, loading, error }
 }
 ```
 
@@ -85,15 +82,15 @@ export function useBookings(filter = 'all', page = 1) {
 
 ```tsx
 // components/BookingsList.tsx
-import React, { useState } from 'react';
-import { useBookings } from '../hooks/useBookings';
+import React, { useState } from 'react'
+import { useBookings } from '../hooks/useBookings'
 
 export function BookingsList() {
-  const [filter, setFilter] = useState('upcoming');
-  const [page, setPage] = useState(1);
-  const { bookings, pagination, summary, loading } = useBookings(filter, page);
+  const [filter, setFilter] = useState('upcoming')
+  const [page, setPage] = useState(1)
+  const { bookings, pagination, summary, loading } = useBookings(filter, page)
 
-  if (loading) return <div>Loading bookings...</div>;
+  if (loading) return <div>Loading bookings...</div>
 
   return (
     <div>
@@ -111,10 +108,7 @@ export function BookingsList() {
         >
           Current ({summary?.current || 0})
         </button>
-        <button
-          onClick={() => setFilter('past')}
-          className={filter === 'past' ? 'active' : ''}
-        >
+        <button onClick={() => setFilter('past')} className={filter === 'past' ? 'active' : ''}>
           Past ({summary?.past || 0})
         </button>
       </div>
@@ -128,14 +122,10 @@ export function BookingsList() {
 
       {/* Pagination */}
       {pagination && pagination.totalPages > 1 && (
-        <Pagination
-          current={pagination.page}
-          total={pagination.totalPages}
-          onChange={setPage}
-        />
+        <Pagination current={pagination.page} total={pagination.totalPages} onChange={setPage} />
       )}
     </div>
-  );
+  )
 }
 ```
 
@@ -156,9 +146,7 @@ export function BookingCard({ booking }) {
       {/* Hotel Info */}
       <div className="hotel-info">
         <h3>{booking.hotel.name}</h3>
-        <div className="rating">
-          {'⭐'.repeat(booking.hotel.starRating)}
-        </div>
+        <div className="rating">{'⭐'.repeat(booking.hotel.starRating)}</div>
         <p className="address">{booking.hotel.address}</p>
       </div>
 
@@ -186,26 +174,22 @@ export function BookingCard({ booking }) {
 
       {/* Price */}
       <div className="price">
-        <span className="amount">{booking.totalAmount} {booking.currency}</span>
+        <span className="amount">
+          {booking.totalAmount} {booking.currency}
+        </span>
       </div>
 
       {/* Actions */}
       <div className="actions">
-        {booking.actions.canCancel && (
-          <CancellationButton booking={booking} />
-        )}
-        {booking.actions.canDownloadReceipt && (
-          <button>Download Receipt</button>
-        )}
+        {booking.actions.canCancel && <CancellationButton booking={booking} />}
+        {booking.actions.canDownloadReceipt && <button>Download Receipt</button>}
         <button>Contact Support</button>
       </div>
 
       {/* Booking Reference */}
-      <div className="reference">
-        Booking: {booking.bookingReference}
-      </div>
+      <div className="reference">Booking: {booking.bookingReference}</div>
     </div>
-  );
+  )
 }
 ```
 
@@ -220,16 +204,16 @@ export function StatusBadge({ booking }) {
       return {
         color: 'blue',
         text: 'Currently Staying',
-        icon: '🏨'
-      };
+        icon: '🏨',
+      }
     }
 
     if (booking.isPast) {
       return {
         color: 'gray',
         text: 'Completed',
-        icon: '✓'
-      };
+        icon: '✓',
+      }
     }
 
     // Upcoming booking
@@ -238,37 +222,37 @@ export function StatusBadge({ booking }) {
         return {
           color: 'green',
           text: 'Check-in Today!',
-          icon: '🎉'
-        };
+          icon: '🎉',
+        }
       }
       if (booking.daysUntilCheckIn <= 7) {
         return {
           color: 'orange',
           text: `${booking.daysUntilCheckIn} days away`,
-          icon: '⏰'
-        };
+          icon: '⏰',
+        }
       }
       return {
         color: 'green',
         text: `${booking.daysUntilCheckIn} days away`,
-        icon: '📅'
-      };
+        icon: '📅',
+      }
     }
 
     return {
       color: 'green',
       text: 'Confirmed',
-      icon: '✓'
-    };
-  };
+      icon: '✓',
+    }
+  }
 
-  const { color, text, icon } = getBadgeProps();
+  const { color, text, icon } = getBadgeProps()
 
   return (
     <span className={`badge badge-${color}`}>
       {icon} {text}
     </span>
-  );
+  )
 }
 ```
 
@@ -277,37 +261,32 @@ export function StatusBadge({ booking }) {
 ```tsx
 // components/CancellationButton.tsx
 export function CancellationButton({ booking }) {
-  const [showModal, setShowModal] = useState(false);
+  const [showModal, setShowModal] = useState(false)
 
   // Check if free cancellation is available
-  const isFree = booking.cancellation.isCancellable;
-  const cost = booking.cancellation.currentCancellationCost;
-  const daysLeft = booking.cancellation.daysUntilDeadline;
+  const isFree = booking.cancellation.isCancellable
+  const cost = booking.cancellation.currentCancellationCost
+  const daysLeft = booking.cancellation.daysUntilDeadline
 
   // Determine button style
   const getButtonStyle = () => {
     if (isFree && daysLeft && daysLeft <= 3) {
-      return 'warning'; // Yellow/orange - deadline approaching
+      return 'warning' // Yellow/orange - deadline approaching
     }
     if (isFree) {
-      return 'success'; // Green - free cancellation
+      return 'success' // Green - free cancellation
     }
-    return 'danger'; // Red - paid cancellation
-  };
+    return 'danger' // Red - paid cancellation
+  }
 
   return (
     <>
-      <button
-        className={`cancel-btn btn-${getButtonStyle()}`}
-        onClick={() => setShowModal(true)}
-      >
+      <button className={`cancel-btn btn-${getButtonStyle()}`} onClick={() => setShowModal(true)}>
         {isFree ? (
           <>
             Cancel for Free
             {daysLeft && daysLeft <= 7 && (
-              <span className="deadline-warning">
-                ({daysLeft} days left)
-              </span>
+              <span className="deadline-warning">({daysLeft} days left)</span>
             )}
           </>
         ) : (
@@ -317,14 +296,9 @@ export function CancellationButton({ booking }) {
         )}
       </button>
 
-      {showModal && (
-        <CancellationModal
-          booking={booking}
-          onClose={() => setShowModal(false)}
-        />
-      )}
+      {showModal && <CancellationModal booking={booking} onClose={() => setShowModal(false)} />}
     </>
-  );
+  )
 }
 ```
 
@@ -333,22 +307,22 @@ export function CancellationButton({ booking }) {
 ```tsx
 // components/CancellationModal.tsx
 export function CancellationModal({ booking, onClose }) {
-  const isFree = booking.cancellation.isCancellable;
-  const cost = booking.cancellation.currentCancellationCost;
-  const [isProcessing, setIsProcessing] = useState(false);
+  const isFree = booking.cancellation.isCancellable
+  const cost = booking.cancellation.currentCancellationCost
+  const [isProcessing, setIsProcessing] = useState(false)
 
   const handleCancel = async () => {
-    setIsProcessing(true);
+    setIsProcessing(true)
     try {
       // TODO: Implement actual cancellation API call
-      await cancelBooking(booking.bookingReference);
+      await cancelBooking(booking.bookingReference)
       // Show success message and refresh bookings
     } catch (error) {
       // Show error message
     } finally {
-      setIsProcessing(false);
+      setIsProcessing(false)
     }
-  };
+  }
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -356,8 +330,12 @@ export function CancellationModal({ booking, onClose }) {
         <h2>Cancel Booking?</h2>
 
         <div className="booking-summary">
-          <p><strong>{booking.hotel.name}</strong></p>
-          <p>{formatDate(booking.checkIn)} - {formatDate(booking.checkOut)}</p>
+          <p>
+            <strong>{booking.hotel.name}</strong>
+          </p>
+          <p>
+            {formatDate(booking.checkIn)} - {formatDate(booking.checkOut)}
+          </p>
           <p>Booking: {booking.bookingReference}</p>
         </div>
 
@@ -374,8 +352,14 @@ export function CancellationModal({ booking, onClose }) {
         ) : (
           <div className="cancellation-info paid">
             <p>⚠️ Cancellation fee applies</p>
-            <p><strong>Cost: {cost} {booking.currency}</strong></p>
-            <p>Refund: {parseFloat(booking.totalAmount) - parseFloat(cost)} {booking.currency}</p>
+            <p>
+              <strong>
+                Cost: {cost} {booking.currency}
+              </strong>
+            </p>
+            <p>
+              Refund: {parseFloat(booking.totalAmount) - parseFloat(cost)} {booking.currency}
+            </p>
           </div>
         )}
 
@@ -389,7 +373,9 @@ export function CancellationModal({ booking, onClose }) {
                 {policy.endAt ? formatDate(policy.endAt) : 'Check-in'}
               </span>
               <span className="policy-cost">
-                {policy.amountCharge === '0.00' ? 'Free' : `${policy.amountShow} ${booking.currency}`}
+                {policy.amountCharge === '0.00'
+                  ? 'Free'
+                  : `${policy.amountShow} ${booking.currency}`}
               </span>
             </div>
           ))}
@@ -409,7 +395,7 @@ export function CancellationModal({ booking, onClose }) {
         </div>
       </div>
     </div>
-  );
+  )
 }
 ```
 
@@ -420,57 +406,59 @@ export function CancellationModal({ booking, onClose }) {
 ```typescript
 // utils/dateHelpers.ts
 export function formatDate(dateString: string): string {
-  const date = new Date(dateString);
+  const date = new Date(dateString)
   return date.toLocaleDateString('en-US', {
     weekday: 'short',
     year: 'numeric',
     month: 'short',
-    day: 'numeric'
-  });
+    day: 'numeric',
+  })
 }
 
 export function formatDateTime(dateString: string): string {
-  const date = new Date(dateString);
+  const date = new Date(dateString)
   return date.toLocaleString('en-US', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
     hour: '2-digit',
-    minute: '2-digit'
-  });
+    minute: '2-digit',
+  })
 }
 
 export function getDaysBetween(date1: string, date2: string): number {
-  const d1 = new Date(date1);
-  const d2 = new Date(date2);
-  const diffTime = Math.abs(d2.getTime() - d1.getTime());
-  return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  const d1 = new Date(date1)
+  const d2 = new Date(date2)
+  const diffTime = Math.abs(d2.getTime() - d1.getTime())
+  return Math.ceil(diffTime / (1000 * 60 * 60 * 24))
 }
 ```
 
 ```typescript
 // utils/bookingHelpers.ts
 export function getBookingStatusText(booking: any): string {
-  if (booking.isCurrent) return 'Currently Staying';
-  if (booking.isPast) return 'Completed';
-  if (booking.daysUntilCheckIn === 0) return 'Check-in Today';
-  if (booking.daysUntilCheckIn === 1) return 'Check-in Tomorrow';
-  return `${booking.daysUntilCheckIn} days until check-in`;
+  if (booking.isCurrent) return 'Currently Staying'
+  if (booking.isPast) return 'Completed'
+  if (booking.daysUntilCheckIn === 0) return 'Check-in Today'
+  if (booking.daysUntilCheckIn === 1) return 'Check-in Tomorrow'
+  return `${booking.daysUntilCheckIn} days until check-in`
 }
 
 export function shouldShowCancellationWarning(booking: any): boolean {
-  return booking.cancellation.isCancellable &&
-         booking.cancellation.daysUntilDeadline !== null &&
-         booking.cancellation.daysUntilDeadline <= 7;
+  return (
+    booking.cancellation.isCancellable &&
+    booking.cancellation.daysUntilDeadline !== null &&
+    booking.cancellation.daysUntilDeadline <= 7
+  )
 }
 
 export function getCancellationButtonText(booking: any): string {
-  const isFree = booking.cancellation.isCancellable;
-  const cost = booking.cancellation.currentCancellationCost;
+  const isFree = booking.cancellation.isCancellable
+  const cost = booking.cancellation.currentCancellationCost
 
-  if (isFree) return 'Cancel for Free';
-  if (cost === '0.00') return 'Cancel Booking';
-  return `Cancel (${cost} ${booking.currency})`;
+  if (isFree) return 'Cancel for Free'
+  if (cost === '0.00') return 'Cancel Booking'
+  return `Cancel (${cost} ${booking.currency})`
 }
 ```
 
@@ -481,12 +469,12 @@ export function getCancellationButtonText(booking: any): string {
 ```tsx
 // components/BookingsSearch.tsx
 export function BookingsSearch({ onSearch }) {
-  const [query, setQuery] = useState('');
-  const [debouncedQuery] = useDebounce(query, 500);
+  const [query, setQuery] = useState('')
+  const [debouncedQuery] = useDebounce(query, 500)
 
   useEffect(() => {
-    onSearch(debouncedQuery);
-  }, [debouncedQuery, onSearch]);
+    onSearch(debouncedQuery)
+  }, [debouncedQuery, onSearch])
 
   return (
     <div className="search-box">
@@ -494,28 +482,26 @@ export function BookingsSearch({ onSearch }) {
         type="text"
         placeholder="Search by hotel name or booking reference..."
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        onChange={e => setQuery(e.target.value)}
       />
-      {query && (
-        <button onClick={() => setQuery('')}>Clear</button>
-      )}
+      {query && <button onClick={() => setQuery('')}>Clear</button>}
     </div>
-  );
+  )
 }
 
 // Custom debounce hook
 function useDebounce(value, delay) {
-  const [debouncedValue, setDebouncedValue] = useState(value);
+  const [debouncedValue, setDebouncedValue] = useState(value)
 
   useEffect(() => {
     const handler = setTimeout(() => {
-      setDebouncedValue(value);
-    }, delay);
+      setDebouncedValue(value)
+    }, delay)
 
-    return () => clearTimeout(handler);
-  }, [value, delay]);
+    return () => clearTimeout(handler)
+  }, [value, delay])
 
-  return [debouncedValue];
+  return [debouncedValue]
 }
 ```
 
@@ -563,21 +549,21 @@ function useDebounce(value, delay) {
 ```typescript
 // Mock data for testing
 const mockBooking = {
-  bookingReference: "BK-TEST123",
-  checkIn: "2025-01-15",
-  checkOut: "2025-01-20",
+  bookingReference: 'BK-TEST123',
+  checkIn: '2025-01-15',
+  checkOut: '2025-01-20',
   isActive: true,
   isPast: false,
   isCurrent: false,
   daysUntilCheckIn: 75,
   hotel: {
-    name: "Test Hotel",
-    images: ["https://via.placeholder.com/400"],
+    name: 'Test Hotel',
+    images: ['https://via.placeholder.com/400'],
     starRating: 4,
-    address: "123 Test St"
+    address: '123 Test St',
   },
   // ... other fields
-};
+}
 ```
 
 Happy coding! 🚀

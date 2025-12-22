@@ -1,44 +1,44 @@
-'use client';
+'use client'
 
 // components/Bookings/BookingsSearch.tsx
-import { useState, useEffect, useCallback } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Search, X } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useState, useEffect, useCallback } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { Search, X } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 
 interface BookingsSearchProps {
-  onSearch: (query: string) => void;
+  onSearch: (query: string) => void
 }
 
 function useDebounce(value: string, delay: number): string {
-  const [debouncedValue, setDebouncedValue] = useState(value);
+  const [debouncedValue, setDebouncedValue] = useState(value)
 
   useEffect(() => {
     const handler = setTimeout(() => {
-      setDebouncedValue(value);
-    }, delay);
+      setDebouncedValue(value)
+    }, delay)
 
-    return () => clearTimeout(handler);
-  }, [value, delay]);
+    return () => clearTimeout(handler)
+  }, [value, delay])
 
-  return debouncedValue;
+  return debouncedValue
 }
 
 export function BookingsSearch({ onSearch }: BookingsSearchProps) {
-  const t = useTranslations('bookings.search');
-  const [query, setQuery] = useState('');
-  const [isFocused, setIsFocused] = useState(false);
-  const debouncedQuery = useDebounce(query, 400);
+  const t = useTranslations('bookings.search')
+  const [query, setQuery] = useState('')
+  const [isFocused, setIsFocused] = useState(false)
+  const debouncedQuery = useDebounce(query, 400)
 
-  const memoizedOnSearch = useCallback(() => onSearch(debouncedQuery), [onSearch, debouncedQuery]);
+  const memoizedOnSearch = useCallback(() => onSearch(debouncedQuery), [onSearch, debouncedQuery])
 
   useEffect(() => {
-    memoizedOnSearch();
-  }, [memoizedOnSearch]);
+    memoizedOnSearch()
+  }, [memoizedOnSearch])
 
   const handleClear = () => {
-    setQuery('');
-  };
+    setQuery('')
+  }
 
   return (
     <div className="text-foreground w-full text-base leading-relaxed">
@@ -83,5 +83,5 @@ export function BookingsSearch({ onSearch }: BookingsSearchProps) {
         </AnimatePresence>
       </div>
     </div>
-  );
+  )
 }

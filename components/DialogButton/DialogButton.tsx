@@ -1,45 +1,45 @@
-'use client';
+'use client'
 
-import React, { useState } from 'react';
-import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { DetailedButton } from './DetailedButton';
-import { HotelList } from './HotelList';
-import { SearchResultDto } from '@/types/searchResultDto';
-import { RoomOccupancyConfig } from '@/types/general';
-import { ArrowLeft, X } from 'lucide-react';
-import { useHotelsDialog } from '@/hooks/useHotelsDialog';
-import { useBooking } from '@/hooks/useBooking';
-import HotelPage from '../HotelPage/HotelPage';
-import { PaymentForm } from '../PaymentForm';
-import { Dialog, DialogPortal, DialogOverlay } from '@/components/ui/dialog';
-import { VisuallyHidden } from '@/components/ui/visually-hidden';
-import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { Button } from '@/components/ui/button';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { cn } from '@/lib/utils';
+import React, { useState } from 'react'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
+import { DetailedButton } from './DetailedButton'
+import { HotelList } from './HotelList'
+import { SearchResultDto } from '@/types/searchResultDto'
+import { RoomOccupancyConfig } from '@/types/general'
+import { ArrowLeft, X } from 'lucide-react'
+import { useHotelsDialog } from '@/hooks/useHotelsDialog'
+import { useBooking } from '@/hooks/useBooking'
+import HotelPage from '../HotelPage/HotelPage'
+import { PaymentForm } from '../PaymentForm'
+import { Dialog, DialogPortal, DialogOverlay } from '@/components/ui/dialog'
+import { VisuallyHidden } from '@/components/ui/visually-hidden'
+import * as DialogPrimitive from '@radix-ui/react-dialog'
+import { Button } from '@/components/ui/button'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { cn } from '@/lib/utils'
 
 interface SearchMetadata {
-  component: '60ca7d1876f175e9e61c55003b551cb8';
-  text: string;
-  check_in: string;
-  check_out: string;
-  destination: string;
-  guests: RoomOccupancyConfig;
-  numberOfNights: number;
-  numberOfGuests: number;
-  summery: string;
-  hotel_name?: string;
+  component: '60ca7d1876f175e9e61c55003b551cb8'
+  text: string
+  check_in: string
+  check_out: string
+  destination: string
+  guests: RoomOccupancyConfig
+  numberOfNights: number
+  numberOfGuests: number
+  summery: string
+  hotel_name?: string
   destinationPhoto?: {
-    previewURL: string;
-    webformatURL: string;
-    largeImageURL: string;
-  };
+    previewURL: string
+    webformatURL: string
+    largeImageURL: string
+  }
 }
 
 interface DialogButtonProps {
-  id: string;
-  data: SearchResultDto;
-  metadata: SearchMetadata;
+  id: string
+  data: SearchResultDto
+  metadata: SearchMetadata
 }
 
 // Custom DialogContent with slide-from-right animation
@@ -63,16 +63,16 @@ const SlideFromRightDialogContent = React.forwardRef<
           // Slide animation from right
           'data-[state=open]:animate-in data-[state=open]:slide-in-from-right data-[state=open]:duration-300',
           'data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=closed]:duration-200',
-          className,
+          className
         )}
         {...props}
       >
         {children}
       </DialogPrimitive.Content>
     </DialogPortal>
-  );
-});
-SlideFromRightDialogContent.displayName = 'SlideFromRightDialogContent';
+  )
+})
+SlideFromRightDialogContent.displayName = 'SlideFromRightDialogContent'
 
 /**
  * DialogButton - Hotel search results from chat with full navigation support
@@ -89,14 +89,14 @@ SlideFromRightDialogContent.displayName = 'SlideFromRightDialogContent';
  * - Payment view: ?dialog=hotels&messageId=123&hotelId=456&view=payment&rateHash=xxx
  */
 export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata }) => {
-  const params = useParams();
-  const searchParams = useSearchParams();
-  const router = useRouter();
-  const chatId = params?.chatId as string | undefined;
-  const isFullScreen = useMediaQuery('(max-width: 640px)');
-  const [showHeader, setShowHeader] = useState(true);
-  const dialogContentRef = React.useRef<HTMLDivElement>(null);
-  const isMobile = useMediaQuery('(max-width: 640px)');
+  const params = useParams()
+  const searchParams = useSearchParams()
+  const router = useRouter()
+  const chatId = params?.chatId as string | undefined
+  const isFullScreen = useMediaQuery('(max-width: 640px)')
+  const [showHeader, setShowHeader] = useState(true)
+  const dialogContentRef = React.useRef<HTMLDivElement>(null)
+  const isMobile = useMediaQuery('(max-width: 640px)')
   // Use the hotels dialog hook for state management and navigation
   const {
     open,
@@ -128,39 +128,39 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
     id,
     metadata,
     initialData: data,
-  });
+  })
 
   // Get rateHash from URL for payment view
-  const rateHash = searchParams.get('rateHash');
+  const rateHash = searchParams.get('rateHash')
 
   // Payment flow hooks
-  const { prebook, createBooking } = useBooking();
+  const { prebook, createBooking } = useBooking()
 
   // Use allHotels from hook so it updates when data is fetched, fallback to initial data
   const firstImage =
     metadata.destinationPhoto?.webformatURL ||
     allHotels?.[0]?.images?.[0]?.replace('{size}', '320x175') ||
     data?.hotels?.[0]?.images?.[0]?.replace('{size}', '320x175') ||
-    '';
+    ''
 
-  const dialogTitle = metadata.destination;
+  const dialogTitle = metadata.destination
 
   // Simple scroll handler for header show/hide
   const handleScroll = React.useCallback((currentScrollY: number) => {
     if (currentScrollY < 10) {
-      setShowHeader(true);
+      setShowHeader(true)
     } else if (currentScrollY > 100) {
-      setShowHeader(false);
+      setShowHeader(false)
     }
-  }, []);
+  }, [])
 
   // Handle hotel card click
   const handleHotelClick = React.useCallback(
     (hid: number) => {
-      navigateToHotelDetail(String(hid));
+      navigateToHotelDetail(String(hid))
     },
-    [navigateToHotelDetail],
-  );
+    [navigateToHotelDetail]
+  )
 
   return (
     <>
@@ -191,7 +191,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
               'px-4 py-3 md:px-8 md:py-4',
               'pointer-events-none',
               'transition-all duration-300 ease-in-out',
-              showHeader ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0',
+              showHeader ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0'
             )}
           >
             {/* Back button for detail/payment views */}
@@ -205,7 +205,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
                   'bg-background/85 backdrop-blur-md',
                   'border-border shadow-md',
                   'transition-all duration-200 ease-in-out',
-                  'hover:bg-background/95 rounded-full hover:shadow-lg',
+                  'hover:bg-background/95 rounded-full hover:shadow-lg'
                 )}
               >
                 <ArrowLeft size={20} />
@@ -222,14 +222,14 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
                 'bg-background/85 backdrop-blur-md',
                 'rounded-xl px-5 py-1.5',
                 'border-border border shadow-md',
-                'max-w-[60%] sm:max-w-[50%] md:max-w-[40%]',
+                'max-w-[60%] sm:max-w-[50%] md:max-w-[40%]'
               )}
             >
               <span
                 className={cn(
                   'text-foreground block text-sm font-medium sm:text-[0.9375rem]',
                   'tracking-[0.01em]',
-                  'overflow-hidden text-center text-ellipsis whitespace-nowrap',
+                  'overflow-hidden text-center text-ellipsis whitespace-nowrap'
                 )}
               >
                 {dialogTitle}
@@ -237,7 +237,9 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
             </div>
 
             {/* Close button */}
-            {viewState === 'payment' || (viewState === 'detail' && !isMobile) || viewState === 'list' ? (
+            {viewState === 'payment' ||
+            (viewState === 'detail' && !isMobile) ||
+            viewState === 'list' ? (
               <Button
                 variant="secondary"
                 size="icon"
@@ -247,7 +249,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
                   'bg-background/85 backdrop-blur-md',
                   'border-border shadow-md',
                   'transition-all duration-200 ease-in-out',
-                  'hover:bg-background/95 rounded-full hover:shadow-lg',
+                  'hover:bg-background/95 rounded-full hover:shadow-lg'
                 )}
               >
                 <X size={20} />
@@ -257,7 +259,10 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
             )}
           </div>
 
-          <div ref={dialogContentRef} className={cn('flex flex-1 flex-col overflow-auto', 'bg-background px-0', 'scrollable')}>
+          <div
+            ref={dialogContentRef}
+            className={cn('flex flex-1 flex-col overflow-auto', 'bg-background px-0', 'scrollable')}
+          >
             {/* Hotel List View */}
             {viewState === 'list' && (
               <HotelList
@@ -300,8 +305,8 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
                   onBack={goBackFromPayment}
                   onSuccess={bookingReference => {
                     // Close dialog and navigate to booking confirmation
-                    closeDialog();
-                    router.push(`/booking/${bookingReference}`);
+                    closeDialog()
+                    router.push(`/booking/${bookingReference}`)
                   }}
                   prebook={prebook}
                   createBooking={createBooking}
@@ -312,7 +317,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
         </SlideFromRightDialogContent>
       </Dialog>
     </>
-  );
-});
+  )
+})
 
-DialogButton.displayName = 'DialogButton';
+DialogButton.displayName = 'DialogButton'

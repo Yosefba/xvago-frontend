@@ -1,46 +1,52 @@
-'use client';
+'use client'
 
-import React from 'react';
-import { useTranslations } from 'next-intl';
-import { Bed, Utensils, Shield, Clock, AlertCircle, HelpCircle } from 'lucide-react';
-import { motion } from 'framer-motion';
-import { Button } from '@/components/ui/button';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { cn } from '@/lib/utils';
+import React from 'react'
+import { useTranslations } from 'next-intl'
+import { Bed, Utensils, Shield, Clock, AlertCircle, HelpCircle } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { cn } from '@/lib/utils'
 
-import { CancellationPolicyDto, TaxNotIncluded } from '@/types/RoomAvailabilityDto';
+import { CancellationPolicyDto, TaxNotIncluded } from '@/types/RoomAvailabilityDto'
 
 interface RateOptionProps {
-  bedding?: string;
-  showMeal?: string;
-  noChildMeal?: boolean;
-  allotment: number;
-  freeCancellation: boolean;
-  cancellationPolicy: CancellationPolicyDto;
-  price: string;
-  taxesNotIncluded?: TaxNotIncluded[];
-  onBook: () => void;
-  isDisabled?: boolean;
-  index?: number;
+  bedding?: string
+  showMeal?: string
+  noChildMeal?: boolean
+  allotment: number
+  freeCancellation: boolean
+  cancellationPolicy: CancellationPolicyDto
+  price: string
+  taxesNotIncluded?: TaxNotIncluded[]
+  onBook: () => void
+  isDisabled?: boolean
+  index?: number
 }
 
 // Simple BedQuestionIcon replacement using lucide icons
-const BedQuestionIcon: React.FC<{ size?: 'small' | 'default' | 'large' }> = ({ size = 'default' }) => {
+const BedQuestionIcon: React.FC<{ size?: 'small' | 'default' | 'large' }> = ({
+  size = 'default',
+}) => {
   const sizeConfig = {
     small: { bed: 20, badge: 12, offset: '-top-0.5 -right-0.5' },
     default: { bed: 32, badge: 16, offset: '-top-1 -right-1' },
     large: { bed: 48, badge: 24, offset: '-top-1.5 -right-1.5' },
-  };
+  }
 
-  const config = sizeConfig[size];
+  const config = sizeConfig[size]
 
   return (
     <div className="relative inline-block">
       <Bed size={config.bed} className="text-foreground" strokeWidth={2} />
-      <HelpCircle size={config.badge} className={cn('bg-background text-primary absolute rounded-full', config.offset)} strokeWidth={2.5} />
+      <HelpCircle
+        size={config.badge}
+        className={cn('bg-background text-primary absolute rounded-full', config.offset)}
+        strokeWidth={2.5}
+      />
     </div>
-  );
-};
+  )
+}
 
 export const RateOption: React.FC<RateOptionProps> = React.memo(
   ({
@@ -55,27 +61,27 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
     isDisabled,
     index = 0,
   }) => {
-    const t = useTranslations('hotel.rooms.rate');
+    const t = useTranslations('hotel.rooms.rate')
 
     // Group taxes by currency and sum amounts
     const groupedTaxes = React.useMemo(() => {
-      if (taxesNotIncluded.length === 0) return null;
+      if (taxesNotIncluded.length === 0) return null
 
       const grouped = taxesNotIncluded.reduce(
         (acc, tax) => {
-          const existing = acc.find(g => g.currency === tax.currency);
+          const existing = acc.find(g => g.currency === tax.currency)
           if (existing) {
-            existing.amount += parseFloat(tax.amount);
+            existing.amount += parseFloat(tax.amount)
           } else {
-            acc.push({ currency: tax.currency, amount: parseFloat(tax.amount) });
+            acc.push({ currency: tax.currency, amount: parseFloat(tax.amount) })
           }
-          return acc;
+          return acc
         },
-        [] as { currency: string; amount: number }[],
-      );
+        [] as { currency: string; amount: number }[]
+      )
 
-      return grouped;
-    }, [taxesNotIncluded]);
+      return grouped
+    }, [taxesNotIncluded])
 
     return (
       <motion.div
@@ -109,7 +115,11 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
                   transition={{ duration: 0.3, delay: 0.1 }}
                 >
                   <div className="border-border inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5">
-                    <Shield size={14} className="text-green-600 dark:text-green-400" strokeWidth={2.5} />
+                    <Shield
+                      size={14}
+                      className="text-green-600 dark:text-green-400"
+                      strokeWidth={2.5}
+                    />
                     <span className="text-muted-foreground text-[0.8125rem] font-semibold tracking-[-0.005em]">
                       {t('freeCancellation')}
                     </span>
@@ -127,9 +137,19 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <div className="border-border inline-flex cursor-pointer items-center gap-2 rounded-md border px-2 py-2">
-                          <Utensils size={13} className="text-green-600 dark:text-green-400" strokeWidth={2.5} />
-                          <span className="text-muted-foreground text-[0.8125rem] font-semibold tracking-[-0.005em]">{showMeal}</span>
-                          <AlertCircle size={13} className="text-orange-600 dark:text-orange-400" strokeWidth={2.5} />
+                          <Utensils
+                            size={13}
+                            className="text-green-600 dark:text-green-400"
+                            strokeWidth={2.5}
+                          />
+                          <span className="text-muted-foreground text-[0.8125rem] font-semibold tracking-[-0.005em]">
+                            {showMeal}
+                          </span>
+                          <AlertCircle
+                            size={13}
+                            className="text-orange-600 dark:text-orange-400"
+                            strokeWidth={2.5}
+                          />
                         </div>
                       </TooltipTrigger>
                       <TooltipContent side="top">
@@ -138,8 +158,14 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
                     </Tooltip>
                   ) : (
                     <div className="border-border inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5">
-                      <Utensils size={13} className="text-green-600 dark:text-green-400" strokeWidth={2.5} />
-                      <span className="text-muted-foreground text-[0.8125rem] font-semibold tracking-[-0.005em]">{showMeal}</span>
+                      <Utensils
+                        size={13}
+                        className="text-green-600 dark:text-green-400"
+                        strokeWidth={2.5}
+                      />
+                      <span className="text-muted-foreground text-[0.8125rem] font-semibold tracking-[-0.005em]">
+                        {showMeal}
+                      </span>
                     </div>
                   )}
                 </motion.div>
@@ -171,18 +197,27 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
           <div className="flex w-full flex-row items-center justify-between gap-4 md:w-auto md:flex-col md:items-end md:justify-start">
             {/* Price */}
             <div className="flex flex-col items-start md:items-end">
-              <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">{t('totalPrice')}</span>
+              <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+                {t('totalPrice')}
+              </span>
               <div className="-mt-1 flex items-baseline gap-1">
                 <span className="text-primary text-xl font-bold md:text-2xl">€</span>
-                <span className="text-primary text-xl font-bold md:text-2xl">{Number(price) ?? price}</span>
+                <span className="text-primary text-xl font-bold md:text-2xl">
+                  {Number(price) ?? price}
+                </span>
               </div>
               {!groupedTaxes ? (
-                <span className="text-muted-foreground text-xs font-medium">{t('includesTaxes')}</span>
+                <span className="text-muted-foreground text-xs font-medium">
+                  {t('includesTaxes')}
+                </span>
               ) : (
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <span className="text-muted-foreground max-w-[140px] truncate text-xs font-medium md:max-w-[160px]">
-                      + {groupedTaxes.map(tax => `${tax.amount.toFixed(2)} ${tax.currency}`).join(', ')}
+                      +{' '}
+                      {groupedTaxes
+                        .map(tax => `${tax.amount.toFixed(2)} ${tax.currency}`)
+                        .join(', ')}
                     </span>
                   </TooltipTrigger>
                   <TooltipContent side="top">
@@ -211,8 +246,8 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
           </div>
         </div>
       </motion.div>
-    );
-  },
-);
+    )
+  }
+)
 
-RateOption.displayName = 'RateOption';
+RateOption.displayName = 'RateOption'

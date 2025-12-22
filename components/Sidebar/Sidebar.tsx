@@ -1,42 +1,42 @@
-'use client';
-import React, { useState, useEffect } from 'react';
-import { DrawerContent } from './DrawerContent';
-import { TopBar } from './TopBar';
-import { useChat } from '@/contexts/ChatContext';
-import { Drawer, DrawerContent as DrawerContentUI, DrawerTitle } from '@/components/ui/drawer';
-import { VisuallyHidden } from '@/components/ui/visually-hidden';
+'use client'
+import React, { useState, useEffect } from 'react'
+import { DrawerContent } from './DrawerContent'
+import { TopBar } from './TopBar'
+import { useChat } from '@/contexts/ChatContext'
+import { Drawer, DrawerContent as DrawerContentUI, DrawerTitle } from '@/components/ui/drawer'
+import { VisuallyHidden } from '@/components/ui/visually-hidden'
 
 // Re-export DrawerContent as default for backwards compatibility
-export { DrawerContent as default };
+export { DrawerContent as default }
 
 export const ResponsiveSidebar: React.FC<{
-  isExpanded: boolean;
-  setIsExpanded: React.Dispatch<React.SetStateAction<boolean>>;
-  pageTitle?: string;
+  isExpanded: boolean
+  setIsExpanded: React.Dispatch<React.SetStateAction<boolean>>
+  pageTitle?: string
 }> = ({ isExpanded, setIsExpanded, pageTitle }) => {
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(false)
 
   // Prevent hydration mismatch by checking window size only after mount
   useEffect(() => {
     const checkMobile = () => {
-      setIsMobile(window.innerWidth < 640);
-    };
+      setIsMobile(window.innerWidth < 640)
+    }
 
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
+    checkMobile()
+    window.addEventListener('resize', checkMobile)
+    return () => window.removeEventListener('resize', checkMobile)
+  }, [])
 
   // Make chat context optional - only use it if available
-  let selectedChat = null;
+  let selectedChat = null
   try {
-    const chatContext = useChat();
-    selectedChat = chatContext.selectedChat;
+    const chatContext = useChat()
+    selectedChat = chatContext.selectedChat
   } catch {
     // No ChatProvider, that's ok
   }
 
-  const toggleSidebar = () => setIsExpanded(prev => !prev);
+  const toggleSidebar = () => setIsExpanded(prev => !prev)
 
   return (
     <>
@@ -67,5 +67,5 @@ export const ResponsiveSidebar: React.FC<{
         </aside>
       )}
     </>
-  );
-};
+  )
+}

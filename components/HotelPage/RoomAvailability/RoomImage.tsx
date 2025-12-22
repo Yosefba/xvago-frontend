@@ -1,55 +1,57 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import Image from 'next/image';
-import { Camera, ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { motion } from 'framer-motion';
-import { renderToStaticMarkup } from 'react-dom/server';
-import useEmblaCarousel from 'embla-carousel-react';
-import { cn } from '@/lib/utils';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
+import Image from 'next/image'
+import { Camera, ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { renderToStaticMarkup } from 'react-dom/server'
+import useEmblaCarousel from 'embla-carousel-react'
+import { cn } from '@/lib/utils'
 
 interface RoomImageProps {
-  images: string[];
-  roomName: string;
+  images: string[]
+  roomName: string
 }
 
 // Dynamic import for GLightbox (kept for full-screen viewing)
 const loadGLightbox = async () => {
-  const GLightboxModule = await import('glightbox');
+  const GLightboxModule = await import('glightbox')
   // CSS is imported via global styles in layout or loaded by glightbox automatically
-  return GLightboxModule.default;
-};
+  return GLightboxModule.default
+}
 
 // Lazy load image component
 const LazyImage: React.FC<{
-  src: string;
-  alt: string;
-  onError: (e: React.SyntheticEvent<HTMLImageElement>) => void;
-  isHovered: boolean;
+  src: string
+  alt: string
+  onError: (e: React.SyntheticEvent<HTMLImageElement>) => void
+  isHovered: boolean
 }> = ({ src, alt, onError, isHovered }) => {
-  const [isInView, setIsInView] = useState(false);
-  const imgRef = useRef<HTMLImageElement>(null);
+  const [isInView, setIsInView] = useState(false)
+  const imgRef = useRef<HTMLImageElement>(null)
 
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setIsInView(true);
-          observer.disconnect();
+          setIsInView(true)
+          observer.disconnect()
         }
       },
-      { rootMargin: '50px' },
-    );
+      { rootMargin: '50px' }
+    )
 
     if (imgRef.current) {
-      observer.observe(imgRef.current);
+      observer.observe(imgRef.current)
     }
 
-    return () => observer.disconnect();
-  }, []);
+    return () => observer.disconnect()
+  }, [])
 
   return (
     <Image
       ref={imgRef}
-      src={isInView ? src : 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='}
+      src={
+        isInView ? src : 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='
+      }
       alt={alt}
       loading="lazy"
       width={1200}
@@ -57,76 +59,84 @@ const LazyImage: React.FC<{
       unoptimized
       className={cn(
         'h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,0.61,0.36,1)]',
-        isHovered ? 'scale-[1.06] brightness-95' : 'scale-100',
+        isHovered ? 'scale-[1.06] brightness-95' : 'scale-100'
       )}
       onError={onError}
     />
-  );
-};
+  )
+}
 
 export const RoomImage: React.FC<RoomImageProps> = React.memo(
   ({ images, roomName }) => {
-    const [isHovered, setIsHovered] = useState(false);
+    const [isHovered, setIsHovered] = useState(false)
     const [emblaRef, emblaApi] = useEmblaCarousel({
       loop: true,
       dragFree: false,
       containScroll: 'trimSnaps',
-    });
-    const [selectedIndex, setSelectedIndex] = useState(0);
-    const [canScrollPrev, setCanScrollPrev] = useState(false);
-    const [canScrollNext, setCanScrollNext] = useState(false);
-    const lightboxRef = useRef<{ destroy: () => void; openAt?: (index: number) => void } | null>(null);
-    const galleryRef = useRef<HTMLDivElement>(null);
+    })
+    const [selectedIndex, setSelectedIndex] = useState(0)
+    const [canScrollPrev, setCanScrollPrev] = useState(false)
+    const [canScrollNext, setCanScrollNext] = useState(false)
+    const lightboxRef = useRef<{ destroy: () => void; openAt?: (index: number) => void } | null>(
+      null
+    )
+    const galleryRef = useRef<HTMLDivElement>(null)
 
     // Memoize event handlers
-    const handleMouseEnter = useCallback(() => setIsHovered(true), []);
-    const handleMouseLeave = useCallback(() => setIsHovered(false), []);
+    const handleMouseEnter = useCallback(() => setIsHovered(true), [])
+    const handleMouseLeave = useCallback(() => setIsHovered(false), [])
     const handleImageError = useCallback((e: React.SyntheticEvent<HTMLImageElement>) => {
-      e.currentTarget.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>';
-    }, []);
-    const handleSlideClick = useCallback((event: React.MouseEvent<HTMLAnchorElement>, index: number) => {
-      // Always prevent browser navigation; delegate to lightbox when ready
-      event.preventDefault();
-      lightboxRef.current?.openAt?.(index);
-    }, []);
+      e.currentTarget.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>'
+    }, [])
+    const handleSlideClick = useCallback(
+      (event: React.MouseEvent<HTMLAnchorElement>, index: number) => {
+        // Always prevent browser navigation; delegate to lightbox when ready
+        event.preventDefault()
+        lightboxRef.current?.openAt?.(index)
+      },
+      []
+    )
 
     // Memoize high-res image URLs
-    const highResImages = useMemo(() => images.map(img => img.replace('{size}', '1920x1080')), [images]);
+    const highResImages = useMemo(
+      () => images.map(img => img.replace('{size}', '1920x1080')),
+      [images]
+    )
 
     // Carousel navigation callbacks
-    const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi]);
-    const scrollNext = useCallback(() => emblaApi?.scrollNext(), [emblaApi]);
+    const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi])
+    const scrollNext = useCallback(() => emblaApi?.scrollNext(), [emblaApi])
 
     const onSelect = useCallback(() => {
-      if (!emblaApi) return;
-      setSelectedIndex(emblaApi.selectedScrollSnap());
-      setCanScrollPrev(emblaApi.canScrollPrev());
-      setCanScrollNext(emblaApi.canScrollNext());
-    }, [emblaApi]);
+      if (!emblaApi) return
+      setSelectedIndex(emblaApi.selectedScrollSnap())
+      setCanScrollPrev(emblaApi.canScrollPrev())
+      setCanScrollNext(emblaApi.canScrollNext())
+    }, [emblaApi])
 
     // Update carousel state on change
     useEffect(() => {
-      if (!emblaApi) return;
+      if (!emblaApi) return
       // Defer initial onSelect call to avoid synchronous setState in effect
       requestAnimationFrame(() => {
-        onSelect();
-      });
-      emblaApi.on('select', onSelect);
-      emblaApi.on('reInit', onSelect);
+        onSelect()
+      })
+      emblaApi.on('select', onSelect)
+      emblaApi.on('reInit', onSelect)
       return () => {
-        emblaApi.off('select', onSelect);
-        emblaApi.off('reInit', onSelect);
-      };
-    }, [emblaApi, onSelect]);
+        emblaApi.off('select', onSelect)
+        emblaApi.off('reInit', onSelect)
+      }
+    }, [emblaApi, onSelect])
 
     // Initialize GLightbox for full-screen viewing
     useEffect(() => {
-      let isMounted = true;
+      let isMounted = true
 
       const initLightbox = async () => {
         try {
-          const GLightbox = await loadGLightbox();
-          if (!isMounted) return;
+          const GLightbox = await loadGLightbox()
+          if (!isMounted) return
 
           // Build slides explicitly to avoid missing elements (especially single-image galleries)
           const elements = highResImages.map((href, index) => ({
@@ -135,22 +145,28 @@ export const RoomImage: React.FC<RoomImageProps> = React.memo(
             alt: `${roomName} - Image ${index + 1}`,
             title: `${roomName} - Image ${index + 1}`,
             description: `Image ${index + 1} of ${highResImages.length}`,
-          }));
+          }))
 
           lightboxRef.current = (
             GLightbox as unknown as (options: {
-              elements: Array<{ href: string; type: string; alt: string; title: string; description: string }>;
-              touchNavigation: boolean;
-              loop: boolean;
-              autoplayVideos: boolean;
-              zoomable: boolean;
-              draggable: boolean;
-              dragToleranceX: number;
-              dragToleranceY: number;
-              preload: boolean;
-              closeButton: boolean;
-              closeOnOutsideClick: boolean;
-              svg: Record<string, string>;
+              elements: Array<{
+                href: string
+                type: string
+                alt: string
+                title: string
+                description: string
+              }>
+              touchNavigation: boolean
+              loop: boolean
+              autoplayVideos: boolean
+              zoomable: boolean
+              draggable: boolean
+              dragToleranceX: number
+              dragToleranceY: number
+              preload: boolean
+              closeButton: boolean
+              closeOnOutsideClick: boolean
+              svg: Record<string, string>
             }) => { destroy: () => void; openAt?: (index: number) => void }
           )({
             elements,
@@ -169,25 +185,25 @@ export const RoomImage: React.FC<RoomImageProps> = React.memo(
               next: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>',
               prev: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>',
             },
-          });
+          })
         } catch (error) {
-          console.error('Failed to load GLightbox:', error);
+          console.error('Failed to load GLightbox:', error)
         }
-      };
+      }
 
-      initLightbox();
+      initLightbox()
 
       return () => {
-        isMounted = false;
+        isMounted = false
         if (lightboxRef.current) {
-          lightboxRef.current.destroy();
-          lightboxRef.current = null;
+          lightboxRef.current.destroy()
+          lightboxRef.current = null
         }
-      };
-    }, [highResImages, roomName]);
+      }
+    }, [highResImages, roomName])
 
     if (!images || images.length === 0) {
-      return null;
+      return null
     }
 
     return (
@@ -259,13 +275,13 @@ export const RoomImage: React.FC<RoomImageProps> = React.memo(
               <button
                 type="button"
                 onClick={e => {
-                  e.preventDefault();
-                  scrollPrev();
+                  e.preventDefault()
+                  scrollPrev()
                 }}
                 aria-label="Previous image"
                 className={cn(
                   'border-border bg-background/80 text-foreground hover:bg-background focus-visible:ring-ring absolute top-1/2 left-2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border shadow-sm transition-all duration-200 hover:scale-105 focus-visible:ring-2 focus-visible:outline-none md:flex',
-                  canScrollPrev ? (isHovered ? 'opacity-100' : 'opacity-0') : 'opacity-0',
+                  canScrollPrev ? (isHovered ? 'opacity-100' : 'opacity-0') : 'opacity-0'
                 )}
                 disabled={!canScrollPrev}
               >
@@ -275,13 +291,13 @@ export const RoomImage: React.FC<RoomImageProps> = React.memo(
               <button
                 type="button"
                 onClick={e => {
-                  e.preventDefault();
-                  scrollNext();
+                  e.preventDefault()
+                  scrollNext()
                 }}
                 aria-label="Next image"
                 className={cn(
                   'border-border bg-background/80 text-foreground hover:bg-background focus-visible:ring-ring absolute top-1/2 right-2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border shadow-sm transition-all duration-200 hover:scale-105 focus-visible:ring-2 focus-visible:outline-none md:flex',
-                  canScrollNext ? (isHovered ? 'opacity-100' : 'opacity-0') : 'opacity-0',
+                  canScrollNext ? (isHovered ? 'opacity-100' : 'opacity-0') : 'opacity-0'
                 )}
                 disabled={!canScrollNext}
               >
@@ -298,7 +314,7 @@ export const RoomImage: React.FC<RoomImageProps> = React.memo(
                   key={index}
                   className={cn(
                     'h-1.5 rounded-full bg-white/50 shadow transition-all duration-300',
-                    selectedIndex === index ? 'w-5 bg-white/90' : 'w-1.5',
+                    selectedIndex === index ? 'w-5 bg-white/90' : 'w-1.5'
                   )}
                 />
               ))}
@@ -309,7 +325,7 @@ export const RoomImage: React.FC<RoomImageProps> = React.memo(
           <div
             className={cn(
               'pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-black/20 to-transparent transition-opacity duration-300',
-              isHovered ? 'opacity-60' : 'opacity-30',
+              isHovered ? 'opacity-60' : 'opacity-30'
             )}
           />
 
@@ -327,7 +343,7 @@ export const RoomImage: React.FC<RoomImageProps> = React.memo(
           )}
         </div>
       </>
-    );
+    )
   },
   // Custom comparison: only re-render if images or roomName actually changed
   (prevProps, nextProps) => {
@@ -335,8 +351,8 @@ export const RoomImage: React.FC<RoomImageProps> = React.memo(
       prevProps.roomName === nextProps.roomName &&
       prevProps.images.length === nextProps.images.length &&
       prevProps.images[0] === nextProps.images[0]
-    );
-  },
-);
+    )
+  }
+)
 
-RoomImage.displayName = 'RoomImage';
+RoomImage.displayName = 'RoomImage'

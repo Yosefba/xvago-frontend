@@ -1,13 +1,13 @@
-'use client';
-import { MessageCircle } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+'use client'
+import { MessageCircle } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 
 export default function EmptyStateComponent({ isExpanded = true }) {
-  const t = useTranslations();
+  const t = useTranslations()
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center text-center px-6">
-      <div className="flex flex-col items-center justify-center text-center px-6 max-w-[500px]">
+    <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
+      <div className="flex max-w-[500px] flex-col items-center justify-center px-6 text-center">
         {/* Animated icon container with gradient border */}
         <div
           className="relative mb-6 transition-all duration-[400ms] ease-[cubic-bezier(0.4,0,0.2,1)]"
@@ -18,7 +18,7 @@ export default function EmptyStateComponent({ isExpanded = true }) {
         >
           {/* Morphing gradient background */}
           <div
-            className="absolute opacity-15 animate-morph"
+            className="animate-morph absolute opacity-15"
             style={{
               inset: '-3px',
               background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))',
@@ -28,22 +28,23 @@ export default function EmptyStateComponent({ isExpanded = true }) {
 
           {/* Glassmorphic card */}
           <div
-            className="w-full h-full rounded-3xl flex items-center justify-center transition-all duration-[400ms] ease-[cubic-bezier(0.4,0,0.2,1)] hover:-translate-y-1"
+            className="flex h-full w-full items-center justify-center rounded-3xl transition-all duration-[400ms] ease-[cubic-bezier(0.4,0,0.2,1)] hover:-translate-y-1"
             style={{
-              background: 'linear-gradient(135deg, hsl(var(--primary) / 0.1) 0%, hsl(var(--secondary) / 0.1) 100%)',
+              background:
+                'linear-gradient(135deg, hsl(var(--primary) / 0.1) 0%, hsl(var(--secondary) / 0.1) 100%)',
               backdropFilter: 'blur(10px)',
               border: '1px solid hsl(var(--primary) / 0.1)',
               boxShadow: '0 8px 32px hsl(var(--primary) / 0.12)',
             }}
             onMouseEnter={e => {
-              e.currentTarget.style.boxShadow = '0 16px 48px hsl(var(--primary) / 0.2)';
+              e.currentTarget.style.boxShadow = '0 16px 48px hsl(var(--primary) / 0.2)'
             }}
             onMouseLeave={e => {
-              e.currentTarget.style.boxShadow = '0 8px 32px hsl(var(--primary) / 0.12)';
+              e.currentTarget.style.boxShadow = '0 8px 32px hsl(var(--primary) / 0.12)'
             }}
           >
             <div
-              className="transition-all duration-300 ease-in-out bg-gradient-to-br from-primary to-secondary bg-clip-text text-transparent"
+              className="from-primary to-secondary bg-gradient-to-br bg-clip-text text-transparent transition-all duration-300 ease-in-out"
               style={{
                 fontSize: isExpanded ? '48px' : '36px',
                 WebkitBackgroundClip: 'text',
@@ -73,7 +74,7 @@ export default function EmptyStateComponent({ isExpanded = true }) {
         {isExpanded && (
           <div className="animate-fadeInUp">
             <h2
-              className="text-2xl font-bold mb-3 bg-gradient-to-br from-foreground to-foreground/70 bg-clip-text text-transparent"
+              className="from-foreground to-foreground/70 mb-3 bg-gradient-to-br bg-clip-text text-2xl font-bold text-transparent"
               style={{
                 letterSpacing: '-0.02em',
                 WebkitBackgroundClip: 'text',
@@ -82,7 +83,10 @@ export default function EmptyStateComponent({ isExpanded = true }) {
             >
               {t('chatList.emptyStateTitle')}
             </h2>
-            <p className="text-muted-foreground/80 max-w-[280px] leading-relaxed font-normal" style={{ fontSize: '0.95rem' }}>
+            <p
+              className="text-muted-foreground/80 max-w-[280px] leading-relaxed font-normal"
+              style={{ fontSize: '0.95rem' }}
+            >
               {t('chatList.emptyStateDescription')}
             </p>
           </div>
@@ -125,5 +129,5 @@ export default function EmptyStateComponent({ isExpanded = true }) {
         }
       }`}</style>
     </div>
-  );
+  )
 }

@@ -1,20 +1,20 @@
-'use client';
+'use client'
 
-import React, { useState } from 'react';
-import { PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js';
-import { PrebookResponse } from '@/lib/api/bookings';
-import { CustomerDetails } from '../hooks';
-import { ExpressCheckout } from './ExpressCheckout';
-import { Button } from '@/components/ui/button';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Loader2 } from 'lucide-react';
+import React, { useState } from 'react'
+import { PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js'
+import { PrebookResponse } from '@/lib/api/bookings'
+import { CustomerDetails } from '../hooks'
+import { ExpressCheckout } from './ExpressCheckout'
+import { Button } from '@/components/ui/button'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Loader2 } from 'lucide-react'
 
 interface StripePaymentFormProps {
-  customerDetails: CustomerDetails;
-  prebookData: PrebookResponse | null;
-  bookingReference: string;
-  onPaymentSuccess: (bookingReference: string) => void;
-  showExpressCheckout?: boolean;
+  customerDetails: CustomerDetails
+  prebookData: PrebookResponse | null
+  bookingReference: string
+  onPaymentSuccess: (bookingReference: string) => void
+  showExpressCheckout?: boolean
 }
 
 /**
@@ -27,23 +27,23 @@ export const StripePaymentForm: React.FC<StripePaymentFormProps> = ({
   onPaymentSuccess,
   showExpressCheckout = true,
 }) => {
-  const stripe = useStripe();
-  const elements = useElements();
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [paymentError, setPaymentError] = useState<string | null>(null);
+  const stripe = useStripe()
+  const elements = useElements()
+  const [isProcessing, setIsProcessing] = useState(false)
+  const [paymentError, setPaymentError] = useState<string | null>(null)
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+    e.preventDefault()
 
     if (!stripe || !elements) {
-      return;
+      return
     }
 
-    setIsProcessing(true);
-    setPaymentError(null);
+    setIsProcessing(true)
+    setPaymentError(null)
 
     try {
-      console.log('[StripePaymentForm] Confirming payment...');
+      console.log('[StripePaymentForm] Confirming payment...')
 
       const { error, paymentIntent } = await stripe.confirmPayment({
         elements,
@@ -58,36 +58,40 @@ export const StripePaymentForm: React.FC<StripePaymentFormProps> = ({
           },
         },
         redirect: 'if_required',
-      });
+      })
 
       if (error) {
-        setPaymentError(error.message || 'An error occurred during payment');
-        setIsProcessing(false);
-        return;
+        setPaymentError(error.message || 'An error occurred during payment')
+        setIsProcessing(false)
+        return
       }
 
-      const status = paymentIntent?.status;
+      const status = paymentIntent?.status
       if (status === 'succeeded' || status === 'requires_capture') {
-        onPaymentSuccess(bookingReference);
+        onPaymentSuccess(bookingReference)
       } else if (status === 'processing') {
-        setPaymentError('Payment is processing. We will update once completed.');
+        setPaymentError('Payment is processing. We will update once completed.')
       } else if (status === 'requires_action') {
-        setPaymentError('Additional authentication is required to complete payment.');
+        setPaymentError('Additional authentication is required to complete payment.')
       } else {
-        setPaymentError('Unable to confirm payment. Please try again.');
+        setPaymentError('Unable to confirm payment. Please try again.')
       }
-      setIsProcessing(false);
+      setIsProcessing(false)
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'An unexpected error occurred';
-      setPaymentError(errorMessage);
-      setIsProcessing(false);
+      const errorMessage = err instanceof Error ? err.message : 'An unexpected error occurred'
+      setPaymentError(errorMessage)
+      setIsProcessing(false)
     }
-  };
+  }
 
   return (
     <form onSubmit={handleSubmit}>
       {showExpressCheckout && (
-        <ExpressCheckout customerDetails={customerDetails} bookingReference={bookingReference} onPaymentSuccess={onPaymentSuccess} />
+        <ExpressCheckout
+          customerDetails={customerDetails}
+          bookingReference={bookingReference}
+          onPaymentSuccess={onPaymentSuccess}
+        />
       )}
 
       <div className="border-border/60 bg-background/50 mb-4 rounded-lg border p-3">
@@ -115,5 +119,5 @@ export const StripePaymentForm: React.FC<StripePaymentFormProps> = ({
         )}
       </Button>
     </form>
-  );
-};
+  )
+}

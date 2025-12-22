@@ -1,5 +1,5 @@
 // utils/errorHandler.ts
-import { AxiosError } from 'axios';
+import { AxiosError } from 'axios'
 
 /**
  * Extract a user‑friendly error message from an AxiosError.
@@ -9,20 +9,20 @@ import { AxiosError } from 'axios';
  *   - Network errors / timeouts
  */
 export const parseAxiosError = (
-  error: unknown,
+  error: unknown
 ): { message: string; fieldErrors?: Record<string, string> } => {
   if (error instanceof AxiosError) {
     // Backend sent a validation map { errors: { email: "...", password: "…" } }
-    const fieldErrors = (error.response?.data as any)?.errors as Record<string, string> | undefined;
-    const message = (error.response?.data as any)?.message ?? 'Something went wrong';
+    const fieldErrors = (error.response?.data as any)?.errors as Record<string, string> | undefined
+    const message = (error.response?.data as any)?.message ?? 'Something went wrong'
 
     if (fieldErrors) {
-      return { message, fieldErrors };
+      return { message, fieldErrors }
     }
 
-    return { message };
+    return { message }
   }
 
   // Not an AxiosError – maybe a thrown literal or something else.
-  return { message: (error as any)?.message ?? 'Unexpected error' };
-};
+  return { message: (error as any)?.message ?? 'Unexpected error' }
+}

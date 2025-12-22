@@ -1,21 +1,21 @@
-import React from 'react';
-import { BedDouble, CircleHelp } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import React from 'react'
+import { BedDouble, CircleHelp } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
-type BedQuestionIconSize = 'small' | 'default' | 'large';
+type BedQuestionIconSize = 'small' | 'default' | 'large'
 
 interface BedQuestionIconProps {
-  size?: BedQuestionIconSize;
-  className?: string;
+  size?: BedQuestionIconSize
+  className?: string
 }
 
 interface SizeConfig {
-  bed: number;
-  badge: number;
+  bed: number
+  badge: number
   offset: {
-    top: number;
-    right: number;
-  };
+    top: number
+    right: number
+  }
 }
 
 const BedQuestionIcon: React.FC<BedQuestionIconProps> = ({ size = 'default', className }) => {
@@ -23,12 +23,14 @@ const BedQuestionIcon: React.FC<BedQuestionIconProps> = ({ size = 'default', cla
     small: { bed: 20, badge: 12, offset: { top: -2, right: -2 } },
     default: { bed: 32, badge: 16, offset: { top: -4, right: -4 } },
     large: { bed: 48, badge: 24, offset: { top: -6, right: -6 } },
-  };
+  }
 
-  const config = sizeConfig[size];
+  const config = sizeConfig[size]
 
   return (
-    <div className={cn('relative inline-flex items-center justify-center text-foreground', className)}>
+    <div
+      className={cn('text-foreground relative inline-flex items-center justify-center', className)}
+    >
       <BedDouble style={{ width: config.bed, height: config.bed }} className="text-foreground" />
       <CircleHelp
         style={{
@@ -37,10 +39,10 @@ const BedQuestionIcon: React.FC<BedQuestionIconProps> = ({ size = 'default', cla
           top: config.offset.top,
           right: config.offset.right,
         }}
-        className="absolute rounded-full bg-background text-primary"
+        className="bg-background text-primary absolute rounded-full"
       />
     </div>
-  );
-};
+  )
+}
 
-export default BedQuestionIcon;
+export default BedQuestionIcon

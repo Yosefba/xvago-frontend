@@ -1,90 +1,97 @@
-'use client';
+'use client'
 
-import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect } from 'react';
-import { addToFavorites, removeFromFavorites, getFavoriteIds } from '../lib/api/favorites';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  ReactNode,
+  useCallback,
+  useEffect,
+} from 'react'
+import { addToFavorites, removeFromFavorites, getFavoriteIds } from '../lib/api/favorites'
 
 interface FavoritesContextProps {
-  favoriteIds: Set<number>;
-  isFavorite: (hotelHid: number) => boolean;
-  toggleFavorite: (hotelHid: number) => Promise<void>;
-  refreshFavorites: () => Promise<void>;
-  isLoading: boolean;
+  favoriteIds: Set<number>
+  isFavorite: (hotelHid: number) => boolean
+  toggleFavorite: (hotelHid: number) => Promise<void>
+  refreshFavorites: () => Promise<void>
+  isLoading: boolean
 }
 
-const FavoritesContext = createContext<FavoritesContextProps | undefined>(undefined);
+const FavoritesContext = createContext<FavoritesContextProps | undefined>(undefined)
 
 export const FavoritesProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [favoriteIds, setFavoriteIds] = useState<Set<number>>(new Set());
-  const [isLoading, setIsLoading] = useState(false);
+  const [favoriteIds, setFavoriteIds] = useState<Set<number>>(new Set())
+  const [isLoading, setIsLoading] = useState(false)
 
   const refreshFavorites = useCallback(async () => {
     try {
-      setIsLoading(true);
-      const ids = await getFavoriteIds();
-      setFavoriteIds(new Set(ids));
+      setIsLoading(true)
+      const ids = await getFavoriteIds()
+      setFavoriteIds(new Set(ids))
     } catch (error) {
-      console.error('Failed to fetch favorites:', error);
+      console.error('Failed to fetch favorites:', error)
     } finally {
-      setIsLoading(false);
+      setIsLoading(false)
     }
-  }, []);
+  }, [])
 
   // Load favorites on mount
   useEffect(() => {
-    refreshFavorites();
-  }, [refreshFavorites]);
+    refreshFavorites()
+  }, [refreshFavorites])
 
   const isFavorite = useCallback(
     (hotelHid: number): boolean => {
-      return favoriteIds.has(hotelHid);
+      return favoriteIds.has(hotelHid)
     },
     [favoriteIds]
-  );
+  )
 
   const toggleFavorite = useCallback(
     async (hotelHid: number) => {
-      const wasFavorite = favoriteIds.has(hotelHid);
+      const wasFavorite = favoriteIds.has(hotelHid)
 
       try {
         if (wasFavorite) {
           // Optimistic update
           setFavoriteIds(prev => {
-            const newSet = new Set(prev);
-            newSet.delete(hotelHid);
-            return newSet;
-          });
+            const newSet = new Set(prev)
+            newSet.delete(hotelHid)
+            return newSet
+          })
 
-          await removeFromFavorites(hotelHid);
+          await removeFromFavorites(hotelHid)
         } else {
           // Optimistic update
           setFavoriteIds(prev => {
-            const newSet = new Set(prev);
-            newSet.add(hotelHid);
-            return newSet;
-          });
+            const newSet = new Set(prev)
+            newSet.add(hotelHid)
+            return newSet
+          })
 
-          await addToFavorites(hotelHid);
+          await addToFavorites(hotelHid)
         }
       } catch (error) {
-        console.error('Failed to toggle favorite:', error);
+        console.error('Failed to toggle favorite:', error)
         // Revert optimistic update on error
         if (wasFavorite) {
           setFavoriteIds(prev => {
-            const newSet = new Set(prev);
-            newSet.add(hotelHid);
-            return newSet;
-          });
+            const newSet = new Set(prev)
+            newSet.add(hotelHid)
+            return newSet
+          })
         } else {
           setFavoriteIds(prev => {
-            const newSet = new Set(prev);
-            newSet.delete(hotelHid);
-            return newSet;
-          });
+            const newSet = new Set(prev)
+            newSet.delete(hotelHid)
+            return newSet
+          })
         }
       }
     },
     [favoriteIds]
-  );
+  )
 
   return (
     <FavoritesContext.Provider
@@ -98,11 +105,11 @@ export const FavoritesProvider: React.FC<{ children: ReactNode }> = ({ children 
     >
       {children}
     </FavoritesContext.Provider>
-  );
-};
+  )
+}
 
 export const useFavorites = (): FavoritesContextProps => {
-  const ctx = useContext(FavoritesContext);
-  if (!ctx) throw new Error('useFavorites must be used within FavoritesProvider');
-  return ctx;
-};
+  const ctx = useContext(FavoritesContext)
+  if (!ctx) throw new Error('useFavorites must be used within FavoritesProvider')
+  return ctx
+}

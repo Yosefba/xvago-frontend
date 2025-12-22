@@ -2,24 +2,24 @@
  * React Query hook for fetching room availability
  */
 
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   getRoomAvailability,
   parseRoomAvailabilityError,
   RoomAvailabilityError,
-} from '@/lib/api/hotels';
-import type { RoomAvailabilityDto } from '@/types/RoomAvailabilityDto';
-import type { RoomOccupancyConfig } from '@/types/general';
-import { DEFAULT_OCCUPANCY } from '@/lib/search/occupancy';
+} from '@/lib/api/hotels'
+import type { RoomAvailabilityDto } from '@/types/RoomAvailabilityDto'
+import type { RoomOccupancyConfig } from '@/types/general'
+import { DEFAULT_OCCUPANCY } from '@/lib/search/occupancy'
 
 interface UseRoomAvailabilityArgs {
-  hotelId: number;
-  checkIn: string;
-  checkOut: string;
-  guests?: RoomOccupancyConfig;
-  searchId?: string;
-  initialData?: RoomAvailabilityDto;
-  enabled?: boolean;
+  hotelId: number
+  checkIn: string
+  checkOut: string
+  guests?: RoomOccupancyConfig
+  searchId?: string
+  initialData?: RoomAvailabilityDto
+  enabled?: boolean
 }
 
 export function useRoomAvailability({
@@ -31,10 +31,10 @@ export function useRoomAvailability({
   initialData,
   enabled = true,
 }: UseRoomAvailabilityArgs) {
-  const queryClient = useQueryClient();
-  const guestsConfig = guests ?? DEFAULT_OCCUPANCY;
+  const queryClient = useQueryClient()
+  const guestsConfig = guests ?? DEFAULT_OCCUPANCY
 
-  const queryKey = ['room-availability', hotelId, checkIn, checkOut, guestsConfig, searchId];
+  const queryKey = ['room-availability', hotelId, checkIn, checkOut, guestsConfig, searchId]
 
   const query = useQuery<RoomAvailabilityDto, RoomAvailabilityError>({
     queryKey,
@@ -46,51 +46,47 @@ export function useRoomAvailability({
           checkout: checkOut,
           guests: guestsConfig,
           searchId,
-        });
+        })
       } catch (error) {
-        throw parseRoomAvailabilityError(error);
+        throw parseRoomAvailabilityError(error)
       }
     },
     initialData,
     enabled:
-      enabled &&
-      Boolean(checkIn) &&
-      Boolean(checkOut) &&
-      !Number.isNaN(hotelId) &&
-      hotelId > 0,
+      enabled && Boolean(checkIn) && Boolean(checkOut) && !Number.isNaN(hotelId) && hotelId > 0,
     staleTime: 2 * 60 * 1000, // 2 minutes (rooms change frequently)
     gcTime: 5 * 60 * 1000, // 5 minutes
     retry: (failureCount, error) => {
       // Only retry for retriable errors
-      return error.canRetry && failureCount < 2;
+      return error.canRetry && failureCount < 2
     },
-  });
+  })
 
   const retry = () => {
-    queryClient.invalidateQueries({ queryKey });
-  };
+    queryClient.invalidateQueries({ queryKey })
+  }
 
   return {
     ...query,
     retry,
-  };
+  }
 }
 
 /**
  * Get the lowest price from room availability data
  */
 export function getLowestPrice(roomsData?: RoomAvailabilityDto | null): number | null {
-  if (!roomsData?.roomsAvailable?.length) return null;
+  if (!roomsData?.roomsAvailable?.length) return null
 
-  let lowestPrice: number | null = null;
+  let lowestPrice: number | null = null
   for (const room of roomsData.roomsAvailable) {
     for (const rate of room.rates) {
-      const price = Number.parseFloat(rate.net);
+      const price = Number.parseFloat(rate.net)
       if (lowestPrice === null || price < lowestPrice) {
-        lowestPrice = price;
+        lowestPrice = price
       }
     }
   }
 
-  return lowestPrice;
+  return lowestPrice
 }

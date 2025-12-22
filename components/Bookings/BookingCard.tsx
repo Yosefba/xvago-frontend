@@ -1,27 +1,44 @@
-'use client';
+'use client'
 
 // components/Bookings/BookingCard.tsx
-import { useState, useCallback, useMemo } from 'react';
-import Image from 'next/image';
-import { Booking, downloadVoucher } from '../../lib/api/bookings';
-import { formatDate } from '../../utils/dateHelpers';
-import { StatusBadge } from './StatusBadge';
-import { CancellationButton } from './CancellationButton';
-import { CalendarDays, Download, Hotel, MapPin, Moon, Star, Users, UtensilsCrossed } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { useTranslations } from 'next-intl';
+import { useState, useCallback, useMemo } from 'react'
+import Image from 'next/image'
+import { Booking, downloadVoucher } from '../../lib/api/bookings'
+import { formatDate } from '../../utils/dateHelpers'
+import { StatusBadge } from './StatusBadge'
+import { CancellationButton } from './CancellationButton'
+import {
+  CalendarDays,
+  Download,
+  Hotel,
+  MapPin,
+  Moon,
+  Star,
+  Users,
+  UtensilsCrossed,
+} from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { useTranslations } from 'next-intl'
 
 interface BookingCardProps {
-  booking: Booking;
-  onUpdate: () => void;
+  booking: Booking
+  onUpdate: () => void
 }
 
 // Extracted sub-components for reusability
-const HotelImage = ({ imageUrl, hotelName, onError }: { imageUrl: string; hotelName: string; onError: () => void }) => {
+const HotelImage = ({
+  imageUrl,
+  hotelName,
+  onError,
+}: {
+  imageUrl: string
+  hotelName: string
+  onError: () => void
+}) => {
   return (
     <Image
       src={imageUrl}
@@ -33,8 +50,8 @@ const HotelImage = ({ imageUrl, hotelName, onError }: { imageUrl: string; hotelN
       unoptimized
       className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
     />
-  );
-};
+  )
+}
 
 const HotelInfo = ({ booking }: { booking: Booking }) => {
   return (
@@ -44,7 +61,10 @@ const HotelInfo = ({ booking }: { booking: Booking }) => {
       {booking.hotel.starRating > 0 && (
         <div className="mb-3 flex items-center gap-0.5">
           {Array.from({ length: booking.hotel.starRating }).map((_, i) => (
-            <Star key={i} className="h-4 w-4 fill-amber-500 text-amber-500 dark:fill-amber-400 dark:text-amber-400" />
+            <Star
+              key={i}
+              className="h-4 w-4 fill-amber-500 text-amber-500 dark:fill-amber-400 dark:text-amber-400"
+            />
           ))}
         </div>
       )}
@@ -54,8 +74,8 @@ const HotelInfo = ({ booking }: { booking: Booking }) => {
         <p className="text-muted-foreground text-sm leading-relaxed">{booking.hotel.address}</p>
       </div>
     </div>
-  );
-};
+  )
+}
 
 const DateInfo = ({
   checkIn,
@@ -63,10 +83,10 @@ const DateInfo = ({
   labelCheckIn,
   labelCheckOut,
 }: {
-  checkIn: string;
-  checkOut: string;
-  labelCheckIn: string;
-  labelCheckOut: string;
+  checkIn: string
+  checkOut: string
+  labelCheckIn: string
+  labelCheckOut: string
 }) => {
   return (
     <div className="flex flex-col gap-6">
@@ -79,13 +99,15 @@ const DateInfo = ({
         <span className="text-foreground text-sm font-semibold">{formatDate(checkOut)}</span>
       </div>
     </div>
-  );
-};
+  )
+}
 
 const RoomInfo = ({ room }: { room: Booking['room'] }) => {
   return (
     <div className="bg-card rounded-xl border p-4">
-      <p className={`text-foreground text-sm font-semibold ${room.mealPlan ? 'mb-1' : ''}`}>{room.name}</p>
+      <p className={`text-foreground text-sm font-semibold ${room.mealPlan ? 'mb-1' : ''}`}>
+        {room.name}
+      </p>
       {room.mealPlan && (
         <div className="flex items-center gap-1.5">
           <UtensilsCrossed className="text-muted-foreground h-3.5 w-3.5" />
@@ -93,8 +115,8 @@ const RoomInfo = ({ room }: { room: Booking['room'] }) => {
         </div>
       )}
     </div>
-  );
-};
+  )
+}
 
 const BookingStats = ({
   numberOfNights,
@@ -102,10 +124,10 @@ const BookingStats = ({
   numberOfGuests,
   formatLabel,
 }: {
-  numberOfNights: number;
-  numberOfRooms: number;
-  numberOfGuests: number;
-  formatLabel: (type: 'nights' | 'rooms' | 'guests', count: number) => string;
+  numberOfNights: number
+  numberOfRooms: number
+  numberOfGuests: number
+  formatLabel: (type: 'nights' | 'rooms' | 'guests', count: number) => string
 }) => {
   const stats = useMemo(
     () => [
@@ -122,8 +144,8 @@ const BookingStats = ({
         label: formatLabel('guests', numberOfGuests),
       },
     ],
-    [formatLabel, numberOfGuests, numberOfNights, numberOfRooms],
-  );
+    [formatLabel, numberOfGuests, numberOfNights, numberOfRooms]
+  )
 
   return (
     <div className="flex flex-wrap gap-2">
@@ -134,8 +156,8 @@ const BookingStats = ({
         </Badge>
       ))}
     </div>
-  );
-};
+  )
+}
 
 const PriceBox = ({
   totalAmount,
@@ -143,20 +165,34 @@ const PriceBox = ({
   variant = 'default',
   label,
 }: {
-  totalAmount: number | string;
-  currency: string;
-  variant?: 'default' | 'compact';
-  label: string;
+  totalAmount: number | string
+  currency: string
+  variant?: 'default' | 'compact'
+  label: string
 }) => {
   return (
-    <div className={cn('bg-card rounded-lg p-4', variant === 'compact' ? 'flex items-center justify-between' : 'min-w-[180px] text-right')}>
-      <span className={cn('text-muted-foreground font-medium', variant === 'compact' ? 'text-sm' : 'mb-1 block text-xs')}>{label}</span>
-      <span className={cn('text-foreground font-bold', variant === 'compact' ? 'text-xl' : 'text-2xl')}>
+    <div
+      className={cn(
+        'bg-card rounded-lg p-4',
+        variant === 'compact' ? 'flex items-center justify-between' : 'min-w-[180px] text-right'
+      )}
+    >
+      <span
+        className={cn(
+          'text-muted-foreground font-medium',
+          variant === 'compact' ? 'text-sm' : 'mb-1 block text-xs'
+        )}
+      >
+        {label}
+      </span>
+      <span
+        className={cn('text-foreground font-bold', variant === 'compact' ? 'text-xl' : 'text-2xl')}
+      >
         {totalAmount} {currency}
       </span>
     </div>
-  );
-};
+  )
+}
 
 const BookingReference = ({
   reference,
@@ -164,22 +200,26 @@ const BookingReference = ({
   label,
   inlineLabel,
 }: {
-  reference: string;
-  variant?: 'default' | 'inline';
-  label: string;
-  inlineLabel: string;
+  reference: string
+  variant?: 'default' | 'inline'
+  label: string
+  inlineLabel: string
 }) => {
   return (
     <div className={variant === 'default' ? 'mt-4 border-t pt-4' : ''}>
-      <span className={`text-muted-foreground text-xs ${variant === 'inline' ? 'mr-2 inline' : 'mb-1 block'}`}>
+      <span
+        className={`text-muted-foreground text-xs ${variant === 'inline' ? 'mr-2 inline' : 'mb-1 block'}`}
+      >
         {variant === 'inline' ? inlineLabel : label}
       </span>
-      <span className={`text-muted-foreground inline font-mono font-semibold ${variant === 'default' ? 'text-sm' : 'text-xs'}`}>
+      <span
+        className={`text-muted-foreground inline font-mono font-semibold ${variant === 'default' ? 'text-sm' : 'text-xs'}`}
+      >
         {reference}
       </span>
     </div>
-  );
-};
+  )
+}
 
 const ActionButtons = ({
   booking,
@@ -189,12 +229,12 @@ const ActionButtons = ({
   downloadLabel,
   downloadingLabel,
 }: {
-  booking: Booking;
-  onUpdate: () => void;
-  downloading: boolean;
-  onDownload: () => void;
-  downloadLabel: string;
-  downloadingLabel: string;
+  booking: Booking
+  onUpdate: () => void
+  downloading: boolean
+  onDownload: () => void
+  downloadLabel: string
+  downloadingLabel: string
 }) => (
   <div className="flex flex-col flex-wrap gap-2 sm:flex-row">
     {booking.actions.canDownloadConfirmation && (
@@ -211,33 +251,39 @@ const ActionButtons = ({
     )}
     {booking.actions.canCancel && <CancellationButton booking={booking} onSuccess={onUpdate} />}
   </div>
-);
+)
 
 export function BookingCard({ booking, onUpdate }: BookingCardProps) {
-  const [downloading, setDownloading] = useState(false);
-  const [imageError, setImageError] = useState(false);
-  const isMobile = useMediaQuery('(max-width: 767px)');
-  const t = useTranslations('bookings.card');
+  const [downloading, setDownloading] = useState(false)
+  const [imageError, setImageError] = useState(false)
+  const isMobile = useMediaQuery('(max-width: 767px)')
+  const t = useTranslations('bookings.card')
 
-  const formatStatLabel = useCallback((type: 'nights' | 'rooms' | 'guests', count: number) => t(type, { count }), [t]);
+  const formatStatLabel = useCallback(
+    (type: 'nights' | 'rooms' | 'guests', count: number) => t(type, { count }),
+    [t]
+  )
 
   const handleDownloadReceipt = useCallback(async () => {
     try {
-      setDownloading(true);
-      const data = await downloadVoucher(booking.bookingReference);
+      setDownloading(true)
+      const data = await downloadVoucher(booking.bookingReference)
       // Open the voucher URL in a new tab
-      window.open(data.voucherUrl, '_blank');
+      window.open(data.voucherUrl, '_blank')
     } catch (error) {
-      console.error('Failed to download confirmation:', error);
-      alert(t('downloadError'));
+      console.error('Failed to download confirmation:', error)
+      alert(t('downloadError'))
     } finally {
-      setDownloading(false);
+      setDownloading(false)
     }
-  }, [booking.bookingReference, t]);
+  }, [booking.bookingReference, t])
 
-  const handleImageError = useCallback(() => setImageError(true), []);
+  const handleImageError = useCallback(() => setImageError(true), [])
 
-  const imageUrl = useMemo(() => booking.hotel.images?.[0]?.replace('{size}', 'x500') || '/placeholder.jpg', [booking.hotel.images]);
+  const imageUrl = useMemo(
+    () => booking.hotel.images?.[0]?.replace('{size}', 'x500') || '/placeholder.jpg',
+    [booking.hotel.images]
+  )
 
   // Mobile/Vertical Layout
   if (isMobile) {
@@ -245,7 +291,11 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
       <Card className="text-foreground gap-0 overflow-hidden rounded-2xl border py-0 text-base leading-relaxed shadow-none">
         {/* Image */}
         <div className="relative h-[200px] overflow-hidden">
-          <HotelImage imageUrl={imageError ? '/placeholder.jpg' : imageUrl} hotelName={booking.hotel.name} onError={handleImageError} />
+          <HotelImage
+            imageUrl={imageError ? '/placeholder.jpg' : imageUrl}
+            hotelName={booking.hotel.name}
+            onError={handleImageError}
+          />
           <div className="absolute top-3 left-3">
             <StatusBadge booking={booking} />
           </div>
@@ -260,7 +310,12 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
           <div className="border-border border-t" />
 
           <div className="my-4">
-            <DateInfo checkIn={booking.checkIn} checkOut={booking.checkOut} labelCheckIn={t('checkIn')} labelCheckOut={t('checkOut')} />
+            <DateInfo
+              checkIn={booking.checkIn}
+              checkOut={booking.checkOut}
+              labelCheckIn={t('checkIn')}
+              labelCheckOut={t('checkOut')}
+            />
           </div>
 
           <div className="border-border border-t" />
@@ -279,7 +334,12 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
           </div>
 
           <div className="mb-4">
-            <PriceBox totalAmount={booking.totalAmount} currency={booking.currency} variant="compact" label={t('totalAmount')} />
+            <PriceBox
+              totalAmount={booking.totalAmount}
+              currency={booking.currency}
+              variant="compact"
+              label={t('totalAmount')}
+            />
           </div>
 
           <ActionButtons
@@ -291,10 +351,14 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
             downloadingLabel={t('downloading')}
           />
 
-          <BookingReference reference={booking.bookingReference} label={t('reference.label')} inlineLabel={t('reference.inline')} />
+          <BookingReference
+            reference={booking.bookingReference}
+            label={t('reference.label')}
+            inlineLabel={t('reference.inline')}
+          />
         </div>
       </Card>
-    );
+    )
   }
 
   // Desktop/Horizontal Layout
@@ -302,7 +366,11 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
     <Card className="text-foreground flex flex-row gap-0 overflow-hidden rounded-2xl py-0 text-base leading-relaxed">
       {/* Image Section */}
       <div className="relative w-80 shrink-0 overflow-hidden">
-        <HotelImage imageUrl={imageError ? '/placeholder.jpg' : imageUrl} hotelName={booking.hotel.name} onError={handleImageError} />
+        <HotelImage
+          imageUrl={imageError ? '/placeholder.jpg' : imageUrl}
+          hotelName={booking.hotel.name}
+          onError={handleImageError}
+        />
         <div className="absolute top-1.5 left-1.5">
           <StatusBadge booking={booking} />
         </div>
@@ -316,7 +384,11 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
             <HotelInfo booking={booking} />
           </div>
 
-          <PriceBox totalAmount={booking.totalAmount} currency={booking.currency} label={t('totalAmount')} />
+          <PriceBox
+            totalAmount={booking.totalAmount}
+            currency={booking.currency}
+            label={t('totalAmount')}
+          />
         </div>
 
         {/* Info Grid */}
@@ -330,11 +402,15 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
             <div className="space-y-2">
               <div className="flex justify-between">
                 <span className="text-muted-foreground text-xs">{t('checkIn')}</span>
-                <span className="text-foreground text-xs font-semibold">{formatDate(booking.checkIn)}</span>
+                <span className="text-foreground text-xs font-semibold">
+                  {formatDate(booking.checkIn)}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground text-xs">{t('checkOut')}</span>
-                <span className="text-foreground text-xs font-semibold">{formatDate(booking.checkOut)}</span>
+                <span className="text-foreground text-xs font-semibold">
+                  {formatDate(booking.checkOut)}
+                </span>
               </div>
             </div>
           </div>
@@ -370,5 +446,5 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
         />
       </div>
     </Card>
-  );
+  )
 }
