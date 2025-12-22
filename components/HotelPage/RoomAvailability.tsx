@@ -57,24 +57,22 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({
   }
 
   return (
-    <div className="w-full">
+    <div className="bg-card text-card-foreground flex h-full w-full flex-col rounded-[60px] border p-8">
       <RoomHeader roomCount={roomsData.roomsAvailable.length} />
 
-      <div className="space-y-6 md:space-y-8">
-        {roomsData.roomsAvailable.map((room, roomIndex) => (
-          <div key={roomIndex}>
-            <RoomCard
-              roomName={room.roomName}
-              bathroom={room.bathroom}
-              images={room.images}
-              rates={room.rates}
-              showRoomAmenities={room.showRoomAmenities}
-              onBook={onBook}
-              index={roomIndex}
-            />
-          </div>
-        ))}
-      </div>
+      {roomsData.roomsAvailable.map((room, roomIndex) => (
+        <div key={roomIndex}>
+          <RoomCard
+            roomName={room.roomName}
+            bathroom={room.bathroom}
+            images={room.images}
+            rates={room.rates}
+            showRoomAmenities={room.showRoomAmenities}
+            onBook={onBook}
+            index={roomIndex}
+          />
+        </div>
+      ))}
     </div>
   )
 }

@@ -186,14 +186,14 @@ const HotelMetapolicies: React.FC<HotelMetapoliciesProps> = ({ metapolicies, ext
   }
 
   return (
-    <section className="border-border bg-background/60 rounded-2xl border px-6 py-6 sm:px-8 sm:py-8 md:px-10 md:py-10">
-      <header className="mb-6 space-y-1">
-        <h2 className="text-foreground text-2xl font-semibold tracking-tight sm:text-3xl">
-          Hotel Policies
-        </h2>
-      </header>
+    <section className="bg-card text-card-foreground flex h-full flex-col rounded-[60px] border p-8">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <div className="space-y-1">
+          <p className="text-foreground text-lg font-semibold tracking-tight">Hotel Policies</p>
+        </div>
+      </div>
 
-      <div className="space-y-10">
+      <div className="flex-1 space-y-10 pt-2">
         {displayedGroups.map((group, groupIndex) => (
           <div
             key={group.type}

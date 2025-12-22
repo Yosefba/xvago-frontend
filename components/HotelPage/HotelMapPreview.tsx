@@ -6,7 +6,6 @@ import Map, { Marker } from 'react-map-gl/mapbox'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import { MapPin } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import {
   Drawer,
@@ -116,13 +115,14 @@ const HotelMapPreview: React.FC<HotelMapPreviewProps> = ({
 
   return (
     <>
-      <Card className="h-full rounded-3xl border shadow-sm">
-        <CardHeader className="pb-0">
-          <CardTitle className="flex items-center justify-between">
-            <span>{t('title')}</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4 pt-4 pb-6 md:flex-row">
+      <div className="bg-card text-card-foreground flex h-full flex-col rounded-[60px] border p-8">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <div className="space-y-1">
+            <p className="text-foreground text-lg font-semibold tracking-tight">{t('title')}</p>
+          </div>
+        </div>
+
+        <div className="flex flex-1 flex-col gap-4 pt-2 md:flex-row">
           {hasPois && (
             <div className="flex w-full flex-col gap-3 md:max-w-xs">
               <p className="text-muted-foreground text-sm">{t('nearby', { hotel: hotelName })}</p>
@@ -165,8 +165,8 @@ const HotelMapPreview: React.FC<HotelMapPreviewProps> = ({
               </Map>
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* POI Dialog (desktop) */}
       <Dialog open={poiDialogOpen} onOpenChange={setPoiDialogOpen}>

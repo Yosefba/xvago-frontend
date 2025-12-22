@@ -16,7 +16,7 @@ export const RoomHeader: React.FC<RoomHeaderProps> = React.memo(({ roomCount }) 
     >
       <div className="border-border mb-3 px-4 pb-5 md:mb-9 md:px-0 md:pb-6">
         <div className="mb-1 flex items-center gap-3">
-          <h2 className="text-foreground text-2xl leading-tight font-semibold tracking-tight md:text-3xl">
+          <h2 className="text-foreground text-xl leading-tight font-semibold tracking-tight md:text-xl">
             {t('title')}
           </h2>
           <div className="bg-muted border-border rounded-xl border px-4 py-1.5">

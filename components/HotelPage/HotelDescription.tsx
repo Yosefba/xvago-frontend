@@ -27,14 +27,14 @@ const HotelDescription: React.FC<HotelDescriptionProps> = ({ description }) => {
   const isLongContent = description.length > 1 || (description[0]?.paragraphs?.length ?? 0) > 3
 
   return (
-    <section className="border-border bg-background/60 rounded-2xl border px-6 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-10">
-      <header className="mb-6">
-        <h2 className="text-foreground text-2xl leading-tight font-semibold tracking-tight sm:text-3xl">
-          {t('title')}
-        </h2>
-      </header>
+    <section className="bg-card text-card-foreground flex h-full flex-col rounded-[60px] border p-8">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <div className="space-y-1">
+          <p className="text-foreground text-lg font-semibold tracking-tight">{t('title')}</p>
+        </div>
+      </div>
 
-      <div className="relative">
+      <div className="relative flex-1 pt-2">
         <div
           className={cn(
             'relative space-y-8 overflow-hidden transition-all duration-500 ease-in-out',
