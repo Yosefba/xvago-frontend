@@ -71,7 +71,7 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
     <article
       aria-label={`Hotel: ${name}`}
       className={cn(
-        'bg-background relative flex w-full max-w-[1400px] flex-col justify-between gap-7 rounded-3xl p-5 transition-all duration-300 md:mt-4 md:flex-row md:items-center md:gap-6 md:rounded-xl md:py-8 lg:py-10'
+        'relative flex w-full max-w-[1400px] flex-col justify-between gap-7 rounded-3xl bg-neutral-100 p-5 transition-all duration-300 md:mt-4 md:flex-row md:items-center md:gap-6 md:rounded-xl md:py-8 lg:py-10'
       )}
     >
       <div className="flex-1">

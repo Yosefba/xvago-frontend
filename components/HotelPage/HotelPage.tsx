@@ -135,12 +135,12 @@ export default function HotelPage({
   const hasMap = typeof hotel.latitude === 'number' && typeof hotel.longitude === 'number'
 
   return (
-    <div className="text-foreground flex min-h-0 flex-1 flex-col overflow-hidden text-base leading-relaxed">
+    <div className="text-foreground flex min-h-0 flex-1 flex-col overflow-hidden bg-neutral-100 text-base leading-relaxed">
       <ScrollArea className="h-full" ref={containerRef}>
         <div className="mx-auto max-w-[1400px] px-0 py-0 sm:px-2 md:px-3 md:py-8">
           <div className="flex flex-col items-stretch gap-2 md:gap-2">
             {/* Gallery Section */}
-            <div className={cn('overflow-hidden rounded-none shadow-lg md:my-0 md:rounded-4xl')}>
+            <div className={cn('overflow-hidden rounded-none md:my-0 md:rounded-4xl')}>
               {hotel?.images && (
                 <ImageGallery
                   rawImages={hotel.images}
@@ -151,20 +151,18 @@ export default function HotelPage({
             </div>
 
             {/* Header Section */}
-            <div className="w-full">
-              <div className="-mt-4.5 md:mt-0">
-                <HotelPageHeader
-                  address={hotel.address}
-                  name={hotel.name ?? ''}
-                  rating={hotel.starRating}
-                  distanceFromCenter=""
-                  distanceFromLandmark=""
-                  priceFrom={lowestPrice}
-                  isPriceLoading={roomsLoading}
-                  onShowRooms={scrollToRooms}
-                  totalNights={nights}
-                />
-              </div>
+            <div className="-mt-7 w-full md:mt-0">
+              <HotelPageHeader
+                address={hotel.address}
+                name={hotel.name ?? ''}
+                rating={hotel.starRating}
+                distanceFromCenter=""
+                distanceFromLandmark=""
+                priceFrom={lowestPrice}
+                isPriceLoading={roomsLoading}
+                onShowRooms={scrollToRooms}
+                totalNights={nights}
+              />
             </div>
 
             {/* Map & Amenities Row */}

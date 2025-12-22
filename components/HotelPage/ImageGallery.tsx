@@ -285,7 +285,7 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGa
           {/* Main Image */}
           <div className="md:w-[50%]">
             <div className="relative h-full w-full animate-[fadeIn_0.3s_ease_0ms_forwards] opacity-0">
-              <div className="group relative h-[300px] w-full cursor-pointer overflow-hidden rounded-none shadow-md transition-all duration-300 hover:shadow-lg sm:h-[320px] md:h-[450px] md:rounded-lg">
+              <div className="group relative h-[300px] w-full cursor-pointer overflow-hidden rounded-none transition-all duration-300 sm:h-[320px] md:h-[450px] md:rounded-lg">
                 <a
                   href={highResImages[0]}
                   className="glightbox-gallery block h-full w-full"
@@ -371,7 +371,7 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGa
                       className="relative h-full w-full animate-[fadeIn_0.3s_ease_forwards] opacity-0"
                       style={{ animationDelay: `${delay}ms` }}
                     >
-                      <div className="group relative h-full w-full cursor-pointer overflow-hidden rounded-lg shadow-md transition-all duration-300 hover:shadow-lg">
+                      <div className="group relative h-full w-full cursor-pointer overflow-hidden rounded-lg transition-all duration-300">
                         <a
                           href={highResImages[imageIndex]}
                           className="glightbox-gallery block h-full w-full"
