@@ -55,10 +55,11 @@ export function RoomGallery({ images, roomName, className }: RoomGalleryProps) {
       <div className="embla overflow-hidden" ref={emblaRef}>
         <div className="flex">
           {images.map((src, idx) => (
-            <div key={src} className="relative min-w-0 flex-[0_0_100%]">
+            <div key={`${idx}-${src}`} className="relative min-w-0 flex-[0_0_100%]">
               <div className="relative aspect-16/10 w-full">
                 <Image
-                  src={toSizedUrl(src, 'x800')}
+                  // Match the working sizing used elsewhere in the app.
+                  src={toSizedUrl(src, 'x1080')}
                   alt={roomName}
                   fill
                   sizes="(max-width: 768px) 100vw, 720px"

@@ -46,24 +46,20 @@ export function ExpandableCardModal({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
+                style={{ willChange: 'opacity' }}
                 className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px]"
               />
             </DialogPrimitive.Overlay>
 
             <DialogPrimitive.Content asChild>
-              <motion.div
-                key="expandable-card-content"
-                initial={{ opacity: 0, scale: 0.985, y: 8 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.985, y: 8 }}
-                transition={{ duration: 0.18, ease: [0.22, 0.61, 0.36, 1] }}
-                className="fixed inset-0 z-50 grid place-items-center p-4"
-              >
+              <div className="fixed inset-0 z-50 grid place-items-center p-0 sm:p-4">
                 <motion.div
                   layoutId={layoutId}
+                  style={{ willChange: 'transform' }}
                   className={cn(
-                    'bg-background text-foreground relative w-full overflow-hidden rounded-2xl border shadow-xl',
-                    'max-h-[calc(100dvh-2rem)]',
+                    'bg-background text-foreground relative w-full overflow-hidden border shadow-xl',
+                    // Fullscreen on mobile; card on larger screens.
+                    'h-dvh max-h-dvh rounded-none sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:rounded-2xl',
                     maxWidthClassName,
                     className
                   )}
@@ -80,7 +76,7 @@ export function ExpandableCardModal({
                     <button
                       type="button"
                       className={cn(
-                        'focus-visible:ring-ring absolute top-3 right-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full',
+                        'focus-visible:ring-ring absolute top-3 right-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full',
                         'bg-background/80 text-foreground border shadow-sm backdrop-blur-sm',
                         'hover:bg-background',
                         'focus-visible:ring-2 focus-visible:outline-none'
@@ -91,9 +87,11 @@ export function ExpandableCardModal({
                     </button>
                   </DialogPrimitive.Close>
 
-                  <div className="max-h-[calc(100dvh-2rem)] overflow-auto">{children}</div>
+                  <div className="h-dvh overflow-auto sm:h-auto sm:max-h-[calc(100dvh-2rem)]">
+                    {children}
+                  </div>
                 </motion.div>
-              </motion.div>
+              </div>
             </DialogPrimitive.Content>
           </DialogPrimitive.Portal>
         ) : null}

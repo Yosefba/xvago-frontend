@@ -10,11 +10,10 @@ import type { RateDto } from '@/types/RoomAvailabilityDto'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { cn } from '@/lib/utils'
 import { ExpandableCardModal } from '@/components/ui/ExpandableCardModal'
 import { RoomAmenitiesStrip } from './RoomAmenitiesStrip'
-import { RoomGallery } from './RoomGallery'
 import { RoomRateCard } from './RoomRateCard'
+import { RoomGallery } from './RoomGallery'
 
 interface RoomCardProps {
   roomName: string
@@ -90,17 +89,17 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
         transition={{ duration: 0.5, delay: index * 0.08, ease: [0.22, 0.61, 0.36, 1] }}
       >
         <motion.div layoutId={cardLayoutId}>
-          <Card className="border-border overflow-hidden rounded-2xl p-0 shadow-sm">
-            <div className="grid grid-cols-1 gap-0 md:grid-cols-[240px_1fr]">
+          <Card className="border-border overflow-hidden rounded-2xl p-0 shadow-none md:h-60">
+            <div className="grid h-full grid-cols-1 gap-0 md:grid-cols-[20rem_1fr]">
               <motion.div
                 layoutId={imageLayoutId}
-                className="bg-muted relative aspect-16/10 w-full"
+                className="bg-muted relative aspect-16/10 w-full md:aspect-auto md:h-full"
               >
                 {primaryImage ? (
                   <Image
                     src={
                       primaryImage.includes('{size}')
-                        ? primaryImage.replace('{size}', 'x500')
+                        ? primaryImage.replace('{size}', 'x1080')
                         : primaryImage
                     }
                     alt={roomName}
@@ -154,7 +153,7 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
                   </div>
                 ) : null}
 
-                <div className="flex items-end justify-between gap-4">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                   <div>
                     <div className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
                       {t('fromLabel', { defaultValue: 'From' })}
@@ -168,7 +167,7 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
                   <Button
                     type="button"
                     onClick={onOpen}
-                    className="gap-2 rounded-xl"
+                    className="w-full gap-2 rounded-xl sm:w-auto"
                     aria-label={ariaLabelOpen}
                   >
                     {t('openCta', { defaultValue: 'View details & rates' })}
@@ -188,7 +187,7 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
             defaultValue: 'Room details, amenities, and rates',
           })}
           layoutId={cardLayoutId}
-          maxWidthClassName="max-w-[860px]"
+          maxWidthClassName="sm:max-w-[1000px]"
         >
           <div className="p-4 md:p-6">
             <div className="mb-4">
@@ -205,7 +204,7 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
 
             {images && images.length > 0 ? (
               <motion.div layoutId={imageLayoutId}>
-                <RoomGallery images={images} roomName={roomName} />
+                <RoomGallery images={images} roomName={roomName} className="rounded-2xl" />
               </motion.div>
             ) : null}
 
@@ -228,6 +227,7 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
                     key={rate.hash}
                     bedding={rate.bedding}
                     showMeal={rate.showMeal}
+                    noChildMeal={rate.noChildMeal}
                     freeCancellation={rate.freeCancellation}
                     cancellationPolicy={rate.cancellationPolicy}
                     price={rate.net}

@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 interface RoomImageProps {
   images: string[]
   roomName: string
+  className?: string
 }
 
 // Dynamic import for GLightbox (kept for full-screen viewing)
@@ -67,7 +68,7 @@ const LazyImage: React.FC<{
 }
 
 export const RoomImage: React.FC<RoomImageProps> = React.memo(
-  ({ images, roomName }) => {
+  ({ images, roomName, className }) => {
     const [isHovered, setIsHovered] = useState(false)
     const [emblaRef, emblaApi] = useEmblaCarousel({
       loop: true,
@@ -239,7 +240,10 @@ export const RoomImage: React.FC<RoomImageProps> = React.memo(
 
         <div
           ref={galleryRef}
-          className="bg-muted relative h-[240px] w-full overflow-hidden md:h-[300px] md:rounded-lg"
+          className={cn(
+            'bg-muted relative h-[240px] w-full overflow-hidden md:h-[300px] md:rounded-lg',
+            className
+          )}
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
         >

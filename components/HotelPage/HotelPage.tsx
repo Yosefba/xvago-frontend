@@ -135,7 +135,7 @@ export default function HotelPage({
   const hasMap = typeof hotel.latitude === 'number' && typeof hotel.longitude === 'number'
 
   return (
-    <div className="text-foreground flex min-h-0 flex-1 flex-col overflow-hidden bg-neutral-100 text-base leading-relaxed">
+    <div className="text-foreground bg-background flex min-h-0 flex-1 flex-col overflow-hidden text-base leading-relaxed">
       <ScrollArea className="h-full" ref={containerRef}>
         <div className="mx-auto max-w-[1400px] px-0 py-0 sm:px-2 md:px-3 md:py-8">
           <div className="flex flex-col items-stretch gap-2 md:gap-2">

@@ -139,7 +139,7 @@ const HotelMapPreview: React.FC<HotelMapPreviewProps> = ({
             </div>
           )}
 
-          <div className="relative w-full overflow-hidden rounded-2xl border">
+          <div className="relative w-full overflow-hidden rounded-4xl border">
             <button
               type="button"
               className="bg-background/80 absolute top-3 right-3 z-10 rounded-full px-3 py-1 text-xs font-semibold shadow-md backdrop-blur"
@@ -160,7 +160,10 @@ const HotelMapPreview: React.FC<HotelMapPreviewProps> = ({
                 interactive={false}
               >
                 <Marker longitude={lng} latitude={lat} anchor="bottom">
-                  <MapPin className="h-8 w-8 text-red-500" />
+                  <MapPin
+                    className="h-8 w-8 fill-indigo-500/40 stroke-indigo-500"
+                    strokeWidth={1.5}
+                  />
                 </Marker>
               </Map>
             </div>
@@ -221,7 +224,10 @@ const HotelMapPreview: React.FC<HotelMapPreviewProps> = ({
               mapboxAccessToken={MAPBOX_API_KEY}
             >
               <Marker longitude={lng} latitude={lat} anchor="bottom">
-                <MapPin className="h-10 w-10 text-red-500 drop-shadow-lg" />
+                <MapPin
+                  className="h-10 w-10 fill-indigo-500/40 stroke-indigo-500 drop-shadow-lg"
+                  strokeWidth={1.5}
+                />
               </Marker>
             </Map>
           </div>
