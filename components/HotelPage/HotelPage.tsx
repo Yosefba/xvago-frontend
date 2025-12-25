@@ -205,7 +205,7 @@ export default function HotelPage({
               </div>
 
               {/* Full Width Sections */}
-              <div className="flex flex-col gap-4">
+              <div className="mt-12 flex flex-col gap-4">
                 {/* Rooms Section */}
                 {checkIn && checkOut && (
                   <div className="w-full scroll-mt-24" ref={roomsRef}>

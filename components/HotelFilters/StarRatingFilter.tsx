@@ -19,21 +19,30 @@ export const StarRatingFilter = memo(function StarRatingFilter({
   onFilterChange,
 }: StarRatingFilterProps) {
   const t = useTranslations('filters')
-  const isRatingSelected = (rating: number) => {
-    const minRating = filters.minStarRating ? parseInt(filters.minStarRating) : null
-    const maxRating = filters.maxStarRating ? parseInt(filters.maxStarRating) : null
 
-    return minRating === rating && maxRating === rating
+  // Parse selected ratings from comma-separated string
+  const selectedRatings = filters.starRatings
+    ? filters.starRatings.split(',').map((r: string) => Number.parseInt(r, 10))
+    : []
+
+  const isRatingSelected = (rating: number) => {
+    return selectedRatings.includes(rating)
   }
 
   const handleRatingChange = (rating: number, checked: CheckedState) => {
+    let newSelectedRatings: number[]
+
     if (checked) {
-      onFilterChange('minStarRating', rating.toString())
-      onFilterChange('maxStarRating', rating.toString())
+      // Add rating to selection
+      newSelectedRatings = [...selectedRatings, rating]
     } else {
-      onFilterChange('minStarRating', '')
-      onFilterChange('maxStarRating', '')
+      // Remove rating from selection
+      newSelectedRatings = selectedRatings.filter((r: number) => r !== rating)
     }
+
+    // Update filter with comma-separated string or empty string
+    const value = newSelectedRatings.length > 0 ? newSelectedRatings.join(',') : ''
+    onFilterChange('starRatings', value)
   }
 
   return (

@@ -3,7 +3,6 @@
 import React, { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 
 interface DescriptionItem {
@@ -76,28 +75,27 @@ const HotelDescription: React.FC<HotelDescriptionProps> = ({ description }) => {
 
           {/* Gradient overlay when collapsed */}
           {!isExpanded && isLongContent && (
-            <div className="from-background pointer-events-none absolute right-0 bottom-0 left-0 h-32 bg-linear-to-t to-transparent" />
+            <div className="from-card via-card/80 pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-linear-to-t to-transparent" />
           )}
         </div>
 
         {isLongContent && (
-          <div className="mt-4 flex justify-start">
-            <Button
-              variant="ghost"
-              size="sm"
+          <div className="mt-6 flex justify-center">
+            <button
+              type="button"
               onClick={() => setIsExpanded(!isExpanded)}
-              className="text-primary hover:text-primary/80 h-auto px-0 font-medium hover:bg-transparent"
+              className="text-primary hover:bg-primary/10 focus-visible:ring-ring inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg px-6 py-2 text-sm font-medium transition-all duration-200 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
             >
               {isExpanded ? (
-                <span className="flex items-center gap-1">
+                <>
                   {t('readLess')} <ChevronUp className="h-4 w-4" />
-                </span>
+                </>
               ) : (
-                <span className="flex items-center gap-1">
+                <>
                   {t('readMore')} <ChevronDown className="h-4 w-4" />
-                </span>
+                </>
               )}
-            </Button>
+            </button>
           </div>
         )}
       </div>

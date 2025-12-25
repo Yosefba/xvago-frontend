@@ -1,6 +1,6 @@
 'use client'
 
-import { memo, useState, useEffect, useMemo, useRef } from 'react'
+import { memo, useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { useTranslations } from 'next-intl'
 import { Slider } from '@/components/ui/slider'
 import { Input } from '@/components/ui/input'
@@ -28,7 +28,6 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({
   ])
 
   // Sync local state with filter changes from outside
-  // Use a ref to track previous values and only update when they actually change
   const prevFiltersRef = useRef({ minPrice: filters.minPrice, maxPrice: filters.maxPrice })
 
   useEffect(() => {
@@ -41,34 +40,60 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({
       prevFiltersRef.current.maxPrice !== filters.maxPrice
     ) {
       prevFiltersRef.current = { minPrice: filters.minPrice, maxPrice: filters.maxPrice }
-      // Use startTransition or defer the update
       requestAnimationFrame(() => {
         setLocalRange([newMin, newMax])
       })
     }
   }, [filters.minPrice, filters.maxPrice, minPrice, maxPrice])
 
-  // Debounced filter update
-  const debouncedFilterChange = useMemo(
-    () =>
-      debounce((min: string, max: string) => {
-        onFilterChange('minPrice', min)
-        onFilterChange('maxPrice', max)
-      }, 200),
-    [onFilterChange]
+  // Apply filters - only update values that actually changed
+  const applyFilters = useCallback(
+    (min: number, max: number) => {
+      const isMinDefault = min === minPrice
+      const isMaxDefault = max === maxPrice
+
+      // Calculate what the new filter values should be
+      const newMinValue = isMinDefault ? '' : min.toString()
+      const newMaxValue = isMaxDefault ? '' : max.toString()
+
+      // Get current filter values (empty string if undefined)
+      const currentMinValue = filters.minPrice ?? ''
+      const currentMaxValue = filters.maxPrice ?? ''
+
+      // Only update if the value actually changed - this avoids race conditions
+      // because we only call onFilterChange once (not twice)
+      if (newMinValue !== currentMinValue) {
+        onFilterChange('minPrice', newMinValue)
+      }
+      if (newMaxValue !== currentMaxValue) {
+        onFilterChange('maxPrice', newMaxValue)
+      }
+    },
+    [minPrice, maxPrice, onFilterChange, filters.minPrice, filters.maxPrice]
+  )
+
+  // Debounced version for input fields (but not for slider)
+  const debouncedApplyFilters = useMemo(
+    () => debounce((min: number, max: number) => applyFilters(min, max), 300),
+    [applyFilters]
   )
 
   // Cleanup debounce on unmount
   useEffect(() => {
     return () => {
-      debouncedFilterChange.cancel()
+      debouncedApplyFilters.cancel()
     }
-  }, [debouncedFilterChange])
+  }, [debouncedApplyFilters])
 
+  // Handle slider change (while dragging) - only update local state
   const handleSliderChange = (newValue: number[]) => {
     setLocalRange(newValue)
-    // Debounced update to parent
-    debouncedFilterChange(newValue[0].toString(), newValue[1].toString())
+  }
+
+  // Handle slider commit (when user releases the slider) - apply immediately
+  const handleSliderCommit = (newValue: number[]) => {
+    setLocalRange(newValue)
+    applyFilters(newValue[0], newValue[1])
   }
 
   const handleMinInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -76,7 +101,7 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({
     const numValue = Number(value)
     if (!isNaN(numValue) && numValue >= minPrice && numValue <= localRange[1]) {
       setLocalRange([numValue, localRange[1]])
-      debouncedFilterChange(value, localRange[1].toString())
+      debouncedApplyFilters(numValue, localRange[1])
     }
   }
 
@@ -85,7 +110,7 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({
     const numValue = Number(value)
     if (!isNaN(numValue) && numValue <= maxPrice && numValue >= localRange[0]) {
       setLocalRange([localRange[0], numValue])
-      debouncedFilterChange(localRange[0].toString(), value)
+      debouncedApplyFilters(localRange[0], numValue)
     }
   }
 
@@ -96,6 +121,7 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({
         <Slider
           value={localRange}
           onValueChange={handleSliderChange}
+          onValueCommit={handleSliderCommit}
           min={minPrice}
           max={maxPrice}
           step={1}

@@ -59,31 +59,28 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({
 
   return (
     <div className="w-full">
-      <div className="bg-card text-card-foreground rounded-[36px] border p-6 md:rounded-[44px] md:p-8">
-        <RoomHeader roomCount={roomsData.roomsAvailable.length} />
-
-        <LayoutGroup>
-          <div className="flex flex-col gap-4 md:gap-6">
-            {roomsData.roomsAvailable.map((room, roomIndex) => (
-              <RoomCard
-                // Room names are not guaranteed unique; use index for stability.
-                key={roomIndex}
-                roomName={room.roomName}
-                bathroom={room.bathroom}
-                images={room.images}
-                rates={room.rates}
-                showRoomAmenities={room.showRoomAmenities}
-                onBook={onBook}
-                index={roomIndex}
-                isActive={activeRoomIndex === roomIndex}
-                onOpen={() => setActiveRoomIndex(roomIndex)}
-                onClose={() => setActiveRoomIndex(null)}
-                ariaLabelOpen={t('card.openAria', { defaultValue: 'View room details and rates' })}
-              />
-            ))}
-          </div>
-        </LayoutGroup>
-      </div>
+      <RoomHeader />
+      <LayoutGroup>
+        <div className="flex flex-col gap-4 md:gap-6">
+          {roomsData.roomsAvailable.map((room, roomIndex) => (
+            <RoomCard
+              // Room names are not guaranteed unique; use index for stability.
+              key={roomIndex}
+              roomName={room.roomName}
+              bathroom={room.bathroom}
+              images={room.images}
+              rates={room.rates}
+              showRoomAmenities={room.showRoomAmenities}
+              onBook={onBook}
+              index={roomIndex}
+              isActive={activeRoomIndex === roomIndex}
+              onOpen={() => setActiveRoomIndex(roomIndex)}
+              onClose={() => setActiveRoomIndex(null)}
+              ariaLabelOpen={t('card.openAria', { defaultValue: 'View room details and rates' })}
+            />
+          ))}
+        </div>
+      </LayoutGroup>
     </div>
   )
 }

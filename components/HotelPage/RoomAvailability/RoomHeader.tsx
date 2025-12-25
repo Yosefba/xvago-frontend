@@ -1,34 +1,30 @@
 import React from 'react'
 import { useTranslations } from 'next-intl'
 import { motion } from 'framer-motion'
+import { Sparkles } from 'lucide-react'
 
-interface RoomHeaderProps {
-  roomCount: number
-}
-
-export const RoomHeader: React.FC<RoomHeaderProps> = React.memo(({ roomCount }) => {
+export const RoomHeader: React.FC = React.memo(() => {
   const t = useTranslations('hotel.rooms.header')
   return (
     <motion.div
       initial={{ opacity: 0, y: -8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: [0.22, 0.61, 0.36, 1] }}
+      className="mb-3 flex flex-col items-center gap-2 px-4 pb-4 md:mb-9 md:px-0"
     >
-      <div className="border-border mb-3 px-4 pb-5 md:mb-9 md:px-0 md:pb-6">
-        <div className="mb-1 flex items-center gap-3">
-          <h2 className="text-foreground text-xl leading-tight font-semibold tracking-tight md:text-xl">
-            {t('title')}
-          </h2>
-          <div className="bg-muted border-border rounded-xl border px-4 py-1.5">
-            <span className="text-muted-foreground text-[0.8125rem] font-semibold tracking-wide">
-              {t('count', { count: roomCount }).toUpperCase()}
-            </span>
-          </div>
-        </div>
-        <p className="text-muted-foreground text-[0.9375rem] leading-relaxed font-normal">
-          {t('subtitle')}
-        </p>
+      <div className="bg-popover-foreground text-background border-foreground inline-flex items-center gap-2 rounded-full border-2 px-3 py-2">
+        <Sparkles
+          className="h-5 w-5 text-indigo-400"
+          strokeWidth={2.25}
+          style={{
+            filter: 'drop-shadow(0 0 8px var(--primary))',
+          }}
+        />
+        <h2 className="text-base font-bold tracking-tight md:text-lg">{t('title')}</h2>
       </div>
+      <p className="text-secondary-foreground text-center text-[0.9375rem] leading-relaxed font-bold">
+        {t('subtitle')}
+      </p>
     </motion.div>
   )
 })

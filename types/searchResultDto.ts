@@ -8,6 +8,7 @@ export interface HotelFilters {
   kind?: string
   minStarRating?: string
   maxStarRating?: string
+  starRatings?: string // Comma-separated star ratings (e.g., "3,4,5")
   minPrice?: string
   maxPrice?: string
   freeCancellation?: string
