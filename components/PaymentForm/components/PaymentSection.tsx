@@ -43,7 +43,7 @@ export const PaymentSection: React.FC<PaymentSectionProps> = ({
   const t = useTranslations('payment.section')
 
   return (
-    <Card className="border-border/60 bg-card mt-3">
+    <Card className="bg-card mt-3 rounded-4xl border shadow-none">
       <CardHeader className="pb-4">
         <CardTitle className="text-foreground text-lg font-semibold">{t('title')}</CardTitle>
       </CardHeader>

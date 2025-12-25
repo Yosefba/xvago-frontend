@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 
 import { BookingsList } from '../../../../components/Bookings/BookingsList'
+import { ScrollArea } from '@/components/ui/scroll-area'
 
 export default function MyBookingsPage() {
   const [isLoaded, setIsLoaded] = useState(false)
@@ -21,9 +22,9 @@ export default function MyBookingsPage() {
 
   return (
     <div className="text-foreground flex h-full flex-col overflow-hidden text-base leading-relaxed">
-      <div className="flex-1 overflow-auto">
+      <ScrollArea className="flex-1 overflow-auto">
         <div className="w-full">
-          <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto my-8 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
             {/* Header */}
             <motion.div
               initial={{ opacity: 0, y: 10 }}
@@ -44,7 +45,7 @@ export default function MyBookingsPage() {
             <BookingsList />
           </div>
         </div>
-      </div>
+      </ScrollArea>
     </div>
   )
 }

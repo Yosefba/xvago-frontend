@@ -15,15 +15,10 @@ interface HotelInfoSummaryProps {
 
 export const HotelInfoSummary: React.FC<HotelInfoSummaryProps> = ({ hotel }) => {
   return (
-    <Card className="border-border/60 bg-card">
-      <CardHeader className="pb-4">
-        <CardTitle className="text-muted-foreground text-xs font-semibold tracking-[0.08em] uppercase">
-          Hotel Information
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="flex gap-3 sm:gap-4">
+    <div className="bg-card rounded-4xl border">
+      <div className="flex flex-col">
         {hotel.image && (
-          <div className="bg-muted h-24 w-24 flex-shrink-0 overflow-hidden rounded-lg sm:h-28 sm:w-28">
+          <div className="bg-muted h-64 w-full overflow-hidden rounded-4xl">
             <img
               src={hotel.image.replace('{size}', 'x500')}
               alt={hotel.name}
@@ -33,7 +28,7 @@ export const HotelInfoSummary: React.FC<HotelInfoSummaryProps> = ({ hotel }) => 
           </div>
         )}
 
-        <div className="min-w-0 flex-1 space-y-2">
+        <div className="space-y-2.5 p-4 sm:p-4">
           <h3 className="text-foreground line-clamp-2 text-lg font-semibold">{hotel.name}</h3>
 
           {hotel.starRating > 0 && (
@@ -52,7 +47,7 @@ export const HotelInfoSummary: React.FC<HotelInfoSummaryProps> = ({ hotel }) => 
             </div>
           )}
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   )
 }

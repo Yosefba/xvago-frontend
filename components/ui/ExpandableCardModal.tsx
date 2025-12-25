@@ -59,7 +59,7 @@ export function ExpandableCardModal({
                   className={cn(
                     'bg-background text-foreground relative w-full overflow-hidden border shadow-xl',
                     // Fullscreen on mobile; card on larger screens.
-                    'h-dvh max-h-dvh rounded-none sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:rounded-2xl',
+                    'h-dvh max-h-dvh rounded-none sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:rounded-4xl',
                     maxWidthClassName,
                     className
                   )}
@@ -76,7 +76,7 @@ export function ExpandableCardModal({
                     <button
                       type="button"
                       className={cn(
-                        'focus-visible:ring-ring absolute top-3 right-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full',
+                        'focus-visible:ring-ring absolute top-4 right-4 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full',
                         'bg-background/80 text-foreground border shadow-sm backdrop-blur-sm',
                         'hover:bg-background',
                         'focus-visible:ring-2 focus-visible:outline-none'

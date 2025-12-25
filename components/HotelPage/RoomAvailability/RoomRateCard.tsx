@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import { useTranslations } from 'next-intl'
-import { Bed, Shield, Utensils, Clock, AlertCircle, HelpCircle } from 'lucide-react'
+import { Bed, Shield, Utensils, Check, HelpCircle, Info } from 'lucide-react'
 import { motion } from 'framer-motion'
 
 import { Button } from '@/components/ui/button'
@@ -23,7 +23,6 @@ export interface RoomRateCardProps {
   className?: string
 }
 
-// Simple BedQuestionIcon replacement using lucide icons
 const BedQuestionIcon: React.FC<{ size?: 'small' | 'default' | 'large' }> = ({
   size = 'default',
 }) => {
@@ -82,166 +81,172 @@ export function RoomRateCard({
   }, [taxesNotIncluded])
 
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
       className={cn(
-        'border-border bg-card relative grid grid-cols-1 gap-5 overflow-hidden rounded-2xl border p-5 transition-all duration-300 sm:grid-cols-[1fr_auto] sm:gap-6 md:p-6',
+        'border-border bg-card hover:border-primary/50 relative overflow-hidden rounded-4xl border transition-all duration-300 hover:shadow-sm',
         className
       )}
     >
-      {/* Left: Details */}
-      <div>
-        {/* Bedding */}
-        <div className="mb-5 flex items-center gap-2.5">
-          {bedding ? (
-            <div className="border-border bg-muted flex h-8 w-8 items-center justify-center rounded-md border">
-              <Bed size={16} className="text-muted-foreground" strokeWidth={2} />
-            </div>
-          ) : (
-            <BedQuestionIcon size="small" />
-          )}
-          <p className="text-foreground text-[0.9375rem] font-semibold capitalize tracking-[-0.01em]">
-            {bedding || 'Various bed types'}
-          </p>
-        </div>
-
-        {/* Features & Benefits */}
-        <div className="mb-4 flex flex-wrap items-center gap-2.5">
-          {freeCancellation ? (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.3, delay: 0.1 }}
-            >
-              <div className="border-border inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5">
-                <Shield
-                  size={14}
-                  className="text-green-600 dark:text-green-400"
-                  strokeWidth={2.5}
-                />
-                <span className="text-muted-foreground text-[0.8125rem] font-semibold tracking-[-0.005em]">
-                  {t('freeCancellation')}
-                </span>
+      <div className="flex flex-col md:flex-row">
+        {/* Left Section: Rate Details */}
+        <div className="flex-1 p-5 md:p-6">
+          {/* Bedding Header */}
+          <div className="mb-4 flex items-center gap-3">
+            {bedding ? (
+              <div className="bg-primary/10 text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-lg">
+                <Bed size={20} strokeWidth={2.5} />
               </div>
-            </motion.div>
-          ) : null}
+            ) : (
+              <div className="bg-muted text-muted-foreground flex h-10 w-10 shrink-0 items-center justify-center rounded-lg">
+                <BedQuestionIcon size="small" />
+              </div>
+            )}
+            <div>
+              <h4 className="text-foreground text-base leading-tight font-bold capitalize">
+                {bedding || 'Various bed types'}
+              </h4>
+              {/* <p className="text-muted-foreground mt-0.5 text-xs font-medium">
+                {t('sleepsDescription', { defaultValue: 'Sleeps up to standard capacity' })}
+              </p> */}
+            </div>
+          </div>
 
-          {showMeal ? (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.3, delay: 0.15 }}
-            >
-              {noChildMeal ? (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <div className="border-border inline-flex cursor-pointer items-center gap-2 rounded-md border px-2 py-2">
-                      <Utensils
-                        size={13}
-                        className="text-green-600 dark:text-green-400"
-                        strokeWidth={2.5}
-                      />
-                      <span className="text-muted-foreground text-[0.8125rem] font-semibold tracking-[-0.005em]">
-                        {showMeal}
-                      </span>
-                      <AlertCircle
-                        size={13}
-                        className="text-orange-600 dark:text-orange-400"
-                        strokeWidth={2.5}
-                      />
-                    </div>
-                  </TooltipTrigger>
-                  <TooltipContent side="top">
-                    <p>{t('childMealsNotIncluded')}</p>
-                  </TooltipContent>
-                </Tooltip>
-              ) : (
-                <div className="border-border inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5">
+          {/* Benefits Grid */}
+          <div className="space-y-3">
+            {/* Free Cancellation */}
+            {freeCancellation && (
+              <div className="flex items-start gap-2.5">
+                <div className="mt-0.5">
+                  <Check size={16} className="text-green-600 dark:text-green-500" strokeWidth={3} />
+                </div>
+                <div>
+                  <span className="block text-sm font-bold text-green-700 dark:text-green-400">
+                    {t('freeCancellation')}
+                  </span>
+                  {cancellationPolicy.freeCancellationBefore && (
+                    <span className="text-muted-foreground mt-0.5 block text-xs font-medium">
+                      {t('freeUntil')}{' '}
+                      {new Date(cancellationPolicy.freeCancellationBefore).toLocaleDateString(
+                        'en-US',
+                        {
+                          month: 'short',
+                          day: 'numeric',
+                        }
+                      )}
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Meal Plan */}
+            {showMeal && (
+              <div className="flex items-start gap-2.5">
+                <div className="mt-0.5">
                   <Utensils
-                    size={13}
-                    className="text-green-600 dark:text-green-400"
+                    size={16}
+                    className="text-green-600 dark:text-green-500"
                     strokeWidth={2.5}
                   />
-                  <span className="text-muted-foreground text-[0.8125rem] font-semibold tracking-[-0.005em]">
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-sm font-bold text-green-700 dark:text-green-400">
                     {showMeal}
                   </span>
+                  {noChildMeal && (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Info size={14} className="text-muted-foreground cursor-help" />
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>{t('childMealsNotIncluded')}</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  )}
                 </div>
-              )}
-            </motion.div>
-          ) : null}
+              </div>
+            )}
+
+            {/* Fallback if no specific benefits (optional, keeps layout consistent) */}
+            {!freeCancellation && !showMeal && (
+              <div className="flex items-start gap-2.5 opacity-50">
+                <div className="mt-0.5">
+                  <Shield size={16} className="text-muted-foreground" />
+                </div>
+                <span className="text-muted-foreground text-sm font-medium">Standard Rate</span>
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Cancellation Policy */}
-        {cancellationPolicy.freeCancellationBefore ? (
-          <div className="mt-4 flex items-center gap-2">
-            <Clock size={14} className="text-muted-foreground" strokeWidth={2} />
-            <p className="text-muted-foreground text-[0.8125rem] font-medium tracking-[-0.005em]">
-              {t('freeUntil')}{' '}
-              <span className="text-foreground font-semibold">
-                {new Date(cancellationPolicy.freeCancellationBefore).toLocaleString('en-US', {
-                  month: 'short',
-                  day: 'numeric',
-                  hour: '2-digit',
-                  minute: '2-digit',
-                  timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-                  timeZoneName: 'shortGeneric',
-                })}
+        {/* Divider (Horizontal on mobile, Vertical on desktop) */}
+        <div className="bg-border h-px w-full md:h-auto md:w-px" />
+
+        {/* Right Section: Price & Action */}
+        <div className="bg-muted/30 flex flex-col justify-between p-5 md:w-[240px] md:p-6">
+          <div className="flex flex-row items-center justify-between md:flex-col md:items-end md:gap-1">
+            <div className="text-right">
+              <span className="text-muted-foreground mb-1 block text-xs font-semibold tracking-wider uppercase">
+                {t('totalPrice')}
               </span>
+              <div className="flex items-baseline justify-end gap-1">
+                <span className="text-foreground text-lg font-bold">€</span>
+                <span className="text-foreground text-3xl font-extrabold tracking-tight">
+                  {Number(price) ?? price}
+                </span>
+              </div>
+            </div>
+
+            {/* Mobile-only divider for visual separation within the price block */}
+            <div className="hidden" />
+          </div>
+
+          <div className="mt-2 text-right">
+            {!groupedTaxes ? (
+              <p className="text-muted-foreground text-xs font-medium">{t('includesTaxes')}</p>
+            ) : (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div className="group flex cursor-help flex-col items-end">
+                    <p className="text-muted-foreground border-muted-foreground/50 group-hover:border-primary border-b border-dashed text-xs font-medium transition-colors">
+                      + Taxes & fees
+                    </p>
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent side="left" className="p-3">
+                  <div className="space-y-1.5">
+                    <p className="mb-1 border-b pb-1 text-xs font-semibold">Taxes not included:</p>
+                    {groupedTaxes.map((tax, idx) => (
+                      <div key={idx} className="flex justify-between gap-4 text-xs">
+                        <span>Tax</span>
+                        <span className="font-mono">
+                          {tax.amount.toFixed(2)} {tax.currency}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </TooltipContent>
+              </Tooltip>
+            )}
+          </div>
+
+          <div className="border-border/50 mt-6 border-t pt-4 md:border-0 md:pt-0">
+            <Button
+              onClick={onReserve}
+              disabled={disabled}
+              size="lg"
+              className="h-12 w-full rounded-xl text-base font-semibold shadow-sm"
+            >
+              {t('reserve')}
+            </Button>
+            <p className="text-muted-foreground mt-2 text-center text-[10px] md:text-right">
+              {t('confirmationInstant', { defaultValue: 'Instant confirmation' })}
             </p>
           </div>
-        ) : null}
-      </div>
-
-      {/* Right: Price & CTA */}
-      <div className="flex w-full flex-row items-center justify-between gap-4 md:w-auto md:flex-col md:items-end md:justify-start">
-        {/* Price */}
-        <div className="flex flex-col items-start md:items-end">
-          <span className="text-muted-foreground text-xs font-medium uppercase tracking-wide">
-            {t('totalPrice')}
-          </span>
-          <div className="-mt-1 flex items-baseline gap-1">
-            <span className="text-primary text-xl font-bold md:text-2xl">€</span>
-            <span className="text-primary text-xl font-bold md:text-2xl">
-              {Number(price) ?? price}
-            </span>
-          </div>
-          {!groupedTaxes ? (
-            <span className="text-muted-foreground text-xs font-medium">
-              {t('includesTaxes')}
-            </span>
-          ) : (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span className="text-muted-foreground max-w-[140px] truncate text-xs font-medium md:max-w-[160px]">
-                  +{' '}
-                  {groupedTaxes
-                    .map(tax => `${tax.amount.toFixed(2)} ${tax.currency}`)
-                    .join(', ')}
-                </span>
-              </TooltipTrigger>
-              <TooltipContent side="top">
-                <div className="space-y-1">
-                  <p className="font-semibold">Taxes not included:</p>
-                  {groupedTaxes.map((tax, idx) => (
-                    <p key={idx}>
-                      {tax.amount.toFixed(2)} {tax.currency}
-                    </p>
-                  ))}
-                </div>
-              </TooltipContent>
-            </Tooltip>
-          )}
         </div>
-
-        {/* Book Button */}
-        <Button
-          size="lg"
-          className="h-12 min-w-[140px] shrink-0 rounded-xl shadow-sm md:min-w-[160px]"
-          onClick={onReserve}
-          disabled={disabled}
-        >
-          {t('reserve')}
-        </Button>
       </div>
-    </div>
+    </motion.div>
   )
 }

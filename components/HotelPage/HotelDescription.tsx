@@ -15,6 +15,22 @@ interface HotelDescriptionProps {
   description?: DescriptionItem[]
 }
 
+// Strip all HTML tags and markdown formatting
+const stripFormatting = (text: string): string => {
+  return (
+    text
+      // Remove HTML tags
+      .replace(/<[^>]*>/g, '')
+      // Remove markdown bold/italic
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/\*([^*]+)\*/g, '$1')
+      .replace(/_([^_]+)_/g, '$1')
+      // Clean up extra whitespace
+      .replace(/\s+/g, ' ')
+      .trim()
+  )
+}
+
 const HotelDescription: React.FC<HotelDescriptionProps> = ({ description }) => {
   const t = useTranslations('hotel.description')
   const [isExpanded, setIsExpanded] = useState(false)
@@ -44,14 +60,14 @@ const HotelDescription: React.FC<HotelDescriptionProps> = ({ description }) => {
           {description.map((item, index) => (
             <div key={index} className="space-y-3">
               {item.title && (
-                <h3 className="text-foreground text-lg font-semibold tracking-tight">
-                  {item.title}
+                <h3 className="text-foreground text-md font-semibold tracking-tight">
+                  {stripFormatting(item.title)}
                 </h3>
               )}
               <div className="text-foreground/90 space-y-4 leading-relaxed">
                 {item.paragraphs.map((p, pIndex) => (
                   <p key={pIndex} className="text-[15px] sm:text-base">
-                    {p}
+                    {stripFormatting(p)}
                   </p>
                 ))}
               </div>

@@ -37,7 +37,7 @@ export const HotelCard = memo(
     }
 
     return (
-      <Card className="relative mx-1 mb-2 flex h-auto flex-col gap-0 overflow-hidden rounded-3xl border py-0 shadow-xs transition-all duration-300 ease-in-out md:h-80 md:flex-row">
+      <Card className="relative mx-1 mb-2 flex h-auto flex-col gap-0 overflow-hidden rounded-4xl border py-0 shadow-xs transition-all duration-300 ease-in-out md:h-80 md:flex-row">
         <HotelImageGallery
           hotel={hotel}
           isFavorite={isFavorite(hotel.hid)}

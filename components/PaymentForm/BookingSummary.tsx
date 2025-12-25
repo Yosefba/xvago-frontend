@@ -29,9 +29,9 @@ export const BookingSummary: React.FC<BookingSummaryProps> = ({ prebookData }) =
   }, [freeCancellation, locale])
 
   return (
-    <Card className="border-border/60 bg-muted/40 mt-3">
+    <Card className="mt-3 rounded-4xl border shadow-none">
       <CardHeader className="pb-3">
-        <CardTitle className="text-muted-foreground text-xs font-semibold tracking-[0.08em] uppercase">
+        <CardTitle className="text-secondary-foreground text-xs font-semibold tracking-[0.08em] uppercase">
           {t('title')}
         </CardTitle>
       </CardHeader>
@@ -74,7 +74,7 @@ export const BookingSummary: React.FC<BookingSummaryProps> = ({ prebookData }) =
         )}
 
         {freeCancellation && (
-          <Alert className="border-emerald-500/30 bg-emerald-500/10 text-emerald-900 dark:bg-emerald-500/15 dark:text-emerald-50">
+          <Alert className="border-none bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-50">
             <AlertTitle className="font-semibold">{t('freeCancellationTitle')}</AlertTitle>
             <AlertDescription className="text-sm">
               {t('freeCancellationUntil', { date: formattedFreeCancellation })}

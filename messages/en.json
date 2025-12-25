@@ -364,7 +364,9 @@
         "includesTaxes": "Including taxes and fees",
         "reserve": "Reserve",
         "beddingUnknown": "Various bed types",
-        "taxesNotIncludedShort": "Taxes not included"
+        "taxesNotIncludedShort": "Taxes not included",
+        "sleepsDescription": "Sleeps up to standard capacity",
+        "confirmationInstant": "Instant confirmation"
       },
       "card": {
         "openAria": "View room details and rates",

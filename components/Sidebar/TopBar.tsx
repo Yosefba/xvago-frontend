@@ -38,7 +38,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title, onMenuToggle, onNewChat }
 
   return (
     <TooltipProvider>
-      <header className="bg-background border-border fixed top-0 right-0 left-0 z-40 border-b md:px-3 md:py-1">
+      <header className="bg-background border-border sticky z-40 border-b md:px-3 md:py-1">
         <div className="mx-auto flex min-h-[68px] items-center gap-2 px-2 md:px-0">
           {/* Left: Logo/Menu toggle */}
           {!isMobile ? (

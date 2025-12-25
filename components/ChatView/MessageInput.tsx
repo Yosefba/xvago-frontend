@@ -378,7 +378,7 @@ export const MessageInput: React.FC = memo(() => {
           stiffness: 400,
           mass: 1,
         }}
-        className="bg-card hover:border-border/80 focus-within:border-border relative flex w-full max-w-[600px] flex-col overflow-hidden rounded-3xl border shadow-md transition-colors"
+        className="bg-card hover:border-border/80 focus-within:border-border relative flex w-full max-w-[750px] flex-col overflow-hidden rounded-3xl border shadow-md transition-colors"
       >
         {/* Input Area - Always visible */}
         <TextInputView

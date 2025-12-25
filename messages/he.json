@@ -127,7 +127,9 @@
         "includesTaxes": "כולל מיסים ועמלות",
         "reserve": "להזמין",
         "beddingUnknown": "סוגי מיטות שונים",
-        "taxesNotIncludedShort": "מיסים לא כלולים"
+        "taxesNotIncludedShort": "מיסים לא כלולים",
+        "sleepsDescription": "מתאים לתפוסה הרגילה",
+        "confirmationInstant": "אישור מיידי"
       },
       "card": {
         "openAria": "הצג פרטי חדר ותעריפים",

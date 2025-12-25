@@ -35,7 +35,7 @@ export const CustomerDetailsForm: React.FC<CustomerDetailsFormProps> = ({
 
   if (locked) {
     return (
-      <Card className="border-border/60 bg-muted/40 mb-3">
+      <Card className="bg-muted/40 mb-3 rounded-4xl border shadow-none">
         <CardHeader className="flex flex-row items-center gap-2 pb-4">
           <CardTitle className="text-foreground text-lg font-semibold">{t('title')}</CardTitle>
           <CheckCircle2 className="h-5 w-5 text-emerald-500" />
@@ -100,7 +100,7 @@ export const CustomerDetailsForm: React.FC<CustomerDetailsFormProps> = ({
   }
 
   return (
-    <Card className="border-border/60 bg-card mb-3">
+    <Card className="bg-card mb-3 rounded-4xl border shadow-none">
       <CardHeader className="pb-4">
         <CardTitle className="text-foreground text-lg font-semibold">{t('title')}</CardTitle>
       </CardHeader>

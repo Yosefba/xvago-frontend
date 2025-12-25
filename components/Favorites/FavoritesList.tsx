@@ -68,16 +68,14 @@ export function FavoritesList() {
   }
 
   return (
-    <div className="mt-4 sm:mt-6">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
-        {favorites.map(favorite => (
-          <FavoriteHotelCard
-            key={favorite.favoriteId}
-            favorite={favorite}
-            onRemove={() => handleRemoveFavorite(favorite.hotelHid)}
-          />
-        ))}
-      </div>
+    <div className="my-8 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
+      {favorites.map(favorite => (
+        <FavoriteHotelCard
+          key={favorite.favoriteId}
+          favorite={favorite}
+          onRemove={() => handleRemoveFavorite(favorite.hotelHid)}
+        />
+      ))}
     </div>
   )
 }

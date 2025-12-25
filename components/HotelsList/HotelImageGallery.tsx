@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Heart, ChevronLeft, ChevronRight } from 'lucide-react'
 import useEmblaCarousel from 'embla-carousel-react'
 import { HotelDto } from '@/types/searchResultDto'
+import { cn } from '@/lib/utils'
 
 interface HotelImageGalleryProps {
   hotel: HotelDto
@@ -151,9 +152,10 @@ const HotelImageGallery = React.memo(
                 <button
                   key={index}
                   onClick={scrollTo(index)}
-                  className={`hover:bg-foreground/95 h-2 cursor-pointer rounded-full shadow-md transition-all duration-300 ${
-                    selectedIndex === index ? 'bg-foreground/95 w-6' : 'bg-foreground/50 w-2'
-                  }`}
+                  className={cn(
+                    'h-1.5 rounded-full bg-white/50 shadow transition-all duration-300',
+                    selectedIndex === index ? 'w-4 bg-white/90' : 'w-1.5'
+                  )}
                   aria-label={`Go to image ${index + 1}`}
                 />
               ))}

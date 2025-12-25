@@ -114,7 +114,7 @@ export function RoomGallery({ images, roomName, className }: RoomGalleryProps) {
               key={idx}
               className={cn(
                 'h-1.5 rounded-full bg-white/50 shadow transition-all duration-300',
-                selectedIndex === idx ? 'w-6 bg-white/90' : 'w-1.5'
+                selectedIndex === idx ? 'w-4 bg-white/90' : 'w-1.5'
               )}
             />
           ))}

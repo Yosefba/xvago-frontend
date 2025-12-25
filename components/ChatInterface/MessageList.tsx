@@ -57,7 +57,7 @@ const MessageList = React.memo(
     }
 
     return (
-      <div className="relative flex grow flex-col items-center">
+      <div className="relative mt-8 flex grow flex-col items-center">
         <div className="flex w-full max-w-3xl grow flex-col gap-2 pb-4">
           {messages.map((msg, index) => {
             const key = msg.id ?? index
