@@ -1,44 +1,40 @@
 'use client'
 
 import React from 'react'
-import { CalendarDays, Heart, MessageCirclePlus, PanelLeft, X } from 'lucide-react'
+import { MessageCirclePlus, PanelLeft } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useAuth } from '../../contexts/authContext'
-import { useChat } from '../../contexts/ChatContext'
+import { useOptionalChat } from '@/hooks/use-optional-chat'
+import { NAVIGATION_ITEMS } from '@/lib/constants/navigation'
 import { ChatList } from '../ChatView/ChatList/ChatList'
 import { NavItem } from './NavItem'
 import { UserMenu } from './UserMenu'
 import { AuthButtons } from './AuthButtons'
 import { Button } from '@/components/ui/button'
+import { useSidebar } from '@/components/ui/sidebar'
 
-interface DrawerContentProps {
-  onItemClick?: () => void
-  onChatSelect?: () => void
-}
-
-export const DrawerContent: React.FC<DrawerContentProps> = ({ onItemClick, onChatSelect }) => {
+export const DrawerContent: React.FC = () => {
   const t = useTranslations()
   const { user, loading } = useAuth()
   const router = useRouter()
+  const { setOpenMobile, isMobile } = useSidebar()
+  const { deselectChat } = useOptionalChat()
 
-  // Make chat context optional
-  let deselectChat: (() => void) | undefined
-  try {
-    const chatContext = useChat()
-    deselectChat = chatContext.deselectChat
-  } catch {
-    // No ChatProvider, that's ok
+  const handleClose = () => {
+    if (isMobile) {
+      setOpenMobile(false)
+    }
   }
 
   const handleNavigation = (path: string) => {
     router.push(path)
-    onItemClick?.()
+    handleClose()
   }
 
   const handleNewChat = () => {
     deselectChat?.()
-    onItemClick?.()
+    handleClose()
   }
 
   return (
@@ -46,7 +42,7 @@ export const DrawerContent: React.FC<DrawerContentProps> = ({ onItemClick, onCha
       {/* Header */}
       <div className="flex min-h-16 items-center justify-between">
         <img src="/assets/Xvago.png" alt="Xvago Logo" className="w-[100px]" />
-        <Button variant="ghost" size="icon" onClick={onItemClick} className="text-foreground">
+        <Button variant="ghost" size="icon" onClick={handleClose} className="text-foreground">
           <PanelLeft className="size-5" strokeWidth={1.5} />
         </Button>
       </div>
@@ -66,21 +62,19 @@ export const DrawerContent: React.FC<DrawerContentProps> = ({ onItemClick, onCha
       {/* Navigation Items - Only show when logged in */}
       {user && (
         <div className="mb-2">
-          <NavItem
-            icon={<CalendarDays className="size-4.5" />}
-            label={t('sidebar.myBookings')}
-            onClick={() => handleNavigation('/my-bookings')}
-          />
-          <NavItem
-            icon={<Heart className="size-4.5" />}
-            label={t('sidebar.myFavorites')}
-            onClick={() => handleNavigation('/my-favorites')}
-          />
+          {NAVIGATION_ITEMS.filter(item => !item.requiresAuth || user).map(item => (
+            <NavItem
+              key={item.href}
+              icon={<item.icon className="size-4.5" />}
+              label={t(item.title)}
+              onClick={() => handleNavigation(item.href)}
+            />
+          ))}
         </div>
       )}
 
       {/* Chat List */}
-      <ChatList isExpanded={true} onChatSelect={onChatSelect} />
+      <ChatList onChatSelect={handleClose} />
 
       {/* Authentication Section */}
       <div className="">
@@ -89,7 +83,7 @@ export const DrawerContent: React.FC<DrawerContentProps> = ({ onItemClick, onCha
         ) : user ? (
           <UserMenu />
         ) : (
-          <AuthButtons variant="sidebar" onAuthClick={onItemClick} />
+          <AuthButtons variant="sidebar" onAuthClick={handleClose} />
         )}
       </div>
     </div>

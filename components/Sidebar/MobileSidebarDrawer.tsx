@@ -27,10 +27,7 @@ export function MobileSidebarDrawer() {
         <VisuallyHidden>
           <DrawerTitle>Navigation Menu</DrawerTitle>
         </VisuallyHidden>
-        <DrawerContent
-          onChatSelect={() => setOpenMobile(false)}
-          onItemClick={() => setOpenMobile(false)}
-        />
+        <DrawerContent />
       </DrawerContentUI>
     </Drawer>
   )

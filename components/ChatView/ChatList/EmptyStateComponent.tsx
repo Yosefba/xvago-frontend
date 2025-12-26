@@ -2,7 +2,7 @@
 import { MessageCircle } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
-export default function EmptyStateComponent({ isExpanded = true }) {
+export default function EmptyStateComponent() {
   const t = useTranslations()
 
   return (
@@ -12,8 +12,8 @@ export default function EmptyStateComponent({ isExpanded = true }) {
         <div
           className="relative mb-6 transition-all duration-[400ms] ease-[cubic-bezier(0.4,0,0.2,1)]"
           style={{
-            width: isExpanded ? '100px' : '70px',
-            height: isExpanded ? '100px' : '70px',
+            width: '100px',
+            height: '100px',
           }}
         >
           {/* Morphing gradient background */}
@@ -46,7 +46,7 @@ export default function EmptyStateComponent({ isExpanded = true }) {
             <div
               className="from-primary to-secondary bg-gradient-to-br bg-clip-text text-transparent transition-all duration-300 ease-in-out"
               style={{
-                fontSize: isExpanded ? '48px' : '36px',
+                fontSize: '48px',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
               }}
@@ -54,8 +54,8 @@ export default function EmptyStateComponent({ isExpanded = true }) {
               <MessageCircle
                 className="transition-all duration-300"
                 style={{
-                  width: isExpanded ? '48px' : '36px',
-                  height: isExpanded ? '48px' : '36px',
+                  width: '48px',
+                  height: '48px',
                   stroke: 'url(#gradient)',
                 }}
               />
@@ -71,26 +71,24 @@ export default function EmptyStateComponent({ isExpanded = true }) {
           </div>
         </div>
 
-        {isExpanded && (
-          <div className="animate-fadeInUp">
-            <h2
-              className="from-foreground to-foreground/70 mb-3 bg-gradient-to-br bg-clip-text text-2xl font-bold text-transparent"
-              style={{
-                letterSpacing: '-0.02em',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-              }}
-            >
-              {t('chatList.emptyStateTitle')}
-            </h2>
-            <p
-              className="text-muted-foreground/80 max-w-[280px] leading-relaxed font-normal"
-              style={{ fontSize: '0.95rem' }}
-            >
-              {t('chatList.emptyStateDescription')}
-            </p>
-          </div>
-        )}
+        <div className="animate-fadeInUp">
+          <h2
+            className="from-foreground to-foreground/70 mb-3 bg-gradient-to-br bg-clip-text text-2xl font-bold text-transparent"
+            style={{
+              letterSpacing: '-0.02em',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+            }}
+          >
+            {t('chatList.emptyStateTitle')}
+          </h2>
+          <p
+            className="text-muted-foreground/80 max-w-[280px] leading-relaxed font-normal"
+            style={{ fontSize: '0.95rem' }}
+          >
+            {t('chatList.emptyStateDescription')}
+          </p>
+        </div>
       </div>
 
       <style jsx>{`

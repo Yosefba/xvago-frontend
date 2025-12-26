@@ -3,21 +3,14 @@
 import React from 'react'
 import { MoreHorizontal, Settings, LogOut, LogIn } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import {
-  Avatar,
-  AvatarFallback,
-} from '@/components/ui/avatar'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import {
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-} from '@/components/ui/sidebar'
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar'
 
 interface NavUserProps {
   user: { firstName?: string; email?: string } | null
