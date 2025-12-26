@@ -75,7 +75,7 @@ export const HotelList = memo(function HotelList({
   const showLoadingSkeleton = initialLoading || (hasNoHotels && applyingFilters)
 
   return (
-    <div className={cn('bg-background relative flex h-full flex-row', className)}>
+    <div className={cn('bg-background relative flex min-h-full flex-1 flex-row', className)}>
       {/* Filter Sidebar - Desktop only */}
       {!isMobile && (
         <FilterSidebar

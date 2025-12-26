@@ -1,7 +1,6 @@
 'use client'
 
 import { ChatProvider } from '@/contexts/ChatContext'
-import { SearchProvider } from '@/contexts/SearchContext'
 import { FavoritesProvider } from '@/contexts/FavoritesContext'
 
 /**
@@ -17,9 +16,7 @@ import { FavoritesProvider } from '@/contexts/FavoritesContext'
 export default function MainLayoutProviders({ children }: { children: React.ReactNode }) {
   return (
     <ChatProvider>
-      <SearchProvider>
-        <FavoritesProvider>{children}</FavoritesProvider>
-      </SearchProvider>
+      <FavoritesProvider>{children}</FavoritesProvider>
     </ChatProvider>
   )
 }

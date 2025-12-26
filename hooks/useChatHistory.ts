@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useCallback, useRef, useState, RefObject } from 'react'
+import { useEffect, useCallback, useRef, useState } from 'react'
 import { useChat } from '../contexts/ChatContext'
 import { chatApi } from '../lib/api/chat'
 
@@ -13,9 +13,9 @@ const PAGE_LIMIT = 30
  *   – provides `loadOlder` for infinite‑scroll,
  *   – keeps the scroll position stable when we prepend,
  *   – returns a stable sentinel ref for the IntersectionObserver.
+ *   – uses document/window scroll instead of a scroll container.
  */
-export const useChatHistory = (listRef: RefObject<HTMLElement | null>) => {
-  const listEl = listRef.current
+export const useChatHistory = () => {
   const {
     selectedChat,
     appendMessages,
@@ -80,17 +80,15 @@ export const useChatHistory = (listRef: RefObject<HTMLElement | null>) => {
         )
 
         // Preserve visual scroll position while we prepend
-        const prevHeight = listEl?.scrollHeight ?? 0
-        const prevTop = listEl?.scrollTop ?? 0
+        const prevHeight = document.documentElement.scrollHeight
+        const prevTop = window.scrollY
 
         prependMessages(sorted)
         // after the render the DOM will contain the new items,
         // we adjust the scrollTop so the view stays exactly where it was.
         requestAnimationFrame(() => {
-          if (listEl) {
-            const newHeight = listEl.scrollHeight
-            listEl.scrollTop = prevTop + (newHeight - prevHeight)
-          }
+          const newHeight = document.documentElement.scrollHeight
+          window.scrollTo(0, prevTop + (newHeight - prevHeight))
         })
 
         // bump the page counter
@@ -101,13 +99,14 @@ export const useChatHistory = (listRef: RefObject<HTMLElement | null>) => {
     } finally {
       loadingOlderRef.current = false
     }
-  }, [selectedChat, prependMessages, listEl])
+  }, [selectedChat, prependMessages])
 
   /** -----------------------------------------------------------------
    *  IntersectionObserver – watches a sentinel element placed at the *top*
+   *  Uses viewport as root (null) for document-level scrolling
    * ----------------------------------------------------------------- */
   useEffect(() => {
-    if (!sentinelNode || !listEl) return
+    if (!sentinelNode) return
 
     const observer = new IntersectionObserver(
       entries => {
@@ -116,7 +115,7 @@ export const useChatHistory = (listRef: RefObject<HTMLElement | null>) => {
         }
       },
       {
-        root: listEl,
+        root: null, // Use viewport for document scrolling
         rootMargin: '200px', // start loading a bit before we hit the top
         threshold: 0,
       }
@@ -126,7 +125,7 @@ export const useChatHistory = (listRef: RefObject<HTMLElement | null>) => {
 
     // Properly clean up the observer when dependencies change
     return () => observer.disconnect()
-  }, [sentinelNode, listEl, loadOlder, loadingHistory])
+  }, [sentinelNode, loadOlder, loadingHistory])
 
   // Stable ref callback to capture the sentinel element
   const sentinelRef = useCallback((node: HTMLDivElement | null) => {

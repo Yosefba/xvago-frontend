@@ -1,5 +1,5 @@
 'use client'
-import { MessageCirclePlus, MoreVertical, Trash2, Edit3, Pin, PinOff, X } from 'lucide-react'
+import { MoreVertical, Trash2, Edit3, Pin, PinOff, X } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -46,8 +46,7 @@ interface ChatListProps {
 export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) => {
   const t = useTranslations()
 
-  const { chats, selectedChat, selectChat, deselectChat, pinChat, deleteChat, renameChat } =
-    useChat()
+  const { chats, selectedChat, selectChat, pinChat, deleteChat, renameChat } = useChat()
 
   const [error, setError] = useState<string | null>(null)
   const [showErrorSnack, setShowErrorSnack] = useState(false)
@@ -270,21 +269,7 @@ export const ChatList: React.FC<ChatListProps> = ({ isExpanded, onChatSelect }) 
    * ------------------------------------------------------------- */
   return (
     <div className="flex min-h-0 w-full flex-1 flex-col overflow-visible rounded-none bg-inherit shadow-none">
-      {isExpanded && (
-        <div className="flex items-center justify-end">
-          <Button
-            onClick={deselectChat}
-            variant="secondary"
-            className="h-10 w-full rounded-xl border shadow-sm"
-          >
-            <span className="flex items-center gap-1.5 text-sm font-semibold">
-              <MessageCirclePlus size={18} />
-              {t('chatList.newChat')}
-            </span>
-          </Button>
-        </div>
-      )}
-      <ScrollArea className="mt-4 -mr-3 flex flex-1 flex-col overflow-y-hidden pr-3">
+      <ScrollArea className="-mr-3 flex flex-1 flex-col overflow-y-hidden pr-3">
         {chats?.length ? (
           <>
             {/* Pinned section */}

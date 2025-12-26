@@ -40,9 +40,9 @@ export default function SearchClient({ regionId, regionName, initialData }: Sear
   const isLoading = isPending
 
   return (
-    <div className="flex h-full flex-col overflow-hidden">
-      <div className="relative flex flex-1 flex-col overflow-hidden">
-        <div className="flex-1 overflow-hidden">
+    <div className="flex min-h-full flex-1 flex-col">
+      <div className="relative flex flex-1 flex-col">
+        <div className="flex-1">
           <HotelList
             hotels={isLoading ? [] : hotels}
             onLoadMore={loadMore}

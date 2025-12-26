@@ -94,10 +94,6 @@ const useSyncFromUrl = () => {
   }, [searchParams, setDateRange, setOccupancy])
 }
 
-export function SearchProvider({ children }: { children: ReactNode }) {
-  return <>{children}</>
-}
-
 export const useSearch = (): SearchContextProps => {
   const router = useRouter()
   const params = useParams()

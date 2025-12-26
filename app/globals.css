@@ -1,25 +1,27 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-/* Ensure full viewport height for proper chat layout */
+@custom-variant dark (&:is(.dark *));
+
+/* Mobile-friendly scroll architecture for browser chrome hiding */
 :root,
-html,
-body {
-  height: 100%;
+html {
+  min-height: 100svh;
 }
 
 body {
   margin: 0;
   padding: 0;
-  min-height: 100%;
+  min-height: 100svh;
+  overflow-x: hidden;
 }
 
 #__next {
-  min-height: 100%;
+  min-height: 100svh;
 }
 
 main {
-  min-height: 100%;
+  min-height: 100svh;
 }
 
 :root {
@@ -140,5 +142,10 @@ main {
   }
   body {
     @apply bg-background text-foreground;
+  }
+
+  /* Sidebar performance optimization: contain layout/style/paint */
+  [data-sidebar='sidebar'] {
+    contain: layout style paint;
   }
 }

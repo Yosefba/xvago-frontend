@@ -38,19 +38,20 @@ export const NavItem: React.FC<NavItemProps> = ({
     )
   }
 
-  return null
-  // <div className="flex justify-center">
-  //   <TooltipProvider>
-  //     <Tooltip>
-  //       <TooltipTrigger asChild>
-  //         <Button variant="ghost" size="icon" onClick={onClick} className={cn('text-muted-foreground hover:text-foreground', className)}>
-  //           {icon}
-  //         </Button>
-  //       </TooltipTrigger>
-  //       <TooltipContent side="right">
-  //         <p>{label}</p>
-  //       </TooltipContent>
-  //     </Tooltip>
-  //   </TooltipProvider>
-  // </div>
+  // Collapsed view: Icon-only button with tooltip
+  return (
+    <div className="flex justify-center">
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={onClick}
+        className={cn(
+          'text-foreground hover:bg-accent',
+          className
+        )}
+      >
+        {icon}
+      </Button>
+    </div>
+  )
 }

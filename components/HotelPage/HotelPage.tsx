@@ -8,7 +8,6 @@ import type { RoomOccupancyConfig } from '@/types/general'
 import { useHotelPage } from '@/lib/hooks/use-hotel-page'
 import { useRoomAvailability, getLowestPrice } from '@/lib/hooks/use-room-availability'
 import { calculateNights } from '@/lib/search/dates'
-import { ScrollArea } from '@/components/ui/scroll-area'
 import { cn } from '@/lib/utils'
 import ImageGallery from './ImageGallery'
 import HotelPageHeader from './HotelPageHeader'
@@ -49,7 +48,7 @@ export default function HotelPage({
   const router = useRouter()
   const hid = typeof hotelId === 'string' ? Number(hotelId) : hotelId
 
-  const containerRef = useRef<React.ElementRef<typeof ScrollArea>>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
   const roomsRef = useRef<HTMLDivElement>(null)
   const amenitiesRef = useRef<HTMLDivElement>(null)
 
@@ -81,40 +80,22 @@ export default function HotelPage({
   })
 
   const scrollToRooms = () => {
-    if (roomsRef.current && containerRef.current) {
-      const viewport = containerRef.current.querySelector(
-        '[data-slot="scroll-area-viewport"]'
-      ) as HTMLElement
-      if (viewport) {
-        const target = roomsRef.current
-        const containerTop = viewport.getBoundingClientRect().top
-        const targetTop = target.getBoundingClientRect().top
-        const offset = targetTop - containerTop + viewport.scrollTop
-
-        viewport.scrollTo({
-          top: offset - 20,
-          behavior: 'smooth',
-        })
-      }
+    if (roomsRef.current) {
+      roomsRef.current.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+        inline: 'nearest',
+      })
     }
   }
 
   const scrollToAmenities = () => {
-    if (amenitiesRef.current && containerRef.current) {
-      const viewport = containerRef.current.querySelector(
-        '[data-slot="scroll-area-viewport"]'
-      ) as HTMLElement
-      if (viewport) {
-        const target = amenitiesRef.current
-        const containerTop = viewport.getBoundingClientRect().top
-        const targetTop = target.getBoundingClientRect().top
-        const offset = targetTop - containerTop + viewport.scrollTop
-
-        viewport.scrollTo({
-          top: offset - 20,
-          behavior: 'smooth',
-        })
-      }
+    if (amenitiesRef.current) {
+      amenitiesRef.current.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+        inline: 'nearest',
+      })
     }
   }
 
@@ -135,9 +116,8 @@ export default function HotelPage({
   const hasMap = typeof hotel.latitude === 'number' && typeof hotel.longitude === 'number'
 
   return (
-    <div className="text-foreground bg-background flex min-h-0 flex-1 flex-col overflow-hidden text-base leading-relaxed">
-      <ScrollArea className="h-full" ref={containerRef}>
-        <div className="mx-auto max-w-[1400px] px-0 py-0 sm:px-2 md:px-3 md:py-8">
+    <div className="text-foreground bg-background flex min-h-full flex-1 flex-col text-base leading-relaxed">
+      <div className="mx-auto w-full max-w-[1400px] px-0 py-0 pb-8 sm:px-2 md:px-3 md:py-8" ref={containerRef}>
           <div className="flex flex-col items-stretch gap-2 md:gap-2">
             {/* Gallery & Header Section - Overlapping on mobile */}
             <div className="relative">
@@ -239,7 +219,6 @@ export default function HotelPage({
             </div>
           </div>
         </div>
-      </ScrollArea>
     </div>
   )
 }
