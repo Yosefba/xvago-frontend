@@ -3,9 +3,11 @@
 import React from 'react'
 import { LogIn } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useAuth } from '../../contexts/authContext'
+import { useAuth } from '@/contexts/authContext'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { cn } from '@/lib/utils'
 
 interface AuthButtonsProps {
   /** When true, shows full buttons; when false, shows icon only */
@@ -14,12 +16,25 @@ interface AuthButtonsProps {
   variant?: 'sidebar' | 'topbar'
   /** Callback after auth action */
   onAuthClick?: () => void
+  /** Additional styling for wrapper element (variant-dependent) */
+  className?: string
+}
+
+export function AuthButtonsTopbarSkeleton({ className }: { className?: string }) {
+  return (
+    <div className={cn('border-border bg-card flex rounded-full border', className)}>
+      <div className="flex items-center gap-2">
+        <Skeleton className="h-8 w-8 rounded-full" />
+      </div>
+    </div>
+  )
 }
 
 export const AuthButtons: React.FC<AuthButtonsProps> = ({
   isExpanded = true,
   variant = 'sidebar',
   onAuthClick,
+  className,
 }) => {
   const t = useTranslations()
   const { openAuthModal } = useAuth()
@@ -67,7 +82,7 @@ export const AuthButtons: React.FC<AuthButtonsProps> = ({
 
   // Topbar variant (desktop)
   return (
-    <div className="border-border bg-card mr-4 ml-auto flex rounded-full border p-1 shadow-sm">
+    <div className={cn('border-border bg-card flex rounded-full border p-1 shadow-sm', className)}>
       <Button
         variant="ghost"
         onClick={handleAuthClick}

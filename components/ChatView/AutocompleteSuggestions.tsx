@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowUp, Mic, Pause } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip'
+import { MESSAGE_INPUT_CONFIG } from '../../lib/animations/messageInput'
 
 interface AutocompleteSuggestionsProps {
   suggestions: string[]
@@ -36,14 +37,16 @@ export const AutocompleteSuggestions: React.FC<AutocompleteSuggestionsProps> = (
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
+      transition={MESSAGE_INPUT_CONFIG.CONTENT}
       className="w-full"
     >
-      <div className="mr-3 flex min-h-14 items-end bg-transparent pb-2 md:ml-4">
+      <div className="flex min-h-14 items-end px-3 pb-2 sm:px-4">
         {/* Suggestions */}
         {suggestions.length > 0 && !sending && (
           <div className="flex flex-1 flex-row flex-nowrap gap-1 overflow-x-auto overflow-y-hidden scroll-smooth px-3 [-ms-overflow-style:none] [-webkit-overflow-scrolling:touch] [scrollbar-width:none] sm:flex-wrap sm:overflow-x-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
             {suggestions.map((suggestion, index) => (
               <button
+                type="button"
                 key={index}
                 onClick={() => onSuggestionClick(suggestion)}
                 className="bg-background text-muted-foreground border-border hover:bg-accent hover:text-accent-foreground inline-flex h-8 flex-shrink-0 cursor-pointer snap-start items-center justify-center overflow-hidden rounded-3xl border px-4 text-sm font-medium text-ellipsis whitespace-nowrap transition-all duration-200 sm:flex-shrink sm:snap-align-none"
@@ -66,14 +69,15 @@ export const AutocompleteSuggestions: React.FC<AutocompleteSuggestionsProps> = (
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.8, opacity: 0 }}
-                transition={{ duration: 0.15 }}
+                transition={{ duration: MESSAGE_INPUT_CONFIG.BUTTON.duration }}
               >
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <button
+                      type="button"
                       onClick={onVoiceClick}
                       disabled={recordingState === 'processing'}
-                      className="text-muted-foreground hover:bg-accent cursor-pointer rounded-full p-2.25 transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="text-muted-foreground hover:bg-accent cursor-pointer rounded-full p-2 transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50"
                       aria-label={t('messageInput.startVoiceRecording')}
                     >
                       <Mic className="h-5 w-5" />
@@ -90,13 +94,13 @@ export const AutocompleteSuggestions: React.FC<AutocompleteSuggestionsProps> = (
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.8, opacity: 0 }}
-                transition={{ duration: 0.15 }}
-                className="bg-transparent"
+                transition={{ duration: MESSAGE_INPUT_CONFIG.BUTTON.duration }}
               >
                 <button
+                  type="button"
                   onClick={sending ? onPause : onSend}
                   disabled={!sending && !text.trim()}
-                  className="bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer rounded-full p-2.25 transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer rounded-full p-2 transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50"
                   aria-label={
                     sending ? t('messageInput.pauseStream') : t('messageInput.sendMessage')
                   }

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -39,13 +39,6 @@ export const RenameChatDialog: React.FC<RenameChatDialogProps> = ({
   const t = useTranslations()
   const [newTitle, setNewTitle] = useState(initialTitle)
 
-  // Reset title when dialog opens with new initialTitle
-  useEffect(() => {
-    if (open) {
-      setNewTitle(initialTitle)
-    }
-  }, [open, initialTitle])
-
   const handleConfirm = async () => {
     if (!newTitle.trim()) return
 
@@ -61,7 +54,7 @@ export const RenameChatDialog: React.FC<RenameChatDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent key={initialTitle} className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>{t('chatList.renameDialog.title')}</DialogTitle>
         </DialogHeader>

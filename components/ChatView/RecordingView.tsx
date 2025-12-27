@@ -2,9 +2,9 @@
 
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { X } from 'lucide-react'
-import { ArrowUp } from 'lucide-react'
+import { X, ArrowUp } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { MESSAGE_INPUT_CONFIG } from '../../lib/animations/messageInput'
 
 interface RecordingViewProps {
   recordingDuration: number
@@ -37,9 +37,10 @@ export const RecordingView: React.FC<RecordingViewProps> = ({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
+      transition={MESSAGE_INPUT_CONFIG.CONTENT}
       className="w-full"
     >
-      <div className="flex min-h-14 items-center gap-0.75 px-1.5 pb-1 sm:gap-1">
+      <div className="flex min-h-14 items-center gap-1 px-2 pb-2 sm:gap-1.5 sm:px-3">
         {/* Cancel Button */}
         <motion.div
           initial={{ scale: 0, opacity: 0 }}
@@ -55,6 +56,7 @@ export const RecordingView: React.FC<RecordingViewProps> = ({
           }}
         >
           <button
+            type="button"
             onClick={onCancel}
             className="text-muted-foreground hover:bg-accent rounded-full p-2 transition-colors"
             aria-label={t('messageInput.cancelRecording')}
@@ -106,8 +108,9 @@ export const RecordingView: React.FC<RecordingViewProps> = ({
           }}
         >
           <button
+            type="button"
             onClick={onSend}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full p-3 transition-colors"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full p-2 transition-colors"
             aria-label={t('messageInput.sendVoiceMessage')}
           >
             <ArrowUp className="h-5 w-5" />

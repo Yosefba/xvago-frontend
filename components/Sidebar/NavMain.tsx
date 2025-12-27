@@ -1,9 +1,11 @@
 'use client'
 
-import { MessageCirclePlus, PanelLeft } from 'lucide-react'
+import { PanelLeft } from 'lucide-react'
+import { TbMessageCirclePlus } from 'react-icons/tb'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/routing'
+import { SIDEBAR_CONFIG } from '@/lib/animations/sidebar'
 import { NAVIGATION_ITEMS } from '@/lib/constants/navigation'
 import {
   SidebarGroup,
@@ -23,34 +25,27 @@ interface NavMainProps {
 export function NavMain({ isCollapsed, user, onNewChat, onToggleSidebar }: NavMainProps) {
   const t = useTranslations()
 
-  const itemVariants = {
-    expanded: { opacity: 1, y: 0 },
-    collapsed: { opacity: 0.85, y: 6 },
-  }
-
   const textVariants = {
-    expanded: { opacity: 1, y: 0, filter: 'blur(0px)' },
-    collapsed: { opacity: 0, y: -6, filter: 'blur(4px)' },
+    expanded: { opacity: 1, filter: 'blur(0px)' },
+    collapsed: { opacity: 0, filter: 'blur(4px)' },
   }
 
   // Filter items based on auth requirements
   const items = user ? NAVIGATION_ITEMS.filter(item => !item.requiresAuth || user) : []
 
   return (
-    <SidebarGroup className="p-0">
+    <SidebarGroup className="px-0.5 group-data-[collapsible=icon]:px-0.5">
       <SidebarGroupContent>
-        <SidebarMenu>
+        <SidebarMenu className="transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-data-[collapsible=icon]:gap-0">
           {/* Expand button - only when collapsed, as first menu item */}
           <AnimatePresence initial={false}>
             {isCollapsed ? (
               <motion.li
                 key="expand-button"
-                data-sidebar="menu-item"
-                className="group/menu-item relative"
-                initial={{ opacity: 0, height: 0, marginBottom: 0 }}
-                animate={{ opacity: 1, height: 'auto', marginBottom: 4 }}
-                exit={{ opacity: 0, height: 0, marginBottom: 0 }}
-                transition={{ duration: 0.16, ease: 'easeOut' }}
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={SIDEBAR_CONFIG.CONTENT}
                 style={{ overflow: 'hidden' }}
               >
                 <SidebarMenuButton
@@ -66,69 +61,53 @@ export function NavMain({ isCollapsed, user, onNewChat, onToggleSidebar }: NavMa
 
           {/* New Chat Button */}
           <SidebarMenuItem>
-            <motion.div
-              layout
-              variants={itemVariants}
-              animate={isCollapsed ? 'collapsed' : 'expanded'}
-              initial={false}
-              transition={{ duration: 0.18, ease: 'easeOut' }}
+            <SidebarMenuButton
+              type="button"
+              onClick={onNewChat}
+              tooltip={t('chatList.newChat')}
+              className="gap-3"
             >
-              <SidebarMenuButton
-                type="button"
-                onClick={onNewChat}
-                tooltip={t('chatList.newChat')}
-                className="gap-3"
-              >
-                <MessageCirclePlus className="size-4.5" />
-                <AnimatePresence initial={false} mode="popLayout">
-                  {!isCollapsed && (
-                    <motion.span
-                      key="new-chat-label"
-                      variants={textVariants}
-                      initial="collapsed"
-                      animate="expanded"
-                      exit="collapsed"
-                      transition={{ duration: 0.16, ease: 'easeOut' }}
-                      className="inline-flex"
-                    >
-                      {t('chatList.newChat')}
-                    </motion.span>
-                  )}
-                </AnimatePresence>
-              </SidebarMenuButton>
-            </motion.div>
+              <TbMessageCirclePlus />
+              <AnimatePresence initial={false} mode="popLayout">
+                {!isCollapsed && (
+                  <motion.span
+                    key="new-chat-label"
+                    variants={textVariants}
+                    initial="collapsed"
+                    animate="expanded"
+                    exit="collapsed"
+                    transition={SIDEBAR_CONFIG.CONTENT}
+                    className="inline-flex"
+                  >
+                    {t('chatList.newChat')}
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </SidebarMenuButton>
           </SidebarMenuItem>
 
           {items.map(item => (
             <SidebarMenuItem key={item.href}>
-              <motion.div
-                layout
-                variants={itemVariants}
-                animate={isCollapsed ? 'collapsed' : 'expanded'}
-                initial={false}
-                transition={{ duration: 0.18, ease: 'easeOut' }}
-              >
-                <SidebarMenuButton asChild tooltip={t(item.title)} className="gap-3">
-                  <Link href={item.href}>
-                    <item.icon />
-                    <AnimatePresence initial={false} mode="popLayout">
-                      {!isCollapsed && (
-                        <motion.span
-                          key={`${item.href}-label`}
-                          variants={textVariants}
-                          initial="collapsed"
-                          animate="expanded"
-                          exit="collapsed"
-                          transition={{ duration: 0.16, ease: 'easeOut' }}
-                          className="inline-flex"
-                        >
-                          {t(item.title)}
-                        </motion.span>
-                      )}
-                    </AnimatePresence>
-                  </Link>
-                </SidebarMenuButton>
-              </motion.div>
+              <SidebarMenuButton asChild tooltip={t(item.title)} className="gap-3">
+                <Link href={item.href}>
+                  <item.icon />
+                  <AnimatePresence initial={false} mode="popLayout">
+                    {!isCollapsed && (
+                      <motion.span
+                        key={`${item.href}-label`}
+                        variants={textVariants}
+                        initial="collapsed"
+                        animate="expanded"
+                        exit="collapsed"
+                        transition={SIDEBAR_CONFIG.CONTENT}
+                        className="inline-flex"
+                      >
+                        {t(item.title)}
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                </Link>
+              </SidebarMenuButton>
             </SidebarMenuItem>
           ))}
         </SidebarMenu>

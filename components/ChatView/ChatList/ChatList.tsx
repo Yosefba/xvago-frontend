@@ -65,7 +65,7 @@ export const ChatList: React.FC<ChatListProps> = ({ onChatSelect }) => {
   return (
     <>
       <div className="flex min-h-0 w-full flex-1 flex-col overflow-visible rounded-none bg-inherit shadow-none">
-        <ScrollArea className="-mr-3 flex flex-1 flex-col overflow-y-hidden pr-3">
+        <ScrollArea className="-mr-3 flex flex-1 flex-col overflow-y-hidden pr-3 md:-mr-2">
           {chats.length > 0 ? (
             <>
               {/* Pinned section */}

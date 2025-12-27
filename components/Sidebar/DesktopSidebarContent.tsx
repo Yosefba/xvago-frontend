@@ -3,10 +3,10 @@
 import React, { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { PanelLeftClose } from 'lucide-react'
-import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { useAuth } from '@/contexts/authContext'
 import { useOptionalChat } from '@/hooks/use-optional-chat'
+import { SIDEBAR_CONFIG } from '@/lib/animations/sidebar'
 import { UserSettingsDialog } from '@/components/Profile/UserSettingsDialog'
 import { NavMain } from '@/components/Sidebar/NavMain'
 import { NavUser } from '@/components/Sidebar/NavUser'
@@ -20,7 +20,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { ChatList } from '../ChatView/ChatList/ChatList'
-
+import { FaEdge } from 'react-icons/fa6'
 /**
  * Desktop sidebar content following shadcn patterns for smooth CSS animations.
  * Architecture:
@@ -44,54 +44,48 @@ export function DesktopSidebarContent() {
   return (
     <>
       {/* Header: Sticky at top - Logo, Toggle, Primary Navigation */}
-      <SidebarHeader className="gap-3 px-3 py-4 group-data-[collapsible=icon]:px-2 group-data-[collapsible=icon]:py-2">
-        <div className="relative flex items-center overflow-hidden">
-          {/* Logo - clipped when collapsed */}
-          <motion.div
-            initial={false}
-            animate={{ maxWidth: isCollapsed ? 30 : 200 }}
-            transition={{ duration: 0.18, ease: 'easeOut' }}
-            className={`min-w-0 overflow-hidden ${isCollapsed ? '' : 'pr-10'}`}
-          >
-            <motion.div
-              initial={false}
-              animate={{ scale: isCollapsed ? 0.94 : 1 }}
-              transition={{ duration: 0.18, ease: 'easeOut' }}
-              className="origin-left"
-            >
-              <Image
-                src="/assets/Xvago.png"
-                alt="Xvago Logo"
-                width={100}
-                height={24}
-                className="h-10 w-auto shrink-0"
-              />
-            </motion.div>
-          </motion.div>
+      <SidebarHeader className="gap-0 px-1 pt-3 group-data-[collapsible=icon]:px-1">
+        <div className="relative flex h-10 items-center justify-between overflow-hidden">
+          {/* Logo - using shadcn pattern */}
+          <div className="flex h-10 items-center gap-2 px-2.5 group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:px-2.5">
+            <FaEdge className="text-primary block size-6 shrink-0 -rotate-45" />
+            <AnimatePresence initial={false} mode="popLayout">
+              {!isCollapsed && (
+                <motion.span
+                  key="logo-text"
+                  initial={{ opacity: 0, filter: 'blur(4px)' }}
+                  animate={{ opacity: 1, filter: 'blur(0px)' }}
+                  exit={{ opacity: 0, filter: 'blur(4px)' }}
+                  transition={SIDEBAR_CONFIG.CONTENT}
+                  className="inline-flex text-lg leading-6 font-semibold whitespace-nowrap"
+                >
+                  Xvago
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </div>
 
-          {/* Collapse button - only visible when expanded, at far right */}
-          <AnimatePresence initial={false}>
+          {/* Collapse button - only visible when expanded */}
+          <AnimatePresence initial={false} mode="popLayout">
             {!isCollapsed && (
               <motion.div
                 key="collapse-button"
-                initial={{ opacity: 0, x: -24 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -24 }}
-                transition={{ duration: 0.18, ease: 'easeOut' }}
-                className="absolute top-1/2 right-0 -translate-y-1/2"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={SIDEBAR_CONFIG.CONTENT}
               >
                 <SidebarMenuButton
                   onClick={toggleSidebar}
                   tooltip={t('sidebar.collapseMenu')}
                   className="shrink-0"
                 >
-                  <PanelLeftClose className="size-5" />
+                  <PanelLeftClose />
                 </SidebarMenuButton>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
-
         <NavMain
           isCollapsed={isCollapsed}
           user={user}
@@ -100,10 +94,9 @@ export function DesktopSidebarContent() {
         />
       </SidebarHeader>
 
-      {/* Content: Scrollable - Chat List Only */}
-      <SidebarContent className="group-data-[collapsible=icon]:overflow-hidden">
-        <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-          <SidebarGroupContent>
+      <SidebarContent className="overflow-hidden group-data-[collapsible=icon]:overflow-hidden">
+        <SidebarGroup className="flex min-h-0 flex-1 group-data-[collapsible=icon]:hidden">
+          <SidebarGroupContent className="flex min-h-0 flex-1 flex-col">
             <ChatList />
           </SidebarGroupContent>
         </SidebarGroup>

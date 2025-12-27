@@ -1,31 +1,28 @@
 'use client'
 
 import { useState, useCallback, useRef, memo } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { v4 as uuidv4 } from 'uuid'
 import { chatApi } from '../../lib/api/chat'
 import { useChat } from '../../contexts/ChatContext'
-import { MessageStatus, Message } from '../../types/chat'
-import { motion, AnimatePresence } from 'framer-motion'
 import { useAutocomplete } from '../../hooks/useAutocomplete'
 import { useVoiceRecorder } from '../../hooks/useVoiceRecorder'
+import { useReducedMotion } from '../../hooks/use-reduced-motion'
+import { MessageStatus, Message } from '../../types/chat'
+import { MESSAGE_INPUT_CONFIG } from '../../lib/animations/messageInput'
+import { SIDEBAR_CONFIG } from '../../lib/animations/sidebar'
+import { useSidebar } from '../ui/sidebar'
 import { RecordingView } from './RecordingView'
 import { TextInputView } from './TextInputView'
 import { AutocompleteSuggestions } from './AutocompleteSuggestions'
 
-/**
- * MessageInput Component
- *
- * Handles message input with the following features:
- * - Creates new chats or streams to existing ones
- * - Optimistic UI updates
- * - Stream cancellation support
- * - Smooth transition from center to bottom based on message presence
- * - Fully responsive design
- */
 export const MessageInput: React.FC = memo(() => {
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
   const abortControllerRef = useRef<AbortController | null>(null)
+  const prefersReducedMotion = useReducedMotion()
+  const { state: sidebarState, isMobile } = useSidebar()
+
   const {
     chatId,
     setChats,
@@ -36,10 +33,12 @@ export const MessageInput: React.FC = memo(() => {
     createAndSelectNewChat,
   } = useChat()
 
-  // Autocomplete hook with debouncing
+  // Use chatId for position instead of messages.length to prevent flickering during chat switches
+  // When messages are cleared during navigation, the input should stay positioned based on URL state
+  const isInChatContext = Boolean(chatId)
+
   const { suggestions, clearSuggestions } = useAutocomplete(text)
 
-  // Voice recorder hook
   const {
     recordingState,
     startRecording,
@@ -49,29 +48,28 @@ export const MessageInput: React.FC = memo(() => {
     error: recordingError,
   } = useVoiceRecorder()
 
-  /** --------------------------------------------------------------
-   *  Pause/Cancel the current stream
-   * -------------------------------------------------------------- */
+  const transition = prefersReducedMotion ? MESSAGE_INPUT_CONFIG.REDUCED_MOTION : MESSAGE_INPUT_CONFIG.CONTAINER
+  const targetY = isInChatContext ? '0vh' : '-28vh'
+  // On desktop, offset left to account for sidebar width
+  const targetLeft = isMobile
+    ? '0px'
+    : sidebarState === 'expanded'
+      ? SIDEBAR_CONFIG.EXPANDED_WIDTH
+      : SIDEBAR_CONFIG.COLLAPSED_WIDTH
+
   const handlePause = useCallback(async () => {
     if (!chatId || !abortControllerRef.current) return
-
+    abortControllerRef.current.abort()
     try {
-      // Abort the fetch stream
-      abortControllerRef.current.abort()
-
-      // Call the cancel API endpoint
       await chatApi.cancelStream(chatId)
-
+    } catch (_e) {
+      // Silent catch; pausing is best-effort.
+    } finally {
       setSending(false)
       abortControllerRef.current = null
-    } catch (e) {
-      console.error('❌ Failed to pause stream', e)
     }
   }, [chatId])
 
-  /** --------------------------------------------------------------
-   *  Handle suggestion click - autocomplete the text
-   * -------------------------------------------------------------- */
   const handleSuggestionClick = useCallback(
     (suggestion: string) => {
       setText(suggestion)
@@ -80,28 +78,21 @@ export const MessageInput: React.FC = memo(() => {
     [clearSuggestions]
   )
 
-  /** --------------------------------------------------------------
-   *  Main "send" flow – optimistic UI + streaming assistant
-   * -------------------------------------------------------------- */
   const handleSend = useCallback(async () => {
     if (!text.trim()) return
     setSending(true)
     clearSuggestions()
 
-    // Create an AbortController for this stream
     const abortController = new AbortController()
     abortControllerRef.current = abortController
 
-    // ----- 1️⃣ Resolve the target chat id ---------------------------------
     let targetChatId
     let isNewChat = false
     if (!chatId) {
       try {
-        // If we are "outside" a chat page we must create one on‑the‑fly.
         targetChatId = await createAndSelectNewChat()
         isNewChat = true
-      } catch (e) {
-        console.error('❌ Failed to create new chat', e)
+      } catch (_e) {
         setSending(false)
         abortControllerRef.current = null
         return
@@ -110,7 +101,6 @@ export const MessageInput: React.FC = memo(() => {
     targetChatId = targetChatId || chatId!
     markChatAsFresh(targetChatId)
 
-    // ----- 2️⃣ Optimistically add the **user** message --------------------
     const userMessage = {
       id: uuidv4(),
       chatId: targetChatId,
@@ -122,19 +112,17 @@ export const MessageInput: React.FC = memo(() => {
     appendMessages([userMessage])
     setText('')
 
-    // ----- 3️⃣ Insert a placeholder assistant message --------------------
     const assistantId = uuidv4()
     const placeholder = {
       id: assistantId,
       chatId: targetChatId,
       role: 'assistant' as const,
-      content: '', // will be filled by the stream
+      content: '',
       createdAt: new Date().toISOString(),
       status: MessageStatus.STREAMING,
     }
     appendMessages([placeholder])
 
-    // ----- 4️⃣ Stream the assistant reply --------------------------------
     let buffer = ''
     let hasReceivedContent = false
     try {
@@ -142,9 +130,7 @@ export const MessageInput: React.FC = memo(() => {
         targetChatId,
         userMessage.content,
         (chunk: string) => {
-          // The API pushes a tiny chunk (e.g. a token)
           buffer += chunk
-          // Clear status indicator on first token
           if (!hasReceivedContent) {
             hasReceivedContent = true
             patchMessage(assistantId, { content: buffer, streamStatus: undefined })
@@ -153,7 +139,6 @@ export const MessageInput: React.FC = memo(() => {
           }
         },
         customData => {
-          // Ensure customData has required Message fields
           const message: Message = {
             ...(customData as unknown as Message),
             chatId: targetChatId,
@@ -163,7 +148,6 @@ export const MessageInput: React.FC = memo(() => {
         },
         title => setChats(prev => prev.map(c => (c.id === targetChatId ? { ...c, title } : c))),
         (status: string, message?: string) => {
-          // Update status indicator (only if content hasn't started streaming yet)
           if (!hasReceivedContent) {
             patchMessage(assistantId, {
               streamStatus: {
@@ -175,10 +159,9 @@ export const MessageInput: React.FC = memo(() => {
         },
         abortController.signal
       )
-    } catch (e) {
-      console.error('❌ Streaming error', e)
+    } catch (_e) {
+      // Intentionally silent; aborts and network errors are handled via UI state.
     } finally {
-      // Update finishedAt timestamp for existing chats
       if (!isNewChat) {
         setChats(prev =>
           prev.map(c =>
@@ -202,9 +185,6 @@ export const MessageInput: React.FC = memo(() => {
     clearSuggestions,
   ])
 
-  /** --------------------------------------------------------------
-   *  Press Enter (without Shift) → send
-   * -------------------------------------------------------------- */
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       if (e.key === 'Enter' && !e.shiftKey) {
@@ -215,27 +195,21 @@ export const MessageInput: React.FC = memo(() => {
     [handleSend]
   )
 
-  /** --------------------------------------------------------------
-   *  Send voice message – similar to handleSend but for audio
-   * -------------------------------------------------------------- */
   const handleVoiceSend = useCallback(
     async (audioFile: File) => {
       setSending(true)
       clearSuggestions()
 
-      // Create an AbortController for this stream
       const abortController = new AbortController()
       abortControllerRef.current = abortController
 
-      // ----- 1️⃣ Resolve the target chat id ---------------------------------
       let targetChatId
       let isNewChat = false
       if (!chatId) {
         try {
           targetChatId = await createAndSelectNewChat()
           isNewChat = true
-        } catch (e) {
-          console.error('❌ Failed to create new chat', e)
+        } catch (_e) {
           setSending(false)
           abortControllerRef.current = null
           return
@@ -244,7 +218,6 @@ export const MessageInput: React.FC = memo(() => {
       targetChatId = targetChatId || chatId!
       markChatAsFresh(targetChatId)
 
-      // ----- 2️⃣ Add placeholder for user message (will be updated with transcription)
       const userId = uuidv4()
       const userPlaceholder = {
         id: userId,
@@ -260,7 +233,6 @@ export const MessageInput: React.FC = memo(() => {
       }
       appendMessages([userPlaceholder])
 
-      // ----- 3️⃣ Insert a placeholder assistant message --------------------
       const assistantId = uuidv4()
       const assistantPlaceholder = {
         id: assistantId,
@@ -272,23 +244,20 @@ export const MessageInput: React.FC = memo(() => {
       }
       appendMessages([assistantPlaceholder])
 
-      // ----- 4️⃣ Stream the response (transcription + AI reply) ------------
       let buffer = ''
       let hasReceivedContent = false
       try {
         await chatApi.postVoiceMessageStream(
           targetChatId,
           audioFile,
-          // Handle transcription (user's message)
-          (transcription: string) => {
+          transcription => {
             patchMessage(userId, {
               content: transcription,
               status: MessageStatus.COMPLETED,
               streamStatus: undefined,
             })
           },
-          // Handle AI response tokens
-          (chunk: string) => {
+          chunk => {
             buffer += chunk
             if (!hasReceivedContent) {
               hasReceivedContent = true
@@ -297,9 +266,7 @@ export const MessageInput: React.FC = memo(() => {
               patchMessage(assistantId, { content: buffer })
             }
           },
-          // Handle custom data (hotel results, etc.)
           customData => {
-            // Ensure customData has required Message fields
             const message: Message = {
               ...(customData as unknown as Message),
               chatId: targetChatId,
@@ -307,9 +274,7 @@ export const MessageInput: React.FC = memo(() => {
             }
             appendMessages([message])
           },
-          // Handle title
           title => setChats(prev => prev.map(c => (c.id === targetChatId ? { ...c, title } : c))),
-          // Handle status updates
           (status: string, message?: string) => {
             if (!hasReceivedContent) {
               patchMessage(assistantId, {
@@ -322,10 +287,9 @@ export const MessageInput: React.FC = memo(() => {
           },
           abortController.signal
         )
-      } catch (e) {
-        console.error('❌ Voice streaming error', e)
+      } catch (_e) {
+        // Intentionally silent; aborts and network errors are handled via UI state.
       } finally {
-        // Update finishedAt timestamp for existing chats
         if (!isNewChat) {
           setChats(prev =>
             prev.map(c =>
@@ -350,52 +314,36 @@ export const MessageInput: React.FC = memo(() => {
     ]
   )
 
-  /** --------------------------------------------------------------
-   *  Handle voice recording button click
-   * -------------------------------------------------------------- */
   const handleVoiceClick = useCallback(async () => {
     if (recordingState === 'recording') {
-      // Stop recording and send
       const audioFile = await stopRecording()
       if (audioFile) {
         await handleVoiceSend(audioFile)
       }
     } else if (recordingState === 'idle') {
-      // Start recording
       await startRecording()
     }
   }, [recordingState, stopRecording, startRecording, handleVoiceSend])
 
   return (
-    <div
-      className={`relative flex w-full justify-center ${chatId ? 'items-end' : 'items-center'} ${chatId ? 'flex-none' : 'flex-1'} px-1 sm:px-3 md:px-4 ${chatId ? 'pb-2 sm:pb-2.5 md:pb-3' : 'pb-0'} bg-transparent`}
+    <motion.div
+      className="pointer-events-none fixed right-0 bottom-0 z-30 flex justify-center px-3 sm:px-4 md:px-6"
+      style={{
+        paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 8px)',
+        left: targetLeft,
+        // Use CSS transition for left to sync with sidebar's CSS animation
+        transition: prefersReducedMotion ? 'none' : `left ${SIDEBAR_CONFIG.CSS_DURATION} ${SIDEBAR_CONFIG.CSS_EASING}`,
+      }}
+      initial={false}
+      animate={{ y: targetY }}
+      transition={transition}
     >
-      <motion.div
-        layout
-        transition={{
-          type: 'spring',
-          damping: 25,
-          stiffness: 400,
-          mass: 1,
-        }}
-        className="bg-card hover:border-border/80 focus-within:border-border relative flex w-full max-w-[750px] flex-col overflow-hidden rounded-3xl border shadow-md transition-colors"
-      >
-        {/* Input Area - Always visible */}
-        <TextInputView
-          text={text}
-          sending={sending}
-          onTextChange={setText}
-          onKeyDown={handleKeyDown}
-        />
+      <div className="pointer-events-auto relative flex w-full max-w-[760px] flex-col overflow-hidden rounded-3xl border bg-card shadow-lg backdrop-blur-sm supports-[backdrop-filter]:bg-card/90">
+        <TextInputView text={text} sending={sending} onTextChange={setText} onKeyDown={handleKeyDown} />
 
-        {/* Recording View or Autocomplete suggestions - swap in same row */}
         <AnimatePresence mode="wait">
           {recordingState === 'recording' ? (
-            <RecordingView
-              recordingDuration={recordingDuration}
-              onCancel={cancelRecording}
-              onSend={handleVoiceClick}
-            />
+            <RecordingView recordingDuration={recordingDuration} onCancel={cancelRecording} onSend={handleVoiceClick} />
           ) : (
             <AutocompleteSuggestions
               suggestions={suggestions}
@@ -410,8 +358,8 @@ export const MessageInput: React.FC = memo(() => {
             />
           )}
         </AnimatePresence>
-      </motion.div>
-    </div>
+      </div>
+    </motion.div>
   )
 })
 

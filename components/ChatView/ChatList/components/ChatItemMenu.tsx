@@ -53,14 +53,15 @@ export const ChatItemMenu: React.FC<ChatItemMenuProps> = ({
             <TooltipTrigger asChild>
               <DropdownMenuTrigger asChild>
                 <div className="relative flex items-center">
-                  {/* Gradient fade overlay - FIXED: bg-gradient-to-r instead of bg-linear-to-r */}
+                  {/* Gradient fade overlay */}
                   <div
                     className={cn(
-                      'absolute -left-16 h-full w-24 pointer-events-none',
-                      'bg-gradient-to-r from-transparent via-transparent',
-                      isSelected ? 'to-accent' : 'to-background group-hover:to-accent',
-                      'transition-opacity duration-200',
-                      isSelected || isOpen ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+                      'pointer-events-none absolute -left-12 h-full w-24',
+                      'to-accent via-accent bg-gradient-to-r from-transparent',
+                      'transition-all duration-200 ease-out',
+                      isSelected || isOpen
+                        ? 'opacity-100'
+                        : 'opacity-0 group-hover/chat-item:opacity-100'
                     )}
                   />
 
@@ -70,7 +71,10 @@ export const ChatItemMenu: React.FC<ChatItemMenuProps> = ({
                     className={cn(
                       'relative z-10 h-8 w-8 rounded-full',
                       'transition-all duration-200',
-                      isSelected || isOpen ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+                      'bg-transparent hover:bg-zinc-200 dark:hover:bg-zinc-700',
+                      isSelected || isOpen
+                        ? 'opacity-100'
+                        : 'opacity-0 group-hover/chat-item:opacity-100'
                     )}
                     onClick={e => {
                       e.stopPropagation()

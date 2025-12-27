@@ -86,10 +86,10 @@ const ChatListItemComponent: React.FC<ChatListItemProps> = ({
       onKeyDown={handleChatRowKeyDown}
       onContextMenu={handleOpenMenu}
       className={cn(
-        'group relative flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left',
+        'group/chat-item relative flex w-full cursor-pointer items-center gap-2 rounded-xl py-2 pr-2 pl-3 text-left',
         'transition-all duration-200 ease-in-out',
-        'hover:bg-accent hover:scale-[1.01]',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'hover:bg-accent',
+        'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
         isSelected && 'bg-accent'
       )}
     >
@@ -119,18 +119,15 @@ const ChatListItemComponent: React.FC<ChatListItemProps> = ({
  * Memoized ChatListItem with custom comparison
  * Prevents unnecessary re-renders when chat data hasn't changed
  */
-export const ChatListItem = React.memo(
-  ChatListItemComponent,
-  (prevProps, nextProps) => {
-    // Compare all relevant props
-    return (
-      prevProps.chat.id === nextProps.chat.id &&
-      prevProps.chat.title === nextProps.chat.title &&
-      prevProps.chat.isPinned === nextProps.chat.isPinned &&
-      prevProps.chat.finishedAt === nextProps.chat.finishedAt &&
-      prevProps.isSelected === nextProps.isSelected
-    )
-  }
-)
+export const ChatListItem = React.memo(ChatListItemComponent, (prevProps, nextProps) => {
+  // Compare all relevant props
+  return (
+    prevProps.chat.id === nextProps.chat.id &&
+    prevProps.chat.title === nextProps.chat.title &&
+    prevProps.chat.isPinned === nextProps.chat.isPinned &&
+    prevProps.chat.finishedAt === nextProps.chat.finishedAt &&
+    prevProps.isSelected === nextProps.isSelected
+  )
+})
 
 ChatListItem.displayName = 'ChatListItem'
