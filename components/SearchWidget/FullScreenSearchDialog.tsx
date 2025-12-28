@@ -8,13 +8,13 @@ import { Input } from '@/components/ui/input'
 import { X, MapPin, Calendar, Users, Search } from 'lucide-react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { cn } from '@/lib/utils'
-import { format } from 'date-fns'
-import { useSearch } from '../../contexts/SearchContext'
-import { useHotelSearch, SearchResults } from '../HotelSearchBox'
-import { DatePickerContent } from '../HotelSearchBox/DatePickerContent'
-import { OccupancyPickerContent } from '../HotelSearchBox/OccupancyPickerContent'
+import { useSearch } from '@/contexts/SearchContext'
+import { useHotelSearch, SearchResults } from '@/components/HotelSearchBox'
+import { DatePickerContent } from '@/components/HotelSearchBox/DatePickerContent'
+import { OccupancyPickerContent } from '@/components/HotelSearchBox/OccupancyPickerContent'
 import { AnimatePresence, motion } from 'framer-motion'
-import { SearchOption } from '@/types/search'
+import { getDateRangeTextWithYear, getTotalGuests } from './utils/formatters'
+import type { SearchOption } from '@/types/search'
 
 interface FullScreenSearchDialogProps {
   open: boolean
@@ -136,21 +136,10 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
 
   const canSearch = selectedDestination && dateRange.checkIn && dateRange.checkOut
 
-  // Format date range for display
-  const getDateRangeText = () => {
-    if (!dateRange.checkIn || !dateRange.checkOut) {
-      return 'Select dates'
-    }
-    return `${format(dateRange.checkIn, 'MMM d')} - ${format(dateRange.checkOut, 'MMM d, yyyy')}`
-  }
-
-  // Format occupancy for display
+  // Format occupancy for display using translation
   const getOccupancyText = () => {
-    const totalAdults = occupancy.reduce((sum, room) => sum + room.adults, 0)
-    const totalChildren = occupancy.reduce((sum, room) => sum + room.children.length, 0)
-    const totalGuests = totalAdults + totalChildren
-
-    return t('occupancy', { rooms: occupancy.length, guests: totalGuests })
+    const { total, rooms } = getTotalGuests(occupancy)
+    return t('occupancy', { rooms, guests: total })
   }
 
   return (
@@ -277,7 +266,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                     {t('when')}
                   </span>
                   <span className="text-foreground text-base font-semibold">
-                    {getDateRangeText()}
+                    {getDateRangeTextWithYear(dateRange, 'Select dates')}
                   </span>
                 </div>
               </div>

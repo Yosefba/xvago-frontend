@@ -1,0 +1,207 @@
+'use client'
+
+import React, { useRef, useState, useEffect, type ReactNode } from 'react'
+import { MapPin, Calendar, Users } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import type { TabId, SizeConfig } from './types'
+import { TAB_CONFIGS } from './types'
+import { SEARCH_WIDGET_CONFIG } from '@/lib/animations/searchWidget'
+
+interface TabA11yProps {
+  role: 'tab'
+  'aria-selected': boolean
+  'aria-controls': string
+  id: string
+  tabIndex: number
+}
+
+export interface DropdownPositionInfo {
+  top: number
+  left: number
+  dropdownOffset: number
+  anchorWidth: number
+}
+
+interface TabBarProps {
+  activeTab: TabId | null
+  config: SizeConfig
+  onTabClick: (index: TabId) => void
+  onPositionChange?: (position: DropdownPositionInfo | null) => void
+  getTabProps: (index: TabId) => TabA11yProps
+  setTabRef: (index: number) => (el: HTMLElement | null) => void
+  handleKeyDown: (e: React.KeyboardEvent) => void
+  // Tab content slots
+  destinationInput: ReactNode
+  dateRangeText: string
+  occupancyText: string
+  searchButton: ReactNode
+}
+
+const TAB_ICONS = [MapPin, Calendar, Users] as const
+
+export function TabBar({
+  activeTab,
+  config,
+  onTabClick,
+  onPositionChange,
+  getTabProps,
+  setTabRef,
+  handleKeyDown,
+  destinationInput,
+  dateRangeText,
+  occupancyText,
+  searchButton,
+}: TabBarProps) {
+  const tabElementRefs = useRef<(HTMLElement | null)[]>([])
+  const containerRef = useRef<HTMLDivElement>(null)
+  const [pillStyle, setPillStyle] = useState<React.CSSProperties>({ opacity: 0 })
+
+  // Calculate pill position and dropdown position when active tab changes
+  useEffect(() => {
+    if (activeTab !== null && tabElementRefs.current[activeTab]) {
+      const tab = tabElementRefs.current[activeTab]
+      const container = containerRef.current
+      if (tab && container) {
+        // Update pill style
+        setPillStyle({
+          width: tab.offsetWidth,
+          transform: `translateX(${tab.offsetLeft}px)`,
+          opacity: 1,
+        })
+
+        // Calculate and report dropdown position
+        if (onPositionChange) {
+          const tabRect = tab.getBoundingClientRect()
+          const containerRect = container.getBoundingClientRect()
+          const dropdownOffset = tabRect.left - containerRect.left + tabRect.width / 2
+
+          onPositionChange({
+            top: containerRect.bottom + 8,
+            left: containerRect.left + containerRect.width / 2,
+            dropdownOffset,
+            anchorWidth: container.offsetWidth,
+          })
+        }
+      }
+    } else {
+      setPillStyle(prev => ({ ...prev, opacity: 0 }))
+      onPositionChange?.(null)
+    }
+  }, [activeTab, onPositionChange])
+
+  // Combined ref setter for both internal tracking and external a11y refs
+  const createRefSetter = (index: number) => (el: HTMLElement | null) => {
+    tabElementRefs.current[index] = el
+    setTabRef(index)(el)
+  }
+
+  const displayTexts = ['', dateRangeText, occupancyText]
+
+  return (
+    <div
+      ref={containerRef}
+      role="tablist"
+      aria-label="Search options"
+      onKeyDown={handleKeyDown}
+      className={cn(
+        'overflow-hidden rounded-full border p-0 transition-all',
+        activeTab !== null ? 'bg-muted shadow-none' : 'bg-card shadow-md'
+      )}
+      style={{ transitionDuration: SEARCH_WIDGET_CONFIG.CSS_DURATION }}
+    >
+      <div className="relative flex gap-0">
+        {/* Animated Pill Background */}
+        <div
+          className="bg-card/90 dark:bg-card/90 absolute shadow-[0_4px_12px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,0,0,0.08)]"
+          style={{
+            height: `${config.height}px`,
+            borderRadius: `${config.borderRadius * 4}px`,
+            transitionProperty: 'transform, width, opacity',
+            transitionDuration: SEARCH_WIDGET_CONFIG.CSS_DURATION,
+            transitionTimingFunction: SEARCH_WIDGET_CONFIG.CSS_EASING,
+            ...pillStyle,
+          }}
+        />
+
+        {/* Destination Tab (index 0) */}
+        <div
+          {...getTabProps(0)}
+          ref={createRefSetter(0)}
+          onClick={() => onTabClick(0)}
+          className={cn(
+            'text-foreground relative z-10 flex flex-1 cursor-pointer transition-colors',
+            config.showCaptions
+              ? 'flex-col items-start justify-center'
+              : 'flex-row items-center justify-center',
+            activeTab !== 0 && 'hover:bg-accent'
+          )}
+          style={{
+            height: `${config.height}px`,
+            borderRadius: `${(config.borderRadius - 1) * 4}px`,
+            paddingLeft: `${config.padding * 8}px`,
+            transitionDuration: SEARCH_WIDGET_CONFIG.CSS_DURATION_FAST,
+          }}
+        >
+          {config.showCaptions && (
+            <div className="font-semibold" style={{ fontSize: config.captionFontSize }}>
+              {TAB_CONFIGS[0].caption}
+            </div>
+          )}
+          <div className="flex w-full items-center gap-3">
+            {config.showIcons && <MapPin size={config.iconSize} aria-hidden="true" />}
+            {destinationInput}
+          </div>
+        </div>
+
+        {/* Dates and Guests Tabs (index 1, 2) */}
+        {[1, 2].map(index => {
+          const Icon = TAB_ICONS[index]
+          const isActive = activeTab === index
+          const tabConfig = TAB_CONFIGS[index]
+
+          return (
+            <div
+              key={tabConfig.id}
+              {...getTabProps(index as TabId)}
+              ref={createRefSetter(index)}
+              onClick={() => onTabClick(index as TabId)}
+              className={cn(
+                'text-foreground relative z-10 flex flex-1 cursor-pointer flex-row items-center justify-between gap-4 px-4 font-semibold transition-colors',
+                !isActive && 'hover:bg-accent'
+              )}
+              style={{
+                height: `${config.height}px`,
+                borderRadius: `${(config.borderRadius - 1) * 4}px`,
+                fontSize: config.fontSize,
+                transitionDuration: SEARCH_WIDGET_CONFIG.CSS_DURATION_FAST,
+              }}
+            >
+              <div
+                className={cn(
+                  'flex flex-1',
+                  config.showCaptions
+                    ? 'flex-col items-start justify-center'
+                    : 'flex-row items-center justify-center'
+                )}
+                style={{ gap: config.showCaptions ? 0 : '0.75rem' }}
+              >
+                {config.showCaptions && (
+                  <div className="font-semibold" style={{ fontSize: config.captionFontSize }}>
+                    {tabConfig.caption}
+                  </div>
+                )}
+                <div className="flex items-center gap-3">
+                  {config.showIcons && <Icon size={config.iconSize} aria-hidden="true" />}
+                  <span>{displayTexts[index]}</span>
+                </div>
+              </div>
+
+              {/* Search Button inside last tab */}
+              {index === 2 && searchButton}
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}

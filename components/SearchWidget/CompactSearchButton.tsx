@@ -1,33 +1,15 @@
 'use client'
 
 import React from 'react'
-import { format } from 'date-fns'
-import { useSearch } from '../../contexts/SearchContext'
+import { useSearch } from '@/contexts/SearchContext'
+import { getDateRangeTextWithYear, getGuestsOnlyText } from './utils/formatters'
 
 interface CompactSearchButtonProps {
   onClick: () => void
 }
 
-export const CompactSearchButton: React.FC<CompactSearchButtonProps> = ({ onClick }) => {
+export function CompactSearchButton({ onClick }: CompactSearchButtonProps) {
   const { selectedDestination, dateRange, occupancy } = useSearch()
-
-  // Format date range for display
-  const getDateRangeText = () => {
-    if (!dateRange.checkIn || !dateRange.checkOut) {
-      return 'Add dates'
-    }
-    return `${format(dateRange.checkIn, 'MMM d')} - ${format(dateRange.checkOut, 'MMM d, yyyy')}`
-  }
-
-  // Format occupancy for display
-  const getOccupancyText = () => {
-    const totalAdults = occupancy.reduce((sum, room) => sum + room.adults, 0)
-    const totalChildren = occupancy.reduce((sum, room) => sum + room.children.length, 0)
-    const totalGuests = totalAdults + totalChildren
-
-    const guestText = totalGuests === 1 ? 'guest' : 'guests'
-    return `${totalGuests} ${guestText}`
-  }
 
   return (
     <div
@@ -49,12 +31,12 @@ export const CompactSearchButton: React.FC<CompactSearchButtonProps> = ({ onClic
         <span
           className={`text-xs ${dateRange.checkIn ? 'text-muted-foreground' : 'text-muted-foreground/50'}`}
         >
-          {getDateRangeText()}
+          {getDateRangeTextWithYear(dateRange, 'Add dates')}
         </span>
         {/* Separator */}
         <span className="text-muted-foreground/50 text-xs">•</span>
         {/* Guests */}
-        <span className="text-muted-foreground text-xs">{getOccupancyText()}</span>
+        <span className="text-muted-foreground text-xs">{getGuestsOnlyText(occupancy)}</span>
       </div>
     </div>
   )
