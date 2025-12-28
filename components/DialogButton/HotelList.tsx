@@ -33,6 +33,9 @@ export interface HotelListProps {
   onFilterChange?: <K extends keyof HotelFilters>(key: K, value: HotelFilters[K]) => void
   onClearFilters?: () => void
   className?: string
+  // Scroll container props
+  scrollContainerRef?: React.RefObject<HTMLElement | null>
+  useWindowScroll?: boolean
 }
 
 /**
@@ -65,6 +68,9 @@ export const HotelList = memo(function HotelList({
   onFilterChange = () => {},
   onClearFilters = () => {},
   className,
+  // Scroll container props
+  scrollContainerRef,
+  useWindowScroll,
 }: HotelListProps) {
   const t = useTranslations('dialogHotelList')
   // Tailwind md breakpoint is 768px, matching Material-UI's md breakpoint
@@ -142,6 +148,8 @@ export const HotelList = memo(function HotelList({
             onScroll={onScroll}
             onHotelClick={onHotelClick}
             searchId={searchId}
+            scrollContainerRef={scrollContainerRef}
+            useWindowScroll={useWindowScroll}
           />
         )}
       </div>

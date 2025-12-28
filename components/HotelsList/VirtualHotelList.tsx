@@ -1,10 +1,9 @@
 'use client'
 
-import { useRef, useEffect, useCallback, memo, useState, useMemo } from 'react'
+import { useRef, useEffect, useLayoutEffect, useCallback, memo, useState, useMemo } from 'react'
 import { useTranslations } from 'next-intl'
 import { useVirtualizer, VirtualizerOptions } from '@tanstack/react-virtual'
 import { Loader2 } from 'lucide-react'
-import { ScrollArea } from '@/components/ui/scroll-area'
 import { HotelCard } from './HotelCard'
 import { HotelDto } from '@/types/searchResultDto'
 import { useRouter } from 'next/navigation'
@@ -24,6 +23,10 @@ interface VirtualHotelListProps {
   onHotelClick?: (hotelId: number) => void // Optional custom click handler (e.g., for dialog navigation)
   searchId?: string
   className?: string
+  /** Ref to the scroll container element (e.g., dialog content div). If not provided, uses window scroll on mobile or finds parent ScrollArea on desktop. */
+  scrollContainerRef?: React.RefObject<HTMLElement | null>
+  /** Explicitly use window/document scrolling. Defaults to true on mobile when no scrollContainerRef is provided. */
+  useWindowScroll?: boolean
 }
 
 const DESKTOP_ITEM_SIZE = 320
@@ -47,11 +50,12 @@ export const VirtualHotelList = memo(function VirtualHotelList({
   onHotelClick,
   searchId,
   className,
+  scrollContainerRef,
+  useWindowScroll: useWindowScrollProp,
 }: VirtualHotelListProps) {
   const t = useTranslations('virtualHotelList')
-  const scrollAreaRef = useRef<HTMLDivElement>(null)
-  const scrollElementRef = useRef<HTMLDivElement | null>(null)
-  const [scrollElement, setScrollElement] = useState<HTMLDivElement | null>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const [scrollElement, setScrollElement] = useState<HTMLElement | null>(null)
   const router = useRouter()
   const scrollStateRef = useRef<ScrollState>({ scrollOffset: 0, measurementsCache: [] })
   const lastScrollTime = useRef<number>(0)
@@ -66,46 +70,23 @@ export const VirtualHotelList = memo(function VirtualHotelList({
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
-  // Get the ScrollArea viewport element for the virtualizer
-  useEffect(() => {
-    const updateViewportRef = () => {
-      if (scrollAreaRef.current) {
-        const viewport = scrollAreaRef.current.querySelector(
-          '[data-slot="scroll-area-viewport"]'
-        ) as HTMLDivElement
-        if (viewport && scrollElementRef.current !== viewport) {
-          scrollElementRef.current = viewport
-          setScrollElement(viewport)
-        }
-      }
+  // Determine if we should use window scrolling
+  // Priority: explicit prop > scrollContainerRef > mobile detection
+  const shouldUseWindowScroll = useWindowScrollProp ?? (!scrollContainerRef && isMobile)
+
+  // Get the scroll element for the virtualizer
+  // Use useLayoutEffect to set scroll element synchronously after DOM updates
+  useLayoutEffect(() => {
+    if (shouldUseWindowScroll) {
+      setScrollElement(document.documentElement)
+      return
     }
 
-    // Try immediately
-    updateViewportRef()
-
-    // Use requestAnimationFrame for next paint
-    const rafId = requestAnimationFrame(() => {
-      updateViewportRef()
-    })
-
-    // Also try after a short delay to ensure ScrollArea has rendered
-    const timeoutId = setTimeout(updateViewportRef, 100)
-
-    // Use MutationObserver to watch for viewport changes
-    let observer: MutationObserver | null = null
-    if (scrollAreaRef.current) {
-      observer = new MutationObserver(updateViewportRef)
-      observer.observe(scrollAreaRef.current, { childList: true, subtree: true })
+    if (scrollContainerRef?.current) {
+      setScrollElement(scrollContainerRef.current)
     }
-
-    return () => {
-      cancelAnimationFrame(rafId)
-      clearTimeout(timeoutId)
-      if (observer) {
-        observer.disconnect()
-      }
-    }
-  }, [])
+    // Re-run when dialog opens to ensure ref is captured
+  }, [shouldUseWindowScroll, scrollContainerRef, isDialogOpen])
 
   const itemSize = isMobile ? MOBILE_ITEM_SIZE : DESKTOP_ITEM_SIZE
 
@@ -168,6 +149,12 @@ export const VirtualHotelList = memo(function VirtualHotelList({
     return { scrollOffset: 0, measurementsCache: [] }
   }, [getSavedScrollState])
 
+  // Calculate scroll margin for document scrolling (offset from top of document)
+  const scrollMargin = useMemo(() => {
+    if (!shouldUseWindowScroll || !containerRef.current) return 0
+    return containerRef.current.getBoundingClientRect().top + window.scrollY
+  }, [shouldUseWindowScroll, scrollElement]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const rowVirtualizer = useVirtualizer({
     count: hotels.length,
     getScrollElement: () => scrollElement,
@@ -175,6 +162,7 @@ export const VirtualHotelList = memo(function VirtualHotelList({
     overscan: OVERSCAN,
     initialOffset: initialScrollState.scrollOffset,
     initialMeasurementsCache: initialScrollState.measurementsCache,
+    scrollMargin,
     onChange: instance => {
       // Debounce saving scroll state (only save after scrolling stops)
       const now = Date.now()
@@ -269,7 +257,21 @@ export const VirtualHotelList = memo(function VirtualHotelList({
     if (!scrollElement) return
 
     const handleScroll = () => {
-      const { scrollTop, scrollHeight, clientHeight } = scrollElement
+      let scrollTop: number
+      let scrollHeight: number
+      let clientHeight: number
+
+      if (shouldUseWindowScroll) {
+        // For document scrolling, use window properties
+        scrollTop = window.scrollY
+        scrollHeight = document.documentElement.scrollHeight
+        clientHeight = window.innerHeight
+      } else {
+        // For element scrolling (dialog, ScrollArea, etc.)
+        scrollTop = scrollElement.scrollTop
+        scrollHeight = scrollElement.scrollHeight
+        clientHeight = scrollElement.clientHeight
+      }
 
       // Notify parent component of scroll position
       onScroll?.(scrollTop)
@@ -283,9 +285,11 @@ export const VirtualHotelList = memo(function VirtualHotelList({
       }
     }
 
-    scrollElement.addEventListener('scroll', handleScroll, { passive: true })
-    return () => scrollElement.removeEventListener('scroll', handleScroll)
-  }, [hasMore, isLoading, onLoadMore, onScroll, scrollElement])
+    // Use window for document scrolling, element otherwise
+    const scrollTarget = shouldUseWindowScroll ? window : scrollElement
+    scrollTarget.addEventListener('scroll', handleScroll, { passive: true })
+    return () => scrollTarget.removeEventListener('scroll', handleScroll)
+  }, [hasMore, isLoading, onLoadMore, onScroll, scrollElement, shouldUseWindowScroll])
 
   const virtualItems = scrollElement ? rowVirtualizer.getVirtualItems() : []
   const totalSize = scrollElement ? rowVirtualizer.getTotalSize() : hotels.length * itemSize
@@ -297,68 +301,64 @@ export const VirtualHotelList = memo(function VirtualHotelList({
   // Fallback render while the scroll viewport is not yet bound (prevents blank screen)
   if (!scrollElement) {
     return (
-      <div ref={scrollAreaRef} className={cn('relative h-full', className)}>
-        <ScrollArea className="h-full">
-          <div className="relative w-full space-y-4 px-0 pt-8 md:px-5">
-            {hotels.map(hotel => (
-              <div key={hotel.id}>
-                <HotelCard hotel={hotel} onClick={handleHotelClick} />
-              </div>
-            ))}
-          </div>
-        </ScrollArea>
+      <div ref={containerRef} className={cn('relative', className)}>
+        <div className="relative w-full space-y-4 px-0 pt-8 md:px-5">
+          {hotels.map(hotel => (
+            <div key={hotel.id}>
+              <HotelCard hotel={hotel} onClick={handleHotelClick} />
+            </div>
+          ))}
+        </div>
       </div>
     )
   }
 
   return (
-    <div ref={scrollAreaRef} className={cn('relative h-full', className)}>
-      <ScrollArea className="h-full">
-        <div
-          className="relative w-full px-0 pt-8 md:px-5"
-          style={{
-            height: `${totalSize + 32}px`,
-          }}
-        >
-          {virtualItems.map(virtualItem => (
-            <div
-              key={virtualItem.key}
-              data-index={virtualItem.index}
-              ref={rowVirtualizer.measureElement}
-              className="absolute top-0 left-0 w-full"
-              style={{
-                transform: `translate3d(0, ${virtualItem.start + 32}px, 0)`,
-                willChange: 'transform',
-              }}
-            >
-              <HotelCard hotel={hotels[virtualItem.index]} onClick={handleHotelClick} />
-            </div>
-          ))}
+    <div ref={containerRef} className={cn('relative', className)}>
+      <div
+        className="relative w-full px-0 pt-8 md:px-5"
+        style={{
+          height: `${totalSize + 32}px`,
+        }}
+      >
+        {virtualItems.map(virtualItem => (
+          <div
+            key={virtualItem.key}
+            data-index={virtualItem.index}
+            ref={rowVirtualizer.measureElement}
+            className="absolute top-0 left-0 w-full"
+            style={{
+              transform: `translate3d(0, ${virtualItem.start + 32}px, 0)`,
+              willChange: 'transform',
+            }}
+          >
+            <HotelCard hotel={hotels[virtualItem.index]} onClick={handleHotelClick} />
+          </div>
+        ))}
 
-          {isLoading && (
-            <div
-              className="bg-background absolute right-0 left-0 flex items-center justify-center gap-2 py-3"
-              style={{
-                top: `${totalSize + 32}px`,
-              }}
-            >
-              <Loader2 className="text-muted-foreground h-6 w-6 animate-spin" />
-              <p className="text-muted-foreground text-sm">{t('loadingMore')}</p>
-            </div>
-          )}
+        {isLoading && (
+          <div
+            className="bg-background absolute right-0 left-0 flex items-center justify-center gap-2 py-3"
+            style={{
+              top: `${totalSize + 32}px`,
+            }}
+          >
+            <Loader2 className="text-muted-foreground h-6 w-6 animate-spin" />
+            <p className="text-muted-foreground text-sm">{t('loadingMore')}</p>
+          </div>
+        )}
 
-          {!hasMore && hotels.length > 0 && (
-            <div
-              className="absolute right-0 left-0 flex items-center justify-center py-3"
-              style={{
-                top: `${totalSize + 32}px`,
-              }}
-            >
-              <p className="text-muted-foreground text-sm">{t('allLoaded')}</p>
-            </div>
-          )}
-        </div>
-      </ScrollArea>
+        {!hasMore && hotels.length > 0 && (
+          <div
+            className="absolute right-0 left-0 flex items-center justify-center py-3"
+            style={{
+              top: `${totalSize + 32}px`,
+            }}
+          >
+            <p className="text-muted-foreground text-sm">{t('allLoaded')}</p>
+          </div>
+        )}
+      </div>
     </div>
   )
 })

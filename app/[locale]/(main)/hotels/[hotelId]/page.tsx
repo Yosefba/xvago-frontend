@@ -1,9 +1,66 @@
+import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import HotelPage from '@/components/HotelPage/HotelPage'
+import { HotelJsonLd, BreadcrumbJsonLd } from '@/components/SEO'
 import { getHotelPage } from '@/lib/api/hotels'
 import { parseHotelSlug, buildHotelSlug } from '@/lib/search/hotel-slug'
 import { parseDate, ensureValidDateRange, formatDate } from '@/lib/search/dates'
 import { parseOccupancy, serializeOccupancy, DEFAULT_OCCUPANCY } from '@/lib/search/occupancy'
+
+type PageProps = {
+  params: Promise<{ locale: string; hotelId: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { locale, hotelId: hotelSlug } = await params
+  const { id: hotelId } = parseHotelSlug(hotelSlug)
+
+  if (!hotelId) {
+    return { title: 'Hotel Not Found' }
+  }
+
+  const hotel = await getHotelPage({
+    hid: Number(hotelId),
+    guests: [{ adults: 2, children: [] }],
+  })
+
+  if (!hotel) {
+    return { title: 'Hotel Not Found' }
+  }
+
+  const title = hotel.name ?? 'Hotel'
+  const description =
+    hotel.description?.[0]?.paragraphs?.[0]?.slice(0, 160) ??
+    `Book ${hotel.name} in ${hotel.address}. ${hotel.starRating}-star hotel.`
+  const image = hotel.images?.[0] ?? '/assets/cover.png'
+  const canonicalSlug = buildHotelSlug(hotel.name ?? '', hotelId)
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title: `${title} | Book on Xvago`,
+      description,
+      type: 'website',
+      locale,
+      images: [{ url: image, width: 1200, height: 630, alt: title }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${title} | Book on Xvago`,
+      description,
+      images: [image],
+    },
+    alternates: {
+      canonical: `/${locale}/hotels/${canonicalSlug}`,
+      languages: {
+        en: `/en/hotels/${canonicalSlug}`,
+        he: `/he/hotels/${canonicalSlug}`,
+      },
+    },
+  }
+}
 
 /**
  * SSR Hotel Page - Server Component for SEO
@@ -13,13 +70,7 @@ import { parseOccupancy, serializeOccupancy, DEFAULT_OCCUPANCY } from '@/lib/sea
  * Route: /[locale]/hotels/[hotelId]
  * Example: /en/hotels/grand-hotel-123?checkIn=2025-01-15&checkOut=2025-01-16&guests=2
  */
-export default async function HotelPageRoute({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ locale: string; hotelId: string }>
-  searchParams: Promise<Record<string, string | string[] | undefined>>
-}) {
+export default async function HotelPageRoute({ params, searchParams }: PageProps) {
   const awaitedParams = await params
   const awaitedSearchParams = await searchParams
   const locale = awaitedParams?.locale || 'en'
@@ -81,14 +132,26 @@ export default async function HotelPageRoute({
     )
   }
 
+  const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://xvago.com'
+  const hotelUrl = `${BASE_URL}/${locale}/hotels/${canonicalSlug}`
+
   return (
-    <HotelPage
-      hotelId={hotelId}
-      checkIn={checkIn}
-      checkOut={checkOut}
-      guests={guests}
-      searchId={searchId}
-      initialHotel={hotelData}
-    />
+    <>
+      <HotelJsonLd hotel={hotelData} locale={locale} url={hotelUrl} />
+      <BreadcrumbJsonLd
+        items={[
+          { name: 'Home', url: `${BASE_URL}/${locale}` },
+          { name: hotelData.name ?? 'Hotel', url: hotelUrl },
+        ]}
+      />
+      <HotelPage
+        hotelId={hotelId}
+        checkIn={checkIn}
+        checkOut={checkOut}
+        guests={guests}
+        searchId={searchId}
+        initialHotel={hotelData}
+      />
+    </>
   )
 }

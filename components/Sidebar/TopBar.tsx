@@ -12,6 +12,7 @@ import { SearchPreviewWidget } from '../SearchWidget/SearchPreviewWidget'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { useSidebar } from '@/components/ui/sidebar'
+import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
 import { cn } from '@/lib/utils'
 
 interface TopBarProps {
@@ -24,6 +25,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title }) => {
   const router = useRouter()
   const { user, loading } = useAuth()
   const { toggleSidebar, isMobile } = useSidebar()
+  const { isKeyboardOpen } = useKeyboardHeight()
 
   // Make chat context optional
   let deselectChat: (() => void) | undefined
@@ -41,7 +43,12 @@ export const TopBar: React.FC<TopBarProps> = ({ title }) => {
 
   return (
     <TooltipProvider>
-      <header className="bg-sidebar sticky top-0 z-40 md:px-3 md:py-1">
+      <header
+        className={cn(
+          'bg-sidebar z-40 md:px-3 md:py-1',
+          isMobile && isKeyboardOpen ? 'fixed top-0 left-0 right-0' : 'sticky top-0'
+        )}
+      >
         <div className="mx-auto flex min-h-[68px] items-center gap-2 px-2 md:px-0">
           {/* Left: Logo/Menu toggle */}
           {isMobile && (

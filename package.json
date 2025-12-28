@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "analyze": "ANALYZE=true next build",
     "lint": "next lint",
     "start": "next start -p 3001",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",

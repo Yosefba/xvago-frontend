@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import { Slider } from '@/components/ui/slider'
 import { Input } from '@/components/ui/input'
 import { HotelFilters } from '@/types/searchResultDto'
-import { debounce } from 'lodash'
+import { debounce } from '@/lib/utils'
 
 interface PriceRangeFilterProps {
   filters: HotelFilters

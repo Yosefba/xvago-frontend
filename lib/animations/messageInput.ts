@@ -7,8 +7,8 @@ export const MESSAGE_INPUT_CONFIG = {
   // Container layout animation (position transitions)
   CONTAINER: {
     type: 'spring' as const,
-    damping: 25,
-    stiffness: 400,
+    damping: 30,
+    stiffness: 500,
     mass: 1,
   },
 
@@ -36,6 +36,17 @@ export const MESSAGE_INPUT_CONFIG = {
     duration: 0.5,
     ease: 'easeInOut' as const,
   },
+
+  // Keyboard transition (faster for responsiveness on mobile)
+  KEYBOARD: {
+    type: 'spring' as const,
+    damping: 28,
+    stiffness: 300,
+    mass: 0.8,
+  },
+
+  // Debounce timing for keyboard detection
+  KEYBOARD_DEBOUNCE_MS: 50,
 
   // CSS fallbacks for non-motion contexts
   CSS_EASING: 'cubic-bezier(0.32, 0.72, 0, 1)',

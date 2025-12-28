@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useRef } from 'react'
+import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 import type { HotelPageDto } from '@/lib/api/hotels'
 import type { RoomAvailabilityDto } from '@/types/RoomAvailabilityDto'
@@ -15,9 +16,14 @@ import HotelDescription from './HotelDescription'
 import HotelAmenities from './HotelAmenities'
 import HotelMetapolicies from './HotelMetapolicies'
 import RoomAvailability from './RoomAvailability'
-import HotelMapPreview from './HotelMapPreview'
+import { MapPreviewSkeleton } from './MapPreviewSkeleton'
 import PopularAmenitiesCard from './PopularAmenitiesCard'
 import { HotelPageSkeleton } from './HotelPageSkeleton'
+
+const HotelMapPreview = dynamic(() => import('./HotelMapPreview'), {
+  loading: () => <MapPreviewSkeleton />,
+  ssr: false,
+})
 
 interface HotelPageProps {
   hotelId: string | number

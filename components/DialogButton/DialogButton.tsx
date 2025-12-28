@@ -95,7 +95,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
   const chatId = params?.chatId as string | undefined
   const isFullScreen = useMediaQuery('(max-width: 640px)')
   const [showHeader, setShowHeader] = useState(true)
-  const dialogContentRef = React.useRef<HTMLDivElement>(null)
+  const scrollContainerRef = React.useRef<HTMLDivElement>(null)
   const isMobile = useMediaQuery('(max-width: 640px)')
   // Use the hotels dialog hook for state management and navigation
   const {
@@ -176,7 +176,6 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
       <Dialog modal={false} open={open} onOpenChange={isOpen => !isOpen && closeDialog()}>
         <SlideFromRightDialogContent
           fullScreen={isFullScreen}
-          ref={dialogContentRef}
           // Prevent GLightbox (portal outside the dialog) clicks from closing the dialog
           onInteractOutside={event => event.preventDefault()}
           className="border"
@@ -260,7 +259,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
           </div>
 
           <div
-            ref={dialogContentRef}
+            ref={scrollContainerRef}
             className={cn('flex flex-1 flex-col overflow-auto', 'bg-background px-0', 'scrollable')}
           >
             {/* Hotel List View */}
@@ -283,6 +282,8 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
                 hasFilters={hasFilters}
                 onFilterChange={updateFilter}
                 onClearFilters={clearFilters}
+                scrollContainerRef={scrollContainerRef}
+                useWindowScroll={false}
               />
             )}
 

@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { useRef, useEffect } from 'react'
+import { useRef, useEffect, useCallback } from 'react'
 import { useTranslations } from 'next-intl'
 
 interface TextInputViewProps {
@@ -9,6 +9,8 @@ interface TextInputViewProps {
   sending: boolean
   onTextChange: (text: string) => void
   onKeyDown: (e: React.KeyboardEvent) => void
+  onFocus?: () => void
+  onBlur?: () => void
 }
 
 export const TextInputView: React.FC<TextInputViewProps> = ({
@@ -16,6 +18,8 @@ export const TextInputView: React.FC<TextInputViewProps> = ({
   sending,
   onTextChange,
   onKeyDown,
+  onFocus,
+  onBlur,
 }) => {
   const t = useTranslations()
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -28,6 +32,18 @@ export const TextInputView: React.FC<TextInputViewProps> = ({
       textarea.style.height = scrollHeight + 'px'
     }
   }, [text])
+
+  // Prevent browser's default scroll-to-focus behavior that can cause jank
+  const handleFocus = useCallback(
+    (e: React.FocusEvent<HTMLTextAreaElement>) => {
+      // Use setTimeout to allow the focus to complete, then scroll into view properly
+      setTimeout(() => {
+        e.target.scrollIntoView({ block: 'end', behavior: 'instant' })
+      }, 0)
+      onFocus?.()
+    },
+    [onFocus]
+  )
 
   return (
     <motion.div
@@ -44,6 +60,8 @@ export const TextInputView: React.FC<TextInputViewProps> = ({
           value={text}
           onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => onTextChange(e.target.value)}
           onKeyDown={onKeyDown}
+          onFocus={handleFocus}
+          onBlur={onBlur}
           disabled={sending}
           placeholder={t('messageInput.placeholder')}
           rows={1}
