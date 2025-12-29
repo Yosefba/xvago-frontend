@@ -2,7 +2,7 @@
 
 import { useRef, useEffect, useLayoutEffect, useCallback, memo, useState, useMemo } from 'react'
 import { useTranslations } from 'next-intl'
-import { useVirtualizer, VirtualizerOptions } from '@tanstack/react-virtual'
+import { useVirtualizer, useWindowVirtualizer, VirtualizerOptions } from '@tanstack/react-virtual'
 import { Loader2 } from 'lucide-react'
 import { HotelCard } from './HotelCard'
 import { HotelDto } from '@/types/searchResultDto'
@@ -20,13 +20,11 @@ interface VirtualHotelListProps {
   isDialogOpen?: boolean
   scrollKey?: string
   onScroll?: (scrollTop: number) => void
-  onHotelClick?: (hotelId: number) => void // Optional custom click handler (e.g., for dialog navigation)
+  onHotelClick?: (hotelId: number) => void
   searchId?: string
   className?: string
-  /** Ref to the scroll container element (e.g., dialog content div). If not provided, uses window scroll on mobile or finds parent ScrollArea on desktop. */
+  /** Optional: Ref to scroll container for dialog context. If not provided, uses window scroll. */
   scrollContainerRef?: React.RefObject<HTMLElement | null>
-  /** Explicitly use window/document scrolling. Defaults to true on mobile when no scrollContainerRef is provided. */
-  useWindowScroll?: boolean
 }
 
 const DESKTOP_ITEM_SIZE = 320
@@ -51,14 +49,15 @@ export const VirtualHotelList = memo(function VirtualHotelList({
   searchId,
   className,
   scrollContainerRef,
-  useWindowScroll: useWindowScrollProp,
 }: VirtualHotelListProps) {
   const t = useTranslations('virtualHotelList')
-  const containerRef = useRef<HTMLDivElement>(null)
-  const [scrollElement, setScrollElement] = useState<HTMLElement | null>(null)
+  const listRef = useRef<HTMLDivElement>(null)
   const router = useRouter()
   const scrollStateRef = useRef<ScrollState>({ scrollOffset: 0, measurementsCache: [] })
   const lastScrollTime = useRef<number>(0)
+
+  // Track scroll container element (ScrollArea viewport on desktop, explicit ref for dialogs)
+  const [containerElement, setContainerElement] = useState<HTMLElement | null>(null)
 
   const [isMobile, setIsMobile] = useState(
     () => typeof window !== 'undefined' && window.innerWidth < 768
@@ -70,23 +69,43 @@ export const VirtualHotelList = memo(function VirtualHotelList({
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
-  // Determine if we should use window scrolling
-  // Priority: explicit prop > scrollContainerRef > mobile detection
-  const shouldUseWindowScroll = useWindowScrollProp ?? (!scrollContainerRef && isMobile)
-
-  // Get the scroll element for the virtualizer
-  // Use useLayoutEffect to set scroll element synchronously after DOM updates
+  // Auto-detect scroll container:
+  // 1. If scrollContainerRef is provided (dialogs), use it
+  // 2. On desktop, find the nearest ScrollArea viewport
+  // 3. On mobile, use window scroll
   useLayoutEffect(() => {
-    if (shouldUseWindowScroll) {
-      setScrollElement(document.documentElement)
+    // Priority 1: Explicit scrollContainerRef (for dialogs)
+    if (scrollContainerRef?.current) {
+      setContainerElement(scrollContainerRef.current)
       return
     }
 
-    if (scrollContainerRef?.current) {
-      setScrollElement(scrollContainerRef.current)
+    // Priority 2: On desktop, find ScrollArea viewport
+    if (!isMobile && listRef.current) {
+      // Look for Radix ScrollArea viewport by traversing up
+      let element: HTMLElement | null = listRef.current
+      while (element) {
+        const viewport = element.querySelector('[data-radix-scroll-area-viewport]') as HTMLElement
+        if (viewport) {
+          setContainerElement(viewport)
+          return
+        }
+        // Also check if current element is inside a viewport
+        const parentViewport = element.closest('[data-radix-scroll-area-viewport]') as HTMLElement
+        if (parentViewport) {
+          setContainerElement(parentViewport)
+          return
+        }
+        element = element.parentElement
+      }
     }
-    // Re-run when dialog opens to ensure ref is captured
-  }, [shouldUseWindowScroll, scrollContainerRef, isDialogOpen])
+
+    // Priority 3: Mobile uses window scroll (containerElement stays null)
+    setContainerElement(null)
+  }, [scrollContainerRef, isMobile, isDialogOpen])
+
+  // Determine scroll mode
+  const useContainerScroll = Boolean(containerElement)
 
   const itemSize = isMobile ? MOBILE_ITEM_SIZE : DESKTOP_ITEM_SIZE
 
@@ -149,22 +168,15 @@ export const VirtualHotelList = memo(function VirtualHotelList({
     return { scrollOffset: 0, measurementsCache: [] }
   }, [getSavedScrollState])
 
-  // Calculate scroll margin for document scrolling (offset from top of document)
+  // Calculate scroll margin for window scrolling (offset from top of document)
   const scrollMargin = useMemo(() => {
-    if (!shouldUseWindowScroll || !containerRef.current) return 0
-    return containerRef.current.getBoundingClientRect().top + window.scrollY
-  }, [shouldUseWindowScroll, scrollElement]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (useContainerScroll || !listRef.current) return 0
+    return listRef.current.getBoundingClientRect().top + window.scrollY
+  }, [useContainerScroll]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const rowVirtualizer = useVirtualizer({
-    count: hotels.length,
-    getScrollElement: () => scrollElement,
-    estimateSize: () => itemSize,
-    overscan: OVERSCAN,
-    initialOffset: initialScrollState.scrollOffset,
-    initialMeasurementsCache: initialScrollState.measurementsCache,
-    scrollMargin,
-    onChange: instance => {
-      // Debounce saving scroll state (only save after scrolling stops)
+  // Create virtualizer change handler
+  const handleVirtualizerChange = useCallback(
+    (instance: { scrollOffset: number | null; measurementsCache: ScrollState['measurementsCache'] }) => {
       const now = Date.now()
       lastScrollTime.current = now
 
@@ -176,7 +188,6 @@ export const VirtualHotelList = memo(function VirtualHotelList({
           }
           scrollStateRef.current = newState
 
-          // Use requestIdleCallback for better Chrome performance
           if ('requestIdleCallback' in window) {
             requestIdleCallback(() => {
               saveScrollState(newState)
@@ -185,9 +196,33 @@ export const VirtualHotelList = memo(function VirtualHotelList({
             saveScrollState(newState)
           }
         }
-      }, 300) // Increased debounce time for better performance
+      }, 300)
     },
+    [saveScrollState]
+  )
+
+  // Use window virtualizer by default (main pages)
+  const windowVirtualizer = useWindowVirtualizer({
+    count: useContainerScroll ? 0 : hotels.length, // Disable when using container
+    estimateSize: () => itemSize,
+    overscan: OVERSCAN,
+    scrollMargin,
+    onChange: handleVirtualizerChange,
   })
+
+  // Use container virtualizer for dialogs
+  const containerVirtualizer = useVirtualizer({
+    count: useContainerScroll ? hotels.length : 0, // Disable when using window
+    getScrollElement: () => containerElement,
+    estimateSize: () => itemSize,
+    overscan: OVERSCAN,
+    initialOffset: initialScrollState.scrollOffset,
+    initialMeasurementsCache: initialScrollState.measurementsCache,
+    onChange: handleVirtualizerChange,
+  })
+
+  // Pick the active virtualizer
+  const rowVirtualizer = useContainerScroll ? containerVirtualizer : windowVirtualizer
 
   const { getCheckInString, getCheckOutString, occupancy } = useSearch()
 
@@ -225,14 +260,11 @@ export const VirtualHotelList = memo(function VirtualHotelList({
 
   const handleHotelClick = useCallback(
     (hotelId: number) => {
-      // Save current scroll state before navigating
       saveScrollState(scrollStateRef.current)
 
-      // Use custom click handler if provided (e.g., for dialog navigation)
       if (onHotelClick) {
         onHotelClick(hotelId)
       } else {
-        // Default behavior: navigate to hotel detail page
         const hotel = hotels.find(h => String(h.id) === String(hotelId))
         const slug = slugify(hotel?.name || `${hotelId}`)
         const sluggedId = `${slug}-${hotelId}`
@@ -252,31 +284,25 @@ export const VirtualHotelList = memo(function VirtualHotelList({
     }
   }, [isDialogOpen, clearScrollState])
 
-  // Infinite scroll handler
+  // Infinite scroll handler - unified for both modes
   useEffect(() => {
-    if (!scrollElement) return
-
     const handleScroll = () => {
       let scrollTop: number
       let scrollHeight: number
       let clientHeight: number
 
-      if (shouldUseWindowScroll) {
-        // For document scrolling, use window properties
+      if (useContainerScroll && containerElement) {
+        scrollTop = containerElement.scrollTop
+        scrollHeight = containerElement.scrollHeight
+        clientHeight = containerElement.clientHeight
+      } else {
         scrollTop = window.scrollY
         scrollHeight = document.documentElement.scrollHeight
         clientHeight = window.innerHeight
-      } else {
-        // For element scrolling (dialog, ScrollArea, etc.)
-        scrollTop = scrollElement.scrollTop
-        scrollHeight = scrollElement.scrollHeight
-        clientHeight = scrollElement.clientHeight
       }
 
-      // Notify parent component of scroll position
       onScroll?.(scrollTop)
 
-      // Trigger load more when near bottom
       if (hasMore && !isLoading) {
         const distanceFromBottom = scrollHeight - scrollTop - clientHeight
         if (distanceFromBottom < SCROLL_THRESHOLD) {
@@ -285,25 +311,26 @@ export const VirtualHotelList = memo(function VirtualHotelList({
       }
     }
 
-    // Use window for document scrolling, element otherwise
-    const scrollTarget = shouldUseWindowScroll ? window : scrollElement
+    const scrollTarget = useContainerScroll && containerElement ? containerElement : window
     scrollTarget.addEventListener('scroll', handleScroll, { passive: true })
     return () => scrollTarget.removeEventListener('scroll', handleScroll)
-  }, [hasMore, isLoading, onLoadMore, onScroll, scrollElement, shouldUseWindowScroll])
+  }, [hasMore, isLoading, onLoadMore, onScroll, useContainerScroll, containerElement])
 
-  const virtualItems = scrollElement ? rowVirtualizer.getVirtualItems() : []
-  const totalSize = scrollElement ? rowVirtualizer.getTotalSize() : hotels.length * itemSize
+  // For container scroll, wait for element to be ready
+  const isReady = useContainerScroll ? Boolean(containerElement) : true
+  const virtualItems = isReady ? rowVirtualizer.getVirtualItems() : []
+  const totalSize = isReady ? rowVirtualizer.getTotalSize() : hotels.length * itemSize
 
   if (hotels.length === 0) {
     return null
   }
 
-  // Fallback render while the scroll viewport is not yet bound (prevents blank screen)
-  if (!scrollElement) {
+  // Fallback render while waiting for container element (prevents blank screen)
+  if (useContainerScroll && !containerElement) {
     return (
-      <div ref={containerRef} className={cn('relative', className)}>
+      <div ref={listRef} className={cn('relative', className)}>
         <div className="relative w-full space-y-4 px-0 pt-8 md:px-5">
-          {hotels.map(hotel => (
+          {hotels.slice(0, 5).map(hotel => (
             <div key={hotel.id}>
               <HotelCard hotel={hotel} onClick={handleHotelClick} />
             </div>
@@ -314,7 +341,7 @@ export const VirtualHotelList = memo(function VirtualHotelList({
   }
 
   return (
-    <div ref={containerRef} className={cn('relative', className)}>
+    <div ref={listRef} className={cn('relative', className)}>
       <div
         className="relative w-full px-0 pt-8 md:px-5"
         style={{
@@ -328,7 +355,7 @@ export const VirtualHotelList = memo(function VirtualHotelList({
             ref={rowVirtualizer.measureElement}
             className="absolute top-0 left-0 w-full"
             style={{
-              transform: `translate3d(0, ${virtualItem.start + 32}px, 0)`,
+              transform: `translate3d(0, ${virtualItem.start - rowVirtualizer.options.scrollMargin + 32}px, 0)`,
               willChange: 'transform',
             }}
           >

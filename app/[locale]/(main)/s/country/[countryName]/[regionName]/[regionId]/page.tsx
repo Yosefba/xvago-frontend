@@ -44,28 +44,22 @@ export default function CSRRegionSearchPage() {
   const isLoading = isPending
 
   return (
-    <div className="flex h-full flex-col overflow-hidden">
-      <div className="relative flex flex-1 flex-col overflow-hidden">
-        <div className="flex-1 overflow-hidden">
-          <HotelList
-            hotels={isLoading ? [] : hotels}
-            onLoadMore={loadMore}
-            hasMore={hasMore}
-            isLoading={isFetchingNextPage}
-            initialLoading={isLoading}
-            searchId={searchId}
-            scrollKey={`csr-region-${regionId}`}
-            filters={filters}
-            availableFilters={availableFilters ?? null}
-            loadingFilters={loadingFilters}
-            applyingFilters={applyingFilters}
-            activeFilterCount={activeFilterCount}
-            hasFilters={hasFilters}
-            onFilterChange={updateFilter}
-            onClearFilters={clearFilters}
-          />
-        </div>
-      </div>
-    </div>
+    <HotelList
+      hotels={isLoading ? [] : hotels}
+      onLoadMore={loadMore}
+      hasMore={hasMore}
+      isLoading={isFetchingNextPage}
+      initialLoading={isLoading}
+      searchId={searchId}
+      scrollKey={`csr-region-${regionId}`}
+      filters={filters}
+      availableFilters={availableFilters ?? null}
+      loadingFilters={loadingFilters}
+      applyingFilters={applyingFilters}
+      activeFilterCount={activeFilterCount}
+      hasFilters={hasFilters}
+      onFilterChange={updateFilter}
+      onClearFilters={clearFilters}
+    />
   )
 }

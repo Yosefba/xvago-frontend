@@ -40,28 +40,22 @@ export default function SearchClient({ regionId, regionName, initialData }: Sear
   const isLoading = isPending
 
   return (
-    <div className="flex min-h-full flex-1 flex-col">
-      <div className="relative flex flex-1 flex-col">
-        <div className="flex-1">
-          <HotelList
-            hotels={isLoading ? [] : hotels}
-            onLoadMore={loadMore}
-            hasMore={hasMore}
-            isLoading={isFetchingNextPage}
-            initialLoading={isLoading}
-            searchId={searchId}
-            scrollKey={`region-${regionId}`}
-            filters={filters}
-            availableFilters={availableFilters ?? null}
-            loadingFilters={loadingFilters}
-            applyingFilters={applyingFilters}
-            activeFilterCount={activeFilterCount}
-            hasFilters={hasFilters}
-            onFilterChange={updateFilter}
-            onClearFilters={clearFilters}
-          />
-        </div>
-      </div>
-    </div>
+    <HotelList
+      hotels={isLoading ? [] : hotels}
+      onLoadMore={loadMore}
+      hasMore={hasMore}
+      isLoading={isFetchingNextPage}
+      initialLoading={isLoading}
+      searchId={searchId}
+      scrollKey={`region-${regionId}`}
+      filters={filters}
+      availableFilters={availableFilters ?? null}
+      loadingFilters={loadingFilters}
+      applyingFilters={applyingFilters}
+      activeFilterCount={activeFilterCount}
+      hasFilters={hasFilters}
+      onFilterChange={updateFilter}
+      onClearFilters={clearFilters}
+    />
   )
 }

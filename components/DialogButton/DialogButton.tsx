@@ -263,6 +263,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
             className={cn('flex flex-1 flex-col overflow-auto', 'bg-background px-0', 'scrollable')}
           >
             {/* Hotel List View */}
+            {/* Hotel List View - uses scrollContainerRef for container scroll in dialog */}
             {viewState === 'list' && (
               <HotelList
                 hotels={allHotels}
@@ -283,7 +284,6 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
                 onFilterChange={updateFilter}
                 onClearFilters={clearFilters}
                 scrollContainerRef={scrollContainerRef}
-                useWindowScroll={false}
               />
             )}
 

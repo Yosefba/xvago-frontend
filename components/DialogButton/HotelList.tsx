@@ -17,11 +17,11 @@ export interface HotelListProps {
   onLoadMore: () => void
   hasMore: boolean
   isLoading: boolean
-  initialLoading?: boolean // True during initial fetch
+  initialLoading?: boolean
   isDialogOpen?: boolean
   scrollKey?: string
   onScroll?: (scrollTop: number) => void
-  onHotelClick?: (hotelId: number) => void // Optional callback for hotel card clicks
+  onHotelClick?: (hotelId: number) => void
   searchId?: string
   // Filter props
   filters?: HotelFilters
@@ -33,17 +33,14 @@ export interface HotelListProps {
   onFilterChange?: <K extends keyof HotelFilters>(key: K, value: HotelFilters[K]) => void
   onClearFilters?: () => void
   className?: string
-  // Scroll container props
+  /** Optional: Scroll container ref for dialog context. If not provided, window scroll is used. */
   scrollContainerRef?: React.RefObject<HTMLElement | null>
-  useWindowScroll?: boolean
 }
 
 /**
- * HotelList renders a virtualized list of hotels within the dialog.
- * It supports infinite scroll pagination and scroll restoration.
- *
- * The component passes through pagination callbacks to VirtualHotelList
- * which handles the actual infinite scroll implementation.
+ * HotelList renders a virtualized list of hotels.
+ * Uses window scroll by default (unified for mobile & desktop).
+ * Accepts optional scrollContainerRef for dialog context (container scroll).
  *
  * On desktop, it displays a FilterSidebar alongside the hotel list.
  */
@@ -68,12 +65,9 @@ export const HotelList = memo(function HotelList({
   onFilterChange = () => {},
   onClearFilters = () => {},
   className,
-  // Scroll container props
   scrollContainerRef,
-  useWindowScroll,
 }: HotelListProps) {
   const t = useTranslations('dialogHotelList')
-  // Tailwind md breakpoint is 768px, matching Material-UI's md breakpoint
   const isMobile = useMediaQuery('(max-width: 767px)')
 
   const hasNoHotels = !hotels || hotels.length === 0
@@ -81,7 +75,7 @@ export const HotelList = memo(function HotelList({
   const showLoadingSkeleton = initialLoading || (hasNoHotels && applyingFilters)
 
   return (
-    <div className={cn('bg-background relative flex min-h-full flex-1 flex-row', className)}>
+    <div className={cn('bg-background relative flex min-h-0 flex-1 flex-row', className)}>
       {/* Filter Sidebar - Desktop only */}
       {!isMobile && (
         <FilterSidebar
@@ -111,7 +105,7 @@ export const HotelList = memo(function HotelList({
       )}
 
       {/* Hotel List, Loading Skeleton, or Empty State */}
-      <div className="flex flex-1 flex-col">
+      <div className="flex min-h-0 flex-1 flex-col">
         {showLoadingSkeleton ? (
           <div className="flex flex-col gap-2 p-2 pt-16 md:pt-16">
             {Array.from({ length: 5 }).map((_, index) => (
@@ -149,7 +143,6 @@ export const HotelList = memo(function HotelList({
             onHotelClick={onHotelClick}
             searchId={searchId}
             scrollContainerRef={scrollContainerRef}
-            useWindowScroll={useWindowScroll}
           />
         )}
       </div>
