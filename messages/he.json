@@ -14,7 +14,44 @@
     "login": "התחברות",
     "signUpFree": "הרשמה בחינם",
     "logout": "התנתקות",
-    "settings": "הגדרות"
+    "settings": "הגדרות",
+    "otp": {
+      "processing": "מעבד",
+      "orDivider": "או",
+      "codeSent": "הקוד נשלח! בדוק את האימייל שלך.",
+      "accountCreated": "החשבון נוצר בהצלחה!",
+      "newCodeSent": "קוד חדש נשלח!",
+      "googleMissingToken": "גוגל לא החזיר טוקן מזהה",
+      "googleFailed": "ההתחברות עם גוגל נכשלה",
+      "welcomeTitle": "התחברות או הרשמה",
+      "welcomeDescription": "הזן את כתובת האימייל שלך כדי להמשיך",
+      "fields": {
+        "email": "אימייל",
+        "firstName": "שם פרטי",
+        "lastName": "שם משפחה"
+      },
+      "placeholders": {
+        "email": "name@example.com"
+      },
+      "sending": "שולח...",
+      "continue": "המשך עם אימייל",
+      "termsNotice": "בהמשך, את/ה מסכים/ה לתנאי השימוש ומדיניות הפרטיות שלנו",
+      "completeProfileTitle": "צור את החשבון שלך",
+      "completeProfileDescription": "הזן את שמך להשלמת ההרשמה",
+      "creatingAccountFor": "נרשם כ-<email>{email}</email>",
+      "creatingAccount": "יוצר חשבון...",
+      "createAccount": "צור חשבון",
+      "backToEmail": "חזור להזנת אימייל",
+      "checkEmailTitle": "הזן קוד אימות",
+      "sentCodeTo": "שלחנו קוד ל-<email>{email}</email>",
+      "verifying": "מאמת...",
+      "verifyCode": "אמת",
+      "attemptsRemaining": "{count, plural, one {נותר ניסיון אחד} other {נותרו {count} ניסיונות}}",
+      "attemptsMaxed": "יותר מדי ניסיונות. בקש קוד חדש.",
+      "resendCode": "שלח קוד מחדש",
+      "resendIn": "שלח שוב בעוד {seconds} שניות",
+      "spamReminder": "בדוק את תיקיית הספאם אם לא קיבלת"
+    }
   },
   "settings": {
     "title": "הגדרות",

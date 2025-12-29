@@ -46,7 +46,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title }) => {
       <header
         className={cn(
           'bg-sidebar z-40 md:px-3 md:py-1',
-          isMobile && isKeyboardOpen ? 'fixed top-0 left-0 right-0' : 'sticky top-0'
+          isMobile && isKeyboardOpen ? 'fixed top-0 right-0 left-0' : 'sticky top-0'
         )}
       >
         <div className="mx-auto flex min-h-[68px] items-center gap-2 px-2 md:px-0">
@@ -70,6 +70,19 @@ export const TopBar: React.FC<TopBarProps> = ({ title }) => {
             </div>
           )}
 
+          {/* Placeholder for centering content */}
+          {!isMobile && (
+            <div
+              className={cn(
+                'ml-auto flex items-center justify-end',
+                'min-w-[220px]',
+                'transition-opacity duration-300 ease-out',
+                loading ? 'pointer-events-none opacity-0' : 'opacity-100'
+              )}
+              aria-busy={loading}
+              aria-live="polite"
+            ></div>
+          )}
           {/* Center: Title or Search Widget */}
           <div className="flex min-w-0 flex-1 items-center justify-center text-center">
             {title ? (

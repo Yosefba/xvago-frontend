@@ -1,57 +1,15 @@
-// components/AuthForm/types.ts
 import { z } from 'zod'
 
-/** ------------------- ZOD SCHEMAS ------------------- */
-export const baseSchema = z.object({
-  email: z.string().email({ message: 'Invalid e‑mail address' }),
-  password: z.string().min(6, { message: 'Password must be at least 6 characters' }),
-})
-
-export const signUpSchema = baseSchema.extend({
-  firstName: z.string().min(1, { message: 'First name required' }),
-  lastName: z.string().min(1, { message: 'Last name required' }),
-})
-
-/**
- * Export the two schemas together so we can switch in a single call.
- */
-export const authSchemas = {
-  login: baseSchema,
-  signUp: signUpSchema,
-}
-
-/** ------------------- TS TYPES ------------------- */
-export type LoginPayload = {
-  email: string
-  password: string
-}
-
-export type SignUpPayload = LoginPayload & {
-  firstName: string
-  lastName: string
-}
-
-export type GooglePayload = {
-  idToken: string
-}
-
-/**
- * Whatever your backend returns after a successful auth.
- * Adjust the shape to match your API.
- */
-export interface AuthResponse {
-  token: string // e.g. JWT (might be sent as HttpOnly cookie only)
-  user: {
-    id: string
-    email: string
-    firstName: string
-    lastName: string
-  }
-}
-
 /** ------------------- OTP SCHEMAS ------------------- */
+
+// English letters, spaces, hyphens, and apostrophes only (common name characters)
+const nameRegex = /^[A-Za-z][A-Za-z\s'-]*$/
+
 export const otpEmailSchema = z.object({
-  email: z.string().email({ message: 'Invalid email address' }),
+  email: z
+    .string()
+    .min(1, { message: 'Email is required' })
+    .email({ message: 'Please enter a valid email address' }),
 })
 
 export const otpCodeSchema = z.object({
@@ -62,8 +20,18 @@ export const otpCodeSchema = z.object({
 })
 
 export const otpNameSchema = z.object({
-  firstName: z.string().min(1, { message: 'First name is required' }),
-  lastName: z.string().min(1, { message: 'Last name is required' }),
+  firstName: z
+    .string()
+    .min(1, { message: 'First name is required' })
+    .min(2, { message: 'First name must be at least 2 characters' })
+    .max(50, { message: 'First name is too long' })
+    .regex(nameRegex, { message: 'Please use English letters only' }),
+  lastName: z
+    .string()
+    .min(1, { message: 'Last name is required' })
+    .min(2, { message: 'Last name must be at least 2 characters' })
+    .max(50, { message: 'Last name is too long' })
+    .regex(nameRegex, { message: 'Please use English letters only' }),
 })
 
 /** ------------------- OTP TYPES ------------------- */
@@ -72,3 +40,18 @@ export type OTPStep = 'email' | 'code' | 'name'
 export type OTPEmailPayload = z.infer<typeof otpEmailSchema>
 export type OTPCodePayload = z.infer<typeof otpCodeSchema>
 export type OTPNamePayload = z.infer<typeof otpNameSchema>
+
+/** ------------------- AUTH TYPES ------------------- */
+export interface GooglePayload {
+  idToken: string
+}
+
+export interface AuthResponse {
+  token: string
+  user: {
+    id: string
+    email: string
+    firstName: string
+    lastName: string
+  }
+}

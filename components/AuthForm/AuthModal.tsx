@@ -1,50 +1,49 @@
 'use client'
 
-import React from 'react'
-import { GoogleOAuthProvider } from '@react-oauth/google'
-import { useRouter, useParams } from 'next/navigation'
-import { Dialog, DialogContent } from '@/components/ui/dialog'
-import AuthForm from './AuthForm'
-import { useAuth } from '../../contexts/authContext'
+import type { ReactNode } from 'react'
+
+import { useTranslations } from 'next-intl'
+
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer'
+import { VisuallyHidden } from '@/components/ui/visually-hidden'
+import { useIsMobile } from '@/hooks/use-mobile'
 
 interface AuthModalProps {
   open: boolean
-  onClose: () => void
+  onOpenChange: (open: boolean) => void
+  children: ReactNode
 }
 
-export default function AuthModal({ open, onClose }: AuthModalProps) {
-  const router = useRouter()
-  const params = useParams()
-  const locale = (params?.locale as string) || 'en'
-  const { redirectAfterLogin } = useAuth()
+export function AuthModal({ open, onOpenChange, children }: AuthModalProps) {
+  const isMobile = useIsMobile()
+  const t = useTranslations('auth')
 
-  const handleSuccess = () => {
-    onClose()
-    if (redirectAfterLogin) {
-      router.push(`/${locale}${redirectAfterLogin}`)
-    }
+  if (isMobile) {
+    return (
+      <Drawer open={open} onOpenChange={onOpenChange}>
+        <DrawerContent className="max-h-[85vh]">
+          <VisuallyHidden>
+            <DrawerTitle>{t('loginSignup')}</DrawerTitle>
+            <DrawerDescription>{t('otp.welcomeDescription')}</DrawerDescription>
+          </VisuallyHidden>
+          <div className="overflow-y-auto overscroll-contain px-5 pt-2 pb-[max(env(safe-area-inset-bottom),2rem)]">
+            {children}
+          </div>
+        </DrawerContent>
+      </Drawer>
+    )
   }
-
-  const handleOpenChange = (isOpen: boolean) => {
-    if (!isOpen) {
-      onClose()
-    }
-  }
-
-  const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || ''
 
   return (
-    <GoogleOAuthProvider clientId={googleClientId}>
-      <Dialog open={open} onOpenChange={handleOpenChange}>
-        <DialogContent
-          className="max-h-[90vh] overflow-y-auto p-0 sm:max-w-[480px]"
-          aria-describedby="auth-modal-description"
-        >
-          <div className="p-6">
-            <AuthForm onSuccess={handleSuccess} />
-          </div>
-        </DialogContent>
-      </Dialog>
-    </GoogleOAuthProvider>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto p-0 sm:max-w-[420px]">
+        <VisuallyHidden>
+          <DialogTitle>{t('loginSignup')}</DialogTitle>
+          <DialogDescription>{t('otp.welcomeDescription')}</DialogDescription>
+        </VisuallyHidden>
+        <div className="p-6">{children}</div>
+      </DialogContent>
+    </Dialog>
   )
 }

@@ -42,42 +42,40 @@
     "settings": "Settings",
     "otp": {
       "processing": "Processing",
-      "orDivider": "Or",
+      "orDivider": "or",
       "codeSent": "Code sent! Check your email.",
       "accountCreated": "Account created successfully!",
       "newCodeSent": "New code sent!",
       "googleMissingToken": "Google did not return an ID token",
       "googleFailed": "Google sign-in failed",
-      "welcomeTitle": "Welcome",
-      "welcomeDescription": "Enter your email to get started. We'll send you a secure code to sign in.",
+      "welcomeTitle": "Sign in or create account",
+      "welcomeDescription": "Enter your email address to continue",
       "fields": {
-        "email": "Email address",
+        "email": "Email",
         "firstName": "First name",
         "lastName": "Last name"
       },
       "placeholders": {
-        "email": "you@example.com",
-        "firstName": "John",
-        "lastName": "Doe"
+        "email": "name@example.com"
       },
       "sending": "Sending...",
-      "continue": "Continue",
+      "continue": "Continue with email",
       "termsNotice": "By continuing, you agree to our Terms of Service and Privacy Policy",
-      "completeProfileTitle": "Complete your profile",
-      "completeProfileDescription": "You're almost there! Let us know your name to finish setting up your account.",
-      "creatingAccountFor": "Creating account for <email>{email}</email>",
+      "completeProfileTitle": "Create your account",
+      "completeProfileDescription": "Enter your name to complete registration",
+      "creatingAccountFor": "Signing up as <email>{email}</email>",
       "creatingAccount": "Creating account...",
       "createAccount": "Create account",
       "backToEmail": "Go back to email entry",
-      "checkEmailTitle": "Check your email",
-      "sentCodeTo": "We sent a 6-digit code to <email>{email}</email>",
+      "checkEmailTitle": "Enter verification code",
+      "sentCodeTo": "We sent a code to <email>{email}</email>",
       "verifying": "Verifying...",
-      "verifyCode": "Verify code",
+      "verifyCode": "Verify",
       "attemptsRemaining": "{count, plural, one {{count} attempt remaining} other {{count} attempts remaining}}",
-      "attemptsMaxed": "Maximum attempts reached. Please request a new code.",
+      "attemptsMaxed": "Too many attempts. Please request a new code.",
       "resendCode": "Resend code",
-      "resendIn": "Resend code in {seconds}s",
-      "spamReminder": "Didn't receive it? Check your spam folder"
+      "resendIn": "Resend in {seconds}s",
+      "spamReminder": "Check your spam folder if you don't see it"
     }
   },
   "settings": {
