@@ -1,6 +1,6 @@
 'use client'
 
-import { useParams, useRouter } from 'next/navigation'
+import { useRouter } from '@/i18n/routing'
 import { useSnackbar } from 'notistack'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useLocale, useTranslations } from 'next-intl'
@@ -35,9 +35,7 @@ export function AuthFormContent({ onSuccess }: AuthFormContentProps) {
   } = useAuthFormState()
 
   const router = useRouter()
-  const params = useParams()
   const locale = useLocale()
-  const currentLocale = (params?.locale as string) || locale || 'en'
   const { setUser } = useAuth()
   const { enqueueSnackbar } = useSnackbar()
   const t = useTranslations('auth.otp')
@@ -52,7 +50,7 @@ export function AuthFormContent({ onSuccess }: AuthFormContentProps) {
     if (onSuccess) {
       onSuccess()
     } else {
-      router.push(`/${currentLocale}/`)
+      router.push('/')
     }
   }
 

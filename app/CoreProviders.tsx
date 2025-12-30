@@ -1,10 +1,25 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useLocale } from 'next-intl'
 import { ThemeProvider as NextThemesProvider } from 'next-themes'
 import { SnackbarProvider } from 'notistack'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AuthProvider } from '@/contexts/authContext'
+import { setAcceptLanguage } from '@/lib/api/client'
+
+/**
+ * Component that syncs the current locale with the API client Accept-Language header
+ */
+function LocaleSync() {
+  const locale = useLocale()
+
+  useEffect(() => {
+    setAcceptLanguage(locale)
+  }, [locale])
+
+  return null
+}
 
 /**
  * Core client-side providers for the Next.js app
@@ -45,7 +60,10 @@ export default function CoreProviders({ children }: { children: React.ReactNode 
           }}
           autoHideDuration={4000}
         >
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider>
+            <LocaleSync />
+            {children}
+          </AuthProvider>
         </SnackbarProvider>
       </NextThemesProvider>
     </QueryClientProvider>

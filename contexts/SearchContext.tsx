@@ -1,7 +1,8 @@
 'use client'
 
 import { ReactNode, useCallback, useEffect, useTransition } from 'react'
-import { useParams, useRouter, useSearchParams } from 'next/navigation'
+import { useRouter } from '@/i18n/routing'
+import { useParams, useSearchParams } from 'next/navigation'
 import { create } from 'zustand'
 import { slugify } from '@/lib/slugify'
 import type { RoomOccupancyConfig } from '@/types/general'
@@ -191,15 +192,15 @@ export const useSearch = (): SearchContextProps => {
             selectedDestination.name || selectedDestination.hid || selectedDestination.id
           )
           const slugWithId = `${slug}-${selectedDestination.hid}`
-          router.push(`/${locale}${routePrefix}/hotels/${slugWithId}${suffix}`)
+          router.push(`${routePrefix}/hotels/${slugWithId}${suffix}`)
         } else {
           router.push(
-            `/${locale}${routePrefix}/country/${selectedDestination.country_name}/${encodeURI(selectedDestination.name)}/${selectedDestination.id}${suffix}`
+            `${routePrefix}/country/${selectedDestination.country_name}/${encodeURI(selectedDestination.name)}/${selectedDestination.id}${suffix}`
           )
         }
       })
     },
-    [buildQueryString, locale, router, selectedDestination, startTransition]
+    [buildQueryString, router, selectedDestination, startTransition]
   )
 
   /**
@@ -217,10 +218,10 @@ export const useSearch = (): SearchContextProps => {
       const slugWithId = `${slug}-${hotelId}`
 
       startTransition(() => {
-        router.push(`/${locale}${routePrefix}/hotels/${slugWithId}${suffix}`)
+        router.push(`${routePrefix}/hotels/${slugWithId}${suffix}`)
       })
     },
-    [buildQueryString, locale, router, startTransition]
+    [buildQueryString, router, startTransition]
   )
 
   const updateSearchParams = useCallback(

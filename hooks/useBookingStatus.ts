@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { BookingStatusResponse } from '../types/booking-api'
+import { http } from '@/lib/api/client'
 
 interface UseBookingStatusOptions {
   bookingReference: string | null
@@ -30,30 +31,9 @@ export const useBookingStatus = ({
     setError(null)
 
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/hotels/booking/${bookingReference}/status`,
-        {
-          method: 'GET',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
-        }
+      const { data } = await http.get<BookingStatusResponse>(
+        `/hotels/booking/${bookingReference}/status`
       )
-
-      if (!response.ok) {
-        const errorText = await response.text()
-        let errorMessage = `Failed to fetch booking status: ${response.status}`
-
-        try {
-          const errorJson = JSON.parse(errorText)
-          errorMessage = errorJson.message || errorMessage
-        } catch {
-          errorMessage = errorText || errorMessage
-        }
-
-        throw new Error(errorMessage)
-      }
-
-      const data: BookingStatusResponse = await response.json()
       setBookingStatus(data)
 
       return data

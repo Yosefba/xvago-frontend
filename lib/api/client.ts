@@ -135,6 +135,14 @@ async function request<T = unknown>(
   return { data: data as T, status: res.status }
 }
 
+/**
+ * Set the Accept-Language header for all API requests
+ * This should be called when the locale changes
+ */
+export function setAcceptLanguage(locale: string) {
+  defaults.headers.common['Accept-Language'] = locale
+}
+
 export const http = {
   defaults,
   get: <T = unknown>(url: string, config?: RequestConfig) =>

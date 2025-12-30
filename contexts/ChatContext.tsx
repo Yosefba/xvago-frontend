@@ -11,7 +11,8 @@ import React, {
   useMemo,
 } from 'react'
 import { Chat, Message } from '../types/chat'
-import { useRouter, useParams } from 'next/navigation'
+import { useRouter } from '@/i18n/routing'
+import { useParams } from 'next/navigation'
 import { useAuth } from './authContext'
 import { chatApi } from '../lib/api/chat'
 
@@ -114,9 +115,9 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const selectChat = useCallback(
     (chat: Chat) => {
       // Just navigate - let the URL change handle the rest
-      router.push(`/${locale}/chats/${chat.id}`)
+      router.push(`/chats/${chat.id}`)
     },
-    [router, locale]
+    [router]
   )
 
   // Helper functions to manage isFresh state and ref synchronously
@@ -145,10 +146,10 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     markChatAsFresh(newChat.id)
 
     // Navigate to the new chat - the useEffect will handle message clearing and previousChatIdRef
-    router.push(`/${locale}/chats/${newChat.id}`)
+    router.push(`/chats/${newChat.id}`)
 
     return newChat.id
-  }, [router, locale, markChatAsFresh])
+  }, [router, markChatAsFresh])
 
   // Load chats when user logs in, clear when user logs out
   useEffect(() => {
@@ -173,8 +174,8 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const deselectChat = useCallback(() => {
     setMessages([])
     previousChatIdRef.current = undefined
-    router.push(`/${locale}/`)
-  }, [router, locale])
+    router.push('/')
+  }, [router])
 
   const appendMessages = useCallback((msgs: Message[]) => {
     setMessages(prev => [...prev, ...msgs])
