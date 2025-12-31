@@ -1,6 +1,5 @@
 'use client'
 
-import { useRouter } from '@/i18n/routing'
 import { useSnackbar } from 'notistack'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useLocale, useTranslations } from 'next-intl'
@@ -34,7 +33,6 @@ export function AuthFormContent({ onSuccess }: AuthFormContentProps) {
     reset,
   } = useAuthFormState()
 
-  const router = useRouter()
   const locale = useLocale()
   const { setUser } = useAuth()
   const { enqueueSnackbar } = useSnackbar()
@@ -47,11 +45,7 @@ export function AuthFormContent({ onSuccess }: AuthFormContentProps) {
 
   const handleSuccess = () => {
     reset()
-    if (onSuccess) {
-      onSuccess()
-    } else {
-      router.push('/')
-    }
+    onSuccess?.()
   }
 
   /** Step 1: Send OTP */

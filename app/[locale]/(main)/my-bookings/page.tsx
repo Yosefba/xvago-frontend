@@ -4,8 +4,10 @@ import { motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 
 import { BookingsList } from '../../../../components/Bookings/BookingsList'
+import { useRequireAuth } from '@/hooks/useRequireAuth'
 
 export default function MyBookingsPage() {
+  const { isLoading, isAuthenticated } = useRequireAuth()
   const [isLoaded, setIsLoaded] = useState(false)
 
   useEffect(() => {
@@ -15,7 +17,8 @@ export default function MyBookingsPage() {
     return () => clearTimeout(timer)
   }, [])
 
-  if (!isLoaded) {
+  // Show nothing while checking auth or redirecting
+  if (isLoading || !isAuthenticated || !isLoaded) {
     return null
   }
 

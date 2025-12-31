@@ -1,6 +1,6 @@
 'use client'
 
-import { useParams, useRouter } from 'next/navigation'
+import { useRouter } from '@/i18n/routing'
 import { GoogleOAuthProvider } from '@react-oauth/google'
 
 import { useAuth } from '@/contexts/authContext'
@@ -17,18 +17,18 @@ const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || ''
  */
 export function AuthModalContainer() {
   const router = useRouter()
-  const params = useParams()
-  const locale = (params?.locale as string) || 'en'
-
   const { showAuthModal, closeAuthModal, redirectAfterLogin } = useAuth()
-  const resetFormState = useAuthFormState((state) => state.reset)
+  const resetFormState = useAuthFormState(state => state.reset)
 
   const handleSuccess = () => {
     resetFormState()
+
+    // Capture redirect before clearing it
+    const redirectTo = redirectAfterLogin
     closeAuthModal()
 
-    if (redirectAfterLogin) {
-      router.push(`/${locale}${redirectAfterLogin}`)
+    if (redirectTo) {
+      router.push(redirectTo)
     }
   }
 
