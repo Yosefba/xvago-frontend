@@ -103,6 +103,17 @@
       "unpinFailed": "נכשל בביטול נעיצת הצ'אט."
     }
   },
+  "chat": {
+    "messageList": {
+      "copy": "העתק"
+    },
+    "welcome": {
+      "title": "לאן תרצו לנסוע?",
+      "subtitle": "אני יכול לעזור לכם למצוא את המלון המושלם לטיול הבא שלכם",
+      "domesticTitle": "גלו את {country}",
+      "internationalTitle": "יעדים בינלאומיים"
+    }
+  },
   "messageInput": {
     "placeholder": "הודעה ל-Xvago",
     "sendVoiceMessage": "שלח הודעת קול",
