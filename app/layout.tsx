@@ -43,6 +43,10 @@ export const metadata: Metadata = {
   authors: [{ name: 'Xvago' }],
   creator: 'Xvago',
   metadataBase: new URL(BASE_URL),
+  icons: {
+    icon: '/icon.svg',
+    shortcut: '/icon.svg',
+  },
   openGraph: {
     type: 'website',
     siteName: 'Xvago',
