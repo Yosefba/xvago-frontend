@@ -9,22 +9,22 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { WELCOME_CONFIG, getCarouselItemDelay } from '@/lib/animations/welcome'
 import type { Destination } from '@/hooks/usePopularDestinations'
+import { EmblaOptionsType } from 'embla-carousel'
 
 interface DestinationsCarouselProps {
   destinations: Destination[]
   title: string
 }
 
-export function DestinationsCarousel({
-  destinations,
-  title,
-}: DestinationsCarouselProps) {
-  const [emblaRef, emblaApi] = useEmblaCarousel({
-    loop: false,
-    align: 'start',
-    skipSnaps: false,
-    dragFree: true,
-  })
+const CAROUSEL_OPTIONS: EmblaOptionsType = {
+  loop: false,
+  align: 'start',
+  skipSnaps: false,
+  dragFree: true,
+}
+
+export function DestinationsCarousel({ destinations, title }: DestinationsCarouselProps) {
+  const [emblaRef, emblaApi] = useEmblaCarousel(CAROUSEL_OPTIONS)
   const [canScrollPrev, setCanScrollPrev] = useState(false)
   const [canScrollNext, setCanScrollNext] = useState(false)
   const [isHovered, setIsHovered] = useState(false)
@@ -76,8 +76,8 @@ export function DestinationsCarousel({
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
-        <div ref={emblaRef} className="overflow-hidden">
-          <div className="flex gap-3">
+        <div ref={emblaRef} className="-mx-4 touch-pan-y overflow-hidden px-4 sm:mx-0 sm:px-0">
+          <div className="flex gap-3 pr-4 sm:pr-0">
             {destinations.map((destination, index) => (
               <motion.div
                 key={destination.destination}
@@ -103,7 +103,7 @@ export function DestinationsCarousel({
                 )}
 
                 {/* Gradient overlay for text readability */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+                <div className="absolute inset-0 bg-linear-to-t from-black/60 via-black/20 to-transparent" />
 
                 {/* Destination name - Apple style bold white text */}
                 <div className="absolute inset-x-0 bottom-0 p-4">

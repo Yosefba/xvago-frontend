@@ -14,12 +14,12 @@ export const ChatView = () => {
   const isEmpty = messages.length === 0
 
   return (
-    <div className="relative flex min-h-full flex-1 flex-col">
+    <div className="relative flex min-h-0 flex-1 flex-col">
       <AnimatePresence mode="wait">
         {isEmpty ? (
           <WelcomeMessage key="welcome" />
         ) : (
-          <div key="messages" className="flex flex-1 flex-col pb-[180px]">
+          <div key="messages" className="flex flex-1 flex-col">
             <MessageList messages={messages} loading={false} />
           </div>
         )}

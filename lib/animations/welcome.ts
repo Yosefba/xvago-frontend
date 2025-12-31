@@ -3,8 +3,7 @@
  * Centralized constants for smooth welcome screen animations
  */
 
-// Shared easing for consistent feel across the app
-const EASE = [0.32, 0.72, 0, 1] as [number, number, number, number]
+import { EASE, DURATION, TWEEN, STAGGER, REDUCED_MOTION } from './shared'
 
 export const WELCOME_CONFIG = {
   // Container animation (fade + slide up)
@@ -13,9 +12,7 @@ export const WELCOME_CONFIG = {
     animate: { opacity: 1, y: 0 },
     exit: { opacity: 0, y: -20 },
     transition: {
-      type: 'tween' as const,
-      duration: 0.5,
-      ease: EASE,
+      ...TWEEN.EMPHASIZED,
     },
   },
 
@@ -24,9 +21,7 @@ export const WELCOME_CONFIG = {
     initial: { opacity: 0, y: 12 },
     animate: { opacity: 1, y: 0 },
     transition: {
-      type: 'tween' as const,
-      duration: 0.4,
-      ease: EASE,
+      ...TWEEN.EMPHASIZED,
     },
   },
 
@@ -35,9 +30,7 @@ export const WELCOME_CONFIG = {
     initial: { opacity: 0, x: -8 },
     animate: { opacity: 1, x: 0 },
     transition: {
-      type: 'tween' as const,
-      duration: 0.3,
-      ease: EASE,
+      ...TWEEN.STANDARD,
     },
   },
 
@@ -45,7 +38,7 @@ export const WELCOME_CONFIG = {
   CAROUSEL_CONTAINER: {
     animate: {
       transition: {
-        staggerChildren: 0.08,
+        staggerChildren: STAGGER.DEFAULT,
         delayChildren: 0.1,
       },
     },
@@ -56,16 +49,14 @@ export const WELCOME_CONFIG = {
     initial: { opacity: 0, scale: 0.95 },
     animate: { opacity: 1, scale: 1 },
     transition: {
-      type: 'tween' as const,
-      duration: 0.4,
-      ease: EASE,
+      ...TWEEN.EMPHASIZED,
     },
   },
 
   // Exit animation (faster for responsive feel)
   EXIT: {
     type: 'tween' as const,
-    duration: 0.3,
+    duration: DURATION.STANDARD,
     ease: EASE,
   },
 
@@ -75,13 +66,10 @@ export const WELCOME_CONFIG = {
   },
 
   // Reduced motion fallback
-  REDUCED_MOTION: {
-    type: 'tween' as const,
-    duration: 0.01,
-  },
+  REDUCED_MOTION,
 } as const
 
 // Helper to get staggered delay for carousel items
 export const getCarouselItemDelay = (index: number): number => {
-  return 0.1 + index * 0.08
+  return 0.1 + index * STAGGER.DEFAULT
 }

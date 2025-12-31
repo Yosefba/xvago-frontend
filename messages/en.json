@@ -134,7 +134,7 @@
     },
     "welcome": {
       "title": "Where would you like to go?",
-      "subtitle": "I can help you find the perfect hotel for your next trip",
+      "subtitle": "Hi there! Ready to plan your next getaway?",
       "domesticTitle": "Explore {country}",
       "internationalTitle": "International Destinations"
     }

@@ -7,7 +7,6 @@ import { TopBar } from '@/components/Sidebar/TopBar'
 import { MobileSidebarDrawer } from '@/components/Sidebar/MobileSidebarDrawer'
 import MainLayoutProviders from './MainLayoutProviders'
 import AuthModalContainer from '@/components/AuthForm/AuthModalContainer'
-import { ScrollArea } from '@/components/ui/scroll-area'
 
 interface SidebarStateWrapperProps {
   children: React.ReactNode
@@ -39,7 +38,7 @@ export default function SidebarStateWrapper({
 
           {/* Content wrapper - mobile: document scroll, desktop: inner scroll */}
           <div className="md:bg-card flex min-h-0 flex-1 flex-col md:mr-2 md:mb-2 md:overflow-hidden md:rounded-sm md:border">
-            <ScrollArea className="flex-1 md:overflow-auto">{children}</ScrollArea>
+            <div className="min-h-0 flex-1">{children}</div>
           </div>
         </SidebarInset>
       </SidebarProvider>

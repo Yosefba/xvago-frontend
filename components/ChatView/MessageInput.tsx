@@ -1,18 +1,13 @@
 'use client'
 
 import { useState, useCallback, useRef, memo } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { AnimatePresence } from 'framer-motion'
 import { v4 as uuidv4 } from 'uuid'
 import { chatApi } from '../../lib/api/chat'
 import { useChat } from '../../contexts/ChatContext'
 import { useAutocomplete } from '../../hooks/useAutocomplete'
 import { useVoiceRecorder } from '../../hooks/useVoiceRecorder'
-import { useReducedMotion } from '../../hooks/use-reduced-motion'
-import { useKeyboardHeight } from '../../hooks/useKeyboardHeight'
 import { MessageStatus, Message } from '../../types/chat'
-import { MESSAGE_INPUT_CONFIG } from '../../lib/animations/messageInput'
-import { SIDEBAR_CONFIG } from '../../lib/animations/sidebar'
-import { useSidebar } from '../ui/sidebar'
 import { RecordingView } from './RecordingView'
 import { TextInputView } from './TextInputView'
 import { AutocompleteSuggestions } from './AutocompleteSuggestions'
@@ -20,11 +15,7 @@ import { AutocompleteSuggestions } from './AutocompleteSuggestions'
 export const MessageInput: React.FC = memo(() => {
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
-  const [isFocused, setIsFocused] = useState(false)
   const abortControllerRef = useRef<AbortController | null>(null)
-  const prefersReducedMotion = useReducedMotion()
-  const { isKeyboardOpen } = useKeyboardHeight()
-  const { state: sidebarState, isMobile } = useSidebar()
 
   const {
     chatId,
@@ -36,10 +27,6 @@ export const MessageInput: React.FC = memo(() => {
     createAndSelectNewChat,
   } = useChat()
 
-  // Use chatId for position instead of messages.length to prevent flickering during chat switches
-  // When messages are cleared during navigation, the input should stay positioned based on URL state
-  const isInChatContext = Boolean(chatId)
-
   const { suggestions, clearSuggestions } = useAutocomplete(text)
 
   const {
@@ -50,23 +37,6 @@ export const MessageInput: React.FC = memo(() => {
     recordingDuration,
     error: recordingError,
   } = useVoiceRecorder()
-
-  // Use keyboard detection for mobile, falling back to focus state
-  const shouldShowAtBottom = isInChatContext || (isMobile && (isKeyboardOpen || isFocused))
-  const targetY = shouldShowAtBottom ? '0vh' : '-16vh'
-
-  // Use faster keyboard animation when triggered by keyboard open on mobile
-  const transition = prefersReducedMotion
-    ? MESSAGE_INPUT_CONFIG.REDUCED_MOTION
-    : isMobile && isKeyboardOpen
-      ? MESSAGE_INPUT_CONFIG.KEYBOARD
-      : MESSAGE_INPUT_CONFIG.CONTAINER
-  // On desktop, offset left to account for sidebar width
-  const targetLeft = isMobile
-    ? '0px'
-    : sidebarState === 'expanded'
-      ? SIDEBAR_CONFIG.EXPANDED_WIDTH
-      : SIDEBAR_CONFIG.COLLAPSED_WIDTH
 
   const handlePause = useCallback(async () => {
     if (!chatId || !abortControllerRef.current) return
@@ -337,28 +307,16 @@ export const MessageInput: React.FC = memo(() => {
   }, [recordingState, stopRecording, startRecording, handleVoiceSend])
 
   return (
-    <motion.div
-      className="pointer-events-none fixed right-0 bottom-0 z-30 flex justify-center px-3 sm:px-4 md:px-6"
-      style={{
-        paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 16px)',
-        left: targetLeft,
-        // Use CSS transition for left to sync with sidebar's CSS animation
-        transition: prefersReducedMotion
-          ? 'none'
-          : `left ${SIDEBAR_CONFIG.CSS_DURATION} ${SIDEBAR_CONFIG.CSS_EASING}`,
-      }}
-      initial={false}
-      animate={{ y: targetY }}
-      transition={transition}
+    <div
+      className="flex w-full justify-center px-3 pb-4 sm:px-4 md:px-6"
+      style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 16px)' }}
     >
-      <div className="bg-card supports-[backdrop-filter]:bg-card/90 pointer-events-auto relative flex w-full max-w-[760px] flex-col overflow-hidden rounded-3xl border shadow-lg backdrop-blur-sm">
+      <div className="bg-card supports-[backdrop-filter]:bg-card/90 relative flex w-full max-w-[760px] flex-col overflow-hidden rounded-3xl border shadow-lg backdrop-blur-sm">
         <TextInputView
           text={text}
           sending={sending}
           onTextChange={setText}
           onKeyDown={handleKeyDown}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
         />
 
         <AnimatePresence mode="wait">
@@ -383,7 +341,7 @@ export const MessageInput: React.FC = memo(() => {
           )}
         </AnimatePresence>
       </div>
-    </motion.div>
+    </div>
   )
 })
 

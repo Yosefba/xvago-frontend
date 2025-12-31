@@ -3,40 +3,26 @@
  * Centralized constants for smooth, unified sidebar animations
  */
 
+import { TWEEN, SPRING, CSS, REDUCED_MOTION } from './shared'
+
 export const SIDEBAR_CONFIG = {
   // Dimensions
   EXPANDED_WIDTH: '16rem', // 256px
   COLLAPSED_WIDTH: '3.25rem', // 48px
 
   // Smooth tween animation with custom easing for silky transitions
-  SPRING: {
-    type: 'tween' as const,
-    duration: 0.3,
-    ease: [0.32, 0.72, 0, 1] as [number, number, number, number], // Custom cubic-bezier for smooth, natural feel
-  },
+  SPRING: TWEEN.STANDARD,
 
   // Shared config for child content animations (text, icons, etc.)
-  CONTENT: {
-    type: 'tween' as const,
-    duration: 0.3,
-    ease: [0.32, 0.72, 0, 1] as [number, number, number, number],
-  },
+  CONTENT: TWEEN.STANDARD,
 
   // Alternative spring animation (more bouncy)
-  SPRING_BOUNCY: {
-    type: 'spring' as const,
-    stiffness: 280,
-    damping: 30,
-    mass: 0.8,
-  },
+  SPRING_BOUNCY: SPRING.BOUNCY,
 
   // CSS easing fallback
-  CSS_EASING: 'cubic-bezier(0.32, 0.72, 0, 1)',
-  CSS_DURATION: '300ms',
+  CSS_EASING: CSS.EASING,
+  CSS_DURATION: CSS.DURATION_STANDARD,
 
   // Accessibility: near-instant for reduced motion preference
-  REDUCED_MOTION: {
-    type: 'tween' as const,
-    duration: 0.01,
-  },
+  REDUCED_MOTION,
 } as const
