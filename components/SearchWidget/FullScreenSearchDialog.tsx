@@ -89,17 +89,17 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
     }
   }, [selectedDestination, setInputValue])
 
-  // Auto-open destination overlay when dialog opens without a destination
-  useEffect(() => {
-    if (!open) {
-      setDestinationOverlayOpen(false)
-      return
-    }
-    if (!selectedDestination) {
-      setDestinationOverlayOpen(true)
-      setTimeout(() => destinationInputRef.current?.focus(), 120)
-    }
-  }, [open, selectedDestination])
+  // Handle auto-opening destination overlay when dialog opens without a destination
+  const handleOpenAutoFocus = useCallback(
+    (e: Event) => {
+      if (!selectedDestination) {
+        e.preventDefault()
+        setDestinationOverlayOpen(true)
+        setTimeout(() => destinationInputRef.current?.focus(), 120)
+      }
+    },
+    [selectedDestination]
+  )
 
   // Focus active panel after step changes (helps "auto-open" feeling on mobile)
   useEffect(() => {
@@ -207,7 +207,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={isOpen => !isOpen && handleClose()}>
-      <SlideUpDialogContent className="p-0">
+      <SlideUpDialogContent className="p-0" onOpenAutoFocus={handleOpenAutoFocus}>
         {/* Header */}
         <div className="sticky top-0 z-1100 border-b">
           <div className="flex items-center justify-between p-4 px-6">
