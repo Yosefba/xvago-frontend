@@ -23,6 +23,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const hotel = await getHotelPage({
     hid: Number(hotelId),
     guests: [{ adults: 2, children: [] }],
+    locale,
   })
 
   if (!hotel) {
@@ -108,6 +109,7 @@ export default async function HotelPageRoute({ params, searchParams }: PageProps
     checkin: checkIn,
     checkout: checkOut,
     guests,
+    locale,
   })
 
   if (!hotelData) {

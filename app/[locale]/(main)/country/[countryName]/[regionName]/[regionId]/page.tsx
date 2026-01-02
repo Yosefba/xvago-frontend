@@ -46,14 +46,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
  * Example: /en/country/Greece/Crete/12345?checkIn=2025-01-15&checkOut=2025-01-20&guests=2
  */
 export default async function RegionSearchPage({ params, searchParams }: PageProps) {
-  const { regionName, regionId } = await params
+  const { locale, regionName, regionId } = await params
   const awaitedSearchParams = await searchParams
 
   // Parse search params using shared helper (DRY - same logic as client)
   const searchCriteria = parseSearchParams(awaitedSearchParams, regionId, regionName)
 
   // Fetch initial hotel results on the server for SEO
-  const initialData = await searchHotels(searchCriteria)
+  const initialData = await searchHotels(searchCriteria, locale)
 
   // Return client component with server-fetched data
   return (

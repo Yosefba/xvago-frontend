@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useLocale } from 'next-intl'
 import { HotelPageDto, getHotelPage } from '@/lib/api/hotels'
 import { RoomOccupancyConfig } from '@/lib/api/bookings'
 
@@ -24,6 +25,7 @@ export const useHotelData = ({
   checkOut,
   guests,
 }: UseHotelDataParams): UseHotelDataReturn => {
+  const locale = useLocale()
   const [hotelData, setHotelData] = useState<HotelPageDto | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -35,7 +37,7 @@ export const useHotelData = ({
 
       try {
         const hid = Number(hotelId)
-        const hotel = await getHotelPage({ hid, guests })
+        const hotel = await getHotelPage({ hid, guests, locale })
         setHotelData(hotel)
       } catch (err) {
         const errorMessage = err instanceof Error ? err.message : 'Failed to load hotel details'
@@ -47,7 +49,7 @@ export const useHotelData = ({
     }
 
     fetchHotelData()
-  }, [hotelId, checkIn, checkOut, guests])
+  }, [hotelId, checkIn, checkOut, guests, locale])
 
   return { hotelData, isLoading, error }
 }

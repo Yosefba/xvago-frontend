@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { useMemo, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { useLocale } from 'next-intl'
 import { fetchAvailableFilters, getHotelsPage, searchHotels } from '@/lib/search/api'
 import { parseSearchParams } from '@/lib/search/params'
 import { AvailableFilters, SearchResultDto } from '@/lib/api/hotels'
@@ -24,6 +25,7 @@ export function useInfiniteHotelSearch({
   regionName,
   initialData,
 }: UseInfiniteHotelSearchArgs) {
+  const locale = useLocale()
   const searchParams = useSearchParams()
   const criteria = useMemo(
     () => parseSearchParams(searchParams, regionId, regionName),
@@ -64,13 +66,13 @@ export function useInfiniteHotelSearch({
 
         if (existingSearchId && hasFilters) {
           // Fast path: just apply filters to existing search
-          const result = await getHotelsPage(existingSearchId, 1, filters)
+          const result = await getHotelsPage(existingSearchId, 1, filters, locale)
           // Update pageParams with the existing searchId for subsequent pages
           return { ...result, searchId: existingSearchId }
         }
 
         // No existing searchId or no filters - do full search
-        const result = await searchHotels(criteria)
+        const result = await searchHotels(criteria, locale)
         searchIdRef.current = result.searchId
         return result
       }
@@ -80,7 +82,7 @@ export function useInfiniteHotelSearch({
         throw new Error('Missing search id for pagination')
       }
 
-      return getHotelsPage(pageParam.searchId, pageParam.page, filters)
+      return getHotelsPage(pageParam.searchId, pageParam.page, filters, locale)
     },
     getNextPageParam: lastPage => {
       // Update our ref with the latest searchId

@@ -200,8 +200,15 @@ export interface ProcessedMetapolicies {
 /**
  * Start a hotel search and return the search ID
  */
-export async function startHotelsSearch(request: ChatSearchRequest): Promise<string> {
-  const { data } = await http.post<SearchStatus>('/hotels/chat-search', request)
+export async function startHotelsSearch(
+  request: ChatSearchRequest,
+  locale?: string
+): Promise<string> {
+  const { data } = await http.post<SearchStatus>(
+    '/hotels/chat-search',
+    request,
+    locale ? { headers: { 'Accept-Language': locale } } : undefined
+  )
   return data.searchId
 }
 
@@ -245,14 +252,19 @@ export async function getSearchPage(
   searchId: string,
   page: number = 1,
   pageSize: number = 20,
-  filters?: HotelFilters
+  filters?: HotelFilters,
+  locale?: string
 ): Promise<SearchResultDto> {
-  const { data } = await http.post<SearchResultDto>('/hotels/chat-search/results', {
-    searchId,
-    page,
-    pageSize,
-    filters,
-  })
+  const { data } = await http.post<SearchResultDto>(
+    '/hotels/chat-search/results',
+    {
+      searchId,
+      page,
+      pageSize,
+      filters,
+    },
+    locale ? { headers: { 'Accept-Language': locale } } : undefined
+  )
   return data
 }
 
@@ -270,10 +282,13 @@ export async function getAvailableFilters(searchId: string): Promise<AvailableFi
  * Main search function that handles the full flow
  * Starts search, waits for completion, and returns first page of results
  */
-export async function hotelsSearch(request: ChatSearchRequest): Promise<SearchResultDto> {
-  const searchId = await startHotelsSearch(request)
+export async function hotelsSearch(
+  request: ChatSearchRequest,
+  locale?: string
+): Promise<SearchResultDto> {
+  const searchId = await startHotelsSearch(request, locale)
   await waitForSearchCompletion(searchId)
-  return await getSearchPage(searchId, 1, 20)
+  return await getSearchPage(searchId, 1, 20, undefined, locale)
 }
 
 /**
@@ -284,8 +299,14 @@ export async function getHotelPage(args: {
   checkin?: string
   checkout?: string
   guests: RoomOccupancyConfig
+  locale?: string
 }): Promise<HotelPageDto> {
-  const { data } = await http.post<HotelPageDto>('/hotels/hotel-page', args)
+  const { locale, ...body } = args
+  const { data } = await http.post<HotelPageDto>(
+    '/hotels/hotel-page',
+    body,
+    locale ? { headers: { 'Accept-Language': locale } } : undefined
+  )
   return data
 }
 
@@ -357,7 +378,13 @@ export async function getRoomAvailability(args: {
   checkout: string
   guests: RoomOccupancyConfig
   searchId?: string
+  locale?: string
 }): Promise<RoomAvailabilityDto> {
-  const { data } = await http.post<RoomAvailabilityDto>('/hotels/hotel-rooms', args)
+  const { locale, ...body } = args
+  const { data } = await http.post<RoomAvailabilityDto>(
+    '/hotels/hotel-rooms',
+    body,
+    locale ? { headers: { 'Accept-Language': locale } } : undefined
+  )
   return data
 }

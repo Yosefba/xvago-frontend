@@ -3,6 +3,7 @@
  */
 
 import { useQuery } from '@tanstack/react-query'
+import { useLocale } from 'next-intl'
 import { getHotelPage, HotelPageDto } from '@/lib/api/hotels'
 import type { RoomOccupancyConfig } from '@/types/general'
 import { DEFAULT_OCCUPANCY } from '@/lib/search/occupancy'
@@ -24,6 +25,7 @@ export function useHotelPage({
   initialData,
   enabled = true,
 }: UseHotelPageArgs) {
+  const locale = useLocale()
   const guestsConfig = guests ?? DEFAULT_OCCUPANCY
 
   return useQuery({
@@ -34,6 +36,7 @@ export function useHotelPage({
         checkin: checkIn,
         checkout: checkOut,
         guests: guestsConfig,
+        locale,
       }),
     initialData,
     enabled: enabled && !Number.isNaN(hotelId) && hotelId > 0,

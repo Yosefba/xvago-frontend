@@ -3,6 +3,7 @@
  */
 
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useLocale } from 'next-intl'
 import {
   getRoomAvailability,
   parseRoomAvailabilityError,
@@ -32,6 +33,7 @@ export function useRoomAvailability({
   enabled = true,
 }: UseRoomAvailabilityArgs) {
   const queryClient = useQueryClient()
+  const locale = useLocale()
   const guestsConfig = guests ?? DEFAULT_OCCUPANCY
 
   const queryKey = ['room-availability', hotelId, checkIn, checkOut, guestsConfig, searchId]
@@ -46,6 +48,7 @@ export function useRoomAvailability({
           checkout: checkOut,
           guests: guestsConfig,
           searchId,
+          locale,
         })
       } catch (error) {
         throw parseRoomAvailabilityError(error)

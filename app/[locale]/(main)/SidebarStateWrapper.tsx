@@ -38,7 +38,7 @@ export default function SidebarStateWrapper({
 
           {/* Content wrapper - mobile: document scroll, desktop: inner scroll */}
           <div className="md:bg-card flex min-h-0 flex-1 flex-col md:mr-2 md:mb-2 md:overflow-hidden md:rounded-sm md:border">
-            <div className="min-h-0 flex-1">{children}</div>
+            <div className="min-h-0 flex-1 md:overflow-auto">{children}</div>
           </div>
         </SidebarInset>
       </SidebarProvider>
