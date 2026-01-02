@@ -79,10 +79,12 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
           </div>
           {onClearRecentSearches && (
             <Button
+              type="button"
               variant="ghost"
               size="icon"
               className="hover:text-destructive h-6 w-6"
               onClick={onClearRecentSearches}
+              aria-label="Clear recent searches"
             >
               <X size={16} />
             </Button>
