@@ -16,17 +16,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 All routes are locale-prefixed: `/[locale]/...`
 
+**Layout Architecture:**
+- Single root layout at `app/[locale]/layout.tsx` with html/body tags, fonts, metadata, and i18n
+- Edge Runtime configured at the root locale layout level
 - `(main)` route group: Main app layout with sidebar, search, chat, and favorites providers
 - `booking` route group: Minimal layout for booking confirmation (no sidebar/providers)
 
 Key routes:
 
-- `/` - Home page
-- `/country/[countryName]/[regionName]/[regionId]` - Region search results
-- `/hotels/[hotelId]` - Hotel detail page (slug format: `hotel-name-{id}`)
-- `/hotels/[hotelId]/payment` - Payment page
-- `/chats/[chatId]` - Chat interface
-- `/my-bookings`, `/my-favorites` - Protected user routes
+- `/[locale]` - Home page
+- `/[locale]/country/[countryName]/[regionName]/[regionId]` - Region search results
+- `/[locale]/hotels/[hotelId]` - Hotel detail page (slug format: `hotel-name-{id}`)
+- `/[locale]/hotels/[hotelId]/payment` - Payment page
+- `/[locale]/chats/[chatId]` - Chat interface
+- `/[locale]/my-bookings`, `/[locale]/my-favorites` - Protected user routes
 
 ### Provider Architecture
 
@@ -69,7 +72,8 @@ Uses `HttpError` class with status codes and parsed error data.
 
 - Use `@/*` path alias (maps to project root)
 - Import navigation from `i18n/routing.ts` (Link, useRouter, etc.)
-- Edge runtime enabled at locale layout level
+- Edge Runtime configured at `app/[locale]/layout.tsx` for Cloudflare Pages compatibility
+- Single root layout pattern: all routes inherit locale, fonts, and i18n from `app/[locale]/layout.tsx`
 - Hotel URLs use slugified names with ID suffix: `hotel-name-{hotelId}`
 
 ## Environment Variables

@@ -126,7 +126,7 @@ export function PopularDestinationsCarousel({
         </div>
 
         {/* Desktop-only nav buttons */}
-        <div className="hidden md:flex items-center gap-1">
+        <div className="hidden items-center gap-1 md:flex">
           <Button
             type="button"
             variant="ghost"
@@ -168,7 +168,7 @@ export function PopularDestinationsCarousel({
             {items.map((destination, index) => (
               <motion.div
                 key={destination.key}
-                className="relative h-[112px] w-[172px] shrink-0 overflow-hidden rounded-2xl sm:h-[160px] sm:w-[240px]"
+                className="relative aspect-[4/5] w-[50vw] min-w-[180px] max-w-[240px] shrink-0 overflow-hidden rounded-2xl sm:w-[32vw] sm:max-w-[320px] lg:w-[22vw]"
                 initial={WELCOME_CONFIG.CAROUSEL_ITEM.initial}
                 animate={WELCOME_CONFIG.CAROUSEL_ITEM.animate}
                 transition={{
@@ -203,11 +203,9 @@ export function PopularDestinationsCarousel({
 
         {/* Hover affordance on desktop (kept subtle) */}
         {isHovered && (canScrollPrev || canScrollNext) ? (
-          <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-10 bg-gradient-to-l from-background/35 to-transparent md:block" />
+          <div className="from-background/35 pointer-events-none absolute inset-y-0 right-0 hidden w-10 bg-gradient-to-l to-transparent md:block" />
         ) : null}
       </div>
     </motion.div>
   )
 }
-
-
