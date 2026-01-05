@@ -2,6 +2,7 @@
 
 import React, { useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -10,6 +11,7 @@ import { useBookingStatus } from '../../../../hooks/useBookingStatus'
 import { BookingStatusDisplay } from '../../../../components/BookingStatus/BookingStatusDisplay'
 
 export default function BookingConfirmationPage() {
+  const t = useTranslations('pages.bookingConfirmation')
   const params = useParams()
   const router = useRouter()
   const bookingReference = params.bookingReference as string
@@ -35,13 +37,13 @@ export default function BookingConfirmationPage() {
       <div className="w-full max-w-2xl">
         <Card className="bg-card text-card-foreground border shadow-sm">
           <CardHeader className="space-y-3 text-center">
-            <CardTitle className="text-xl font-semibold tracking-tight">Booking Status</CardTitle>
+            <CardTitle className="text-xl font-semibold tracking-tight">{t('title')}</CardTitle>
             <Badge
               variant="outline"
               className="mx-auto flex items-center gap-2 rounded-full px-3 py-1 text-sm"
             >
               <span className="text-muted-foreground text-[11px] tracking-[0.08em] uppercase">
-                Reference
+                {t('reference')}
               </span>
               <span className="text-foreground font-mono text-sm font-semibold">
                 {bookingReference}
@@ -52,7 +54,7 @@ export default function BookingConfirmationPage() {
           <CardContent className="mt-2 space-y-6">
             {error ? (
               <Alert variant="destructive" className="text-left">
-                <AlertTitle className="font-semibold">Unable to Load Status</AlertTitle>
+                <AlertTitle className="font-semibold">{t('unableToLoadStatus')}</AlertTitle>
                 <AlertDescription className="text-sm leading-relaxed">{error}</AlertDescription>
               </Alert>
             ) : loading && !bookingStatus ? (
@@ -74,7 +76,7 @@ export default function BookingConfirmationPage() {
                       onClick={() => router.push('/')}
                       variant={bookingStatus.status === 'confirmed' ? 'default' : 'outline'}
                     >
-                      {bookingStatus.status === 'confirmed' ? 'Return to Home' : 'Back to Search'}
+                      {bookingStatus.status === 'confirmed' ? t('returnToHome') : t('backToSearch')}
                     </Button>
                   </div>
                 )}

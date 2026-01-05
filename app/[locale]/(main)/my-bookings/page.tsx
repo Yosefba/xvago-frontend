@@ -2,11 +2,13 @@
 
 import { motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
+import { useTranslations } from 'next-intl'
 
 import { BookingsList } from '../../../../components/Bookings/BookingsList'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 
 export default function MyBookingsPage() {
+  const t = useTranslations('pages.myBookings')
   const { isLoading, isAuthenticated } = useRequireAuth()
   const [isLoaded, setIsLoaded] = useState(false)
 
@@ -34,10 +36,10 @@ export default function MyBookingsPage() {
           >
             <div className="mb-6">
               <h1 className="text-foreground mb-1 text-[1.75rem] leading-tight font-bold md:text-[2rem]">
-                My Bookings
+                {t('title')}
               </h1>
               <p className="text-muted-foreground text-[0.9375rem]">
-                Manage your hotel reservations
+                {t('subtitle')}
               </p>
             </div>
           </motion.div>

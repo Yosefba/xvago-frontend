@@ -2,6 +2,7 @@
 
 import { Suspense } from 'react'
 import { useParams, useSearchParams, useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import { AlertTriangle, Loader2 } from 'lucide-react'
 import { useBooking } from '@/hooks/useBooking'
 import { PaymentForm } from '@/components/PaymentForm'
@@ -15,6 +16,7 @@ import { PaymentForm } from '@/components/PaymentForm'
  * No need for SearchContext - payment page is fully shareable via URL.
  */
 function PaymentPageContent() {
+  const t = useTranslations('pages.payment.missingRate')
   const params = useParams()
   const searchParams = useSearchParams()
   const router = useRouter()
@@ -43,9 +45,9 @@ function PaymentPageContent() {
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-amber-500/10 text-amber-500">
               <AlertTriangle className="h-7 w-7" aria-hidden="true" />
             </div>
-            <h2 className="text-xl font-semibold">Missing Rate Information</h2>
+            <h2 className="text-xl font-semibold">{t('title')}</h2>
             <p className="text-muted-foreground mt-2 text-sm">
-              Unable to process payment. Please return to the hotel page and try again.
+              {t('description')}
             </p>
           </div>
         </div>

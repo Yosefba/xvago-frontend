@@ -438,10 +438,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                   transition={{ duration: 0.2, ease: 'easeOut' }}
                   className="fixed inset-0 z-[1200]"
                 >
-                  <div
-                    className="absolute inset-0 bg-black/25"
-                    onClick={closeDestinationOverlay}
-                  />
+                  <div className="absolute inset-0 bg-black/25" onClick={closeDestinationOverlay} />
                   <motion.div
                     layoutId={`destination-card-${sharedId}`}
                     className="bg-background absolute inset-0 flex min-h-0 flex-col"
@@ -456,7 +453,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                     <div className="bg-background/80 sticky top-0 z-10 border-b px-4 pt-4 pb-3 backdrop-blur-sm">
                       <motion.div
                         layoutId={`destination-searchbox-${sharedId}`}
-                        className="border-border bg-card flex h-14 items-center rounded-2xl border px-3"
+                        className="border-border bg-card relative flex h-14 items-center rounded-2xl border"
                         transition={{
                           layout: {
                             type: 'tween',
@@ -465,19 +462,19 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                           },
                         }}
                       >
-                        {/* Back button - always visible */}
+                        {/* Back button - absolutely positioned */}
                         <Button
                           type="button"
                           variant="ghost"
                           size="icon"
                           aria-label="Back"
                           onClick={closeDestinationOverlay}
-                          className="me-2 h-10 w-10 shrink-0 rounded-xl"
+                          className="absolute left-1 z-10 h-10 w-10 shrink-0 rounded-xl"
                         >
                           <ChevronLeft className="h-5 w-5" />
                         </Button>
 
-                        {/* Input takes remaining space */}
+                        {/* Input takes full width with padding for adornments */}
                         <Input
                           ref={destinationInputRef}
                           placeholder={t('destinationPlaceholder')}
@@ -490,10 +487,10 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                             }
                           }}
                           autoComplete="off"
-                          className="h-11 flex-1 border-0 bg-transparent p-0 text-base font-semibold focus-visible:ring-0 focus-visible:ring-offset-0"
+                          className="h-full w-full rounded-2xl border-0 bg-transparent ps-14 pe-14 text-base font-semibold focus-visible:ring-0 focus-visible:ring-offset-0"
                         />
 
-                        {/* Clear button - conditional */}
+                        {/* Clear button - absolutely positioned, conditional */}
                         {(inputValue.length > 0 || selectedDestination) && (
                           <Button
                             type="button"
@@ -501,7 +498,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                             size="icon"
                             aria-label="Clear destination"
                             onClick={handleClearDestination}
-                            className="ms-2 h-10 w-10 shrink-0 rounded-xl"
+                            className="absolute right-1 z-10 h-10 w-10 shrink-0 rounded-xl"
                           >
                             <X className="h-4 w-4" />
                           </Button>

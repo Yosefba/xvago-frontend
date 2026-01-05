@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { getTranslations } from 'next-intl/server'
 import { parseSearchParams } from '@/lib/search/params'
 import { searchHotels } from '@/lib/search/api'
 import SearchClient from './search-client'
@@ -10,25 +11,27 @@ type PageProps = {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { locale, countryName, regionName, regionId } = await params
+  const t = await getTranslations({ locale, namespace: 'pages.regionSearch' })
 
   const decodedRegion = decodeURIComponent(regionName).replace(/-/g, ' ')
   const decodedCountry = decodeURIComponent(countryName).replace(/-/g, ' ')
 
-  const title = `Hotels in ${decodedRegion}, ${decodedCountry}`
-  const description = `Find and book the best hotels in ${decodedRegion}, ${decodedCountry}. Compare prices and amenities with Xvago AI travel assistant.`
+  const title = t('titleTemplate', { region: decodedRegion, country: decodedCountry })
+  const description = t('descriptionTemplate', { region: decodedRegion, country: decodedCountry })
+  const ogSuffix = t('openGraphSuffix')
 
   return {
     title,
     description,
     openGraph: {
-      title: `${title} | Xvago`,
+      title: `${title} ${ogSuffix}`,
       description,
       type: 'website',
       locale,
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${title} | Xvago`,
+      title: `${title} ${ogSuffix}`,
       description,
     },
     alternates: {

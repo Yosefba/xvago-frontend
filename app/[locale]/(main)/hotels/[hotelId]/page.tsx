@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
+import { getTranslations } from 'next-intl/server'
 import HotelPage from '@/components/HotelPage/HotelPage'
 import { HotelJsonLd, BreadcrumbJsonLd } from '@/components/SEO'
 import { getHotelPage } from '@/lib/api/hotels'
@@ -15,9 +16,10 @@ type PageProps = {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { locale, hotelId: hotelSlug } = await params
   const { id: hotelId } = parseHotelSlug(hotelSlug)
+  const t = await getTranslations({ locale, namespace: 'pages.hotelDetail' })
 
   if (!hotelId) {
-    return { title: 'Hotel Not Found' }
+    return { title: t('hotelNotFound') }
   }
 
   const hotel = await getHotelPage({
@@ -27,21 +29,26 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   })
 
   if (!hotel) {
-    return { title: 'Hotel Not Found' }
+    return { title: t('hotelNotFound') }
   }
 
-  const title = hotel.name ?? 'Hotel'
+  const title = hotel.name ?? t('breadcrumb.hotelFallback')
   const description =
     hotel.description?.[0]?.paragraphs?.[0]?.slice(0, 160) ??
-    `Book ${hotel.name} in ${hotel.address}. ${hotel.starRating}-star hotel.`
+    t('descriptionTemplate', {
+      name: hotel.name ?? t('breadcrumb.hotelFallback'),
+      address: hotel.address ?? '',
+      stars: hotel.starRating ?? 0,
+    })
   const image = hotel.images?.[0] ?? '/assets/cover.png'
   const canonicalSlug = buildHotelSlug(hotel.name ?? '', hotelId)
+  const ogSuffix = t('openGraphSuffix')
 
   return {
     title,
     description,
     openGraph: {
-      title: `${title} | Book on Xvago`,
+      title: `${title} ${ogSuffix}`,
       description,
       type: 'website',
       locale,
@@ -49,7 +56,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${title} | Book on Xvago`,
+      title: `${title} ${ogSuffix}`,
       description,
       images: [image],
     },
@@ -103,6 +110,9 @@ export default async function HotelPageRoute({ params, searchParams }: PageProps
   const checkIn = formatDate(range.checkIn)
   const checkOut = formatDate(range.checkOut)
 
+  // Get translations for breadcrumbs
+  const tBreadcrumb = await getTranslations({ locale, namespace: 'pages.hotelDetail.breadcrumb' })
+
   // Fetch hotel data on server
   const hotelData = await getHotelPage({
     hid: numericHotelId,
@@ -142,8 +152,8 @@ export default async function HotelPageRoute({ params, searchParams }: PageProps
       <HotelJsonLd hotel={hotelData} locale={locale} url={hotelUrl} />
       <BreadcrumbJsonLd
         items={[
-          { name: 'Home', url: `${BASE_URL}/${locale}` },
-          { name: hotelData.name ?? 'Hotel', url: hotelUrl },
+          { name: tBreadcrumb('home'), url: `${BASE_URL}/${locale}` },
+          { name: hotelData.name ?? tBreadcrumb('hotelFallback'), url: hotelUrl },
         ]}
       />
       <HotelPage
