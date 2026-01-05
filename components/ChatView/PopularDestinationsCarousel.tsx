@@ -6,9 +6,11 @@ import useEmblaCarousel from 'embla-carousel-react'
 import type { EmblaOptionsType } from 'embla-carousel'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { useLocale } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { WELCOME_CONFIG, getCarouselItemDelay } from '@/lib/animations/welcome'
+import { getDirection } from '@/i18n/config'
 import type { Destination } from '@/hooks/usePopularDestinations'
 
 type Group = 'domestic' | 'international'
@@ -25,19 +27,27 @@ interface PopularDestinationsCarouselProps {
   internationalTitle: string
 }
 
-const CAROUSEL_OPTIONS: EmblaOptionsType = {
-  loop: false,
-  align: 'start',
-  skipSnaps: false,
-  dragFree: true,
-}
-
 export function PopularDestinationsCarousel({
   domesticDestinations,
   internationalDestinations,
   domesticTitle,
   internationalTitle,
 }: PopularDestinationsCarouselProps) {
+  const locale = useLocale()
+  const direction = getDirection(locale)
+  const isRtl = direction === 'rtl'
+
+  const carouselOptions: EmblaOptionsType = useMemo(
+    () => ({
+      loop: false,
+      align: 'start',
+      skipSnaps: false,
+      dragFree: true,
+      direction,
+    }),
+    [direction]
+  )
+
   const items = useMemo<Item[]>(() => {
     const domestic = domesticDestinations.map(d => ({
       ...d,
@@ -54,7 +64,7 @@ export function PopularDestinationsCarousel({
 
   const domesticCount = domesticDestinations.length
 
-  const [emblaRef, emblaApi] = useEmblaCarousel(CAROUSEL_OPTIONS)
+  const [emblaRef, emblaApi] = useEmblaCarousel(carouselOptions)
   const [canScrollPrev, setCanScrollPrev] = useState(false)
   const [canScrollNext, setCanScrollNext] = useState(false)
   const [isHovered, setIsHovered] = useState(false)
@@ -139,7 +149,11 @@ export function PopularDestinationsCarousel({
               !canScrollPrev && 'opacity-40'
             )}
           >
-            <ChevronLeft className="h-5 w-5" />
+            {isRtl ? (
+              <ChevronRight className="h-5 w-5" />
+            ) : (
+              <ChevronLeft className="h-5 w-5" />
+            )}
           </Button>
           <Button
             type="button"
@@ -153,7 +167,11 @@ export function PopularDestinationsCarousel({
               !canScrollNext && 'opacity-40'
             )}
           >
-            <ChevronRight className="h-5 w-5" />
+            {isRtl ? (
+              <ChevronLeft className="h-5 w-5" />
+            ) : (
+              <ChevronRight className="h-5 w-5" />
+            )}
           </Button>
         </div>
       </div>
@@ -203,7 +221,14 @@ export function PopularDestinationsCarousel({
 
         {/* Hover affordance on desktop (kept subtle) */}
         {isHovered && (canScrollPrev || canScrollNext) ? (
-          <div className="from-background/35 pointer-events-none absolute inset-y-0 right-0 hidden w-10 bg-gradient-to-l to-transparent md:block" />
+          <div
+            className={cn(
+              'from-background/35 pointer-events-none absolute inset-y-0 hidden w-10 to-transparent md:block',
+              isRtl
+                ? 'left-0 bg-gradient-to-r'
+                : 'right-0 bg-gradient-to-l'
+            )}
+          />
         ) : null}
       </div>
     </motion.div>

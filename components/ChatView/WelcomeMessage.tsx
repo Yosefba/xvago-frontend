@@ -24,10 +24,7 @@ export function WelcomeMessage() {
       <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center">
         <div className="w-full">
           {isLoading ? (
-            <div className="space-y-3">
-              <div className="bg-muted/50 h-4 w-40 animate-pulse rounded" />
-              <DestinationsCarouselSkeleton />
-            </div>
+            <DestinationsCarouselSkeleton />
           ) : (
             <PopularDestinationsCarousel
               domesticDestinations={domesticDestinations}

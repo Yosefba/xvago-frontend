@@ -1,5 +1,6 @@
 'use client'
 
+import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useLocale } from 'next-intl'
 import {
@@ -7,6 +8,7 @@ import {
   type Destination,
   type PopularDestinationsResponse,
 } from '@/lib/api/destinations'
+import { getLocalizedCountryName } from '@/i18n/config'
 
 // Re-export types for consumers
 export type { Destination, PopularDestinationsResponse }
@@ -16,6 +18,7 @@ export type { Destination, PopularDestinationsResponse }
  *
  * Features:
  * - Automatic locale detection from next-intl
+ * - Localized country names using Intl.DisplayNames
  * - 1-hour cache (API caches aggressively on backend)
  * - Handles loading and error states
  *
@@ -33,9 +36,15 @@ export function usePopularDestinations() {
     retryDelay: attemptIndex => Math.min(1000 * 2 ** attemptIndex, 10000),
   })
 
+  // Convert ISO country code to localized country name
+  const localizedCountry = useMemo(
+    () => getLocalizedCountryName(query.data?.country, locale),
+    [query.data?.country, locale]
+  )
+
   return {
     data: query.data ?? null,
-    country: query.data?.country ?? null,
+    country: localizedCountry,
     domesticDestinations: query.data?.domesticDestinations ?? [],
     internationalDestinations: query.data?.internationalDestinations ?? [],
     isLoading: query.isLoading,
