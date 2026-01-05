@@ -80,22 +80,36 @@ export const VirtualHotelList = memo(function VirtualHotelList({
       return
     }
 
-    // Priority 2: On desktop, find ScrollArea viewport
+    // Priority 2: On desktop, find scroll container
     if (!isMobile && listRef.current) {
-      // Look for Radix ScrollArea viewport by traversing up
+      // Look for scroll container by traversing up
       let element: HTMLElement | null = listRef.current
       while (element) {
+        // First, check for native scroll container (new approach)
+        const scrollContainer = element.querySelector('[data-scroll-container]') as HTMLElement
+        if (scrollContainer) {
+          setContainerElement(scrollContainer)
+          return
+        }
+        // Check if current element is inside a scroll container
+        const parentScrollContainer = element.closest('[data-scroll-container]') as HTMLElement
+        if (parentScrollContainer) {
+          setContainerElement(parentScrollContainer)
+          return
+        }
+
+        // Fallback: Look for legacy Radix ScrollArea viewport
         const viewport = element.querySelector('[data-radix-scroll-area-viewport]') as HTMLElement
         if (viewport) {
           setContainerElement(viewport)
           return
         }
-        // Also check if current element is inside a viewport
         const parentViewport = element.closest('[data-radix-scroll-area-viewport]') as HTMLElement
         if (parentViewport) {
           setContainerElement(parentViewport)
           return
         }
+
         element = element.parentElement
       }
     }

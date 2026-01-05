@@ -18,9 +18,11 @@ import { cn } from '@/lib/utils'
 interface TopBarProps {
   /** Title to display in the center */
   title?: string
+  /** Additional CSS classes */
+  className?: string
 }
 
-export const TopBar: React.FC<TopBarProps> = ({ title }) => {
+export const TopBar: React.FC<TopBarProps> = ({ title, className }) => {
   const t = useTranslations()
   const router = useRouter()
   const { user, loading } = useAuth()
@@ -46,7 +48,8 @@ export const TopBar: React.FC<TopBarProps> = ({ title }) => {
       <header
         className={cn(
           'bg-sidebar z-40 md:px-3 md:py-1',
-          isMobile && isKeyboardOpen ? 'fixed top-0 right-0 left-0' : 'sticky top-0'
+          isMobile && isKeyboardOpen ? 'fixed top-0 right-0 left-0' : 'sticky top-0',
+          className
         )}
       >
         <div className="mx-auto flex min-h-[68px] items-center gap-2 px-2 md:px-0">

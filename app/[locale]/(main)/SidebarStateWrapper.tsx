@@ -33,12 +33,15 @@ export default function SidebarStateWrapper({
 
         {/* Main content area - SidebarInset IS the <main> element */}
         <SidebarInset className="bg-sidebar flex flex-col md:h-svh md:overflow-hidden">
-          {/* Sticky header */}
-          <TopBar />
+          {/* TopBar - fixed at top on desktop, sticky on mobile */}
+          <TopBar className="flex-none" />
 
-          {/* Content wrapper - mobile: document scroll, desktop: inner scroll */}
-          <div className="md:bg-card flex min-h-0 flex-1 flex-col md:mr-2 md:mb-2 md:overflow-hidden md:rounded-sm md:border">
-            <div className="min-h-0 flex-1 md:overflow-auto">{children}</div>
+          {/* Content scroll container - mobile: document scroll, desktop: inner scroll */}
+          <div
+            data-scroll-container
+            className="flex-1 min-h-0 md:overflow-y-auto md:bg-card md:mr-2 md:mb-2 md:rounded-sm md:border [&::-webkit-scrollbar]:w-2.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-border [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:transition-colors"
+          >
+            {children}
           </div>
         </SidebarInset>
       </SidebarProvider>
