@@ -1,10 +1,15 @@
 import type { MetadataRoute } from 'next'
+import { getTranslations } from 'next-intl/server'
 
-export default function manifest(): MetadataRoute.Manifest {
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  // Note: Manifest is shared across all locales
+  // We default to English for the manifest metadata
+  const t = await getTranslations({ locale: 'en', namespace: 'manifest' })
+
   return {
-    name: 'Xvago - AI Travel Assistant',
-    short_name: 'Xvago',
-    description: 'Your intelligent travel companion for hotel search and bookings',
+    name: t('name'),
+    short_name: t('shortName'),
+    description: t('description'),
     start_url: '/',
     display: 'standalone',
     background_color: '#ffffff',

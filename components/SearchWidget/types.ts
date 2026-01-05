@@ -38,8 +38,9 @@ export interface SearchWidgetState {
   occupancy: RoomOccupancyConfig
 }
 
-export const TAB_CONFIGS: TabConfig[] = [
-  { id: 0, name: 'destination', label: 'Destination', caption: 'Where to?' },
-  { id: 1, name: 'dates', label: 'Dates', caption: 'Check in - Check out' },
-  { id: 2, name: 'guests', label: 'Guests', caption: 'Rooms & Guests' },
+// Base tab configs without translations (translations should be passed as props)
+export const TAB_CONFIGS: Omit<TabConfig, 'label' | 'caption'>[] = [
+  { id: 0, name: 'destination' },
+  { id: 1, name: 'dates' },
+  { id: 2, name: 'guests' },
 ]

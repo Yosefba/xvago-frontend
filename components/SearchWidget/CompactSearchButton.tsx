@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import { useTranslations } from 'next-intl'
 import { useSearch } from '@/contexts/SearchContext'
 import { getDateRangeTextWithYear, getGuestsOnlyText } from './utils/formatters'
 
@@ -9,6 +10,7 @@ interface CompactSearchButtonProps {
 }
 
 export function CompactSearchButton({ onClick }: CompactSearchButtonProps) {
+  const t = useTranslations('searchWidget')
   const { selectedDestination, dateRange, occupancy } = useSearch()
 
   return (
@@ -20,7 +22,7 @@ export function CompactSearchButton({ onClick }: CompactSearchButtonProps) {
       <div className="flex items-center gap-1">
         <div className="min-w-0 flex-1">
           <p className="text-foreground overflow-hidden text-[0.825rem] leading-tight font-semibold text-ellipsis whitespace-nowrap">
-            {selectedDestination ? selectedDestination.name : 'Where to?'}
+            {selectedDestination ? selectedDestination.name : t('tabs.whereTo')}
           </p>
         </div>
       </div>
@@ -31,12 +33,16 @@ export function CompactSearchButton({ onClick }: CompactSearchButtonProps) {
         <span
           className={`text-xs ${dateRange.checkIn ? 'text-muted-foreground' : 'text-muted-foreground/50'}`}
         >
-          {getDateRangeTextWithYear(dateRange, 'Add dates')}
+          {getDateRangeTextWithYear(dateRange, t('addDates'))}
         </span>
         {/* Separator */}
         <span className="text-muted-foreground/50 text-xs">•</span>
         {/* Guests */}
-        <span className="text-muted-foreground text-xs">{getGuestsOnlyText(occupancy)}</span>
+        <span className="text-muted-foreground text-xs">
+          {getGuestsOnlyText(occupancy, {
+            guest: (count: number) => t('guest', { count }),
+          })}
+        </span>
       </div>
     </div>
   )

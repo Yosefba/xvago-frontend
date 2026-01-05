@@ -16,6 +16,7 @@ interface DropdownPanelProps {
   position: DropdownPosition
   dropdownOffset: number
   anchorWidth: number
+  isRTL?: boolean
   children: ReactNode
 }
 
@@ -24,6 +25,8 @@ export function DropdownPanel({
   position,
   dropdownOffset,
   anchorWidth,
+  // isRTL is available for future RTL-specific adjustments if needed
+  // Currently, getBoundingClientRect() handles RTL positioning correctly
   children,
 }: DropdownPanelProps) {
   const [mounted, setMounted] = useState(false)

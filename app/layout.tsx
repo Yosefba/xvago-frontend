@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter, Heebo } from 'next/font/google'
-import { getLocale } from 'next-intl/server'
-import { rtlLocales } from '@/i18n/config'
+import { getTranslations, getLocale } from 'next-intl/server'
+import { getDirection } from '@/i18n/config'
 import './globals.css'
 
 // Run entire app on the Edge runtime for Cloudflare Pages
 export const runtime = 'edge'
 
-// Latin font (English)
+// Latin font (English, Ukrainian)
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
@@ -33,43 +33,59 @@ export const viewport: Viewport = {
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://xvago.com'
 
-export const metadata: Metadata = {
-  title: {
-    template: '%s | Xvago',
-    default: 'Xvago - AI Travel Assistant',
-  },
-  description: 'Your intelligent travel companion for hotel search and bookings',
-  keywords: ['hotels', 'travel', 'booking', 'AI assistant', 'accommodation'],
-  authors: [{ name: 'Xvago' }],
-  creator: 'Xvago',
-  metadataBase: new URL(BASE_URL),
-  icons: {
-    icon: '/icon.svg',
-    shortcut: '/icon.svg',
-  },
-  openGraph: {
-    type: 'website',
-    siteName: 'Xvago',
-    images: ['/assets/cover.png'],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    images: ['/assets/cover.png'],
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('metadata')
+
+  return {
+    title: {
+      template: t('title.template'),
+      default: t('title.default'),
+    },
+    description: t('description'),
+    keywords: [
+      t('keywords.hotels'),
+      t('keywords.travel'),
+      t('keywords.booking'),
+      t('keywords.aiAssistant'),
+      t('keywords.accommodation'),
+    ],
+    authors: [{ name: t('creator') }],
+    creator: t('creator'),
+    metadataBase: new URL(BASE_URL),
+    icons: {
+      icon: '/icon.svg',
+      shortcut: '/icon.svg',
+    },
+    openGraph: {
+      type: 'website',
+      siteName: t('openGraph.siteName'),
+      images: ['/assets/cover.png'],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      images: ['/assets/cover.png'],
+    },
+    robots: {
+      index: true,
+      follow: true,
+    },
+  }
 }
 
+/**
+ * Root layout with html/body tags
+ * Determines locale, direction, and font based on the current route
+ */
 export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  // Derive locale on the server to set correct lang/dir on <html>
-  const locale = (await getLocale()) as 'en' | 'he'
-  const dir = rtlLocales.includes(locale) ? 'rtl' : 'ltr'
+  // Get locale from next-intl
+  const locale = await getLocale()
+
+  // Determine direction and font based on locale
+  const dir = getDirection(locale)
   const fontClass = locale === 'he' ? heebo.variable : inter.variable
 
   return (

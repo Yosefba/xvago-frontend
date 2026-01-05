@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useCallback, useEffect } from 'react'
 import { Search } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { useSearch } from '@/contexts/SearchContext'
 import { useHotelSearch, SearchResults } from '@/components/HotelSearchBox'
 import { DatePickerContent } from '@/components/HotelSearchBox/DatePickerContent'
@@ -25,6 +26,7 @@ interface SearchPreviewWidgetProps {
 }
 
 export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps) {
+  const t = useTranslations('searchWidget')
   const isMobile = useMediaQuery('(max-width: 767px)')
   const [activeTab, setActiveTab] = useState<TabId | null>(null)
   const [fullScreenDialogOpen, setFullScreenDialogOpen] = useState(false)
@@ -162,6 +164,8 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
           getTabProps={getTabProps}
           setTabRef={setTabRef}
           handleKeyDown={handleKeyDown}
+          tabCaptions={[t('tabs.whereTo'), t('tabs.checkInOut'), t('tabs.roomsGuests')]}
+          ariaLabel={t('ariaLabels.searchOptions')}
           destinationInput={
             <DestinationInput
               value={inputValue}
@@ -169,10 +173,17 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
               onFocus={handleInputFocus}
               isActive={activeTab === 0}
               config={config}
+              placeholder={config.showCaptions ? t('searchDestinations') : t('destination')}
+              ariaLabel={t('ariaLabels.searchDestination')}
             />
           }
-          dateRangeText={getDateRangeText(dateRange, size)}
-          occupancyText={getOccupancyText(occupancy, size)}
+          dateRangeText={getDateRangeText(dateRange, size, t('selectDates'), t('dates'))}
+          occupancyText={getOccupancyText(occupancy, size, {
+            room: (count: number) => t('room', { count }),
+            guest: (count: number) => t('guest', { count }),
+            roomsAbbr: t('roomsAbbr'),
+            guestsAbbr: t('guestsAbbr'),
+          })}
           searchButton={
             <Button
               onClick={e => {
@@ -181,7 +192,7 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
               }}
               disabled={!selectedDestination}
               size="icon"
-              aria-label="Search hotels"
+              aria-label={t('ariaLabels.searchHotels')}
               className={cn(
                 'from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70',
                 'disabled:bg-muted disabled:text-muted-foreground',
@@ -204,6 +215,7 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
             position={{ top: dropdownPosition.top, left: dropdownPosition.left }}
             dropdownOffset={dropdownPosition.dropdownOffset}
             anchorWidth={dropdownPosition.anchorWidth}
+            isRTL={dropdownPosition.isRTL}
           >
             {/* Destination Panel */}
             <div {...getPanelProps(0)} className={activeTab === 0 ? 'block' : 'hidden'}>

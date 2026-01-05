@@ -10,6 +10,7 @@ interface DestinationInputProps {
   isActive: boolean
   config: SizeConfig
   placeholder?: string
+  ariaLabel?: string
 }
 
 export function DestinationInput({
@@ -19,6 +20,7 @@ export function DestinationInput({
   isActive,
   config,
   placeholder,
+  ariaLabel,
 }: DestinationInputProps) {
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -59,8 +61,6 @@ export function DestinationInput({
     e.stopPropagation()
   }, [])
 
-  const defaultPlaceholder = config.showCaptions ? 'Search destinations...' : 'Destination'
-
   return (
     <input
       ref={inputRef}
@@ -69,8 +69,8 @@ export function DestinationInput({
       aria-expanded={isActive}
       aria-autocomplete="list"
       aria-controls="search-results-listbox"
-      aria-label="Search destination"
-      placeholder={placeholder ?? defaultPlaceholder}
+      aria-label={ariaLabel}
+      placeholder={placeholder}
       value={value}
       onChange={handleChange}
       onClick={handleClick}

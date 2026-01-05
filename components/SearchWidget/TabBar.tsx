@@ -20,6 +20,7 @@ export interface DropdownPositionInfo {
   left: number
   dropdownOffset: number
   anchorWidth: number
+  isRTL: boolean
 }
 
 interface TabBarProps {
@@ -35,6 +36,9 @@ interface TabBarProps {
   dateRangeText: string
   occupancyText: string
   searchButton: ReactNode
+  // Translations
+  tabCaptions: [string, string, string]
+  ariaLabel: string
 }
 
 const TAB_ICONS = [MapPin, Calendar, Users] as const
@@ -51,6 +55,8 @@ export function TabBar({
   dateRangeText,
   occupancyText,
   searchButton,
+  tabCaptions,
+  ariaLabel,
 }: TabBarProps) {
   const tabElementRefs = useRef<(HTMLElement | null)[]>([])
   const containerRef = useRef<HTMLDivElement>(null)
@@ -62,7 +68,10 @@ export function TabBar({
       const tab = tabElementRefs.current[activeTab]
       const container = containerRef.current
       if (tab && container) {
-        // Update pill style
+        // Detect RTL direction
+        const isRTL = window.getComputedStyle(container).direction === 'rtl'
+
+        // Update pill style - offsetLeft works correctly for both LTR and RTL
         setPillStyle({
           width: tab.offsetWidth,
           transform: `translateX(${tab.offsetLeft}px)`,
@@ -73,6 +82,7 @@ export function TabBar({
         if (onPositionChange) {
           const tabRect = tab.getBoundingClientRect()
           const containerRect = container.getBoundingClientRect()
+          // Use getBoundingClientRect which respects RTL automatically
           const dropdownOffset = tabRect.left - containerRect.left + tabRect.width / 2
 
           onPositionChange({
@@ -80,6 +90,7 @@ export function TabBar({
             left: containerRect.left + containerRect.width / 2,
             dropdownOffset,
             anchorWidth: container.offsetWidth,
+            isRTL,
           })
         }
       }
@@ -101,7 +112,7 @@ export function TabBar({
     <div
       ref={containerRef}
       role="tablist"
-      aria-label="Search options"
+      aria-label={ariaLabel}
       onKeyDown={handleKeyDown}
       className={cn(
         'overflow-hidden rounded-full border p-0 transition-all',
@@ -112,7 +123,7 @@ export function TabBar({
       <div className="relative flex gap-0">
         {/* Animated Pill Background */}
         <div
-          className="bg-card/90 dark:bg-card/90 absolute shadow-[0_4px_12px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,0,0,0.08)]"
+          className="bg-card/90 dark:bg-card/90 absolute left-0 shadow-[0_4px_12px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,0,0,0.08)]"
           style={{
             height: `${config.height}px`,
             borderRadius: `${config.borderRadius * 4}px`,
@@ -144,7 +155,7 @@ export function TabBar({
         >
           {config.showCaptions && (
             <div className="font-semibold" style={{ fontSize: config.captionFontSize }}>
-              {TAB_CONFIGS[0].caption}
+              {tabCaptions[0]}
             </div>
           )}
           <div className="flex w-full items-center gap-3">
@@ -187,7 +198,7 @@ export function TabBar({
               >
                 {config.showCaptions && (
                   <div className="font-semibold" style={{ fontSize: config.captionFontSize }}>
-                    {tabConfig.caption}
+                    {tabCaptions[index]}
                   </div>
                 )}
                 <div className="flex items-center gap-3">
