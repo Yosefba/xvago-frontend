@@ -4,7 +4,8 @@ import React, { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { useRouter, useParams } from 'next/navigation'
+import { useRouter } from '@/i18n/routing'
+import { useParams } from 'next/navigation'
 import { Message } from '../../types/chat'
 import { CustomAssistantMessage } from './CustomAssistantMessage'
 import { StatusIndicator } from './StatusIndicator'
@@ -150,7 +151,7 @@ const MessageList = React.memo(
           }}
         >
           <Button
-            onClick={() => router.push(`/${locale}/`)}
+            onClick={() => router.push('/')}
             variant="secondary"
             size="sm"
             className="mb-4 h-9 rounded-xl border px-2 font-medium shadow-sm"

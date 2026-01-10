@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { HotelFilters, AvailableFilters } from '@/types/searchResultDto'
+import { cn } from '@/lib/utils'
 import { HotelNameFilter } from './HotelNameFilter'
 import { PriceRangeFilter } from './PriceRangeFilter'
 import { StarRatingFilter } from './StarRatingFilter'
@@ -25,6 +26,7 @@ interface FilterSidebarProps {
   hasFilters: boolean
   onFilterChange: <K extends keyof HotelFilters>(key: K, value: HotelFilters[K]) => void
   onClearFilters: () => void
+  className?: string
 }
 
 const FilterSkeleton = () => (
@@ -44,11 +46,12 @@ export const FilterSidebar = memo(function FilterSidebar({
   onFilterChange,
   onClearFilters,
   loadingFilters,
+  className,
 }: FilterSidebarProps) {
   const t = useTranslations('filters')
 
   return (
-    <div className="scrollable-thin relative h-full w-[280px] min-w-[280px] overflow-y-auto border-r p-6">
+    <div className={cn('scrollable-thin relative h-full w-[280px] min-w-[280px] overflow-y-auto border-r p-6', className)}>
       {/* Header */}
       <div className="mb-6 flex items-center justify-between">
         <div className="flex items-center gap-2">

@@ -6,7 +6,7 @@ import { useVirtualizer, useWindowVirtualizer, VirtualizerOptions } from '@tanst
 import { Loader2 } from 'lucide-react'
 import { HotelCard } from './HotelCard'
 import { HotelDto } from '@/types/searchResultDto'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/i18n/routing'
 import { cn } from '@/lib/utils'
 import { useSearch } from '@/contexts/SearchContext'
 import { RoomOccupancyConfig } from '@/types/general'
@@ -190,7 +190,10 @@ export const VirtualHotelList = memo(function VirtualHotelList({
 
   // Create virtualizer change handler
   const handleVirtualizerChange = useCallback(
-    (instance: { scrollOffset: number | null; measurementsCache: ScrollState['measurementsCache'] }) => {
+    (instance: {
+      scrollOffset: number | null
+      measurementsCache: ScrollState['measurementsCache']
+    }) => {
       const now = Date.now()
       lastScrollTime.current = now
 

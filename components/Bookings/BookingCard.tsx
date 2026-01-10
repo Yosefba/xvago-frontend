@@ -21,7 +21,7 @@ import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { useIsMobile } from '@/hooks/use-mobile'
 import { useTranslations } from 'next-intl'
 
 interface BookingCardProps {
@@ -256,7 +256,7 @@ const ActionButtons = ({
 export function BookingCard({ booking, onUpdate }: BookingCardProps) {
   const [downloading, setDownloading] = useState(false)
   const [imageError, setImageError] = useState(false)
-  const isMobile = useMediaQuery('(max-width: 767px)')
+  const isMobile = useIsMobile()
   const t = useTranslations('bookings.card')
 
   const formatStatLabel = useCallback(

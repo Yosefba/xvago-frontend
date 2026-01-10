@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { MessageCirclePlus, PanelLeft } from 'lucide-react'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/i18n/routing'
 import { useTranslations } from 'next-intl'
 import { useAuth } from '../../contexts/authContext'
 import { useOptionalChat } from '@/hooks/use-optional-chat'

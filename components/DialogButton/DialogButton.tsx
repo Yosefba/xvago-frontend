@@ -1,7 +1,8 @@
 'use client'
 
 import React, { useState } from 'react'
-import { useParams, useRouter, useSearchParams } from 'next/navigation'
+import { useParams, useSearchParams } from 'next/navigation'
+import { useRouter } from '@/i18n/routing'
 import { DetailedButton } from './DetailedButton'
 import { HotelList } from './HotelList'
 import { SearchResultDto } from '@/types/searchResultDto'
@@ -15,7 +16,7 @@ import { Dialog, DialogPortal, DialogOverlay } from '@/components/ui/dialog'
 import { VisuallyHidden } from '@/components/ui/visually-hidden'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { Button } from '@/components/ui/button'
-import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { useIsMobile } from '@/hooks/use-mobile'
 import { cn } from '@/lib/utils'
 
 interface SearchMetadata {
@@ -93,10 +94,9 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
   const searchParams = useSearchParams()
   const router = useRouter()
   const chatId = params?.chatId as string | undefined
-  const isFullScreen = useMediaQuery('(max-width: 640px)')
+  const isMobile = useIsMobile()
   const [showHeader, setShowHeader] = useState(true)
   const scrollContainerRef = React.useRef<HTMLDivElement>(null)
-  const isMobile = useMediaQuery('(max-width: 640px)')
   // Use the hotels dialog hook for state management and navigation
   const {
     open,
@@ -175,7 +175,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
       {/* Non-modal so third-party portals (e.g. GLightbox) remain interactive */}
       <Dialog modal={false} open={open} onOpenChange={isOpen => !isOpen && closeDialog()}>
         <SlideFromRightDialogContent
-          fullScreen={isFullScreen}
+          fullScreen={isMobile}
           // Prevent GLightbox (portal outside the dialog) clicks from closing the dialog
           onInteractOutside={event => event.preventDefault()}
           className="border"

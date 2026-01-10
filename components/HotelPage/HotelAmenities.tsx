@@ -21,7 +21,10 @@ const HotelAmenities: React.FC<HotelAmenitiesProps> = ({ amenities, amenitiesRef
   }
 
   return (
-    <section ref={amenitiesRef} className="bg-card text-card-foreground flex h-full flex-col rounded-[60px] border p-8">
+    <section
+      ref={amenitiesRef}
+      className="bg-card text-card-foreground flex h-full flex-col rounded-[60px] border p-8"
+    >
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="space-y-1">
           <p className="text-foreground text-lg font-semibold tracking-tight">{t('title')}</p>
@@ -31,9 +34,7 @@ const HotelAmenities: React.FC<HotelAmenitiesProps> = ({ amenities, amenitiesRef
       <div className="grid flex-1 grid-cols-1 gap-y-8 pt-2 sm:grid-cols-2 sm:gap-y-10 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-12">
         {amenities.map((group, groupIndex) => (
           <div key={groupIndex} className="space-y-5">
-            <h3 className="text-foreground text-xs font-semibold tracking-[0.2em] uppercase">
-              {group.groupName}
-            </h3>
+            <h3 className="text-foreground text-sm font-semibold">{group.groupName}</h3>
             <div className="space-y-3">
               {group.features.map((feature, featureIndex) => {
                 const Icon = getAmenityIcon(feature)

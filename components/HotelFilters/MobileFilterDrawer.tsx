@@ -27,6 +27,7 @@ interface MobileFilterDrawerProps {
   hasFilters: boolean
   onFilterChange: <K extends keyof HotelFilters>(key: K, value: HotelFilters[K]) => void
   onClearFilters: () => void
+  className?: string
 }
 
 export const MobileFilterDrawer = memo(function MobileFilterDrawer({
@@ -37,6 +38,7 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
   onFilterChange,
   onClearFilters,
   applyingFilters,
+  className,
 }: MobileFilterDrawerProps) {
   const t = useTranslations('filters')
   const [isOpen, setIsOpen] = useState(false)
@@ -89,7 +91,7 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
   )
 
   return (
-    <>
+    <div className={cn(className)}>
       {/* Floating Action Button - rendered via portal to escape overflow containers */}
       {mounted && typeof window !== 'undefined' && createPortal(floatingButton, document.body)}
 
@@ -282,6 +284,6 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
           </Drawer.Content>
         </Drawer.Portal>
       </Drawer.Root>
-    </>
+    </div>
   )
 })

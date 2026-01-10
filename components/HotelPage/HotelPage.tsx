@@ -2,7 +2,7 @@
 
 import React, { useRef } from 'react'
 import dynamic from 'next/dynamic'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/i18n/routing'
 import type { HotelPageDto } from '@/lib/api/hotels'
 import type { RoomAvailabilityDto } from '@/types/RoomAvailabilityDto'
 import type { RoomOccupancyConfig } from '@/types/general'
@@ -123,108 +123,111 @@ export default function HotelPage({
 
   return (
     <div className="text-foreground bg-background flex min-h-full flex-1 flex-col text-base leading-relaxed">
-      <div className="mx-auto w-full max-w-[1400px] px-0 py-0 pb-8 sm:px-2 md:px-3 md:py-8" ref={containerRef}>
-          <div className="flex flex-col items-stretch gap-2 md:gap-2">
-            {/* Gallery & Header Section - Overlapping on mobile */}
-            <div className="relative">
-              {/* Gallery */}
-              <div className={cn('overflow-hidden rounded-none md:my-0 md:rounded-4xl')}>
-                {hotel?.images && (
-                  <ImageGallery
-                    rawImages={hotel.images}
-                    hotelName={hotel.name ?? 'Hotel'}
-                    hotelHid={hid}
-                  />
-                )}
-              </div>
-
-              {/* Header - Positioned over gallery on mobile, below on desktop */}
-              <div className="relative -top-5 z-10 w-full md:static md:mt-4">
-                <HotelPageHeader
-                  address={hotel.address}
-                  name={hotel.name ?? ''}
-                  rating={hotel.starRating}
-                  distanceFromCenter=""
-                  distanceFromLandmark=""
-                  priceFrom={lowestPrice}
-                  isPriceLoading={roomsLoading}
-                  onShowRooms={scrollToRooms}
-                  totalNights={nights}
+      <div
+        className="mx-auto w-full max-w-[1400px] px-0 py-0 pb-8 sm:px-2 md:px-3 md:py-8"
+        ref={containerRef}
+      >
+        <div className="flex flex-col items-stretch gap-2 md:gap-2">
+          {/* Gallery & Header Section - Overlapping on mobile */}
+          <div className="relative">
+            {/* Gallery */}
+            <div className={cn('overflow-hidden rounded-none md:my-0 md:rounded-4xl')}>
+              {hotel?.images && (
+                <ImageGallery
+                  rawImages={hotel.images}
+                  hotelName={hotel.name ?? 'Hotel'}
+                  hotelHid={hid}
                 />
-              </div>
+              )}
             </div>
 
-            <div className="mx-2 flex flex-col gap-4 md:mx-0">
-              {/* Map & Amenities Row */}
-              {((hotel?.amenities && hotel.amenities.length > 0) || hasMap) && (
-                <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-12">
-                  {hasMap && (
-                    <div
-                      className={cn(
-                        hotel?.amenities && hotel.amenities.length > 0
-                          ? 'md:col-span-8'
-                          : 'md:col-span-12'
-                      )}
-                    >
-                      <HotelMapPreview
-                        hotelName={hotel.name ?? ''}
-                        coordinates={[hotel.longitude, hotel.latitude]}
-                        pointsOfInterest={hotel.pointsOfInterest}
-                      />
-                    </div>
-                  )}
+            {/* Header - Positioned over gallery on mobile, below on desktop */}
+            <div className="relative -top-5 z-10 w-full md:static md:mt-4">
+              <HotelPageHeader
+                address={hotel.address}
+                name={hotel.name ?? ''}
+                rating={hotel.starRating}
+                distanceFromCenter=""
+                distanceFromLandmark=""
+                priceFrom={lowestPrice}
+                isPriceLoading={roomsLoading}
+                onShowRooms={scrollToRooms}
+                totalNights={nights}
+              />
+            </div>
+          </div>
 
-                  {hotel?.amenities && hotel.amenities.length > 0 && (
-                    <div className={cn(hasMap ? 'md:col-span-4' : 'md:col-span-12')}>
-                      <PopularAmenitiesCard
-                        amenities={hotel.amenities}
-                        onSeeAll={scrollToAmenities}
-                      />
-                    </div>
-                  )}
+          <div className="mx-2 flex flex-col gap-4 md:mx-0">
+            {/* Map & Amenities Row */}
+            {((hotel?.amenities && hotel.amenities.length > 0) || hasMap) && (
+              <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-12">
+                {hasMap && (
+                  <div
+                    className={cn(
+                      hotel?.amenities && hotel.amenities.length > 0
+                        ? 'md:col-span-8'
+                        : 'md:col-span-12'
+                    )}
+                  >
+                    <HotelMapPreview
+                      hotelName={hotel.name ?? ''}
+                      coordinates={[hotel.longitude, hotel.latitude]}
+                      pointsOfInterest={hotel.pointsOfInterest}
+                    />
+                  </div>
+                )}
+
+                {hotel?.amenities && hotel.amenities.length > 0 && (
+                  <div className={cn(hasMap ? 'md:col-span-4' : 'md:col-span-12')}>
+                    <PopularAmenitiesCard
+                      amenities={hotel.amenities}
+                      onSeeAll={scrollToAmenities}
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Description Section */}
+            <div className="w-full">
+              <HotelDescription description={hotel?.description} />
+            </div>
+
+            {/* Full Width Sections */}
+            <div className="mt-12 flex flex-col gap-4">
+              {/* Rooms Section */}
+              {checkIn && checkOut && (
+                <div className="w-full scroll-mt-24" ref={roomsRef}>
+                  <RoomAvailability
+                    roomsData={roomsData || null}
+                    loading={roomsLoading}
+                    error={roomsError}
+                    onRetry={retryRooms}
+                    onBook={handleBookRoom}
+                  />
                 </div>
               )}
 
-              {/* Description Section */}
-              <div className="w-full">
-                <HotelDescription description={hotel?.description} />
-              </div>
+              {/* Amenities Section */}
+              {hotel?.amenities && hotel.amenities.length > 0 && (
+                <div className="w-full scroll-mt-24" ref={amenitiesRef}>
+                  <HotelAmenities amenities={hotel.amenities} />
+                </div>
+              )}
 
-              {/* Full Width Sections */}
-              <div className="mt-12 flex flex-col gap-4">
-                {/* Rooms Section */}
-                {checkIn && checkOut && (
-                  <div className="w-full scroll-mt-24" ref={roomsRef}>
-                    <RoomAvailability
-                      roomsData={roomsData || null}
-                      loading={roomsLoading}
-                      error={roomsError}
-                      onRetry={retryRooms}
-                      onBook={handleBookRoom}
-                    />
-                  </div>
-                )}
-
-                {/* Amenities Section */}
-                {hotel?.amenities && hotel.amenities.length > 0 && (
-                  <div className="w-full scroll-mt-24" ref={amenitiesRef}>
-                    <HotelAmenities amenities={hotel.amenities} />
-                  </div>
-                )}
-
-                {/* Policies Section */}
-                {hotel?.metapolicies?.hasAnyPolicies && (
-                  <div className="w-full">
-                    <HotelMetapolicies
-                      metapolicies={hotel.metapolicies}
-                      extraInfo={hotel.extraInfo}
-                    />
-                  </div>
-                )}
-              </div>
+              {/* Policies Section */}
+              {hotel?.metapolicies?.hasAnyPolicies && (
+                <div className="w-full">
+                  <HotelMetapolicies
+                    metapolicies={hotel.metapolicies}
+                    extraInfo={hotel.extraInfo}
+                  />
+                </div>
+              )}
             </div>
           </div>
         </div>
+      </div>
     </div>
   )
 }

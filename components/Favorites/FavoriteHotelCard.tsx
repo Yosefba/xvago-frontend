@@ -8,7 +8,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { Star, Heart, MapPin } from 'lucide-react'
 import { FavoriteHotel } from '../../lib/api/favorites'
 import { useFavorites } from '../../contexts/FavoritesContext'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/i18n/routing'
 import { useSearch } from '@/contexts/SearchContext'
 import { RoomOccupancyConfig } from '@/types/general'
 import { slugify } from '@/lib/slugify'

@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { TbAlignJustified, TbMessageCirclePlus } from 'react-icons/tb'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/i18n/routing'
 import { useTranslations } from 'next-intl'
 import { useAuth } from '../../contexts/authContext'
 import { useChat } from '../../contexts/ChatContext'

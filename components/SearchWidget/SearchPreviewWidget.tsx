@@ -16,7 +16,7 @@ import { useSearchWidgetA11y } from './hooks/useSearchWidgetA11y'
 import { getDateRangeText, getOccupancyText } from './utils/formatters'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { useIsMobile } from '@/hooks/use-mobile'
 import { SIZE_CONFIGS, CONTAINER_MAX_WIDTHS } from './constants'
 import type { TabId, WidgetSize } from './types'
 import type { SearchOption } from '@/types/search'
@@ -27,7 +27,7 @@ interface SearchPreviewWidgetProps {
 
 export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps) {
   const t = useTranslations('searchWidget')
-  const isMobile = useMediaQuery('(max-width: 767px)')
+  const isMobile = useIsMobile()
   const [activeTab, setActiveTab] = useState<TabId | null>(null)
   const [fullScreenDialogOpen, setFullScreenDialogOpen] = useState(false)
   const [dropdownPosition, setDropdownPosition] = useState<DropdownPositionInfo | null>(null)

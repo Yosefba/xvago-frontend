@@ -47,7 +47,7 @@ export function NavUser({
           />
         ) : (
           <SidebarMenuButton
-            onClick={onOpenAuthModal}
+            onClick={() => onOpenAuthModal()}
             tooltip={t('auth.loginSignup')}
             className="gap-3"
           >

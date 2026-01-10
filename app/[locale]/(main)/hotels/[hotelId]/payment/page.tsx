@@ -1,7 +1,8 @@
 'use client'
 
 import { Suspense } from 'react'
-import { useParams, useSearchParams, useRouter } from 'next/navigation'
+import { useParams, useSearchParams } from 'next/navigation'
+import { useRouter } from '@/i18n/routing'
 import { useTranslations } from 'next-intl'
 import { AlertTriangle, Loader2 } from 'lucide-react'
 import { useBooking } from '@/hooks/useBooking'
@@ -46,9 +47,7 @@ function PaymentPageContent() {
               <AlertTriangle className="h-7 w-7" aria-hidden="true" />
             </div>
             <h2 className="text-xl font-semibold">{t('title')}</h2>
-            <p className="text-muted-foreground mt-2 text-sm">
-              {t('description')}
-            </p>
+            <p className="text-muted-foreground mt-2 text-sm">{t('description')}</p>
           </div>
         </div>
       </div>

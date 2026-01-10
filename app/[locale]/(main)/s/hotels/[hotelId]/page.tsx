@@ -1,7 +1,8 @@
 'use client'
 
 import { useMemo } from 'react'
-import { useParams, useSearchParams, useRouter } from 'next/navigation'
+import { useParams, useSearchParams } from 'next/navigation'
+import { useRouter } from '@/i18n/routing'
 import HotelPage from '@/components/HotelPage/HotelPage'
 import { parseHotelSlug } from '@/lib/search/hotel-slug'
 import { parseDate, ensureValidDateRange, formatDate } from '@/lib/search/dates'
@@ -38,7 +39,7 @@ export default function CSRHotelPage() {
   }, [searchParams])
 
   if (!hotelId) {
-    router.replace(`/${locale}`)
+    router.replace('/')
     return null
   }
 

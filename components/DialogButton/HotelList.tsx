@@ -9,7 +9,6 @@ import { MobileFilterDrawer } from '../HotelFilters/MobileFilterDrawer'
 import { SearchX } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { cn } from '@/lib/utils'
 
 export interface HotelListProps {
@@ -43,6 +42,8 @@ export interface HotelListProps {
  * Accepts optional scrollContainerRef for dialog context (container scroll).
  *
  * On desktop, it displays a FilterSidebar alongside the hotel list.
+ * On mobile, it displays a MobileFilterDrawer (floating button + drawer).
+ * Responsive behavior is handled via CSS classes (no JavaScript detection).
  */
 export const HotelList = memo(function HotelList({
   hotels,
@@ -68,7 +69,6 @@ export const HotelList = memo(function HotelList({
   scrollContainerRef,
 }: HotelListProps) {
   const t = useTranslations('dialogHotelList')
-  const isMobile = useMediaQuery('(max-width: 767px)')
 
   const hasNoHotels = !hotels || hotels.length === 0
   const showEmptyState = hasNoHotels && !initialLoading && !applyingFilters
@@ -76,33 +76,31 @@ export const HotelList = memo(function HotelList({
 
   return (
     <div className={cn('bg-background relative flex h-full min-h-0 flex-1 flex-row', className)}>
-      {/* Filter Sidebar - Desktop only */}
-      {!isMobile && (
-        <FilterSidebar
-          filters={filters}
-          availableFilters={availableFilters}
-          loadingFilters={loadingFilters}
-          applyingFilters={applyingFilters}
-          activeFilterCount={activeFilterCount}
-          hasFilters={hasFilters}
-          onFilterChange={onFilterChange}
-          onClearFilters={onClearFilters}
-        />
-      )}
+      {/* Filter Sidebar - Desktop only (hidden on mobile via CSS) */}
+      <FilterSidebar
+        filters={filters}
+        availableFilters={availableFilters}
+        loadingFilters={loadingFilters}
+        applyingFilters={applyingFilters}
+        activeFilterCount={activeFilterCount}
+        hasFilters={hasFilters}
+        onFilterChange={onFilterChange}
+        onClearFilters={onClearFilters}
+        className="hidden md:block"
+      />
 
-      {/* Mobile Filter Drawer - Mobile only */}
-      {isMobile && (
-        <MobileFilterDrawer
-          filters={filters}
-          availableFilters={availableFilters}
-          loadingFilters={loadingFilters}
-          applyingFilters={applyingFilters}
-          activeFilterCount={activeFilterCount}
-          hasFilters={hasFilters}
-          onFilterChange={onFilterChange}
-          onClearFilters={onClearFilters}
-        />
-      )}
+      {/* Mobile Filter Drawer - Mobile only (hidden on desktop via CSS) */}
+      <MobileFilterDrawer
+        filters={filters}
+        availableFilters={availableFilters}
+        loadingFilters={loadingFilters}
+        applyingFilters={applyingFilters}
+        activeFilterCount={activeFilterCount}
+        hasFilters={hasFilters}
+        onFilterChange={onFilterChange}
+        onClearFilters={onClearFilters}
+        className="block md:hidden"
+      />
 
       {/* Hotel List, Loading Skeleton, or Empty State */}
       <div className="flex min-h-0 flex-1 flex-col">
