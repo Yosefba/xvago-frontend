@@ -190,6 +190,13 @@
       "label": "Назва чату",
       "title": "Перейменувати чат"
     },
+    "sections": {
+      "last30Days": "Останні 30 днів",
+      "last7Days": "Останні 7 днів",
+      "pinned": "Закріплені",
+      "today": "Сьогодні",
+      "yesterday": "Вчора"
+    },
     "untitledChat": "Без назви"
   },
   "dialogButton": {

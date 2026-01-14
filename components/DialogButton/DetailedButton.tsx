@@ -50,12 +50,12 @@ export const DetailedButton = memo(function DetailedButton({
       <button
         onClick={onOpen}
         className={cn(
-          'group border-border bg-background relative flex cursor-pointer items-stretch overflow-hidden rounded-lg border shadow-sm',
+          'group border-border bg-card relative flex cursor-pointer items-stretch overflow-hidden border shadow-sm',
           'transition-all duration-250 ease-in-out',
           'hover:shadow-md active:shadow-sm',
           'focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
-          'h-[100px] w-full sm:h-[110px] md:h-[120px] md:w-[500px]',
-          'my-2 overflow-hidden rounded-lg'
+          'h-[100px] w-full sm:h-[110px] md:h-[130px] md:w-[500px]',
+          'my-2 overflow-hidden rounded-4xl'
         )}
       >
         {/* Image/Avatar Section */}
@@ -145,7 +145,7 @@ export const DetailedButton = memo(function DetailedButton({
         {/* Vertical Divider */}
         <Separator
           orientation="vertical"
-          className={cn('mx-1 my-3 sm:mx-2 sm:my-4', 'hidden sm:block')}
+          className={cn('mx-1 h-9/10! self-center sm:mx-2', 'hidden sm:block')}
         />
 
         {/* Arrow Icon */}

@@ -190,6 +190,13 @@
       "label": "Chat title",
       "title": "Rename chat"
     },
+    "sections": {
+      "last30Days": "Last 30 days",
+      "last7Days": "Last 7 days",
+      "pinned": "Pinned",
+      "today": "Today",
+      "yesterday": "Yesterday"
+    },
     "untitledChat": "Untitled chat"
   },
   "dialogButton": {

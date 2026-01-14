@@ -1,18 +1,21 @@
 'use client'
 
-import { useCallback } from 'react'
-import { useTranslations } from 'next-intl'
+import { useState, useCallback, useEffect, useRef } from 'react'
+import { useTranslations, useLocale } from 'next-intl'
 import { useChat } from '@/contexts/ChatContext'
 import { Chat } from '@/types/chat'
+import { cn } from '@/lib/utils'
 import { ScrollArea } from '@/components/ui/scroll-area'
 
 // Local components
-import { ChatListItem } from './ChatListItem'
 import EmptyStateComponent from './EmptyStateComponent'
-import { DeleteChatDialog, RenameChatDialog, ErrorSnackbar } from './components'
+import { ChatSection, DeleteChatDialog, RenameChatDialog, ErrorSnackbar } from './components'
 
 // Custom hooks
 import { useChatGroups, useChatActions } from './hooks'
+
+// Utils
+import { formatMonthYear } from '@/utils/dateHelpers'
 
 interface ChatListProps {
   /** Callback when a chat is selected */
@@ -25,10 +28,18 @@ interface ChatListProps {
  */
 export const ChatList: React.FC<ChatListProps> = ({ onChatSelect }) => {
   const t = useTranslations()
+  const locale = useLocale()
   const { chats, selectedChat, selectChat } = useChat()
 
   // Custom hooks for chat management
-  const { pinnedChats, unpinnedChats } = useChatGroups(chats)
+  const {
+    pinnedChats,
+    todayChats,
+    yesterdayChats,
+    last7DaysChats,
+    last30DaysChats,
+    monthlyGroups,
+  } = useChatGroups(chats)
   const {
     // Delete
     deleteConfirmOpen,
@@ -53,6 +64,43 @@ export const ChatList: React.FC<ChatListProps> = ({ onChatSelect }) => {
     hideError,
   } = useChatActions()
 
+  // Scroll shadow state
+  const [showBottomShadow, setShowBottomShadow] = useState(true)
+  const scrollViewportRef = useRef<HTMLDivElement>(null)
+
+  // Scroll detection with ref
+  useEffect(() => {
+    // Don't show shadow if there are no chats
+    if (chats.length === 0) {
+      setShowBottomShadow(false)
+      return
+    }
+
+    // Find the viewport element inside ScrollArea
+    const scrollArea = scrollViewportRef.current?.closest('[data-slot="scroll-area"]')
+    const viewport = scrollArea?.querySelector(
+      '[data-slot="scroll-area-viewport"]'
+    ) as HTMLDivElement
+
+    if (!viewport) return
+
+    const handleScroll = () => {
+      const { scrollTop, scrollHeight, clientHeight } = viewport
+
+      // Only show shadow if content is scrollable AND not at bottom
+      const hasScroll = scrollHeight > clientHeight
+      const isAtBottom = scrollHeight - scrollTop - clientHeight < 10
+
+      setShowBottomShadow(hasScroll && !isAtBottom)
+    }
+
+    // Initial check
+    handleScroll()
+
+    viewport.addEventListener('scroll', handleScroll)
+    return () => viewport.removeEventListener('scroll', handleScroll)
+  }, [chats.length])
+
   // Chat selection handler
   const handleChatSelect = useCallback(
     (chat: Chat) => {
@@ -64,57 +112,106 @@ export const ChatList: React.FC<ChatListProps> = ({ onChatSelect }) => {
 
   return (
     <>
-      <div className="flex min-h-0 w-full flex-1 flex-col overflow-visible rounded-none bg-inherit shadow-none">
-        <ScrollArea className="-mr-3 flex flex-1 flex-col overflow-y-hidden pr-3 md:-mr-2">
+      <div
+        ref={scrollViewportRef}
+        className="relative flex min-h-0 w-full flex-1 flex-col overflow-visible rounded-none bg-inherit shadow-none"
+      >
+        <ScrollArea className="-mr-3 flex flex-1 flex-col overflow-y-hidden pr-3 md:-me-1">
           {chats.length > 0 ? (
             <>
-              {/* Pinned section */}
+              {/* Pinned Section */}
               {pinnedChats.length > 0 && (
-                <div className="animate-in fade-in slide-in-from-top-1 duration-300">
-                  <p className="text-muted-foreground block px-3 pt-1 text-[0.75rem] font-semibold tracking-wider">
-                    {t('chatList.pinned')}
-                  </p>
-                  {pinnedChats.map(chat => (
-                    <ChatListItem
-                      key={chat.id}
-                      chat={chat}
-                      isSelected={selectedChat?.id === chat.id}
-                      onSelect={handleChatSelect}
-                      onDelete={handleDeleteChat}
-                      onRename={handleRenameChat}
-                      onPin={handlePinChat}
-                    />
-                  ))}
-                </div>
+                <ChatSection
+                  title={t('chatList.sections.pinned')}
+                  chats={pinnedChats}
+                  selectedChat={selectedChat}
+                  onChatSelect={handleChatSelect}
+                  onDelete={handleDeleteChat}
+                  onRename={handleRenameChat}
+                  onPin={handlePinChat}
+                />
               )}
 
-              {/* Unpinned section */}
-              {unpinnedChats.length > 0 && (
-                <div className="animate-in fade-in slide-in-from-top-1 delay-50 duration-300">
-                  {pinnedChats.length > 0 && (
-                    <p className="text-muted-foreground block px-3 pt-1 text-[0.75rem] font-semibold tracking-wider">
-                      {t('chatList.allChats')}
-                    </p>
-                  )}
-                  {unpinnedChats.map(chat => (
-                    <ChatListItem
-                      key={chat.id}
-                      chat={chat}
-                      isSelected={selectedChat?.id === chat.id}
-                      onSelect={handleChatSelect}
-                      onDelete={handleDeleteChat}
-                      onRename={handleRenameChat}
-                      onPin={handlePinChat}
-                    />
-                  ))}
-                </div>
+              {/* Today */}
+              {todayChats.length > 0 && (
+                <ChatSection
+                  title={t('chatList.sections.today')}
+                  chats={todayChats}
+                  selectedChat={selectedChat}
+                  onChatSelect={handleChatSelect}
+                  onDelete={handleDeleteChat}
+                  onRename={handleRenameChat}
+                  onPin={handlePinChat}
+                />
               )}
+
+              {/* Yesterday */}
+              {yesterdayChats.length > 0 && (
+                <ChatSection
+                  title={t('chatList.sections.yesterday')}
+                  chats={yesterdayChats}
+                  selectedChat={selectedChat}
+                  onChatSelect={handleChatSelect}
+                  onDelete={handleDeleteChat}
+                  onRename={handleRenameChat}
+                  onPin={handlePinChat}
+                />
+              )}
+
+              {/* Last 7 Days */}
+              {last7DaysChats.length > 0 && (
+                <ChatSection
+                  title={t('chatList.sections.last7Days')}
+                  chats={last7DaysChats}
+                  selectedChat={selectedChat}
+                  onChatSelect={handleChatSelect}
+                  onDelete={handleDeleteChat}
+                  onRename={handleRenameChat}
+                  onPin={handlePinChat}
+                />
+              )}
+
+              {/* Last 30 Days */}
+              {last30DaysChats.length > 0 && (
+                <ChatSection
+                  title={t('chatList.sections.last30Days')}
+                  chats={last30DaysChats}
+                  selectedChat={selectedChat}
+                  onChatSelect={handleChatSelect}
+                  onDelete={handleDeleteChat}
+                  onRename={handleRenameChat}
+                  onPin={handlePinChat}
+                />
+              )}
+
+              {/* Monthly Groups (dynamically rendered) */}
+              {monthlyGroups.map(({ monthKey, chats: monthChats }) => (
+                <ChatSection
+                  key={monthKey}
+                  title={formatMonthYear(monthKey, locale)}
+                  chats={monthChats}
+                  selectedChat={selectedChat}
+                  onChatSelect={handleChatSelect}
+                  onDelete={handleDeleteChat}
+                  onRename={handleRenameChat}
+                  onPin={handlePinChat}
+                />
+              ))}
             </>
           ) : (
             // Empty state
             <EmptyStateComponent />
           )}
         </ScrollArea>
+
+        {/* Dynamic bottom scroll shadow */}
+        <div
+          className={cn(
+            'from-background md:from-sidebar pointer-events-none absolute inset-x-0 bottom-0 z-10 h-16 bg-gradient-to-t to-transparent transition-opacity duration-300',
+            showBottomShadow ? 'opacity-100' : 'opacity-0'
+          )}
+          aria-hidden="true"
+        />
       </div>
 
       {/* Dialogs and notifications */}

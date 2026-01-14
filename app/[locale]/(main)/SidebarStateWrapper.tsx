@@ -39,7 +39,7 @@ export default function SidebarStateWrapper({
           {/* Content scroll container - mobile: document scroll, desktop: inner scroll */}
           <div
             data-scroll-container
-            className="bg-background [&::-webkit-scrollbar-thumb]:bg-border min-h-0 flex-1 md:mr-2 md:mb-2 md:overflow-y-auto md:rounded-sm md:border [&::-webkit-scrollbar]:w-2.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:transition-colors [&::-webkit-scrollbar-track]:bg-transparent"
+            className="bg-background [&::-webkit-scrollbar-thumb]:bg-border min-h-0 flex-1 md:me-2 md:mb-2 md:overflow-y-auto md:rounded-sm md:border [&::-webkit-scrollbar]:w-2.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:transition-colors [&::-webkit-scrollbar-track]:bg-transparent"
           >
             {children}
           </div>

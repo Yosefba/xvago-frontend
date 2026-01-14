@@ -95,7 +95,7 @@ export function DesktopSidebarContent() {
       </SidebarHeader>
 
       <SidebarContent className="overflow-hidden group-data-[collapsible=icon]:overflow-hidden">
-        <SidebarGroup className="flex min-h-0 flex-1 group-data-[collapsible=icon]:hidden">
+        <SidebarGroup className="flex min-h-0 flex-1 p-1 group-data-[collapsible=icon]:hidden">
           <SidebarGroupContent className="flex min-h-0 flex-1 flex-col">
             <ChatList />
           </SidebarGroupContent>

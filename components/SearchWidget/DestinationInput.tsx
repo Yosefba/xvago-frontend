@@ -76,7 +76,7 @@ export function DestinationInput({
       onClick={handleClick}
       onFocus={onFocus}
       onKeyDown={handleKeyDown}
-      className="flex-1 cursor-pointer border-none bg-transparent p-0 font-semibold outline-none placeholder:opacity-70"
+      className="text-foreground disabled:text-muted-foreground placeholder:text-muted-foreground flex-1 cursor-pointer border-none bg-transparent p-0 font-semibold outline-none"
       style={{ fontSize: config.fontSize }}
     />
   )

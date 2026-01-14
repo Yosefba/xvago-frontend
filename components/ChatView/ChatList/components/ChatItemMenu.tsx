@@ -46,43 +46,32 @@ export const ChatItemMenu: React.FC<ChatItemMenuProps> = ({
   const t = useTranslations()
 
   return (
-    <div className="absolute top-1/2 right-2 flex -translate-y-1/2 items-center">
+    <div
+      className={cn(
+        'absolute top-1/2 right-1 flex -translate-y-1/2 items-center',
+        // Show on mobile only when selected OR menu is open (to maintain anchor)
+        isSelected || isOpen ? 'block' : 'hidden md:group-hover/chat-item:block'
+      )}
+    >
       <DropdownMenu open={isOpen} onOpenChange={onOpenChange}>
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger asChild>
               <DropdownMenuTrigger asChild>
-                <div className="relative flex items-center">
-                  {/* Gradient fade overlay */}
-                  <div
-                    className={cn(
-                      'pointer-events-none absolute -left-12 h-full w-24',
-                      'to-accent via-accent bg-gradient-to-r from-transparent',
-                      'transition-all duration-200 ease-out',
-                      isSelected || isOpen
-                        ? 'opacity-100'
-                        : 'opacity-0 group-hover/chat-item:opacity-100'
-                    )}
-                  />
-
-                  <Button
-                    variant="secondary"
-                    size="icon"
-                    className={cn(
-                      'relative z-10 h-8 w-8 rounded-full',
-                      'transition-all duration-200',
-                      'bg-transparent hover:bg-zinc-200 dark:hover:bg-zinc-700',
-                      isSelected || isOpen
-                        ? 'opacity-100'
-                        : 'opacity-0 group-hover/chat-item:opacity-100'
-                    )}
-                    onClick={e => {
-                      e.stopPropagation()
-                    }}
-                  >
-                    <MoreVertical className="h-4 w-4" />
-                  </Button>
-                </div>
+                <Button
+                  variant="secondary"
+                  size="icon"
+                  className={cn(
+                    'h-7 w-7 rounded-md',
+                    'transition-all duration-200',
+                    'hover:bg-sidebar bg-transparent'
+                  )}
+                  onClick={e => {
+                    e.stopPropagation()
+                  }}
+                >
+                  <MoreVertical className="h-4 w-4" />
+                </Button>
               </DropdownMenuTrigger>
             </TooltipTrigger>
             <TooltipContent side="right">

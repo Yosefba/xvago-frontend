@@ -190,6 +190,13 @@
       "label": "כותרת הצ'אט",
       "title": "שנה שם צ'אט"
     },
+    "sections": {
+      "last30Days": "30 ימים אחרונים",
+      "last7Days": "7 ימים אחרונים",
+      "pinned": "נעוצים",
+      "today": "היום",
+      "yesterday": "אתמול"
+    },
     "untitledChat": "צ'אט ללא כותרת"
   },
   "dialogButton": {

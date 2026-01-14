@@ -190,6 +190,13 @@
       "label": "Název chatu",
       "title": "Přejmenovat chat"
     },
+    "sections": {
+      "last30Days": "Posledních 30 dní",
+      "last7Days": "Posledních 7 dní",
+      "pinned": "Připnuté",
+      "today": "Dnes",
+      "yesterday": "Včera"
+    },
     "untitledChat": "Bezejmenný chat"
   },
   "dialogButton": {

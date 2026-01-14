@@ -36,12 +36,6 @@ const ChatListItemComponent: React.FC<ChatListItemProps> = ({
   const t = useTranslations()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
-  const formatDate = useCallback((dateString?: string) => {
-    if (!dateString) return ''
-    const date = new Date(dateString)
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-  }, [])
-
   const handleChatRowClick = useCallback(() => {
     onSelect(chat)
   }, [chat, onSelect])
@@ -86,19 +80,24 @@ const ChatListItemComponent: React.FC<ChatListItemProps> = ({
       onKeyDown={handleChatRowKeyDown}
       onContextMenu={handleOpenMenu}
       className={cn(
-        'group/chat-item relative flex w-full cursor-pointer items-center gap-2 rounded-xl py-2 pr-2 pl-3 text-left',
-        'transition-all duration-200 ease-in-out',
-        'hover:bg-accent',
+        'group/chat-item relative flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-2.5 text-left',
+        'transition-all duration-200 ease-out',
+        'hover:bg-accent/40',
         'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
-        isSelected && 'bg-accent'
+        'select-none', // Prevent text selection on long-press
+        isSelected && 'bg-accent/40'
       )}
     >
       {/* Text Content */}
-      <div className="w-0 min-w-0 flex-1 overflow-hidden">
-        <p className="text-secondary-foreground truncate text-sm font-medium">
+      <div
+        className={cn(
+          'relative w-0 min-w-0 flex-1 overflow-hidden md:group-hover/chat-item:pe-7',
+          (isSelected || isMenuOpen) && 'pe-7'
+        )}
+      >
+        <p className="text-foreground truncate text-sm leading-tight font-medium">
           {chat.title || t('chatList.untitledChat')}
         </p>
-        <p className="text-muted-foreground text-xs">{formatDate(chat.finishedAt)}</p>
       </div>
 
       {/* Context Menu */}
