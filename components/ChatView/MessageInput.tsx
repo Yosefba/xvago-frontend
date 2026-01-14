@@ -311,7 +311,7 @@ export const MessageInput: React.FC = memo(() => {
       className="flex w-full justify-center px-3 pb-4 sm:px-4 md:px-6"
       style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 16px)' }}
     >
-      <div className="bg-card supports-[backdrop-filter]:bg-card/90 relative flex w-full max-w-[760px] flex-col overflow-hidden rounded-3xl border shadow-lg backdrop-blur-sm">
+      <div className="bg-card supports-[backdrop-filter]:bg-card/90 relative flex w-full max-w-[760px] flex-col overflow-hidden rounded-4xl border shadow-lg backdrop-blur-sm">
         <TextInputView
           text={text}
           sending={sending}

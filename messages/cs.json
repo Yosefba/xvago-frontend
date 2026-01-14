@@ -1,0 +1,525 @@
+{
+  "auth": {
+    "login": "Přihlásit se",
+    "loginSignup": "Přihlášení / Registrace",
+    "logout": "Odhlásit se",
+    "otp": {
+      "accountCreated": "Účet byl úspěšně vytvořen!",
+      "attemptsMaxed": "Příliš mnoho pokusů. Požádejte o nový kód.",
+      "attemptsRemaining": "{count, plural, one {Zbývá {count} pokus} few {Zbývají {count} pokusy} many {Zbývá {count} pokusu} other {Zbývá {count} pokusů}}",
+      "backToEmail": "Zpět k zadání e-mailu",
+      "checkEmailTitle": "Zadejte ověřovací kód",
+      "codeSent": "Kód byl odeslán! Zkontrolujte svůj e-mail.",
+      "completeProfileDescription": "Zadejte své jméno pro dokončení registrace",
+      "completeProfileTitle": "Vytvořte si účet",
+      "continue": "Pokračovat s e-mailem",
+      "createAccount": "Vytvořit účet",
+      "creatingAccount": "Vytváření účtu...",
+      "creatingAccountFor": "Registrace jako <email>{email}</email>",
+      "fields": {
+        "email": "E-mail",
+        "firstName": "Jméno",
+        "lastName": "Příjmení"
+      },
+      "googleFailed": "Přihlášení přes Google selhalo",
+      "googleMissingToken": "Google nevrátil ID token",
+      "newCodeSent": "Nový kód odeslán!",
+      "orDivider": "nebo",
+      "placeholders": {
+        "email": "jmeno@priklad.cz"
+      },
+      "processing": "Zpracovávání",
+      "resendCode": "Znovu odeslat kód",
+      "resendIn": "Znovu odeslat za {seconds} s",
+      "sending": "Odesílání...",
+      "sentCodeTo": "Odeslali jsme kód na <email>{email}</email>",
+      "spamReminder": "Pokud ho nevidíte, zkontrolujte složku spam",
+      "termsNotice": "Pokračováním souhlasíte s našimi Podmínkami služby a Zásadami ochrany soukromí",
+      "verifyCode": "Ověřit",
+      "verifying": "Ověřování...",
+      "welcomeDescription": "Zadejte svou e-mailovou adresu pro pokračování",
+      "welcomeTitle": "Přihlaste se nebo vytvořte účet"
+    },
+    "settings": "Nastavení",
+    "signUpFree": "Zaregistrovat se zdarma"
+  },
+  "bookingStatus": {
+    "confirmed": {
+      "subtitle": "Vaše rezervace byla úspěšně potvrzena. Brzy obdržíte potvrzovací e-mail.",
+      "title": "Rezervace potvrzena!"
+    },
+    "failed": {
+      "details": "Podrobnosti",
+      "help": "Pro asistenci prosím kontaktujte podporu.",
+      "subtitle": "Při zpracování vaší rezervace jsme narazili na problém.",
+      "title": "Rezervace selhala"
+    },
+    "paymentFailed": {
+      "subtitle": "Vaši platbu se nepodařilo zpracovat. Prosím zkuste to znovu.",
+      "title": "Platba selhala"
+    },
+    "pending": {
+      "subtitle": "Pro potvrzení rezervace prosím dokončete platbu.",
+      "title": "Čekáme na platbu..."
+    },
+    "processing": {
+      "subtitle": "Prosím čekejte, zatímco zpracováváme vaši rezervaci. Může to chvíli trvat.",
+      "title": "Potvrzujeme vaši rezervaci..."
+    },
+    "processingGeneric": "Zpracování..."
+  },
+  "bookings": {
+    "cancellationModal": {
+      "close": "Zavřít",
+      "confirm": "Potvrdit zrušení",
+      "fee": {
+        "cost": "Cena: {amount} {currency}",
+        "refund": "Vrácení: {amount} {currency}",
+        "title": "Platí poplatek za zrušení"
+      },
+      "free": {
+        "endsIn": "Bezplatné zrušení končí za {count, plural, one {# den} few {# dny} many {# dnů} other {# dnů}}",
+        "refund": "Obdržíte plný refundaci.",
+        "title": "Bezplatné zrušení k dispozici"
+      },
+      "keepBooking": "Ponechat rezervaci",
+      "policy": {
+        "amount": "{amount} {currency}",
+        "checkIn": "Check-in",
+        "free": "Zdarma",
+        "now": "Nyní",
+        "title": "Podmínky zrušení"
+      },
+      "processing": "Zpracování...",
+      "reference": "Ref: {ref}",
+      "success": {
+        "refundAmount": "Částka vrácení: {amount} {currency}",
+        "status": "Stav:",
+        "statusNotApplicable": "Nepoužitelné",
+        "statusPending": "Čeká na ruční kontrolu",
+        "statusProcessed": "Zpracováno",
+        "title": "Rezervace úspěšně zrušena!"
+      },
+      "title": "Zrušit rezervaci?"
+    },
+    "card": {
+      "checkIn": "Check-in",
+      "checkOut": "Check-out",
+      "dates": "Data",
+      "downloadConfirmation": "Potvrzení",
+      "downloadError": "Stažení potvrzení selhalo. Prosím zkuste to znovu.",
+      "downloading": "Stahování...",
+      "guests": "{count, plural, one {{count} host} few {{count} hosté} many {{count} hosta} other {{count} hostů}}",
+      "nights": "{count, plural, one {{count} noc} few {{count} noci} many {{count} nocí} other {{count} nocí}}",
+      "reference": {
+        "inline": "Ref:",
+        "label": "Číslo rezervace"
+      },
+      "rooms": "{count, plural, one {{count} pokoj} few {{count} pokoje} many {{count} pokoje} other {{count} pokojů}}",
+      "totalAmount": "Celková částka"
+    },
+    "list": {
+      "empty": {
+        "defaultDescription": "Zde se zobrazí vaše rezervace hotelů po dokončení rezervace.",
+        "defaultTitle": "Zatím žádné rezervace",
+        "explore": "Prozkoumat hotely",
+        "searchDescription": "Zkuste upravit vyhledávací dotaz nebo filtry pro nalezení toho, co hledáte.",
+        "searchTitle": "Žádné rezervace nenalezeny"
+      },
+      "errorTitle": "Chyba při načítání rezervací",
+      "tabs": {
+        "all": "Všechny rezervace",
+        "past": "Dokončené",
+        "upcoming": "Nadcházející"
+      }
+    },
+    "pagination": {
+      "aria": {
+        "first": "První stránka",
+        "last": "Poslední stránka",
+        "next": "Další stránka",
+        "pagination": "Stránkování",
+        "previous": "Předchozí stránka"
+      }
+    },
+    "search": {
+      "clear": "Vymazat hledání",
+      "placeholder": "Hledat podle názvu hotelu nebo čísla rezervace..."
+    }
+  },
+  "chat": {
+    "messageList": {
+      "copy": "Kopírovat"
+    },
+    "welcome": {
+      "domesticTitle": "Prozkoumejte {country}",
+      "internationalTitle": "Mezinárodní destinace",
+      "subtitle": "Dobrý den! Jste připraveni naplánovat svou další cestu?",
+      "title": "Kam byste se chtěli vydat?"
+    }
+  },
+  "chatList": {
+    "allChats": "Všechny chaty",
+    "contextMenu": {
+      "delete": "Smazat",
+      "pin": "Připnout",
+      "rename": "Přejmenovat",
+      "unpin": "Odepnout"
+    },
+    "deleteDialog": {
+      "cancel": "Zrušit",
+      "confirm": "Smazat",
+      "description": "Opravdu chcete smazat tento chat? Tato akce nelze vrátit.",
+      "title": "Smazat chat?"
+    },
+    "emptyStateDescription": "Začněte novou konverzaci",
+    "emptyStateTitle": "Zatím žádné chaty",
+    "errors": {
+      "deleteFailed": "Smazání chatu selhalo.",
+      "pinFailed": "Připnutí chatu selhalo.",
+      "renameFailed": "Přejmenování chatu selhalo.",
+      "unpinFailed": "Odepnutí chatu selhalo."
+    },
+    "moreOptions": "Další možnosti",
+    "newChat": "Nový chat",
+    "pinned": "Připnuto",
+    "renameDialog": {
+      "cancel": "Zrušit",
+      "charactersHelper": "znaků",
+      "confirm": "Přejmenovat",
+      "label": "Název chatu",
+      "title": "Přejmenovat chat"
+    },
+    "untitledChat": "Bezejmenný chat"
+  },
+  "dialogButton": {
+    "checkIn": "Check-in",
+    "checkOut": "Check-out"
+  },
+  "dialogHotelList": {
+    "clearFilters": "Vymazat všechny filtry",
+    "emptyDescription": "Nepodařilo se nám najít žádné hotely odpovídající vašim kritériím. Zkuste upravit filtry nebo změnit data vyhledávání.",
+    "emptyTitle": "Žádné hotely nenalezeny"
+  },
+  "favorites": {
+    "addedOn": "Přidáno {date}",
+    "emptyDescription": "Začněte přidávat hotely do svých oblíbených, abyste je viděli zde",
+    "emptyTitle": "Zatím žádné oblíbené",
+    "loadFailed": "Načítání oblíbených selhalo",
+    "remove": "Odebrat z oblíbených"
+  },
+  "filters": {
+    "amenities": "Vybavení",
+    "applying": "Aplikování...",
+    "ariaLabel": "filtry",
+    "clear": "Vymazat",
+    "freeCancellation": "Bezplatné zrušení",
+    "hotelName": {
+      "placeholder": "Hledat název hotelu...",
+      "title": "Název hotelu"
+    },
+    "mealPlan": "Stravování",
+    "none": "Žádné filtry k dispozici",
+    "priceRange": {
+      "title": "Cenové rozmezí",
+      "to": "do"
+    },
+    "propertyType": "Typ ubytování",
+    "showAll": "Zobrazit vše ({count})",
+    "showLess": "Zobrazit méně",
+    "showResults": "Zobrazit výsledky",
+    "showResultsWithCount": "Zobrazit výsledky ({count} aktivních)",
+    "starRating": "Hodnocení hvězdičkami",
+    "title": "Filtry"
+  },
+  "hotel": {
+    "allAmenities": {
+      "title": "Všechny vybavení"
+    },
+    "amenities": {
+      "all": "Všechna vybavení • {count}",
+      "subtitle": "Oblíbené vybavení tohoto ubytování",
+      "title": "Populární vybavení"
+    },
+    "description": {
+      "readLess": "Zobrazit méně",
+      "readMore": "Zobrazit více",
+      "title": "O tomto hotelu"
+    },
+    "header": {
+      "ecoCertified": "Ekologicky certifikovaný",
+      "ecoTooltip": "Tento objekt je certifikován jako šetrný k životnímu prostředí",
+      "from": "Od",
+      "showOnMap": "Zobrazit na mapě",
+      "totalFor": "celkem za {count, plural, one {# noc} few {# noci} many {# nocí} other {# nocí}}",
+      "viewRooms": "Zobrazit pokoje"
+    },
+    "map": {
+      "allPois": "Všechny zajímavé místa",
+      "close": "Zavřít",
+      "drawerDescription": "Místa v blízkosti {hotel}",
+      "expand": "Rozbalit",
+      "locationFallback": "Umístění hotelu",
+      "nearby": "Několik míst v blízkosti {hotel}",
+      "seeAll": "Zobrazit všechna blízká místa ({count})",
+      "title": "Umístění"
+    },
+    "rooms": {
+      "card": {
+        "amenitiesTitle": "Vybavení pokoje",
+        "fromLabel": "Od",
+        "modalDescription": "Podrobnosti o pokoji, vybavení a cenách",
+        "openAria": "Zobrazit podrobnosti o pokoji a cenách",
+        "openCta": "Zobrazit podrobnosti a ceny",
+        "optionsCount": "{count} možností",
+        "ratesTitle": "Ceny"
+      },
+      "error": {
+        "actions": {
+          "retry": "Zkusit znovu"
+        },
+        "badRequest": {
+          "message": "Neplatné parametry požadavku. Prosím zkuste to znovu.",
+          "title": "Neplatný požadavek"
+        },
+        "noAvailability": {
+          "message": "Bohužel nejsou pro vámi vybrané termíny k dispozici žádné pokoje.",
+          "title": "Žádné pokoje k dispozici"
+        },
+        "serverError": {
+          "message": "Něco se pokazilo. Pokud problém přetrvává, kontaktujte prosím podporu.",
+          "title": "Něco se pokazilo"
+        },
+        "serviceUnavailable": {
+          "message": "Náš poskytovatel hotelů je dočasně nedostupný. Prosím zkuste to za chvíli znovu.",
+          "title": "Služba dočasně nedostupná"
+        },
+        "suggestions": {
+          "changeDates": "Úprava termínů",
+          "changeGuests": "Změna počtu hostů",
+          "similarHotels": "Prohlédnutí podobných hotelů v okolí",
+          "title": "Zkuste:"
+        },
+        "support": {
+          "message": "Pokud tento problém přetrvává, prosím kontaktujte náš tým podpory."
+        },
+        "unknown": {
+          "message": "Došlo k neočekávané chybě. Prosím zkuste to znovu.",
+          "title": "Chyba při načítání pokojů"
+        }
+      },
+      "header": {
+        "count": "{count, plural, one {# pokoj} few {# pokoje} many {# pokojů} other {# pokojů}}",
+        "subtitle": "Porovnejte možnosti a vyberte si dokonalý pokoj pro váš pobyt",
+        "title": "Dostupné pokoje"
+      },
+      "none": {
+        "subtitle": "Prosím zkuste jiné termíny nebo se vraťte později",
+        "title": "Žádné pokoje k dispozici"
+      },
+      "rate": {
+        "beddingUnknown": "Různé typy postelí",
+        "childMealsNotIncluded": "Jídlo pro děti není zahrnuto",
+        "confirmationInstant": "Okamžité potvrzení",
+        "freeCancellation": "Bezplatné zrušení",
+        "freeUntil": "Bezplatné zrušení do",
+        "includesTaxes": "Včetně daní a poplatků",
+        "reserve": "Rezervovat",
+        "sleepsDescription": "Kapacita pro standardní počet osob",
+        "taxesNotIncludedShort": "Daně nejsou zahrnuty",
+        "totalPrice": "Celková cena"
+      }
+    }
+  },
+  "manifest": {
+    "description": "Váš inteligentní cestovní asistent pro vyhledávání a rezervaci hotelů",
+    "name": "Xvago - AI Cestovní Asistent",
+    "shortName": "Xvago"
+  },
+  "messageInput": {
+    "cancelRecording": "Zrušit nahrávání",
+    "pauseStream": "Pozastavit stream",
+    "placeholder": "Zpráva pro Xvago",
+    "sendMessage": "Odeslat zprávu",
+    "sendVoiceMessage": "Odeslat hlasovou zprávu",
+    "startVoiceRecording": "Spustit hlasové nahrávání"
+  },
+  "metadata": {
+    "creator": "Xvago",
+    "description": "Váš inteligentní cestovní asistent pro vyhledávání a rezervaci hotelů",
+    "keywords": {
+      "accommodation": "ubytování",
+      "aiAssistant": "AI asistent",
+      "booking": "rezervace",
+      "hotels": "hotely",
+      "travel": "cestování"
+    },
+    "openGraph": {
+      "siteName": "Xvago"
+    },
+    "title": {
+      "default": "Xvago - AI Cestovní Asistent",
+      "template": "%s | Xvago"
+    }
+  },
+  "occupancyPicker": {
+    "addRoom": "Přidat další pokoj",
+    "adults": "Dospělí",
+    "adultsCaption": "Věk 18 let nebo více",
+    "childAge": "Věk dítěte {index}",
+    "children": "Děti",
+    "childrenCaption": "Věk 0-17 let",
+    "removeRoom": "Odebrat",
+    "roomLabel": "Pokoj {index}",
+    "years": "{count, plural, one {# rok} few {# roky} many {# roku} other {# let}}"
+  },
+  "pages": {
+    "bookingConfirmation": {
+      "backToSearch": "Zpět na vyhledávání",
+      "reference": "Reference",
+      "returnToHome": "Zpět na domovskou stránku",
+      "title": "Stav rezervace",
+      "unableToLoadStatus": "Nelze načíst stav"
+    },
+    "hotelDetail": {
+      "breadcrumb": {
+        "home": "Domů",
+        "hotelFallback": "Hotel"
+      },
+      "descriptionTemplate": "Zarezervujte {name} v {address}. Hotel s {stars} hvězdami.",
+      "hotelNotFound": "Hotel nenalezen",
+      "openGraphSuffix": "| Rezervujte na Xvago"
+    },
+    "myBookings": {
+      "subtitle": "Spravujte své rezervace hotelů",
+      "title": "Moje rezervace"
+    },
+    "payment": {
+      "missingRate": {
+        "description": "Nelze zpracovat platbu. Prosím vraťte se na stránku hotelu a zkuste to znovu.",
+        "title": "Chybějící informace o ceně"
+      }
+    },
+    "regionSearch": {
+      "descriptionTemplate": "Najděte a rezervujte ty nejlepší hotely v {region}, {country}. Porovnejte ceny a vybavení s AI cestovním asistentem Xvago.",
+      "openGraphSuffix": "| Xvago",
+      "titleTemplate": "Hotely v {region}, {country}"
+    }
+  },
+  "payment": {
+    "bookingSummary": {
+      "freeCancellationTitle": "Bezplatné zrušení",
+      "freeCancellationUntil": "Bezplatné zrušení do {date}",
+      "mealPlan": "Stravování",
+      "payOnArrivalTitle": "K úhradě při příjezdu (není zahrnuto v ceně):",
+      "paymentTotal": "Celková platba",
+      "room": "Pokoj",
+      "title": "Shrnutí rezervace"
+    },
+    "customerDetails": {
+      "fields": {
+        "email": "E-mail",
+        "firstName": "Jméno",
+        "lastName": "Příjmení",
+        "phone": "Telefon"
+      },
+      "locked": {
+        "changeDetails": "Změnit údaje",
+        "countryLabel": "Země/Region",
+        "emailLabel": "E-mail",
+        "nameLabel": "Jméno",
+        "notSpecified": "Neurčeno",
+        "phoneLabel": "Telefon"
+      },
+      "title": "Vaše údaje"
+    },
+    "expressCheckout": {
+      "error": {
+        "generic": "Nepodařilo se nám zpracovat vaši platbu. Prosím zkuste to znovu."
+      },
+      "orPayWithCard": "Nebo zaplaťte kartou"
+    },
+    "section": {
+      "preparing": "Příprava vaší rezervace... Může to trvat až 20 sekund",
+      "title": "Platba"
+    }
+  },
+  "search": {
+    "datePicker": {
+      "checkIn": "Check-in",
+      "checkOut": "Check-out"
+    },
+    "results": {
+      "destinations": "Destinace",
+      "hotels": "Hotely",
+      "noRecent": "Žádné nedávné vyhledávání",
+      "noResults": "Žádné výsledky nenalezeny",
+      "recentSearches": "Nedávná vyhledávání",
+      "startTyping": "Začněte psát pro vyhledání hotelů",
+      "tryDifferentKeywords": "Zkuste hledat s jinými klíčovými slovy",
+      "typeMore": "Napište alespoň 2 znaky pro vyhledání"
+    }
+  },
+  "searchWidget": {
+    "ariaLabels": {
+      "searchHotels": "Hledat hotely",
+      "searchOptions": "Možnosti vyhledávání",
+      "searchDestination": "Hledat destinaci"
+    },
+    "tabs": {
+      "whereTo": "Kam?",
+      "checkInOut": "Check-in - Check-out",
+      "roomsGuests": "Pokoje a hosté"
+    },
+    "destination": "Destinace",
+    "searchDestinations": "Hledat destinace...",
+    "addDates": "Přidat termíny",
+    "selectDates": "Vybrat termíny",
+    "dates": "Termíny",
+    "roomsAbbr": "P",
+    "guestsAbbr": "H",
+    "room": "{count, plural, one {pokoj} few {pokoje} many {pokoje} other {pokojů}}",
+    "guest": "{count, plural, one {host} few {hosté} many {hosta} other {hostů}}",
+    "fullscreen": {
+      "continueGuests": "Pokračovat k hostům",
+      "destinationPlaceholder": "Hledat destinace...",
+      "occupancy": "{rooms, plural, one {# pokoj} few {# pokoje} many {# pokoje} other {# pokojů}}, {guests, plural, one {# host} few {# hosté} many {# hosta} other {# hostů}}",
+      "searchCta": "Hledat hotely",
+      "title": "Hledat hotely",
+      "when": "Kdy?",
+      "where": "Kam?",
+      "who": "Kdo?"
+    }
+  },
+  "settings": {
+    "cancel": "Zrušit",
+    "general": "Obecné",
+    "language": "Jazyk",
+    "languageEnglish": "English (Anglicky)",
+    "languageHebrew": "עברית (Hebrejsky)",
+    "languageCzech": "Čeština (Czech)",
+    "languageSystem": "Výchozí nastavení systému",
+    "profile": "Profil",
+    "profileUpdated": "Profil byl úspěšně aktualizován!",
+    "saveChanges": "Uložit změny",
+    "theme": "Motiv",
+    "themeDark": "Tmavý",
+    "themeLight": "Světlý",
+    "themeSystem": "Systém",
+    "title": "Nastavení"
+  },
+  "sidebar": {
+    "account": "Účet",
+    "collapseMenu": "Sbalit nabídku",
+    "loading": "Načítání...",
+    "menu": "Nabídka",
+    "myBookings": "Moje rezervace",
+    "myFavorites": "Moje oblíbené",
+    "newChat": "Nový chat",
+    "openMenu": "Otevřít nabídku"
+  },
+  "virtualHotelList": {
+    "allLoaded": "Všechny hotely načteny",
+    "loadingMore": "Načítání dalších hotelů..."
+  }
+}

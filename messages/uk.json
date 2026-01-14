@@ -1,1 +1,525 @@
-{}
+{
+  "auth": {
+    "login": "Увійти",
+    "loginSignup": "Увійти / Зареєструватися",
+    "logout": "Вийти",
+    "otp": {
+      "accountCreated": "Обліковий запис успішно створено!",
+      "attemptsMaxed": "Забагато спроб. Будь ласка, запросіть новий код.",
+      "attemptsRemaining": "{count, plural, one {{count} спроба залишилася} few {{count} спроби залишилося} many {{count} спроб залишилося} other {{count} спроб залишилося}}",
+      "backToEmail": "Повернутися до введення електронної пошти",
+      "checkEmailTitle": "Введіть код підтвердження",
+      "codeSent": "Код відправлено! Перевірте свою електронну пошту.",
+      "completeProfileDescription": "Введіть своє ім'я для завершення реєстрації",
+      "completeProfileTitle": "Створіть свій обліковий запис",
+      "continue": "Продовжити з електронною поштою",
+      "createAccount": "Створити обліковий запис",
+      "creatingAccount": "Створення облікового запису...",
+      "creatingAccountFor": "Реєстрація як <email>{email}</email>",
+      "fields": {
+        "email": "Електронна пошта",
+        "firstName": "Ім'я",
+        "lastName": "Прізвище"
+      },
+      "googleFailed": "Не вдалося увійти через Google",
+      "googleMissingToken": "Google не повернув ID-токен",
+      "newCodeSent": "Новий код відправлено!",
+      "orDivider": "або",
+      "placeholders": {
+        "email": "name@example.com"
+      },
+      "processing": "Обробка",
+      "resendCode": "Надіслати код повторно",
+      "resendIn": "Повторна відправка через {seconds} сек",
+      "sending": "Відправка...",
+      "sentCodeTo": "Ми відправили код на <email>{email}</email>",
+      "spamReminder": "Перевірте папку спаму, якщо ви його не бачите",
+      "termsNotice": "Продовжуючи, ви погоджуєтеся з нашими Умовами використання та Політикою конфіденційності",
+      "verifyCode": "Підтвердити",
+      "verifying": "Підтвердження...",
+      "welcomeDescription": "Введіть адресу електронної пошти, щоб продовжити",
+      "welcomeTitle": "Увійдіть або створіть обліковий запис"
+    },
+    "settings": "Налаштування",
+    "signUpFree": "Зареєструватися безкоштовно"
+  },
+  "bookingStatus": {
+    "confirmed": {
+      "subtitle": "Ваше бронювання успішно підтверджено. Ви незабаром отримаєте електронний лист з підтвердженням.",
+      "title": "Бронювання підтверджено!"
+    },
+    "failed": {
+      "details": "Деталі",
+      "help": "Будь ласка, зверніться до служби підтримки за допомогою.",
+      "subtitle": "Ми зіткнулися з проблемою під час обробки вашого бронювання.",
+      "title": "Бронювання не вдалося"
+    },
+    "paymentFailed": {
+      "subtitle": "Не вдалося обробити платіж. Спробуйте ще раз.",
+      "title": "Оплата не вдалася"
+    },
+    "pending": {
+      "subtitle": "Будь ласка, завершіть оплату для підтвердження бронювання.",
+      "title": "Очікування оплати..."
+    },
+    "processing": {
+      "subtitle": "Будь ласка, зачекайте, поки ми обробимо ваше бронювання. Це може зайняти кілька хвилин.",
+      "title": "Підтвердження вашого бронювання..."
+    },
+    "processingGeneric": "Обробка..."
+  },
+  "bookings": {
+    "cancellationModal": {
+      "close": "Закрити",
+      "confirm": "Підтвердити скасування",
+      "fee": {
+        "cost": "Вартість: {amount} {currency}",
+        "refund": "Повернення: {amount} {currency}",
+        "title": "Застосовується плата за скасування"
+      },
+      "free": {
+        "endsIn": "Безкоштовне скасування закінчується через {count, plural, one {# день} few {# дні} many {# днів} other {# днів}}",
+        "refund": "Ви отримаєте повне повернення коштів.",
+        "title": "Доступне безкоштовне скасування"
+      },
+      "keepBooking": "Зберегти бронювання",
+      "policy": {
+        "amount": "{amount} {currency}",
+        "checkIn": "Заїзд",
+        "free": "Безкоштовно",
+        "now": "Зараз",
+        "title": "Політика скасування"
+      },
+      "processing": "Обробка...",
+      "reference": "Реф: {ref}",
+      "success": {
+        "refundAmount": "Сума повернення: {amount} {currency}",
+        "status": "Статус:",
+        "statusNotApplicable": "Не застосовується",
+        "statusPending": "Очікує ручного перегляду",
+        "statusProcessed": "Оброблено",
+        "title": "Бронювання успішно скасовано!"
+      },
+      "title": "Скасувати бронювання?"
+    },
+    "card": {
+      "checkIn": "Заїзд",
+      "checkOut": "Виїзд",
+      "dates": "Дати",
+      "downloadConfirmation": "Підтвердження",
+      "downloadError": "Не вдалося завантажити підтвердження. Спробуйте ще раз.",
+      "downloading": "Завантаження...",
+      "guests": "{count, plural, one {{count} гість} few {{count} гостя} many {{count} гостей} other {{count} гостей}}",
+      "nights": "{count, plural, one {{count} ніч} few {{count} ночі} many {{count} ночей} other {{count} ночей}}",
+      "reference": {
+        "inline": "Реф:",
+        "label": "Референс бронювання"
+      },
+      "rooms": "{count, plural, one {{count} номер} few {{count} номери} many {{count} номерів} other {{count} номерів}}",
+      "totalAmount": "Загальна сума"
+    },
+    "list": {
+      "empty": {
+        "defaultDescription": "Ваші бронювання готелів з'являться тут після завершення бронювання.",
+        "defaultTitle": "Поки що немає бронювань",
+        "explore": "Досліджувати готелі",
+        "searchDescription": "Спробуйте змінити пошукові запити або фільтри, щоб знайти те, що ви шукаєте.",
+        "searchTitle": "Бронювань не знайдено"
+      },
+      "errorTitle": "Помилка завантаження бронювань",
+      "tabs": {
+        "all": "Усі бронювання",
+        "past": "Завершені",
+        "upcoming": "Майбутні"
+      }
+    },
+    "pagination": {
+      "aria": {
+        "first": "Перша сторінка",
+        "last": "Остання сторінка",
+        "next": "Наступна сторінка",
+        "pagination": "Пагінація",
+        "previous": "Попередня сторінка"
+      }
+    },
+    "search": {
+      "clear": "Очистити пошук",
+      "placeholder": "Пошук за назвою готелю або референсом бронювання..."
+    }
+  },
+  "chat": {
+    "messageList": {
+      "copy": "Копіювати"
+    },
+    "welcome": {
+      "domesticTitle": "Досліджуйте {country}",
+      "internationalTitle": "Міжнародні напрямки",
+      "subtitle": "Вітаємо! Готові спланувати свою наступну подорож?",
+      "title": "Куди ви хочете поїхати?"
+    }
+  },
+  "chatList": {
+    "allChats": "Усі чати",
+    "contextMenu": {
+      "delete": "Видалити",
+      "pin": "Закріпити",
+      "rename": "Перейменувати",
+      "unpin": "Відкріпити"
+    },
+    "deleteDialog": {
+      "cancel": "Скасувати",
+      "confirm": "Видалити",
+      "description": "Ви впевнені, що хочете видалити цей чат? Цю дію неможливо скасувати.",
+      "title": "Видалити чат?"
+    },
+    "emptyStateDescription": "Почніть нову розмову, щоб почати",
+    "emptyStateTitle": "Поки що немає чатів",
+    "errors": {
+      "deleteFailed": "Не вдалося видалити чат.",
+      "pinFailed": "Не вдалося закріпити чат.",
+      "renameFailed": "Не вдалося перейменувати чат.",
+      "unpinFailed": "Не вдалося відкріпити чат."
+    },
+    "moreOptions": "Більше опцій",
+    "newChat": "Новий чат",
+    "pinned": "Закріплено",
+    "renameDialog": {
+      "cancel": "Скасувати",
+      "charactersHelper": "символи",
+      "confirm": "Перейменувати",
+      "label": "Назва чату",
+      "title": "Перейменувати чат"
+    },
+    "untitledChat": "Без назви"
+  },
+  "dialogButton": {
+    "checkIn": "Заїзд",
+    "checkOut": "Виїзд"
+  },
+  "dialogHotelList": {
+    "clearFilters": "Очистити всі фільтри",
+    "emptyDescription": "Ми не змогли знайти готелі, що відповідають вашим критеріям. Спробуйте змінити фільтри або дати пошуку.",
+    "emptyTitle": "Готелів не знайдено"
+  },
+  "favorites": {
+    "addedOn": "Додано {date}",
+    "emptyDescription": "Почніть додавати готелі до обраного, щоб побачити їх тут",
+    "emptyTitle": "Поки що немає обраного",
+    "loadFailed": "Не вдалося завантажити обране",
+    "remove": "Видалити з обраного"
+  },
+  "filters": {
+    "amenities": "Зручності",
+    "applying": "Застосування...",
+    "ariaLabel": "фільтри",
+    "clear": "Очистити",
+    "freeCancellation": "Безкоштовне скасування",
+    "hotelName": {
+      "placeholder": "Пошук назви готелю...",
+      "title": "Назва готелю"
+    },
+    "mealPlan": "Харчування",
+    "none": "Фільтри недоступні",
+    "priceRange": {
+      "title": "Ціновий діапазон",
+      "to": "по"
+    },
+    "propertyType": "Тип закладу",
+    "showAll": "Показати всі ({count})",
+    "showLess": "Показати менше",
+    "showResults": "Показати результати",
+    "showResultsWithCount": "Показати результати ({count} активних)",
+    "starRating": "Зірковий рейтинг",
+    "title": "Фільтри"
+  },
+  "hotel": {
+    "allAmenities": {
+      "title": "Всі зручності"
+    },
+    "amenities": {
+      "all": "Всі зручності • {count}",
+      "subtitle": "Улюблені зручності гостей у цьому місці",
+      "title": "Популярні зручності"
+    },
+    "description": {
+      "readLess": "Читати менше",
+      "readMore": "Читати більше",
+      "title": "Про цей готель"
+    },
+    "header": {
+      "ecoCertified": "Еко-сертифіковано",
+      "ecoTooltip": "Цей заклад сертифіковано як екологічно чистий",
+      "from": "Від",
+      "showOnMap": "Показати на карті",
+      "totalFor": "загалом за {count, plural, one {# ніч} few {# ночі} many {# ночей} other {# ночей}}",
+      "viewRooms": "Переглянути номери"
+    },
+    "map": {
+      "allPois": "Всі цікаві місця",
+      "close": "Закрити",
+      "drawerDescription": "Місця поблизу {hotel}",
+      "expand": "Розгорнути",
+      "locationFallback": "Розташування готелю",
+      "nearby": "Декілька місць поблизу {hotel}",
+      "seeAll": "Переглянути всі сусідні місця ({count})",
+      "title": "Розташування"
+    },
+    "rooms": {
+      "card": {
+        "amenitiesTitle": "Зручності номера",
+        "fromLabel": "Від",
+        "modalDescription": "Деталі номера, зручності та тарифи",
+        "openAria": "Переглянути деталі номера та тарифи",
+        "openCta": "Переглянути деталі та тарифи",
+        "optionsCount": "{count} варіантів",
+        "ratesTitle": "Тарифи"
+      },
+      "error": {
+        "actions": {
+          "retry": "Спробувати ще раз"
+        },
+        "badRequest": {
+          "message": "Невірні параметри запиту. Спробуйте ще раз.",
+          "title": "Невірний запит"
+        },
+        "noAvailability": {
+          "message": "На жаль, для вибраних вами дат немає доступних номерів.",
+          "title": "Немає доступних номерів"
+        },
+        "serverError": {
+          "message": "Щось пішло не так. Зверніться до служби підтримки, якщо це продовжується.",
+          "title": "Щось пішло не так"
+        },
+        "serviceUnavailable": {
+          "message": "Наш постачальник готелів тимчасово недоступний. Спробуйте ще раз через кілька хвилин.",
+          "title": "Служба тимчасово недоступна"
+        },
+        "suggestions": {
+          "changeDates": "Зміна дат",
+          "changeGuests": "Зміна кількості гостей",
+          "similarHotels": "Перегляд схожих готелів поблизу",
+          "title": "Спробуйте:"
+        },
+        "support": {
+          "message": "Якщо ця проблема продовжується, зв'яжіться з нашою службою підтримки."
+        },
+        "unknown": {
+          "message": "Сталася неочікувана помилка. Спробуйте ще раз.",
+          "title": "Помилка завантаження номерів"
+        }
+      },
+      "header": {
+        "count": "{count, plural, one {# номер} few {# номери} many {# номерів} other {# номерів}}",
+        "subtitle": "Порівняйте варіанти та виберіть ідеальний номер для вашого перебування",
+        "title": "Доступні номери"
+      },
+      "none": {
+        "subtitle": "Спробуйте інші дати або перевірте пізніше",
+        "title": "Немає доступних номерів"
+      },
+      "rate": {
+        "beddingUnknown": "Різні типи ліжок",
+        "childMealsNotIncluded": "Харчування дітей не включено",
+        "confirmationInstant": "Миттєве підтвердження",
+        "freeCancellation": "Безкоштовне скасування",
+        "freeUntil": "Безкоштовне скасування до",
+        "includesTaxes": "Включаючи податки та збори",
+        "reserve": "Забронювати",
+        "sleepsDescription": "Розраховано на стандартну місткість",
+        "taxesNotIncludedShort": "Податки не включені",
+        "totalPrice": "Загальна ціна"
+      }
+    }
+  },
+  "manifest": {
+    "description": "Ваш розумний помічник для пошуку та бронювання готелів",
+    "name": "Xvago - AI туристичний помічник",
+    "shortName": "Xvago"
+  },
+  "messageInput": {
+    "cancelRecording": "Скасувати запис",
+    "pauseStream": "Призупинити потік",
+    "placeholder": "Повідомлення Xvago",
+    "sendMessage": "Надіслати повідомлення",
+    "sendVoiceMessage": "Надіслати голосове повідомлення",
+    "startVoiceRecording": "Почати голосовий запис"
+  },
+  "metadata": {
+    "creator": "Xvago",
+    "description": "Ваш розумний помічник для пошуку та бронювання готелів",
+    "keywords": {
+      "accommodation": "розміщення",
+      "aiAssistant": "AI помічник",
+      "booking": "бронювання",
+      "hotels": "готелі",
+      "travel": "подорожі"
+    },
+    "openGraph": {
+      "siteName": "Xvago"
+    },
+    "title": {
+      "default": "Xvago - AI туристичний помічник",
+      "template": "%s | Xvago"
+    }
+  },
+  "occupancyPicker": {
+    "addRoom": "Додати інший номер",
+    "adults": "Дорослі",
+    "adultsCaption": "Від 18 років",
+    "childAge": "Вік дитини {index}",
+    "children": "Діти",
+    "childrenCaption": "0-17 років",
+    "removeRoom": "Видалити",
+    "roomLabel": "Номер {index}",
+    "years": "{count, plural, one {# рік} few {# роки} many {# років} other {# років}}"
+  },
+  "pages": {
+    "bookingConfirmation": {
+      "backToSearch": "Повернутися до пошуку",
+      "reference": "Референс",
+      "returnToHome": "Повернутися на головну",
+      "title": "Статус бронювання",
+      "unableToLoadStatus": "Не вдалося завантажити статус"
+    },
+    "hotelDetail": {
+      "breadcrumb": {
+        "home": "Головна",
+        "hotelFallback": "Готель"
+      },
+      "descriptionTemplate": "Забронюйте {name} в {address}. Готель на {stars} зірок.",
+      "hotelNotFound": "Готель не знайдено",
+      "openGraphSuffix": "| Забронюйте на Xvago"
+    },
+    "myBookings": {
+      "subtitle": "Керуйте своїми бронюваннями готелів",
+      "title": "Мої бронювання"
+    },
+    "payment": {
+      "missingRate": {
+        "description": "Не вдалося обробити платіж. Поверніться на сторінку готелю і спробуйте ще раз.",
+        "title": "Відсутня інформація про тариф"
+      }
+    },
+    "regionSearch": {
+      "descriptionTemplate": "Знайдіть та забронюйте найкращі готелі в {region}, {country}. Порівняйте ціни та зручності з AI туристичним помічником Xvago.",
+      "openGraphSuffix": "| Xvago",
+      "titleTemplate": "Готелі в {region}, {country}"
+    }
+  },
+  "payment": {
+    "bookingSummary": {
+      "freeCancellationTitle": "Безкоштовне скасування",
+      "freeCancellationUntil": "Безкоштовне скасування до {date}",
+      "mealPlan": "Харчування",
+      "payOnArrivalTitle": "Оплата на місці (не включено в ціну):",
+      "paymentTotal": "Загальна сума оплати",
+      "room": "Номер",
+      "title": "Резюме бронювання"
+    },
+    "customerDetails": {
+      "fields": {
+        "email": "Електронна пошта",
+        "firstName": "Ім'я",
+        "lastName": "Прізвище",
+        "phone": "Телефон"
+      },
+      "locked": {
+        "changeDetails": "Змінити деталі",
+        "countryLabel": "Країна/Регіон",
+        "emailLabel": "Електронна пошта",
+        "nameLabel": "Ім'я",
+        "notSpecified": "Не вказано",
+        "phoneLabel": "Телефон"
+      },
+      "title": "Ваші дані"
+    },
+    "expressCheckout": {
+      "error": {
+        "generic": "Не вдалося обробити ваш платіж. Спробуйте ще раз."
+      },
+      "orPayWithCard": "Або оплатити карткою"
+    },
+    "section": {
+      "preparing": "Підготовка вашого бронювання... Це може зайняти до 20 секунд",
+      "title": "Оплата"
+    }
+  },
+  "search": {
+    "datePicker": {
+      "checkIn": "Заїзд",
+      "checkOut": "Виїзд"
+    },
+    "results": {
+      "destinations": "Напрямки",
+      "hotels": "Готелі",
+      "noRecent": "Немає недавніх пошуків",
+      "noResults": "Результатів не знайдено",
+      "recentSearches": "Недавні пошуки",
+      "startTyping": "Почніть вводити текст для пошуку готелів",
+      "tryDifferentKeywords": "Спробуйте пошук з іншими ключовими словами",
+      "typeMore": "Введіть щонайменше 2 символи для пошуку"
+    }
+  },
+  "searchWidget": {
+    "ariaLabels": {
+      "searchHotels": "Пошук готелів",
+      "searchOptions": "Параметри пошуку",
+      "searchDestination": "Пошук напрямку"
+    },
+    "tabs": {
+      "whereTo": "Куди?",
+      "checkInOut": "Заїзд - Виїзд",
+      "roomsGuests": "Номери та Гості"
+    },
+    "destination": "Напрямок",
+    "searchDestinations": "Пошук напрямків...",
+    "addDates": "Додати дати",
+    "selectDates": "Виберіть дати",
+    "dates": "Дати",
+    "roomsAbbr": "Н",
+    "guestsAbbr": "Г",
+    "room": "{count, plural, one {номер} few {номери} many {номерів} other {номерів}}",
+    "guest": "{count, plural, one {гість} few {гості} many {гостів} other {гостів}}",
+    "fullscreen": {
+      "continueGuests": "Продовжити до гостей",
+      "destinationPlaceholder": "Пошук напрямків...",
+      "occupancy": "{rooms, plural, one {# номер} few {# номери} many {# номерів} other {# номерів}}, {guests, plural, one {# гість} few {# гості} many {# гостів} other {# гостів}}",
+      "searchCta": "Шукати готелі",
+      "title": "Пошук готелів",
+      "when": "Коли?",
+      "where": "Куди?",
+      "who": "Хто?"
+    }
+  },
+  "settings": {
+    "cancel": "Скасувати",
+    "general": "Загальні",
+    "language": "Мова",
+    "languageEnglish": "Англійська",
+    "languageHebrew": "עברית (Іврит)",
+    "languageCzech": "Чеська (Czech)",
+    "languageSystem": "Системна за замовчуванням",
+    "profile": "Профіль",
+    "profileUpdated": "Профіль успішно оновлено!",
+    "saveChanges": "Зберегти зміни",
+    "theme": "Тема",
+    "themeDark": "Темна",
+    "themeLight": "Світла",
+    "themeSystem": "Системна",
+    "title": "Налаштування"
+  },
+  "sidebar": {
+    "account": "Обліковий запис",
+    "collapseMenu": "Згорнути меню",
+    "loading": "Завантаження...",
+    "menu": "Меню",
+    "myBookings": "Мої бронювання",
+    "myFavorites": "Моє обране",
+    "newChat": "Новий чат",
+    "openMenu": "Відкрити меню"
+  },
+  "virtualHotelList": {
+    "allLoaded": "Усі готелі завантажено",
+    "loadingMore": "Завантаження ще готелів..."
+  }
+}

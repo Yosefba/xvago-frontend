@@ -145,15 +145,11 @@ export function PopularDestinationsCarousel({
             disabled={!canScrollPrev}
             aria-label="Previous"
             className={cn(
-              'bg-background/90 hover:bg-background h-8 w-8 rounded-full shadow-md backdrop-blur-sm',
+              'bg-card/90 hover:bg-card h-8 w-8 rounded-full shadow-md backdrop-blur-sm',
               !canScrollPrev && 'opacity-40'
             )}
           >
-            {isRtl ? (
-              <ChevronRight className="h-5 w-5" />
-            ) : (
-              <ChevronLeft className="h-5 w-5" />
-            )}
+            {isRtl ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
           </Button>
           <Button
             type="button"
@@ -163,15 +159,11 @@ export function PopularDestinationsCarousel({
             disabled={!canScrollNext}
             aria-label="Next"
             className={cn(
-              'bg-background/90 hover:bg-background h-8 w-8 rounded-full shadow-md backdrop-blur-sm',
+              'bg-card/90 hover:bg-card h-8 w-8 rounded-full shadow-md backdrop-blur-sm',
               !canScrollNext && 'opacity-40'
             )}
           >
-            {isRtl ? (
-              <ChevronLeft className="h-5 w-5" />
-            ) : (
-              <ChevronRight className="h-5 w-5" />
-            )}
+            {isRtl ? <ChevronLeft className="h-5 w-5" /> : <ChevronRight className="h-5 w-5" />}
           </Button>
         </div>
       </div>
@@ -186,7 +178,7 @@ export function PopularDestinationsCarousel({
             {items.map((destination, index) => (
               <motion.div
                 key={destination.key}
-                className="relative aspect-[4/5] w-[50vw] min-w-[180px] max-w-[240px] shrink-0 overflow-hidden rounded-2xl sm:w-[32vw] sm:max-w-[320px] lg:w-[22vw]"
+                className="relative aspect-[4/5] w-[50vw] max-w-[240px] min-w-[180px] shrink-0 overflow-hidden rounded-2xl sm:w-[32vw] sm:max-w-[320px] lg:w-[22vw]"
                 initial={WELCOME_CONFIG.CAROUSEL_ITEM.initial}
                 animate={WELCOME_CONFIG.CAROUSEL_ITEM.animate}
                 transition={{
@@ -224,9 +216,7 @@ export function PopularDestinationsCarousel({
           <div
             className={cn(
               'from-background/35 pointer-events-none absolute inset-y-0 hidden w-10 to-transparent md:block',
-              isRtl
-                ? 'left-0 bg-gradient-to-r'
-                : 'right-0 bg-gradient-to-l'
+              isRtl ? 'left-0 bg-gradient-to-r' : 'right-0 bg-gradient-to-l'
             )}
           />
         ) : null}

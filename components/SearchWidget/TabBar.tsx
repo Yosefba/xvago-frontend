@@ -116,7 +116,7 @@ export function TabBar({
       onKeyDown={handleKeyDown}
       className={cn(
         'overflow-hidden rounded-full border p-0 transition-all',
-        activeTab !== null ? 'bg-muted shadow-none' : 'bg-card shadow-md'
+        activeTab !== null ? 'bg-sidebar shadow-none' : 'bg-card shadow-md'
       )}
       style={{ transitionDuration: SEARCH_WIDGET_CONFIG.CSS_DURATION }}
     >

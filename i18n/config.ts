@@ -1,7 +1,7 @@
 import { getRequestConfig } from 'next-intl/server'
 
 // Supported locales
-export const locales = ['en', 'he', 'uk'] as const
+export const locales = ['en', 'he', 'uk', 'cs'] as const
 export type Locale = (typeof locales)[number]
 
 // Default locale
