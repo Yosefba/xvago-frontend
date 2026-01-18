@@ -2,9 +2,15 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { useMemo, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useLocale } from 'next-intl'
-import { fetchAvailableFilters, getHotelsPage, searchHotels } from '@/lib/search/api'
-import { parseSearchParams } from '@/lib/search/params'
-import { AvailableFilters, SearchResultDto } from '@/lib/api/hotels'
+import {
+  fetchAvailableFilters,
+  getHotelsPage,
+  searchHotels,
+  searchDestinationHotels,
+} from '@/lib/search/api'
+import { parseSearchParams, parseDestinationSearchParams } from '@/lib/search/params'
+import { getDestinationSearchPage } from '@/lib/api/destinations'
+import type { AvailableFilters, SearchResultDto } from '@/lib/api/hotels'
 
 type UseInfiniteHotelSearchArgs = {
   regionId: number
@@ -83,6 +89,89 @@ export function useInfiniteHotelSearch({
       }
 
       return getHotelsPage(pageParam.searchId, pageParam.page, filters, locale)
+    },
+    getNextPageParam: lastPage => {
+      // Update our ref with the latest searchId
+      searchIdRef.current = lastPage.searchId
+
+      return lastPage.pagination.page < lastPage.pagination.totalPages
+        ? { page: lastPage.pagination.page + 1, searchId: lastPage.searchId }
+        : undefined
+    },
+    staleTime: 5 * 60 * 1000,
+  })
+}
+
+type UseInfiniteDestinationSearchArgs = {
+  destinationId: string
+  destinationName: string
+  initialData?: SearchResultDto
+}
+
+export function useInfiniteDestinationSearch({
+  destinationId,
+  destinationName,
+  initialData,
+}: UseInfiniteDestinationSearchArgs) {
+  const locale = useLocale()
+  const searchParams = useSearchParams()
+  const criteria = useMemo(
+    () => parseDestinationSearchParams(searchParams, destinationId, destinationName),
+    [destinationId, destinationName, searchParams]
+  )
+
+  // Separate base search params (dates, guests, destination) from filters
+  const baseSearchKey = useMemo(
+    () => ({
+      destinationId: criteria.destinationId,
+      destinationName: criteria.destinationName,
+      checkIn: criteria.checkIn,
+      checkOut: criteria.checkOut,
+      guests: criteria.guests,
+    }),
+    [
+      criteria.destinationId,
+      criteria.destinationName,
+      criteria.checkIn,
+      criteria.checkOut,
+      criteria.guests,
+    ]
+  )
+
+  // Track the searchId so we can reuse it when only filters change
+  const searchIdRef = useRef<string | undefined>(initialData?.searchId)
+
+  return useInfiniteQuery({
+    queryKey: ['destination-search', baseSearchKey, criteria.filters],
+    initialPageParam: { page: 1, searchId: initialData?.searchId },
+    initialData: buildInitialInfiniteData(initialData),
+    queryFn: async ({ pageParam, queryKey }) => {
+      const filters = queryKey[2] as typeof criteria.filters
+
+      // First page logic
+      if (pageParam.page === 1) {
+        // If we have an existing searchId and only filters changed, reuse it
+        const existingSearchId = searchIdRef.current
+        const hasFilters = Object.keys(filters).length > 0
+
+        if (existingSearchId && hasFilters) {
+          // Fast path: just apply filters to existing search
+          const result = await getDestinationSearchPage(existingSearchId, 1, 20, locale)
+          return { ...result, searchId: existingSearchId }
+        }
+
+        // No existing searchId or no filters - do full search
+        const result = await searchDestinationHotels(criteria, locale)
+        searchIdRef.current = result.searchId
+        return result
+      }
+
+      // Pagination: use searchId from pageParam
+      if (!pageParam.searchId) {
+        throw new Error('Missing search id for pagination')
+      }
+
+      return getDestinationSearchPage(pageParam.searchId, pageParam.page, 20, locale)
     },
     getNextPageParam: lastPage => {
       // Update our ref with the latest searchId

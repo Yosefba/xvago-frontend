@@ -7,6 +7,15 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { SearchOption } from './types'
 import { SearchResultItem } from './SearchResultItem'
+import { PopularDestinationsCarousel } from '@/components/ChatView/PopularDestinationsCarousel'
+import { DestinationsCarouselSkeleton } from '@/components/ChatView/DestinationsCarouselSkeleton'
+import type { Destination } from '@/lib/api/destinations'
+
+interface PopularDestinationsData {
+  domestic: Destination[]
+  international: Destination[]
+  isLoading: boolean
+}
 
 interface SearchResultsProps {
   inputValue: string
@@ -17,6 +26,12 @@ interface SearchResultsProps {
   onOptionClick: (option: SearchOption) => void
   onClearRecentSearches?: () => void
   showSectionHeaders?: boolean
+  /** Popular destinations data for empty state */
+  popularDestinations?: PopularDestinationsData
+  /** Click handler for popular destination cards */
+  onPopularDestinationClick?: (destination: Destination) => void
+  /** Country name for domestic destinations title */
+  country?: string
 }
 
 export const SearchResults: React.FC<SearchResultsProps> = ({
@@ -28,14 +43,45 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
   onOptionClick,
   onClearRecentSearches,
   showSectionHeaders = true,
+  popularDestinations,
+  onPopularDestinationClick,
+  country,
 }) => {
   const t = useTranslations('search.results')
   const displayOptions = inputValue ? options : recentSearches
   const destinations = displayOptions.filter(opt => opt.type === 'destination')
   const hotels = displayOptions.filter(opt => opt.type === 'hotel')
 
-  // Empty state - no input and no recent searches
+  // Empty state - no input and no recent searches: show popular destinations
   if (!inputValue && recentSearches.length === 0) {
+    // Show loading skeleton while fetching popular destinations
+    if (popularDestinations?.isLoading) {
+      return (
+        <div className="py-2">
+          <DestinationsCarouselSkeleton />
+        </div>
+      )
+    }
+
+    // Show popular destinations if available
+    const hasDomestic = (popularDestinations?.domestic.length ?? 0) > 0
+    const hasInternational = (popularDestinations?.international.length ?? 0) > 0
+
+    if (hasDomestic || hasInternational) {
+      return (
+        <div className="py-2">
+          <PopularDestinationsCarousel
+            domesticDestinations={popularDestinations?.domestic ?? []}
+            internationalDestinations={popularDestinations?.international ?? []}
+            domesticTitle={t('popularIn', { country: country ?? '' })}
+            internationalTitle={t('popularInternational')}
+            onDestinationClick={onPopularDestinationClick}
+          />
+        </div>
+      )
+    }
+
+    // Fallback: no popular destinations available
     return (
       <div className="text-muted-foreground py-6 text-center">
         <History className="mx-auto mb-2 text-5xl opacity-30" size={48} />

@@ -1,6 +1,7 @@
 import { getAvailableFilters, getSearchPage, hotelsSearch } from '@/lib/api/hotels'
-import { HotelFilters, SearchResultDto } from '@/lib/api/hotels'
-import { ParsedSearchCriteria } from '@/lib/search/params'
+import { destinationSearch, getDestinationSearchPage } from '@/lib/api/destinations'
+import type { HotelFilters, SearchResultDto } from '@/lib/api/hotels'
+import type { ParsedSearchCriteria, ParsedDestinationSearchCriteria } from '@/lib/search/params'
 
 export async function searchHotels(
   criteria: ParsedSearchCriteria,
@@ -23,6 +24,30 @@ export async function searchHotels(
   }
 
   const filtered = await getSearchPage(baseResult.searchId, 1, 20, criteria.filters, locale)
+  return { ...filtered, searchId: baseResult.searchId }
+}
+
+export async function searchDestinationHotels(
+  criteria: ParsedDestinationSearchCriteria,
+  locale?: string
+): Promise<SearchResultDto> {
+  const baseResult = await destinationSearch(
+    {
+      destination_id: criteria.destinationId,
+      destination_name_localized: criteria.destinationName,
+      check_in: criteria.checkIn,
+      check_out: criteria.checkOut,
+      guests: criteria.guests,
+    },
+    locale
+  )
+
+  const hasFilters = Object.keys(criteria.filters).length > 0
+  if (!hasFilters) {
+    return baseResult
+  }
+
+  const filtered = await getDestinationSearchPage(baseResult.searchId, 1, 20, locale)
   return { ...filtered, searchId: baseResult.searchId }
 }
 

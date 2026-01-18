@@ -1,16 +1,41 @@
 'use client'
 
+import { useCallback } from 'react'
 import { motion } from 'framer-motion'
 import { useTranslations } from 'next-intl'
 import { usePopularDestinations } from '@/hooks/usePopularDestinations'
+import { useSearch } from '@/contexts/SearchContext'
+import { useIsMobile } from '@/hooks/use-mobile'
 import { WELCOME_CONFIG } from '@/lib/animations/welcome'
 import { DestinationsCarouselSkeleton } from './DestinationsCarouselSkeleton'
 import { PopularDestinationsCarousel } from './PopularDestinationsCarousel'
+import type { Destination } from '@/lib/api/destinations'
+import type { SearchOption } from '@/types/search'
 
 export function WelcomeMessage() {
   const t = useTranslations('chat.welcome')
+  const isMobile = useIsMobile()
   const { domesticDestinations, internationalDestinations, country, isLoading } =
     usePopularDestinations()
+  const { setSelectedDestination, setSearchWidgetTab, setSearchDialogOpen } = useSearch()
+
+  // Handle popular destination click - select destination and open date picker
+  const handleDestinationClick = useCallback(
+    (destination: Destination) => {
+      const option: SearchOption = {
+        type: 'popular_destination',
+        ...destination,
+      }
+      setSelectedDestination(option)
+      // Open date picker (tab 1 = dates)
+      setSearchWidgetTab(1)
+      // On mobile, also open the full screen dialog
+      if (isMobile) {
+        setSearchDialogOpen(true)
+      }
+    },
+    [setSelectedDestination, setSearchWidgetTab, setSearchDialogOpen, isMobile]
+  )
 
   return (
     <motion.div
@@ -31,6 +56,7 @@ export function WelcomeMessage() {
               internationalDestinations={internationalDestinations}
               domesticTitle={t('domesticTitle', { country: country || '' })}
               internationalTitle={t('internationalTitle')}
+              onDestinationClick={handleDestinationClick}
             />
           )}
         </div>

@@ -14,6 +14,10 @@ interface SearchResultItemProps {
 
 export const SearchResultItem: React.FC<SearchResultItemProps> = ({ option, onClick }) => {
   const isHotel = option.type === 'hotel'
+  const isPopularDestination = option.type === 'popular_destination'
+
+  // Get the display name based on option type
+  const displayName = isPopularDestination ? option.destinationLocalized : option.name
 
   return (
     <div
@@ -36,7 +40,7 @@ export const SearchResultItem: React.FC<SearchResultItemProps> = ({ option, onCl
 
       {/* Content */}
       <div className="min-w-0 flex-1">
-        <p className="text-foreground truncate text-sm font-medium">{option.name}</p>
+        <p className="text-foreground truncate text-sm font-medium">{displayName}</p>
 
         <div className="mt-1 flex items-center gap-1.5">
           {isHotel ? (
@@ -45,7 +49,7 @@ export const SearchResultItem: React.FC<SearchResultItemProps> = ({ option, onCl
               <span className="text-muted-foreground text-xs">{option.regionName || 'Hotel'}</span>
             </>
           ) : (
-            option.country_name && (
+            !isPopularDestination && option.country_name && (
               <Badge variant="secondary" className="h-5 text-xs">
                 {option.country_name}
               </Badge>

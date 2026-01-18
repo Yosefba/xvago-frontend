@@ -411,6 +411,11 @@
       "descriptionTemplate": "מצאו והזמינו את המלונות הטובים ביותר ב-{region}, {country}. השוו מחירים ושירותים עם עוזר הנסיעות החכם של Xvago.",
       "openGraphSuffix": "| Xvago",
       "titleTemplate": "מלונות ב-{region}, {country}"
+    },
+    "destinationSearch": {
+      "descriptionTemplate": "מצאו והזמינו את המלונות הטובים ביותר ב-{destination}. השוו מחירים ושירותים עם עוזר הנסיעות החכם של Xvago.",
+      "openGraphSuffix": "| Xvago",
+      "titleTemplate": "מלונות ב-{destination}"
     }
   },
   "payment": {
@@ -461,6 +466,8 @@
       "hotels": "מלונות",
       "noRecent": "אין חיפושים אחרונים",
       "noResults": "לא נמצאו תוצאות",
+      "popularIn": "פופולרי ב{country}",
+      "popularInternational": "יעדים בינלאומיים פופולריים",
       "recentSearches": "חיפושים אחרונים",
       "startTyping": "התחל להקליד כדי לחפש מלונות",
       "tryDifferentKeywords": "נסה לחפש עם מילות מפתח שונות",

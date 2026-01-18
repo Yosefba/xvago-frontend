@@ -407,6 +407,11 @@
         "title": "Missing Rate Information"
       }
     },
+    "destinationSearch": {
+      "descriptionTemplate": "Find and book the best hotels in {destination}. Compare prices and amenities with Xvago AI travel assistant.",
+      "openGraphSuffix": "| Xvago",
+      "titleTemplate": "Hotels in {destination}"
+    },
     "regionSearch": {
       "descriptionTemplate": "Find and book the best hotels in {region}, {country}. Compare prices and amenities with Xvago AI travel assistant.",
       "openGraphSuffix": "| Xvago",
@@ -461,6 +466,8 @@
       "hotels": "Hotels",
       "noRecent": "No recent searches",
       "noResults": "No results found",
+      "popularIn": "Popular in {country}",
+      "popularInternational": "Popular International",
       "recentSearches": "Recent Searches",
       "startTyping": "Start typing to search for hotels",
       "tryDifferentKeywords": "Try searching with different keywords",

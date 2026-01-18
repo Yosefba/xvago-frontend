@@ -61,6 +61,11 @@ export const useHotelSearch = () => {
 
   // Save to recent searches
   const saveToRecentSearches = useCallback((option: SearchOption) => {
+    // Don't save popular destinations to recent searches
+    if (option.type === 'popular_destination') {
+      return
+    }
+
     try {
       const stored = localStorage.getItem(RECENT_SEARCHES_KEY)
       let searches: RecentSearch[] = stored ? JSON.parse(stored) : []

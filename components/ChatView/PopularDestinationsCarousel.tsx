@@ -25,6 +25,8 @@ interface PopularDestinationsCarouselProps {
   internationalDestinations: Destination[]
   domesticTitle: string
   internationalTitle: string
+  /** Optional click handler for when a destination card is clicked */
+  onDestinationClick?: (destination: Destination) => void
 }
 
 export function PopularDestinationsCarousel({
@@ -32,6 +34,7 @@ export function PopularDestinationsCarousel({
   internationalDestinations,
   domesticTitle,
   internationalTitle,
+  onDestinationClick,
 }: PopularDestinationsCarouselProps) {
   const locale = useLocale()
   const direction = getDirection(locale)
@@ -178,13 +181,25 @@ export function PopularDestinationsCarousel({
             {items.map((destination, index) => (
               <motion.div
                 key={destination.key}
-                className="relative aspect-[4/5] w-[50vw] max-w-[240px] min-w-[180px] shrink-0 overflow-hidden rounded-2xl sm:w-[32vw] sm:max-w-[320px] lg:w-[22vw]"
+                className={cn(
+                  'relative aspect-[4/5] w-[50vw] max-w-[240px] min-w-[180px] shrink-0 overflow-hidden rounded-2xl sm:w-[32vw] sm:max-w-[320px] lg:w-[22vw]',
+                  onDestinationClick && 'cursor-pointer'
+                )}
                 initial={WELCOME_CONFIG.CAROUSEL_ITEM.initial}
                 animate={WELCOME_CONFIG.CAROUSEL_ITEM.animate}
                 transition={{
                   ...WELCOME_CONFIG.CAROUSEL_ITEM.transition,
                   delay: getCarouselItemDelay(index),
                 }}
+                onClick={() => onDestinationClick?.(destination)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    onDestinationClick?.(destination)
+                  }
+                }}
+                role={onDestinationClick ? 'button' : undefined}
+                tabIndex={onDestinationClick ? 0 : undefined}
               >
                 {destination.imageUrl ? (
                   <Image

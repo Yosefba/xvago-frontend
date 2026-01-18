@@ -22,18 +22,29 @@ import {
   cloneOccupancy,
 } from '@/lib/search/occupancy'
 import { parseHotelSlug } from '@/lib/search/hotel-slug'
+import { buildDestinationSlug } from '@/lib/search/destination-slug'
 
 interface SearchOptions {
   useCSR?: boolean
 }
 
+// Search widget tab: 0=destination, 1=dates, 2=guests, null=closed
+type SearchWidgetTab = 0 | 1 | 2 | null
+
 interface SearchContextProps {
+  // Search data
   dateRange: DateRange
   setDateRange: (range: DateRange) => void
   occupancy: RoomOccupancyConfig
   setOccupancy: (config: RoomOccupancyConfig) => void
   selectedDestination: SearchOption | null
   setSelectedDestination: (destination: SearchOption | null) => void
+  // Widget UI state (shared between desktop/mobile)
+  searchWidgetTab: SearchWidgetTab
+  setSearchWidgetTab: (tab: SearchWidgetTab) => void
+  searchDialogOpen: boolean
+  setSearchDialogOpen: (open: boolean) => void
+  // Navigation
   isNavigationPending: boolean
   getCheckInString: () => string
   getCheckOutString: () => string
@@ -44,30 +55,45 @@ interface SearchContextProps {
 }
 
 type SearchState = {
+  // Search data
   dateRange: DateRange
   occupancy: RoomOccupancyConfig
   selectedDestination: SearchOption | null
+  // Widget UI state
+  searchWidgetTab: SearchWidgetTab
+  searchDialogOpen: boolean
+  // Setters
   setDateRange: (range: DateRange) => void
   setOccupancy: (config: RoomOccupancyConfig) => void
   setSelectedDestination: (destination: SearchOption | null) => void
+  setSearchWidgetTab: (tab: SearchWidgetTab) => void
+  setSearchDialogOpen: (open: boolean) => void
   reset: () => void
 }
 
 const useSearchStore = create<SearchState>(set => ({
+  // Initial state
   dateRange: {
     checkIn: getDefaultCheckIn(),
     checkOut: getDefaultCheckOut(),
   },
   occupancy: cloneOccupancy(DEFAULT_OCCUPANCY),
   selectedDestination: null,
+  searchWidgetTab: null,
+  searchDialogOpen: false,
+  // Setters
   setDateRange: range => set({ dateRange: range }),
   setOccupancy: config => set({ occupancy: config }),
   setSelectedDestination: destination => set({ selectedDestination: destination }),
+  setSearchWidgetTab: tab => set({ searchWidgetTab: tab }),
+  setSearchDialogOpen: open => set({ searchDialogOpen: open }),
   reset: () =>
     set({
       dateRange: { checkIn: getDefaultCheckIn(), checkOut: getDefaultCheckOut() },
       occupancy: cloneOccupancy(DEFAULT_OCCUPANCY),
       selectedDestination: null,
+      searchWidgetTab: null,
+      searchDialogOpen: false,
     }),
 }))
 
@@ -116,6 +142,10 @@ export const useSearch = (): SearchContextProps => {
     setOccupancy,
     selectedDestination,
     setSelectedDestination,
+    searchWidgetTab,
+    setSearchWidgetTab,
+    searchDialogOpen,
+    setSearchDialogOpen,
     reset,
   } = useSearchStore()
 
@@ -188,12 +218,21 @@ export const useSearch = (): SearchContextProps => {
 
       startTransition(() => {
         if (selectedDestination.type === 'hotel') {
+          // Hotel search: /hotels/{slug}-{id}
           const slug = slugify(
             selectedDestination.name || selectedDestination.hid || selectedDestination.id
           )
           const slugWithId = `${slug}-${selectedDestination.hid}`
           router.push(`${routePrefix}/hotels/${slugWithId}${suffix}`)
+        } else if (selectedDestination.type === 'popular_destination') {
+          // Popular destination search: /destination/{slug}-{uuid}
+          const slug = buildDestinationSlug(
+            selectedDestination.destinationLocalized,
+            selectedDestination.id
+          )
+          router.push(`${routePrefix}/destination/${slug}${suffix}`)
         } else {
+          // Region search: /country/{countryName}/{regionName}/{regionId}
           router.push(
             `${routePrefix}/country/${selectedDestination.country_name}/${encodeURI(selectedDestination.name)}/${selectedDestination.id}${suffix}`
           )
@@ -237,12 +276,19 @@ export const useSearch = (): SearchContextProps => {
   )
 
   return {
+    // Search data
     dateRange,
     setDateRange,
     occupancy,
     setOccupancy,
     selectedDestination,
     setSelectedDestination,
+    // Widget UI state
+    searchWidgetTab,
+    setSearchWidgetTab,
+    searchDialogOpen,
+    setSearchDialogOpen,
+    // Navigation
     isNavigationPending,
     getCheckInString,
     getCheckOutString,

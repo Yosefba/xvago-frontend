@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useRef, useCallback, useEffect } from 'react'
+import React, { useRef, useCallback, useEffect } from 'react'
 import { Search } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useSearch } from '@/contexts/SearchContext'
@@ -17,9 +17,11 @@ import { getDateRangeText, getOccupancyText } from './utils/formatters'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { usePopularDestinations } from '@/hooks/usePopularDestinations'
 import { SIZE_CONFIGS, CONTAINER_MAX_WIDTHS } from './constants'
 import type { TabId, WidgetSize } from './types'
 import type { SearchOption } from '@/types/search'
+import type { Destination } from '@/lib/api/destinations'
 
 interface SearchPreviewWidgetProps {
   size?: WidgetSize
@@ -28,9 +30,7 @@ interface SearchPreviewWidgetProps {
 export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps) {
   const t = useTranslations('searchWidget')
   const isMobile = useIsMobile()
-  const [activeTab, setActiveTab] = useState<TabId | null>(null)
-  const [fullScreenDialogOpen, setFullScreenDialogOpen] = useState(false)
-  const [dropdownPosition, setDropdownPosition] = useState<DropdownPositionInfo | null>(null)
+  const [dropdownPosition, setDropdownPosition] = React.useState<DropdownPositionInfo | null>(null)
   const anchorRef = useRef<HTMLDivElement>(null)
 
   const {
@@ -41,6 +41,11 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
     occupancy,
     setOccupancy,
     setSelectedDestination,
+    // Widget UI state from context
+    searchWidgetTab: activeTab,
+    setSearchWidgetTab: setActiveTab,
+    searchDialogOpen: fullScreenDialogOpen,
+    setSearchDialogOpen: setFullScreenDialogOpen,
   } = useSearch()
 
   const {
@@ -53,6 +58,14 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
     saveToRecentSearches,
     clearRecentSearches,
   } = useHotelSearch()
+
+  // Popular destinations for empty state
+  const {
+    domesticDestinations,
+    internationalDestinations,
+    country,
+    isLoading: isLoadingPopularDestinations,
+  } = usePopularDestinations()
 
   // Handle search - use CSR route for interactive searches
   const handleSearch = useCallback(() => {
@@ -72,7 +85,12 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
   // Sync input value with selected destination
   useEffect(() => {
     if (selectedDestination) {
-      setInputValue(selectedDestination.name)
+      // Use destinationLocalized for popular destinations, name for others
+      const displayName =
+        selectedDestination.type === 'popular_destination'
+          ? selectedDestination.destinationLocalized
+          : selectedDestination.name
+      setInputValue(displayName)
     }
   }, [selectedDestination, setInputValue])
 
@@ -101,10 +119,28 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
     (option: SearchOption) => {
       saveToRecentSearches(option)
       setSelectedDestination(option)
-      setInputValue(option.name)
+      // Use destinationLocalized for popular destinations, name for others
+      const displayName =
+        option.type === 'popular_destination' ? option.destinationLocalized : option.name
+      setInputValue(displayName)
       setActiveTab(null)
     },
     [saveToRecentSearches, setSelectedDestination, setInputValue]
+  )
+
+  // Handle popular destination card click - select and switch to dates tab
+  const handlePopularDestinationClick = useCallback(
+    (destination: Destination) => {
+      const option: SearchOption = {
+        type: 'popular_destination',
+        ...destination,
+      }
+      setSelectedDestination(option)
+      setInputValue(destination.destinationLocalized)
+      // Auto-switch to dates tab
+      setActiveTab(1)
+    },
+    [setSelectedDestination, setInputValue]
   )
 
   // Handle input changes
@@ -112,8 +148,14 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
     (value: string) => {
       setInputValue(value)
       // Clear selected destination when user starts typing something different
-      if (selectedDestination && value !== selectedDestination.name) {
-        setSelectedDestination(null)
+      if (selectedDestination) {
+        const currentName =
+          selectedDestination.type === 'popular_destination'
+            ? selectedDestination.destinationLocalized
+            : selectedDestination.name
+        if (value !== currentName) {
+          setSelectedDestination(null)
+        }
       }
       // Open dropdown if not already open
       if (activeTab !== 0) {
@@ -228,6 +270,13 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
                 onOptionClick={handleOptionClick}
                 onClearRecentSearches={clearRecentSearches}
                 showSectionHeaders
+                popularDestinations={{
+                  domestic: domesticDestinations,
+                  international: internationalDestinations,
+                  isLoading: isLoadingPopularDestinations,
+                }}
+                onPopularDestinationClick={handlePopularDestinationClick}
+                country={country ?? undefined}
               />
             </div>
 

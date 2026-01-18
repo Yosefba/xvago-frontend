@@ -13,6 +13,13 @@ export function CompactSearchButton({ onClick }: CompactSearchButtonProps) {
   const t = useTranslations('searchWidget')
   const { selectedDestination, dateRange, occupancy } = useSearch()
 
+  // Get display name based on destination type
+  const displayName = selectedDestination
+    ? selectedDestination.type === 'popular_destination'
+      ? selectedDestination.destinationLocalized
+      : selectedDestination.name
+    : null
+
   return (
     <div
       onClick={onClick}
@@ -22,7 +29,7 @@ export function CompactSearchButton({ onClick }: CompactSearchButtonProps) {
       <div className="flex items-center gap-1">
         <div className="min-w-0 flex-1">
           <p className="text-foreground overflow-hidden text-[0.825rem] leading-tight font-semibold text-ellipsis whitespace-nowrap">
-            {selectedDestination ? selectedDestination.name : t('tabs.whereTo')}
+            {displayName || t('tabs.whereTo')}
           </p>
         </div>
       </div>

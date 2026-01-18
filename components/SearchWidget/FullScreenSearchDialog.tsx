@@ -14,7 +14,9 @@ import { DatePickerContent } from '@/components/HotelSearchBox/DatePickerContent
 import { OccupancyPickerContent } from '@/components/HotelSearchBox/OccupancyPickerContent'
 import { AnimatePresence, motion } from 'framer-motion'
 import { getDateRangeTextWithYear, getTotalGuests } from './utils/formatters'
+import { usePopularDestinations } from '@/hooks/usePopularDestinations'
 import type { SearchOption } from '@/types/search'
+import type { Destination } from '@/lib/api/destinations'
 
 interface FullScreenSearchDialogProps {
   open: boolean
@@ -61,6 +63,8 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
     setOccupancy,
     setSelectedDestination,
     performSearch,
+    searchWidgetTab,
+    setSearchWidgetTab,
   } = useSearch()
 
   const [activeStep, setActiveStep] = useState<SearchStep>('dates')
@@ -82,12 +86,47 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
     clearRecentSearches,
   } = useHotelSearch()
 
+  // Popular destinations for empty state
+  const {
+    domesticDestinations,
+    internationalDestinations,
+    country,
+    isLoading: isLoadingPopularDestinations,
+  } = usePopularDestinations()
+
   // Sync input value with selected destination
   useEffect(() => {
     if (selectedDestination) {
-      setInputValue(selectedDestination.name)
+      // Use destinationLocalized for popular destinations, name for others
+      const displayName =
+        selectedDestination.type === 'popular_destination'
+          ? selectedDestination.destinationLocalized
+          : selectedDestination.name
+      setInputValue(displayName)
     }
   }, [selectedDestination, setInputValue])
+
+  // Sync activeStep with searchWidgetTab when dialog opens
+  useEffect(() => {
+    if (!open || searchWidgetTab === null) return
+
+    // Map tab index to step: 0=destination, 1=dates, 2=occupancy
+    const stepMap: Record<0 | 1 | 2, SearchStep> = {
+      0: 'destination',
+      1: 'dates',
+      2: 'occupancy',
+    }
+    const newStep = stepMap[searchWidgetTab]
+    if (newStep && newStep !== activeStep) {
+      setActiveStep(newStep)
+      // If destination tab, open the overlay
+      if (searchWidgetTab === 0) {
+        setDestinationOverlayOpen(true)
+      }
+    }
+    // Clear the tab after syncing (one-time signal)
+    setSearchWidgetTab(null)
+  }, [open, searchWidgetTab, activeStep, setSearchWidgetTab])
 
   // Handle auto-opening destination overlay when dialog opens without a destination
   const handleOpenAutoFocus = useCallback(
@@ -124,13 +163,33 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
     (option: SearchOption) => {
       saveToRecentSearches(option)
       setSelectedDestination(option)
-      setInputValue(option.name)
+      // Use destinationLocalized for popular destinations, name for others
+      const displayName =
+        option.type === 'popular_destination' ? option.destinationLocalized : option.name
+      setInputValue(displayName)
       // Move to next step
       setActiveStep('dates')
       setDestinationOverlayOpen(false)
       destinationInputRef.current?.blur()
     },
     [setSelectedDestination, setInputValue, saveToRecentSearches]
+  )
+
+  // Handle popular destination card click - select and switch to dates step
+  const handlePopularDestinationClick = useCallback(
+    (destination: Destination) => {
+      const option: SearchOption = {
+        type: 'popular_destination',
+        ...destination,
+      }
+      setSelectedDestination(option)
+      setInputValue(destination.destinationLocalized)
+      // Move to dates step and close destination overlay
+      setActiveStep('dates')
+      setDestinationOverlayOpen(false)
+      destinationInputRef.current?.blur()
+    },
+    [setSelectedDestination, setInputValue]
   )
 
   // Handle date change
@@ -180,8 +239,14 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
     })
   }, [setInputValue, setSelectedDestination])
 
-  const destinationPreviewText =
-    selectedDestination?.name ?? (inputValue.length > 0 ? inputValue : t('destinationPlaceholder'))
+  const destinationPreviewText = useMemo(() => {
+    if (selectedDestination) {
+      return selectedDestination.type === 'popular_destination'
+        ? selectedDestination.destinationLocalized
+        : selectedDestination.name
+    }
+    return inputValue.length > 0 ? inputValue : t('destinationPlaceholder')
+  }, [selectedDestination, inputValue, t])
 
   const openDestinationOverlay = useCallback(() => {
     lastNonDestinationStepRef.current = activeStep
@@ -197,7 +262,11 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
 
   const footerSummary = useMemo(() => {
     if (!selectedDestination || !dateRange.checkIn || !dateRange.checkOut) return null
-    return `${selectedDestination.name} • ${getDateRangeTextWithYear(dateRange, 'Select dates')} • ${occupancyText}`
+    const destinationName =
+      selectedDestination.type === 'popular_destination'
+        ? selectedDestination.destinationLocalized
+        : selectedDestination.name
+    return `${destinationName} • ${getDateRangeTextWithYear(dateRange, 'Select dates')} • ${occupancyText}`
   }, [dateRange, occupancyText, selectedDestination])
 
   const getCardActiveClass = (step: SearchStep) =>
@@ -482,8 +551,14 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                           onChange={e => {
                             const newValue = e.target.value
                             setInputValue(newValue)
-                            if (selectedDestination && newValue !== selectedDestination.name) {
-                              setSelectedDestination(null)
+                            if (selectedDestination) {
+                              const currentName =
+                                selectedDestination.type === 'popular_destination'
+                                  ? selectedDestination.destinationLocalized
+                                  : selectedDestination.name
+                              if (newValue !== currentName) {
+                                setSelectedDestination(null)
+                              }
                             }
                           }}
                           autoComplete="off"
@@ -516,6 +591,13 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                         onOptionClick={handleOptionClick}
                         onClearRecentSearches={clearRecentSearches}
                         showSectionHeaders={true}
+                        popularDestinations={{
+                          domestic: domesticDestinations,
+                          international: internationalDestinations,
+                          isLoading: isLoadingPopularDestinations,
+                        }}
+                        onPopularDestinationClick={handlePopularDestinationClick}
+                        country={country ?? undefined}
                       />
                     </div>
                   </motion.div>

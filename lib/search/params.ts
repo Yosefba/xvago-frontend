@@ -54,6 +54,15 @@ export type ParsedSearchCriteria = {
   filters: HotelFilters
 }
 
+export type ParsedDestinationSearchCriteria = {
+  destinationId: string
+  destinationName: string
+  checkIn: string
+  checkOut: string
+  guests: RoomOccupancyConfig
+  filters: HotelFilters
+}
+
 const extractFilters = (validated: z.infer<typeof searchParamsSchema>): HotelFilters => {
   const filters: HotelFilters = {}
 
@@ -126,6 +135,34 @@ export function buildSearchQuery(
  */
 export function getFilterKeys(): string[] {
   return [...filterKeys]
+}
+
+/**
+ * Parse URL search params into destination search criteria
+ */
+export function parseDestinationSearchParams(
+  searchParams: URLSearchParams | Record<string, string | undefined> | null,
+  destinationId: string,
+  destinationName: string
+): ParsedDestinationSearchCriteria {
+  const paramsObject =
+    searchParams instanceof URLSearchParams
+      ? Object.fromEntries(searchParams.entries())
+      : (searchParams ?? {})
+
+  const validated = searchParamsSchema.parse(paramsObject)
+
+  const range = ensureValidDateRange(parseDate(validated.checkIn), parseDate(validated.checkOut))
+  const guests = parseOccupancy(validated.guests) ?? DEFAULT_OCCUPANCY
+
+  return {
+    destinationId,
+    destinationName: decodeURIComponent(destinationName),
+    checkIn: formatDate(range.checkIn),
+    checkOut: formatDate(range.checkOut),
+    guests,
+    filters: extractFilters(validated),
+  }
 }
 
 // Legacy alias for backward compatibility
