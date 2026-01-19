@@ -43,8 +43,6 @@ export const StripePaymentForm: React.FC<StripePaymentFormProps> = ({
     setPaymentError(null)
 
     try {
-      console.log('[StripePaymentForm] Confirming payment...')
-
       const { error, paymentIntent } = await stripe.confirmPayment({
         elements,
         confirmParams: {

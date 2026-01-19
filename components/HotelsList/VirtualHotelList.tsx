@@ -134,8 +134,8 @@ export const VirtualHotelList = memo(function VirtualHotelList({
       if (key) {
         try {
           sessionStorage.setItem(key, JSON.stringify(state))
-        } catch (error) {
-          console.warn('Failed to save scroll state:', error)
+        } catch {
+          // Storage may be unavailable (private browsing, quota exceeded)
         }
       }
     },
@@ -155,8 +155,7 @@ export const VirtualHotelList = memo(function VirtualHotelList({
         scrollOffset: parsed.scrollOffset || 0,
         measurementsCache: parsed.measurementsCache || [],
       }
-    } catch (error) {
-      console.warn('Failed to get saved scroll state:', error)
+    } catch {
       return null
     }
   }, [getStorageKey])
@@ -166,8 +165,8 @@ export const VirtualHotelList = memo(function VirtualHotelList({
     if (key) {
       try {
         sessionStorage.removeItem(key)
-      } catch (error) {
-        console.warn('Failed to clear scroll state:', error)
+      } catch {
+        // Storage may be unavailable
       }
     }
   }, [getStorageKey])

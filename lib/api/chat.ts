@@ -60,6 +60,96 @@ export interface UserChats {
   chats: Chat[]
 }
 
+// ============== Streaming Helper ==============
+
+interface StreamCallbacks {
+  onChunk: (delta: string) => void
+  onCustomData: (customData: Record<string, unknown>) => void
+  onTitle: (title: string) => void
+  onStatus?: (status: string, message?: string) => void
+  onTranscription?: (text: string) => void
+}
+
+/**
+ * Shared SSE stream processing logic used by all streaming endpoints
+ */
+async function processStream(
+  response: Response,
+  callbacks: StreamCallbacks,
+  signal?: AbortSignal
+): Promise<void> {
+  const reader = response.body?.getReader()
+  if (!reader) return
+
+  const decoder = new TextDecoder('utf-8')
+  let leftover = ''
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      const chunk = decoder.decode(value, { stream: true })
+
+      const { events, leftover: nextLeftover } = parseSseChunk(chunk, leftover)
+      leftover = nextLeftover
+
+      for (const rawEvent of events) {
+        const parsed = decodeSseEvent(rawEvent)
+        if (!parsed) continue
+
+        switch (parsed.type) {
+          case 'transcription':
+            if (parsed.transcription && callbacks.onTranscription) {
+              callbacks.onTranscription(parsed.transcription)
+            }
+            break
+          case 'token':
+            if (parsed.token) {
+              callbacks.onChunk(parsed.token)
+            }
+            break
+          case 'done':
+            if (callbacks.onStatus) {
+              callbacks.onStatus('', undefined)
+            }
+            return
+          case 'error':
+            if (callbacks.onStatus) {
+              callbacks.onStatus('', undefined)
+            }
+            throw new Error(parsed.errorMessage ?? 'Streaming error')
+          case 'message':
+            if (parsed.message) {
+              // Message type from decodeSseEvent is compatible with Record<string, unknown>
+              callbacks.onCustomData(parsed.message as unknown as Record<string, unknown>)
+            }
+            break
+          case 'title':
+            if (parsed.title) {
+              callbacks.onTitle(parsed.title)
+            }
+            break
+          case 'status':
+            if (parsed.status && callbacks.onStatus) {
+              callbacks.onStatus(parsed.status, parsed.statusMessage)
+            }
+            break
+        }
+      }
+    }
+  } catch (err) {
+    if (signal?.aborted) {
+      await reader.cancel().catch(() => {})
+      return
+    }
+    throw err
+  } finally {
+    reader?.releaseLock()
+  }
+}
+
+// ============== Chat API ==============
+
 export const chatApi = {
   // 1️⃣ Create a new chat → returns the new chat id
   async createChat(): Promise<Chat> {
@@ -92,72 +182,7 @@ export const chatApi = {
       throw new Error(`Message stream failed: ${err}`)
     }
 
-    const reader = response.body?.getReader()
-    if (!reader) return
-
-    const decoder = new TextDecoder('utf-8')
-    let leftover = ''
-
-    try {
-      while (true) {
-        const { done, value } = await reader.read()
-        if (done) break
-        const chunk = decoder.decode(value, { stream: true })
-
-        const { events, leftover: nextLeftover } = parseSseChunk(chunk, leftover)
-        leftover = nextLeftover
-
-        for (const rawEvent of events) {
-          const parsed = decodeSseEvent(rawEvent)
-          if (!parsed) continue // comment line or unknown format
-
-          switch (parsed.type) {
-            case 'token':
-              if (parsed.token) {
-                onChunk(parsed.token)
-              }
-              break
-            case 'done':
-              // Clear status when stream completes
-              if (onStatus) {
-                onStatus('', undefined)
-              }
-              return
-            case 'error':
-              // Clear status when error occurs
-              if (onStatus) {
-                onStatus('', undefined)
-              }
-              throw new Error(parsed.errorMessage ?? 'Streaming error')
-            case 'message':
-              if (parsed.message) {
-                onCustomData(parsed.message as unknown as Record<string, unknown>)
-              }
-              break
-            case 'title':
-              if (parsed.title) {
-                onTitle(parsed.title)
-              }
-              break
-            case 'status':
-              if (parsed.status && onStatus) {
-                onStatus(parsed.status, parsed.statusMessage)
-              }
-              break
-          }
-        }
-      }
-    } catch (err) {
-      if (signal?.aborted) {
-        console.log('Stream aborted by user')
-        await reader.cancel().catch(() => {})
-        return
-      }
-      // For non-abort errors, re-throw them. The finally block will handle cleanup.
-      throw err
-    } finally {
-      reader?.releaseLock()
-    }
+    await processStream(response, { onChunk, onCustomData, onTitle, onStatus }, signal)
   },
 
   // 3️⃣ Get whole history (JSON array)
@@ -226,71 +251,7 @@ export const chatApi = {
       throw new Error(`Resume stream failed: ${err}`)
     }
 
-    const reader = response.body?.getReader()
-    if (!reader) return
-
-    const decoder = new TextDecoder('utf-8')
-    let leftover = ''
-
-    try {
-      while (true) {
-        const { done, value } = await reader.read()
-        if (done) break
-        const chunk = decoder.decode(value, { stream: true })
-
-        const { events, leftover: nextLeftover } = parseSseChunk(chunk, leftover)
-        leftover = nextLeftover
-
-        for (const rawEvent of events) {
-          const parsed = decodeSseEvent(rawEvent)
-          if (!parsed) continue
-
-          switch (parsed.type) {
-            case 'token':
-              if (parsed.token) {
-                onChunk(parsed.token)
-              }
-              break
-            case 'done':
-              // Clear status when stream completes
-              if (onStatus) {
-                onStatus('', undefined)
-              }
-              return
-            case 'error':
-              // Clear status when error occurs
-              if (onStatus) {
-                onStatus('', undefined)
-              }
-              throw new Error(parsed.errorMessage ?? 'Streaming error')
-            case 'message':
-              if (parsed.message) {
-                onCustomData(parsed.message as unknown as Record<string, unknown>)
-              }
-              break
-            case 'title':
-              if (parsed.title) {
-                onTitle(parsed.title)
-              }
-              break
-            case 'status':
-              if (parsed.status && onStatus) {
-                onStatus(parsed.status, parsed.statusMessage)
-              }
-              break
-          }
-        }
-      }
-    } catch (err) {
-      if (signal?.aborted) {
-        console.log('Stream aborted by user')
-        await reader.cancel().catch(() => {})
-        return
-      }
-      throw err
-    } finally {
-      reader?.releaseLock()
-    }
+    await processStream(response, { onChunk, onCustomData, onTitle, onStatus }, signal)
   },
 
   // 8️⃣ Pin/Unpin a chat
@@ -353,74 +314,10 @@ export const chatApi = {
       throw new Error(`Voice message stream failed: ${err}`)
     }
 
-    const reader = response.body?.getReader()
-    if (!reader) return
-
-    const decoder = new TextDecoder('utf-8')
-    let leftover = ''
-
-    try {
-      while (true) {
-        const { done, value } = await reader.read()
-        if (done) break
-        const chunk = decoder.decode(value, { stream: true })
-
-        const { events, leftover: nextLeftover } = parseSseChunk(chunk, leftover)
-        leftover = nextLeftover
-
-        for (const rawEvent of events) {
-          const parsed = decodeSseEvent(rawEvent)
-          if (!parsed) continue
-
-          switch (parsed.type) {
-            case 'transcription':
-              // First event: user's transcribed message
-              if (parsed.transcription) {
-                onTranscription(parsed.transcription)
-              }
-              break
-            case 'token':
-              if (parsed.token) {
-                onChunk(parsed.token)
-              }
-              break
-            case 'done':
-              if (onStatus) {
-                onStatus('', undefined)
-              }
-              return
-            case 'error':
-              if (onStatus) {
-                onStatus('', undefined)
-              }
-              throw new Error(parsed.errorMessage ?? 'Streaming error')
-            case 'message':
-              if (parsed.message) {
-                onCustomData(parsed.message as unknown as Record<string, unknown>)
-              }
-              break
-            case 'title':
-              if (parsed.title) {
-                onTitle(parsed.title)
-              }
-              break
-            case 'status':
-              if (parsed.status && onStatus) {
-                onStatus(parsed.status, parsed.statusMessage)
-              }
-              break
-          }
-        }
-      }
-    } catch (err) {
-      if (signal?.aborted) {
-        console.log('Voice stream aborted by user')
-        await reader.cancel().catch(() => {})
-        return
-      }
-      throw err
-    } finally {
-      reader?.releaseLock()
-    }
+    await processStream(
+      response,
+      { onChunk, onCustomData, onTitle, onStatus, onTranscription },
+      signal
+    )
   },
 }

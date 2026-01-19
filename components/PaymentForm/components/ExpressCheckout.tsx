@@ -33,8 +33,6 @@ export const ExpressCheckout: React.FC<ExpressCheckoutProps> = ({
     }
 
     try {
-      console.log('[ExpressCheckout] Confirming express payment...')
-
       const { error: submitError } = await elements.submit()
       if (submitError) {
         setError(submitError.message || t('error.generic'))

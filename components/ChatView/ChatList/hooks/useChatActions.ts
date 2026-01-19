@@ -60,8 +60,7 @@ export const useChatActions = (): UseChatActionsReturn => {
       await deleteChat(chatToDelete.id)
       setDeleteConfirmOpen(false)
       setChatToDelete(null)
-    } catch (err) {
-      console.error('Failed to delete chat', err)
+    } catch {
       setError(t('chatList.errors.deleteFailed'))
       setShowErrorSnack(true)
     }
@@ -86,8 +85,7 @@ export const useChatActions = (): UseChatActionsReturn => {
         await renameChat(chatToRename.id, newTitle.trim())
         setRenameDialogOpen(false)
         setChatToRename(null)
-      } catch (err) {
-        console.error('Failed to rename chat', err)
+      } catch {
         setError(t('chatList.errors.renameFailed'))
         setShowErrorSnack(true)
       }
@@ -107,8 +105,7 @@ export const useChatActions = (): UseChatActionsReturn => {
 
       try {
         await pinChat(chat.id, newPinStatus)
-      } catch (err) {
-        console.error('Failed to pin/unpin chat', err)
+      } catch {
         setError(newPinStatus ? t('chatList.errors.pinFailed') : t('chatList.errors.unpinFailed'))
         setShowErrorSnack(true)
       }

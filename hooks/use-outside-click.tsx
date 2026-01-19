@@ -1,13 +1,24 @@
-import React, { useEffect } from 'react'
+import { useEffect, useRef, type RefObject } from 'react'
 
-export const useOutsideClick = (ref: React.RefObject<HTMLDivElement>, callback: Function) => {
+export const useOutsideClick = (
+  ref: RefObject<HTMLElement | null>,
+  callback: (event: MouseEvent | TouchEvent) => void
+) => {
+  // Store callback in ref to avoid triggering effect on every render
+  const callbackRef = useRef(callback)
+
   useEffect(() => {
-    const listener = (event: any) => {
+    callbackRef.current = callback
+  }, [callback])
+
+  useEffect(() => {
+    const listener = (event: MouseEvent | TouchEvent) => {
+      const target = event.target as Node | null
       // DO NOTHING if the element being clicked is the target element or their children
-      if (!ref.current || ref.current.contains(event.target)) {
+      if (!ref.current || !target || ref.current.contains(target)) {
         return
       }
-      callback(event)
+      callbackRef.current(event)
     }
 
     document.addEventListener('mousedown', listener)
@@ -17,5 +28,5 @@ export const useOutsideClick = (ref: React.RefObject<HTMLDivElement>, callback: 
       document.removeEventListener('mousedown', listener)
       document.removeEventListener('touchstart', listener)
     }
-  }, [ref, callback])
+  }, [ref])
 }

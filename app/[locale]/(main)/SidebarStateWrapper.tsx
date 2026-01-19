@@ -7,6 +7,7 @@ import { TopBar } from '@/components/Sidebar/TopBar'
 import { MobileSidebarDrawer } from '@/components/Sidebar/MobileSidebarDrawer'
 import MainLayoutProviders from './MainLayoutProviders'
 import AuthModalContainer from '@/components/AuthForm/AuthModalContainer'
+import { ErrorBoundary } from '@/components/ErrorBoundary'
 
 interface SidebarStateWrapperProps {
   children: React.ReactNode
@@ -41,7 +42,7 @@ export default function SidebarStateWrapper({
             data-scroll-container
             className="bg-background [&::-webkit-scrollbar-thumb]:bg-border min-h-0 flex-1 md:me-2 md:mb-2 md:overflow-y-auto md:rounded-sm md:border [&::-webkit-scrollbar]:w-2.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:transition-colors [&::-webkit-scrollbar-track]:bg-transparent"
           >
-            {children}
+            <ErrorBoundary>{children}</ErrorBoundary>
           </div>
         </SidebarInset>
       </SidebarProvider>

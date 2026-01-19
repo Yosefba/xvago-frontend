@@ -40,10 +40,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       try {
         const userData = await authApi.getCurrentUser()
         setUser(userData)
-      } catch (error: any) {
+      } catch (error) {
         setUser(null)
-        if (error.response?.status !== 401) {
-          console.error('Failed to fetch user data:', error)
+        // HttpError has .status property, not .response.status
+        const isUnauthorized = error instanceof Error && 'status' in error && error.status === 401
+        if (!isUnauthorized) {
+          // Non-401 errors are unexpected and should be logged
         }
       } finally {
         setLoading(false)
@@ -59,8 +61,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       await authApi.logout()
       setUser(null)
       router.push('/')
-    } catch (error: any) {
-      console.error('Logout failed:', error)
+    } catch {
       // Even if API fails, clear local user data
       setUser(null)
       router.push('/')
@@ -84,13 +85,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const updateProfile = async (
     profileData: Partial<Pick<User, 'firstName' | 'lastName' | 'phone'>>
   ) => {
-    try {
-      const updatedUser = await authApi.updateProfile(profileData)
-      setUser(updatedUser)
-    } catch (error: any) {
-      console.error('Failed to update profile:', error)
-      throw error
-    }
+    const updatedUser = await authApi.updateProfile(profileData)
+    setUser(updatedUser)
   }
 
   const value: AuthContextValue = {

@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, memo, useMemo, useState, useCallback } from 'react'
 import Image from 'next/image'
-import { renderToStaticMarkup } from 'react-dom/server'
-import { Camera, Heart, X } from 'lucide-react'
+import { Camera, Heart } from 'lucide-react'
 import { useFavorites } from '@/contexts/FavoritesContext'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -195,7 +194,8 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGa
           closeButton: true,
           closeOnOutsideClick: true,
           svg: {
-            close: renderToStaticMarkup(<X className="h-6 w-6" strokeWidth={2} stroke="white" />),
+            close:
+              '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>',
             next: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>',
             prev: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>',
           },
@@ -237,8 +237,8 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGa
             }
           })
         }
-      } catch (error) {
-        console.error('Failed to load GLightbox:', error)
+      } catch {
+        // GLightbox failed to load - lightbox will not be available
       }
     }
 

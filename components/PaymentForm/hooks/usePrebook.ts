@@ -27,13 +27,10 @@ export const usePrebook = ({ rateHash, prebook }: UsePrebookParams): UsePrebookR
       setPrebookData(null)
 
       try {
-        console.log('[usePrebook] Starting prebook for hash:', rateHash)
         const prebookResponse = await prebook(rateHash)
         setPrebookData(prebookResponse)
-        console.log('[usePrebook] Prebook successful')
       } catch (err) {
         const errorMessage = err instanceof Error ? err.message : 'Failed to load booking details'
-        console.error('[usePrebook] Prebook error:', err)
         setError(errorMessage)
       } finally {
         setIsLoading(false)

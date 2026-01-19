@@ -72,13 +72,10 @@ export const useBookingCreation = ({
         phone: customerDetails.phone,
       }
 
-      console.log('[useBookingCreation] Creating booking...')
       const bookingResponse = await createBooking(rateHash, prebookId, guestData)
 
       setClientSecret(bookingResponse.clientSecret)
       setBookingReference(bookingResponse.bookingReference)
-
-      console.log('[useBookingCreation] Booking created successfully')
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to create booking'
       setError(errorMessage)

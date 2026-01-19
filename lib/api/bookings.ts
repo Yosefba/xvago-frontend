@@ -102,18 +102,16 @@ export interface CancelBookingResponse {
 export async function getUserBookings(
   params: GetBookingsParams = {}
 ): Promise<GetBookingsResponse> {
-  const queryParams = new URLSearchParams()
-
-  if (params.filter) queryParams.append('filter', params.filter)
-  if (params.page) queryParams.append('page', params.page.toString())
-  if (params.pageSize) queryParams.append('pageSize', params.pageSize.toString())
-  if (params.search) queryParams.append('search', params.search)
-  if (params.sortBy) queryParams.append('sortBy', params.sortBy)
-  if (params.sortOrder) queryParams.append('sortOrder', params.sortOrder)
-
-  const { data } = await http.get<GetBookingsResponse>(
-    `/bookings/my-bookings?${queryParams.toString()}`
-  )
+  const { data } = await http.get<GetBookingsResponse>('/bookings/my-bookings', {
+    params: {
+      filter: params.filter,
+      page: params.page,
+      pageSize: params.pageSize,
+      search: params.search,
+      sortBy: params.sortBy,
+      sortOrder: params.sortOrder,
+    },
+  })
 
   return data
 }
