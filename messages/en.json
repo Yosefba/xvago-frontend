@@ -1,8 +1,9 @@
 {
   "auth": {
     "login": "Login",
-    "loginSignup": "Login / Sign Up",
+    "loginSignup": "Sign in",
     "logout": "Logout",
+    "signIn": "Sign in",
     "otp": {
       "accountCreated": "Account created successfully!",
       "attemptsMaxed": "Too many attempts. Please request a new code.",

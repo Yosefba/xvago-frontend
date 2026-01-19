@@ -10,13 +10,9 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { cn } from '@/lib/utils'
 
 interface AuthButtonsProps {
-  /** When true, shows full buttons; when false, shows icon only */
   isExpanded?: boolean
-  /** Variant: 'sidebar' for sidebar layout, 'topbar' for topbar layout */
   variant?: 'sidebar' | 'topbar'
-  /** Callback after auth action */
   onAuthClick?: () => void
-  /** Additional styling for wrapper element (variant-dependent) */
   className?: string
 }
 
@@ -44,7 +40,6 @@ export const AuthButtons: React.FC<AuthButtonsProps> = ({
     onAuthClick?.()
   }
 
-  // Sidebar variant
   if (variant === 'sidebar') {
     if (isExpanded) {
       return (
@@ -54,7 +49,7 @@ export const AuthButtons: React.FC<AuthButtonsProps> = ({
           className="my-1 w-full justify-start px-3 py-2"
         >
           <LogIn className="mr-2 h-4 w-4" />
-          {t('auth.loginSignup')}
+          {t('auth.signIn')}
         </Button>
       )
     }
@@ -73,30 +68,20 @@ export const AuthButtons: React.FC<AuthButtonsProps> = ({
             </Button>
           </TooltipTrigger>
           <TooltipContent side="right">
-            <p>{t('auth.loginSignup')}</p>
+            <p>{t('auth.signIn')}</p>
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
     )
   }
 
-  // Topbar variant (desktop)
   return (
-    <div className={cn('border-border bg-card flex rounded-full border p-1 shadow-sm', className)}>
-      <Button
-        variant="ghost"
-        onClick={handleAuthClick}
-        className="rounded-full px-4 py-1 text-sm font-medium"
-      >
-        {t('auth.login')}
-      </Button>
-      <Button
-        variant="ghost"
-        onClick={handleAuthClick}
-        className="rounded-full px-4 py-1 text-sm font-medium"
-      >
-        {t('auth.signUpFree')}
-      </Button>
-    </div>
+    <Button
+      variant="outline"
+      onClick={handleAuthClick}
+      className={cn('rounded-full px-4 py-1 text-sm font-medium', className)}
+    >
+      {t('auth.signIn')}
+    </Button>
   )
 }

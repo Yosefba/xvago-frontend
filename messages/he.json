@@ -1,8 +1,9 @@
 {
   "auth": {
     "login": "התחברות",
-    "loginSignup": "התחברות / הרשמה",
+    "loginSignup": "התחברות",
     "logout": "התנתקות",
+    "signIn": "התחברות",
     "otp": {
       "accountCreated": "החשבון נוצר בהצלחה!",
       "attemptsMaxed": "יותר מדי ניסיונות. בקש קוד חדש.",

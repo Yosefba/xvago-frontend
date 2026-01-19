@@ -14,13 +14,11 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Drawer, DrawerContent, DrawerTitle, DrawerClose } from '@/components/ui/drawer'
-import { cn } from '@/lib/utils'
 
 const profileSchema = z.object({
   firstName: z.string().min(1, { message: 'First name is required' }),
@@ -41,94 +39,23 @@ interface TabConfig {
   icon: React.ReactElement
 }
 
-interface TabPanelProps {
-  children?: React.ReactNode
-  value: TabValue
-  currentValue: TabValue
-}
-
-const TabPanel: React.FC<TabPanelProps> = ({ children, value, currentValue }) => (
-  <div
-    role="tabpanel"
-    className={cn('flex flex-1 flex-col overflow-auto', value !== currentValue && 'hidden')}
-  >
-    {value === currentValue && children}
-  </div>
-)
-
-interface ActionButtonsProps {
-  onCancel: () => void
-  loading: boolean
-  isDirty: boolean
-  success: boolean
-  fullWidth?: boolean
-}
-
-const ActionButtons: React.FC<ActionButtonsProps> = ({
-  onCancel,
-  loading,
-  isDirty,
-  success,
-  fullWidth,
-}) => {
-  const t = useTranslations()
-
-  return (
-    <div className={cn('flex gap-2', fullWidth && 'w-full')}>
-      <Button
-        variant="outline"
-        onClick={onCancel}
-        disabled={loading}
-        size="lg"
-        className={cn('rounded-xl', fullWidth && 'flex-1')}
-      >
-        {t('settings.cancel')}
-      </Button>
-      <Button
-        type="submit"
-        variant="default"
-        disabled={loading || !isDirty || success}
-        size="lg"
-        className={cn('rounded-xl', fullWidth && 'flex-1')}
-      >
-        {loading ? (
-          <div className="h-6 w-6 animate-spin rounded-full border-2 border-current border-t-transparent" />
-        ) : (
-          t('settings.saveChanges')
-        )}
-      </Button>
-    </div>
-  )
-}
-
-interface FormContentProps {
+interface ProfileTabProps {
   register: ReturnType<typeof useForm<ProfileFormData>>['register']
   errors: ReturnType<typeof useForm<ProfileFormData>>['formState']['errors']
   loading: boolean
   error: string | null
   success: boolean
   onClearError: () => void
-  currentTab: TabValue
+  isDirty: boolean
 }
-
-const FormContent: React.FC<FormContentProps> = ({ currentTab, ...props }) => (
-  <>
-    <TabPanel value="general" currentValue={currentTab}>
-      <GeneralTab />
-    </TabPanel>
-    <TabPanel value="profile" currentValue={currentTab}>
-      <ProfileTab {...props} />
-    </TabPanel>
-  </>
-)
 
 interface MobileViewProps {
   open: boolean
   onClose: () => void
   onSubmit: (e: React.FormEvent) => void
   currentTab: TabValue
-  onTabChange: (event: React.SyntheticEvent, newValue: TabValue) => void
-  formProps: Omit<FormContentProps, 'currentTab'> & { isDirty: boolean }
+  onTabChange: (value: TabValue) => void
+  profileProps: ProfileTabProps
   tabs: TabConfig[]
 }
 
@@ -138,26 +65,28 @@ const MobileView: React.FC<MobileViewProps> = ({
   onSubmit,
   currentTab,
   onTabChange,
-  formProps,
+  profileProps,
   tabs,
 }) => {
   const t = useTranslations()
 
   const handleDrawerClose = (isOpen: boolean) => {
-    if (!isOpen && !formProps.loading) {
+    if (!isOpen && !profileProps.loading) {
       onClose()
     }
   }
+
+  const currentTabLabel = tabs.find(tab => tab.value === currentTab)?.label || ''
 
   return (
     <Drawer
       open={open}
       onOpenChange={handleDrawerClose}
-      dismissible={!formProps.loading}
+      dismissible={!profileProps.loading}
       modal={true}
     >
       <DrawerContent className="text-foreground bg-background fixed right-0 bottom-0 left-0 z-50 flex h-[80vh] max-h-[90vh] flex-col rounded-t-3xl! text-base leading-relaxed outline-none">
-        {/* Header - fixed */}
+        {/* Header */}
         <div className="flex shrink-0 items-center justify-between px-4 py-3">
           <DrawerTitle className="text-foreground text-lg font-semibold">
             {t('settings.title')}
@@ -166,7 +95,7 @@ const MobileView: React.FC<MobileViewProps> = ({
             <Button
               variant="ghost"
               size="icon"
-              disabled={formProps.loading}
+              disabled={profileProps.loading}
               className="h-8 w-8 rounded-full"
             >
               <X className="h-4 w-4" />
@@ -174,13 +103,9 @@ const MobileView: React.FC<MobileViewProps> = ({
           </DrawerClose>
         </div>
 
-        {/* Tabs - fixed */}
-        <div className="mb-8 shrink-0 px-4">
-          <Tabs
-            value={currentTab}
-            onValueChange={value => onTabChange({} as React.SyntheticEvent, value as TabValue)}
-            className="w-full"
-          >
+        {/* Tabs */}
+        <div className="mb-4 shrink-0 px-4">
+          <Tabs value={currentTab} onValueChange={value => onTabChange(value as TabValue)} className="w-full">
             <TabsList className="flex h-10 w-full rounded-xl p-0.5">
               {tabs.map(tab => (
                 <TabsTrigger
@@ -196,22 +121,44 @@ const MobileView: React.FC<MobileViewProps> = ({
           </Tabs>
         </div>
 
-        {/* Scrollable form content */}
+        {/* Content */}
         <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
-            <FormContent currentTab={currentTab} {...formProps} />
+          <div className="flex-1 overflow-y-auto overscroll-contain">
+            <div className="px-4 pb-4">
+              <h2 className="mb-4 text-lg font-semibold">{currentTabLabel}</h2>
+              {currentTab === 'general' && <GeneralTab />}
+              {currentTab === 'profile' && <ProfileTab {...profileProps} />}
+            </div>
           </div>
 
           {/* Sticky footer - outside scroll container */}
           {currentTab === 'profile' && (
             <div className="border-border bg-background shrink-0 border-t p-4 pb-[max(env(safe-area-inset-bottom),16px)]">
-              <ActionButtons
-                onCancel={onClose}
-                loading={formProps.loading}
-                isDirty={formProps.isDirty}
-                success={formProps.success}
-                fullWidth
-              />
+              <div className="flex w-full gap-2">
+                <Button
+                  variant="outline"
+                  onClick={onClose}
+                  disabled={profileProps.loading}
+                  size="lg"
+                  className="flex-1 rounded-xl"
+                  type="button"
+                >
+                  {t('settings.cancel')}
+                </Button>
+                <Button
+                  type="submit"
+                  variant="default"
+                  disabled={profileProps.loading || !profileProps.isDirty || profileProps.success}
+                  size="lg"
+                  className="flex-1 rounded-xl"
+                >
+                  {profileProps.loading ? (
+                    <div className="h-6 w-6 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                  ) : (
+                    t('settings.saveChanges')
+                  )}
+                </Button>
+              </div>
             </div>
           )}
         </form>
@@ -225,8 +172,8 @@ interface DesktopViewProps {
   onClose: () => void
   onSubmit: (e: React.FormEvent) => void
   currentTab: TabValue
-  onTabChange: (event: React.SyntheticEvent, newValue: TabValue) => void
-  formProps: Omit<FormContentProps, 'currentTab'> & { isDirty: boolean }
+  onTabChange: (value: TabValue) => void
+  profileProps: ProfileTabProps
   tabs: TabConfig[]
 }
 
@@ -236,28 +183,29 @@ const DesktopView: React.FC<DesktopViewProps> = ({
   onSubmit,
   currentTab,
   onTabChange,
-  formProps,
+  profileProps,
   tabs,
 }) => {
   const t = useTranslations()
+  const currentTabLabel = tabs.find(tab => tab.value === currentTab)?.label || ''
 
   return (
-    <Dialog open={open} onOpenChange={open => !open && !formProps.loading && onClose()}>
+    <Dialog open={open} onOpenChange={open => !open && !profileProps.loading && onClose()}>
       <DialogContent
-        className="bg-background text-foreground flex h-[500px] max-h-[90vh] w-[750px] flex-col rounded-3xl px-6 pt-5 pb-0 text-base leading-relaxed sm:max-w-[750px]"
+        className="bg-sidebar text-foreground flex h-[500px] max-h-[90vh] w-[750px] flex-col rounded-3xl p-3 text-base leading-relaxed sm:max-w-[750px]"
         showCloseButton={false}
-        onInteractOutside={e => formProps.loading && e.preventDefault()}
-        onEscapeKeyDown={e => formProps.loading && e.preventDefault()}
+        onInteractOutside={e => profileProps.loading && e.preventDefault()}
+        onEscapeKeyDown={e => profileProps.loading && e.preventDefault()}
       >
-        <DialogHeader className="flex flex-row items-center justify-between">
-          <DialogTitle className="text-foreground text-md font-semibold">
+        <DialogHeader className="flex flex-row items-center justify-between py-2 pl-2.5">
+          <DialogTitle className="text-foreground text-lg font-bold">
             {t('settings.title')}
           </DialogTitle>
           <Button
             variant="ghost"
             size="icon"
             onClick={onClose}
-            disabled={formProps.loading}
+            disabled={profileProps.loading}
             className="h-8 w-8"
           >
             <X className="text-muted-foreground h-4 w-4" />
@@ -267,11 +215,7 @@ const DesktopView: React.FC<DesktopViewProps> = ({
         <div className="flex min-h-0 flex-1 gap-4">
           {/* Vertical Tabs */}
           <div className="flex w-40 shrink-0 flex-col">
-            <Tabs
-              value={currentTab}
-              onValueChange={value => onTabChange({} as React.SyntheticEvent, value as TabValue)}
-              className="w-full"
-            >
+            <Tabs value={currentTab} onValueChange={value => onTabChange(value as TabValue)} className="w-full">
               <TabsList className="flex h-auto w-full flex-col gap-1 bg-transparent p-0">
                 {tabs.map(tab => (
                   <TabsTrigger
@@ -288,23 +232,45 @@ const DesktopView: React.FC<DesktopViewProps> = ({
           </div>
 
           {/* Content Area */}
-          <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+          <div className="bg-background flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border">
             <form onSubmit={onSubmit} className="flex flex-1 flex-col overflow-hidden">
               <ScrollArea className="flex-1">
-                <div className="px-6">
-                  <FormContent currentTab={currentTab} {...formProps} />
+                <div className="px-4 pb-4">
+                  <h2 className="mb-4 pt-4 text-lg font-semibold">{currentTabLabel}</h2>
+                  {currentTab === 'general' && <GeneralTab />}
+                  {currentTab === 'profile' && <ProfileTab {...profileProps} />}
                 </div>
               </ScrollArea>
 
+              {/* Sticky footer */}
               {currentTab === 'profile' && (
-                <DialogFooter className="px-4 py-4">
-                  <ActionButtons
-                    onCancel={onClose}
-                    loading={formProps.loading}
-                    isDirty={formProps.isDirty}
-                    success={formProps.success}
-                  />
-                </DialogFooter>
+                <div className="border-border bg-background shrink-0 border-t px-4 py-4">
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      variant="outline"
+                      onClick={onClose}
+                      disabled={profileProps.loading}
+                      size="lg"
+                      className="rounded-xl"
+                      type="button"
+                    >
+                      {t('settings.cancel')}
+                    </Button>
+                    <Button
+                      type="submit"
+                      variant="default"
+                      disabled={profileProps.loading || !profileProps.isDirty || profileProps.success}
+                      size="lg"
+                      className="rounded-xl"
+                    >
+                      {profileProps.loading ? (
+                        <div className="h-6 w-6 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                      ) : (
+                        t('settings.saveChanges')
+                      )}
+                    </Button>
+                  </div>
+                </div>
               )}
             </form>
           </div>
@@ -323,10 +289,9 @@ export const UserSettingsDialog: React.FC<UserSettingsDialogProps> = ({ open, on
   const [currentTab, setCurrentTab] = useState<TabValue>('general')
   const [isMobile, setIsMobile] = useState(false)
 
-  // Handle mobile detection
   useEffect(() => {
     const checkMobile = () => {
-      setIsMobile(window.innerWidth < 640) // sm breakpoint
+      setIsMobile(window.innerWidth < 640)
     }
     checkMobile()
     window.addEventListener('resize', checkMobile)
@@ -352,7 +317,7 @@ export const UserSettingsDialog: React.FC<UserSettingsDialogProps> = ({ open, on
     },
   })
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (open && user) {
       reset({
         firstName: user.firstName,
@@ -406,11 +371,7 @@ export const UserSettingsDialog: React.FC<UserSettingsDialogProps> = ({ open, on
     }
   }
 
-  const handleTabChange = (_event: React.SyntheticEvent, newValue: TabValue) => {
-    setCurrentTab(newValue)
-  }
-
-  const formProps = {
+  const profileProps: ProfileTabProps = {
     register,
     errors,
     loading,
@@ -420,25 +381,15 @@ export const UserSettingsDialog: React.FC<UserSettingsDialogProps> = ({ open, on
     isDirty,
   }
 
-  return isMobile ? (
-    <MobileView
-      open={open}
-      onClose={handleClose}
-      onSubmit={handleSubmit(onSubmit)}
-      currentTab={currentTab}
-      onTabChange={handleTabChange}
-      formProps={formProps}
-      tabs={tabs}
-    />
-  ) : (
-    <DesktopView
-      open={open}
-      onClose={handleClose}
-      onSubmit={handleSubmit(onSubmit)}
-      currentTab={currentTab}
-      onTabChange={handleTabChange}
-      formProps={formProps}
-      tabs={tabs}
-    />
-  )
+  const commonProps = {
+    open,
+    onClose: handleClose,
+    onSubmit: handleSubmit(onSubmit),
+    currentTab,
+    onTabChange: setCurrentTab,
+    profileProps,
+    tabs,
+  }
+
+  return isMobile ? <MobileView {...commonProps} /> : <DesktopView {...commonProps} />
 }

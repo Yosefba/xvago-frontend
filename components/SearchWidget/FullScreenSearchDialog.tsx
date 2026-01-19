@@ -315,31 +315,29 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                 }}
               >
                 <div
-                  className="flex cursor-pointer items-center gap-3 p-4"
+                  className="flex cursor-pointer items-start gap-3 p-4"
                   onClick={openDestinationOverlay}
                 >
-                  <div className="shrink-0">
-                    <div
-                      className={cn(
-                        'flex h-10 w-10 items-center justify-center rounded-xl',
-                        destinationOverlayOpen
-                          ? 'bg-primary/10 text-primary'
-                          : 'bg-muted text-muted-foreground'
-                      )}
-                    >
-                      <MapPin size={20} />
-                    </div>
+                  <div
+                    className={cn(
+                      'flex h-10 w-10 items-center justify-center rounded-xl',
+                      destinationOverlayOpen
+                        ? 'bg-primary/10 text-primary'
+                        : 'bg-muted text-muted-foreground'
+                    )}
+                  >
+                    <MapPin size={20} />
                   </div>
 
-                  <div className="relative min-w-0 flex-1">
+                  <div className="relative flex min-w-0 flex-1 flex-col">
                     <motion.span
                       layoutId={`destination-label-${sharedId}`}
                       className="text-muted-foreground text-xs font-semibold tracking-wide uppercase"
                     >
                       {t('where')}
                     </motion.span>
-                    <div className="relative mt-1">
-                      <div className="text-foreground w-full truncate pe-10 text-start text-base font-semibold">
+                    <div className="relative">
+                      <div className="text-foreground w-full truncate text-start text-base font-semibold">
                         {destinationPreviewText}
                       </div>
                       {(inputValue.length > 0 || selectedDestination) && (
@@ -620,11 +618,11 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
             <Search size={20} className="me-2" />
             {t('searchCta')}
           </Button>
-          {footerSummary && (
+          {/* {footerSummary && (
             <div className="text-muted-foreground mt-2 line-clamp-2 text-center text-xs font-semibold">
               {footerSummary}
             </div>
-          )}
+          )} */}
         </div>
       </SlideUpDialogContent>
     </Dialog>

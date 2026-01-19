@@ -36,7 +36,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
   const t = useTranslations()
 
   return (
-    <div className="text-foreground flex flex-col gap-4 px-2 pb-16 text-base leading-relaxed">
+    <div className="text-foreground flex flex-col gap-4 text-base leading-relaxed">
       {error && (
         <Alert variant="destructive" className="relative">
           <AlertDescription>{error}</AlertDescription>
