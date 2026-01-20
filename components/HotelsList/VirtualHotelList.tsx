@@ -185,7 +185,7 @@ export const VirtualHotelList = memo(function VirtualHotelList({
   const scrollMargin = useMemo(() => {
     if (useContainerScroll || !listRef.current) return 0
     return listRef.current.getBoundingClientRect().top + window.scrollY
-  }, [useContainerScroll]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [useContainerScroll])
 
   // Create virtualizer change handler
   const handleVirtualizerChange = useCallback(

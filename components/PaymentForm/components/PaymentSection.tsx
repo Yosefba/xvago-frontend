@@ -36,7 +36,6 @@ export const PaymentSection: React.FC<PaymentSectionProps> = ({
   createBooking,
   onPaymentSuccess,
   onDetailsLock,
-  isDetailsLocked,
   resetTrigger,
   onBack,
 }) => {

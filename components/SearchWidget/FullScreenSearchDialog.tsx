@@ -118,11 +118,14 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
     }
     const newStep = stepMap[searchWidgetTab]
     if (newStep && newStep !== activeStep) {
-      setActiveStep(newStep)
-      // If destination tab, open the overlay
-      if (searchWidgetTab === 0) {
-        setDestinationOverlayOpen(true)
-      }
+      // Use functional update to avoid direct setState in effect
+      requestAnimationFrame(() => {
+        setActiveStep(newStep)
+        // If destination tab, open the overlay
+        if (searchWidgetTab === 0) {
+          setDestinationOverlayOpen(true)
+        }
+      })
     }
     // Clear the tab after syncing (one-time signal)
     setSearchWidgetTab(null)
@@ -259,15 +262,6 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
     setActiveStep(lastNonDestinationStepRef.current)
     destinationInputRef.current?.blur()
   }, [])
-
-  const footerSummary = useMemo(() => {
-    if (!selectedDestination || !dateRange.checkIn || !dateRange.checkOut) return null
-    const destinationName =
-      selectedDestination.type === 'popular_destination'
-        ? selectedDestination.destinationLocalized
-        : selectedDestination.name
-    return `${destinationName} • ${getDateRangeTextWithYear(dateRange, 'Select dates')} • ${occupancyText}`
-  }, [dateRange, occupancyText, selectedDestination])
 
   const getCardActiveClass = (step: SearchStep) =>
     activeStep === step

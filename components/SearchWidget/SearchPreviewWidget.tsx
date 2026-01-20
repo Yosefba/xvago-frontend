@@ -112,7 +112,7 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
 
     document.addEventListener('mousedown', handleClickAway)
     return () => document.removeEventListener('mousedown', handleClickAway)
-  }, [isMobile, activeTab])
+  }, [isMobile, activeTab, setActiveTab])
 
   // Handle option selection from search results
   const handleOptionClick = useCallback(
@@ -125,7 +125,7 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
       setInputValue(displayName)
       setActiveTab(null)
     },
-    [saveToRecentSearches, setSelectedDestination, setInputValue]
+    [saveToRecentSearches, setSelectedDestination, setInputValue, setActiveTab]
   )
 
   // Handle popular destination card click - select and switch to dates tab
@@ -140,7 +140,7 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
       // Auto-switch to dates tab
       setActiveTab(1)
     },
-    [setSelectedDestination, setInputValue]
+    [setSelectedDestination, setInputValue, setActiveTab]
   )
 
   // Handle input changes
@@ -162,7 +162,7 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
         setActiveTab(0)
       }
     },
-    [setInputValue, selectedDestination, setSelectedDestination, activeTab]
+    [setInputValue, selectedDestination, setSelectedDestination, activeTab, setActiveTab]
   )
 
   // Handle input focus
@@ -170,14 +170,14 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
     if (activeTab !== 0) {
       setActiveTab(0)
     }
-  }, [activeTab])
+  }, [activeTab, setActiveTab])
 
   // Handle tab click - toggle active tab
   const handleTabClick = useCallback(
     (index: TabId) => {
       setActiveTab(activeTab === index ? null : index)
     },
-    [activeTab]
+    [activeTab, setActiveTab]
   )
 
   // Mobile compact variant - render compact button with full screen dialog

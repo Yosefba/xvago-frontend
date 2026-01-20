@@ -17,7 +17,6 @@ export default function CSRHotelPage() {
   const params = useParams()
   const searchParams = useSearchParams()
   const router = useRouter()
-  const locale = params.locale as string
 
   const { id: hotelId } = parseHotelSlug(params.hotelId as string)
 

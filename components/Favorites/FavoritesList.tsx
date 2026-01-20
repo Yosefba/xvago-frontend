@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import { useTranslations } from 'next-intl'
 import { Loader2 } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -15,23 +15,23 @@ export function FavoritesList() {
   const [error, setError] = useState<string | null>(null)
   const { refreshFavorites } = useFavorites()
 
-  const loadFavorites = async () => {
+  const loadFavorites = useCallback(async () => {
     try {
       setLoading(true)
       setError(null)
       const data = await getAllFavorites()
       setFavorites(data.favorites)
     } catch (err: unknown) {
-      const error = err as { response?: { data?: { message?: string } } }
-      setError(error?.response?.data?.message || t('loadFailed'))
+      const catchError = err as { response?: { data?: { message?: string } } }
+      setError(catchError?.response?.data?.message || t('loadFailed'))
     } finally {
       setLoading(false)
     }
-  }
+  }, [t])
 
   useEffect(() => {
     loadFavorites()
-  }, [])
+  }, [loadFavorites])
 
   const handleRemoveFavorite = async (hotelHid: number) => {
     // Optimistically remove from list

@@ -3,7 +3,6 @@
 import { useEffect } from 'react'
 import { X } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { cn } from '@/lib/utils'
 
 interface ErrorSnackbarProps {
   /** Error message to display */

@@ -57,6 +57,7 @@ const PopularAmenitiesCard: React.FC<PopularAmenitiesCardProps> = ({ amenities, 
 
       <Button
         variant="secondary"
+        size={'lg'}
         className="mt-3 w-full rounded-lg text-sm font-semibold"
         onClick={onSeeAll}
       >

@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { locale, slug } = await params
   const t = await getTranslations({ locale, namespace: 'pages.destinationSearch' })
 
-  const { nameFromSlug, id } = parseDestinationSlug(slug)
+  const { nameFromSlug } = parseDestinationSlug(slug)
   const destinationName = nameFromSlug ?? slug
 
   const title = t('titleTemplate', { destination: destinationName })
@@ -54,14 +54,14 @@ export default async function DestinationSearchPage({ params, searchParams }: Pa
   const awaitedSearchParams = await searchParams
 
   // Parse slug to extract destination ID and name
-  const { id: destinationId, nameFromSlug } = parseDestinationSlug(slug)
+  const { id: destinationId, nameFromSlug: parsedNameFromSlug } = parseDestinationSlug(slug)
 
   if (!destinationId) {
     // Handle invalid slug - could return 404 or redirect
     return <div>Invalid destination</div>
   }
 
-  const destinationName = nameFromSlug ?? slug
+  const destinationName = parsedNameFromSlug ?? slug
 
   // Parse search params using shared helper
   const searchCriteria = parseDestinationSearchParams(

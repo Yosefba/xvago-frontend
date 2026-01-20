@@ -64,41 +64,45 @@ export const ChatList: React.FC<ChatListProps> = ({ onChatSelect }) => {
     hideError,
   } = useChatActions()
 
-  // Scroll shadow state
-  const [showBottomShadow, setShowBottomShadow] = useState(true)
+  // Scroll shadow state - computed based on chats length and scroll position
+  const [showBottomShadow, setShowBottomShadow] = useState(() => chats.length > 0)
   const scrollViewportRef = useRef<HTMLDivElement>(null)
+  const viewportRef = useRef<HTMLDivElement | null>(null)
 
-  // Scroll detection with ref
+  // Find viewport element on mount and when chats change
   useEffect(() => {
-    // Don't show shadow if there are no chats
-    if (chats.length === 0) {
-      setShowBottomShadow(false)
-      return
-    }
-
-    // Find the viewport element inside ScrollArea
     const scrollArea = scrollViewportRef.current?.closest('[data-slot="scroll-area"]')
-    const viewport = scrollArea?.querySelector(
+    viewportRef.current = scrollArea?.querySelector(
       '[data-slot="scroll-area-viewport"]'
-    ) as HTMLDivElement
+    ) as HTMLDivElement | null
+  }, [chats.length])
 
+  // Scroll detection - subscribe to scroll events
+  useEffect(() => {
+    const viewport = viewportRef.current
     if (!viewport) return
 
-    const handleScroll = () => {
+    const computeShadowState = (): boolean => {
+      if (chats.length === 0) return false
       const { scrollTop, scrollHeight, clientHeight } = viewport
-
-      // Only show shadow if content is scrollable AND not at bottom
       const hasScroll = scrollHeight > clientHeight
       const isAtBottom = scrollHeight - scrollTop - clientHeight < 10
-
-      setShowBottomShadow(hasScroll && !isAtBottom)
+      return hasScroll && !isAtBottom
     }
 
-    // Initial check
-    handleScroll()
+    const handleScroll = () => {
+      const shouldShow = computeShadowState()
+      setShowBottomShadow(prev => (prev !== shouldShow ? shouldShow : prev))
+    }
+
+    // Use requestAnimationFrame for initial state to avoid synchronous setState in effect
+    const rafId = requestAnimationFrame(handleScroll)
 
     viewport.addEventListener('scroll', handleScroll)
-    return () => viewport.removeEventListener('scroll', handleScroll)
+    return () => {
+      cancelAnimationFrame(rafId)
+      viewport.removeEventListener('scroll', handleScroll)
+    }
   }, [chats.length])
 
   // Chat selection handler

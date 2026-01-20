@@ -5,8 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { useRouter } from '@/i18n/routing'
-import { useParams } from 'next/navigation'
-import { Message } from '../../types/chat'
+import type { Message } from '../../types/chat'
 import { CustomAssistantMessage } from './CustomAssistantMessage'
 import { StatusIndicator } from './StatusIndicator'
 import { markdownComponents } from './Markdown'
@@ -19,8 +18,6 @@ const MessageList = React.memo(
   ({ messages, loading }: { messages: Message[]; loading: boolean }) => {
     const endRef = useRef<HTMLDivElement>(null)
     const router = useRouter()
-    const params = useParams()
-    const locale = (params?.locale as string) || 'en'
     const t = useTranslations('chat.messageList')
     const tChatList = useTranslations('chatList')
 

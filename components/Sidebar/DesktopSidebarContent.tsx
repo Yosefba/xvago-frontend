@@ -103,7 +103,7 @@ export function DesktopSidebarContent() {
       </SidebarContent>
 
       {/* Footer: Sticky at bottom - User Menu */}
-      <SidebarFooter>
+      <SidebarFooter className="px-1">
         <NavUser
           user={user}
           loading={loading}

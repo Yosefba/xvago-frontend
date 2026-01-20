@@ -31,7 +31,6 @@ interface DeleteChatDialogProps {
 export const DeleteChatDialog: React.FC<DeleteChatDialogProps> = ({
   open,
   onOpenChange,
-  chatTitle,
   onConfirm,
 }) => {
   const t = useTranslations()
