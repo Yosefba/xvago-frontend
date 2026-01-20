@@ -50,11 +50,10 @@ export const DetailedButton = memo(function DetailedButton({
       <button
         onClick={onOpen}
         className={cn(
-          'group border-border bg-card relative flex cursor-pointer items-stretch overflow-hidden border shadow-sm',
+          'group border-border bg-card relative flex cursor-pointer items-stretch overflow-hidden border',
           'transition-all duration-250 ease-in-out',
-          'hover:shadow-md active:shadow-sm',
           'focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
-          'h-[100px] w-full sm:h-[110px] md:h-[130px] md:w-[500px]',
+          'h-[120px] w-full sm:h-[140px] md:h-[160px] md:w-[500px]',
           'my-2 overflow-hidden rounded-4xl'
         )}
       >
@@ -62,7 +61,7 @@ export const DetailedButton = memo(function DetailedButton({
         <div
           className={cn(
             'relative flex shrink-0 items-center justify-center',
-            'w-20 min-w-[80px] sm:w-[100px] sm:min-w-[100px] md:w-[120px] md:min-w-[120px]'
+            'w-20 min-w-[100px] sm:w-[120px] sm:min-w-[120px] md:w-[140px] md:min-w-[140px]'
           )}
         >
           {imgSrc ? (

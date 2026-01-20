@@ -207,7 +207,7 @@ export const ChatList: React.FC<ChatListProps> = ({ onChatSelect }) => {
         {/* Dynamic bottom scroll shadow */}
         <div
           className={cn(
-            'from-background md:from-sidebar pointer-events-none absolute inset-x-0 bottom-0 z-10 h-16 bg-gradient-to-t to-transparent transition-opacity duration-300',
+            'from-background md:from-sidebar pointer-events-none absolute inset-x-2 bottom-0 z-10 h-16 bg-gradient-to-t to-transparent transition-opacity duration-300',
             showBottomShadow ? 'opacity-100' : 'opacity-0'
           )}
           aria-hidden="true"

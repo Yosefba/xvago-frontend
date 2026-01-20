@@ -78,7 +78,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title, className }) => {
             <div
               className={cn(
                 'ml-auto flex items-center justify-end',
-                'min-w-[100px]',
+                'min-w-[140px]',
                 'transition-opacity duration-300 ease-out',
                 loading ? 'pointer-events-none opacity-0' : 'opacity-100'
               )}

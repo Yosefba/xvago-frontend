@@ -89,7 +89,7 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
         transition={{ duration: 0.5, delay: index * 0.08, ease: [0.22, 0.61, 0.36, 1] }}
       >
         <motion.div layoutId={cardLayoutId}>
-          <Card className="border-border overflow-hidden rounded-4xl p-0 shadow-none md:h-60">
+          <Card className="border-border overflow-hidden rounded-4xl p-0 shadow-none md:h-75">
             <div className="grid h-full grid-cols-1 gap-0 md:grid-cols-[20rem_1fr]">
               <motion.div
                 layoutId={imageLayoutId}
@@ -128,16 +128,6 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
                       </div>
                     ) : null}
                   </div>
-
-                  {rates.length > 1 ? (
-                    <Badge
-                      variant="outline"
-                      className="shrink-0 gap-1.5 px-3 text-xs font-semibold"
-                    >
-                      <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-                      {t('optionsCount', { count: rates.length, defaultValue: '{count} options' })}
-                    </Badge>
-                  ) : null}
                 </div>
 
                 {showRoomAmenities && showRoomAmenities.length > 0 ? (
@@ -153,7 +143,7 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
                   </div>
                 ) : null}
 
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div className="mt-auto flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                   <div>
                     <div className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
                       {t('fromLabel', { defaultValue: 'From' })}
@@ -166,8 +156,9 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
 
                   <Button
                     type="button"
+                    size={'lg'}
                     onClick={onOpen}
-                    className="w-full gap-2 rounded-xl sm:w-auto"
+                    className="h-12 w-full gap-2 rounded-xl sm:w-auto"
                     aria-label={ariaLabelOpen}
                   >
                     {t('openCta', { defaultValue: 'View details & rates' })}

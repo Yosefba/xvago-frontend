@@ -82,10 +82,10 @@ const ChatListItemComponent: React.FC<ChatListItemProps> = ({
       className={cn(
         'group/chat-item relative flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-2.5 text-left',
         'transition-all duration-200 ease-out',
-        'hover:bg-accent/40',
+        'hover:bg-accent/60',
         'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
         'select-none', // Prevent text selection on long-press
-        isSelected && 'bg-accent/40'
+        isSelected && 'bg-accent/60'
       )}
     >
       {/* Text Content */}

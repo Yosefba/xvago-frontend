@@ -14,8 +14,10 @@ interface ChatLayoutProps {
 export default function ChatLayout({ children }: ChatLayoutProps) {
   return (
     <div className="grid h-full min-h-0 grid-rows-[1fr_auto]">
-      <div className="min-h-0 overflow-y-auto">{children}</div>
-      <div className="sticky bottom-0">
+      <div className="min-h-0 overflow-y-auto pb-0 md:pb-30">{children}</div>
+
+      <div className="sticky bottom-0 w-full md:absolute">
+        <div className="from-background via-background/75 pointer-events-none absolute inset-x-10 bottom-3 h-50 bg-gradient-to-t to-transparent" />
         <MessageInput />
       </div>
     </div>

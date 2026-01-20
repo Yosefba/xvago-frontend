@@ -63,10 +63,10 @@ export function FavoriteHotelCard({ favorite, onRemove }: FavoriteHotelCardProps
 
   return (
     <Card
-      className="group flex h-full cursor-pointer flex-col overflow-hidden pt-0 transition-all duration-300 ease-in-out hover:shadow-lg"
+      className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-4xl p-3 shadow-none transition-all duration-300 ease-in-out hover:shadow-lg"
       onClick={handleCardClick}
     >
-      <div className="relative aspect-5/3 w-full shrink-0 overflow-hidden">
+      <div className="relative aspect-5/4 w-full shrink-0 overflow-hidden">
         <Image
           src={
             hotel.mainImage?.replace('{size}', 'x500') ||
@@ -77,7 +77,7 @@ export function FavoriteHotelCard({ favorite, onRemove }: FavoriteHotelCardProps
           fill
           sizes="(max-width: 768px) 100vw, 400px"
           unoptimized
-          className="object-cover transition-transform duration-300 group-hover:scale-105"
+          className="rounded-3xl object-cover transition-transform duration-300"
           loading="lazy"
         />
         <TooltipProvider>
@@ -100,7 +100,7 @@ export function FavoriteHotelCard({ favorite, onRemove }: FavoriteHotelCardProps
         </TooltipProvider>
       </div>
 
-      <CardContent className="my-0 flex min-h-0 flex-1 flex-col justify-between p-4 py-0">
+      <CardContent className="my-0 flex min-h-0 flex-1 flex-col justify-between p-2">
         <div className="min-h-0 flex-1 space-y-2">
           {hotel.starRating > 0 && (
             <div className="flex items-center gap-0.5">

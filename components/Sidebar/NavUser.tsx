@@ -71,7 +71,7 @@ function UserMenuButton({ user, isCollapsed, onOpenSettings, onLogout }: UserMen
   const t = useTranslations()
 
   const avatar = (
-    <Avatar className="size-6">
+    <Avatar className="size-8">
       <AvatarFallback className="bg-primary text-primary-foreground text-xs font-semibold">
         {(user.firstName ?? user.email ?? 'U').charAt(0).toUpperCase()}
       </AvatarFallback>
@@ -80,7 +80,7 @@ function UserMenuButton({ user, isCollapsed, onOpenSettings, onLogout }: UserMen
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
+      <DropdownMenuTrigger asChild className="px-1 group-data-[collapsible=icon]:px-1!">
         <SidebarMenuButton
           tooltip={t('sidebar.account')}
           className="data-[state=open]:bg-sidebar-accent gap-3"
