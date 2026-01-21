@@ -5,7 +5,7 @@ import { TbAlignJustified, TbMessageCirclePlus } from 'react-icons/tb'
 import { useRouter } from '@/i18n/routing'
 import { useTranslations } from 'next-intl'
 import { useAuth } from '../../contexts/authContext'
-import { useChat } from '../../contexts/ChatContext'
+import { useOptionalChat } from '../../hooks/use-optional-chat'
 import { UserMenu } from './UserMenu'
 import { AuthButtons } from './AuthButtons'
 import { SearchPreviewWidget } from '../SearchWidget/SearchPreviewWidget'
@@ -29,14 +29,8 @@ export const TopBar: React.FC<TopBarProps> = ({ title, className }) => {
   const { toggleSidebar, isMobile } = useSidebar()
   const { isKeyboardOpen } = useKeyboardHeight()
 
-  // Make chat context optional
-  let deselectChat: (() => void) | undefined
-  try {
-    const chatContext = useChat()
-    deselectChat = chatContext.deselectChat
-  } catch {
-    // No ChatProvider, that's ok
-  }
+  // Get optional chat context
+  const { deselectChat } = useOptionalChat()
 
   const handleNewChat = () => {
     deselectChat?.()

@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
-import { useChat } from '@/contexts/ChatContext'
+import { useChatList } from '@/contexts/ChatListContext'
 import { Chat } from '@/types/chat'
 import { cn } from '@/lib/utils'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -29,7 +29,7 @@ interface ChatListProps {
 export const ChatList: React.FC<ChatListProps> = ({ onChatSelect }) => {
   const t = useTranslations()
   const locale = useLocale()
-  const { chats, selectedChat, selectChat } = useChat()
+  const { chats, selectedChat, selectChat } = useChatList()
 
   // Custom hooks for chat management
   const {

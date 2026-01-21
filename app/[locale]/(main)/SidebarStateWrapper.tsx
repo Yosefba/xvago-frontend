@@ -33,14 +33,14 @@ export default function SidebarStateWrapper({
         <MobileSidebarDrawer />
 
         {/* Main content area - SidebarInset IS the <main> element */}
-        <SidebarInset className="bg-sidebar flex flex-col md:h-svh md:overflow-hidden">
+        <SidebarInset className="bg-sidebar flex flex-col md:h-svh md:overflow-hidden md:pe-2 md:pb-2">
           {/* TopBar - fixed at top on desktop, sticky on mobile */}
           <TopBar className="flex-none" />
 
           {/* Content scroll container - mobile: document scroll, desktop: inner scroll */}
           <div
             data-scroll-container
-            className="bg-background [&::-webkit-scrollbar-thumb]:bg-border min-h-0 flex-1 md:me-2 md:mb-2 md:overflow-y-auto md:rounded-sm md:border [&::-webkit-scrollbar]:w-2.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:transition-colors [&::-webkit-scrollbar-track]:bg-transparent"
+            className="bg-background flex-1 md:overflow-y-auto md:rounded-sm md:border"
           >
             <ErrorBoundary>{children}</ErrorBoundary>
           </div>

@@ -9,6 +9,7 @@ import type { RoomOccupancyConfig } from '@/types/general'
 import { useHotelPage } from '@/lib/hooks/use-hotel-page'
 import { useRoomAvailability, getLowestPrice } from '@/lib/hooks/use-room-availability'
 import { calculateNights } from '@/lib/search/dates'
+import { buildHotelSlug } from '@/lib/search/hotel-slug'
 import { cn } from '@/lib/utils'
 import ImageGallery from './ImageGallery'
 import HotelPageHeader from './HotelPageHeader'
@@ -110,7 +111,8 @@ export default function HotelPage({
       onBook(rateHash)
       return
     }
-    router.push(`/hotels/${hotelId}/payment?rateHash=${rateHash}`)
+    const hotelSlug = buildHotelSlug(hotel?.name ?? '', hotelId)
+    router.push(`/hotels/${hotelSlug}/payment?rateHash=${rateHash}`)
   }
 
   if (hotelLoading || !hotel) {

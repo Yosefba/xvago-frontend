@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react'
 import { Chat } from '@/types/chat'
-import { useChat } from '@/contexts/ChatContext'
+import { useChatList } from '@/contexts/ChatListContext'
 import { useTranslations } from 'next-intl'
 
 interface UseChatActionsReturn {
@@ -33,7 +33,7 @@ interface UseChatActionsReturn {
  */
 export const useChatActions = (): UseChatActionsReturn => {
   const t = useTranslations()
-  const { pinChat, deleteChat, renameChat } = useChat()
+  const { pinChat, deleteChat, renameChat } = useChatList()
 
   // Error state
   const [error, setError] = useState<string | null>(null)

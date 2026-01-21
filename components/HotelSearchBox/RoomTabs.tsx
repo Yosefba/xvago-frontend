@@ -101,9 +101,9 @@ function MobileRoomTabs({
   }
 
   return (
-    <div className="bg-muted mb-3 rounded-xl p-1">
+    <div className="bg-muted mb-3 rounded-xl">
       <div ref={emblaRef} className="overflow-hidden">
-        <div className="flex gap-1">
+        <div className="flex gap-1 p-1">
           {Array.from({ length: roomCount }).map((_, index) => (
             <button
               key={index}
@@ -199,7 +199,7 @@ function DesktopRoomTabs({
       ref={containerRef}
       role="tablist"
       onKeyDown={handleKeyDown}
-      className="bg-muted relative mb-3 flex gap-0 rounded-lg p-1"
+      className="bg-muted relative mb-3 flex gap-2 rounded-lg p-1"
     >
       {/* Animated Pill Background */}
       <div
@@ -227,7 +227,7 @@ function DesktopRoomTabs({
             'relative z-10 rounded-md px-4 py-1.5 text-sm font-medium transition-colors',
             activeRoom === index
               ? 'text-foreground'
-              : 'text-muted-foreground hover:text-foreground',
+              : 'text-muted-foreground hover:text-foreground cursor-pointer',
             canRemoveRoom && activeRoom === index && 'pr-7'
           )}
         >
@@ -240,9 +240,9 @@ function DesktopRoomTabs({
               onKeyDown={e =>
                 e.key === 'Enter' && handleRemove(e as unknown as React.MouseEvent, index)
               }
-              className="hover:bg-destructive/10 hover:text-destructive text-muted-foreground absolute top-1/2 right-1 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full transition-colors"
+              className="hover:bg-destructive/10 hover:text-destructive text-muted-foreground absolute top-1/2 right-1 flex h-5 w-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full transition-colors"
             >
-              <X className="h-3 w-3" />
+              <X className="h-4 w-4" />
             </span>
           )}
         </button>
@@ -252,7 +252,7 @@ function DesktopRoomTabs({
         <button
           type="button"
           onClick={onAddRoom}
-          className="text-primary hover:bg-primary/10 relative z-10 flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
+          className="text-primary hover:bg-primary/10 relative z-10 flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium transition-colors"
         >
           <Plus className="h-3.5 w-3.5" />
           {t('addRoom')}

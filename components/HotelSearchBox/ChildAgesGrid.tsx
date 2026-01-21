@@ -129,7 +129,7 @@ function DesktopChildAgeChip({
   t,
 }: ChildAgeCellProps) {
   return (
-    <div className="border-border bg-card group relative flex h-9 items-center gap-2 rounded-full border pr-2 pl-3 shadow-sm transition-shadow hover:shadow-md">
+    <div className="border-border bg-card group relative flex h-10 items-center gap-2 rounded-lg border pr-2 pl-3 shadow-sm">
       <span className="text-muted-foreground text-xs font-medium">
         {t('childAge', { index: childIndex + 1 })}
       </span>
@@ -137,7 +137,7 @@ function DesktopChildAgeChip({
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            className="bg-muted hover:bg-accent text-foreground flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition-colors"
+            className="bg-muted hover:bg-accent text-foreground flex h-8 cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors"
           >
             {t('years', { count: age })}
             <ChevronDown className="h-3 w-3 opacity-60" />
@@ -163,9 +163,9 @@ function DesktopChildAgeChip({
       <button
         type="button"
         onClick={onRemove}
-        className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive flex h-5 w-5 items-center justify-center rounded-full transition-colors"
+        className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive flex h-5 w-5 cursor-pointer items-center justify-center rounded-full transition-colors"
       >
-        <X className="h-3 w-3" />
+        <X className="h-4 w-4" />
       </button>
     </div>
   )

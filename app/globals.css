@@ -26,6 +26,7 @@ main {
 
 :root {
   --radius: 0.825rem;
+  --message-input-height: 7.5rem;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
@@ -148,4 +149,14 @@ main {
   [data-sidebar='sidebar'] {
     contain: layout style paint;
   }
+}
+
+/* Chat input fade gradient - adapts to theme */
+.chat-fade-gradient {
+  background: linear-gradient(
+    to top,
+    var(--background) 0%,
+    color-mix(in oklch, var(--background) 50%, transparent) 50%,
+    transparent 100%
+  );
 }

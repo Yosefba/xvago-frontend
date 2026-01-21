@@ -1,13 +1,14 @@
 'use client'
 
+import { memo } from 'react'
 import { AnimatePresence } from 'framer-motion'
-import { useChat } from '../../contexts/ChatContext'
+import { useChatThread } from '../../contexts/ChatThreadContext'
 import MessageList from '../ChatInterface/MessageList'
 import { useChatHistory } from '../../hooks/useChatHistory'
 import { WelcomeMessage } from './WelcomeMessage'
 
-export const ChatView = () => {
-  const { messages } = useChat()
+export const ChatView = memo(() => {
+  const { messages } = useChatThread()
 
   useChatHistory()
 
@@ -26,4 +27,6 @@ export const ChatView = () => {
       </AnimatePresence>
     </div>
   )
-}
+})
+
+ChatView.displayName = 'ChatView'

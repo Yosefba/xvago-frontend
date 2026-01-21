@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useCallback, useRef, useState } from 'react'
-import { useChat } from '../contexts/ChatContext'
+import { useChatList } from '../contexts/ChatListContext'
+import { useChatThread } from '../contexts/ChatThreadContext'
 import { chatApi } from '../lib/api/chat'
 
 /** How many messages we request per page */
@@ -16,15 +17,17 @@ const PAGE_LIMIT = 30
  *   – uses document/window scroll instead of a scroll container.
  */
 export const useChatHistory = () => {
+  const { selectedChat } = useChatList()
   const {
-    selectedChat,
     appendMessages,
     prependMessages,
     resetMessages,
     setLoadingHistory,
     loadingHistory,
     isFresh,
-  } = useChat()
+    setHistoryError,
+    historyError,
+  } = useChatThread()
 
   const pageRef = useRef(1) // 1‑based page counter
   const loadingOlderRef = useRef(false) // prevent parallel loads
@@ -39,6 +42,7 @@ export const useChatHistory = () => {
 
     ;(async () => {
       setLoadingHistory(true)
+      setHistoryError(null)
       try {
         // Skip loading history if chat is fresh (actively streaming)
         if (isFresh.has(selectedChat.id)) {
@@ -57,7 +61,8 @@ export const useChatHistory = () => {
         resetMessages()
         appendMessages(initialChunk)
       } catch (e) {
-        console.error('❌ Failed to load chat history', e)
+        console.error('Failed to load chat history', e)
+        setHistoryError('Failed to load chat history')
       } finally {
         setLoadingHistory(false)
       }
@@ -132,5 +137,5 @@ export const useChatHistory = () => {
     setSentinelNode(node)
   }, [])
 
-  return { sentinelRef, loadingHistory }
+  return { sentinelRef, loadingHistory, historyError }
 }

@@ -4,7 +4,8 @@ import { useState, useCallback, useRef, memo } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { v4 as uuidv4 } from 'uuid'
 import { chatApi } from '../../lib/api/chat'
-import { useChat } from '../../contexts/ChatContext'
+import { useChatList } from '../../contexts/ChatListContext'
+import { useChatThread } from '../../contexts/ChatThreadContext'
 import { useAutocomplete } from '../../hooks/useAutocomplete'
 import { useVoiceRecorder } from '../../hooks/useVoiceRecorder'
 import { MessageStatus, Message } from '../../types/chat'
@@ -17,15 +18,8 @@ export const MessageInput: React.FC = memo(() => {
   const [sending, setSending] = useState(false)
   const abortControllerRef = useRef<AbortController | null>(null)
 
-  const {
-    chatId,
-    setChats,
-    appendMessages,
-    patchMessage,
-    markChatAsFresh,
-    markChatAsNotFresh,
-    createAndSelectNewChat,
-  } = useChat()
+  const { chatId, setChats, createAndSelectNewChat } = useChatList()
+  const { appendMessages, patchMessage, markChatAsFresh, markChatAsNotFresh } = useChatThread()
 
   const { suggestions, clearSuggestions } = useAutocomplete(text)
 
