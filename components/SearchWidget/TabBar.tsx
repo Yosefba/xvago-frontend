@@ -140,13 +140,14 @@ export function TabBar({
           ref={createRefSetter(0)}
           onClick={() => onTabClick(0)}
           className={cn(
-            'text-foreground relative z-10 flex flex-1 cursor-pointer transition-colors',
+            'text-foreground relative z-10 flex cursor-pointer transition-colors',
             config.showCaptions
               ? 'flex-col items-start justify-center'
               : 'flex-row items-center justify-center',
             activeTab !== 0 && 'hover:bg-accent'
           )}
           style={{
+            flex: config.tabFlexRatios.destination,
             height: `${config.height}px`,
             borderRadius: `${(config.borderRadius - 1) * 4}px`,
             paddingLeft: `${config.padding * 8}px`,
@@ -169,6 +170,7 @@ export function TabBar({
           const Icon = TAB_ICONS[index]
           const isActive = activeTab === index
           const tabConfig = TAB_CONFIGS[index]
+          const flexRatio = index === 1 ? config.tabFlexRatios.dates : config.tabFlexRatios.guests
 
           return (
             <div
@@ -177,10 +179,11 @@ export function TabBar({
               ref={createRefSetter(index)}
               onClick={() => onTabClick(index as TabId)}
               className={cn(
-                'text-foreground relative z-10 flex flex-1 cursor-pointer flex-row items-center justify-between gap-4 px-4 font-semibold transition-colors',
+                'text-foreground relative z-10 flex cursor-pointer flex-row items-center justify-between gap-4 px-4 font-semibold transition-colors',
                 !isActive && 'hover:bg-accent'
               )}
               style={{
+                flex: flexRatio,
                 height: `${config.height}px`,
                 borderRadius: `${(config.borderRadius - 1) * 4}px`,
                 fontSize: config.fontSize,

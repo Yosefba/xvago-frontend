@@ -475,7 +475,7 @@
     },
     "tabs": {
       "whereTo": "Куди?",
-      "checkInOut": "Заїзд - Виїзд",
+      "when": "Коли?",
       "roomsGuests": "Номери та Гості"
     },
     "destination": "Напрямок",

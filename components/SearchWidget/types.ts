@@ -11,6 +11,12 @@ export interface TabConfig {
   caption: string
 }
 
+export interface TabFlexRatios {
+  destination: number
+  dates: number
+  guests: number
+}
+
 export interface SizeConfig {
   height: number
   showIcons: boolean
@@ -21,6 +27,7 @@ export interface SizeConfig {
   padding: number
   borderRadius: number
   searchButtonSize: number
+  tabFlexRatios: TabFlexRatios
 }
 
 export type WidgetSize = 'large' | 'medium' | 'compact' | 'mobile-compact'

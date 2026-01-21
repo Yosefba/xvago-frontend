@@ -206,7 +206,7 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
           getTabProps={getTabProps}
           setTabRef={setTabRef}
           handleKeyDown={handleKeyDown}
-          tabCaptions={[t('tabs.whereTo'), t('tabs.checkInOut'), t('tabs.roomsGuests')]}
+          tabCaptions={[t('tabs.whereTo'), t('tabs.when'), t('tabs.roomsGuests')]}
           ariaLabel={t('ariaLabels.searchOptions')}
           destinationInput={
             <DestinationInput

@@ -11,6 +11,7 @@ export const SIZE_CONFIGS: Record<Exclude<WidgetSize, 'mobile-compact'>, SizeCon
     padding: 2,
     borderRadius: 6,
     searchButtonSize: 48,
+    tabFlexRatios: { destination: 1.8, dates: 1, guests: 1 },
   },
   medium: {
     height: 60,
@@ -22,6 +23,7 @@ export const SIZE_CONFIGS: Record<Exclude<WidgetSize, 'mobile-compact'>, SizeCon
     padding: 2,
     borderRadius: 8,
     searchButtonSize: 40,
+    tabFlexRatios: { destination: 1.5, dates: 1, guests: 1 },
   },
   compact: {
     height: 40,
@@ -33,6 +35,7 @@ export const SIZE_CONFIGS: Record<Exclude<WidgetSize, 'mobile-compact'>, SizeCon
     padding: 1,
     borderRadius: 2.5,
     searchButtonSize: 36,
+    tabFlexRatios: { destination: 1.2, dates: 1, guests: 1 },
   },
 }
 

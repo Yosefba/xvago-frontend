@@ -483,7 +483,7 @@
     },
     "tabs": {
       "whereTo": "Where to?",
-      "checkInOut": "Check in - Check out",
+      "when": "When?",
       "roomsGuests": "Rooms & Guests"
     },
     "destination": "Destination",
