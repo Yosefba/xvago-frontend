@@ -6,9 +6,7 @@ interface DestinationsCarouselSkeletonProps {
   count?: number
 }
 
-export function DestinationsCarouselSkeleton({
-  count = 5,
-}: DestinationsCarouselSkeletonProps) {
+export function DestinationsCarouselSkeleton({ count = 5 }: DestinationsCarouselSkeletonProps) {
   return (
     <div className="space-y-2 sm:space-y-3">
       {/* Title skeleton to match the carousel header */}
@@ -29,7 +27,7 @@ export function DestinationsCarouselSkeleton({
           {Array.from({ length: count }).map((_, index) => (
             <div
               key={index}
-              className="relative aspect-[4/5] w-[50vw] min-w-[180px] max-w-[240px] shrink-0 overflow-hidden rounded-2xl sm:w-[32vw] sm:max-w-[320px] lg:w-[22vw]"
+              className="relative aspect-[4/5] w-[50vw] max-w-[240px] min-w-[180px] shrink-0 overflow-hidden rounded-2xl sm:w-[32vw] sm:max-w-[320px] lg:w-[22vw]"
             >
               <Skeleton className="h-full w-full" />
             </div>

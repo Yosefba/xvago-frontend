@@ -97,65 +97,44 @@ const RoomAvailabilityError: React.FC<{ error: RoomAvailabilityError; onRetry?: 
   const getErrorIcon = () => {
     switch (error.type) {
       case 'NO_AVAILABILITY':
-        return <Calendar className="h-12 w-12 text-amber-500" />
+        return <Calendar className="text-muted-foreground/60 h-12 w-12" strokeWidth={1.5} />
       case 'SERVICE_UNAVAILABLE':
-        return <RefreshCw className="h-12 w-12 text-orange-500" />
+        return <RefreshCw className="text-muted-foreground/60 h-12 w-12" strokeWidth={1.5} />
       case 'SERVER_ERROR':
       case 'BAD_REQUEST':
-        return <AlertCircle className="h-12 w-12 text-red-500" />
+        return <AlertCircle className="text-muted-foreground/60 h-12 w-12" strokeWidth={1.5} />
       default:
-        return <HelpCircle className="h-12 w-12 text-gray-500" />
+        return <HelpCircle className="text-muted-foreground/60 h-12 w-12" strokeWidth={1.5} />
     }
   }
 
   const getErrorTitle = () => {
     switch (error.type) {
       case 'NO_AVAILABILITY':
-        return t('noAvailability.title', { defaultValue: 'No Rooms Available' })
+        return t('noAvailability.title')
       case 'SERVICE_UNAVAILABLE':
-        return t('serviceUnavailable.title', { defaultValue: 'Service Temporarily Unavailable' })
+        return t('serviceUnavailable.title')
       case 'SERVER_ERROR':
-        return t('serverError.title', { defaultValue: 'Something Went Wrong' })
+        return t('serverError.title')
       case 'BAD_REQUEST':
-        return t('badRequest.title', { defaultValue: 'Invalid Request' })
+        return t('badRequest.title')
       default:
-        return t('unknown.title', { defaultValue: 'Error Loading Rooms' })
+        return t('unknown.title')
     }
   }
 
   const getErrorMessage = () => {
     switch (error.type) {
       case 'NO_AVAILABILITY':
-        return (
-          t('noAvailability.message', {
-            defaultValue: 'Unfortunately, there are no rooms available for your selected dates.',
-          }) || error.message
-        )
+        return t('noAvailability.message')
       case 'SERVICE_UNAVAILABLE':
-        return (
-          t('serviceUnavailable.message', {
-            defaultValue:
-              'Our hotel provider is temporarily unavailable. Please try again in a few moments.',
-          }) || error.message
-        )
+        return t('serviceUnavailable.message')
       case 'SERVER_ERROR':
-        return (
-          t('serverError.message', {
-            defaultValue: 'Something went wrong. Please contact support if this persists.',
-          }) || error.message
-        )
+        return t('serverError.message')
       case 'BAD_REQUEST':
-        return (
-          t('badRequest.message', {
-            defaultValue: 'Invalid request parameters. Please try again.',
-          }) || error.message
-        )
+        return t('badRequest.message')
       default:
-        return (
-          t('unknown.message', {
-            defaultValue: 'An unexpected error occurred. Please try again.',
-          }) || error.message
-        )
+        return t('unknown.message')
     }
   }
 
@@ -165,57 +144,45 @@ const RoomAvailabilityError: React.FC<{ error: RoomAvailabilityError; onRetry?: 
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.5, ease: [0.22, 0.61, 0.36, 1] }}
     >
-      <div className="bg-card border-border rounded-[60px] border p-10 text-center md:p-16">
+      <div className="bg-muted border-border rounded-[60px] border p-10 text-center md:p-16">
         <div className="mx-auto mb-4 flex justify-center">{getErrorIcon()}</div>
 
         <h6 className="text-foreground mb-3 text-lg font-semibold tracking-tight md:text-xl">
           {getErrorTitle()}
         </h6>
 
-        <p className="text-muted-foreground mb-6 text-[0.9375rem] leading-relaxed">
+        <p className="text-muted-foreground text-[0.9375rem] leading-relaxed">
           {getErrorMessage()}
         </p>
 
-        {/* Action buttons based on error type */}
-        <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
-          {/* Retry button for service unavailable or unknown errors */}
-          {error.canRetry && onRetry && (
-            <Button onClick={onRetry} variant="default" className="gap-2">
-              <RefreshCw className="h-4 w-4" />
-              {t('actions.retry', { defaultValue: 'Try Again' })}
-            </Button>
-          )}
-
-          {/* Alternative suggestions for no availability */}
-          {error.showAlternatives && (
-            <div className="mt-4 w-full">
-              <p className="text-muted-foreground mb-3 text-sm font-medium">
-                {t('suggestions.title', { defaultValue: 'Try:' })}
-              </p>
-              <ul className="text-muted-foreground space-y-2 text-left text-sm">
-                <li>• {t('suggestions.changeDates', { defaultValue: 'Adjusting your dates' })}</li>
-                <li>
-                  • {t('suggestions.changeGuests', { defaultValue: 'Changing number of guests' })}
-                </li>
-                <li>
-                  •{' '}
-                  {t('suggestions.similarHotels', {
-                    defaultValue: 'Viewing similar hotels nearby',
-                  })}
-                </li>
-              </ul>
-            </div>
-          )}
-
-          {/* Support contact for server errors */}
-          {error.showSupport && (
-            <p className="text-muted-foreground mt-4 text-sm">
-              {t('support.message', {
-                defaultValue: 'If this problem persists, please contact our support team.',
-              })}
+        {/* Suggestions for no availability */}
+        {error.showAlternatives && (
+          <div className="mx-auto mt-6 max-w-xs">
+            <p className="text-muted-foreground mb-3 text-sm font-medium">
+              {t('suggestions.title')}
             </p>
-          )}
-        </div>
+            <ul className="text-muted-foreground/80 space-y-1.5 text-sm">
+              <li>{t('suggestions.changeDates')}</li>
+              <li>{t('suggestions.changeGuests')}</li>
+              <li>{t('suggestions.similarHotels')}</li>
+            </ul>
+          </div>
+        )}
+
+        {/* Retry button */}
+        {error.canRetry && onRetry && (
+          <div className="mt-6">
+            <Button onClick={onRetry} variant="outline" className="gap-2">
+              <RefreshCw className="h-4 w-4" />
+              {t('actions.retry')}
+            </Button>
+          </div>
+        )}
+
+        {/* Support message for server errors */}
+        {error.showSupport && (
+          <p className="text-muted-foreground/70 mt-6 text-sm">{t('support.message')}</p>
+        )}
       </div>
     </motion.div>
   )

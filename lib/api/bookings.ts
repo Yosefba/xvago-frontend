@@ -176,14 +176,6 @@ export interface PrebookResponse {
     taxesNotIncluded: TaxNotIncluded[]
   }
 
-  // Hotel information
-  hotel: {
-    name: string
-    address: string | null
-    starRating: number
-    image: string | null
-  }
-
   // Cancellation info
   cancellation: {
     freeCancellationBefore: string | null
@@ -197,6 +189,44 @@ export interface PrebookResponse {
 
 export interface PrebookRequest {
   hash: string
+  expectedHid?: number
+}
+
+// ============== PREBOOK INFO (Fast endpoint) ==============
+
+export interface RoomOccupancyGuest {
+  adults: number
+  children: number[]
+}
+
+export interface PrebookInfoHotel {
+  hid: number
+  name: string
+  address: string | null
+  starRating: number
+  image: string | null
+}
+
+export interface PrebookInfoMetadata {
+  checkIn: string
+  checkOut: string
+  guests: RoomOccupancyGuest[]
+}
+
+export interface PrebookInfoResponse {
+  valid: boolean
+  hotel: PrebookInfoHotel
+  metadata: PrebookInfoMetadata
+}
+
+export interface PrebookInfoRequest {
+  hash: string
+  expectedHid: number
+}
+
+export interface PrebookInfoError {
+  code: 'RATE_EXPIRED' | 'HID_MISMATCH' | 'HOTEL_NOT_FOUND'
+  message: string
 }
 
 export interface Guest {
@@ -222,6 +252,11 @@ export interface BookingResponse {
 
 export async function prebook(request: PrebookRequest): Promise<PrebookResponse> {
   const { data } = await http.post<PrebookResponse>('/hotels/prebook', request)
+  return data
+}
+
+export async function prebookInfo(request: PrebookInfoRequest): Promise<PrebookInfoResponse> {
+  const { data } = await http.post<PrebookInfoResponse>('/hotels/prebook-info', request)
   return data
 }
 

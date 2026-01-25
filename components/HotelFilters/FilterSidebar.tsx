@@ -51,7 +51,12 @@ export const FilterSidebar = memo(function FilterSidebar({
   const t = useTranslations('filters')
 
   return (
-    <div className={cn('scrollable-thin relative h-full w-[280px] min-w-[280px] overflow-y-auto border-r p-6', className)}>
+    <div
+      className={cn(
+        'scrollable-thin relative h-full w-[280px] min-w-[280px] overflow-y-auto border-r p-6',
+        className
+      )}
+    >
       {/* Header */}
       <div className="mb-6 flex items-center justify-between">
         <div className="flex items-center gap-2">

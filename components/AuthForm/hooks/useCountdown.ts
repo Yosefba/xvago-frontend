@@ -49,7 +49,7 @@ export function useCountdown(options: UseCountdownOptions = {}): UseCountdownRet
     }
 
     intervalRef.current = setInterval(() => {
-      setCountdown((prev) => {
+      setCountdown(prev => {
         if (prev <= 1) {
           return 0
         }

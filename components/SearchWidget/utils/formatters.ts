@@ -32,10 +32,7 @@ export function getDateRangeText(
 /**
  * Format date range with year for longer displays (mobile dialogs)
  */
-export function getDateRangeTextWithYear(
-  dateRange: DateRange,
-  fallback = 'Select dates'
-): string {
+export function getDateRangeTextWithYear(dateRange: DateRange, fallback = 'Select dates'): string {
   if (!dateRange.checkIn || !dateRange.checkOut) {
     return fallback
   }

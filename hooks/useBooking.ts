@@ -23,29 +23,32 @@ export const useBooking = () => {
   const [error, setError] = useState<string | null>(null)
   const [bookingRef, setBookingRef] = useState<string | null>(null)
 
-  const prebookRate = useCallback(async (hash: string): Promise<PrebookResponse> => {
-    setLoading(true)
-    setError(null)
+  const prebookRate = useCallback(
+    async (hash: string, expectedHid?: number): Promise<PrebookResponse> => {
+      setLoading(true)
+      setError(null)
 
-    try {
-      const data = await prebook({ hash })
+      try {
+        const data = await prebook({ hash, expectedHid })
 
-      if (!data.prebookId) {
-        throw new Error('Invalid prebook response: missing prebookId')
+        if (!data.prebookId) {
+          throw new Error('Invalid prebook response: missing prebookId')
+        }
+
+        // Store the prebookId for payment initialization
+        setPrebookId(data.prebookId)
+
+        return data
+      } catch (err) {
+        const errorMessage = err instanceof Error ? err.message : 'An unexpected error occurred'
+        setError(errorMessage)
+        throw err
+      } finally {
+        setLoading(false)
       }
-
-      // Store the prebookId for payment initialization
-      setPrebookId(data.prebookId)
-
-      return data
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'An unexpected error occurred'
-      setError(errorMessage)
-      throw err
-    } finally {
-      setLoading(false)
-    }
-  }, [])
+    },
+    []
+  )
 
   const createBookingWithPayment = useCallback(
     async (

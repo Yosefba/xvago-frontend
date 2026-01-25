@@ -45,10 +45,7 @@ export const NavItem: React.FC<NavItemProps> = ({
         variant="ghost"
         size="icon"
         onClick={onClick}
-        className={cn(
-          'text-foreground hover:bg-accent',
-          className
-        )}
+        className={cn('text-foreground hover:bg-accent', className)}
       >
         {icon}
       </Button>

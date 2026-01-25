@@ -30,7 +30,7 @@ export function NameStep({ email, onSubmit }: NameStepProps) {
     resolver: zodResolver(otpNameSchema),
   })
 
-  const handleFormSubmit: SubmitHandler<OTPNamePayload> = async (data) => {
+  const handleFormSubmit: SubmitHandler<OTPNamePayload> = async data => {
     setIsSubmitting(true)
     try {
       await onSubmit(data.firstName, data.lastName)
@@ -50,9 +50,7 @@ export function NameStep({ email, onSubmit }: NameStepProps) {
 
       {/* Title & Description */}
       <div className="space-y-2 text-center">
-        <h2 className="text-foreground text-2xl font-semibold">
-          {t('completeProfileTitle')}
-        </h2>
+        <h2 className="text-foreground text-2xl font-semibold">{t('completeProfileTitle')}</h2>
         <p className="text-muted-foreground text-sm leading-relaxed">
           {t('completeProfileDescription')}
         </p>
@@ -69,16 +67,10 @@ export function NameStep({ email, onSubmit }: NameStepProps) {
             autoFocus
             disabled={isSubmitting}
             {...register('firstName')}
-            className={
-              errors.firstName
-                ? 'border-destructive focus-visible:ring-destructive'
-                : ''
-            }
+            className={errors.firstName ? 'border-destructive focus-visible:ring-destructive' : ''}
           />
           {errors.firstName && (
-            <p className="text-destructive text-sm">
-              {errors.firstName.message}
-            </p>
+            <p className="text-destructive text-sm">{errors.firstName.message}</p>
           )}
         </div>
 
@@ -90,24 +82,16 @@ export function NameStep({ email, onSubmit }: NameStepProps) {
             autoComplete="family-name"
             disabled={isSubmitting}
             {...register('lastName')}
-            className={
-              errors.lastName
-                ? 'border-destructive focus-visible:ring-destructive'
-                : ''
-            }
+            className={errors.lastName ? 'border-destructive focus-visible:ring-destructive' : ''}
           />
-          {errors.lastName && (
-            <p className="text-destructive text-sm">{errors.lastName.message}</p>
-          )}
+          {errors.lastName && <p className="text-destructive text-sm">{errors.lastName.message}</p>}
         </div>
       </div>
 
       {/* Email Confirmation */}
       <p className="text-muted-foreground text-sm">
         {t.rich('creatingAccountFor', {
-          email: () => (
-            <span className="text-foreground font-semibold">{email}</span>
-          ),
+          email: () => <span className="text-foreground font-semibold">{email}</span>,
         })}
       </p>
 

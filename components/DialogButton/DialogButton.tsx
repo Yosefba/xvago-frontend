@@ -299,10 +299,11 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
             )}
 
             {/* Payment View */}
-            {viewState === 'payment' && rateHash && (
+            {viewState === 'payment' && rateHash && hotelId && (
               <div className="flex flex-1 overflow-auto p-4 sm:p-6">
                 <PaymentForm
                   rateHash={rateHash}
+                  expectedHid={parseInt(hotelId, 10)}
                   onBack={goBackFromPayment}
                   onSuccess={bookingReference => {
                     // Close dialog and navigate to booking confirmation

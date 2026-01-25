@@ -9,12 +9,7 @@ import { GeneralTab } from './GeneralTab'
 import { useAuth } from '@/contexts/authContext'
 import { ProfileFormData, ProfileTab } from './ProfileTab'
 import { useTranslations } from 'next-intl'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -105,7 +100,11 @@ const MobileView: React.FC<MobileViewProps> = ({
 
         {/* Tabs */}
         <div className="mb-4 shrink-0 px-4">
-          <Tabs value={currentTab} onValueChange={value => onTabChange(value as TabValue)} className="w-full">
+          <Tabs
+            value={currentTab}
+            onValueChange={value => onTabChange(value as TabValue)}
+            className="w-full"
+          >
             <TabsList className="flex h-10 w-full rounded-xl p-0.5">
               {tabs.map(tab => (
                 <TabsTrigger
@@ -215,7 +214,11 @@ const DesktopView: React.FC<DesktopViewProps> = ({
         <div className="flex min-h-0 flex-1 gap-4">
           {/* Vertical Tabs */}
           <div className="flex w-40 shrink-0 flex-col">
-            <Tabs value={currentTab} onValueChange={value => onTabChange(value as TabValue)} className="w-full">
+            <Tabs
+              value={currentTab}
+              onValueChange={value => onTabChange(value as TabValue)}
+              className="w-full"
+            >
               <TabsList className="flex h-auto w-full flex-col gap-1 bg-transparent p-0">
                 {tabs.map(tab => (
                   <TabsTrigger
@@ -259,7 +262,9 @@ const DesktopView: React.FC<DesktopViewProps> = ({
                     <Button
                       type="submit"
                       variant="default"
-                      disabled={profileProps.loading || !profileProps.isDirty || profileProps.success}
+                      disabled={
+                        profileProps.loading || !profileProps.isDirty || profileProps.success
+                      }
                       size="lg"
                       className="rounded-xl"
                     >

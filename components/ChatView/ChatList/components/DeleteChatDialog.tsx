@@ -51,7 +51,10 @@ export const DeleteChatDialog: React.FC<DeleteChatDialogProps> = ({
           <AlertDialogCancel onClick={() => onOpenChange(false)}>
             {t('chatList.deleteDialog.cancel')}
           </AlertDialogCancel>
-          <AlertDialogAction onClick={handleConfirm} className={buttonVariants({ variant: 'destructive' })}>
+          <AlertDialogAction
+            onClick={handleConfirm}
+            className={buttonVariants({ variant: 'destructive' })}
+          >
             {t('chatList.deleteDialog.confirm')}
           </AlertDialogAction>
         </AlertDialogFooter>

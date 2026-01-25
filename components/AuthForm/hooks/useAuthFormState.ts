@@ -27,24 +27,23 @@ const initialState = {
   direction: 1 as const,
 }
 
-export const useAuthFormState = create<AuthFormState>((set) => ({
+export const useAuthFormState = create<AuthFormState>(set => ({
   ...initialState,
 
   setStep: (step, direction = 1) => set({ step, direction }),
 
-  setEmail: (email) => set({ email }),
+  setEmail: email => set({ email }),
 
-  setAttemptsLeft: (count) => set({ attemptsLeft: count }),
+  setAttemptsLeft: count => set({ attemptsLeft: count }),
 
-  decrementAttempts: () =>
-    set((state) => ({ attemptsLeft: Math.max(0, state.attemptsLeft - 1) })),
+  decrementAttempts: () => set(state => ({ attemptsLeft: Math.max(0, state.attemptsLeft - 1) })),
 
-  goToCode: (email) => set({ step: 'code', email, direction: 1 }),
+  goToCode: email => set({ step: 'code', email, direction: 1 }),
 
   goToName: () => set({ step: 'name', direction: 1 }),
 
   goBack: () =>
-    set((state) => ({
+    set(state => ({
       step: state.step === 'name' ? 'code' : 'email',
       direction: -1,
       // Reset attempts when going back to email

@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl'
 import { AlertTriangle, Loader2 } from 'lucide-react'
 import { useBooking } from '@/hooks/useBooking'
 import { PaymentForm } from '@/components/PaymentForm'
+import { parseHotelSlug } from '@/lib/search/hotel-slug'
 
 /**
  * PaymentPage handles the payment flow for hotel bookings.
@@ -22,14 +23,16 @@ function PaymentPageContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
 
-  const hotelId = params?.hotelId as string
+  const hotelSlug = params?.hotelId as string
+  const { id: hotelIdStr } = parseHotelSlug(hotelSlug)
+  const expectedHid = hotelIdStr ? parseInt(hotelIdStr, 10) : 0
   const rateHash = searchParams?.get('rateHash')
 
   const { prebook, createBooking } = useBooking()
 
   // Navigate back to hotel detail page
   const handleBack = () => {
-    router.push(`/hotels/${hotelId}`)
+    router.push(`/hotels/${hotelSlug}`)
   }
 
   // Navigate to booking confirmation page on success
@@ -59,6 +62,7 @@ function PaymentPageContent() {
       <div className="mx-auto w-full max-w-5xl px-4 py-4 sm:px-6 sm:py-6">
         <PaymentForm
           rateHash={rateHash}
+          expectedHid={expectedHid}
           onBack={handleBack}
           onSuccess={handleSuccess}
           prebook={prebook}

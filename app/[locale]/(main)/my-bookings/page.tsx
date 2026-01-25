@@ -38,9 +38,7 @@ export default function MyBookingsPage() {
               <h1 className="text-foreground mb-1 text-[1.75rem] leading-tight font-bold md:text-[2rem]">
                 {t('title')}
               </h1>
-              <p className="text-muted-foreground text-[0.9375rem]">
-                {t('subtitle')}
-              </p>
+              <p className="text-muted-foreground text-[0.9375rem]">{t('subtitle')}</p>
             </div>
           </motion.div>
 

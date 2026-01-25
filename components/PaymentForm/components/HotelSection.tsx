@@ -1,18 +1,20 @@
 'use client'
 
 import React from 'react'
-import { PrebookResponse } from '@/lib/api/bookings'
+import { PrebookInfoResponse } from '@/lib/api/bookings'
 import { HotelInfoSummary } from '../HotelInfoSummary'
 
 interface HotelSectionProps {
-  prebookData: PrebookResponse | null
+  hotelInfo: PrebookInfoResponse | null
   isLoading: boolean
 }
 
 /**
- * Component for displaying hotel information with loading and error states
+ * Component for displaying hotel information with loading state
+ *
+ * Uses fast hotel info from prebook-info endpoint (~20ms)
  */
-export const HotelSection: React.FC<HotelSectionProps> = ({ prebookData, isLoading }) => {
+export const HotelSection: React.FC<HotelSectionProps> = ({ hotelInfo, isLoading }) => {
   if (isLoading) {
     return (
       <div className="border-border/60 bg-card rounded-xl border p-4">
@@ -29,17 +31,17 @@ export const HotelSection: React.FC<HotelSectionProps> = ({ prebookData, isLoadi
     )
   }
 
-  if (!prebookData) {
+  if (!hotelInfo) {
     return null
   }
 
   return (
     <HotelInfoSummary
       hotel={{
-        name: prebookData.hotel.name,
-        address: prebookData.hotel.address,
-        starRating: prebookData.hotel.starRating,
-        image: prebookData.hotel.image,
+        name: hotelInfo.hotel.name,
+        address: hotelInfo.hotel.address,
+        starRating: hotelInfo.hotel.starRating,
+        image: hotelInfo.hotel.image,
       }}
     />
   )

@@ -21,11 +21,7 @@ interface EmailStepProps {
   onGoogleError: () => void
 }
 
-export function EmailStep({
-  onSubmit,
-  onGoogleSuccess,
-  onGoogleError,
-}: EmailStepProps) {
+export function EmailStep({ onSubmit, onGoogleSuccess, onGoogleError }: EmailStepProps) {
   const t = useTranslations('auth.otp')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -37,7 +33,7 @@ export function EmailStep({
     resolver: zodResolver(otpEmailSchema),
   })
 
-  const handleFormSubmit: SubmitHandler<OTPEmailPayload> = async (data) => {
+  const handleFormSubmit: SubmitHandler<OTPEmailPayload> = async data => {
     setIsSubmitting(true)
     try {
       await onSubmit(data.email)
@@ -57,12 +53,8 @@ export function EmailStep({
 
       {/* Title & Description */}
       <div className="space-y-2 text-center">
-        <h2 className="text-foreground text-2xl font-semibold">
-          {t('welcomeTitle')}
-        </h2>
-        <p className="text-muted-foreground text-sm leading-relaxed">
-          {t('welcomeDescription')}
-        </p>
+        <h2 className="text-foreground text-2xl font-semibold">{t('welcomeTitle')}</h2>
+        <p className="text-muted-foreground text-sm leading-relaxed">{t('welcomeDescription')}</p>
       </div>
 
       {/* Email Input */}
@@ -76,13 +68,9 @@ export function EmailStep({
           autoFocus
           disabled={isSubmitting}
           {...register('email')}
-          className={
-            errors.email ? 'border-destructive focus-visible:ring-destructive' : ''
-          }
+          className={errors.email ? 'border-destructive focus-visible:ring-destructive' : ''}
         />
-        {errors.email && (
-          <p className="text-destructive text-sm">{errors.email.message}</p>
-        )}
+        {errors.email && <p className="text-destructive text-sm">{errors.email.message}</p>}
       </div>
 
       {/* Submit Button */}
@@ -92,14 +80,12 @@ export function EmailStep({
       </Button>
 
       {/* Terms Notice */}
-      <p className="text-muted-foreground text-center text-xs">
-        {t('termsNotice')}
-      </p>
+      <p className="text-muted-foreground text-center text-xs">{t('termsNotice')}</p>
 
       {/* Divider */}
       <div className="flex items-center gap-3">
         <Separator className="flex-1" />
-        <span className="text-muted-foreground text-xs font-medium uppercase tracking-[0.08em]">
+        <span className="text-muted-foreground text-xs font-medium tracking-[0.08em] uppercase">
           {t('orDivider')}
         </span>
         <Separator className="flex-1" />

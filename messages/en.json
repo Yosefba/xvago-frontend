@@ -287,33 +287,33 @@
           "retry": "Try Again"
         },
         "badRequest": {
-          "message": "Invalid request parameters. Please try again.",
-          "title": "Invalid Request"
+          "message": "We couldn't process your request. Please check your search details and try again.",
+          "title": "Unable to Search"
         },
         "noAvailability": {
-          "message": "Unfortunately, there are no rooms available for your selected dates.",
+          "message": "There are no rooms available for your selected dates at this hotel.",
           "title": "No Rooms Available"
         },
         "serverError": {
-          "message": "Something went wrong. Please contact support if this persists.",
+          "message": "We're having trouble loading rooms right now. Please try again or contact support if this continues.",
           "title": "Something Went Wrong"
         },
         "serviceUnavailable": {
-          "message": "Our hotel provider is temporarily unavailable. Please try again in a few moments.",
-          "title": "Service Temporarily Unavailable"
+          "message": "Our booking system is temporarily unavailable. Please try again in a few moments.",
+          "title": "Temporarily Unavailable"
         },
         "suggestions": {
-          "changeDates": "Adjusting your dates",
-          "changeGuests": "Changing number of guests",
-          "similarHotels": "Viewing similar hotels nearby",
-          "title": "Try:"
+          "changeDates": "Try different dates",
+          "changeGuests": "Adjust the number of guests",
+          "similarHotels": "Check similar hotels nearby",
+          "title": "You could try:"
         },
         "support": {
-          "message": "If this problem persists, please contact our support team."
+          "message": "If this problem continues, please contact our support team."
         },
         "unknown": {
-          "message": "An unexpected error occurred. Please try again.",
-          "title": "Error Loading Rooms"
+          "message": "Something unexpected happened. Please try again.",
+          "title": "Unable to Load Rooms"
         }
       },
       "header": {
@@ -453,6 +453,22 @@
       "orPayWithCard": "Or pay with card"
     },
     "section": {
+      "errors": {
+        "backToHotel": "Back to hotel",
+        "expired": {
+          "action": "Search again",
+          "title": "Session Expired"
+        },
+        "generic": {
+          "title": "Something went wrong"
+        },
+        "mismatch": {
+          "title": "Invalid Rate"
+        },
+        "notFound": {
+          "title": "Hotel Not Found"
+        }
+      },
       "preparing": "Preparing your booking... This may take up to 20 seconds",
       "title": "Payment"
     }

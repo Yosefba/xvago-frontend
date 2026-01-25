@@ -49,7 +49,8 @@ export const SearchResultItem: React.FC<SearchResultItemProps> = ({ option, onCl
               <span className="text-muted-foreground text-xs">{option.regionName || 'Hotel'}</span>
             </>
           ) : (
-            !isPopularDestination && option.country_name && (
+            !isPopularDestination &&
+            option.country_name && (
               <Badge variant="secondary" className="h-5 text-xs">
                 {option.country_name}
               </Badge>

@@ -10,11 +10,7 @@ const MOBILE_BREAKPOINT = 768
  * During SSR, returns false (assumes desktop for initial render).
  */
 export function useIsMobile() {
-  return useSyncExternalStore(
-    subscribe,
-    getSnapshot,
-    getServerSnapshot
-  )
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 }
 
 function subscribe(callback: () => void) {
