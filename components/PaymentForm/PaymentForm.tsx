@@ -6,7 +6,7 @@ import { PrebookResponse, BookingResponse } from '@/lib/api/bookings'
 import { GuestData } from '@/hooks/useBooking'
 import { CustomerDetailsForm } from './CustomerDetailsForm'
 import { usePrebook, useCustomerDetails } from './hooks'
-import { HotelSection, BookingSummarySection, PaymentSection } from './components'
+import { TripOverview, PaymentSection } from './components'
 
 interface PaymentFormProps {
   rateHash: string
@@ -72,12 +72,14 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
 
   return (
     <div className="mx-auto my-10 max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div className="flex flex-col items-start gap-4 md:flex-row md:gap-6">
-        {/* Right Column: Hotel Information & Booking Summary (Mobile First) */}
-        <div className="order-1 w-full md:order-2 md:basis-[42%]">
-          <HotelSection hotelInfo={hotelInfo} isLoading={isHotelInfoLoading} />
-
-          <BookingSummarySection prebookData={prebookData} isLoading={isPrebookLoading} />
+      <div className="flex flex-col items-start gap-4 md:flex-row md:gap-8 lg:gap-12">
+        {/* Right Column: Trip Overview (Sticky on Desktop) */}
+        <div className="order-1 w-full md:order-2 md:basis-[40%] lg:basis-[35%] md:sticky md:top-24">
+          <TripOverview 
+            hotelInfo={hotelInfo} 
+            prebookData={prebookData} 
+            isLoading={isHotelInfoLoading} 
+          />
         </div>
 
         {/* Left Column: Customer Details & Payment (Mobile Second) */}

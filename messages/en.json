@@ -420,14 +420,14 @@
     }
   },
   "payment": {
-    "bookingSummary": {
-      "freeCancellationTitle": "Free cancellation",
-      "freeCancellationUntil": "Free cancellation until {date}",
-      "mealPlan": "Meal Plan",
-      "payOnArrivalTitle": "To pay upon arrival (not included in the price):",
-      "paymentTotal": "Payment total",
-      "room": "Room",
-      "title": "Booking Summary"
+
+    "tripOverview": {
+      "rateExpiresIn": "Rate expires in {time}",
+      "dates": "Dates",
+      "details": "Details",
+      "roomType": "Room Type",
+      "total": "Total",
+      "payAtProperty": "Pay at property"
     },
     "customerDetails": {
       "fields": {

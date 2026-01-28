@@ -414,14 +414,14 @@
     }
   },
   "payment": {
-    "bookingSummary": {
-      "freeCancellationTitle": "Bezplatné zrušení",
-      "freeCancellationUntil": "Bezplatné zrušení do {date}",
-      "mealPlan": "Stravování",
-      "payOnArrivalTitle": "K úhradě při příjezdu (není zahrnuto v ceně):",
-      "paymentTotal": "Celková platba",
-      "room": "Pokoj",
-      "title": "Shrnutí rezervace"
+
+    "tripOverview": {
+      "rateExpiresIn": "Cena vyprší za {time}",
+      "dates": "Termíny",
+      "details": "Podrobnosti",
+      "roomType": "Typ pokoje",
+      "total": "Celkem",
+      "payAtProperty": "Platba na místě"
     },
     "customerDetails": {
       "fields": {

@@ -420,14 +420,14 @@
     }
   },
   "payment": {
-    "bookingSummary": {
-      "freeCancellationTitle": "ביטול חינם",
-      "freeCancellationUntil": "ביטול חינם עד {date}",
-      "mealPlan": "תכנית ארוחות",
-      "payOnArrivalTitle": "לתשלום עם ההגעה (לא כלול במחיר):",
-      "paymentTotal": "סכום לתשלום",
-      "room": "חדר",
-      "title": "סיכום הזמנה"
+
+    "tripOverview": {
+      "rateExpiresIn": "המחיר יפוג בעוד {time}",
+      "dates": "תאריכים",
+      "details": "פרטים",
+      "roomType": "סוג חדר",
+      "total": "סה״כ",
+      "payAtProperty": "תשלום במקום האירוח"
     },
     "customerDetails": {
       "fields": {

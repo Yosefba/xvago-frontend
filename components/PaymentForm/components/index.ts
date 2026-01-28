@@ -1,5 +1,4 @@
-export { HotelSection } from './HotelSection'
-export { BookingSummarySection } from './BookingSummarySection'
+export { TripOverview } from './TripOverview'
 export { PaymentSection } from './PaymentSection'
 export { CheckoutForm } from './CheckoutForm'
 export { StripePaymentForm } from './StripePaymentForm'

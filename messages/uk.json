@@ -414,14 +414,14 @@
     }
   },
   "payment": {
-    "bookingSummary": {
-      "freeCancellationTitle": "Безкоштовне скасування",
-      "freeCancellationUntil": "Безкоштовне скасування до {date}",
-      "mealPlan": "Харчування",
-      "payOnArrivalTitle": "Оплата на місці (не включено в ціну):",
-      "paymentTotal": "Загальна сума оплати",
-      "room": "Номер",
-      "title": "Резюме бронювання"
+
+    "tripOverview": {
+      "rateExpiresIn": "Термін дії ціни закінчується через {time}",
+      "dates": "Дати",
+      "details": "Деталі",
+      "roomType": "Тип номера",
+      "total": "Всього",
+      "payAtProperty": "Оплата на місці"
     },
     "customerDetails": {
       "fields": {
