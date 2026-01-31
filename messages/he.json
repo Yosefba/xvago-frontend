@@ -73,6 +73,10 @@
     "cancellationModal": {
       "close": "סגור",
       "confirm": "אשר ביטול",
+      "description": "עיין בפרטי הביטול ואשר כדי לבטל את ההזמנה שלך",
+      "error": {
+        "fallbackMessage": "הביטול נכשל. אנא נסה שוב או צור קשר עם התמיכה."
+      },
       "fee": {
         "cost": "עלות: {amount} {currency}",
         "refund": "החזר: {amount} {currency}",
@@ -94,14 +98,15 @@
       "processing": "מעבד...",
       "reference": "אסמכתא: {ref}",
       "success": {
-        "refundAmount": "סכום החזר: {amount} {currency}",
+        "refundAmountLabel": "סכום החזר",
         "status": "סטטוס:",
         "statusNotApplicable": "לא רלוונטי",
         "statusPending": "ממתין לבדיקה ידנית",
         "statusProcessed": "עובד",
         "title": "ההזמנה בוטלה בהצלחה!"
       },
-      "title": "לבטל הזמנה?"
+      "title": "לבטל הזמנה?",
+      "tryAgain": "נסה שוב"
     },
     "card": {
       "checkIn": "צ'ק-אין",
@@ -420,7 +425,6 @@
     }
   },
   "payment": {
-
     "tripOverview": {
       "rateExpiresIn": "המחיר יפוג בעוד {time}",
       "dates": "תאריכים",

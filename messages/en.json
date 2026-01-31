@@ -73,6 +73,10 @@
     "cancellationModal": {
       "close": "Close",
       "confirm": "Confirm Cancellation",
+      "description": "Review cancellation details and confirm to cancel your booking",
+      "error": {
+        "fallbackMessage": "Failed to cancel booking. Please try again or contact support."
+      },
       "fee": {
         "cost": "Cost: {amount} {currency}",
         "refund": "Refund: {amount} {currency}",
@@ -94,14 +98,15 @@
       "processing": "Processing...",
       "reference": "Ref: {ref}",
       "success": {
-        "refundAmount": "Refund Amount: {amount} {currency}",
+        "refundAmountLabel": "Refund Amount",
         "status": "Status:",
         "statusNotApplicable": "Not Applicable",
         "statusPending": "Pending Manual Review",
         "statusProcessed": "Processed",
         "title": "Booking Cancelled Successfully!"
       },
-      "title": "Cancel Booking?"
+      "title": "Cancel Booking?",
+      "tryAgain": "Try Again"
     },
     "card": {
       "checkIn": "Check-in",
@@ -420,7 +425,6 @@
     }
   },
   "payment": {
-
     "tripOverview": {
       "rateExpiresIn": "Rate expires in {time}",
       "dates": "Dates",

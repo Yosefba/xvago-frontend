@@ -72,6 +72,10 @@
     "cancellationModal": {
       "close": "Zavřít",
       "confirm": "Potvrdit zrušení",
+      "description": "Zkontrolujte podrobnosti o zrušení a potvrďte pro zrušení rezervace",
+      "error": {
+        "fallbackMessage": "Zrušení se nezdařilo. Zkuste to prosím znovu nebo kontaktujte podporu."
+      },
       "fee": {
         "cost": "Cena: {amount} {currency}",
         "refund": "Vrácení: {amount} {currency}",
@@ -93,14 +97,15 @@
       "processing": "Zpracování...",
       "reference": "Ref: {ref}",
       "success": {
-        "refundAmount": "Částka vrácení: {amount} {currency}",
+        "refundAmountLabel": "Částka vrácení",
         "status": "Stav:",
         "statusNotApplicable": "Nepoužitelné",
         "statusPending": "Čeká na ruční kontrolu",
         "statusProcessed": "Zpracováno",
         "title": "Rezervace úspěšně zrušena!"
       },
-      "title": "Zrušit rezervaci?"
+      "title": "Zrušit rezervaci?",
+      "tryAgain": "Zkusit znovu"
     },
     "card": {
       "checkIn": "Check-in",
@@ -414,7 +419,6 @@
     }
   },
   "payment": {
-
     "tripOverview": {
       "rateExpiresIn": "Cena vyprší za {time}",
       "dates": "Termíny",
