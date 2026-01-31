@@ -13,37 +13,53 @@ export default function MyBookingsPage() {
   const [isLoaded, setIsLoaded] = useState(false)
 
   useEffect(() => {
-    // Use setTimeout to avoid setState during render
     const timer = setTimeout(() => setIsLoaded(true), 0)
     window.scrollTo({ top: 0, behavior: 'smooth' })
     return () => clearTimeout(timer)
   }, [])
 
-  // Show nothing while checking auth or redirecting
   if (isLoading || !isAuthenticated || !isLoaded) {
     return null
   }
 
   return (
-    <div className="text-foreground flex min-h-full flex-1 flex-col text-base leading-relaxed">
+    <div className="flex min-h-full flex-1 flex-col bg-background selection:bg-primary/10 selection:text-primary">
+       
+        {/* Decorative Background Elements */}
+        <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+            <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl opacity-50" />
+            <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl opacity-50" />
+        </div>
+
       <div className="w-full flex-1">
-        <div className="mx-auto my-8 w-full max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
-          {/* Header */}
+        <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+          
+           {/* Header Section */}
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.1 }}
+            transition={{ duration: 0.6, ease: [0.25, 0.4, 0.25, 1] }}
+            className="mb-12 flex flex-col items-center text-center md:items-start md:text-left"
           >
-            <div className="mb-6">
-              <h1 className="text-foreground mb-1 text-[1.75rem] leading-tight font-bold md:text-[2rem]">
-                {t('title')}
-              </h1>
-              <p className="text-muted-foreground text-[0.9375rem]">{t('subtitle')}</p>
-            </div>
+
+            
+            <h1 className="text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl md:text-6xl lg:text-5xl">
+              {t('title')}
+            </h1>
+            <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
+              {t('subtitle')}
+            </p>
           </motion.div>
 
           {/* Main Content */}
-          <BookingsList />
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2, ease: [0.25, 0.4, 0.25, 1] }}
+          >
+             <BookingsList />
+          </motion.div>
+          
         </div>
       </div>
     </div>
