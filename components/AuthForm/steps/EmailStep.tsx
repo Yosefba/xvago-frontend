@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 
 import { type OTPEmailPayload, otpEmailSchema } from '../types'
+import { useTheme } from 'next-themes'
 
 interface EmailStepProps {
   onSubmit: (email: string) => Promise<void>
@@ -24,6 +25,7 @@ interface EmailStepProps {
 export function EmailStep({ onSubmit, onGoogleSuccess, onGoogleError }: EmailStepProps) {
   const t = useTranslations('auth.otp')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const { resolvedTheme } = useTheme()
 
   const {
     register,
@@ -99,6 +101,7 @@ export function EmailStep({ onSubmit, onGoogleSuccess, onGoogleError }: EmailSte
           shape="rectangular"
           size="large"
           width="100%"
+          theme={resolvedTheme === 'dark' ? 'filled_black' : 'outline'}
         />
       </div>
     </form>
