@@ -64,7 +64,7 @@ export interface SearchResultDto {
 
 export interface SearchResultChatDto {
   metadata: {
-    component: '60ca7d1876f175e9e61c55003b551cb8'
+    component: 'hotel_search_results'
     text: string
     check_in: string
     check_out: string
@@ -72,7 +72,7 @@ export interface SearchResultChatDto {
     guests: RoomOccupancyConfig
     numberOfNights: number
     numberOfGuests: number
-    summery: string
+    summary: string
     hotel_name?: string // Optional: only for find_hotel_by_name
     destinationPhoto?: {
       previewURL: string
