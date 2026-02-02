@@ -1,24 +1,36 @@
 'use client'
 
+import { Suspense } from 'react'
 import { motion } from 'framer-motion'
-import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 
-import { BookingsList } from '../../../../components/Bookings/BookingsList'
+import { BookingsList } from '@/components/Bookings/BookingsList'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
+
+/**
+ * Skeleton shown while BookingsList suspends (useSearchParams needs Suspense in Next.js 13+)
+ */
+function BookingsListSkeleton() {
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row gap-4">
+        <div className="h-12 w-full sm:w-1/3 bg-muted/50 animate-pulse rounded-xl" />
+        <div className="h-12 w-full sm:w-2/3 bg-muted/50 animate-pulse rounded-xl" />
+      </div>
+      <div className="flex flex-col gap-6">
+        {[1, 2, 3].map(i => (
+          <div key={i} className="bg-muted/30 h-[220px] w-full animate-pulse rounded-3xl border border-border/40" />
+        ))}
+      </div>
+    </div>
+  )
+}
 
 export default function MyBookingsPage() {
   const t = useTranslations('pages.myBookings')
   const { isLoading, isAuthenticated } = useRequireAuth()
-  const [isLoaded, setIsLoaded] = useState(false)
 
-  useEffect(() => {
-    const timer = setTimeout(() => setIsLoaded(true), 0)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-    return () => clearTimeout(timer)
-  }, [])
-
-  if (isLoading || !isAuthenticated || !isLoaded) {
+  if (isLoading || !isAuthenticated) {
     return null
   }
 
@@ -39,7 +51,7 @@ export default function MyBookingsPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: [0.25, 0.4, 0.25, 1] }}
-            className="mb-12 flex flex-col items-center text-center md:items-start md:text-left"
+            className="mb-6 flex flex-col items-center text-center md:items-start md:text-left"
           >
 
             
@@ -57,7 +69,9 @@ export default function MyBookingsPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2, ease: [0.25, 0.4, 0.25, 1] }}
           >
-             <BookingsList />
+            <Suspense fallback={<BookingsListSkeleton />}>
+              <BookingsList />
+            </Suspense>
           </motion.div>
           
         </div>

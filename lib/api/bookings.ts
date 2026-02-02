@@ -4,7 +4,7 @@ import { http } from './client'
 // ============== TYPES ==============
 
 export interface GetBookingsParams {
-  filter?: 'all' | 'upcoming' | 'current' | 'past'
+  filter?: 'all' | 'upcoming' | 'current' | 'past' | 'cancelled'
   page?: number
   pageSize?: number
   search?: string
@@ -13,6 +13,7 @@ export interface GetBookingsParams {
 }
 
 export interface Hotel {
+  id?: number | string
   name: string
   images: string[]
   starRating: number
@@ -63,6 +64,7 @@ export interface Booking {
   cancellation: Cancellation
   actions: BookingActions
   createdAt: string
+  status: 'confirmed' | 'cancelled' | 'completed' | 'pending_payment' | 'failed'
 }
 
 export interface BookingsSummary {
@@ -70,6 +72,7 @@ export interface BookingsSummary {
   upcoming: number
   current: number
   past: number
+  cancelled: number
 }
 
 export interface Pagination {

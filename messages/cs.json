@@ -69,6 +69,11 @@
     "processingGeneric": "Zpracování..."
   },
   "bookings": {
+    "cancellationButton": {
+      "daysLeft": "({count, plural, one {zbývá # den} few {zbývají # dny} many {zbývá # dnů} other {zbývá # dnů}})",
+      "freeLabel": "Zrušit zdarma",
+      "paidLabel": "Zrušit ({amount} {currency})"
+    },
     "cancellationModal": {
       "close": "Zavřít",
       "confirm": "Potvrdit zrušení",
@@ -108,35 +113,47 @@
       "tryAgain": "Zkusit znovu"
     },
     "card": {
-      "checkIn": "Check-in",
-      "checkOut": "Check-out",
+      "bookAgain": "Rezervovat znovu",
       "dates": "Data",
-      "downloadConfirmation": "Potvrzení",
+      "details": "Podrobnosti",
       "downloadError": "Stažení potvrzení selhalo. Prosím zkuste to znovu.",
-      "downloading": "Stahování...",
-      "guests": "{count, plural, one {{count} host} few {{count} hosté} many {{count} hosta} other {{count} hostů}}",
-      "nights": "{count, plural, one {{count} noc} few {{count} noci} many {{count} nocí} other {{count} nocí}}",
+      "guests": "{count, plural, one {# host} few {# hosté} many {# hostů} other {# hostů}}",
+      "nights": "{count, plural, one {# noc} few {# noci} many {# nocí} other {# nocí}}",
       "reference": {
-        "inline": "Ref:",
         "label": "Číslo rezervace"
       },
-      "rooms": "{count, plural, one {{count} pokoj} few {{count} pokoje} many {{count} pokoje} other {{count} pokojů}}",
-      "totalAmount": "Celková částka"
+      "seeDetails": "Zobrazit podrobnosti",
+      "total": "Celkem",
+      "viewVoucher": "Zobrazit voucher",
+      "voucher": "Voucher"
     },
     "list": {
       "empty": {
+        "allDescription": "Zde se zobrazí vaše rezervace hotelů po dokončení rezervace.",
+        "allTitle": "Zatím žádné rezervace",
+        "cancelledDescription": "Nemáte žádné zrušené rezervace.",
+        "cancelledTitle": "Žádné zrušené rezervace",
+        "currentDescription": "Momentálně nejste ubytováni v žádném hotelu.",
+        "currentTitle": "Žádné probíhající pobyty",
         "defaultDescription": "Zde se zobrazí vaše rezervace hotelů po dokončení rezervace.",
         "defaultTitle": "Zatím žádné rezervace",
         "explore": "Prozkoumat hotely",
+        "pastDescription": "Zatím nemáte žádné minulé rezervace.",
+        "pastTitle": "Žádné minulé rezervace",
         "searchDescription": "Zkuste upravit vyhledávací dotaz nebo filtry pro nalezení toho, co hledáte.",
-        "searchTitle": "Žádné rezervace nenalezeny"
+        "searchTitle": "Žádné rezervace nenalezeny",
+        "upcomingDescription": "Zatím nemáte žádné nadcházející rezervace.",
+        "upcomingTitle": "Žádné nadcházející rezervace"
       },
       "errorTitle": "Chyba při načítání rezervací",
       "tabs": {
-        "all": "Všechny rezervace",
-        "past": "Dokončené",
+        "all": "Vše",
+        "cancelled": "Zrušeno",
+        "current": "Probíhající",
+        "past": "Minulé",
         "upcoming": "Nadcházející"
-      }
+      },
+      "tryAgain": "Zkusit znovu"
     },
     "pagination": {
       "aria": {
@@ -150,6 +167,15 @@
     "search": {
       "clear": "Vymazat hledání",
       "placeholder": "Hledat podle názvu hotelu nebo čísla rezervace..."
+    },
+    "status": {
+      "cancelled": "Zrušeno",
+      "checkInToday": "Check-in dnes",
+      "completed": "Dokončeno",
+      "confirmed": "Potvrzeno",
+      "daysAway": "{count, plural, one {Za # den} few {Za # dny} many {Za # dnů} other {Za # dnů}}",
+      "stayingNow": "Nyní ubytován",
+      "pendingPayment": "Čeká na platbu"
     }
   },
   "chat": {

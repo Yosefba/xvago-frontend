@@ -7,12 +7,15 @@ import { Booking } from '../../lib/api/bookings'
 import { CancellationModal } from './CancellationModal'
 import { cn } from '@/lib/utils'
 
+import { useTranslations } from 'next-intl'
+
 interface CancellationButtonProps {
   booking: Booking
   onSuccess: () => void
 }
 
 export function CancellationButton({ booking, onSuccess }: CancellationButtonProps) {
+  const t = useTranslations('bookings.cancellationButton')
   const [showModal, setShowModal] = useState(false)
 
   const isFree = booking.cancellation.isCancellable
@@ -30,7 +33,9 @@ export function CancellationButton({ booking, onSuccess }: CancellationButtonPro
   }
 
   const buttonState = getButtonState()
-  const buttonLabel = isFree ? 'Cancel for Free' : `Cancel (${cost} ${booking.currency})`
+  const buttonLabel = isFree 
+    ? t('freeLabel') 
+    : t('paidLabel', { amount: cost, currency: booking.currency })
 
   const tone = {
     success:
@@ -58,7 +63,7 @@ export function CancellationButton({ booking, onSuccess }: CancellationButtonPro
           <span>{buttonLabel}</span>
           {isFree && daysLeft && daysLeft <= 7 && (
             <span className="text-xs font-medium whitespace-nowrap opacity-75">
-              ({daysLeft} day{daysLeft === 1 ? '' : 's'} left)
+               {t('daysLeft', { count: daysLeft })}
             </span>
           )}
         </div>

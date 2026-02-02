@@ -70,6 +70,11 @@
     "processingGeneric": "Processing..."
   },
   "bookings": {
+    "cancellationButton": {
+      "daysLeft": "({count, plural, one {# day left} other {# days left}})",
+      "freeLabel": "Cancel for Free",
+      "paidLabel": "Cancel ({amount} {currency})"
+    },
     "cancellationModal": {
       "close": "Close",
       "confirm": "Confirm Cancellation",
@@ -109,35 +114,47 @@
       "tryAgain": "Try Again"
     },
     "card": {
-      "checkIn": "Check-in",
-      "checkOut": "Check-out",
+      "bookAgain": "Book Again",
       "dates": "Dates",
-      "downloadConfirmation": "Confirmation",
+      "details": "Details",
       "downloadError": "Failed to download confirmation. Please try again.",
-      "downloading": "Downloading...",
-      "guests": "{count, plural, one {{count} guest} other {{count} guests}}",
-      "nights": "{count, plural, one {{count} night} other {{count} nights}}",
+      "guests": "{count, plural, one {# guest} other {# guests}}",
+      "nights": "{count, plural, one {# night} other {# nights}}",
       "reference": {
-        "inline": "Ref:",
         "label": "Booking Reference"
       },
-      "rooms": "{count, plural, one {{count} room} other {{count} rooms}}",
-      "totalAmount": "Total Amount"
+      "seeDetails": "See Details",
+      "total": "Total",
+      "viewVoucher": "View Voucher",
+      "voucher": "Voucher"
     },
     "list": {
       "empty": {
+        "allDescription": "Your hotel reservations will appear here once you complete a booking.",
+        "allTitle": "No bookings yet",
+        "cancelledDescription": "You don't have any cancelled bookings.",
+        "cancelledTitle": "No cancelled bookings",
+        "currentDescription": "You're not currently staying at any hotel.",
+        "currentTitle": "No current stays",
         "defaultDescription": "Your hotel reservations will appear here once you complete a booking.",
         "defaultTitle": "No bookings yet",
         "explore": "Explore Hotels",
+        "pastDescription": "You don't have any past bookings yet.",
+        "pastTitle": "No past bookings",
         "searchDescription": "Try adjusting your search terms or filters to find what you're looking for.",
-        "searchTitle": "No bookings found"
+        "searchTitle": "No bookings found",
+        "upcomingDescription": "You don't have any upcoming bookings yet.",
+        "upcomingTitle": "No upcoming bookings"
       },
       "errorTitle": "Error loading bookings",
       "tabs": {
-        "all": "All Bookings",
-        "past": "Completed",
+        "all": "All",
+        "cancelled": "Cancelled",
+        "current": "Current",
+        "past": "Past",
         "upcoming": "Upcoming"
-      }
+      },
+      "tryAgain": "Try Again"
     },
     "pagination": {
       "aria": {
@@ -151,6 +168,15 @@
     "search": {
       "clear": "Clear search",
       "placeholder": "Search by hotel name or booking reference..."
+    },
+    "status": {
+      "cancelled": "Cancelled",
+      "checkInToday": "Check-in Today",
+      "completed": "Completed",
+      "confirmed": "Confirmed",
+      "daysAway": "{count, plural, one {# day away} other {# days away}}",
+      "stayingNow": "Staying Now",
+      "pendingPayment": "Pending Payment"
     }
   },
   "chat": {

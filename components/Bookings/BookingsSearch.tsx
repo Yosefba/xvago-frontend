@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl'
 
 interface BookingsSearchProps {
   onSearch: (query: string) => void
+  initialValue?: string
 }
 
 function useDebounce(value: string, delay: number): string {
@@ -24,17 +25,16 @@ function useDebounce(value: string, delay: number): string {
   return debouncedValue
 }
 
-export function BookingsSearch({ onSearch }: BookingsSearchProps) {
+export function BookingsSearch({ onSearch, defaultValue = '' }: { onSearch: (q: string) => void, defaultValue?: string }) {
   const t = useTranslations('bookings.search')
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(defaultValue)
   const [isFocused, setIsFocused] = useState(false)
   const debouncedQuery = useDebounce(query, 400)
 
-  const memoizedOnSearch = useCallback(() => onSearch(debouncedQuery), [onSearch, debouncedQuery])
-
+  // Only fire onSearch when debounced query actually changes from default or subsequent updates
   useEffect(() => {
-    memoizedOnSearch()
-  }, [memoizedOnSearch])
+     onSearch(debouncedQuery)
+  }, [debouncedQuery, onSearch])
 
   const handleClear = () => {
     setQuery('')

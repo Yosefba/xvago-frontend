@@ -70,6 +70,11 @@
     "processingGeneric": "מעבד..."
   },
   "bookings": {
+    "cancellationButton": {
+      "daysLeft": "({count, plural, one {נותר יום אחד} other {נותרו # ימים}})",
+      "freeLabel": "בטל בחינם",
+      "paidLabel": "בטל ({amount} {currency})"
+    },
     "cancellationModal": {
       "close": "סגור",
       "confirm": "אשר ביטול",
@@ -109,35 +114,47 @@
       "tryAgain": "נסה שוב"
     },
     "card": {
-      "checkIn": "צ'ק-אין",
-      "checkOut": "צ'ק-אאוט",
+      "bookAgain": "הזמן שוב",
       "dates": "תאריכים",
-      "downloadConfirmation": "אישור",
+      "details": "פרטים",
       "downloadError": "הורדת האישור נכשלה. אנא נסה שוב.",
-      "downloading": "מוריד...",
-      "guests": "{count, plural, one {אורח אחד} other {# אורחים}}",
-      "nights": "{count, plural, one {לילה אחד} other {# לילות}}",
+      "guests": "{count, plural, one {# אורח} other {# אורחים}}",
+      "nights": "{count, plural, one {# לילה} other {# לילות}}",
       "reference": {
-        "inline": "אסמכתא:",
         "label": "אסמכתת הזמנה"
       },
-      "rooms": "{count, plural, one {חדר אחד} other {# חדרים}}",
-      "totalAmount": "סכום כולל"
+      "seeDetails": "צפה בפרטים",
+      "total": "סה״כ",
+      "viewVoucher": "צפה בוואוצ'ר",
+      "voucher": "וואוצ'ר"
     },
     "list": {
       "empty": {
+        "allDescription": "הזמנות המלון שלך יופיעו כאן לאחר שתשלים הזמנה.",
+        "allTitle": "אין עדיין הזמנות",
+        "cancelledDescription": "אין לך הזמנות מבוטלות.",
+        "cancelledTitle": "אין הזמנות מבוטלות",
+        "currentDescription": "אינך שוהה כרגע בשום מלון.",
+        "currentTitle": "אין שהיות פעילות",
         "defaultDescription": "הזמנות המלון שלך יופיעו כאן לאחר שתשלים הזמנה.",
         "defaultTitle": "אין עדיין הזמנות",
         "explore": "חקור מלונות",
+        "pastDescription": "אין לך עדיין הזמנות עבר.",
+        "pastTitle": "אין הזמנות עבר",
         "searchDescription": "נסה לשנות את מונחי החיפוש או הסינונים כדי למצוא את מה שאתה מחפש.",
-        "searchTitle": "לא נמצאו הזמנות"
+        "searchTitle": "לא נמצאו הזמנות",
+        "upcomingDescription": "אין לך עדיין הזמנות קרובות.",
+        "upcomingTitle": "אין הזמנות קרובות"
       },
       "errorTitle": "שגיאה בטעינת הזמנות",
       "tabs": {
-        "all": "כל ההזמנות",
-        "past": "הושלמו",
+        "all": "הכל",
+        "cancelled": "בוטלו",
+        "current": "נוכחיות",
+        "past": "עבר",
         "upcoming": "קרובות"
-      }
+      },
+      "tryAgain": "נסה שוב"
     },
     "pagination": {
       "aria": {
@@ -151,6 +168,15 @@
     "search": {
       "clear": "נקה חיפוש",
       "placeholder": "חפש לפי שם מלון או אסמכתת הזמנה..."
+    },
+    "status": {
+      "cancelled": "בוטל",
+      "checkInToday": "צ'ק-אין היום",
+      "completed": "הושלם",
+      "confirmed": "מאושר",
+      "daysAway": "{count, plural, one {בעוד יום אחד} other {בעוד # ימים}}",
+      "stayingNow": "שוהה כעת",
+      "pendingPayment": "ממתין לתשלום"
     }
   },
   "chat": {

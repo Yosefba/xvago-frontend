@@ -69,6 +69,11 @@
     "processingGeneric": "Обробка..."
   },
   "bookings": {
+    "cancellationButton": {
+      "daysLeft": "({count, plural, one {залишився # день} few {залишилося # дні} many {залишилося # днів} other {залишилося # днів}})",
+      "freeLabel": "Скасувати безкоштовно",
+      "paidLabel": "Скасувати ({amount} {currency})"
+    },
     "cancellationModal": {
       "close": "Закрити",
       "confirm": "Підтвердити скасування",
@@ -108,35 +113,47 @@
       "tryAgain": "Спробувати знову"
     },
     "card": {
-      "checkIn": "Заїзд",
-      "checkOut": "Виїзд",
+      "bookAgain": "Забронювати знову",
       "dates": "Дати",
-      "downloadConfirmation": "Підтвердження",
+      "details": "Деталі",
       "downloadError": "Не вдалося завантажити підтвердження. Спробуйте ще раз.",
-      "downloading": "Завантаження...",
-      "guests": "{count, plural, one {{count} гість} few {{count} гостя} many {{count} гостей} other {{count} гостей}}",
-      "nights": "{count, plural, one {{count} ніч} few {{count} ночі} many {{count} ночей} other {{count} ночей}}",
+      "guests": "{count, plural, one {# гість} few {# гості} many {# гостей} other {# гостей}}",
+      "nights": "{count, plural, one {# ніч} few {# ночі} many {# ночей} other {# ночей}}",
       "reference": {
-        "inline": "Реф:",
         "label": "Референс бронювання"
       },
-      "rooms": "{count, plural, one {{count} номер} few {{count} номери} many {{count} номерів} other {{count} номерів}}",
-      "totalAmount": "Загальна сума"
+      "seeDetails": "Переглянути деталі",
+      "total": "Всього",
+      "viewVoucher": "Переглянути ваучер",
+      "voucher": "Ваучер"
     },
     "list": {
       "empty": {
+        "allDescription": "Ваші бронювання готелів з'являться тут після завершення бронювання.",
+        "allTitle": "Поки що немає бронювань",
+        "cancelledDescription": "У вас немає скасованих бронювань.",
+        "cancelledTitle": "Немає скасованих бронювань",
+        "currentDescription": "На даний момент ви не проживаєте в жодному готелі.",
+        "currentTitle": "Немає поточних проживань",
         "defaultDescription": "Ваші бронювання готелів з'являться тут після завершення бронювання.",
         "defaultTitle": "Поки що немає бронювань",
         "explore": "Досліджувати готелі",
+        "pastDescription": "У вас поки що немає минулих бронювань.",
+        "pastTitle": "Немає минулих бронювань",
         "searchDescription": "Спробуйте змінити пошукові запити або фільтри, щоб знайти те, що ви шукаєте.",
-        "searchTitle": "Бронювань не знайдено"
+        "searchTitle": "Бронювань не знайдено",
+        "upcomingDescription": "У вас поки що немає майбутніх бронювань.",
+        "upcomingTitle": "Немає майбутніх бронювань"
       },
       "errorTitle": "Помилка завантаження бронювань",
       "tabs": {
-        "all": "Усі бронювання",
-        "past": "Завершені",
+        "all": "Усі",
+        "cancelled": "Скасовані",
+        "current": "Поточні",
+        "past": "Минулі",
         "upcoming": "Майбутні"
-      }
+      },
+      "tryAgain": "Спробувати знову"
     },
     "pagination": {
       "aria": {
@@ -150,6 +167,15 @@
     "search": {
       "clear": "Очистити пошук",
       "placeholder": "Пошук за назвою готелю або референсом бронювання..."
+    },
+    "status": {
+      "cancelled": "Скасовано",
+      "checkInToday": "Заїзд сьогодні",
+      "completed": "Завершено",
+      "confirmed": "Підтверджено",
+      "daysAway": "{count, plural, one {Через # день} few {Через # дні} many {Через # днів} other {Через # днів}}",
+      "stayingNow": "Зараз у готелі",
+      "pendingPayment": "Очікує оплати"
     }
   },
   "chat": {

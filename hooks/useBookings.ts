@@ -1,5 +1,5 @@
 // hooks/useBookings.ts
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query'
 import { getUserBookings, Booking, BookingsSummary, Pagination } from '../lib/api/bookings'
 
 /**
@@ -12,6 +12,7 @@ import { getUserBookings, Booking, BookingsSummary, Pagination } from '../lib/ap
  * - Built-in loading and error states
  * - Manual refetch capability
  * - Cache invalidation
+ * - keepPreviousData: Shows old data while fetching new data (prevents flicker on filter change)
  *
  * @param filter - Filter bookings by status: 'all' | 'upcoming' | 'current' | 'past'
  * @param page - Page number for pagination (1-indexed)
@@ -19,7 +20,7 @@ import { getUserBookings, Booking, BookingsSummary, Pagination } from '../lib/ap
  * @returns Query result with bookings data, loading state, error, and utility functions
  */
 export function useBookings(
-  filter: 'all' | 'upcoming' | 'current' | 'past' = 'all',
+  filter: 'all' | 'upcoming' | 'current' | 'past' | 'cancelled' = 'all',
   page = 1,
   search = ''
 ) {
@@ -35,6 +36,9 @@ export function useBookings(
     // Cache configuration
     staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
     gcTime: 10 * 60 * 1000, // Keep unused data in cache for 10 minutes (formerly cacheTime)
+
+    // Keep previous data visible while fetching new data (prevents flicker on filter/page change)
+    placeholderData: keepPreviousData,
 
     // Retry configuration
     retry: 2, // Retry failed requests twice
@@ -73,8 +77,9 @@ export function useBookings(
     summary: query.data?.summary ?? null,
 
     // State
-    loading: query.isLoading, // Initial loading
+    loading: query.isLoading, // Initial loading (no cached data exists)
     isFetching: query.isFetching, // Loading including background refetches
+    isPlaceholderData: query.isPlaceholderData, // True when showing previous data while fetching new
     error: query.error
       ? query.error instanceof Error
         ? query.error.message
