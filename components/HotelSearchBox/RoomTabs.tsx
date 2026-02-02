@@ -101,7 +101,7 @@ function MobileRoomTabs({
   }
 
   return (
-    <div className="bg-muted mb-3 rounded-xl">
+    <div className="bg-muted mb-3 rounded-full">
       <div ref={emblaRef} className="overflow-hidden">
         <div className="flex gap-1 p-1">
           {Array.from({ length: roomCount }).map((_, index) => (
@@ -110,7 +110,7 @@ function MobileRoomTabs({
               type="button"
               onClick={() => onRoomChange(index)}
               className={cn(
-                'relative shrink-0 rounded-lg px-4 py-2 text-sm font-semibold transition-all',
+                'relative shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-all border border-border',
                 activeRoom === index
                   ? 'bg-card text-foreground shadow-sm'
                   : 'text-muted-foreground hover:text-foreground'
@@ -199,11 +199,11 @@ function DesktopRoomTabs({
       ref={containerRef}
       role="tablist"
       onKeyDown={handleKeyDown}
-      className="bg-muted relative mb-3 flex gap-2 rounded-lg p-1"
+      className="bg-muted relative mb-3 flex gap-2 rounded-full p-1"
     >
       {/* Animated Pill Background */}
       <div
-        className="bg-card absolute top-1 left-1 h-[calc(100%-8px)] rounded-md shadow-sm"
+        className="bg-card absolute top-1 left-1 h-[calc(100%-8px)] rounded-full shadow-sm border border-border"
         style={{
           transitionProperty: 'transform, width, opacity',
           transitionDuration: SEARCH_WIDGET_CONFIG.CSS_DURATION,

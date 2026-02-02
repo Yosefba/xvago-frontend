@@ -17,6 +17,7 @@ import { getDateRangeTextWithYear, getTotalGuests } from './utils/formatters'
 import { usePopularDestinations } from '@/hooks/usePopularDestinations'
 import type { SearchOption } from '@/types/search'
 import type { Destination } from '@/lib/api/destinations'
+import { NotoEmoji } from '../ui/NotoEmoji'
 
 interface FullScreenSearchDialogProps {
   open: boolean
@@ -272,20 +273,17 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
     <Dialog open={open} onOpenChange={isOpen => !isOpen && handleClose()}>
       <SlideUpDialogContent className="p-0" onOpenAutoFocus={handleOpenAutoFocus}>
         {/* Header */}
-        <div className="sticky top-0 z-1100 border-b">
-          <div className="flex items-center justify-between p-4 px-6">
-            <h2 className="text-xl font-semibold">{t('title')}</h2>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={handleClose}
-              className="cursor-pointer rounded-full border shadow-md"
-              type="button"
-              aria-label="Close"
-            >
-              <X className="h-4 w-4" />
-            </Button>
-          </div>
+        <div className="sticky top-0 z-1100 flex justify-end px-3 pt-3">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleClose}
+            className="cursor-pointer rounded-full border shadow-md"
+            type="button"
+            aria-label="Close"
+          >
+            <X className="h-4 w-4" />
+          </Button>
         </div>
 
         {/* Content */}
@@ -309,7 +307,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                 }}
               >
                 <div
-                  className="flex cursor-pointer items-start gap-3 p-4"
+                  className="flex cursor-pointer items-start gap-3 p-3"
                   onClick={openDestinationOverlay}
                 >
                   <div
@@ -320,13 +318,13 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                         : 'bg-muted text-muted-foreground'
                     )}
                   >
-                    <MapPin size={20} />
+                    <NotoEmoji emoji="🗺️" animated={true} size={25} />
                   </div>
 
                   <div className="relative flex min-w-0 flex-1 flex-col">
                     <motion.span
                       layoutId={`destination-label-${sharedId}`}
-                      className="text-muted-foreground text-xs font-semibold tracking-wide uppercase"
+                      className="text-muted-foreground text-xs font-semibold tracking-wide"
                     >
                       {t('where')}
                     </motion.span>
@@ -364,7 +362,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                   getCardActiveClass('dates')
                 )}
               >
-                <div className="flex items-start gap-3 p-4">
+                <div className="flex items-start gap-3 p-3">
                   <div
                     className={cn(
                       'flex h-10 w-10 items-center justify-center rounded-xl',
@@ -373,10 +371,10 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                         : 'bg-muted text-muted-foreground'
                     )}
                   >
-                    <Calendar size={20} />
+                    <NotoEmoji emoji="📅" animated={true} size={25} />
                   </div>
                   <div className="flex flex-1 flex-col">
-                    <span className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
+                    <span className="text-muted-foreground text-xs font-semibold tracking-wide">
                       {t('when')}
                     </span>
                     <span className="text-foreground text-base font-semibold">
@@ -396,7 +394,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                   getCardActiveClass('occupancy')
                 )}
               >
-                <div className="flex items-start gap-3 p-4">
+                <div className="flex items-start gap-3 p-3">
                   <div
                     className={cn(
                       'flex h-10 w-10 items-center justify-center rounded-xl',
@@ -408,7 +406,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                     <Users size={20} />
                   </div>
                   <div className="flex flex-1 flex-col">
-                    <span className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
+                    <span className="text-muted-foreground text-xs font-semibold tracking-wide">
                       {t('who')}
                     </span>
                     <span className="text-foreground text-base font-semibold">{occupancyText}</span>
@@ -443,18 +441,6 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                         enableTouchGestures={true}
                         compact={true}
                       />
-                      {dateRange.checkIn && dateRange.checkOut && (
-                        <div className="px-4 pb-4">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => setActiveStep('occupancy')}
-                            className="w-full rounded-lg py-5 font-semibold"
-                          >
-                            {t('continueGuests')}
-                          </Button>
-                        </div>
-                      )}
                     </div>
                   </motion.div>
                 )}

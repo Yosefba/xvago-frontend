@@ -13,6 +13,8 @@ interface DatePickerContentProps {
   compact?: boolean
 }
 
+const WEEK_DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
+
 export const DatePickerContent: React.FC<DatePickerContentProps> = ({
   checkIn: controlledCheckIn = null,
   checkOut: controlledCheckOut = null,
@@ -166,18 +168,17 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
   const renderMonth = (monthOffset: number = 0) => {
     const monthDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + monthOffset)
     const days = getDaysInMonth(monthDate)
-    const weekDays = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
 
     return (
       <div className="min-w-[220px] flex-1 px-2">
         <div className="text-foreground mb-4 text-center text-sm font-semibold tracking-tight sm:text-base">
           {formatMonthYear(monthDate)}
         </div>
-        <div className="grid grid-cols-7 gap-1">
-          {weekDays.map(day => (
+        <div className="grid grid-cols-7 gap-0">
+          {WEEK_DAYS.map(day => (
             <div
               key={day}
-              className="text-muted-foreground/80 py-1 text-center text-[11px] font-semibold tracking-[0.08em] uppercase"
+              className="text-foreground py-1 text-center text-[11px] font-semibold tracking-[0.08em] uppercase"
             >
               {day}
             </div>
@@ -204,7 +205,7 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
                 }}
                 onMouseLeave={() => setHoveredDate(null)}
                 disabled={isPast}
-                className={`relative h-10 w-full rounded-lg text-sm leading-none font-semibold transition-all duration-200 ${
+                className={`group relative h-10 w-full text-sm leading-none font-semibold transition-all duration-200 ${
                   isPast
                     ? 'text-muted-foreground/50 cursor-not-allowed opacity-70'
                     : 'text-foreground cursor-pointer'
@@ -212,11 +213,17 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
                   inRange || inHoverRange ? 'bg-primary/10 text-primary' : ''
                 } ${
                   !isSelected && !inRange && !inHoverRange && !isPast
-                    ? 'hover:border-primary hover:bg-muted focus-visible:outline-primary/60 hover:scale-105 hover:border focus-visible:outline-2'
+                    ? 'hover:border-primary hover:bg-muted focus-visible:outline-primary/60 rounded-lg hover:scale-105 hover:border focus-visible:outline-2'
                     : ''
-                } ${isToday && !isSelected ? 'bg-primary/5 text-primary font-extrabold' : ''} ${isStart ? 'rounded-r-none' : ''} ${
-                  isEnd ? 'rounded-l-none' : ''
-                } `}
+                } ${isToday && !isSelected ? 'bg-primary/5 text-primary font-extrabold' : ''} ${
+                  isStart && (checkOut || inHoverRange)
+                    ? 'rounded-l-lg rounded-r-none'
+                    : isStart
+                      ? 'rounded-lg'
+                      : ''
+                } ${isEnd ? 'rounded-l-none rounded-r-lg' : ''} ${
+                  (inRange || inHoverRange) && !isStart && !isEnd ? 'rounded-none' : ''
+                }`}
               >
                 {date.getDate()}
                 {isToday && !isSelected && (
@@ -235,22 +242,12 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
     for (let i = 0; i < 12; i++) {
       const monthDate = new Date(today.getFullYear(), today.getMonth() + i)
       const days = getDaysInMonth(monthDate)
-      const weekDays = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
-
       months.push(
         <div key={i} className="mb-6">
-          <div className="bg-background text-foreground sticky top-0 z-20 mb-3 py-2 text-center text-sm font-semibold tracking-tight">
+          <div className="text-foreground text-md top-8 z-20 mb-3 px-4 py-2 text-start font-semibold tracking-tight sm:top-10">
             {formatMonthYear(monthDate)}
           </div>
-          <div className="grid grid-cols-7 gap-1 px-2">
-            {weekDays.map(day => (
-              <div
-                key={day}
-                className="text-muted-foreground/80 py-1 text-center text-[11px] font-semibold tracking-[0.08em] uppercase"
-              >
-                {day}
-              </div>
-            ))}
+          <div className="grid grid-cols-7 gap-0 px-2">
             {days.map((date, idx) => {
               if (!date) return <div key={`empty-${idx}`} className="h-10" />
 
@@ -266,7 +263,7 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
                   key={idx}
                   onClick={() => handleDateClick(date)}
                   disabled={isPast}
-                  className={`relative h-10 w-full rounded-lg text-sm leading-none font-semibold transition-all duration-200 ${
+                  className={`relative h-10 w-full text-sm leading-none font-semibold transition-all duration-200 ${
                     isPast
                       ? 'text-muted-foreground/50 cursor-not-allowed opacity-70'
                       : 'text-foreground cursor-pointer'
@@ -274,11 +271,17 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
                     inRange ? 'bg-primary/10 text-primary' : ''
                   } ${
                     !isSelected && !inRange && !isPast
-                      ? 'active:bg-muted focus-visible:outline-primary/60 focus-visible:outline-2 active:scale-95'
+                      ? 'active:bg-muted focus-visible:outline-primary/60 rounded-lg focus-visible:outline-2 active:scale-95'
                       : ''
-                  } ${isToday && !isSelected ? 'bg-primary/5 text-primary font-extrabold' : ''} ${isStart ? 'rounded-r-none' : ''} ${
-                    isEnd ? 'rounded-l-none' : ''
-                  } `}
+                  } ${isToday && !isSelected ? 'bg-primary/5 text-primary font-extrabold' : ''} ${
+                    isStart && checkOut
+                      ? 'rounded-l-lg rounded-r-none'
+                      : isStart
+                        ? 'rounded-lg'
+                        : ''
+                  } ${isEnd ? 'rounded-l-none rounded-r-lg' : ''} ${
+                    inRange && !isStart && !isEnd ? 'rounded-none' : ''
+                  }`}
                 >
                   {date.getDate()}
                   {isToday && !isSelected && (
@@ -327,7 +330,7 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
       )}
 
       {/* Calendar */}
-      <div className="p-3">
+      <div>
         {/* Desktop: Two Months Horizontal with Navigation */}
         {!isMobile && (
           <>
@@ -356,16 +359,34 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
           </>
         )}
 
-        {/* Mobile: Infinite Scroll */}
+        {/* Mobile: Viewport */}
         {isMobile && (
-          <div ref={scrollRef} className="-mx-3 max-h-[400px] overflow-y-auto scroll-smooth px-3">
+          <div className="w-full">
+            <div className="bg-background border-border/40 sticky top-0 z-30 border-b">
+              <div className="grid grid-cols-7 gap-0 px-2">
+                {WEEK_DAYS.map(day => (
+                  <div
+                    key={day}
+                    className="text-foreground py-2.5 text-center text-[10px] font-bold tracking-[0.1em] uppercase"
+                  >
+                    {day}
+                  </div>
+                ))}
+              </div>
+            </div>
             {renderMobileMonths()}
           </div>
         )}
 
         {/* Quick Presets */}
-        <div className="border-border mt-4 border-t pt-4">
-          <div className="flex flex-wrap justify-center gap-2">
+        <div
+          className={
+            isMobile
+              ? 'bg-background border-border sticky bottom-0 z-40 border-t py-2'
+              : 'border-border mt-4 border-t pt-4'
+          }
+        >
+          <div className="flex flex-wrap justify-center gap-1">
             {[
               {
                 label: 'Tonight',
@@ -387,7 +408,7 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
                   setCheckOut(end)
                   emitChange(start, end)
                 }}
-                className="border-border hover:border-primary hover:bg-primary/10 hover:text-primary text-foreground/90 cursor-pointer rounded-full border px-3 py-1.5 text-[11px] font-semibold tracking-[0.06em] uppercase transition-all active:scale-95"
+                className="border-border hover:border-primary hover:bg-primary/10 hover:text-primary text-foreground/90 cursor-pointer rounded-full border px-3 py-2 text-[11px] font-semibold tracking-[0.06em] uppercase transition-all active:scale-95"
               >
                 {preset.label}
               </button>

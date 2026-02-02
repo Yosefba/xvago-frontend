@@ -40,7 +40,7 @@ export default function SidebarStateWrapper({
           {/* Content scroll container - mobile: document scroll, desktop: inner scroll */}
           <div
             data-scroll-container
-            className="bg-background flex-1 md:overflow-y-auto md:rounded-sm md:border"
+            className="dark:bg-background bg-card flex-1 md:overflow-y-auto md:rounded-sm md:border"
           >
             <ErrorBoundary>{children}</ErrorBoundary>
           </div>
