@@ -11,6 +11,7 @@ interface UseVoiceRecorderReturn {
   cancelRecording: () => void
   recordingDuration: number
   error: string | null
+  mediaStream: MediaStream | null
 }
 
 /**
@@ -80,6 +81,7 @@ export const useVoiceRecorder = (): UseVoiceRecorderReturn => {
   const [recordingState, setRecordingState] = useState<RecordingState>('idle')
   const [recordingDuration, setRecordingDuration] = useState(0)
   const [error, setError] = useState<string | null>(null)
+  const [mediaStream, setMediaStream] = useState<MediaStream | null>(null)
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
   const chunksRef = useRef<Blob[]>([])
@@ -105,6 +107,7 @@ export const useVoiceRecorder = (): UseVoiceRecorderReturn => {
       })
 
       streamRef.current = stream
+      setMediaStream(stream)
       chunksRef.current = []
 
       // Use browser's native format (will be converted to WAV when stopping)
@@ -166,6 +169,7 @@ export const useVoiceRecorder = (): UseVoiceRecorderReturn => {
         if (streamRef.current) {
           streamRef.current.getTracks().forEach(track => track.stop())
           streamRef.current = null
+          setMediaStream(null)
         }
 
         try {
@@ -241,6 +245,7 @@ export const useVoiceRecorder = (): UseVoiceRecorderReturn => {
     if (streamRef.current) {
       streamRef.current.getTracks().forEach(track => track.stop())
       streamRef.current = null
+      setMediaStream(null)
     }
 
     chunksRef.current = []
@@ -256,5 +261,6 @@ export const useVoiceRecorder = (): UseVoiceRecorderReturn => {
     cancelRecording,
     recordingDuration,
     error,
+    mediaStream,
   }
 }

@@ -267,7 +267,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
   const getCardActiveClass = (step: SearchStep) =>
     activeStep === step
       ? 'border-primary shadow-primary/10 ring-primary/20 shadow-lg ring-1'
-      : 'border-border hover:border-primary/50'
+      : 'border-border md:hover:border-primary/50'
 
   return (
     <Dialog open={open} onOpenChange={isOpen => !isOpen && handleClose()}>
@@ -592,17 +592,12 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
             size="lg"
             disabled={!canSearch}
             onClick={handleSearch}
-            className="hover:shadow-primary/30 w-full cursor-pointer py-7 text-base font-semibold shadow-none transition-shadow hover:shadow-lg"
+            className="w-full cursor-pointer py-7 text-base font-semibold shadow-none transition-shadow"
             type="button"
           >
             <Search size={20} className="me-2" />
             {t('searchCta')}
           </Button>
-          {/* {footerSummary && (
-            <div className="text-muted-foreground mt-2 line-clamp-2 text-center text-xs font-semibold">
-              {footerSummary}
-            </div>
-          )} */}
         </div>
       </SlideUpDialogContent>
     </Dialog>

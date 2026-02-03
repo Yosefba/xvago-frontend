@@ -14,9 +14,10 @@ export const MESSAGE_INPUT_CONFIG = {
 
   // Content fade/slide animations
   CONTENT: {
-    type: 'tween' as const,
-    duration: 0.2,
-    ease: [0.32, 0.72, 0, 1] as [number, number, number, number],
+    type: 'spring' as const,
+    stiffness: 450,
+    damping: 35,
+    mass: 1,
   },
 
   // Button scale animations

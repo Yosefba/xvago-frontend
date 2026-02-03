@@ -30,6 +30,7 @@ export const MessageInput: React.FC = memo(() => {
     cancelRecording,
     recordingDuration,
     error: recordingError,
+    mediaStream,
   } = useVoiceRecorder()
 
   const handlePause = useCallback(async () => {
@@ -319,6 +320,7 @@ export const MessageInput: React.FC = memo(() => {
               recordingDuration={recordingDuration}
               onCancel={cancelRecording}
               onSend={handleVoiceClick}
+              mediaStream={mediaStream}
             />
           ) : (
             <AutocompleteSuggestions
