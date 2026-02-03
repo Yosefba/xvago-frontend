@@ -7,7 +7,7 @@ import { HotelFilters } from '@/types/searchResultDto'
 
 interface PropertyTypeFilterProps {
   filters: HotelFilters
-  availableKinds: string[]
+  availableKinds: { key: string; label: string }[]
   onFilterChange: (key: keyof HotelFilters, value: string) => void
 }
 
@@ -32,21 +32,17 @@ export const PropertyTypeFilter = memo(function PropertyTypeFilter({
     onFilterChange('kind', newKinds.join(','))
   }
 
-  const formatKindName = (kind: string) => {
-    return kind.charAt(0).toUpperCase() + kind.slice(1).replace(/_/g, ' ')
-  }
-
   return (
     <div>
       <h3 className="text-foreground text-md mb-3 font-semibold">{t('propertyType')}</h3>
 
       <div className="flex flex-wrap gap-2">
-        {availableKinds.map(kind => {
-          const isSelected = selectedKinds.includes(kind)
+        {availableKinds.map(item => {
+          const isSelected = selectedKinds.includes(item.key)
           return (
             <button
-              key={kind}
-              onClick={() => handleKindChange(kind)}
+              key={item.key}
+              onClick={() => handleKindChange(item.key)}
               className={cn(
                 'focus-visible:ring-ring flex h-11 cursor-pointer items-center justify-center rounded-full border px-4 text-sm font-medium transition-all duration-200 ease-in-out outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.98]',
                 isSelected
@@ -54,7 +50,7 @@ export const PropertyTypeFilter = memo(function PropertyTypeFilter({
                   : 'border-input bg-background text-muted-foreground hover:bg-accent/50 hover:text-foreground'
               )}
             >
-              {formatKindName(kind)}
+              {item.label}
             </button>
           )
         })}

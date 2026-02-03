@@ -9,7 +9,7 @@ import { HotelFilters } from '@/types/searchResultDto'
 
 interface AmenitiesFilterProps {
   filters: HotelFilters
-  availableFeatures: string[]
+  availableFeatures: { key: string; label: string }[]
   onFilterChange: (key: keyof HotelFilters, value: string) => void
 }
 
@@ -39,21 +39,17 @@ export const AmenitiesFilter = memo(function AmenitiesFilter({
     onFilterChange('features', newFeatures.join(','))
   }
 
-  const formatFeatureName = (feature: string) => {
-    return feature.charAt(0).toUpperCase() + feature.slice(1).replace(/_/g, ' ')
-  }
-
   return (
     <div>
       <h3 className="text-foreground text-md mb-3 font-semibold">{t('amenities')}</h3>
 
       <div className="flex flex-wrap gap-2">
-        {displayedFeatures.map(feature => {
-          const isSelected = selectedFeatures.includes(feature)
+        {displayedFeatures.map(item => {
+          const isSelected = selectedFeatures.includes(item.key)
           return (
             <button
-              key={feature}
-              onClick={() => handleFeatureChange(feature)}
+              key={item.key}
+              onClick={() => handleFeatureChange(item.key)}
               className={cn(
                 'focus-visible:ring-ring flex h-11 cursor-pointer items-center justify-center rounded-full border px-4 text-sm font-medium transition-all duration-200 ease-in-out outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.98]',
                 isSelected
@@ -61,7 +57,7 @@ export const AmenitiesFilter = memo(function AmenitiesFilter({
                   : 'border-input bg-background text-muted-foreground hover:bg-accent/50 hover:text-foreground'
               )}
             >
-              {formatFeatureName(feature)}
+              {t(item.label)}
             </button>
           )
         })}

@@ -7,7 +7,7 @@ import { HotelFilters } from '@/types/searchResultDto'
 
 interface MealPlanFilterProps {
   filters: HotelFilters
-  availableMealPlans: string[]
+  availableMealPlans: { key: string; label: string }[]
   onFilterChange: (key: keyof HotelFilters, value: string) => void
 }
 
@@ -32,21 +32,17 @@ export const MealPlanFilter = memo(function MealPlanFilter({
     onFilterChange('mealPlans', newMeals.join(','))
   }
 
-  const formatMealName = (meal: string) => {
-    return meal.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
-  }
-
   return (
     <div>
       <h3 className="text-foreground text-md mb-6 font-semibold">{t('mealPlan')}</h3>
 
       <div className="flex flex-wrap gap-2">
-        {availableMealPlans.map(meal => {
-          const isSelected = selectedMeals.includes(meal)
+        {availableMealPlans.map(item => {
+          const isSelected = selectedMeals.includes(item.key)
           return (
             <button
-              key={meal}
-              onClick={() => handleMealChange(meal)}
+              key={item.key}
+              onClick={() => handleMealChange(item.key)}
               className={cn(
                 'focus-visible:ring-ring flex h-11 cursor-pointer items-center justify-center rounded-full border px-4 text-sm font-medium transition-all duration-200 ease-in-out outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.98]',
                 isSelected
@@ -54,7 +50,7 @@ export const MealPlanFilter = memo(function MealPlanFilter({
                   : 'border-input bg-background text-muted-foreground hover:bg-accent/50 hover:text-foreground'
               )}
             >
-              {formatMealName(meal)}
+              {item.label}
             </button>
           )
         })}

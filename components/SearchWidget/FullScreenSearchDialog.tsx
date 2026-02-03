@@ -275,7 +275,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
         {/* Header */}
         <div className="sticky top-0 z-1100 flex justify-end px-3 pt-3">
           <Button
-            variant="ghost"
+            variant="outline"
             size="icon"
             onClick={handleClose}
             className="cursor-pointer rounded-full border shadow-md"

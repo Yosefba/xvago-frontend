@@ -38,14 +38,14 @@ export interface HotelFilters {
 }
 
 export interface AvailableFilters {
-  kinds: string[]
+  kinds: { key: string; label: string }[]
   starRatings: number[]
   priceRange: {
     min: number
     max: number
   }
-  mealPlans: string[]
-  features: string[]
+  mealPlans: { key: string; label: string }[]
+  features: { key: string; label: string }[]
 }
 
 /** Search result pagination */
