@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useMemo } from 'react'
 import Lottie from 'lottie-react'
+import Image from 'next/image'
 import { toCodePoint, NOTO_EMOJI_CDN_BASE } from '@/utils/emoji'
 import { cn } from '@/lib/utils'
 
@@ -22,7 +23,7 @@ export function NotoEmoji({
   loop = true,
   hover = false,
 }: NotoEmojiProps) {
-  const [animationData, setAnimationData] = useState<any>(null)
+  const [animationData, setAnimationData] = useState<Record<string, unknown> | null>(null)
   const [error, setError] = useState(false)
   const [isHovered, setIsHovered] = useState(false)
 
@@ -35,7 +36,7 @@ export function NotoEmoji({
   useEffect(() => {
     if (animated && !animationData && !error) {
       fetch(lottieUrl)
-        .then(async (res) => {
+        .then(async res => {
           if (!res.ok) throw new Error('Failed to load emoji')
           const data = await res.json()
           setAnimationData(data)
@@ -46,19 +47,24 @@ export function NotoEmoji({
 
   // Fallback to native emoji if error
   if (error) {
-    return <span className={cn('text-xl', className)} style={{ fontSize: size }}>{emoji}</span>
+    return (
+      <span className={cn('text-xl', className)} style={{ fontSize: size }}>
+        {emoji}
+      </span>
+    )
   }
 
   // Static Image Mode
   if (!animated) {
     return (
-      <img
+      <Image
         src={staticUrl}
         alt={emoji}
         width={size}
         height={size}
         className={cn('inline-block object-contain', className)}
         onError={() => setError(true)}
+        unoptimized
       />
     )
   }
@@ -66,13 +72,14 @@ export function NotoEmoji({
   // Loading State for Animation
   if (!animationData) {
     return (
-      <img
+      <Image
         src={staticUrl} // Show static while loading Lottie
         alt={emoji}
         width={size}
         height={size}
         className={cn('inline-block object-contain opacity-50', className)}
         onError={() => setError(true)}
+        unoptimized
       />
     )
   }

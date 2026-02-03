@@ -266,8 +266,8 @@
     "showAll": "Показати всі ({count})",
     "showLess": "Показати менше",
     "showResults": "Показати результати",
-    "showResultsWithCount": "Показати результати ({count} активних)",
     "starRating": "Зірковий рейтинг",
+    "starRatingWithCount": "{count, plural, one {# зірка} few {# зірки} many {# зірок} other {# зірок}}",
     "title": "Фільтри"
   },
   "hotel": {

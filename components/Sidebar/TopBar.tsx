@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { useSidebar } from '@/components/ui/sidebar'
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
+import { useTopBarStore } from '@/stores/topBarStore'
 import { cn } from '@/lib/utils'
 
 interface TopBarProps {
@@ -28,6 +29,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title, className }) => {
   const { user, loading } = useAuth()
   const { toggleSidebar, isMobile } = useSidebar()
   const { isKeyboardOpen } = useKeyboardHeight()
+  const customAction = useTopBarStore(state => state.customAction)
 
   // Get optional chat context
   const { deselectChat } = useOptionalChat()
@@ -95,23 +97,27 @@ export const TopBar: React.FC<TopBarProps> = ({ title, className }) => {
             )}
           </div>
 
-          {/* Mobile: New chat button */}
+          {/* Mobile: New chat button or Custom Action */}
           {isMobile && (
             <div className="ml-auto flex items-center">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="secondary"
-                    size="icon"
-                    onClick={handleNewChat}
-                    aria-label={t('sidebar.newChat')}
-                    className="rounded-full bg-transparent"
-                  >
-                    <TbMessageCirclePlus className="size-5.25" strokeWidth={1.5} />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="right">{t('sidebar.newChat')}</TooltipContent>
-              </Tooltip>
+              {customAction ? (
+                customAction
+              ) : (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="secondary"
+                      size="icon"
+                      onClick={handleNewChat}
+                      aria-label={t('sidebar.newChat')}
+                      className="rounded-full bg-transparent"
+                    >
+                      <TbMessageCirclePlus className="size-5.25" strokeWidth={1.5} />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="right">{t('sidebar.newChat')}</TooltipContent>
+                </Tooltip>
+              )}
             </div>
           )}
 

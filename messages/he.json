@@ -267,8 +267,8 @@
     "showAll": "הצג הכל ({count})",
     "showLess": "הצג פחות",
     "showResults": "הצג תוצאות",
-    "showResultsWithCount": "הצג תוצאות ({count} פעילים)",
     "starRating": "דירוג כוכבים",
+    "starRatingWithCount": "{count, plural, one {# כוכב} other {# כוכבים}}",
     "title": "סינונים"
   },
   "hotel": {

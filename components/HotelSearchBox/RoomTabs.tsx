@@ -110,7 +110,7 @@ function MobileRoomTabs({
               type="button"
               onClick={() => onRoomChange(index)}
               className={cn(
-                'relative shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-all border border-border',
+                'border-border relative shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition-all',
                 activeRoom === index
                   ? 'bg-card text-foreground shadow-sm'
                   : 'text-muted-foreground hover:text-foreground'
@@ -203,7 +203,7 @@ function DesktopRoomTabs({
     >
       {/* Animated Pill Background */}
       <div
-        className="bg-card absolute top-1 left-1 h-[calc(100%-8px)] rounded-full shadow-sm border border-border"
+        className="bg-card border-border absolute top-1 left-1 h-[calc(100%-8px)] rounded-full border shadow-sm"
         style={{
           transitionProperty: 'transform, width, opacity',
           transitionDuration: SEARCH_WIDGET_CONFIG.CSS_DURATION,

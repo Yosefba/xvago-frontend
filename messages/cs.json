@@ -266,8 +266,8 @@
     "showAll": "Zobrazit vše ({count})",
     "showLess": "Zobrazit méně",
     "showResults": "Zobrazit výsledky",
-    "showResultsWithCount": "Zobrazit výsledky ({count} aktivních)",
     "starRating": "Hodnocení hvězdičkami",
+    "starRatingWithCount": "{count, plural, one {# hvězdička} few {# hvězdičky} other {# hvězdiček}}",
     "title": "Filtry"
   },
   "hotel": {

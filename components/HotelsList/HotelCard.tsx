@@ -7,6 +7,7 @@ import { Wifi, Car, Utensils, Accessibility } from 'lucide-react'
 import { HotelDto } from '@/lib/api/hotels'
 import HotelImageGallery from './HotelImageGallery'
 import { useFavorites } from '@/contexts/FavoritesContext'
+import { NotoEmoji } from '../ui/NotoEmoji'
 
 interface HotelCardProps {
   hotel: HotelDto
@@ -52,12 +53,12 @@ export const HotelCard = memo(
                 {/* Star rating */}
                 <div className="mb-1 flex items-center gap-0.5">
                   {[...Array(hotel.starRating)].map((_, i) => (
-                    <span
+                    <NotoEmoji
                       key={i}
-                      className="text-base text-amber-500 sm:text-lg dark:text-amber-400"
-                    >
-                      ★
-                    </span>
+                      emoji="⭐"
+                      size={16}
+                      className="drop-shadow-[0_0_0.5px_rgba(0,0,0,1)]"
+                    />
                   ))}
                 </div>
 

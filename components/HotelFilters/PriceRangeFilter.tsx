@@ -116,7 +116,7 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({
 
   return (
     <div>
-      <h3 className="text-foreground mb-2 text-sm font-semibold">{t('priceRange.title')}</h3>
+      <h3 className="text-foreground text-md mb-2 font-semibold">{t('priceRange.title')}</h3>
       <div className="mb-4 px-1">
         <Slider
           value={localRange}
@@ -140,7 +140,7 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({
             onChange={handleMinInputChange}
             min={minPrice}
             max={localRange[1]}
-            className="text-foreground/70 pl-7"
+            className="text-foreground/70 [appearance:textfield] rounded-full pl-7 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           />
         </div>
         <span className="text-foreground/70 text-sm">{t('priceRange.to')}</span>
@@ -155,7 +155,7 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({
             onChange={handleMaxInputChange}
             min={localRange[0]}
             max={maxPrice}
-            className="text-foreground/70 pl-7"
+            className="text-foreground/70 [appearance:textfield] rounded-full pl-7 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           />
         </div>
       </div>

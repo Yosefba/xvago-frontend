@@ -2,12 +2,10 @@
 
 import { memo, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Checkbox } from '@/components/ui/checkbox'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { HotelFilters } from '@/types/searchResultDto'
-import { CheckedState } from '@radix-ui/react-checkbox'
 
 interface AmenitiesFilterProps {
   filters: HotelFilters
@@ -28,10 +26,11 @@ export const AmenitiesFilter = memo(function AmenitiesFilter({
   const displayedFeatures = showAll ? availableFeatures : availableFeatures.slice(0, displayLimit)
   const hasMore = availableFeatures.length > displayLimit
 
-  const handleFeatureChange = (feature: string, checked: CheckedState) => {
+  const handleFeatureChange = (feature: string) => {
+    const isSelected = selectedFeatures.includes(feature)
     let newFeatures: string[]
 
-    if (checked) {
+    if (!isSelected) {
       newFeatures = [...selectedFeatures, feature]
     } else {
       newFeatures = selectedFeatures.filter(f => f !== feature)
@@ -46,21 +45,26 @@ export const AmenitiesFilter = memo(function AmenitiesFilter({
 
   return (
     <div>
-      <h3 className="text-foreground mb-3 text-sm font-semibold">{t('amenities')}</h3>
+      <h3 className="text-foreground text-md mb-3 font-semibold">{t('amenities')}</h3>
 
-      <div className="space-y-2">
-        {displayedFeatures.map(feature => (
-          <div key={feature} className="flex items-center space-x-2">
-            <Checkbox
-              id={feature}
-              checked={selectedFeatures.includes(feature)}
-              onCheckedChange={checked => handleFeatureChange(feature, checked)}
-            />
-            <Label htmlFor={feature} className="text-foreground cursor-pointer text-sm font-normal">
+      <div className="flex flex-wrap gap-2">
+        {displayedFeatures.map(feature => {
+          const isSelected = selectedFeatures.includes(feature)
+          return (
+            <button
+              key={feature}
+              onClick={() => handleFeatureChange(feature)}
+              className={cn(
+                'focus-visible:ring-ring flex h-11 cursor-pointer items-center justify-center rounded-full border px-4 text-sm font-medium transition-all duration-200 ease-in-out outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.98]',
+                isSelected
+                  ? 'border-foreground/80 bg-secondary text-foreground border-2 px-[15px]'
+                  : 'border-input bg-background text-muted-foreground hover:bg-accent/50 hover:text-foreground'
+              )}
+            >
               {formatFeatureName(feature)}
-            </Label>
-          </div>
-        ))}
+            </button>
+          )
+        })}
       </div>
 
       {hasMore && (

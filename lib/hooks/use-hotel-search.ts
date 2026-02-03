@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { useMemo, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useLocale } from 'next-intl'
@@ -191,5 +191,6 @@ export function useAvailableFilters(searchId?: string) {
     queryFn: () => fetchAvailableFilters(searchId),
     enabled: Boolean(searchId),
     staleTime: 5 * 60 * 1000,
+    placeholderData: keepPreviousData,
   })
 }

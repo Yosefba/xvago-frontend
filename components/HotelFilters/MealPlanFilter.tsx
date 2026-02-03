@@ -2,10 +2,8 @@
 
 import { memo } from 'react'
 import { useTranslations } from 'next-intl'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Label } from '@/components/ui/label'
+import { cn } from '@/lib/utils'
 import { HotelFilters } from '@/types/searchResultDto'
-import { CheckedState } from '@radix-ui/react-checkbox'
 
 interface MealPlanFilterProps {
   filters: HotelFilters
@@ -21,10 +19,11 @@ export const MealPlanFilter = memo(function MealPlanFilter({
   const t = useTranslations('filters')
   const selectedMeals = filters.mealPlans ? filters.mealPlans.split(',').filter(m => m) : []
 
-  const handleMealChange = (meal: string, checked: CheckedState) => {
+  const handleMealChange = (meal: string) => {
+    const isSelected = selectedMeals.includes(meal)
     let newMeals: string[]
 
-    if (checked) {
+    if (!isSelected) {
       newMeals = [...selectedMeals, meal]
     } else {
       newMeals = selectedMeals.filter(m => m !== meal)
@@ -39,21 +38,26 @@ export const MealPlanFilter = memo(function MealPlanFilter({
 
   return (
     <div>
-      <h3 className="text-foreground mb-6 text-sm font-semibold">{t('mealPlan')}</h3>
+      <h3 className="text-foreground text-md mb-6 font-semibold">{t('mealPlan')}</h3>
 
-      <div className="space-y-2">
-        {availableMealPlans.map(meal => (
-          <div key={meal} className="flex items-center space-x-2">
-            <Checkbox
-              id={meal}
-              checked={selectedMeals.includes(meal)}
-              onCheckedChange={checked => handleMealChange(meal, checked)}
-            />
-            <Label htmlFor={meal} className="text-foreground cursor-pointer text-sm font-normal">
+      <div className="flex flex-wrap gap-2">
+        {availableMealPlans.map(meal => {
+          const isSelected = selectedMeals.includes(meal)
+          return (
+            <button
+              key={meal}
+              onClick={() => handleMealChange(meal)}
+              className={cn(
+                'focus-visible:ring-ring flex h-11 cursor-pointer items-center justify-center rounded-full border px-4 text-sm font-medium transition-all duration-200 ease-in-out outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.98]',
+                isSelected
+                  ? 'border-foreground/80 bg-secondary text-foreground border-2 px-[15px]'
+                  : 'border-input bg-background text-muted-foreground hover:bg-accent/50 hover:text-foreground'
+              )}
+            >
               {formatMealName(meal)}
-            </Label>
-          </div>
-        ))}
+            </button>
+          )
+        })}
       </div>
     </div>
   )

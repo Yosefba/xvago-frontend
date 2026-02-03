@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useRef, memo } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { X, ArrowUp, Mic } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { X, ArrowUp } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { MESSAGE_INPUT_CONFIG } from '../../lib/animations/messageInput'
 
@@ -35,7 +35,9 @@ const AudioVisualizer = memo(({ stream }: { stream: MediaStream | null }) => {
     historyRef.current = new Array(barCount).fill(4) // Start with minimum height
 
     // Initialize AudioContext
-    const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext
+    const AudioContextClass =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
     const ctx = new AudioContextClass()
     contextRef.current = ctx
 

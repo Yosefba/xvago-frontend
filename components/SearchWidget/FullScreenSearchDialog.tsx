@@ -37,7 +37,7 @@ const SlideUpDialogContent = ({
     <DialogOverlay className="bg-black/50" />
     <DialogPrimitive.Content
       className={cn(
-        'bg-background fixed inset-0 z-50 flex flex-col',
+        'bg-dialog fixed inset-0 z-50 flex flex-col',
         'data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom data-[state=open]:duration-300',
         'data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=closed]:duration-200',
         className

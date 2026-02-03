@@ -2,10 +2,10 @@
 
 import { memo } from 'react'
 import { useTranslations } from 'next-intl'
-import { Checkbox } from '@/components/ui/checkbox'
+import { cn } from '@/lib/utils'
 import { Star } from 'lucide-react'
 import { HotelFilters } from '@/types/searchResultDto'
-import { CheckedState } from '@radix-ui/react-checkbox'
+import { NotoEmoji } from '../ui/NotoEmoji'
 
 interface StarRatingFilterProps {
   filters: HotelFilters
@@ -29,10 +29,11 @@ export const StarRatingFilter = memo(function StarRatingFilter({
     return selectedRatings.includes(rating)
   }
 
-  const handleRatingChange = (rating: number, checked: CheckedState) => {
+  const handleRatingChange = (rating: number) => {
+    const isSelected = selectedRatings.includes(rating)
     let newSelectedRatings: number[]
 
-    if (checked) {
+    if (!isSelected) {
       // Add rating to selection
       newSelectedRatings = [...selectedRatings, rating]
     } else {
@@ -47,34 +48,38 @@ export const StarRatingFilter = memo(function StarRatingFilter({
 
   return (
     <div>
-      <h3 className="text-foreground mb-3 text-sm font-semibold">{t('starRating')}</h3>
+      <h3 className="text-foreground text-md mb-3 font-semibold">{t('starRating')}</h3>
 
-      <div className="space-y-2">
+      <div className="flex flex-wrap gap-2">
         {availableRatings
           .sort((a, b) => b - a)
-          .map(rating => (
-            <div key={rating} className="flex items-center">
-              <Checkbox
-                id={`rating-${rating}`}
-                checked={isRatingSelected(rating)}
-                onCheckedChange={checked => handleRatingChange(rating, checked)}
-                className="h-4 w-4"
-              />
-              <label
-                htmlFor={`rating-${rating}`}
-                className="text-foreground ml-2 flex cursor-pointer items-center text-sm"
+          .map(rating => {
+            const isSelected = isRatingSelected(rating)
+            return (
+              <button
+                key={rating}
+                onClick={() => handleRatingChange(rating)}
+                className={cn(
+                  'focus-visible:ring-ring flex h-11 cursor-pointer items-center justify-center rounded-full border px-4 text-sm font-medium transition-all duration-200 ease-in-out outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.98]',
+                  isSelected
+                    ? 'border-foreground/80 bg-secondary text-foreground border-2 px-[15px]'
+                    : 'border-input bg-background text-muted-foreground hover:bg-accent/50 hover:text-foreground'
+                )}
+                aria-label={t('starRatingWithCount', { count: rating })}
               >
                 <div className="flex items-center gap-0.5">
                   {Array.from({ length: rating }).map((_, i) => (
-                    <Star
+                    <NotoEmoji
                       key={i}
-                      className="h-4 w-4 fill-amber-500 text-amber-500 dark:fill-amber-400 dark:text-amber-400"
+                      emoji="⭐"
+                      size={20}
+                      className="drop-shadow-[0_0_0.5px_rgba(0,0,0,1)]"
                     />
                   ))}
                 </div>
-              </label>
-            </div>
-          ))}
+              </button>
+            )
+          })}
       </div>
     </div>
   )

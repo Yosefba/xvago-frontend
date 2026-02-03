@@ -2,7 +2,7 @@
 
 import { memo } from 'react'
 import { useTranslations } from 'next-intl'
-import { Checkbox } from '@/components/ui/checkbox'
+import { cn } from '@/lib/utils'
 import { HotelFilters } from '@/types/searchResultDto'
 
 interface FreeCancellationFilterProps {
@@ -17,19 +17,23 @@ export const FreeCancellationFilter = memo(function FreeCancellationFilter({
   const t = useTranslations('filters')
   const isChecked = filters.freeCancellation === 'true'
 
-  const handleChange = (checked: boolean) => {
-    onFilterChange('freeCancellation', checked ? 'true' : '')
+  const handleChange = () => {
+    onFilterChange('freeCancellation', isChecked ? '' : 'true')
   }
 
   return (
-    <div className="mb-4 flex items-center space-x-2">
-      <Checkbox id="free-cancellation" checked={isChecked} onCheckedChange={handleChange} />
-      <label
-        htmlFor="free-cancellation"
-        className="text-foreground cursor-pointer text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+    <div className="mb-4">
+      <button
+        onClick={handleChange}
+        className={cn(
+          'focus-visible:ring-ring flex h-11 cursor-pointer items-center justify-center rounded-full border px-4 text-sm font-medium transition-all duration-200 ease-in-out outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.98]',
+          isChecked
+            ? 'border-foreground/80 bg-secondary text-foreground border-2 px-[15px]'
+            : 'border-input bg-background text-muted-foreground hover:bg-accent/50 hover:text-foreground'
+        )}
       >
         {t('freeCancellation')}
-      </label>
+      </button>
     </div>
   )
 })

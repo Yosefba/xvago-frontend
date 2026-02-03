@@ -267,8 +267,8 @@
     "showAll": "Show All ({count})",
     "showLess": "Show Less",
     "showResults": "Show Results",
-    "showResultsWithCount": "Show Results ({count} active)",
     "starRating": "Star Rating",
+    "starRatingWithCount": "{count, plural, one {# star} other {# stars}}",
     "title": "Filters"
   },
   "hotel": {

@@ -35,7 +35,7 @@ export const HotelNameFilter = memo(function HotelNameFilter({
 
   return (
     <div>
-      <h3 className="text-foreground mb-2 text-sm font-semibold">{t('hotelName.title')}</h3>
+      <h3 className="text-foreground text-md mb-2 font-semibold">{t('hotelName.title')}</h3>
 
       <div className="relative">
         <Search className="text-foreground/60 absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2" />
@@ -44,7 +44,7 @@ export const HotelNameFilter = memo(function HotelNameFilter({
           placeholder={t('hotelName.placeholder')}
           value={localValue}
           onChange={handleChange}
-          className="pl-10"
+          className="rounded-full pl-10"
         />
       </div>
     </div>
