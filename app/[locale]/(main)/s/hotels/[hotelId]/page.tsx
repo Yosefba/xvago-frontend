@@ -3,10 +3,21 @@
 import { useMemo } from 'react'
 import { useParams, useSearchParams } from 'next/navigation'
 import { useRouter } from '@/i18n/routing'
-import HotelPage from '@/components/HotelPage/HotelPage'
+import dynamic from 'next/dynamic'
 import { parseHotelSlug } from '@/lib/search/hotel-slug'
 import { parseDate, ensureValidDateRange, formatDate } from '@/lib/search/dates'
 import { parseOccupancy, DEFAULT_OCCUPANCY } from '@/lib/search/occupancy'
+import { Loader2 } from 'lucide-react'
+
+// Dynamic import for the heavy HotelPage component
+const HotelPage = dynamic(() => import('@/components/HotelPage/HotelPage'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4">
+      <Loader2 className="text-primary h-8 w-8 animate-spin" />
+    </div>
+  ),
+})
 
 /**
  * CSR Hotel Page

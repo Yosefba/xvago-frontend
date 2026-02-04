@@ -1,7 +1,14 @@
 'use client'
 
-import { FavoritesList } from '../../../../components/Favorites/FavoritesList'
+import dynamic from 'next/dynamic'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
+
+const FavoritesList = dynamic(
+  () => import('../../../../components/Favorites/FavoritesList').then(mod => mod.FavoritesList),
+  {
+    ssr: false,
+  }
+)
 
 export default function MyFavoritesPage() {
   const { isLoading, isAuthenticated } = useRequireAuth()

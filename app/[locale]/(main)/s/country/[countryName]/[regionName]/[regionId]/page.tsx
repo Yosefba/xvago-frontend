@@ -1,10 +1,16 @@
 'use client'
 
-import { useMemo, useCallback } from 'react'
-import { useParams } from 'next/navigation'
-import { HotelList } from '@/components/DialogButton/HotelList'
-import { useFiltersFromUrl } from '@/lib/hooks/use-search-params'
-import { useAvailableFilters, useInfiniteHotelSearch } from '@/lib/hooks/use-hotel-search'
+import dynamic from 'next/dynamic'
+import { Loader2 } from 'lucide-react'
+
+const CSRRegionPageContent = dynamic(() => import('./CSRRegionPageContent'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex min-h-[50vh] w-full items-center justify-center">
+      <Loader2 className="text-primary h-8 w-8 animate-spin" />
+    </div>
+  ),
+})
 
 /**
  * CSR Region Search Page
@@ -12,54 +18,5 @@ import { useAvailableFilters, useInfiniteHotelSearch } from '@/lib/hooks/use-hot
  * No server-side data fetching - all data loaded via React Query
  */
 export default function CSRRegionSearchPage() {
-  const params = useParams()
-
-  const regionId = Number(params.regionId)
-  const regionName = decodeURIComponent(params.regionName as string)
-
-  const { filters, updateFilter, clearFilters, hasFilters, activeFilterCount } = useFiltersFromUrl()
-
-  // Pure client-side fetch - no initialData
-  const { data, isPending, isFetching, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    useInfiniteHotelSearch({
-      regionId,
-      regionName,
-      // No initialData - pure CSR
-    })
-
-  const firstPage = data?.pages?.[0]
-  const searchId = firstPage?.searchId
-  const hotels = useMemo(() => data?.pages?.flatMap(page => page.hotels) ?? [], [data])
-
-  const { data: availableFilters, isLoading: loadingFilters } = useAvailableFilters(searchId)
-
-  const loadMore = useCallback(() => {
-    if (hasNextPage) {
-      fetchNextPage()
-    }
-  }, [fetchNextPage, hasNextPage])
-
-  const hasMore = Boolean(hasNextPage)
-  const applyingFilters = isFetching && !isPending && !isFetchingNextPage
-  const isLoading = isPending
-
-  return (
-    <HotelList
-      hotels={isLoading ? [] : hotels}
-      onLoadMore={loadMore}
-      hasMore={hasMore}
-      isLoading={isFetchingNextPage}
-      initialLoading={isLoading}
-      searchId={searchId}
-      scrollKey={`csr-region-${regionId}`}
-      filters={filters}
-      availableFilters={availableFilters ?? null}
-      loadingFilters={loadingFilters}
-      applyingFilters={applyingFilters}
-      activeFilterCount={activeFilterCount}
-      hasFilters={hasFilters}
-      onFilterChange={updateFilter}
-      onClearFilters={clearFilters}
-    />
-  )
+  return <CSRRegionPageContent />
 }
