@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ### Tech Stack
 
-- **Next.js 15** with App Router and Edge Runtime
+- **Next.js 16** with App Router (Cloudflare Workers via OpenNext.js)
 - **next-intl** for i18n (English + Hebrew/RTL)
 - **Zustand** for client-side UI state
 - **React Query** for server state management
@@ -17,8 +17,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 All routes are locale-prefixed: `/[locale]/...`
 
 **Layout Architecture:**
+
 - Single root layout at `app/[locale]/layout.tsx` with html/body tags, fonts, metadata, and i18n
-- Edge Runtime configured at the root locale layout level
+- Deployed to Cloudflare Workers using @opennextjs/cloudflare
 - `(main)` route group: Main app layout with sidebar, search, chat, and favorites providers
 - `booking` route group: Minimal layout for booking confirmation (no sidebar/providers)
 
@@ -72,7 +73,7 @@ Uses `HttpError` class with status codes and parsed error data.
 
 - Use `@/*` path alias (maps to project root)
 - Import navigation from `i18n/routing.ts` (Link, useRouter, etc.)
-- Edge Runtime configured at `app/[locale]/layout.tsx` for Cloudflare Pages compatibility
+- Deployed to Cloudflare Workers via `@opennextjs/cloudflare` (uses Node.js runtime, not Edge)
 - Single root layout pattern: all routes inherit locale, fonts, and i18n from `app/[locale]/layout.tsx`
 - Hotel URLs use slugified names with ID suffix: `hotel-name-{hotelId}`
 

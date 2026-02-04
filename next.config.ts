@@ -1,6 +1,7 @@
 import type { NextConfig } from 'next'
 import createNextIntlPlugin from 'next-intl/plugin'
 import bundleAnalyzer from '@next/bundle-analyzer'
+import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare'
 
 const withNextIntl = createNextIntlPlugin('./i18n/config.ts')
 const withBundleAnalyzer = bundleAnalyzer({
@@ -58,3 +59,6 @@ const nextConfig: NextConfig = {
 }
 
 export default withBundleAnalyzer(withNextIntl(nextConfig))
+
+// Initialize OpenNext Cloudflare for local development bindings
+initOpenNextCloudflareForDev()
