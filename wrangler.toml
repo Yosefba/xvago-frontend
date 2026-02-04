@@ -2,8 +2,9 @@ name = "xvago-frontend"
 compatibility_date = "2025-11-08"
 compatibility_flags = ["nodejs_compat"]
 
+# Required for Cloudflare Pages with OpenNext
+pages_build_output_dir = ".open-next"
+main = ".open-next/worker.js"
 
-
-# Note: Build command is configured in Cloudflare Dashboard, not in wrangler.toml
-# Build command (set in dashboard): npx opennextjs-cloudflare build
-# Build output directory (set in dashboard): .open-next
+[assets]
+directory = ".open-next/assets"
