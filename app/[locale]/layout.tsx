@@ -7,9 +7,6 @@ import { notFound } from 'next/navigation'
 import CoreProviders from '../CoreProviders'
 import '../globals.css'
 
-// Run entire app on the Edge runtime for Cloudflare Pages
-export const runtime = 'edge'
-
 // Latin font (English, Ukrainian)
 const inter = Inter({
   subsets: ['latin'],
