@@ -182,10 +182,18 @@ export const VirtualHotelList = memo(function VirtualHotelList({
   }, [getSavedScrollState])
 
   // Calculate scroll margin for window scrolling (offset from top of document)
-  const scrollMargin = useMemo(() => {
-    if (useContainerScroll || !listRef.current) return 0
-    return listRef.current.getBoundingClientRect().top + window.scrollY
-  }, [useContainerScroll])
+  // Use state + useLayoutEffect to avoid recalculating during render
+  const [scrollMargin, setScrollMargin] = useState(0)
+
+  useLayoutEffect(() => {
+    if (!useContainerScroll && listRef.current) {
+      const rect = listRef.current.getBoundingClientRect()
+      const margin = rect.top + window.scrollY
+      setScrollMargin(margin)
+    } else {
+      setScrollMargin(0)
+    }
+  }, [useContainerScroll]) // Only recalculate when scroll mode changes
 
   // Create virtualizer change handler
   const handleVirtualizerChange = useCallback(

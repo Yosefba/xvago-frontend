@@ -21,7 +21,10 @@ export const HotelNameFilter = memo(function HotelNameFilter({
   // Debounce filter changes
   useEffect(() => {
     const timer = setTimeout(() => {
-      if (localValue !== filters.hotelName) {
+      // Normalize values for comparison to avoid infinite loops with undefined vs ''
+      const currentFilterValue = filters.hotelName || ''
+
+      if (localValue !== currentFilterValue) {
         onFilterChange('hotelName', localValue)
       }
     }, 500)

@@ -298,7 +298,7 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
   }
 
   return (
-    <div className="w-full">
+    <div className="bg-card w-full">
       {/* Horizontal Date Selection Bar (desktop only) */}
       {!isMobile && (
         <div className="border-border bg-card/60 border-b p-4">
@@ -362,7 +362,7 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
         {/* Mobile: Viewport */}
         {isMobile && (
           <div className="w-full">
-            <div className="bg-background border-border/40 sticky top-0 z-30 border-b">
+            <div className="bg-card border-border/40 sticky top-0 z-30 border-b">
               <div className="grid grid-cols-7 gap-0 px-2">
                 {WEEK_DAYS.map(day => (
                   <div
@@ -382,7 +382,7 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
         <div
           className={
             isMobile
-              ? 'bg-background border-border sticky bottom-0 z-40 border-t py-2'
+              ? 'bg-card border-border sticky bottom-0 z-40 border-t py-2'
               : 'border-border mt-4 border-t pt-4'
           }
         >

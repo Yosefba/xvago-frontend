@@ -230,10 +230,7 @@
     },
     "untitledChat": "Без назви"
   },
-  "dialogButton": {
-    "checkIn": "Заїзд",
-    "checkOut": "Виїзд"
-  },
+
   "dialogHotelList": {
     "clearFilters": "Очистити всі фільтри",
     "emptyDescription": "Ми не змогли знайти готелі, що відповідають вашим критеріям. Спробуйте змінити фільтри або дати пошуку.",
@@ -268,7 +265,46 @@
     "showResults": "Показати результати",
     "starRating": "Зірковий рейтинг",
     "starRatingWithCount": "{count, plural, one {# зірка} few {# зірки} many {# зірок} other {# зірок}}",
-    "title": "Фільтри"
+    "title": "Фільтри",
+    "Air conditioning": "Кондиціонер",
+    "Breakfast": "Сніданок",
+    "Airport transportation": "Трансфер з/до аеропорту",
+    "24-hour reception": "Цілодобова стійка реєстрації",
+    "Bar": "Бар",
+    "Elevator/lift": "Ліфт",
+    "Flat-screen TV": "Телевізор із плоским екраном",
+    "Concierge services": "Послуги консьєржа",
+    "Fitness facilities": "Фітнес-центри",
+    "Express check-in/check-out": "Експрес-реєстрація заїзду/виїзду",
+    "Free Wi-Fi": "Безкоштовний Wi-Fi",
+    "Free parking": "Безкоштовна парковка",
+    "Heating": "Опалення",
+    "Gym": "Тренажерний зал",
+    "Kitchen/Kitchenette": "Кухня/Кухонний куток",
+    "Parking": "Парковка",
+    "Pets allowed": "Дозволено з домашніми тваринами",
+    "Non-smoking rooms": "Номери для некурців",
+    "Late check-out": "Пізній виїзд",
+    "Laundry": "Пральня",
+    "Restaurant": "Ресторан",
+    "Pool facilities": "Басейн",
+    "Room service": "Обслуговування номерів",
+    "Sauna": "Сауна",
+    "Private beach": "Приватний пляж",
+    "Wi-Fi": "Wi-Fi",
+    "Swimming pool": "Плавальний басейн",
+    "Spa": "Спа-центр",
+    "Fitness center": "Фітнес-центр",
+    "Wheelchair Accessible": "Доступно для крісел-колясок",
+    "Terrace": "Тераса",
+    "Soundproof rooms": "Звукоізольовані номери",
+    "Bathtub": "Ванна",
+    "Public beach": "Громадський пляж",
+    "Water fun": "Водні розваги",
+    "Water park": "Аквапарк",
+    "Kitchen": "Кухня",
+    "Outdoor pool": "Відкритий басейн",
+    "Business center": "Бізнес-центр"
   },
   "hotel": {
     "allAmenities": {
@@ -370,8 +406,8 @@
     }
   },
   "manifest": {
-    "description": "Ваш розумний помічник для пошуку та бронювання готелів",
-    "name": "Xvago - AI туристичний помічник",
+    "description": "Пошук та бронювання готелів, швидко",
+    "name": "Xvago",
     "shortName": "Xvago"
   },
   "messageInput": {
@@ -384,7 +420,7 @@
   },
   "metadata": {
     "creator": "Xvago",
-    "description": "Ваш розумний помічник для пошуку та бронювання готелів",
+    "description": "Пошук та бронювання готелів, швидко",
     "keywords": {
       "accommodation": "розміщення",
       "aiAssistant": "AI помічник",
@@ -396,7 +432,7 @@
       "siteName": "Xvago"
     },
     "title": {
-      "default": "Xvago - AI туристичний помічник",
+      "default": "Xvago - Пошук готелів",
       "template": "%s | Xvago"
     }
   },
@@ -438,8 +474,13 @@
         "title": "Відсутня інформація про тариф"
       }
     },
+    "destinationSearch": {
+      "descriptionTemplate": "Шукайте та порівнюйте готелі в {destination}. Знайдіть найкращі ціни та бронюйте миттєво.",
+      "openGraphSuffix": "| Xvago",
+      "titleTemplate": "Готелі в {destination}"
+    },
     "regionSearch": {
-      "descriptionTemplate": "Знайдіть та забронюйте найкращі готелі в {region}, {country}. Порівняйте ціни та зручності з AI туристичним помічником Xvago.",
+      "descriptionTemplate": "Шукайте та порівнюйте готелі в {region}, {country}. Знайдіть найкращі ціни та бронюйте миттєво.",
       "openGraphSuffix": "| Xvago",
       "titleTemplate": "Готелі в {region}, {country}"
     }

@@ -295,7 +295,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
               <motion.div
                 layoutId={`destination-card-${sharedId}`}
                 className={cn(
-                  'bg-card/60 rounded-2xl border backdrop-blur-sm transition-all duration-200',
+                  'bg-card/60 rounded-3xl border backdrop-blur-sm transition-all duration-200',
                   destinationOverlayOpen ? 'border-border' : getCardActiveClass('destination')
                 )}
                 transition={{
@@ -318,7 +318,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                         : 'bg-muted text-muted-foreground'
                     )}
                   >
-                    <NotoEmoji emoji="🗺️" animated={true} size={25} />
+                    <NotoEmoji emoji="🌍" animated={true} size={25} loop={false} />
                   </div>
 
                   <div className="relative flex min-w-0 flex-1 flex-col">
@@ -358,7 +358,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                 type="button"
                 onClick={() => setActiveStep('dates')}
                 className={cn(
-                  'bg-card/60 rounded-2xl border text-start backdrop-blur-sm transition-all duration-200',
+                  'bg-card/60 rounded-3xl border text-start backdrop-blur-sm transition-all duration-200',
                   getCardActiveClass('dates')
                 )}
               >
@@ -371,7 +371,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                         : 'bg-muted text-muted-foreground'
                     )}
                   >
-                    <NotoEmoji emoji="📅" animated={true} size={25} />
+                    <NotoEmoji emoji="📅" animated={true} size={22} />
                   </div>
                   <div className="flex flex-1 flex-col">
                     <span className="text-muted-foreground text-xs font-semibold tracking-wide">
@@ -390,7 +390,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                 type="button"
                 onClick={() => setActiveStep('occupancy')}
                 className={cn(
-                  'bg-card/60 rounded-2xl border text-start backdrop-blur-sm transition-all duration-200',
+                  'bg-card/60 rounded-3xl border text-start backdrop-blur-sm transition-all duration-200',
                   getCardActiveClass('occupancy')
                 )}
               >
@@ -403,7 +403,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                         : 'bg-muted text-muted-foreground'
                     )}
                   >
-                    <Users size={20} />
+                    <NotoEmoji emoji="👥" animated={true} size={22} />
                   </div>
                   <div className="flex flex-1 flex-col">
                     <span className="text-muted-foreground text-xs font-semibold tracking-wide">
@@ -416,7 +416,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
             </div>
 
             {/* Active panel (only area that can scroll) */}
-            <div className="bg-card/60 flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border backdrop-blur-sm">
+            <div className="bg-card/60 flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border backdrop-blur-sm">
               <AnimatePresence mode="wait" initial={false}>
                 {activeStep === 'dates' && (
                   <motion.div

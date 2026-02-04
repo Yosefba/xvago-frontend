@@ -1,11 +1,11 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { Star } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
+import { NotoEmoji } from '../ui/NotoEmoji'
 
 interface HotelCardProps {
   name: string
@@ -71,7 +71,7 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
     <article
       aria-label={`Hotel: ${name}`}
       className={cn(
-        'bg-background relative flex w-full max-w-[1400px] flex-col justify-between gap-7 rounded-3xl p-5 transition-all duration-300 md:flex-row md:items-center md:gap-6 md:rounded-xl md:py-8 md:shadow-none lg:py-10'
+        'bg-background relative flex w-full max-w-[1400px] flex-col justify-between gap-7 rounded-3xl p-5 transition-all duration-300 md:flex-row md:items-center md:gap-6 md:rounded-none md:py-8 md:shadow-none lg:py-10'
       )}
     >
       <div className="flex-1">
@@ -82,9 +82,12 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
           aria-label={`${rating} star rating`}
         >
           {[...Array(rating)].map((_, i) => (
-            <Star
+            <NotoEmoji
               key={i}
-              className="h-4 w-4 fill-orange-400 text-orange-400 transition-transform hover:scale-110 sm:h-[18px] sm:w-[18px] dark:fill-orange-300 dark:text-orange-300"
+              emoji="⭐"
+              size={20}
+              animated={true}
+              className="drop-shadow-[0px_0px_1px_rgba(0,0,0,1)]"
             />
           ))}
         </div>

@@ -71,19 +71,19 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
   } = useCustomerDetails()
 
   return (
-    <div className="mx-auto my-10 max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div className="mx-auto mt-0 mb-10 w-full max-w-7xl px-0 sm:px-6 md:my-10 lg:px-8">
       <div className="flex flex-col items-start gap-4 md:flex-row md:gap-8 lg:gap-12">
         {/* Right Column: Trip Overview (Sticky on Desktop) */}
-        <div className="order-1 w-full md:order-2 md:basis-[40%] lg:basis-[35%] md:sticky md:top-24">
-          <TripOverview 
-            hotelInfo={hotelInfo} 
-            prebookData={prebookData} 
-            isLoading={isHotelInfoLoading} 
+        <div className="order-1 w-full md:sticky md:top-24 md:order-2 md:basis-[40%] lg:basis-[35%]">
+          <TripOverview
+            hotelInfo={hotelInfo}
+            prebookData={prebookData}
+            isLoading={isHotelInfoLoading}
           />
         </div>
 
         {/* Left Column: Customer Details & Payment (Mobile Second) */}
-        <div className="order-2 w-full md:order-1 md:basis-[58%]">
+        <div className="order-2 w-full px-4 sm:px-0 md:order-1 md:basis-[58%]">
           <CustomerDetailsForm
             customerDetails={customerDetails}
             onInputChange={handleInputChange}

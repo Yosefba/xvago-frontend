@@ -25,7 +25,13 @@ function useDebounce(value: string, delay: number): string {
   return debouncedValue
 }
 
-export function BookingsSearch({ onSearch, defaultValue = '' }: { onSearch: (q: string) => void, defaultValue?: string }) {
+export function BookingsSearch({
+  onSearch,
+  defaultValue = '',
+}: {
+  onSearch: (q: string) => void
+  defaultValue?: string
+}) {
   const t = useTranslations('bookings.search')
   const [query, setQuery] = useState(defaultValue)
   const [isFocused, setIsFocused] = useState(false)
@@ -33,8 +39,11 @@ export function BookingsSearch({ onSearch, defaultValue = '' }: { onSearch: (q: 
 
   // Only fire onSearch when debounced query actually changes from default or subsequent updates
   useEffect(() => {
-     onSearch(debouncedQuery)
-  }, [debouncedQuery, onSearch])
+    // Prevent unnecessary updates if query matches default (e.g. initial load)
+    if (debouncedQuery === defaultValue) return
+
+    onSearch(debouncedQuery)
+  }, [debouncedQuery, onSearch, defaultValue])
 
   const handleClear = () => {
     setQuery('')

@@ -23,7 +23,7 @@ export function MobileSidebarDrawer() {
 
   return (
     <Drawer open={openMobile} onOpenChange={setOpenMobile} direction="left">
-      <DrawerContentUI className="bg-background text-foreground h-full w-[280px] p-0">
+      <DrawerContentUI className="bg-sidebar text-foreground h-full w-[280px] p-0">
         <VisuallyHidden>
           <DrawerTitle>Navigation Menu</DrawerTitle>
         </VisuallyHidden>

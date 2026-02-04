@@ -231,10 +231,7 @@
     },
     "untitledChat": "Untitled chat"
   },
-  "dialogButton": {
-    "checkIn": "Check-in",
-    "checkOut": "Check-out"
-  },
+
   "dialogHotelList": {
     "clearFilters": "Clear all filters",
     "emptyDescription": "We couldn't find any hotels matching your criteria. Try adjusting your filters or changing your search dates.",
@@ -269,7 +266,46 @@
     "showResults": "Show Results",
     "starRating": "Star Rating",
     "starRatingWithCount": "{count, plural, one {# star} other {# stars}}",
-    "title": "Filters"
+    "title": "Filters",
+    "Air conditioning": "Air conditioning",
+    "Breakfast": "Breakfast",
+    "Airport transportation": "Airport transportation",
+    "24-hour reception": "24-hour reception",
+    "Bar": "Bar",
+    "Elevator/lift": "Elevator/lift",
+    "Flat-screen TV": "Flat-screen TV",
+    "Concierge services": "Concierge services",
+    "Fitness facilities": "Fitness facilities",
+    "Express check-in/check-out": "Express check-in/check-out",
+    "Free Wi-Fi": "Free Wi-Fi",
+    "Free parking": "Free parking",
+    "Heating": "Heating",
+    "Gym": "Gym",
+    "Kitchen/Kitchenette": "Kitchen/Kitchenette",
+    "Parking": "Parking",
+    "Pets allowed": "Pets allowed",
+    "Non-smoking rooms": "Non-smoking rooms",
+    "Late check-out": "Late check-out",
+    "Laundry": "Laundry",
+    "Restaurant": "Restaurant",
+    "Pool facilities": "Pool facilities",
+    "Room service": "Room service",
+    "Sauna": "Sauna",
+    "Private beach": "Private beach",
+    "Wi-Fi": "Wi-Fi",
+    "Swimming pool": "Swimming pool",
+    "Spa": "Spa",
+    "Fitness center": "Fitness center",
+    "Wheelchair Accessible": "Wheelchair Accessible",
+    "Terrace": "Terrace",
+    "Soundproof rooms": "Soundproof rooms",
+    "Bathtub": "Bathtub",
+    "Public beach": "Public beach",
+    "Water fun": "Water fun",
+    "Water park": "Water park",
+    "Kitchen": "Kitchen",
+    "Outdoor pool": "Outdoor pool",
+    "Business center": "Business center"
   },
   "hotel": {
     "allAmenities": {
@@ -371,8 +407,8 @@
     }
   },
   "manifest": {
-    "description": "Your intelligent travel companion for hotel search and bookings",
-    "name": "Xvago - AI Travel Assistant",
+    "description": "Search and book hotels, fast",
+    "name": "Xvago",
     "shortName": "Xvago"
   },
   "messageInput": {
@@ -385,7 +421,7 @@
   },
   "metadata": {
     "creator": "Xvago",
-    "description": "Your intelligent travel companion for hotel search and bookings",
+    "description": "Search and book hotels, fast",
     "keywords": {
       "accommodation": "accommodation",
       "aiAssistant": "AI assistant",
@@ -397,7 +433,7 @@
       "siteName": "Xvago"
     },
     "title": {
-      "default": "Xvago - AI Travel Assistant",
+      "default": "Xvago - Hotel Search",
       "template": "%s | Xvago"
     }
   },
@@ -440,12 +476,12 @@
       }
     },
     "destinationSearch": {
-      "descriptionTemplate": "Find and book the best hotels in {destination}. Compare prices and amenities with Xvago AI travel assistant.",
+      "descriptionTemplate": "Search and compare hotels in {destination}. Find the best prices and book instantly.",
       "openGraphSuffix": "| Xvago",
       "titleTemplate": "Hotels in {destination}"
     },
     "regionSearch": {
-      "descriptionTemplate": "Find and book the best hotels in {region}, {country}. Compare prices and amenities with Xvago AI travel assistant.",
+      "descriptionTemplate": "Search and compare hotels in {region}, {country}. Find the best prices and book instantly.",
       "openGraphSuffix": "| Xvago",
       "titleTemplate": "Hotels in {region}, {country}"
     }

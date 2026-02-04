@@ -95,7 +95,6 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
   const router = useRouter()
   const chatId = params?.chatId as string | undefined
   const isMobile = useIsMobile()
-  const [showHeader, setShowHeader] = useState(true)
   const scrollContainerRef = React.useRef<HTMLDivElement>(null)
   // Use the hotels dialog hook for state management and navigation
   const {
@@ -145,15 +144,6 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
 
   const dialogTitle = metadata.destination
 
-  // Simple scroll handler for header show/hide
-  const handleScroll = React.useCallback((currentScrollY: number) => {
-    if (currentScrollY < 10) {
-      setShowHeader(true)
-    } else if (currentScrollY > 100) {
-      setShowHeader(false)
-    }
-  }, [])
-
   // Handle hotel card click
   const handleHotelClick = React.useCallback(
     (hid: number) => {
@@ -183,85 +173,58 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
           <VisuallyHidden>
             <DialogPrimitive.Title>{dialogTitle}</DialogPrimitive.Title>
           </VisuallyHidden>
-          {/* Header */}
-          <div
-            className={cn(
-              'absolute top-0 right-0 left-0 z-10 flex items-center justify-between',
-              'px-4 py-3 md:px-8 md:py-4',
-              'pointer-events-none',
-              'transition-all duration-300 ease-in-out',
-              showHeader ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0'
-            )}
-          >
-            {/* Back button for detail/payment views */}
-            {viewState !== 'list' && (
-              <Button
-                variant="secondary"
-                size="icon"
-                onClick={viewState === 'payment' ? goBackFromPayment : goBackFromDetail}
-                className={cn(
-                  'pointer-events-auto h-10 w-10',
-                  'bg-background/85 backdrop-blur-md',
-                  'border-border shadow-md',
-                  'transition-all duration-200 ease-in-out',
-                  'hover:bg-background/95 rounded-full hover:shadow-lg'
-                )}
-              >
-                <ArrowLeft size={20} />
-              </Button>
-            )}
-
-            {/* Placeholder for list view */}
-            {viewState === 'list' && <div className="h-10 w-10" />}
-
-            {/* Title */}
-            <div
-              className={cn(
-                'absolute left-1/2 -translate-x-1/2',
-                'bg-background/85 backdrop-blur-md',
-                'rounded-xl px-5 py-1.5',
-                'border-border border shadow-md',
-                'max-w-[60%] sm:max-w-[50%] md:max-w-[40%]'
-              )}
-            >
-              <span
-                className={cn(
-                  'text-foreground block text-sm font-medium sm:text-[0.9375rem]',
-                  'tracking-[0.01em]',
-                  'overflow-hidden text-center text-ellipsis whitespace-nowrap'
-                )}
-              >
-                {dialogTitle}
-              </span>
-            </div>
-
-            {/* Close button */}
-            {viewState === 'payment' ||
-            (viewState === 'detail' && !isMobile) ||
-            viewState === 'list' ? (
-              <Button
-                variant="secondary"
-                size="icon"
-                onClick={closeDialog}
-                className={cn(
-                  'pointer-events-auto h-10 w-10',
-                  'bg-background/85 backdrop-blur-md',
-                  'border-border shadow-md',
-                  'transition-all duration-200 ease-in-out',
-                  'hover:bg-background/95 rounded-full hover:shadow-lg'
-                )}
-              >
-                <X size={20} />
-              </Button>
-            ) : (
-              <div className="h-10 w-10" />
-            )}
-          </div>
 
           <div
             ref={scrollContainerRef}
             className={cn('flex flex-1 flex-col overflow-auto', 'bg-background px-0', 'scrollable')}
           >
+            {/* Sticky Header */}
+            <div
+              className={cn(
+                'sticky top-0 z-20 flex w-full items-center justify-between',
+                'px-4 md:px-8',
+                'h-[var(--header-height)] shrink-0',
+                'bg-background/80 border-b backdrop-blur-md'
+              )}
+            >
+              {/* Back button for detail/payment views */}
+              {viewState !== 'list' && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={viewState === 'payment' ? goBackFromPayment : goBackFromDetail}
+                  className="h-10 w-10 rounded-full"
+                >
+                  <ArrowLeft size={20} />
+                </Button>
+              )}
+
+              {/* Placeholder for list view */}
+              {viewState === 'list' && <div className="h-10 w-10" />}
+
+              {/* Title */}
+              <div className="absolute left-1/2 max-w-[50%] -translate-x-1/2">
+                <span className="block overflow-hidden text-center text-sm font-medium text-ellipsis whitespace-nowrap sm:text-[0.9375rem]">
+                  {dialogTitle}
+                </span>
+              </div>
+
+              {/* Close button */}
+              {viewState === 'payment' ||
+              (viewState === 'detail' && !isMobile) ||
+              viewState === 'list' ? (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={closeDialog}
+                  className="h-10 w-10 rounded-full"
+                >
+                  <X size={20} />
+                </Button>
+              ) : (
+                <div className="h-10 w-10" />
+              )}
+            </div>
             {/* Hotel List View */}
             {/* Hotel List View - uses scrollContainerRef for container scroll in dialog */}
             {viewState === 'list' && (
@@ -273,7 +236,6 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
                 initialLoading={loading}
                 isDialogOpen={open}
                 scrollKey={`${id}`}
-                onScroll={handleScroll}
                 onHotelClick={handleHotelClick}
                 filters={filters}
                 availableFilters={availableFilters}
@@ -300,7 +262,7 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
 
             {/* Payment View */}
             {viewState === 'payment' && rateHash && hotelId && (
-              <div className="flex flex-1 overflow-auto p-4 sm:p-6">
+              <div className="flex flex-1 overflow-auto sm:p-6">
                 <PaymentForm
                   rateHash={rateHash}
                   expectedHid={parseInt(hotelId, 10)}

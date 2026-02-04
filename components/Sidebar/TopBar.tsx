@@ -43,12 +43,12 @@ export const TopBar: React.FC<TopBarProps> = ({ title, className }) => {
     <TooltipProvider>
       <header
         className={cn(
-          'bg-background md:bg-sidebar z-40 md:px-3 md:py-1',
+          'bg-background md:bg-sidebar z-40 flex h-[var(--header-height)] items-center md:px-3',
           isMobile && isKeyboardOpen ? 'fixed top-0 right-0 left-0' : 'sticky top-0',
           className
         )}
       >
-        <div className="mx-auto flex min-h-[68px] items-center gap-2 px-2 md:px-0">
+        <div className="mx-auto flex h-full w-full items-center gap-2 px-2 md:px-0">
           {/* Left: Logo/Menu toggle */}
           {isMobile && (
             <div className="flex items-center">

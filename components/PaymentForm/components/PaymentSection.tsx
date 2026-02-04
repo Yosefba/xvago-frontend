@@ -98,7 +98,7 @@ export const PaymentSection: React.FC<PaymentSectionProps> = ({
   }
 
   return (
-    <Card className="bg-card mt-3 rounded-4xl border shadow-none">
+    <Card className="bg-card mt-3 rounded-3xl border shadow-none sm:rounded-4xl">
       <CardHeader className="pb-4">
         <CardTitle className="text-foreground text-lg font-semibold">{t('title')}</CardTitle>
       </CardHeader>

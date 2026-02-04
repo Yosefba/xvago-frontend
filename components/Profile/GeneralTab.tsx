@@ -25,7 +25,7 @@ const ThemeBadge: React.FC<ThemeBadgeProps> = ({ value, label, icon: Icon, theme
         'focus-visible:ring-ring flex flex-1 flex-col items-center justify-center gap-3 rounded-2xl border-2 p-4 transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
         isActive
           ? 'border-primary bg-primary/5 text-primary'
-          : 'bg-secondary/50 hover:bg-secondary text-muted-foreground hover:text-foreground border-transparent'
+          : 'bg-secondary/50 hover:bg-secondary text-muted-foreground hover:text-foreground cursor-pointer border-transparent'
       )}
       type="button"
       aria-label={`Select ${label} theme`}

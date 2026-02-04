@@ -8,6 +8,7 @@ import { CustomerDetails, useBookingCreation } from '../hooks'
 import { stripePromise } from '@/lib/stripe'
 import { StripePaymentForm } from './StripePaymentForm'
 import { CreateBookingButton } from './CreateBookingButton'
+import { useTheme } from 'next-themes'
 
 interface CheckoutFormProps {
   rateHash: string
@@ -42,6 +43,9 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
       resetTrigger,
     })
 
+  const { resolvedTheme } = useTheme()
+  const isDark = resolvedTheme === 'dark'
+
   // Lock details when booking is created successfully (when we have both clientSecret and bookingReference)
   // IMPORTANT: This must be before any early returns to follow React's rules of hooks
   React.useEffect(() => {
@@ -58,11 +62,11 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
         options={{
           clientSecret,
           appearance: {
-            theme: 'stripe',
+            theme: isDark ? 'night' : 'stripe',
             variables: {
               colorPrimary: '#2563eb',
-              colorBackground: '#ffffff',
-              colorText: '#1f2937',
+              colorBackground: isDark ? '#1a1f2e' : '#ffffff',
+              colorText: isDark ? '#f3f4f6' : '#1f2937',
               colorDanger: '#dc2626',
               fontFamily: 'system-ui, -apple-system, sans-serif',
               borderRadius: '8px',

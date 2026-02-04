@@ -1,8 +1,8 @@
 'use client'
 
 import { memo, useMemo } from 'react'
-import { useTranslations } from 'next-intl'
-import { ChevronRight, Hotel } from 'lucide-react'
+import { useLocale } from 'next-intl'
+import { ChevronRight, Hotel, Calendar } from 'lucide-react'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Separator } from '@/components/ui/separator'
@@ -39,11 +39,35 @@ export const DetailedButton = memo(function DetailedButton({
   checkIn,
   checkOut,
 }: DetailedButtonProps) {
-  const t = useTranslations('dialogButton')
+  const locale = useLocale()
+
   const imgSrc = useMemo(() => {
     if (!photoPath || photoPath.trim() === '') return null
     return photoPath.replace('{size}', '320x175')
   }, [photoPath])
+
+  const dateRange = useMemo(() => {
+    try {
+      const d1 = new Date(checkIn)
+      const d2 = new Date(checkOut)
+      if (isNaN(d1.getTime()) || isNaN(d2.getTime())) return `${checkIn} - ${checkOut}`
+
+      const formatter = new Intl.DateTimeFormat(locale, {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      })
+
+      // formatRange is supported in modern environments
+      if (typeof formatter.formatRange === 'function') {
+        return formatter.formatRange(d1, d2)
+      }
+
+      return `${formatter.format(d1)} - ${formatter.format(d2)}`
+    } catch (e) {
+      return `${checkIn} - ${checkOut}`
+    }
+  }, [checkIn, checkOut, locale])
 
   return (
     <div className="flex flex-col gap-2">
@@ -51,17 +75,19 @@ export const DetailedButton = memo(function DetailedButton({
         onClick={onOpen}
         className={cn(
           'group border-border bg-card relative flex cursor-pointer items-stretch overflow-hidden border',
-          'transition-all duration-250 ease-in-out',
+          'transition-all duration-300 ease-in-out',
+          '[@media(hover:hover)]:hover:border-primary/50 hover:shadow-md',
+          'active:scale-[0.98] active:duration-75',
           'focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
-          'h-[120px] w-full sm:h-[140px] md:h-[160px] md:w-[500px]',
-          'my-2 overflow-hidden rounded-4xl'
+          'h-[100px] w-full sm:h-[120px] md:h-[140px] md:w-[500px]',
+          'my-2 rounded-2xl'
         )}
       >
         {/* Image/Avatar Section */}
         <div
           className={cn(
-            'relative flex shrink-0 items-center justify-center',
-            'w-20 min-w-[100px] sm:w-[120px] sm:min-w-[120px] md:w-[140px] md:min-w-[140px]'
+            'relative flex shrink-0 items-center justify-center overflow-hidden',
+            'w-[100px] sm:w-[130px] md:w-[160px]'
           )}
         >
           {imgSrc ? (
@@ -69,97 +95,58 @@ export const DetailedButton = memo(function DetailedButton({
               <AvatarImage
                 src={imgSrc}
                 alt={label}
-                className="h-full w-full object-cover"
+                className={cn('h-full w-full object-cover transition-transform duration-500')}
                 key={imgSrc}
               />
-              <AvatarFallback className="bg-muted rounded-none">
-                <Hotel className="text-muted-foreground h-9 w-9 sm:h-11 sm:w-11 md:h-12 md:w-12" />
+              <AvatarFallback className="bg-muted flex h-full w-full items-center justify-center rounded-none">
+                <Hotel className="text-muted-foreground h-8 w-8 sm:h-10 sm:w-10" />
               </AvatarFallback>
             </Avatar>
           ) : (
             <Skeleton className="h-full w-full rounded-none" />
           )}
+
+          {/* subtle gradient overlay on image edge */}
+          <div className="from-card/10 absolute inset-y-0 right-0 w-8 bg-gradient-to-l to-transparent" />
         </div>
 
         {/* Content Section */}
         <div
-          className={cn(
-            'flex min-w-0 grow flex-col justify-center',
-            'gap-1.5 sm:gap-2',
-            'px-3 sm:px-4 md:px-5',
-            'py-2 sm:py-3'
-          )}
+          className={cn('flex min-w-0 grow flex-col justify-center text-left', 'gap-2 px-4 py-3')}
         >
-          <h3
-            className={cn(
-              'text-foreground leading-tight font-semibold',
-              'line-clamp-2 overflow-hidden text-ellipsis',
-              'text-sm sm:text-[0.95rem] md:text-base'
-            )}
-          >
-            {label}
-          </h3>
+          <div className="flex flex-col gap-1.5">
+            <h3
+              className={cn(
+                'text-foreground font-semibold tracking-tight',
+                'line-clamp-1 text-ellipsis',
+                'text-base sm:text-lg'
+              )}
+            >
+              {label}
+            </h3>
 
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-1">
-              <span
-                className={cn(
-                  'text-muted-foreground font-medium',
-                  'text-[0.7rem] sm:text-[0.72rem] md:text-xs'
-                )}
-              >
-                {t('checkIn')}
-              </span>
-              <span
-                className={cn(
-                  'text-foreground font-semibold',
-                  'text-[0.7rem] sm:text-[0.72rem] md:text-xs'
-                )}
-              >
-                {checkIn}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-1">
-              <span
-                className={cn(
-                  'text-muted-foreground font-medium',
-                  'text-[0.7rem] sm:text-[0.72rem] md:text-xs'
-                )}
-              >
-                {t('checkOut')}
-              </span>
-              <span
-                className={cn(
-                  'text-foreground font-semibold',
-                  'text-[0.7rem] sm:text-[0.72rem] md:text-xs'
-                )}
-              >
-                {checkOut}
-              </span>
+            <div className="text-muted-foreground flex items-center gap-2">
+              <Calendar className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+              <div className="flex flex-col text-xs leading-none font-medium sm:flex-row sm:gap-1 sm:text-sm">
+                <span className="text-foreground/80">{dateRange}</span>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Vertical Divider */}
-        <Separator
-          orientation="vertical"
-          className={cn('mx-1 h-9/10! self-center sm:mx-2', 'hidden sm:block')}
-        />
-
-        {/* Arrow Icon */}
+        {/* Action Icon */}
         <div
           className={cn(
-            'flex items-center px-3 sm:px-4',
-            'text-muted-foreground transition-colors duration-200',
-            'group-hover:text-primary'
+            'flex items-center pr-3 pl-1 sm:pr-4',
+            'text-muted-foreground/50 transition-colors duration-200',
+            '[@media(hover:hover)]:group-hover:text-primary'
           )}
         >
           <ChevronRight
             className={cn(
-              'h-4 w-4 sm:h-[18px] sm:w-[18px]',
-              'transition-transform duration-200',
-              'group-hover:translate-x-0.5'
+              'h-5 w-5 sm:h-6 sm:w-6',
+              'transition-transform duration-300',
+              '[@media(hover:hover)]:group-hover:translate-x-1'
             )}
           />
         </div>

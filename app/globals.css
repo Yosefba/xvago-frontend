@@ -25,6 +25,8 @@ main {
 }
 
 :root {
+  --header-height: 68px;
+  --drawer-overlap-mobile: 18px;
   --radius: 0.825rem;
   --message-input-height: 7.5rem;
   --card: oklch(1 0 0);
@@ -36,18 +38,18 @@ main {
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(94.007% 0.00011 271.152);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.45 0 0);
+  --accent: oklch(0.92 0.0075 269);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
   --border: #dddddd;
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
-  --sidebar: oklch(0.985 0 0);
+  --sidebar: oklch(0.97 0.0075 269);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.92 0 0);
+  --sidebar-accent: oklch(0.9 0.0075 269);
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
@@ -55,6 +57,12 @@ main {
   --foreground: oklch(0.145 0 0);
   --dialog: #f7f7f7;
   --dialog-foreground: oklch(0.145 0 0);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --header-height: 76px;
+  }
 }
 
 .dark {
@@ -76,7 +84,7 @@ main {
   --destructive: oklch(0.6 0.22 27.325);
   --destructive-foreground: oklch(0.985 0 0);
   --border: oklch(0.3336 0.024 268.56);
-  --input: oklch(0.28 0.03 268.87);
+  --input: oklch(0.32 0.03 268.87);
   --ring: oklch(0.65 0.2 268.87);
   --sidebar: oklch(0.1796 0.0212 271.26);
   --sidebar-foreground: oklch(0.92 0 0);
@@ -155,4 +163,29 @@ main {
     color-mix(in oklch, var(--background) 50%, transparent) 50%,
     transparent 100%
   );
+}
+
+/* Scroll-driven blur effect for hotel gallery */
+@keyframes gallery-blur-scroll {
+  from {
+    filter: blur(0px) brightness(1);
+    transform: scale(1);
+  }
+  to {
+    filter: blur(12px) brightness(0.7);
+    transform: scale(0.92);
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-blur-effect {
+    @media (max-width: 767px) {
+      animation: gallery-blur-scroll linear both;
+      /* 'scroll()' finds the nearest scroll container automatically */
+      animation-timeline: scroll();
+      /* Animation starts at 0 and finishes when we've scrolled 40% of the viewport */
+      animation-range: 0 40vh;
+      will-change: filter, transform;
+    }
+  }
 }

@@ -57,7 +57,7 @@ export const AmenitiesFilter = memo(function AmenitiesFilter({
                   : 'border-input bg-background text-muted-foreground hover:bg-accent/50 hover:text-foreground'
               )}
             >
-              {t(item.label)}
+              {t.has(item.label) ? t(item.label) : item.label}
             </button>
           )
         })}

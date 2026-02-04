@@ -231,10 +231,7 @@
     },
     "untitledChat": "צ'אט ללא כותרת"
   },
-  "dialogButton": {
-    "checkIn": "צ'ק-אין",
-    "checkOut": "צ'ק-אאוט"
-  },
+
   "dialogHotelList": {
     "clearFilters": "נקה את כל הסינונים",
     "emptyDescription": "לא הצלחנו למצוא מלונות התואמים את הקריטריונים שלך. נסה לשנות את הסינונים או לשנות את תאריכי החיפוש.",
@@ -269,7 +266,46 @@
     "showResults": "הצג תוצאות",
     "starRating": "דירוג כוכבים",
     "starRatingWithCount": "{count, plural, one {# כוכב} other {# כוכבים}}",
-    "title": "סינונים"
+    "title": "סינונים",
+    "Air conditioning": "מיזוג אוויר",
+    "Breakfast": "ארוחת בוקר",
+    "Airport transportation": "הסעה מ/אל שדה התעופה",
+    "24-hour reception": "דלפק קבלה 24 שעות",
+    "Bar": "בר",
+    "Elevator/lift": "מעלית",
+    "Flat-screen TV": "טלוויזיה עם מסך שטוח",
+    "Concierge services": "שירותי קונסיירז'",
+    "Fitness facilities": "מתקני כושר",
+    "Express check-in/check-out": "צ'ק-אין/אאוט אקספרס",
+    "Free Wi-Fi": "אינטרנט אלחוטי חינם",
+    "Free parking": "חניה חינם",
+    "Heating": "חימום",
+    "Gym": "חדר כושר",
+    "Kitchen/Kitchenette": "מטבח/מטבחון",
+    "Parking": "חניה",
+    "Pets allowed": "חיות מחמד מותרות",
+    "Non-smoking rooms": "חדרים ללא עישון",
+    "Late check-out": "צ'ק-אאוט מאוחר",
+    "Laundry": "שירותי כביסה",
+    "Restaurant": "מסעדה",
+    "Pool facilities": "מתקני בריכה",
+    "Room service": "שירות חדרים",
+    "Sauna": "סאונה",
+    "Private beach": "חוף פרטי",
+    "Wi-Fi": "אינטרנט אלחוטי",
+    "Swimming pool": "בריכת שחייה",
+    "Spa": "ספא",
+    "Fitness center": "מרכז כושר",
+    "Wheelchair Accessible": "נגישות לכיסא גלגלים",
+    "Terrace": "טרסה",
+    "Soundproof rooms": "חדרים אטומים לרעש",
+    "Bathtub": "אמבטיה",
+    "Public beach": "חוף ציבורי",
+    "Water fun": "בילוי במים",
+    "Water park": "פארק מים",
+    "Kitchen": "מטבח",
+    "Outdoor pool": "בריכה חיצונית",
+    "Business center": "מרכז עסקים"
   },
   "hotel": {
     "allAmenities": {
@@ -371,8 +407,8 @@
     }
   },
   "manifest": {
-    "description": "העוזר החכם שלך לחיפוש והזמנת מלונות",
-    "name": "Xvago - עוזר הנסיעות החכם",
+    "description": "חיפוש והזמנת מלונות, במהירות",
+    "name": "Xvago",
     "shortName": "Xvago"
   },
   "messageInput": {
@@ -385,7 +421,7 @@
   },
   "metadata": {
     "creator": "Xvago",
-    "description": "העוזר החכם שלך לחיפוש והזמנת מלונות",
+    "description": "חיפוש והזמנת מלונות, במהירות",
     "keywords": {
       "accommodation": "לינה",
       "aiAssistant": "עוזר AI",
@@ -397,7 +433,7 @@
       "siteName": "Xvago"
     },
     "title": {
-      "default": "Xvago - עוזר הנסיעות החכם",
+      "default": "Xvago - חיפוש מלונות",
       "template": "%s | Xvago"
     }
   },
@@ -440,12 +476,12 @@
       }
     },
     "regionSearch": {
-      "descriptionTemplate": "מצאו והזמינו את המלונות הטובים ביותר ב-{region}, {country}. השוו מחירים ושירותים עם עוזר הנסיעות החכם של Xvago.",
+      "descriptionTemplate": "חפשו והשוו מלונות ב-{region}, {country}. מצאו את המחירים הטובים ביותר והזמינו מיידית.",
       "openGraphSuffix": "| Xvago",
       "titleTemplate": "מלונות ב-{region}, {country}"
     },
     "destinationSearch": {
-      "descriptionTemplate": "מצאו והזמינו את המלונות הטובים ביותר ב-{destination}. השוו מחירים ושירותים עם עוזר הנסיעות החכם של Xvago.",
+      "descriptionTemplate": "חפשו והשוו מלונות ב-{destination}. מצאו את המחירים הטובים ביותר והזמינו מיידית.",
       "openGraphSuffix": "| Xvago",
       "titleTemplate": "מלונות ב-{destination}"
     }

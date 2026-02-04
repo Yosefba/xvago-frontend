@@ -105,12 +105,12 @@ const MobileView: React.FC<MobileViewProps> = ({
             onValueChange={value => onTabChange(value as TabValue)}
             className="w-full"
           >
-            <TabsList className="flex h-10 w-full rounded-xl p-0.5">
+            <TabsList className="bg-muted/50 flex h-11 w-full rounded-xl p-1">
               {tabs.map(tab => (
                 <TabsTrigger
                   key={tab.value}
                   value={tab.value}
-                  className="h-full flex-1 gap-2 rounded-xl"
+                  className="data-[state=active]:bg-background dark:data-[state=active]:bg-muted data-[state=active]:text-primary h-full flex-1 gap-2 rounded-lg transition-all"
                 >
                   {tab.icon}
                   {tab.label}
@@ -191,7 +191,7 @@ const DesktopView: React.FC<DesktopViewProps> = ({
   return (
     <Dialog open={open} onOpenChange={open => !open && !profileProps.loading && onClose()}>
       <DialogContent
-        className="bg-sidebar text-foreground flex h-[500px] max-h-[90vh] w-[750px] flex-col rounded-3xl p-3 text-base leading-relaxed sm:max-w-[750px]"
+        className="bg-dialog text-foreground flex h-[500px] max-h-[90vh] w-[750px] flex-col rounded-3xl p-3 text-base leading-relaxed sm:max-w-[750px]"
         showCloseButton={false}
         onInteractOutside={e => profileProps.loading && e.preventDefault()}
         onEscapeKeyDown={e => profileProps.loading && e.preventDefault()}
@@ -205,9 +205,9 @@ const DesktopView: React.FC<DesktopViewProps> = ({
             size="icon"
             onClick={onClose}
             disabled={profileProps.loading}
-            className="h-8 w-8"
+            className="size-8"
           >
-            <X className="text-muted-foreground h-4 w-4" />
+            <X className="text-foreground size-5" />
           </Button>
         </DialogHeader>
 
@@ -224,7 +224,7 @@ const DesktopView: React.FC<DesktopViewProps> = ({
                   <TabsTrigger
                     key={tab.value}
                     value={tab.value}
-                    className="data-[state=active]:bg-accent hover:bg-accent w-full cursor-pointer justify-start gap-2 rounded-xl py-2.25 data-[state=active]:shadow-none"
+                    className="data-[state=active]:bg-background data-[state=active]:text-primary w-full cursor-pointer justify-start gap-3 rounded-xl py-2.5 transition-all hover:bg-black/5 data-[state=active]:shadow-sm dark:hover:bg-white/5"
                   >
                     {tab.icon}
                     {tab.label}
@@ -247,7 +247,7 @@ const DesktopView: React.FC<DesktopViewProps> = ({
 
               {/* Sticky footer */}
               {currentTab === 'profile' && (
-                <div className="border-border bg-background shrink-0 border-t px-4 py-4">
+                <div className="border-border bg-background shrink-0 px-4 py-4">
                   <div className="flex justify-end gap-2">
                     <Button
                       variant="outline"

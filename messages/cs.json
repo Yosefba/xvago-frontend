@@ -230,10 +230,7 @@
     },
     "untitledChat": "Bezejmenný chat"
   },
-  "dialogButton": {
-    "checkIn": "Check-in",
-    "checkOut": "Check-out"
-  },
+
   "dialogHotelList": {
     "clearFilters": "Vymazat všechny filtry",
     "emptyDescription": "Nepodařilo se nám najít žádné hotely odpovídající vašim kritériím. Zkuste upravit filtry nebo změnit data vyhledávání.",
@@ -268,7 +265,46 @@
     "showResults": "Zobrazit výsledky",
     "starRating": "Hodnocení hvězdičkami",
     "starRatingWithCount": "{count, plural, one {# hvězdička} few {# hvězdičky} other {# hvězdiček}}",
-    "title": "Filtry"
+    "title": "Filtry",
+    "Air conditioning": "Klimatizace",
+    "Breakfast": "Snídaně",
+    "Airport transportation": "Doprava na letiště",
+    "24-hour reception": "24hodinová recepce",
+    "Bar": "Bar",
+    "Elevator/lift": "Výtah",
+    "Flat-screen TV": "TV s plochou obrazovkou",
+    "Concierge services": "Služby concierge",
+    "Fitness facilities": "Fitness zařízení",
+    "Express check-in/check-out": "Expresní check-in/check-out",
+    "Free Wi-Fi": "Wi-Fi zdarma",
+    "Free parking": "Parkování zdarma",
+    "Heating": "Topení",
+    "Gym": "Posilovna",
+    "Kitchen/Kitchenette": "Kuchyň/Kuchyňský kout",
+    "Parking": "Parkování",
+    "Pets allowed": "Domácí zvířata povolena",
+    "Non-smoking rooms": "Nekuřácké pokoje",
+    "Late check-out": "Pozdní check-out",
+    "Laundry": "Pračka/Prádelna",
+    "Restaurant": "Restaurace",
+    "Pool facilities": "Bazénové zařízení",
+    "Room service": "Pokojová služba",
+    "Sauna": "Sauna",
+    "Private beach": "Soukromá pláž",
+    "Wi-Fi": "Wi-Fi",
+    "Swimming pool": "Plavecký bazén",
+    "Spa": "Spa / Lázně",
+    "Fitness center": "Fitness centrum",
+    "Wheelchair Accessible": "Bezbariérový přístup",
+    "Terrace": "Terasa",
+    "Soundproof rooms": "Zvukotěsné pokoje",
+    "Bathtub": "Vana",
+    "Public beach": "Veřejná pláž",
+    "Water fun": "Vodní zábava",
+    "Water park": "Aquapark",
+    "Kitchen": "Kuchyně",
+    "Outdoor pool": "Venkovní bazén",
+    "Business center": "Business centrum"
   },
   "hotel": {
     "allAmenities": {
@@ -370,8 +406,8 @@
     }
   },
   "manifest": {
-    "description": "Váš inteligentní cestovní asistent pro vyhledávání a rezervaci hotelů",
-    "name": "Xvago - AI Cestovní Asistent",
+    "description": "Rychlé vyhledávání a rezervace hotelů",
+    "name": "Xvago",
     "shortName": "Xvago"
   },
   "messageInput": {
@@ -384,7 +420,7 @@
   },
   "metadata": {
     "creator": "Xvago",
-    "description": "Váš inteligentní cestovní asistent pro vyhledávání a rezervaci hotelů",
+    "description": "Rychlé vyhledávání a rezervace hotelů",
     "keywords": {
       "accommodation": "ubytování",
       "aiAssistant": "AI asistent",
@@ -396,7 +432,7 @@
       "siteName": "Xvago"
     },
     "title": {
-      "default": "Xvago - AI Cestovní Asistent",
+      "default": "Xvago - Vyhledávání hotelů",
       "template": "%s | Xvago"
     }
   },
@@ -438,8 +474,13 @@
         "title": "Chybějící informace o ceně"
       }
     },
+    "destinationSearch": {
+      "descriptionTemplate": "Hledejte a porovnávejte hotely v destinaci {destination}. Najděte nejlepší ceny a rezervujte okamžitě.",
+      "openGraphSuffix": "| Xvago",
+      "titleTemplate": "Hotely v {destination}"
+    },
     "regionSearch": {
-      "descriptionTemplate": "Najděte a rezervujte ty nejlepší hotely v {region}, {country}. Porovnejte ceny a vybavení s AI cestovním asistentem Xvago.",
+      "descriptionTemplate": "Hledejte a porovnávejte hotely v {region}, {country}. Najděte nejlepší ceny a rezervujte okamžitě.",
       "openGraphSuffix": "| Xvago",
       "titleTemplate": "Hotely v {region}, {country}"
     }

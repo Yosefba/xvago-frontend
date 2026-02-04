@@ -64,7 +64,7 @@ export const ChatItemMenu: React.FC<ChatItemMenuProps> = ({
                   className={cn(
                     'h-7 w-7 rounded-md',
                     'transition-all duration-200',
-                    'hover:bg-sidebar bg-transparent'
+                    'hover:bg-accent bg-transparent'
                   )}
                   onClick={e => {
                     e.stopPropagation()

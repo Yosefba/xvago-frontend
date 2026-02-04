@@ -64,46 +64,41 @@ export const ChatList: React.FC<ChatListProps> = ({ onChatSelect }) => {
     hideError,
   } = useChatActions()
 
-  // Scroll shadow state - computed based on chats length and scroll position
-  const [showBottomShadow, setShowBottomShadow] = useState(() => chats.length > 0)
-  const scrollViewportRef = useRef<HTMLDivElement>(null)
-  const viewportRef = useRef<HTMLDivElement | null>(null)
+  // Scroll shadow state
+  const [showTopShadow, setShowTopShadow] = useState(false)
+  const [showBottomShadow, setShowBottomShadow] = useState(false)
 
-  // Find viewport element on mount and when chats change
+  // Sentinels to detect scroll position
+  const topSentinelRef = useRef<HTMLDivElement>(null)
+  const bottomSentinelRef = useRef<HTMLDivElement>(null)
+
   useEffect(() => {
-    const scrollArea = scrollViewportRef.current?.closest('[data-slot="scroll-area"]')
-    viewportRef.current = scrollArea?.querySelector(
-      '[data-slot="scroll-area-viewport"]'
-    ) as HTMLDivElement | null
-  }, [chats.length])
+    const observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.target === topSentinelRef.current) {
+            // If top sentinel is visible, we are at the top -> hide top shadow
+            setShowTopShadow(!entry.isIntersecting)
+          } else if (entry.target === bottomSentinelRef.current) {
+            // If bottom sentinel is visible, we are at the bottom -> hide bottom shadow
+            setShowBottomShadow(!entry.isIntersecting)
+          }
+        })
+      },
+      {
+        root: null, // Use the viewport
+        threshold: 0.1, // Trigger as soon as even a pixel is visible/invisible
+      }
+    )
 
-  // Scroll detection - subscribe to scroll events
-  useEffect(() => {
-    const viewport = viewportRef.current
-    if (!viewport) return
+    const topEl = topSentinelRef.current
+    const bottomEl = bottomSentinelRef.current
 
-    const computeShadowState = (): boolean => {
-      if (chats.length === 0) return false
-      const { scrollTop, scrollHeight, clientHeight } = viewport
-      const hasScroll = scrollHeight > clientHeight
-      const isAtBottom = scrollHeight - scrollTop - clientHeight < 10
-      return hasScroll && !isAtBottom
-    }
+    if (topEl) observer.observe(topEl)
+    if (bottomEl) observer.observe(bottomEl)
 
-    const handleScroll = () => {
-      const shouldShow = computeShadowState()
-      setShowBottomShadow(prev => (prev !== shouldShow ? shouldShow : prev))
-    }
-
-    // Use requestAnimationFrame for initial state to avoid synchronous setState in effect
-    const rafId = requestAnimationFrame(handleScroll)
-
-    viewport.addEventListener('scroll', handleScroll)
-    return () => {
-      cancelAnimationFrame(rafId)
-      viewport.removeEventListener('scroll', handleScroll)
-    }
-  }, [chats.length])
+    return () => observer.disconnect()
+  }, [chats.length]) // Re-bind if chat list structure changes (though refs persist)
 
   // Chat selection handler
   const handleChatSelect = useCallback(
@@ -116,13 +111,22 @@ export const ChatList: React.FC<ChatListProps> = ({ onChatSelect }) => {
 
   return (
     <>
-      <div
-        ref={scrollViewportRef}
-        className="relative flex min-h-0 w-full flex-1 flex-col overflow-visible rounded-none bg-inherit shadow-none"
-      >
+      <div className="relative flex min-h-0 w-full flex-1 flex-col overflow-visible rounded-none bg-inherit shadow-none">
+        {/* Top Scroll Shadow */}
+        <div
+          className={cn(
+            'from-sidebar/95 via-sidebar/60 pointer-events-none absolute inset-x-0 top-0 z-10 h-10 w-full bg-gradient-to-b to-transparent transition-all duration-300 ease-in-out',
+            showTopShadow ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'
+          )}
+          aria-hidden="true"
+        />
+
         <ScrollArea className="-mr-3 flex flex-1 flex-col overflow-y-hidden pr-3 md:-me-1">
+          {/* Top Sentinel - Detects when we are at the top */}
+          <div ref={topSentinelRef} className="h-px w-full flex-none opacity-0" />
+
           {chats.length > 0 ? (
-            <>
+            <div className="min-h-0 flex-1 py-1">
               {/* Pinned Section */}
               {pinnedChats.length > 0 && (
                 <ChatSection
@@ -201,18 +205,20 @@ export const ChatList: React.FC<ChatListProps> = ({ onChatSelect }) => {
                   onPin={handlePinChat}
                 />
               ))}
-            </>
+            </div>
           ) : (
-            // Empty state
             <EmptyStateComponent />
           )}
+
+          {/* Bottom Sentinel - Detects when we are at the bottom */}
+          <div ref={bottomSentinelRef} className="h-px w-full flex-none opacity-0" />
         </ScrollArea>
 
-        {/* Dynamic bottom scroll shadow */}
+        {/* Bottom Scroll Shadow */}
         <div
           className={cn(
-            'from-background md:from-sidebar pointer-events-none absolute inset-x-2 bottom-0 z-10 h-16 bg-gradient-to-t to-transparent transition-opacity duration-300',
-            showBottomShadow ? 'opacity-100' : 'opacity-0'
+            'from-sidebar/95 via-sidebar/60 pointer-events-none absolute inset-x-0 bottom-0 z-10 h-12 w-full bg-gradient-to-t to-transparent transition-all duration-300 ease-in-out',
+            showBottomShadow ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
           )}
           aria-hidden="true"
         />

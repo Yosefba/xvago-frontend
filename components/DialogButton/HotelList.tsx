@@ -75,7 +75,15 @@ export const HotelList = memo(function HotelList({
   const showLoadingSkeleton = initialLoading || (hasNoHotels && applyingFilters)
 
   return (
-    <div className={cn('bg-background relative flex h-full min-h-0 flex-1 flex-row', className)}>
+    <div
+      className={cn(
+        'bg-background relative w-full',
+        // Grid layout: sidebar column (auto) + content column (1fr)
+        // On mobile, sidebar is hidden so effectively single column
+        'md:grid md:grid-cols-[auto_1fr]',
+        className
+      )}
+    >
       {/* Filter Sidebar - Desktop only (hidden on mobile via CSS) */}
       <FilterSidebar
         filters={filters}
@@ -86,7 +94,11 @@ export const HotelList = memo(function HotelList({
         hasFilters={hasFilters}
         onFilterChange={onFilterChange}
         onClearFilters={onClearFilters}
-        className="hidden md:block"
+        className={cn(
+          'hidden md:block',
+          'sticky h-[calc(100vh-var(--header-height))]',
+          isDialogOpen ? 'top-[var(--header-height)]' : 'top-0'
+        )}
       />
 
       {/* Mobile Filter Drawer - Mobile only (hidden on desktop via CSS) */}
@@ -103,7 +115,7 @@ export const HotelList = memo(function HotelList({
       />
 
       {/* Hotel List, Loading Skeleton, or Empty State */}
-      <div className="flex min-h-0 flex-1 flex-col">
+      <div>
         {showLoadingSkeleton ? (
           <div className="flex flex-col gap-2 p-2 pt-16 md:pt-16">
             {Array.from({ length: 5 }).map((_, index) => (
