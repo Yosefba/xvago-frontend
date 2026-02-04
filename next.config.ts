@@ -10,6 +10,31 @@ const withBundleAnalyzer = bundleAnalyzer({
 const nextConfig: NextConfig = {
   reactStrictMode: true,
 
+  // Optimize package imports for tree-shaking (reduces bundle size significantly)
+  experimental: {
+    optimizePackageImports: [
+      'lucide-react',
+      'framer-motion',
+      '@radix-ui/react-dialog',
+      '@radix-ui/react-dropdown-menu',
+      '@radix-ui/react-select',
+      '@radix-ui/react-tooltip',
+      '@radix-ui/react-tabs',
+      '@radix-ui/react-checkbox',
+      '@radix-ui/react-slider',
+      '@radix-ui/react-scroll-area',
+      '@radix-ui/react-separator',
+      '@radix-ui/react-avatar',
+      '@radix-ui/react-context-menu',
+      '@radix-ui/react-alert-dialog',
+      '@radix-ui/react-label',
+      '@radix-ui/react-slot',
+      'date-fns',
+      'lodash',
+      'react-icons',
+    ],
+  },
+
   images: {
     unoptimized: true, // ✅ Correct for Cloudflare
     remotePatterns: [

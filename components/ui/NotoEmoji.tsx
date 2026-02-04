@@ -1,10 +1,16 @@
 'use client'
 
 import React, { useEffect, useState, useMemo } from 'react'
-import Lottie from 'lottie-react'
+import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import { toCodePoint, NOTO_EMOJI_CDN_BASE } from '@/utils/emoji'
 import { cn } from '@/lib/utils'
+
+// Lazy-load Lottie (~50KB) - only loads when animation is active
+const Lottie = dynamic(() => import('lottie-react'), {
+  ssr: false,
+  loading: () => null,
+})
 
 interface NotoEmojiProps {
   emoji: string
