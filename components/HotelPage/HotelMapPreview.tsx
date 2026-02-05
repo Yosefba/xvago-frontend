@@ -2,8 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import Map, { Marker } from 'react-map-gl/mapbox'
-import 'mapbox-gl/dist/mapbox-gl.css'
+import dynamic from 'next/dynamic'
 import { MapPin } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -19,7 +18,16 @@ import {
 } from '@/components/ui/drawer'
 import { ScrollArea } from '@/components/ui/scroll-area'
 
-const MAPBOX_API_KEY = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN
+// Dynamically import map component to reduce initial bundle (~200KB gzip)
+const MapSection = dynamic(() => import('./MapSection'), {
+  ssr: false,
+  loading: () => (
+    <div className="bg-muted flex h-full w-full animate-pulse items-center justify-center">
+      <MapPin className="text-muted-foreground h-8 w-8" />
+    </div>
+  ),
+})
+
 const MAX_VISIBLE_POIS = 5
 
 type PoiItem = {
@@ -148,24 +156,7 @@ const HotelMapPreview: React.FC<HotelMapPreviewProps> = ({
               {t('expand')}
             </button>
             <div className="h-[240px] w-full md:h-[320px]">
-              <Map
-                initialViewState={{
-                  longitude: lng,
-                  latitude: lat,
-                  zoom: 15,
-                }}
-                style={{ height: '100%', width: '100%' }}
-                mapStyle="mapbox://styles/paimei98/cmfbh5ii4005k01qwbyl84ten"
-                mapboxAccessToken={MAPBOX_API_KEY}
-                interactive={false}
-              >
-                <Marker longitude={lng} latitude={lat} anchor="bottom">
-                  <MapPin
-                    className="h-8 w-8 fill-indigo-500/40 stroke-indigo-500"
-                    strokeWidth={1.5}
-                  />
-                </Marker>
-              </Map>
+              <MapSection lng={lng} lat={lat} zoom={15} interactive={false} />
             </div>
           </div>
         </div>
@@ -213,23 +204,7 @@ const HotelMapPreview: React.FC<HotelMapPreviewProps> = ({
             <DialogTitle>{hotelName || t('locationFallback')}</DialogTitle>
           </DialogHeader>
           <div className="h-[70vh] w-full overflow-hidden rounded-xl border">
-            <Map
-              initialViewState={{
-                longitude: lng,
-                latitude: lat,
-                zoom: 14,
-              }}
-              style={{ height: '100%', width: '100%' }}
-              mapStyle="mapbox://styles/paimei98/cmfbh5ii4005k01qwbyl84ten"
-              mapboxAccessToken={MAPBOX_API_KEY}
-            >
-              <Marker longitude={lng} latitude={lat} anchor="bottom">
-                <MapPin
-                  className="h-10 w-10 fill-indigo-500/40 stroke-indigo-500 drop-shadow-lg"
-                  strokeWidth={1.5}
-                />
-              </Marker>
-            </Map>
+            <MapSection lng={lng} lat={lat} zoom={14} interactive={true} markerSize="lg" />
           </div>
         </DialogContent>
       </Dialog>

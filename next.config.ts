@@ -33,6 +33,15 @@ const nextConfig: NextConfig = {
       'date-fns',
       'lodash',
       'react-icons',
+      // Added for additional tree-shaking
+      '@stripe/stripe-js',
+      '@stripe/react-stripe-js',
+      'notistack',
+      'react-hook-form',
+      '@hookform/resolvers',
+      'zustand',
+      'embla-carousel-react',
+      'react-markdown',
     ],
   },
 
