@@ -1,6 +1,5 @@
 {
   "auth": {
-    "login": "התחברות",
     "loginSignup": "התחברות",
     "logout": "התנתקות",
     "signIn": "התחברות",
@@ -542,7 +541,20 @@
   "search": {
     "datePicker": {
       "checkIn": "צ'ק-אין",
-      "checkOut": "צ'ק-אאוט"
+      "checkOut": "צ'ק-אאוט",
+      "select": "בחר",
+      "tonight": "הלילה",
+      "weekend": "סופ\"ש",
+      "nextWeekend": "סופ\"ש הבא",
+      "days": {
+        "sunday": "א'",
+        "monday": "ב'",
+        "tuesday": "ג'",
+        "wednesday": "ד'",
+        "thursday": "ה'",
+        "friday": "ו'",
+        "saturday": "ש'"
+      }
     },
     "results": {
       "destinations": "יעדים",

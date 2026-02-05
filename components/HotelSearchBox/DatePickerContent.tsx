@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react'
-import { useTranslations } from 'next-intl'
+import { useTranslations, useLocale } from 'next-intl'
 import { Moon, ChevronLeft, ChevronRight } from 'lucide-react'
 
 interface DatePickerContentProps {
@@ -13,7 +13,7 @@ interface DatePickerContentProps {
   compact?: boolean
 }
 
-const WEEK_DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
+// WEEK_DAYS is now handled within the component to support localization
 
 export const DatePickerContent: React.FC<DatePickerContentProps> = ({
   checkIn: controlledCheckIn = null,
@@ -21,11 +21,25 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
   onDatesChange,
 }) => {
   const t = useTranslations('search.datePicker')
+  const locale = useLocale()
   const [checkIn, setCheckIn] = useState<Date | null>(controlledCheckIn)
   const [checkOut, setCheckOut] = useState<Date | null>(controlledCheckOut)
   const [hoveredDate, setHoveredDate] = useState<Date | null>(null)
   const [currentMonth, setCurrentMonth] = useState<Date>(new Date())
   const [isMobile, setIsMobile] = useState<boolean>(false)
+
+  const WEEK_DAYS = useMemo(
+    () => [
+      t('days.sunday'),
+      t('days.monday'),
+      t('days.tuesday'),
+      t('days.wednesday'),
+      t('days.thursday'),
+      t('days.friday'),
+      t('days.saturday'),
+    ],
+    [t]
+  )
   const scrollRef = useRef<HTMLDivElement | null>(null)
 
   const today = useMemo(() => {
@@ -126,12 +140,12 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
   }
 
   const formatDate = (date: Date | null) => {
-    if (!date) return 'Select'
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    if (!date) return t('select')
+    return date.toLocaleDateString(locale, { month: 'short', day: 'numeric' })
   }
 
   const formatMonthYear = (date: Date) => {
-    return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+    return date.toLocaleDateString(locale, { month: 'long', year: 'numeric' })
   }
 
   const getWeekendRange = useCallback(
@@ -389,7 +403,7 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
           <div className="flex flex-wrap justify-center gap-1">
             {[
               {
-                label: 'Tonight',
+                label: t('tonight'),
                 getRange: () => {
                   const start = new Date(today)
                   const end = new Date(start)
@@ -397,8 +411,8 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
                   return { start, end }
                 },
               },
-              { label: 'Weekend', getRange: () => getWeekendRange(0) },
-              { label: 'Next Weekend', getRange: () => getWeekendRange(1) },
+              { label: t('weekend'), getRange: () => getWeekendRange(0) },
+              { label: t('nextWeekend'), getRange: () => getWeekendRange(1) },
             ].map(preset => (
               <button
                 key={preset.label}

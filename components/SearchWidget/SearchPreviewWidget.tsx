@@ -2,7 +2,7 @@
 
 import React, { useRef, useCallback, useEffect } from 'react'
 import { Search } from 'lucide-react'
-import { useTranslations } from 'next-intl'
+import { useTranslations, useLocale } from 'next-intl'
 import { useSearch } from '@/contexts/SearchContext'
 import { useHotelSearch, SearchResults } from '@/components/HotelSearchBox'
 import { DatePickerContent } from '@/components/HotelSearchBox/DatePickerContent'
@@ -29,6 +29,7 @@ interface SearchPreviewWidgetProps {
 
 export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps) {
   const t = useTranslations('searchWidget')
+  const locale = useLocale()
   const isMobile = useIsMobile()
   const [dropdownPosition, setDropdownPosition] = React.useState<DropdownPositionInfo | null>(null)
   const anchorRef = useRef<HTMLDivElement>(null)
@@ -219,7 +220,7 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
               ariaLabel={t('ariaLabels.searchDestination')}
             />
           }
-          dateRangeText={getDateRangeText(dateRange, size, t('selectDates'), t('dates'))}
+          dateRangeText={getDateRangeText(dateRange, size, t('selectDates'), t('dates'), locale)}
           occupancyText={getOccupancyText(occupancy, size, {
             room: (count: number) => t('room', { count }),
             guest: (count: number) => t('guest', { count }),

@@ -1,8 +1,8 @@
 {
   "auth": {
-    "login": "Увійти",
     "loginSignup": "Увійти / Зареєструватися",
     "logout": "Вийти",
+    "signIn": "Увійти",
     "otp": {
       "accountCreated": "Обліковий запис успішно створено!",
       "attemptsMaxed": "Забагато спроб. Будь ласка, запросіть новий код.",
@@ -518,6 +518,22 @@
       "orPayWithCard": "Або оплатити карткою"
     },
     "section": {
+      "errors": {
+        "backToHotel": "Назад до готелю",
+        "expired": {
+          "action": "Шукати знову",
+          "title": "Сесія завершилася"
+        },
+        "generic": {
+          "title": "Щось пішло не так"
+        },
+        "mismatch": {
+          "title": "Невірна ціна"
+        },
+        "notFound": {
+          "title": "Готель не знайдено"
+        }
+      },
       "preparing": "Підготовка вашого бронювання... Це може зайняти до 20 секунд",
       "title": "Оплата"
     }
@@ -525,13 +541,28 @@
   "search": {
     "datePicker": {
       "checkIn": "Заїзд",
-      "checkOut": "Виїзд"
+      "checkOut": "Виїзд",
+      "select": "Вибрати",
+      "tonight": "Сьогодні",
+      "weekend": "Вихідні",
+      "nextWeekend": "Наступні вихідні",
+      "days": {
+        "sunday": "Нд",
+        "monday": "Пн",
+        "tuesday": "Вт",
+        "wednesday": "Ср",
+        "thursday": "Чт",
+        "friday": "Пт",
+        "saturday": "Сб"
+      }
     },
     "results": {
       "destinations": "Напрямки",
       "hotels": "Готелі",
       "noRecent": "Немає недавніх пошуків",
       "noResults": "Результатів не знайдено",
+      "popularIn": "Популярні в {country}",
+      "popularInternational": "Популярні міжнародні",
       "recentSearches": "Недавні пошуки",
       "startTyping": "Почніть вводити текст для пошуку готелів",
       "tryDifferentKeywords": "Спробуйте пошук з іншими ключовими словами",

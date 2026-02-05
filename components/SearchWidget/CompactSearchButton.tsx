@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { useTranslations } from 'next-intl'
+import { useTranslations, useLocale } from 'next-intl'
 import { useSearch } from '@/contexts/SearchContext'
 import { getDateRangeTextWithYear, getGuestsOnlyText } from './utils/formatters'
 
@@ -11,6 +11,7 @@ interface CompactSearchButtonProps {
 
 export function CompactSearchButton({ onClick }: CompactSearchButtonProps) {
   const t = useTranslations('searchWidget')
+  const locale = useLocale()
   const { selectedDestination, dateRange, occupancy } = useSearch()
 
   // Get display name based on destination type
@@ -40,7 +41,7 @@ export function CompactSearchButton({ onClick }: CompactSearchButtonProps) {
         <span
           className={`text-xs ${dateRange.checkIn ? 'text-muted-foreground' : 'text-muted-foreground/50'}`}
         >
-          {getDateRangeTextWithYear(dateRange, t('addDates'))}
+          {getDateRangeTextWithYear(dateRange, t('addDates'), locale)}
         </span>
         {/* Separator */}
         <span className="text-muted-foreground/50 text-xs">•</span>

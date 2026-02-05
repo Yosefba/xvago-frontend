@@ -1,9 +1,8 @@
 {
   "auth": {
-    "login": "Login",
-    "loginSignup": "Sign in",
+    "loginSignup": "Sign In / Sign Up",
     "logout": "Logout",
-    "signIn": "Sign in",
+    "signIn": "Sign In",
     "otp": {
       "accountCreated": "Account created successfully!",
       "attemptsMaxed": "Too many attempts. Please request a new code.",
@@ -526,7 +525,7 @@
           "title": "Session Expired"
         },
         "generic": {
-          "title": "Something went wrong"
+          "title": "Something Went Wrong"
         },
         "mismatch": {
           "title": "Invalid Rate"
@@ -542,7 +541,20 @@
   "search": {
     "datePicker": {
       "checkIn": "Check-in",
-      "checkOut": "Check-out"
+      "checkOut": "Check-out",
+      "select": "Select",
+      "tonight": "Tonight",
+      "weekend": "Weekend",
+      "nextWeekend": "Next Weekend",
+      "days": {
+        "sunday": "Su",
+        "monday": "Mo",
+        "tuesday": "Tu",
+        "wednesday": "We",
+        "thursday": "Th",
+        "friday": "Fr",
+        "saturday": "Sa"
+      }
     },
     "results": {
       "destinations": "Destinations",

@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useCallback, useId, useMemo, useRef, useState } from 'react'
-import { useTranslations } from 'next-intl'
+import { useTranslations, useLocale } from 'next-intl'
 import { Dialog, DialogOverlay, DialogPortal } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -55,6 +55,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
   onSearch,
 }) => {
   const t = useTranslations('searchWidget.fullscreen')
+  const locale = useLocale()
   const sharedId = useId()
   const {
     selectedDestination,
@@ -378,7 +379,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                       {t('when')}
                     </span>
                     <span className="text-foreground text-base font-semibold">
-                      {getDateRangeTextWithYear(dateRange, 'Select dates')}
+                      {getDateRangeTextWithYear(dateRange, t('selectDates'), locale)}
                     </span>
                   </div>
                 </div>

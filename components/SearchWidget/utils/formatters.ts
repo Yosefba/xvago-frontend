@@ -18,25 +18,57 @@ export function getDateRangeText(
   dateRange: DateRange,
   size: FormatSize = 'large',
   fallback?: string,
-  compactFallback?: string
+  compactFallback?: string,
+  locale: string = 'en'
 ): string {
   if (!dateRange.checkIn || !dateRange.checkOut) {
     return size === 'compact' ? (compactFallback ?? 'Dates') : (fallback ?? 'Select dates')
   }
+
+  const d1 = dateRange.checkIn
+  const d2 = dateRange.checkOut
+
   if (size === 'compact') {
-    return `${format(dateRange.checkIn, 'MM/dd')} - ${format(dateRange.checkOut, 'MM/dd')}`
+    const formatter = new Intl.DateTimeFormat(locale, {
+      month: 'numeric',
+      day: 'numeric',
+    })
+    return `${formatter.format(d1)} - ${formatter.format(d2)}`
   }
-  return `${format(dateRange.checkIn, 'MMM d')} - ${format(dateRange.checkOut, 'MMM d')}`
+
+  const formatter = new Intl.DateTimeFormat(locale, {
+    month: 'short',
+    day: 'numeric',
+  })
+  return `${formatter.format(d1)} - ${formatter.format(d2)}`
 }
 
 /**
  * Format date range with year for longer displays (mobile dialogs)
  */
-export function getDateRangeTextWithYear(dateRange: DateRange, fallback = 'Select dates'): string {
+export function getDateRangeTextWithYear(
+  dateRange: DateRange,
+  fallback = 'Select dates',
+  locale: string = 'en'
+): string {
   if (!dateRange.checkIn || !dateRange.checkOut) {
     return fallback
   }
-  return `${format(dateRange.checkIn, 'MMM d')} - ${format(dateRange.checkOut, 'MMM d, yyyy')}`
+
+  const d1 = dateRange.checkIn
+  const d2 = dateRange.checkOut
+
+  const f1 = new Intl.DateTimeFormat(locale, {
+    month: 'short',
+    day: 'numeric',
+  })
+  const f2 = new Intl.DateTimeFormat(locale, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  })
+
+  return `${f1.format(d1)} - ${f2.format(d2)}`
 }
 
 /**

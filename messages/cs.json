@@ -1,8 +1,8 @@
 {
   "auth": {
-    "login": "Přihlásit se",
     "loginSignup": "Přihlášení / Registrace",
     "logout": "Odhlásit se",
+    "signIn": "Přihlásit se",
     "otp": {
       "accountCreated": "Účet byl úspěšně vytvořen!",
       "attemptsMaxed": "Příliš mnoho pokusů. Požádejte o nový kód.",
@@ -518,6 +518,22 @@
       "orPayWithCard": "Nebo zaplaťte kartou"
     },
     "section": {
+      "errors": {
+        "backToHotel": "Zpět k hotelu",
+        "expired": {
+          "action": "Hledat znovu",
+          "title": "Relace vypršela"
+        },
+        "generic": {
+          "title": "Něco se pokazilo"
+        },
+        "mismatch": {
+          "title": "Neplatná cena"
+        },
+        "notFound": {
+          "title": "Hotel nenalezen"
+        }
+      },
       "preparing": "Příprava vaší rezervace... Může to trvat až 20 sekund",
       "title": "Platba"
     }
@@ -525,13 +541,28 @@
   "search": {
     "datePicker": {
       "checkIn": "Check-in",
-      "checkOut": "Check-out"
+      "checkOut": "Check-out",
+      "select": "Vybrat",
+      "tonight": "Dnes večer",
+      "weekend": "Víkend",
+      "nextWeekend": "Příští víkend",
+      "days": {
+        "sunday": "Ne",
+        "monday": "Po",
+        "tuesday": "Út",
+        "wednesday": "St",
+        "thursday": "Čt",
+        "friday": "Pá",
+        "saturday": "So"
+      }
     },
     "results": {
       "destinations": "Destinace",
       "hotels": "Hotely",
       "noRecent": "Žádné nedávné vyhledávání",
       "noResults": "Žádné výsledky nenalezeny",
+      "popularIn": "Populární v {country}",
+      "popularInternational": "Populární mezinárodní",
       "recentSearches": "Nedávná vyhledávání",
       "startTyping": "Začněte psát pro vyhledání hotelů",
       "tryDifferentKeywords": "Zkuste hledat s jinými klíčovými slovy",
