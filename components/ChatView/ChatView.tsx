@@ -1,11 +1,17 @@
 'use client'
 
 import { memo } from 'react'
+import dynamic from 'next/dynamic'
 import { AnimatePresence } from 'framer-motion'
 import { useChatThread } from '../../contexts/ChatThreadContext'
 import MessageList from '../ChatInterface/MessageList'
 import { useChatHistory } from '../../hooks/useChatHistory'
-import { WelcomeMessage } from './WelcomeMessage'
+
+// Lazy-load WelcomeMessage to defer popular destinations fetch + animations
+const WelcomeMessage = dynamic(
+  () => import('./WelcomeMessage').then(mod => ({ default: mod.WelcomeMessage })),
+  { ssr: false }
+)
 
 export const ChatView = memo(() => {
   const { messages } = useChatThread()

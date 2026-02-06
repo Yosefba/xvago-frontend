@@ -594,6 +594,7 @@
       "destinationPlaceholder": "Hledat destinace...",
       "occupancy": "{rooms, plural, one {# pokoj} few {# pokoje} many {# pokoje} other {# pokojů}}, {guests, plural, one {# host} few {# hosté} many {# hosta} other {# hostů}}",
       "searchCta": "Hledat hotely",
+      "selectDates": "Vybrat termíny",
       "title": "Hledat hotely",
       "when": "Kdy?",
       "where": "Kam?",

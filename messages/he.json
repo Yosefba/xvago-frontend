@@ -594,6 +594,7 @@
       "destinationPlaceholder": "חפש יעדים...",
       "occupancy": "{rooms, plural, one {חדר אחד} other {# חדרים}}, {guests, plural, one {אורח אחד} other {# אורחים}}",
       "searchCta": "חפש מלונות",
+      "selectDates": "בחר תאריכים",
       "title": "חפש מלונות",
       "when": "מתי?",
       "where": "לאן?",

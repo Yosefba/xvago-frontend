@@ -594,6 +594,7 @@
       "destinationPlaceholder": "Пошук напрямків...",
       "occupancy": "{rooms, plural, one {# номер} few {# номери} many {# номерів} other {# номерів}}, {guests, plural, one {# гість} few {# гості} many {# гостів} other {# гостів}}",
       "searchCta": "Шукати готелі",
+      "selectDates": "Виберіть дати",
       "title": "Пошук готелів",
       "when": "Коли?",
       "where": "Куди?",

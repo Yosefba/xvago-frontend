@@ -103,11 +103,13 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} dir={dir} className={fontClass} suppressHydrationWarning>
       <head>
-        {/* GLightbox CSS */}
-        <link
-          href="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/css/glightbox.min.css"
-          rel="stylesheet"
-        />
+        {/* Preconnect for API server */}
+        {process.env.NEXT_PUBLIC_API_URL && (
+          <>
+            <link rel="preconnect" href={process.env.NEXT_PUBLIC_API_URL} />
+            <link rel="dns-prefetch" href={process.env.NEXT_PUBLIC_API_URL} />
+          </>
+        )}
       </head>
       <body>
         <NextIntlClientProvider messages={messages} locale={locale}>

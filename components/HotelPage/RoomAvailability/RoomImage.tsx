@@ -12,6 +12,7 @@ interface RoomImageProps {
 }
 
 // Dynamic import for GLightbox (kept for full-screen viewing)
+import 'glightbox/dist/css/glightbox.min.css'
 const loadGLightbox = async () => {
   const GLightboxModule = await import('glightbox')
   // CSS is imported via global styles in layout or loaded by glightbox automatically

@@ -594,6 +594,7 @@
       "destinationPlaceholder": "Search destinations...",
       "occupancy": "{rooms, plural, one {# room} other {# rooms}}, {guests, plural, one {# guest} other {# guests}}",
       "searchCta": "Search Hotels",
+      "selectDates": "Select dates",
       "title": "Search Hotels",
       "when": "When?",
       "where": "Where to?",

@@ -2,7 +2,8 @@
 
 import React, { useEffect, useCallback, useId, useMemo, useRef, useState } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
-import { Dialog, DialogOverlay, DialogPortal } from '@/components/ui/dialog'
+import { Dialog, DialogOverlay, DialogPortal, DialogTitle } from '@/components/ui/dialog'
+import { VisuallyHidden } from '@/components/ui/visually-hidden'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { X, MapPin, Calendar, Users, Search, ChevronLeft } from 'lucide-react'
@@ -272,6 +273,9 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={isOpen => !isOpen && handleClose()}>
+      <DialogTitle>
+        <VisuallyHidden>{t('title')}</VisuallyHidden>
+      </DialogTitle>
       <SlideUpDialogContent className="p-0" onOpenAutoFocus={handleOpenAutoFocus}>
         {/* Header */}
         <div className="sticky top-0 z-1100 flex justify-end px-3 pt-3">
