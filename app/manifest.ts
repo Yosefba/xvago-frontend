@@ -16,6 +16,11 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     theme_color: '#6366f1',
     icons: [
       {
+        src: '/assets/xvago.svg',
+        sizes: 'any',
+        type: 'image/svg+xml',
+      },
+      {
         src: '/assets/Xvago-X.png',
         sizes: '192x192',
         type: 'image/png',

@@ -53,8 +53,8 @@ export async function generateMetadata(): Promise<Metadata> {
     creator: t('creator'),
     metadataBase: new URL(BASE_URL),
     icons: {
-      icon: '/icon.svg',
-      shortcut: '/icon.svg',
+      icon: '/assets/xvago.svg',
+      shortcut: '/assets/xvago.svg',
     },
     openGraph: {
       type: 'website',

@@ -20,7 +20,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { ChatList } from '../ChatView/ChatList/ChatList'
-import { FaEdge } from 'react-icons/fa6'
+import Image from 'next/image'
 /**
  * Desktop sidebar content following shadcn patterns for smooth CSS animations.
  * Architecture:
@@ -47,8 +47,14 @@ export function DesktopSidebarContent() {
       <SidebarHeader className="gap-0 px-1 pt-3 group-data-[collapsible=icon]:px-1">
         <div className="relative flex h-10 items-center justify-between overflow-hidden">
           {/* Logo - using shadcn pattern */}
-          <div className="flex h-10 items-center gap-2 px-2.5 group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:px-2.5">
-            <FaEdge className="text-primary block size-6 shrink-0 -rotate-45" />
+          <div className="flex h-10 items-center gap-2 px-1.5 group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:px-1.5">
+            <Image
+              src="/assets/xvago.svg"
+              alt="Xvago Logo"
+              width={32}
+              height={32}
+              className="block shrink-0"
+            />
             <AnimatePresence initial={false} mode="popLayout">
               {!isCollapsed && (
                 <motion.span

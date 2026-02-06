@@ -2,6 +2,8 @@
 
 import React from 'react'
 import { MessageCirclePlus, PanelLeft } from 'lucide-react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { SIDEBAR_CONFIG } from '@/lib/animations/sidebar'
 import { useRouter } from '@/i18n/routing'
 import { useTranslations } from 'next-intl'
 import { useAuth } from '../../contexts/authContext'
@@ -13,6 +15,7 @@ import { UserMenu } from './UserMenu'
 import { AuthButtons } from './AuthButtons'
 import { Button } from '@/components/ui/button'
 import { useSidebar } from '@/components/ui/sidebar'
+import Image from 'next/image'
 
 export const DrawerContent: React.FC = () => {
   const t = useTranslations()
@@ -41,7 +44,27 @@ export const DrawerContent: React.FC = () => {
     <div className="text-foreground flex h-full w-full flex-col px-3 py-2 text-sm leading-6">
       {/* Header */}
       <div className="flex min-h-16 items-center justify-between">
-        <img src="/assets/Xvago.png" alt="Xvago Logo" className="w-[100px]" />
+        <div className="flex items-center gap-2 px-1.5">
+          <Image
+            src="/assets/xvago.svg"
+            alt="Xvago Logo"
+            width={32}
+            height={32}
+            className="block shrink-0"
+          />
+          <AnimatePresence initial={false} mode="popLayout">
+            <motion.span
+              key="logo-text"
+              initial={{ opacity: 0, filter: 'blur(4px)' }}
+              animate={{ opacity: 1, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, filter: 'blur(4px)' }}
+              transition={SIDEBAR_CONFIG.CONTENT}
+              className="inline-flex text-lg leading-6 font-semibold whitespace-nowrap"
+            >
+              Xvago
+            </motion.span>
+          </AnimatePresence>
+        </div>
         <Button variant="ghost" size="icon" onClick={handleClose} className="text-foreground">
           <PanelLeft className="size-5" strokeWidth={1.5} />
         </Button>
