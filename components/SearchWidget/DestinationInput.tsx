@@ -7,6 +7,7 @@ interface DestinationInputProps {
   value: string
   onChange: (value: string) => void
   onFocus: () => void
+  onBlur?: () => void
   isActive: boolean
   config: SizeConfig
   placeholder?: string
@@ -17,6 +18,7 @@ export function DestinationInput({
   value,
   onChange,
   onFocus,
+  onBlur,
   isActive,
   config,
   placeholder,
@@ -75,6 +77,7 @@ export function DestinationInput({
       onChange={handleChange}
       onClick={handleClick}
       onFocus={onFocus}
+      onBlur={onBlur}
       onKeyDown={handleKeyDown}
       className="text-foreground disabled:text-muted-foreground placeholder:text-muted-foreground flex-1 cursor-pointer border-none bg-transparent p-0 font-semibold outline-none"
       style={{ fontSize: config.fontSize }}

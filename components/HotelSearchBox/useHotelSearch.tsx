@@ -7,6 +7,80 @@ import { SearchOption, SuggestResponse } from './types'
 const RECENT_SEARCHES_KEY = 'hotel_recent_searches'
 const MAX_RECENT_SEARCHES = 5
 
+// Supported languages for the suggest API
+const SUPPORTED_LANGUAGES = [
+  'ar',
+  'bg',
+  'cs',
+  'da',
+  'de',
+  'el',
+  'en',
+  'es',
+  'fi',
+  'fr',
+  'he',
+  'hu',
+  'it',
+  'ja',
+  'kk',
+  'ko',
+  'nl',
+  'no',
+  'pl',
+  'pt',
+  'pt_PT',
+  'ro',
+  'ru',
+  'sq',
+  'sr',
+  'sv',
+  'th',
+  'tr',
+  'uk',
+  'vi',
+  'zh_CN',
+  'zh_TW',
+] as const
+
+/**
+ * Detects the language of the query text based on script detection.
+ * For non-Latin scripts (Arabic, Cyrillic, Hebrew, etc.), detection is definitive.
+ * For Latin scripts, falls back to browser language preference.
+ */
+const detectLanguage = (query: string): string => {
+  const text = query.trim()
+
+  // Non-Latin scripts (definitive detection)
+  if (/[\u0600-\u06FF\u0750-\u077F]/.test(text)) return 'ar' // Arabic
+  if (/[\u0400-\u04FF]/.test(text)) {
+    // Cyrillic - could be Russian, Ukrainian, Bulgarian, Serbian, Kazakh
+    if (/[іїєґ]/i.test(text)) return 'uk' // Ukrainian-specific characters
+    if (/[ңқәіөұүһ]/i.test(text)) return 'kk' // Kazakh-specific characters
+    return 'ru' // Default to Russian for Cyrillic
+  }
+  if (/[\u0590-\u05FF]/.test(text)) return 'he' // Hebrew
+  if (/[\u0370-\u03FF]/.test(text)) return 'el' // Greek
+  if (/[\u3040-\u309F\u30A0-\u30FF]/.test(text)) return 'ja' // Japanese (Hiragana/Katakana)
+  if (/[\uAC00-\uD7AF]/.test(text)) return 'ko' // Korean (Hangul)
+  if (/[\u4E00-\u9FFF]/.test(text)) return 'zh_CN' // Chinese (simplified default)
+  if (/[\u0E00-\u0E7F]/.test(text)) return 'th' // Thai
+
+  // Latin scripts → use browser language
+  const browserLang = (typeof navigator !== 'undefined' ? navigator.language : 'en').toLowerCase()
+  const langCode = browserLang.split('-')[0]
+
+  // Map common variants
+  if (browserLang === 'pt-pt') return 'pt_PT'
+  if (browserLang.startsWith('zh-')) {
+    return browserLang.includes('tw') || browserLang.includes('hk') ? 'zh_TW' : 'zh_CN'
+  }
+
+  return SUPPORTED_LANGUAGES.includes(langCode as (typeof SUPPORTED_LANGUAGES)[number])
+    ? langCode
+    : 'en'
+}
+
 interface RecentSearch {
   id: string
   name: string
@@ -131,7 +205,8 @@ export const useHotelSearch = () => {
     }
   }, [])
 
-  useEffect(() => {
+  // Execute the actual search (wrapped in a function to be called explicitly)
+  const performSearch = useCallback((query: string) => {
     // Clear previous timer
     if (debounceTimerRef.current) {
       clearTimeout(debounceTimerRef.current)
@@ -145,8 +220,9 @@ export const useHotelSearch = () => {
     // Reset error
     setError(null)
 
-    // Don't search if input is too short
-    if (inputValue.length < 2) {
+    // Don't search if input is too short (check trimmed value)
+    const trimmedInput = query.trim()
+    if (trimmedInput.length < 2) {
       setOptions([])
       setLoading(false)
       return
@@ -163,8 +239,8 @@ export const useHotelSearch = () => {
         const response = await http.post<SuggestResponse>(
           '/hotels/suggest',
           {
-            query: inputValue,
-            language: 'en',
+            query: trimmedInput,
+            language: detectLanguage(trimmedInput),
           },
           {
             signal: abortControllerRef.current.signal,
@@ -210,7 +286,19 @@ export const useHotelSearch = () => {
         setLoading(false)
       }
     }, 300)
+  }, [])
 
+  // Explicit handler for input changes that should trigger search
+  const handleInputChange = useCallback(
+    (value: string) => {
+      setInputValue(value)
+      performSearch(value)
+    },
+    [performSearch]
+  )
+
+  // Cleanup effect
+  useEffect(() => {
     return () => {
       if (debounceTimerRef.current) {
         clearTimeout(debounceTimerRef.current)
@@ -219,7 +307,7 @@ export const useHotelSearch = () => {
         abortControllerRef.current.abort()
       }
     }
-  }, [inputValue])
+  }, [])
 
   const resetSearch = useCallback(() => {
     setInputValue('')
@@ -230,7 +318,9 @@ export const useHotelSearch = () => {
 
   return {
     inputValue,
-    setInputValue,
+    setInputValue, // Use this for programmatic updates (won't trigger search)
+    handleInputChange, // Use this for user typing (triggers search)
+    triggerSearch: performSearch, // Use this to manually trigger search (e.g. on focus)
     options,
     loading,
     error,

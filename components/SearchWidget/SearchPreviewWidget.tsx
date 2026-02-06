@@ -52,6 +52,8 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
   const {
     inputValue,
     setInputValue,
+    handleInputChange: handleSearchInputChange,
+    triggerSearch,
     options,
     loading,
     error,
@@ -147,7 +149,7 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
   // Handle input changes
   const handleInputChange = useCallback(
     (value: string) => {
-      setInputValue(value)
+      handleSearchInputChange(value)
       // Clear selected destination when user starts typing something different
       if (selectedDestination) {
         const currentName =
@@ -163,7 +165,7 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
         setActiveTab(0)
       }
     },
-    [setInputValue, selectedDestination, setSelectedDestination, activeTab, setActiveTab]
+    [handleSearchInputChange, selectedDestination, setSelectedDestination, activeTab, setActiveTab]
   )
 
   // Handle input focus
@@ -171,7 +173,11 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
     if (activeTab !== 0) {
       setActiveTab(0)
     }
-  }, [activeTab, setActiveTab])
+    // Trigger query if there's already text
+    if (inputValue.trim().length > 2) {
+      triggerSearch(inputValue)
+    }
+  }, [activeTab, setActiveTab, inputValue, triggerSearch])
 
   // Handle tab click - toggle active tab
   const handleTabClick = useCallback(

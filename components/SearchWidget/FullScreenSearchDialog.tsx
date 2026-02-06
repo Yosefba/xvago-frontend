@@ -81,6 +81,8 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
   const {
     inputValue,
     setInputValue,
+    handleInputChange,
+    triggerSearch,
     options,
     loading,
     error,
@@ -533,7 +535,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                           value={inputValue}
                           onChange={e => {
                             const newValue = e.target.value
-                            setInputValue(newValue)
+                            handleInputChange(newValue)
                             if (selectedDestination) {
                               const currentName =
                                 selectedDestination.type === 'popular_destination'
@@ -542,6 +544,11 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                               if (newValue !== currentName) {
                                 setSelectedDestination(null)
                               }
+                            }
+                          }}
+                          onFocus={() => {
+                            if (inputValue.trim().length > 2) {
+                              triggerSearch(inputValue)
                             }
                           }}
                           autoComplete="off"
