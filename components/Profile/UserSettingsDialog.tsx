@@ -331,7 +331,7 @@ export const UserSettingsDialog: React.FC<UserSettingsDialogProps> = ({ open, on
       })
       setError(null)
       setSuccess(false)
-      setCurrentTab('profile')
+      setCurrentTab('general')
     }
   }, [open, user, reset])
 

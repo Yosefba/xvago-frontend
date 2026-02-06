@@ -4,7 +4,16 @@ import React, { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { useTheme } from 'next-themes'
 import { Moon, Sun, Monitor } from 'lucide-react'
+import { useLocale } from 'next-intl'
+import { usePathname, useRouter } from '@/i18n/routing'
 import { cn } from '@/lib/utils'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
 type GeneralTabProps = Record<string, never>
 
@@ -39,8 +48,18 @@ const ThemeBadge: React.FC<ThemeBadgeProps> = ({ value, label, icon: Icon, theme
 
 export const GeneralTab: React.FC<GeneralTabProps> = () => {
   const t = useTranslations()
+  const locale = useLocale()
+  const router = useRouter()
+  const pathname = usePathname()
+  const [isPending, startTransition] = React.useTransition()
   const { theme, setTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
+
+  const handleLanguageChange = (value: string) => {
+    startTransition(() => {
+      router.replace(pathname, { locale: value })
+    })
+  }
 
   // Avoid hydration mismatch - defer setState to avoid synchronous setState in effect
   useEffect(() => {
@@ -53,8 +72,10 @@ export const GeneralTab: React.FC<GeneralTabProps> = () => {
 
   return (
     <div className="text-foreground flex flex-col gap-6 px-2 py-2 text-sm leading-6">
-      {/* <div className="flex items-center justify-between gap-2">
-        <span className="text-foreground min-w-[100px] text-sm font-medium">{t('settings.language')}</span>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-foreground min-w-[100px] text-sm font-medium">
+          {t('settings.language')}
+        </span>
         <Select value={locale} onValueChange={handleLanguageChange} disabled={isPending}>
           <SelectTrigger className="dark:bg-muted dark:hover:bg-muted/80 bg-muted hover:bg-muted/80 w-auto cursor-pointer rounded-xl border-none px-4 py-2 font-medium transition-colors">
             <SelectValue />
@@ -62,9 +83,11 @@ export const GeneralTab: React.FC<GeneralTabProps> = () => {
           <SelectContent className="z-1500">
             <SelectItem value="en">{t('settings.languageEnglish')}</SelectItem>
             <SelectItem value="he">{t('settings.languageHebrew')}</SelectItem>
+            <SelectItem value="uk">{t('settings.languageUkrainian')}</SelectItem>
+            <SelectItem value="cs">{t('settings.languageCzech')}</SelectItem>
           </SelectContent>
         </Select>
-      </div> */}
+      </div>
 
       <div className="flex flex-col gap-3">
         <span className="text-sm font-medium">{t('settings.theme')}</span>
