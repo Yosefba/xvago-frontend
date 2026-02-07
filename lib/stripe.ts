@@ -1,11 +1,17 @@
-import { loadStripe, Stripe } from '@stripe/stripe-js'
+import { loadStripe, type Stripe } from '@stripe/stripe-js'
 
-const stripeKey =
-  process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ??
-  // When the key is missing we still return a Promise that resolves to `null`
-  // – Stripe Elements will gracefully render nothing.
-  ''
+const stripeKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ''
 
-export const stripePromise: Promise<Stripe | null> = stripeKey
-  ? loadStripe(stripeKey)
-  : Promise.resolve(null)
+/**
+ * Lazy Stripe loader - only loads Stripe SDK when first accessed
+ * This defers the network request until the payment form actually renders,
+ * rather than when the module/chunk is evaluated.
+ */
+let stripeInstance: Promise<Stripe | null> | null = null
+
+export function getStripe(): Promise<Stripe | null> {
+  if (!stripeInstance) {
+    stripeInstance = stripeKey ? loadStripe(stripeKey) : Promise.resolve(null)
+  }
+  return stripeInstance
+}

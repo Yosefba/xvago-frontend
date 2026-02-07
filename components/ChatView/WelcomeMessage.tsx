@@ -9,14 +9,18 @@ import { useIsMobile } from '@/hooks/use-mobile'
 import { WELCOME_CONFIG } from '@/lib/animations/welcome'
 import { DestinationsCarouselSkeleton } from './DestinationsCarouselSkeleton'
 import { PopularDestinationsCarousel } from './PopularDestinationsCarousel'
-import type { Destination } from '@/lib/api/destinations'
+import type { PopularDestinationsResponse, Destination } from '@/lib/api/destinations'
 import type { SearchOption } from '@/types/search'
 
-export function WelcomeMessage() {
+interface WelcomeMessageProps {
+  initialPopularDestinations?: PopularDestinationsResponse | null
+}
+
+export function WelcomeMessage({ initialPopularDestinations }: WelcomeMessageProps) {
   const t = useTranslations('chat.welcome')
   const isMobile = useIsMobile()
   const { domesticDestinations, internationalDestinations, country, isLoading } =
-    usePopularDestinations()
+    usePopularDestinations(initialPopularDestinations)
   const { setSelectedDestination, setSearchWidgetTab, setSearchDialogOpen } = useSearch()
 
   // Handle popular destination click - select destination and open date picker

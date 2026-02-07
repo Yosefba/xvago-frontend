@@ -6,14 +6,19 @@ import { AnimatePresence } from 'framer-motion'
 import { useChatThread } from '../../contexts/ChatThreadContext'
 import MessageList from '../ChatInterface/MessageList'
 import { useChatHistory } from '../../hooks/useChatHistory'
+import type { PopularDestinationsResponse } from '@/lib/api/destinations'
 
-// Lazy-load WelcomeMessage to defer popular destinations fetch + animations
-const WelcomeMessage = dynamic(
-  () => import('./WelcomeMessage').then(mod => ({ default: mod.WelcomeMessage })),
-  { ssr: false }
+// Standard dynamic import (SSR enabled by default in Next.js app router for server components,
+// but here ChatView is a client component so it's Hydration)
+const WelcomeMessage = dynamic(() =>
+  import('./WelcomeMessage').then(mod => ({ default: mod.WelcomeMessage }))
 )
 
-export const ChatView = memo(() => {
+interface ChatViewProps {
+  initialPopularDestinations?: PopularDestinationsResponse | null
+}
+
+export const ChatView = memo(({ initialPopularDestinations }: ChatViewProps) => {
   const { messages } = useChatThread()
 
   useChatHistory()
@@ -24,7 +29,7 @@ export const ChatView = memo(() => {
     <div className="relative flex min-h-0 flex-1 flex-col">
       <AnimatePresence mode="wait">
         {isEmpty ? (
-          <WelcomeMessage key="welcome" />
+          <WelcomeMessage key="welcome" initialPopularDestinations={initialPopularDestinations} />
         ) : (
           <div key="messages" className="flex flex-1 flex-col">
             <MessageList messages={messages} loading={false} />

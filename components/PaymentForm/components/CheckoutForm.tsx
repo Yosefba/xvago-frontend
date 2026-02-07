@@ -5,7 +5,7 @@ import { Elements } from '@stripe/react-stripe-js'
 import { PrebookResponse, BookingResponse } from '@/lib/api/bookings'
 import { GuestData } from '@/hooks/useBooking'
 import { CustomerDetails, useBookingCreation } from '../hooks'
-import { stripePromise } from '@/lib/stripe'
+import { getStripe } from '@/lib/stripe'
 import { StripePaymentForm } from './StripePaymentForm'
 import { CreateBookingButton } from './CreateBookingButton'
 import { useTheme } from 'next-themes'
@@ -58,7 +58,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
   if (clientSecret && bookingReference) {
     return (
       <Elements
-        stripe={stripePromise}
+        stripe={getStripe()}
         options={{
           clientSecret,
           appearance: {

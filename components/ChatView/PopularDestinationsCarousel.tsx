@@ -209,6 +209,9 @@ export function PopularDestinationsCarousel({
                     sizes="(max-width: 640px) 172px, 240px"
                     className="object-cover"
                     unoptimized
+                    priority={index < 4}
+                    // Explicit fetchPriority for LCP - ensures browser prioritizes visible images
+                    {...(index < 4 ? { fetchPriority: 'high' as const } : {})}
                   />
                 ) : (
                   <div className="bg-muted h-full w-full" />

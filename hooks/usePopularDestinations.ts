@@ -24,12 +24,13 @@ export type { Destination, PopularDestinationsResponse }
  *
  * @returns Query result with destinations data, loading state, and error
  */
-export function usePopularDestinations() {
+export function usePopularDestinations(initialData: PopularDestinationsResponse | null = null) {
   const locale = useLocale()
 
   const query = useQuery({
     queryKey: ['popular-destinations', locale],
     queryFn: getPopularDestinations,
+    initialData: initialData ?? undefined,
     staleTime: 60 * 60 * 1000, // 1 hour - backend caches aggressively
     gcTime: 2 * 60 * 60 * 1000, // 2 hours
     retry: 2,
