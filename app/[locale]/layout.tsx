@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter, Heebo } from 'next/font/google'
+import { Inter, Heebo, Cairo } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server'
 import { locales, getDirection, type Locale } from '@/i18n/config'
@@ -18,6 +18,13 @@ const inter = Inter({
 const heebo = Heebo({
   subsets: ['hebrew', 'latin'],
   variable: '--font-heebo',
+  display: 'swap',
+})
+
+// Arabic font
+const cairo = Cairo({
+  subsets: ['arabic', 'latin'],
+  variable: '--font-cairo',
   display: 'swap',
 })
 
@@ -98,7 +105,7 @@ export default async function LocaleLayout({
 
   // Determine direction and font based on locale
   const dir = getDirection(locale)
-  const fontClass = locale === 'he' ? heebo.variable : inter.variable
+  const fontClass = locale === 'he' || locale === 'ar' ? heebo.variable : inter.variable
 
   return (
     <html lang={locale} dir={dir} className={fontClass} suppressHydrationWarning>

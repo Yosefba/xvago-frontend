@@ -1,0 +1,636 @@
+{
+  "auth": {
+    "loginSignup": "تسجيل الدخول / إنشاء حساب",
+    "logout": "تسجيل الخروج",
+    "signIn": "تسجيل الدخول",
+    "otp": {
+      "accountCreated": "تم إنشاء الحساب بنجاح!",
+      "attemptsMaxed": "محاولات كثيرة جداً. يرجى طلب رمز جديد.",
+      "attemptsRemaining": "{count, plural, zero {لا توجد محاولات متبقية} one {محاولة واحدة متبقية} two {محاولتان متبقيتان} few {{count} محاولات متبقية} many {{count} محاولة متبقية} other {{count} محاولة متبقية}}",
+      "backToEmail": "العودة لإدخال البريد الإلكتروني",
+      "checkEmailTitle": "أدخل رمز التحقق",
+      "codeSent": "تم إرسال الرمز! تحقق من بريدك الإلكتروني.",
+      "completeProfileDescription": "أدخل اسمك لإكمال التسجيل",
+      "completeProfileTitle": "أنشئ حسابك",
+      "continue": "المتابعة بالبريد الإلكتروني",
+      "createAccount": "إنشاء حساب",
+      "creatingAccount": "جاري إنشاء الحساب...",
+      "creatingAccountFor": "جاري التسجيل بـ <email>{email}</email>",
+      "fields": {
+        "email": "البريد الإلكتروني",
+        "firstName": "الاسم الأول",
+        "lastName": "اسم العائلة"
+      },
+      "googleFailed": "فشل تسجيل الدخول باستخدام Google",
+      "googleMissingToken": "لم يرجع Google رمز تعريف",
+      "newCodeSent": "تم إرسال رمز جديد!",
+      "orDivider": "أو",
+      "placeholders": {
+        "email": "name@example.com"
+      },
+      "processing": "جاري المعالجة",
+      "resendCode": "إعادة إرسال الرمز",
+      "resendIn": "إعادة الإرسال خلال {seconds} ثانية",
+      "sending": "جاري الإرسال...",
+      "sentCodeTo": "لقد أرسلنا رمزاً إلى <email>{email}</email>",
+      "spamReminder": "تحقق من ملف البريد العشوائي إذا لم تجده",
+      "termsNotice": "بالمتابعة، فإنك توافق على شروط الخدمة وسياسة الخصوصية الخاصة بنا",
+      "verifyCode": "تحقق",
+      "verifying": "جاري التحقق...",
+      "welcomeDescription": "أدخل بريدك الإلكتروني للمتابعة",
+      "welcomeTitle": "تسجيل الدخول أو إنشاء حساب"
+    },
+    "settings": "الإعدادات",
+    "signUpFree": "سجل مجاناً"
+  },
+  "bookingStatus": {
+    "confirmed": {
+      "subtitle": "تم تأكيد حجزك بنجاح. ستتلقى رسالة تأكيد عبر البريد الإلكتروني قريباً.",
+      "title": "تم تأكيد الحجز!"
+    },
+    "failed": {
+      "details": "التفاصيل",
+      "help": "يرجى الاتصال بالدعم للحصول على المساعدة.",
+      "subtitle": "واجهنا مشكلة أثناء معالجة حجزك.",
+      "title": "فشل الحجز"
+    },
+    "paymentFailed": {
+      "subtitle": "تعذر معالجة دفعتك. يرجى المحاولة مرة أخرى.",
+      "title": "فشلت عملية الدفع"
+    },
+    "pending": {
+      "subtitle": "يرجى إكمال الدفع لتأكيد حجزك.",
+      "title": "في انتظار الدفع..."
+    },
+    "processing": {
+      "subtitle": "يرجى الانتظار بينما نعالج حجزك. قد يستغرق هذا بضع لحظات.",
+      "title": "جاري تأكيد حجزك..."
+    },
+    "processingGeneric": "جاري المعالجة..."
+  },
+  "bookings": {
+    "cancellationButton": {
+      "daysLeft": "({count, plural, zero {بقي 0 يوم} one {بقي يوم واحد} two {بقي يومان} few {بقيت {count} أيام} many {بقي {count} يوماً} other {بقي {count} يوماً}})",
+      "freeLabel": "إلغاء مجاني",
+      "paidLabel": "إلغاء ({amount} {currency})"
+    },
+    "cancellationModal": {
+      "close": "إغلاق",
+      "confirm": "تأكيد الإلغاء",
+      "description": "راجع تفاصيل الإلغاء وأكد لإلغاء حجزك",
+      "error": {
+        "fallbackMessage": "فشل إلغاء الحجز. يرجى المحاولة مرة أخرى أو الاتصال بالدعم."
+      },
+      "fee": {
+        "cost": "التكلفة: {amount} {currency}",
+        "refund": "المبلغ المسترد: {amount} {currency}",
+        "title": "تطبق رسوم إلغاء"
+      },
+      "free": {
+        "endsIn": "ينتهي الإلغاء المجاني خلال {count, plural, zero {0 يوم} one {يوم واحد} two {يومين} few {{count} أيام} many {{count} يوماً} other {{count} يوماً}}",
+        "refund": "ستسترد المبلغ بالكامل.",
+        "title": "إلغاء مجاني متاح"
+      },
+      "keepBooking": "الاحتفاظ بالحجز",
+      "policy": {
+        "amount": "{amount} {currency}",
+        "checkIn": "تسجيل الوصول",
+        "free": "مجاني",
+        "now": "الآن",
+        "title": "سياسة الإلغاء"
+      },
+      "processing": "جاري المعالجة...",
+      "reference": "المرجع: {ref}",
+      "success": {
+        "refundAmountLabel": "مبلغ الاسترداد",
+        "status": "الحالة:",
+        "statusNotApplicable": "غير منطبق",
+        "statusPending": "في انتظار المراجعة اليدوية",
+        "statusProcessed": "تمت المعالجة",
+        "title": "تم إلغاء الحجز بنجاح!"
+      },
+      "title": "إلغاء الحجز؟",
+      "tryAgain": "المحاولة مرة أخرى"
+    },
+    "card": {
+      "bookAgain": "احجز مرة أخرى",
+      "dates": "التواريخ",
+      "details": "التفاصيل",
+      "downloadError": "فشل تحميل التأكيد. يرجى المحاولة مرة أخرى.",
+      "guests": "{count, plural, zero {0 ضيف} one {ضيف واحد} two {ضيفان} few {{count} ضيوف} many {{count} ضيفاً} other {{count} ضيفاً}}",
+      "nights": "{count, plural, zero {0 ليلة} one {ليلة واحدة} two {ليلتان} few {{count} ليالٍ} many {{count} ليلة} other {{count} ليلة}}",
+      "reference": {
+        "label": "مرجع الحجز"
+      },
+      "seeDetails": "شاهد التفاصيل",
+      "total": "الإجمالي",
+      "viewVoucher": "عرض القسيمة",
+      "voucher": "القسيمة"
+    },
+    "list": {
+      "empty": {
+        "allDescription": "ستظهر حجوزات الفنادق الخاصة بك هنا بمجرد إكمال الحجز.",
+        "allTitle": "لا توجد حجوزات بعد",
+        "cancelledDescription": "ليس لديك أي حجوزات ملغاة.",
+        "cancelledTitle": "لا توجد حجوزات ملغاة",
+        "currentDescription": "أنت لا تقيم حالياً في أي فندق.",
+        "currentTitle": "لا توجد إقامات حالية",
+        "defaultDescription": "ستظهر حجوزات الفنادق الخاصة بك هنا بمجرد إكمال الحجز.",
+        "defaultTitle": "لا توجد حجوزات بعد",
+        "explore": "استكشف الفنادق",
+        "pastDescription": "ليس لديك أي حجوزات سابقة بعد.",
+        "pastTitle": "لا توجد حجوزات سابقة",
+        "searchDescription": "جرب تعديل مصطلحات البحث أو الفلاتر للعثور على ما تبحث عنه.",
+        "searchTitle": "لم يتم العثور على حجوزات",
+        "upcomingDescription": "ليس لديك أي حجوزات قادمة بعد.",
+        "upcomingTitle": "لا توجد حجوزات قادمة"
+      },
+      "errorTitle": "خطأ في تحميل الحجوزات",
+      "tabs": {
+        "all": "الكل",
+        "cancelled": "الملغاة",
+        "current": "الحالية",
+        "past": "السابقة",
+        "upcoming": "القادمة"
+      },
+      "tryAgain": "المحاولة مرة أخرى"
+    },
+    "pagination": {
+      "aria": {
+        "first": "الصفحة الأولى",
+        "last": "الصفحة الأخيرة",
+        "next": "الصفحة التالية",
+        "pagination": "التنقل بين الصفحات",
+        "previous": "الصفحة السابقة"
+      }
+    },
+    "search": {
+      "clear": "مسح البحث",
+      "placeholder": "ابحث باسم الفندق أو مرجع الحجز..."
+    },
+    "status": {
+      "cancelled": "ملغى",
+      "checkInToday": "تسجيل الوصول اليوم",
+      "completed": "مكتمل",
+      "confirmed": "مؤكد",
+      "daysAway": "{count, plural, zero {بقي 0 يوم} one {بقي يوم واحد} two {بقي يومان} few {بقيت {count} أيام} many {بقي {count} يوماً} other {بقي {count} يوماً}}",
+      "stayingNow": "مقيم الآن",
+      "pendingPayment": "في انتظار الدفع"
+    }
+  },
+  "chat": {
+    "messageList": {
+      "copy": "نسخ"
+    },
+    "welcome": {
+      "domesticTitle": "استكشف {country}",
+      "internationalTitle": "وجهات دولية",
+      "subtitle": "أهلاً بك! مستعد للتخطيط لرحلتك القادمة؟",
+      "title": "إلى أين تريد الذهاب؟"
+    }
+  },
+  "chatList": {
+    "allChats": "كل المحادثات",
+    "contextMenu": {
+      "delete": "حذف",
+      "pin": "تثبيت",
+      "rename": "إعادة تسمية",
+      "unpin": "إلغاء التثبيت"
+    },
+    "deleteDialog": {
+      "cancel": "إلغاء",
+      "confirm": "حذف",
+      "description": "هل أنت متأكد أنك تريد حذف هذه المحادثة؟ لا يمكن التراجع عن هذا الإجراء.",
+      "title": "حذف المحادثة؟"
+    },
+    "emptyStateDescription": "ابدأ محادثة جديدة للبدء",
+    "emptyStateTitle": "لا توجد محادثات بعد",
+    "errors": {
+      "deleteFailed": "فشل حذف المحادثة.",
+      "pinFailed": "فشل تثبيت المحادثة.",
+      "renameFailed": "فشل إعادة تسمية المحادثة.",
+      "unpinFailed": "فشل إلغاء تثبيت المحادثة."
+    },
+    "moreOptions": "خيارات أكثر",
+    "newChat": "محادثة جديدة",
+    "pinned": "المثبتة",
+    "renameDialog": {
+      "cancel": "إلغاء",
+      "charactersHelper": "حروف",
+      "confirm": "إعادة تسمية",
+      "label": "عنوان المحادثة",
+      "title": "إعادة تسمية المحادثة"
+    },
+    "sections": {
+      "last30Days": "آخر 30 يوماً",
+      "last7Days": "آخر 7 أيام",
+      "pinned": "المثبتة",
+      "today": "اليوم",
+      "yesterday": "أمس"
+    },
+    "untitledChat": "محادثة بدون عنوان"
+  },
+  "dialogHotelList": {
+    "clearFilters": "مسح كل الفلاتر",
+    "emptyDescription": "لم نتمكن من العثور على أي فنادق تطابق معاييرك. جرب تعديل الفلاتر أو تغيير تواريخ البحث.",
+    "emptyTitle": "لم يتم العثور على فنادق"
+  },
+  "favorites": {
+    "addedOn": "تمت الإضافة في {date}",
+    "emptyDescription": "ابدأ بإضافة الفنادق إلى مفضلاتك لرؤيتها هنا",
+    "emptyTitle": "لا توجد مفضلات بعد",
+    "loadFailed": "فشل تحميل المفضلات",
+    "remove": "إزالة من المفضلات"
+  },
+  "filters": {
+    "amenities": "المرافق",
+    "applying": "جاري التطبيق...",
+    "ariaLabel": "فلاتر",
+    "clear": "مسح",
+    "freeCancellation": "إلغاء مجاني",
+    "hotelName": {
+      "placeholder": "ابحث عن اسم الفندق...",
+      "title": "اسم الفندق"
+    },
+    "mealPlan": "خطة الوجبات",
+    "none": "لا توجد فلاتر متاحة",
+    "priceRange": {
+      "title": "نطاق السعر",
+      "to": "إلى"
+    },
+    "propertyType": "نوع العقار",
+    "showAll": "عرض الكل ({count})",
+    "showLess": "عرض أقل",
+    "showResults": "عرض النتائج",
+    "starRating": "تصنيف النجوم",
+    "starRatingWithCount": "{count, plural, zero {0 نجمة} one {نجمة واحدة} two {نجمتان} few {{count} نجوم} many {{count} نجمة} other {{count} نجمة}}",
+    "title": "الفلاتر",
+    "Air conditioning": "تكييف هواء",
+    "Breakfast": "إفطار",
+    "Airport transportation": "نقل من وإلى المطار",
+    "24-hour reception": "استقبال على مدار 24 ساعة",
+    "Bar": "بار",
+    "Elevator/lift": "مصعد",
+    "Flat-screen TV": "تلفزيون بشاشة مسطحة",
+    "Concierge services": "خدمات كونسيرج",
+    "Fitness facilities": "مرافق اللياقة البدنية",
+    "Express check-in/check-out": "تسجيل وصول/مغادرة سريع",
+    "Free Wi-Fi": "واي فاي مجاني",
+    "Free parking": "موقف سيارات مجاني",
+    "Heating": "تدفئة",
+    "Gym": "صالة ألعاب رياضية",
+    "Kitchen/Kitchenette": "مطبخ/مطبخ صغير",
+    "Parking": "موقف سيارات",
+    "Pets allowed": "يسمح باصطحاب الحيوانات الأليفة",
+    "Non-smoking rooms": "غرف لغير المدخنين",
+    "Late check-out": "تسجيل مغادرة متأخر",
+    "Laundry": "غسيل ملابس",
+    "Restaurant": "مطعم",
+    "Pool facilities": "مرافق المسبح",
+    "Room service": "خدمة الغرف",
+    "Sauna": "ساونا",
+    "Private beach": "شاطئ خاص",
+    "Wi-Fi": "واي فاي",
+    "Swimming pool": "مسبح",
+    "Spa": "سبا",
+    "Fitness center": "مركز لياقة بدنية",
+    "Wheelchair Accessible": "متاح لمستخدمي الكراسي المتحركة",
+    "Terrace": "تراس",
+    "Soundproof rooms": "غرف عازلة للصوت",
+    "Bathtub": "حوض استحمام",
+    "Public beach": "شاطئ عام",
+    "Water fun": "ألعاب مائية",
+    "Water park": "منتزه مائي",
+    "Kitchen": "مطبخ",
+    "Outdoor pool": "مسبح خارجي",
+    "Business center": "مركز أعمال"
+  },
+  "hotel": {
+    "allAmenities": {
+      "title": "كل المرافق"
+    },
+    "amenities": {
+      "all": "كل المرافق • {count}",
+      "subtitle": "المرافق المفضلة للضيوف في هذه الإقامة",
+      "title": "المرافق المفضلة"
+    },
+    "description": {
+      "readLess": "عرض أقل",
+      "readMore": "عرض المزيد",
+      "title": "عن هذا الفندق"
+    },
+    "header": {
+      "ecoCertified": "حاصل على شهادة صديقة للبيئة",
+      "ecoTooltip": "هذا العقار حاصل على شهادة صديقة للبيئة",
+      "from": "من",
+      "showOnMap": "عرض على الخارطة",
+      "totalFor": "الإجمالي لـ {count, plural, zero {0 ليلة} one {ليلة واحدة} two {ليلتان} few {{count} ليالٍ} many {{count} ليلة} other {{count} ليلة}}",
+      "viewRooms": "عرض الغرف"
+    },
+    "map": {
+      "allPois": "كل المعالم السياحية",
+      "close": "إغلاق",
+      "drawerDescription": "أماكن قريبة من {hotel}",
+      "expand": "توسيع",
+      "locationFallback": "موقع الفندق",
+      "nearby": "بعض الأماكن القريبة من {hotel}",
+      "seeAll": "مشاهدة كل الأماكن القريبة ({count})",
+      "title": "الموقع"
+    },
+    "rooms": {
+      "card": {
+        "amenitiesTitle": "مرافق الغرفة",
+        "fromLabel": "من",
+        "modalDescription": "تفاصيل الغرفة والمرافق والأسعار",
+        "openAria": "عرض تفاصيل الغرفة والأسعار",
+        "openCta": "عرض التفاصيل والأسعار",
+        "optionsCount": "{count} خيارات",
+        "ratesTitle": "الأسعار"
+      },
+      "error": {
+        "actions": {
+          "retry": "المحاولة مرة أخرى"
+        },
+        "badRequest": {
+          "message": "لم نتمكن من معالجة طلبك. يرجى التحقق من تفاصيل البحث والمحاولة مرة أخرى.",
+          "title": "تعذر البحث"
+        },
+        "noAvailability": {
+          "message": "لا توجد غرف متاحة للتواريخ المختارة في هذا الفندق.",
+          "title": "لا توجد غرف متاحة"
+        },
+        "serverError": {
+          "message": "نواجه مشكلة في تحميل الغرف الآن. يرحى المحاولة مرة أخرى أو الاتصال بالدعم إذا استمر ذلك.",
+          "title": "حدث خطأ ما"
+        },
+        "serviceUnavailable": {
+          "message": "نظام الحجز لدينا غير متاح مؤقتاً. يرجى المحاولة مرة أخرى خلال بضع لحظات.",
+          "title": "غير متاح مؤقتاً"
+        },
+        "suggestions": {
+          "changeDates": "جرب تواريخ مختلفة",
+          "changeGuests": "عدل عدد الضيوف",
+          "similarHotels": "تحقق من فنادق مماثلة قريبة",
+          "title": "يمكنك تجربة:"
+        },
+        "support": {
+          "message": "إذا استمرت هذه المشكلة، يرجى الاتصال بفريق الدعم لدينا."
+        },
+        "unknown": {
+          "message": "حدث شيء غير متوقع. يرجى المحاولة مرة أخرى.",
+          "title": "تعذر تحميل الغرف"
+        }
+      },
+      "header": {
+        "count": "{count, plural, zero {0 غرفة} one {غرفة واحدة} two {غرفتان} few {{count} غرف} many {{count} غرفة} other {{count} غرفة}}",
+        "subtitle": "قارن الخيارات واختر الغرفة المثالية لإقامتك",
+        "title": "الغرف المتاحة"
+      },
+      "none": {
+        "subtitle": "يرجى تجربة تواريخ مختلفة أو العودة لاحقاً",
+        "title": "لا توجد غرف متاحة"
+      },
+      "rate": {
+        "beddingUnknown": "أنواع أسرّة مختلفة",
+        "childMealsNotIncluded": "وجبات الأطفال غير مشمولة",
+        "confirmationInstant": "تأكيد فوري",
+        "freeCancellation": "إلغاء مجاني",
+        "freeUntil": "إلغاء مجاني حتى",
+        "includesTaxes": "شامل الضرائب والرسوم",
+        "reserve": "حجز",
+        "sleepsDescription": "تتسع لما يصل إلى السعة القياسية",
+        "taxesNotIncludedShort": "الضرائب غير مشمولة",
+        "totalPrice": "السعر الإجمالي"
+      }
+    }
+  },
+  "manifest": {
+    "description": "ابحث واحجز الفنادق بسرعة",
+    "name": "Xvago",
+    "shortName": "Xvago"
+  },
+  "messageInput": {
+    "cancelRecording": "إلغاء التسجيل",
+    "pauseStream": "إيقاف البث مؤقتاً",
+    "placeholder": "مراسلة Xvago",
+    "sendMessage": "إرسال رسالة",
+    "sendVoiceMessage": "إرسال رسالة صوتية",
+    "startVoiceRecording": "بدء تسجيل صوتي"
+  },
+  "metadata": {
+    "creator": "Xvago",
+    "description": "ابحث واحجز الفنادق بسرعة",
+    "keywords": {
+      "accommodation": "إقامة",
+      "aiAssistant": "مساعد ذكاء اصطناعي",
+      "booking": "حجز",
+      "hotels": "فنادق",
+      "travel": "سفر"
+    },
+    "openGraph": {
+      "siteName": "Xvago"
+    },
+    "title": {
+      "default": "Xvago - بحث عن فنادق",
+      "template": "%s | Xvago"
+    }
+  },
+  "occupancyPicker": {
+    "addRoom": "إضافة غرفة أخرى",
+    "adults": "بالغون",
+    "adultsCaption": "الأعمار 18 فما فوق",
+    "childAge": "عمر الطفل {index}",
+    "children": "أطفال",
+    "childrenCaption": "الأعمار 0-17",
+    "removeRoom": "إزالة",
+    "roomLabel": "الغرفة {index}",
+    "years": "{count, plural, zero {0 سنة} one {سنة واحدة} two {سنتان} few {{count} سنوات} many {{count} سنة} other {{count} سنة}}"
+  },
+  "pages": {
+    "bookingConfirmation": {
+      "backToSearch": "العودة للبحث",
+      "reference": "المرجع",
+      "returnToHome": "العودة للرئيسية",
+      "title": "حالة الحجز",
+      "unableToLoadStatus": "تعذر تحميل الحالة"
+    },
+    "hotelDetail": {
+      "breadcrumb": {
+        "home": "الرئيسية",
+        "hotelFallback": "فندق"
+      },
+      "descriptionTemplate": "احجز {name} في {address}. فندق {stars} نجوم.",
+      "hotelNotFound": "الفندق غير موجود",
+      "openGraphSuffix": "| احجز على Xvago"
+    },
+    "myBookings": {
+      "subtitle": "إدارة حجوزات الفنادق الخاصة بك",
+      "title": "حجوزاتي"
+    },
+    "payment": {
+      "missingRate": {
+        "description": "تعذر معالجة الدفع. يرجى العودة لصفحة الفندق والمحاولة مرة أخرى.",
+        "title": "معلومات السعر مفقودة"
+      }
+    },
+    "destinationSearch": {
+      "descriptionTemplate": "ابحث وقارن بين الفنادق في {destination}. اعثر على أفضل الأسعار واحجز فوراً.",
+      "openGraphSuffix": "| Xvago",
+      "titleTemplate": "فنادق في {destination}"
+    },
+    "regionSearch": {
+      "descriptionTemplate": "ابحث وقارن بين الفنادق في {region}، {country}. اعثر على أفضل الأسعار واحجز فوراً.",
+      "openGraphSuffix": "| Xvago",
+      "titleTemplate": "فنادق في {region}، {country}"
+    }
+  },
+  "payment": {
+    "tripOverview": {
+      "rateExpiresIn": "تنتهي صلاحية السعر خلال {time}",
+      "dates": "التواريخ",
+      "details": "التفاصيل",
+      "roomType": "نوع الغرفة",
+      "total": "الإجمالي",
+      "payAtProperty": "الدفع في العقار"
+    },
+    "customerDetails": {
+      "fields": {
+        "email": "البريد الإلكتروني",
+        "firstName": "الاسم الأول",
+        "lastName": "اسم العائلة",
+        "phone": "الهاتف"
+      },
+      "locked": {
+        "changeDetails": "تغيير التفاصيل",
+        "countryLabel": "البلد/المنطقة",
+        "emailLabel": "البريد الإلكتروني",
+        "nameLabel": "الاسم",
+        "notSpecified": "غير محدد",
+        "phoneLabel": "الهاتف"
+      },
+      "title": "تفاصيلك"
+    },
+    "expressCheckout": {
+      "error": {
+        "generic": "لم نتمكن من معالجة دفعتك. يرجى المحاولة مرة أخرى."
+      },
+      "orPayWithCard": "أو ادفع بالبطاقة"
+    },
+    "section": {
+      "errors": {
+        "backToHotel": "العودة للفندق",
+        "expired": {
+          "action": "بحث مرة أخرى",
+          "title": "انتهت صلاحية الجلسة"
+        },
+        "generic": {
+          "title": "حدث خطأ ما"
+        },
+        "mismatch": {
+          "title": "سعر غير صالح"
+        },
+        "notFound": {
+          "title": "الفندق غير موجود"
+        }
+      },
+      "preparing": "نجهز حجزك... قد يستغرق هذا ما يصل إلى 20 ثانية",
+      "title": "الدفع"
+    }
+  },
+  "search": {
+    "datePicker": {
+      "checkIn": "تسجيل الوصول",
+      "checkOut": "تسجيل المغادرة",
+      "select": "اختيار",
+      "tonight": "الليلة",
+      "weekend": "عطلة نهاية الأسبوع",
+      "nextWeekend": "عطلة نهاية الأسبوع القادمة",
+      "days": {
+        "sunday": "الأحد",
+        "monday": "الاثنين",
+        "tuesday": "الثلاثاء",
+        "wednesday": "الأربعاء",
+        "thursday": "الخميس",
+        "friday": "الجمعة",
+        "saturday": "السبت"
+      }
+    },
+    "results": {
+      "destinations": "الوجهات",
+      "hotels": "الفنادق",
+      "noRecent": "لا توجد أبحاث حديثة",
+      "noResults": "لم يتم العثور على نتائج",
+      "popularIn": "رائج في {country}",
+      "popularInternational": "وجهات دولية رائجة",
+      "recentSearches": "أبحاث حديثة",
+      "startTyping": "ابدأ الكتابة للبحث عن فنادق",
+      "tryDifferentKeywords": "جرب البحث بكلمات مفتاحية مختلفة",
+      "typeMore": "اكتب حرفين على الأقل للبحث"
+    }
+  },
+  "searchWidget": {
+    "ariaLabels": {
+      "searchHotels": "بحث عن فنادق",
+      "searchOptions": "خيارات البحث",
+      "searchDestination": "البحث عن وجهة"
+    },
+    "tabs": {
+      "whereTo": "إلى أين؟",
+      "when": "متى؟",
+      "roomsGuests": "الغرف والضيوف"
+    },
+    "destination": "الوجهة",
+    "searchDestinations": "البحث عن وجهات...",
+    "addDates": "أضف تواريخ",
+    "selectDates": "اختر تواريخ",
+    "dates": "التواريخ",
+    "roomsAbbr": "غ",
+    "guestsAbbr": "ض",
+    "room": "{count, plural, zero {غرفة} one {غرفة} two {غرفتان} few {غرف} many {غرفة} other {غرفة}}",
+    "guest": "{count, plural, zero {ضيف} one {ضيف} two {ضيفان} few {ضيوف} many {ضيف} other {ضيف}}",
+    "fullscreen": {
+      "continueGuests": "المتابعة للضيوف",
+      "destinationPlaceholder": "البحث عن وجهات...",
+      "occupancy": "{rooms, plural, zero {0 غرفة} one {غرفة واحدة} two {غرفتان} few {{count} غرف} many {{count} غرفة} other {{count} غرفة}}، {guests, plural, zero {0 ضيف} one {ضيف واحد} two {ضيفان} few {{count} ضيوف} many {{count} ضيفاً} other {{count} ضيفاً}}",
+      "searchCta": "بحث عن فنادق",
+      "selectDates": "اختر تواريخ",
+      "title": "بحث عن فنادق",
+      "when": "متى؟",
+      "where": "إلى أين؟",
+      "who": "من؟"
+    }
+  },
+  "settings": {
+    "cancel": "إلغاء",
+    "general": "عام",
+    "language": "اللغة",
+    "languageEnglish": "English",
+    "languageHebrew": "עברית (العبرية)",
+    "languageCzech": "Čeština (التشيكية)",
+    "languageUkrainian": "Українська (الأوكرانية)",
+    "languageArabic": "العربية (Arabic)",
+    "languageSystem": "افتراضي النظام",
+    "profile": "الملف الشخصي",
+    "profileUpdated": "تم تحديث الملف الشخصي بنجاح!",
+    "saveChanges": "حفظ التغييرات",
+    "theme": "المظهر",
+    "themeDark": "داكن",
+    "themeLight": "فاتح",
+    "themeSystem": "النظام",
+    "title": "الإعدادات"
+  },
+  "sidebar": {
+    "account": "الحساب",
+    "collapseMenu": "طي القائمة",
+    "loading": "جاري التحميل...",
+    "menu": "القائمة",
+    "myBookings": "حجوزاتي",
+    "myFavorites": "مفضلاتي",
+    "newChat": "محادثة جديدة",
+    "openMenu": "فتح القائمة"
+  },
+  "virtualHotelList": {
+    "allLoaded": "تم تحميل كل الفنادق",
+    "loadingMore": "جاري تحميل المزيد من الفنادق..."
+  }
+}

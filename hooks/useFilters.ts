@@ -50,8 +50,8 @@ export function useFilters(options: UseFiltersOptions | HotelFilters = {}) {
       }
     })
 
-    return Object.keys(extracted).length ? extracted : initialFilters
-  }, [initialFilters, readFromUrlOnInit, searchParams, syncWithUrl])
+    return extracted
+  }, [filterKeys, searchParams, syncWithUrl])
 
   const filters = syncWithUrl ? (filtersFromUrl ?? {}) : localFilters
 

@@ -17,6 +17,12 @@ export interface HotelFilters {
   maxDistanceToCenter?: string
 }
 
+export interface FilterItem {
+  key: string
+  label: string
+  subItems?: FilterItem[]
+}
+
 export interface AvailableFilters {
   kinds: { key: string; label: string }[]
   starRatings: number[]
@@ -25,7 +31,7 @@ export interface AvailableFilters {
     max: number
   }
   mealPlans: { key: string; label: string }[]
-  features: { key: string; label: string }[]
+  features: FilterItem[]
 }
 
 /* --------------------------------------------------------------
@@ -78,6 +84,13 @@ export interface SearchResultChatDto {
       previewURL: string
       webformatURL: string
       largeImageURL: string
+    }
+    appliedFilters?: {
+      starRatings?: number[]
+      priceRange?: { min?: number; max?: number }
+      freeCancellation?: boolean
+      mealPlans?: string[]
+      features?: string[]
     }
   }
   data: SearchResultDto | null

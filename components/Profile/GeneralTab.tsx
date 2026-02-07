@@ -85,6 +85,7 @@ export const GeneralTab: React.FC<GeneralTabProps> = () => {
             <SelectItem value="he">{t('settings.languageHebrew')}</SelectItem>
             <SelectItem value="uk">{t('settings.languageUkrainian')}</SelectItem>
             <SelectItem value="cs">{t('settings.languageCzech')}</SelectItem>
+            <SelectItem value="ar">{t('settings.languageArabic')}</SelectItem>
           </SelectContent>
         </Select>
       </div>

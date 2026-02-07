@@ -6,31 +6,14 @@ import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { hotelsSearch, getSearchPage, getAvailableFilters } from '@/lib/api/hotels'
 import type { SearchResultDto, HotelDto, AvailableFilters, HotelFilters } from '@/lib/api/hotels'
 import { useFilters } from './useFilters'
-import { RoomOccupancyConfig } from '@/types/general'
-
-interface SearchMetadata {
-  component: 'hotel_search_results'
-  text: string
-  check_in: string
-  check_out: string
-  destination: string
-  guests: RoomOccupancyConfig
-  numberOfNights: number
-  numberOfGuests: number
-  summary: string
-  hotel_name?: string // Optional: only for find_hotel_by_name
-  destinationPhoto?: {
-    previewURL: string
-    webformatURL: string
-    largeImageURL: string
-  }
-}
+import { SearchResultChatDto } from '@/types/searchResultDto'
+import { getFilterKeys } from '@/lib/search/params'
 
 interface UseHotelsDialogParams {
   chatId: string | undefined
   messageId: string | undefined
   id: string
-  metadata: SearchMetadata
+  metadata: SearchResultChatDto['metadata']
   initialData: SearchResultDto
 }
 
@@ -89,6 +72,35 @@ export function useHotelsDialog({
   const [loadingMore, setLoadingMore] = useState(false)
   const [initialLoadComplete, setInitialLoadComplete] = useState(!!initialData?.hotels?.length)
 
+  // Initialize filters from metadata.appliedFilters
+  const initialFilters = useMemo(() => {
+    const applied = metadata.appliedFilters || {}
+    const filters: HotelFilters = {}
+
+    if (applied.starRatings && applied.starRatings.length > 0) {
+      filters.starRatings = applied.starRatings.join(',')
+    }
+
+    if (applied.priceRange) {
+      if (applied.priceRange.min !== undefined) filters.minPrice = String(applied.priceRange.min)
+      if (applied.priceRange.max !== undefined) filters.maxPrice = String(applied.priceRange.max)
+    }
+
+    if (applied.freeCancellation) {
+      filters.freeCancellation = 'true'
+    }
+
+    if (applied.mealPlans && applied.mealPlans.length > 0) {
+      filters.mealPlans = applied.mealPlans.join(',')
+    }
+
+    if (applied.features && applied.features.length > 0) {
+      filters.features = applied.features.join(',')
+    }
+
+    return filters
+  }, [metadata.appliedFilters])
+
   // Filter management with URL synchronization
   // Note: readFromUrlOnInit is false to prevent loading stale filters from previous dialog sessions
   const { filters, updateFilter, removeFilter, clearFilters, hasFilters, activeFilterCount } =
@@ -96,6 +108,7 @@ export function useHotelsDialog({
       syncWithUrl: true,
       readFromUrlOnInit: false,
     })
+
   const [availableFilters, setAvailableFilters] = useState<AvailableFilters | null>(null)
   const [loadingFilters, setLoadingFilters] = useState(false)
   const [applyingFilters, setApplyingFilters] = useState(false)
@@ -149,13 +162,15 @@ export function useHotelsDialog({
       guests: metadata.guests,
     }
 
-    hotelsSearch(searchRequest)
+    hotelsSearch(searchRequest, undefined, filters)
       .then(result => {
         if (isMounted) {
           setAllHotels(result.hotels)
           setPagination(result.pagination)
           setSearchId(result.searchId)
           setInitialLoadComplete(true)
+          // Update prevFiltersRef to avoid redundant fetch in filter effect
+          prevFiltersRef.current = filters
         }
       })
       .catch(error => {
@@ -296,24 +311,39 @@ export function useHotelsDialog({
   // Navigation functions using search params
   const openDialog = useCallback(() => {
     if (!chatId) return
-    const url = createUrlWithParams({
+
+    // Include initial filters in the opening URL
+    // This ensures filters are applied immediately without delay/flicker
+    const params: Record<string, string | undefined> = {
       dialog: 'hotels',
       messageId: id,
       hotelId: undefined,
       view: undefined,
       rateHash: undefined,
-    })
+      ...initialFilters, // Spread initial filters into URL params
+    }
+
+    const url = createUrlWithParams(params)
     router.push(url)
-  }, [chatId, id, router, createUrlWithParams])
+  }, [chatId, id, router, createUrlWithParams, initialFilters])
 
   const closeDialog = useCallback(() => {
     if (!chatId) return
+
+    // Clear all filters when closing
+    const filterKeys = getFilterKeys()
+    const filtersToClear = filterKeys.reduce(
+      (acc, key) => ({ ...acc, [key]: undefined }),
+      {} as Record<string, undefined>
+    )
+
     const url = createUrlWithParams({
       dialog: undefined,
       messageId: undefined,
       hotelId: undefined,
       view: undefined,
       rateHash: undefined,
+      ...filtersToClear, // Clear filters from URL
     })
     router.push(url)
   }, [chatId, router, createUrlWithParams])

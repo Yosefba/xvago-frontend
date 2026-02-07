@@ -37,6 +37,12 @@ export interface HotelFilters {
   maxDistanceToCenter?: string
 }
 
+export interface FilterItem {
+  key: string
+  label: string
+  subItems?: FilterItem[]
+}
+
 export interface AvailableFilters {
   kinds: { key: string; label: string }[]
   starRatings: number[]
@@ -45,7 +51,7 @@ export interface AvailableFilters {
     max: number
   }
   mealPlans: { key: string; label: string }[]
-  features: { key: string; label: string }[]
+  features: FilterItem[]
 }
 
 /** Search result pagination */
@@ -284,11 +290,12 @@ export async function getAvailableFilters(searchId: string): Promise<AvailableFi
  */
 export async function hotelsSearch(
   request: ChatSearchRequest,
-  locale?: string
+  locale?: string,
+  filters?: HotelFilters
 ): Promise<SearchResultDto> {
   const searchId = await startHotelsSearch(request, locale)
   await waitForSearchCompletion(searchId)
-  return await getSearchPage(searchId, 1, 20, undefined, locale)
+  return await getSearchPage(searchId, 1, 20, filters, locale)
 }
 
 /**

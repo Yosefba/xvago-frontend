@@ -1,14 +1,14 @@
 import { getRequestConfig } from 'next-intl/server'
 
 // Supported locales
-export const locales = ['en', 'he', 'uk', 'cs'] as const
+export const locales = ['en', 'he', 'uk', 'cs', 'ar'] as const
 export type Locale = (typeof locales)[number]
 
 // Default locale
 export const defaultLocale: Locale = 'en'
 
 // RTL languages
-export const rtlLocales: Locale[] = ['he']
+export const rtlLocales: Locale[] = ['he', 'ar']
 
 // Helper to check if a locale is RTL
 export function isRtlLocale(locale: string): boolean {

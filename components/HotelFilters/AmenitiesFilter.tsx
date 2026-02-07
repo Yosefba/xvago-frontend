@@ -5,11 +5,11 @@ import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { ChevronDown, ChevronUp } from 'lucide-react'
-import { HotelFilters } from '@/types/searchResultDto'
+import { HotelFilters, FilterItem } from '@/types/searchResultDto'
 
 interface AmenitiesFilterProps {
   filters: HotelFilters
-  availableFeatures: { key: string; label: string }[]
+  availableFeatures: FilterItem[]
   onFilterChange: (key: keyof HotelFilters, value: string) => void
 }
 

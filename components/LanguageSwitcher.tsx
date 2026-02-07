@@ -24,12 +24,19 @@ export default function LanguageSwitcher() {
   const [isPending, startTransition] = useTransition()
   const [open, setOpen] = useState(false)
 
-  const handleLocaleChange = (newLocale: 'en' | 'he') => {
+  const handleLocaleChange = (newLocale: string) => {
     startTransition(() => {
-      // The router.replace from next-intl routing handles locale switching
       router.replace(pathname, { locale: newLocale })
     })
     setOpen(false)
+  }
+
+  const localeNames: Record<string, string> = {
+    en: t('languageEnglish'),
+    he: t('languageHebrew'),
+    uk: t('languageUkrainian'),
+    cs: t('languageCzech'),
+    ar: t('languageArabic'),
   }
 
   return (
@@ -43,32 +50,23 @@ export default function LanguageSwitcher() {
           aria-label="Select language"
         >
           <Languages className="h-4 w-4" />
-          <span className="font-medium">
-            {locale === 'en' ? t('languageEnglish') : t('languageHebrew')}
-          </span>
+          <span className="font-medium">{localeNames[locale] || locale}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-44">
-        <DropdownMenuItem
-          onClick={() => handleLocaleChange('en')}
-          className="flex items-center justify-between gap-2 text-sm"
-        >
-          <span>{t('languageEnglish')}</span>
-          <Check
-            className={`text-primary h-4 w-4 ${locale === 'en' ? 'opacity-100' : 'opacity-0'}`}
-            aria-hidden={locale !== 'en'}
-          />
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          onClick={() => handleLocaleChange('he')}
-          className="flex items-center justify-between gap-2 text-sm"
-        >
-          <span>{t('languageHebrew')}</span>
-          <Check
-            className={`text-primary h-4 w-4 ${locale === 'he' ? 'opacity-100' : 'opacity-0'}`}
-            aria-hidden={locale !== 'he'}
-          />
-        </DropdownMenuItem>
+        {Object.entries(localeNames).map(([key, name]) => (
+          <DropdownMenuItem
+            key={key}
+            onClick={() => handleLocaleChange(key)}
+            className="flex items-center justify-between gap-2 text-sm"
+          >
+            <span>{name}</span>
+            <Check
+              className={`text-primary h-4 w-4 ${locale === key ? 'opacity-100' : 'opacity-0'}`}
+              aria-hidden={locale !== key}
+            />
+          </DropdownMenuItem>
+        ))}
       </DropdownMenuContent>
     </DropdownMenu>
   )

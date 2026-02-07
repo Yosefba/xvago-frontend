@@ -5,7 +5,7 @@ import { useParams, useSearchParams } from 'next/navigation'
 import { useRouter } from '@/i18n/routing'
 import { DetailedButton } from './DetailedButton'
 import { HotelList } from './HotelList'
-import { SearchResultDto } from '@/types/searchResultDto'
+import { SearchResultChatDto, SearchResultDto } from '@/types/searchResultDto'
 import { RoomOccupancyConfig } from '@/types/general'
 import { ArrowLeft, X } from 'lucide-react'
 import { useHotelsDialog } from '@/hooks/useHotelsDialog'
@@ -19,28 +19,10 @@ import { Button } from '@/components/ui/button'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { cn } from '@/lib/utils'
 
-interface SearchMetadata {
-  component: 'hotel_search_results'
-  text: string
-  check_in: string
-  check_out: string
-  destination: string
-  guests: RoomOccupancyConfig
-  numberOfNights: number
-  numberOfGuests: number
-  summary: string
-  hotel_name?: string
-  destinationPhoto?: {
-    previewURL: string
-    webformatURL: string
-    largeImageURL: string
-  }
-}
-
 interface DialogButtonProps {
   id: string
   data: SearchResultDto
-  metadata: SearchMetadata
+  metadata: SearchResultChatDto['metadata']
 }
 
 // Custom DialogContent with slide-from-right animation
