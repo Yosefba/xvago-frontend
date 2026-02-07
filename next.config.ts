@@ -46,7 +46,6 @@ const nextConfig: NextConfig = {
   },
 
   images: {
-    unoptimized: true, // ✅ Correct for Cloudflare
     remotePatterns: [
       {
         protocol: 'http',
@@ -55,6 +54,10 @@ const nextConfig: NextConfig = {
       {
         protocol: 'http',
         hostname: '192.168.10.23',
+      },
+      {
+        protocol: 'https',
+        hostname: 'pub-3756e23e43da4393b40eefcae0883911.r2.dev',
       },
     ],
   },
