@@ -4,7 +4,6 @@ import { NextIntlClientProvider } from 'next-intl'
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server'
 import { locales, getDirection, type Locale } from '@/i18n/config'
 import { notFound } from 'next/navigation'
-import CoreProviders from '../CoreProviders'
 import '../globals.css'
 
 // Latin font (English, Ukrainian)
@@ -124,7 +123,7 @@ export default async function LocaleLayout({
       </head>
       <body>
         <NextIntlClientProvider messages={messages} locale={locale}>
-          <CoreProviders>{children}</CoreProviders>
+          {children}
         </NextIntlClientProvider>
       </body>
     </html>

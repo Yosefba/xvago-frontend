@@ -59,6 +59,14 @@ const nextConfig: NextConfig = {
         protocol: 'https',
         hostname: 'pub-3756e23e43da4393b40eefcae0883911.r2.dev',
       },
+      {
+        protocol: 'https',
+        hostname: 'pixabay.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'cdn.pixabay.com',
+      },
     ],
   },
   // Remove or comment out for Cloudflare deployment
@@ -72,5 +80,7 @@ const nextConfig: NextConfig = {
 
 export default withBundleAnalyzer(withNextIntl(nextConfig))
 
-// Initialize OpenNext Cloudflare for local development bindings
-initOpenNextCloudflareForDev()
+// Initialize OpenNext Cloudflare for local development bindings (dev only)
+if (process.env.NODE_ENV === 'development') {
+  initOpenNextCloudflareForDev()
+}

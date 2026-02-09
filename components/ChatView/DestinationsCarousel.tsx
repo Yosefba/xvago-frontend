@@ -96,7 +96,6 @@ export function DestinationsCarousel({ destinations, title }: DestinationsCarous
                     fill
                     sizes="(max-width: 640px) 200px, 240px"
                     className="object-cover"
-                    unoptimized
                   />
                 ) : (
                   <div className="bg-muted h-full w-full" />

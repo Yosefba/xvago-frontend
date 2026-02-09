@@ -33,7 +33,10 @@ interface ChatListContextProps {
 
 const ChatListContext = createContext<ChatListContextProps | undefined>(undefined)
 
-export const ChatListProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+export const ChatListProvider: React.FC<{ children: ReactNode; defer?: boolean }> = ({
+  children,
+  defer = false,
+}) => {
   const params = useParams()
   const chatId = params?.chatId as string | undefined
 
@@ -91,9 +94,32 @@ export const ChatListProvider: React.FC<{ children: ReactNode }> = ({ children }
         console.error('Failed to load chats', err)
       }
     }
+    if (!defer) {
+      loadChats()
+      return
+    }
 
-    loadChats()
-  }, [user?.id])
+    let cancelled = false
+    const run = () => {
+      if (!cancelled) {
+        loadChats()
+      }
+    }
+
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(run, { timeout: 2000 })
+      return () => {
+        cancelled = true
+        window.cancelIdleCallback(id)
+      }
+    }
+
+    const timeout = window.setTimeout(run, 0)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timeout)
+    }
+  }, [user?.id, defer])
 
   const deselectChat = useCallback(() => {
     router.push('/')

@@ -1,14 +1,12 @@
 'use client'
 
 import React, { useRef, useCallback, useEffect } from 'react'
+import dynamic from 'next/dynamic'
 import { Search } from 'lucide-react'
 import { useTranslations, useLocale } from 'next-intl'
 import { useSearch } from '@/contexts/SearchContext'
-import { useHotelSearch, SearchResults } from '@/components/HotelSearchBox'
-import { DatePickerContent } from '@/components/HotelSearchBox/DatePickerContent'
-import { OccupancyPickerContent } from '@/components/HotelSearchBox/OccupancyPickerContent'
+import { useHotelSearch } from '@/components/HotelSearchBox'
 import { CompactSearchButton } from './CompactSearchButton'
-import { FullScreenSearchDialog } from './FullScreenSearchDialog'
 import { TabBar, type DropdownPositionInfo } from './TabBar'
 import { DropdownPanel } from './DropdownPanel'
 import { DestinationInput } from './DestinationInput'
@@ -22,6 +20,21 @@ import { SIZE_CONFIGS, CONTAINER_MAX_WIDTHS } from './constants'
 import type { TabId, WidgetSize } from './types'
 import type { SearchOption } from '@/types/search'
 import type { Destination } from '@/lib/api/destinations'
+
+const SearchResults = dynamic(() =>
+  import('@/components/HotelSearchBox/SearchResults').then(mod => mod.SearchResults)
+)
+const DatePickerContent = dynamic(() =>
+  import('@/components/HotelSearchBox/DatePickerContent').then(mod => mod.DatePickerContent)
+)
+const OccupancyPickerContent = dynamic(() =>
+  import('@/components/HotelSearchBox/OccupancyPickerContent').then(
+    mod => mod.OccupancyPickerContent
+  )
+)
+const FullScreenSearchDialog = dynamic(() =>
+  import('./FullScreenSearchDialog').then(mod => mod.FullScreenSearchDialog)
+)
 
 interface SearchPreviewWidgetProps {
   size?: WidgetSize

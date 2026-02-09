@@ -3,9 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useLocale } from 'next-intl'
 import { ThemeProvider as NextThemesProvider } from 'next-themes'
-import { SnackbarProvider } from 'notistack'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { AuthProvider } from '@/contexts/authContext'
 import { setAcceptLanguage } from '@/lib/api/client'
 
 /**
@@ -26,10 +24,7 @@ function LocaleSync() {
  * This component wraps the app with essential providers:
  * - React Query for server state management
  * - Next Themes for theme management
- * - Snackbar Provider for notifications
- * - Auth Provider for authentication state
- *
- * Feature-specific providers (Search, Favorites, Chat) are scoped to routes that need them.
+ * Feature-specific providers (Auth, Search, Favorites, Chat) are scoped to routes that need them.
  */
 export default function CoreProviders({ children }: { children: React.ReactNode }) {
   // Create a stable QueryClient instance per component instance
@@ -52,19 +47,8 @@ export default function CoreProviders({ children }: { children: React.ReactNode 
   return (
     <QueryClientProvider client={queryClient}>
       <NextThemesProvider attribute="class" defaultTheme="system" enableSystem>
-        <SnackbarProvider
-          maxSnack={3}
-          anchorOrigin={{
-            vertical: 'bottom',
-            horizontal: 'right',
-          }}
-          autoHideDuration={4000}
-        >
-          <AuthProvider>
-            <LocaleSync />
-            {children}
-          </AuthProvider>
-        </SnackbarProvider>
+        <LocaleSync />
+        {children}
       </NextThemesProvider>
     </QueryClientProvider>
   )

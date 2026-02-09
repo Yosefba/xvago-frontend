@@ -27,7 +27,13 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 
-export const AuthProvider = ({ children }: { children: ReactNode }) => {
+export const AuthProvider = ({
+  children,
+  defer = false,
+}: {
+  children: ReactNode
+  defer?: boolean
+}) => {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
   const [showAuthModal, setShowAuthModal] = useState(false)
@@ -51,8 +57,33 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setLoading(false)
       }
     }
-    fetchUser()
-  }, [])
+
+    if (!defer) {
+      fetchUser()
+      return
+    }
+
+    let cancelled = false
+    const run = () => {
+      if (!cancelled) {
+        fetchUser()
+      }
+    }
+
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(run, { timeout: 2000 })
+      return () => {
+        cancelled = true
+        window.cancelIdleCallback(id)
+      }
+    }
+
+    const timeout = window.setTimeout(run, 0)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timeout)
+    }
+  }, [defer])
 
   /** Logout – uses backend route that clears the HttpOnly JWT cookie */
   const logout = async () => {

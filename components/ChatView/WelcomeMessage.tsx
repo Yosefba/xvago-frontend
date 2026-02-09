@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback } from 'react'
+import dynamic from 'next/dynamic'
 import { motion } from 'framer-motion'
 import { useTranslations } from 'next-intl'
 import { usePopularDestinations } from '@/hooks/usePopularDestinations'
@@ -8,9 +9,18 @@ import { useSearch } from '@/contexts/SearchContext'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { WELCOME_CONFIG } from '@/lib/animations/welcome'
 import { DestinationsCarouselSkeleton } from './DestinationsCarouselSkeleton'
-import { PopularDestinationsCarousel } from './PopularDestinationsCarousel'
 import type { PopularDestinationsResponse, Destination } from '@/lib/api/destinations'
 import type { SearchOption } from '@/types/search'
+
+const PopularDestinationsCarousel = dynamic(
+  () =>
+    import('./PopularDestinationsCarousel').then(mod => ({
+      default: mod.PopularDestinationsCarousel,
+    })),
+  {
+    loading: () => <DestinationsCarouselSkeleton />,
+  }
+)
 
 interface WelcomeMessageProps {
   initialPopularDestinations?: PopularDestinationsResponse | null

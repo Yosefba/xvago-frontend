@@ -9,6 +9,7 @@ import React, {
   useEffect,
 } from 'react'
 import { addToFavorites, removeFromFavorites, getFavoriteIds } from '../lib/api/favorites'
+import { useAuth } from './authContext'
 
 interface FavoritesContextProps {
   favoriteIds: Set<number>
@@ -21,6 +22,7 @@ interface FavoritesContextProps {
 const FavoritesContext = createContext<FavoritesContextProps | undefined>(undefined)
 
 export const FavoritesProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const { user, loading: authLoading } = useAuth()
   const [favoriteIds, setFavoriteIds] = useState<Set<number>>(new Set())
   const [isLoading, setIsLoading] = useState(false)
 
@@ -36,10 +38,11 @@ export const FavoritesProvider: React.FC<{ children: ReactNode }> = ({ children 
     }
   }, [])
 
-  // Load favorites on mount
+  // Load favorites when authenticated (avoids 401s and extra work on home)
   useEffect(() => {
+    if (authLoading || !user) return
     refreshFavorites()
-  }, [refreshFavorites])
+  }, [authLoading, user, refreshFavorites])
 
   const isFavorite = useCallback(
     (hotelHid: number): boolean => {
