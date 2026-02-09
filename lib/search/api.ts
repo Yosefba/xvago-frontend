@@ -47,7 +47,13 @@ export async function searchDestinationHotels(
     return baseResult
   }
 
-  const filtered = await getDestinationSearchPage(baseResult.searchId, 1, 20, locale)
+  const filtered = await getDestinationSearchPage(
+    baseResult.searchId,
+    1,
+    20,
+    criteria.filters,
+    locale
+  )
   return { ...filtered, searchId: baseResult.searchId }
 }
 

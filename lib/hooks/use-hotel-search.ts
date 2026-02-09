@@ -156,7 +156,7 @@ export function useInfiniteDestinationSearch({
 
         if (existingSearchId && hasFilters) {
           // Fast path: just apply filters to existing search
-          const result = await getDestinationSearchPage(existingSearchId, 1, 20, locale)
+          const result = await getDestinationSearchPage(existingSearchId, 1, 20, filters, locale)
           return { ...result, searchId: existingSearchId }
         }
 
@@ -171,7 +171,7 @@ export function useInfiniteDestinationSearch({
         throw new Error('Missing search id for pagination')
       }
 
-      return getDestinationSearchPage(pageParam.searchId, pageParam.page, 20, locale)
+      return getDestinationSearchPage(pageParam.searchId, pageParam.page, 20, filters, locale)
     },
     getNextPageParam: lastPage => {
       // Update our ref with the latest searchId

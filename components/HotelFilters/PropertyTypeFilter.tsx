@@ -50,7 +50,7 @@ export const PropertyTypeFilter = memo(function PropertyTypeFilter({
                   : 'border-input bg-background text-muted-foreground hover:bg-accent/50 hover:text-foreground'
               )}
             >
-              {item.label}
+              {t.has(`propertyTypes.${item.key}`) ? t(`propertyTypes.${item.key}`) : item.label}
             </button>
           )
         })}

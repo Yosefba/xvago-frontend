@@ -49,7 +49,7 @@ const PoiList: React.FC<{ pois: Record<string, PoiItem[]> }> = ({ pois }) => (
   <div className="flex flex-col gap-3">
     {Object.entries(pois).map(([category, items]) => (
       <div key={category} className="space-y-1.5">
-        <p className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
+        <p className="text-muted-foreground text-xs font-semibold tracking-wide capitalize">
           {category}
         </p>
         <div className="flex flex-col gap-2">

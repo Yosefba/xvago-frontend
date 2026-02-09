@@ -260,6 +260,24 @@
       "to": "по"
     },
     "propertyType": "Тип закладу",
+    "propertyTypes": {
+      "Apart-hotel": "Апарт-готель",
+      "Apartment": "Апартаменти",
+      "BNB": "B&B",
+      "Boutique_and_Design": "Бутік та дизайн",
+      "Camping": "Кемпінг",
+      "Castle": "Замок",
+      "Cottages_and_Houses": "Котеджі та будинки",
+      "Farm": "Ферма",
+      "Glamping": "Глемпінг",
+      "Guesthouse": "Гостьовий будинок",
+      "Hostel": "Хостел",
+      "Hotel": "Готель",
+      "Mini-hotel": "Міні-готель",
+      "Resort": "Курортний готель",
+      "Sanatorium": "Санаторій",
+      "Villas_and_Bungalows": "Вілли та бунгало"
+    },
     "showAll": "Показати всі ({count})",
     "showLess": "Показати менше",
     "showResults": "Показати результати",
@@ -346,7 +364,8 @@
         "openAria": "Переглянути деталі номера та тарифи",
         "openCta": "Переглянути деталі та тарифи",
         "optionsCount": "{count} варіантів",
-        "ratesTitle": "Тарифи"
+        "ratesTitle": "Тарифи",
+        "showAllRooms": "Показати всі номери"
       },
       "error": {
         "actions": {

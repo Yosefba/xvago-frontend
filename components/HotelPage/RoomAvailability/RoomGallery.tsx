@@ -59,7 +59,7 @@ export function RoomGallery({ images, roomName, className }: RoomGalleryProps) {
               <div className="relative aspect-16/10 w-full">
                 <Image
                   // Match the working sizing used elsewhere in the app.
-                  src={toSizedUrl(src, 'x1080')}
+                  src={toSizedUrl(src, '1024x768')}
                   alt={roomName}
                   fill
                   sizes="(max-width: 768px) 100vw, 720px"

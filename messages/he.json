@@ -260,6 +260,24 @@
       "to": "עד"
     },
     "propertyType": "סוג נכס",
+    "propertyTypes": {
+      "Apart-hotel": "מלון דירות",
+      "Apartment": "דירה",
+      "BNB": "לינה וארוחת בוקר",
+      "Boutique_and_Design": "בוטיק ועיצוב",
+      "Camping": "קמפינג",
+      "Castle": "טירה",
+      "Cottages_and_Houses": "קוטג'ים ובתים",
+      "Farm": "חווה",
+      "Glamping": "גלמפינג",
+      "Guesthouse": "בית הארחה",
+      "Hostel": "אכסניה",
+      "Hotel": "מלון",
+      "Mini-hotel": "מיני-מלון",
+      "Resort": "אתר נופש",
+      "Sanatorium": "סנטוריום",
+      "Villas_and_Bungalows": "וילות ובונגלוס"
+    },
     "showAll": "הצג הכל ({count})",
     "showLess": "הצג פחות",
     "showResults": "הצג תוצאות",
@@ -346,7 +364,8 @@
         "openAria": "הצג פרטי חדר ותעריפים",
         "openCta": "צפו בפרטים ובתעריפים",
         "optionsCount": "{count} אפשרויות",
-        "ratesTitle": "תעריפים"
+        "ratesTitle": "תעריפים",
+        "showAllRooms": "הצג את כל החדרים"
       },
       "error": {
         "actions": {

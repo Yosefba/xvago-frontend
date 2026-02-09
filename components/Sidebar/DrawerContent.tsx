@@ -44,12 +44,12 @@ export const DrawerContent: React.FC = () => {
     <div className="text-foreground flex h-full w-full flex-col px-3 py-2 text-sm leading-6">
       {/* Header */}
       <div className="flex min-h-16 items-center justify-between">
-        <div className="flex items-center gap-2 px-1.5">
+        <div className="flex items-center gap-2 px-2.5">
           <Image
             src="/assets/xvago.svg"
             alt="Xvago Logo"
-            width={32}
-            height={32}
+            width={28}
+            height={28}
             className="block shrink-0"
           />
           <AnimatePresence initial={false} mode="popLayout">

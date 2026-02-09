@@ -260,6 +260,24 @@
       "to": "do"
     },
     "propertyType": "Typ ubytování",
+    "propertyTypes": {
+      "Apart-hotel": "Apart-hotel",
+      "Apartment": "Apartmán",
+      "BNB": "B&B",
+      "Boutique_and_Design": "Boutique a Design",
+      "Camping": "Kempování",
+      "Castle": "Zámek",
+      "Cottages_and_Houses": "Chaty a domy",
+      "Farm": "Farma",
+      "Glamping": "Glamping",
+      "Guesthouse": "Penzion",
+      "Hostel": "Hostel",
+      "Hotel": "Hotel",
+      "Mini-hotel": "Mini-hotel",
+      "Resort": "Resort",
+      "Sanatorium": "Sanatorium",
+      "Villas_and_Bungalows": "Vily a bungalovy"
+    },
     "showAll": "Zobrazit vše ({count})",
     "showLess": "Zobrazit méně",
     "showResults": "Zobrazit výsledky",
@@ -346,7 +364,8 @@
         "openAria": "Zobrazit podrobnosti o pokoji a cenách",
         "openCta": "Zobrazit podrobnosti a ceny",
         "optionsCount": "{count} možností",
-        "ratesTitle": "Ceny"
+        "ratesTitle": "Ceny",
+        "showAllRooms": "Zobrazit všechny pokoje"
       },
       "error": {
         "actions": {

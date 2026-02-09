@@ -259,6 +259,24 @@
       "to": "إلى"
     },
     "propertyType": "نوع العقار",
+    "propertyTypes": {
+      "Apart-hotel": "شقة فندقية",
+      "Apartment": "شقة",
+      "BNB": "B&B",
+      "Boutique_and_Design": "بوتيك وتصميم",
+      "Camping": "تخييم",
+      "Castle": "قلعة",
+      "Cottages_and_Houses": "أكواخ ومنازل",
+      "Farm": "مزرعة",
+      "Glamping": "تخييم فاخر",
+      "Guesthouse": "دار ضيافة",
+      "Hostel": "نزل شباب",
+      "Hotel": "فندق",
+      "Mini-hotel": "فندق صغير",
+      "Resort": "منتجع",
+      "Sanatorium": "مصحة",
+      "Villas_and_Bungalows": "فيلات وبنغل"
+    },
     "showAll": "عرض الكل ({count})",
     "showLess": "عرض أقل",
     "showResults": "عرض النتائج",
@@ -345,7 +363,8 @@
         "openAria": "عرض تفاصيل الغرفة والأسعار",
         "openCta": "عرض التفاصيل والأسعار",
         "optionsCount": "{count} خيارات",
-        "ratesTitle": "الأسعار"
+        "ratesTitle": "الأسعار",
+        "showAllRooms": "عرض جميع الغرف"
       },
       "error": {
         "actions": {

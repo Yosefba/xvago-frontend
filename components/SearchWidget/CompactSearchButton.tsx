@@ -24,7 +24,7 @@ export function CompactSearchButton({ onClick }: CompactSearchButtonProps) {
   return (
     <div
       onClick={onClick}
-      className="bg-card mx-1 cursor-pointer rounded-full border py-2 shadow-md transition-all duration-200 ease-in-out hover:shadow-lg active:scale-[0.98]"
+      className="bg-card mx-1 cursor-pointer rounded-full border py-2 shadow-[0_0_15px_rgba(0,0,0,0.1)] transition-all duration-200 ease-in-out hover:shadow-[0_0_20px_rgba(0,0,0,0.15)] active:scale-[0.98]"
     >
       {/* Main destination line */}
       <div className="flex items-center gap-1">

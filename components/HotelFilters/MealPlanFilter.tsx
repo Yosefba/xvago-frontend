@@ -4,11 +4,19 @@ import { memo } from 'react'
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 import { HotelFilters } from '@/types/searchResultDto'
+import { NotoEmoji } from '@/components/ui/NotoEmoji'
 
 interface MealPlanFilterProps {
   filters: HotelFilters
   availableMealPlans: { key: string; label: string }[]
   onFilterChange: (key: keyof HotelFilters, value: string) => void
+}
+
+const getMealEmoji = (key: string) => {
+  if (key.includes('breakfast')) return '☕'
+  if (key.includes('all-inclusive')) return '🥂'
+  if (key === 'nomeal') return '🛏️'
+  return '🍽️'
 }
 
 export const MealPlanFilter = memo(function MealPlanFilter({
@@ -39,18 +47,21 @@ export const MealPlanFilter = memo(function MealPlanFilter({
       <div className="flex flex-wrap gap-2">
         {availableMealPlans.map(item => {
           const isSelected = selectedMeals.includes(item.key)
+          const emoji = getMealEmoji(item.key)
+
           return (
             <button
               key={item.key}
               onClick={() => handleMealChange(item.key)}
               className={cn(
-                'focus-visible:ring-ring flex h-11 cursor-pointer items-center justify-center rounded-full border px-4 text-sm font-medium transition-all duration-200 ease-in-out outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.98]',
+                'focus-visible:ring-ring flex aspect-square h-24 w-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border p-3 text-center text-xs font-medium transition-all duration-200 ease-in-out outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.98]',
                 isSelected
-                  ? 'border-foreground/80 bg-secondary text-foreground border-2 px-[15px]'
-                  : 'border-input bg-background text-muted-foreground hover:bg-accent/50 hover:text-foreground'
+                  ? 'border-foreground/80 bg-secondary text-foreground border-2'
+                  : 'border-input bg-background text-foreground hover:bg-accent/50 hover:text-foreground'
               )}
             >
-              {item.label}
+              <NotoEmoji emoji={emoji} size={32} />
+              <span className="leading-tight">{item.label}</span>
             </button>
           )
         })}

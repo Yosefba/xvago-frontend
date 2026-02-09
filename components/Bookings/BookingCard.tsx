@@ -15,7 +15,7 @@ import {
   BedDouble,
   FileText,
   Repeat,
-  ArrowRight
+  ArrowRight,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
@@ -36,11 +36,11 @@ const variants = {
 
 function formatDateRange(checkIn: string, checkOut: string, locale: string): string {
   if (!checkIn || !checkOut) return ''
-  
+
   const options: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' }
   const start = new Date(checkIn).toLocaleDateString(locale, options)
   const end = new Date(checkOut).toLocaleDateString(locale, { ...options, year: 'numeric' })
-  
+
   return `${start} - ${end}`
 }
 
@@ -66,27 +66,27 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
   }, [booking.bookingReference, t])
 
   const handleBookAgain = () => {
-     // Navigate to hotel page if ID exists, or search page
-     if (booking.hotel.id) {
-         router.push(`/hotels/${booking.hotel.id}`)
-     } else {
-         router.push(`/?search=${encodeURIComponent(booking.hotel.name)}`)
-     }
+    // Navigate to hotel page if ID exists, or search page
+    if (booking.hotel.id) {
+      router.push(`/hotels/${booking.hotel.id}`)
+    } else {
+      router.push(`/?search=${encodeURIComponent(booking.hotel.name)}`)
+    }
   }
 
   const imageUrl = useMemo(
     () => booking.hotel.images?.[0]?.replace('{size}', 'x500') || '/placeholder.jpg',
     [booking.hotel.images]
   )
-  
+
   const dateRange = formatDateRange(booking.checkIn, booking.checkOut, locale)
 
   const cardContent = (
-    <div className="group relative overflow-hidden rounded-3xl bg-card border border-border/50 shadow-[0_4px_20px_rgba(0,0,0,0.05)] md:hover:shadow-xl md:hover:-translate-y-1 transition-all duration-300">
-      <div className={cn("flex flex-col sm:flex-row bg-card", isMobile ? "" : "h-full")}>
+    <div className="group bg-card border-border/50 relative overflow-hidden rounded-3xl border shadow-[0_4px_20px_rgba(0,0,0,0.05)] transition-all duration-300 md:hover:-translate-y-1 md:hover:shadow-xl">
+      <div className={cn('bg-card flex flex-col sm:flex-row', isMobile ? '' : 'h-full')}>
         {/* Image Section - Large Thumbnail */}
         <div className="relative shrink-0 overflow-hidden sm:w-72">
-          <div className="relative h-48 sm:h-full w-full bg-muted">
+          <div className="bg-muted relative h-48 w-full sm:h-full">
             <Image
               src={imageError ? '/placeholder.jpg' : imageUrl}
               alt={booking.hotel.name}
@@ -95,162 +95,176 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
               className="object-cover transition-transform duration-700 md:group-hover:scale-105"
               sizes="(max-width: 768px) 100vw, 300px"
               priority
+              unoptimized
             />
           </div>
           <div className="absolute top-4 left-4 z-10">
-             <StatusBadge booking={booking} />
+            <StatusBadge booking={booking} />
           </div>
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent sm:hidden" />
-          
-           {/* Mobile Title Overlay */}
-           {isMobile && (
-             <div className="absolute bottom-4 left-4 right-4 text-white">
-                <h3 className="text-xl font-bold truncate tracking-tight">{booking.hotel.name}</h3>
-                <div className="flex items-center gap-1.5 mt-1">
-                   <span className="font-mono text-xs bg-white/20 backdrop-blur-md px-1.5 py-0.5 rounded text-white/90">
-                      {booking.bookingReference}
-                   </span>
-                </div>
-             </div>
-           )}
+
+          {/* Mobile Title Overlay */}
+          {isMobile && (
+            <div className="absolute right-4 bottom-4 left-4 text-white">
+              <h3 className="truncate text-xl font-bold tracking-tight">{booking.hotel.name}</h3>
+              <div className="mt-1 flex items-center gap-1.5">
+                <span className="rounded bg-white/20 px-1.5 py-0.5 font-mono text-xs text-white/90 backdrop-blur-md">
+                  {booking.bookingReference}
+                </span>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Content Section */}
-        <div className="flex flex-1 flex-col p-5 sm:p-6 min-w-0">
-          
+        <div className="flex min-w-0 flex-1 flex-col p-5 sm:p-6">
           {/* Header (Desktop) */}
           {!isMobile && (
-            <div className="mb-4 flex justify-between items-start gap-4">
+            <div className="mb-4 flex items-start justify-between gap-4">
               <div className="min-w-0 flex-1">
-                 <h3 className="text-xl font-bold text-foreground tracking-tight md:group-hover:text-primary transition-colors truncate">
-                   {booking.hotel.name}
-                 </h3>
-                 <div className="flex items-center gap-2 mt-1.5">
-                    <div className="flex items-center gap-1.5 text-muted-foreground text-sm">
-                        <MapPin className="w-4 h-4 text-primary/70 shrink-0" />
-                        <span className="truncate max-w-[300px]">{booking.hotel.address}</span>
-                    </div>
-                    <span className="text-border mx-1">|</span>
-                    <span 
-                        className="font-mono text-xs text-muted-foreground bg-muted px-1.5 py-0.5 rounded cursor-copy hover:bg-muted/80 transition-colors" 
-                        title={t('reference.label')}
-                    >
-                        {booking.bookingReference}
-                    </span>
-                 </div>
+                <h3 className="text-foreground md:group-hover:text-primary truncate text-xl font-bold tracking-tight transition-colors">
+                  {booking.hotel.name}
+                </h3>
+                <div className="mt-1.5 flex items-center gap-2">
+                  <div className="text-muted-foreground flex items-center gap-1.5 text-sm">
+                    <MapPin className="text-primary/70 h-4 w-4 shrink-0" />
+                    <span className="max-w-[300px] truncate">{booking.hotel.address}</span>
+                  </div>
+                  <span className="text-border mx-1">|</span>
+                  <span
+                    className="text-muted-foreground bg-muted hover:bg-muted/80 cursor-copy rounded px-1.5 py-0.5 font-mono text-xs transition-colors"
+                    title={t('reference.label')}
+                  >
+                    {booking.bookingReference}
+                  </span>
+                </div>
               </div>
-              <div className="text-right shrink-0">
-                <div className="text-lg font-bold text-foreground">
+              <div className="shrink-0 text-right">
+                <div className="text-foreground text-lg font-bold">
                   {booking.totalAmount}
-                  <span className="text-sm font-medium text-muted-foreground ml-1">{booking.currency}</span>
+                  <span className="text-muted-foreground ml-1 text-sm font-medium">
+                    {booking.currency}
+                  </span>
                 </div>
               </div>
             </div>
           )}
 
           {/* Key Info Grid */}
-          <div className="grid grid-cols-2 gap-y-4 gap-x-6 py-4 border-y border-border/40 my-2">
-             {/* Dates */}
-             <div className="col-span-2 sm:col-span-1 flex items-start gap-3">
-                 <div className="p-2 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 shrink-0">
-                    <CalendarRange className="w-5 h-5" />
-                 </div>
-                 <div>
-                    <div className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-0.5">{t('dates')}</div>
-                    <div className="font-semibold text-foreground text-sm">
-                        {dateRange}
-                    </div>
-                    <div className="text-xs text-muted-foreground mt-0.5">
-                        {t('nights', { count: booking.numberOfNights })}
-                    </div>
-                 </div>
-             </div>
+          <div className="border-border/40 my-2 grid grid-cols-2 gap-x-6 gap-y-4 border-y py-4">
+            {/* Dates */}
+            <div className="col-span-2 flex items-start gap-3 sm:col-span-1">
+              <div className="shrink-0 rounded-lg bg-blue-500/10 p-2 text-blue-600 dark:text-blue-400">
+                <CalendarRange className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="text-muted-foreground mb-0.5 text-xs font-medium tracking-wider uppercase">
+                  {t('dates')}
+                </div>
+                <div className="text-foreground text-sm font-semibold">{dateRange}</div>
+                <div className="text-muted-foreground mt-0.5 text-xs">
+                  {t('nights', { count: booking.numberOfNights })}
+                </div>
+              </div>
+            </div>
 
-             {/* Guests & Room */}
-             <div className="col-span-2 sm:col-span-1 flex items-start gap-3">
-                 <div className="p-2 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 shrink-0">
-                    <BedDouble className="w-5 h-5" />
-                 </div>
-                 <div className="min-w-0">
-                    <div className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-0.5">{t('details')}</div>
-                    <div className="font-semibold text-foreground text-sm truncate" title={booking.room.name}>
-                        {booking.room.name}
-                    </div>
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
-                       <span className="flex items-center gap-1">
-                          <Users className="w-3 h-3" />
-                          {t('guests', { count: booking.numberOfGuests })}
-                       </span>
-                       {booking.room.mealPlan && (
-                           <>
-                             <span>•</span>
-                             <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400/90 font-medium truncate">
-                                <UtensilsCrossed className="w-3 h-3" />
-                                {booking.room.mealPlan}
-                             </span>
-                           </>
-                       )}
-                    </div>
-                 </div>
-             </div>
+            {/* Guests & Room */}
+            <div className="col-span-2 flex items-start gap-3 sm:col-span-1">
+              <div className="shrink-0 rounded-lg bg-purple-500/10 p-2 text-purple-600 dark:text-purple-400">
+                <BedDouble className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-muted-foreground mb-0.5 text-xs font-medium tracking-wider uppercase">
+                  {t('details')}
+                </div>
+                <div
+                  className="text-foreground truncate text-sm font-semibold"
+                  title={booking.room.name}
+                >
+                  {booking.room.name}
+                </div>
+                <div className="text-muted-foreground mt-0.5 flex items-center gap-2 text-xs">
+                  <span className="flex items-center gap-1">
+                    <Users className="h-3 w-3" />
+                    {t('guests', { count: booking.numberOfGuests })}
+                  </span>
+                  {booking.room.mealPlan && (
+                    <>
+                      <span>•</span>
+                      <span className="flex items-center gap-1 truncate font-medium text-emerald-600 dark:text-emerald-400/90">
+                        <UtensilsCrossed className="h-3 w-3" />
+                        {booking.room.mealPlan}
+                      </span>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Footer Actions */}
-          <div className="mt-auto pt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-             
-             {isMobile && (
-                 <div className="flex justify-between items-center pb-2 border-b border-border/40 sm:border-none sm:pb-0">
-                    <div className="text-sm text-muted-foreground">{t('total')}</div>
-                    <div className="text-lg font-bold text-foreground">
-                        {booking.totalAmount}
-                        <span className="text-sm font-medium text-muted-foreground ml-1">{booking.currency}</span>
-                    </div>
-                 </div>
-             )}
+          <div className="mt-auto flex flex-col items-stretch justify-between gap-3 pt-4 sm:flex-row sm:items-center">
+            {isMobile && (
+              <div className="border-border/40 flex items-center justify-between border-b pb-2 sm:border-none sm:pb-0">
+                <div className="text-muted-foreground text-sm">{t('total')}</div>
+                <div className="text-foreground text-lg font-bold">
+                  {booking.totalAmount}
+                  <span className="text-muted-foreground ml-1 text-sm font-medium">
+                    {booking.currency}
+                  </span>
+                </div>
+              </div>
+            )}
 
-             <div className="flex gap-2 justify-end sm:ml-auto w-full sm:w-auto">
-                 {/* Past Booking: Book Again */}
-                 {(booking.isPast || booking.status === 'completed' || booking.status === 'cancelled') ? (
-                    <Button 
-                        variant="default" 
-                        size="sm"
-                        onClick={handleBookAgain}
-                        className="w-full sm:w-auto gap-2 bg-primary/90 hover:bg-primary shadow-sm"
+            <div className="flex w-full justify-end gap-2 sm:ml-auto sm:w-auto">
+              {/* Past Booking: Book Again */}
+              {booking.isPast ||
+              booking.status === 'completed' ||
+              booking.status === 'cancelled' ? (
+                <Button
+                  variant="default"
+                  size="sm"
+                  onClick={handleBookAgain}
+                  className="bg-primary/90 hover:bg-primary w-full gap-2 shadow-sm sm:w-auto"
+                >
+                  <Repeat className="h-4 w-4" />
+                  {t('bookAgain')}
+                </Button>
+              ) : (
+                /* Upcoming/Current */
+                <>
+                  {booking.actions.canDownloadConfirmation && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleDownloadReceipt}
+                      disabled={downloading}
+                      className="flex-1 gap-2 sm:flex-none"
                     >
-                        <Repeat className="w-4 h-4" />
-                        {t('bookAgain')}
+                      <Download className={cn('h-4 w-4', downloading && 'animate-pulse')} />
+                      {isMobile ? t('voucher') : t('viewVoucher')}
                     </Button>
-                 ) : (
-                    /* Upcoming/Current */
-                    <>
-                       {booking.actions.canDownloadConfirmation && (
-                           <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={handleDownloadReceipt}
-                              disabled={downloading}
-                              className="flex-1 sm:flex-none gap-2"
-                           >
-                              <Download className={cn("w-4 h-4", downloading && "animate-pulse")} />
-                              {isMobile ? t('voucher') : t('viewVoucher')}
-                           </Button>
-                       )}
-                       
-                       {/* If not past/cancelled, maybe show Manage/Cancel */}
-                       {booking.actions.canCancel && (
-                           <div className="flex-1 sm:flex-none">
-                              <CancellationButton booking={booking} onSuccess={onUpdate} />
-                           </div>
-                       )}
+                  )}
 
-                       {!booking.actions.canCancel && !booking.actions.canDownloadConfirmation && (
-                           <Button variant="ghost" size="sm" className="pointer-events-none text-muted-foreground">
-                              {t('seeDetails')}
-                           </Button>
-                       )}
-                    </>
-                 )}
-             </div>
+                  {/* If not past/cancelled, maybe show Manage/Cancel */}
+                  {booking.actions.canCancel && (
+                    <div className="flex-1 sm:flex-none">
+                      <CancellationButton booking={booking} onSuccess={onUpdate} />
+                    </div>
+                  )}
+
+                  {!booking.actions.canCancel && !booking.actions.canDownloadConfirmation && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-muted-foreground pointer-events-none"
+                    >
+                      {t('seeDetails')}
+                    </Button>
+                  )}
+                </>
+              )}
+            </div>
           </div>
         </div>
       </div>

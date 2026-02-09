@@ -86,7 +86,6 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
               key={i}
               emoji="⭐"
               size={20}
-              animated={true}
               className="drop-shadow-[0px_0px_1px_rgba(0,0,0,1)]"
             />
           ))}
@@ -140,14 +139,14 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
       <div className="flex w-full flex-row items-end justify-between gap-4 md:w-auto md:flex-col md:justify-start">
         {priceFrom && !isPriceLoading && (
           <div className="flex flex-col items-start md:items-end">
-            <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+            <span className="text-muted-foreground text-xs font-medium tracking-wide capitalize">
               {t('from')}
             </span>
             <div className="-mt-1 flex items-baseline gap-1">
-              <span className="text-primary text-3xl font-bold">
+              <span className="text-foreground text-3xl font-bold">
                 {formatPrice(priceFrom, currency).symbol}
               </span>
-              <span className="text-primary text-3xl font-bold">
+              <span className="text-foreground text-3xl font-bold">
                 {formatPrice(priceFrom, currency).formattedNumber}
               </span>
             </div>

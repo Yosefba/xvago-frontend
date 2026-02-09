@@ -260,6 +260,24 @@
       "to": "to"
     },
     "propertyType": "Property Type",
+    "propertyTypes": {
+      "Apart-hotel": "Apart-hotel",
+      "Apartment": "Apartment",
+      "BNB": "B&B",
+      "Boutique_and_Design": "Boutique and Design",
+      "Camping": "Camping",
+      "Castle": "Castle",
+      "Cottages_and_Houses": "Cottages and Houses",
+      "Farm": "Farm",
+      "Glamping": "Glamping",
+      "Guesthouse": "Guesthouse",
+      "Hostel": "Hostel",
+      "Hotel": "Hotel",
+      "Mini-hotel": "Mini-hotel",
+      "Resort": "Resort",
+      "Sanatorium": "Sanatorium",
+      "Villas_and_Bungalows": "Villas and Bungalows"
+    },
     "showAll": "Show All ({count})",
     "showLess": "Show Less",
     "showResults": "Show Results",
@@ -346,7 +364,8 @@
         "openAria": "View room details and rates",
         "openCta": "View details & rates",
         "optionsCount": "{count} options",
-        "ratesTitle": "Rates"
+        "ratesTitle": "Rates",
+        "showAllRooms": "Show all rooms"
       },
       "error": {
         "actions": {

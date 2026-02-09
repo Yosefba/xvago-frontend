@@ -47,12 +47,12 @@ export function DesktopSidebarContent() {
       <SidebarHeader className="gap-0 px-1 pt-3 group-data-[collapsible=icon]:px-1">
         <div className="relative flex h-10 items-center justify-between overflow-hidden">
           {/* Logo - using shadcn pattern */}
-          <div className="flex h-10 items-center gap-2 px-1.5 group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:px-1.5">
+          <div className="flex h-10 items-center gap-2 px-2 group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:px-2">
             <Image
               src="/assets/xvago.svg"
               alt="Xvago Logo"
-              width={32}
-              height={32}
+              width={28}
+              height={28}
               className="block shrink-0"
             />
             <AnimatePresence initial={false} mode="popLayout">

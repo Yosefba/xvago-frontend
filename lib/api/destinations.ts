@@ -1,7 +1,7 @@
 // lib/api/destinations.ts
 import { http } from './client'
 import type { RoomOccupancyConfig } from '@/types/general'
-import type { SearchResultDto, SearchStatus } from './hotels'
+import type { HotelFilters, SearchResultDto, SearchStatus } from './hotels'
 
 // ============== TYPES ==============
 
@@ -112,11 +112,12 @@ export async function getDestinationSearchPage(
   searchId: string,
   page: number = 1,
   pageSize: number = 20,
+  filters?: HotelFilters,
   locale?: string
 ): Promise<SearchResultDto> {
   const { data } = await http.post<SearchResultDto>(
     '/hotels/chat-search/results',
-    { searchId, page, pageSize },
+    { searchId, page, pageSize, filters },
     locale ? { headers: { 'Accept-Language': locale } } : undefined
   )
   return data
@@ -132,5 +133,5 @@ export async function destinationSearch(
 ): Promise<SearchResultDto> {
   const searchId = await startDestinationSearch(request, locale)
   await waitForDestinationSearchCompletion(searchId)
-  return await getDestinationSearchPage(searchId, 1, 20, locale)
+  return await getDestinationSearchPage(searchId, 1, 20, undefined, locale)
 }

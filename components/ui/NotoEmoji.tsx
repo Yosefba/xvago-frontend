@@ -18,20 +18,20 @@ interface NotoEmojiProps {
   size?: number
   animated?: boolean
   loop?: boolean
-  hover?: boolean
 }
 
-export function NotoEmoji({
+// Global cache for Lottie JSON data to prevent re-fetching
+const lottieCache = new Map<string, Record<string, unknown>>()
+
+export const NotoEmoji = React.memo(function NotoEmoji({
   emoji,
   className,
   size = 24,
-  animated = true,
+  animated = false,
   loop = true,
-  hover = false,
 }: NotoEmojiProps) {
   const [animationData, setAnimationData] = useState<Record<string, unknown> | null>(null)
   const [error, setError] = useState(false)
-  const [isHovered, setIsHovered] = useState(false)
 
   const codePoint = useMemo(() => toCodePoint(emoji), [emoji])
 
@@ -39,12 +39,23 @@ export function NotoEmoji({
   const lottieUrl = `${NOTO_EMOJI_CDN_BASE}/${codePoint}/lottie.json`
   const staticUrl = `${NOTO_EMOJI_CDN_BASE}/${codePoint}/512.webp`
 
+  // Load Lottie data if animated
   useEffect(() => {
     if (animated && !animationData && !error) {
+      // Check cache first
+      if (lottieCache.has(lottieUrl)) {
+        setAnimationData(lottieCache.get(lottieUrl)!)
+        return
+      }
+
       fetch(lottieUrl)
         .then(async res => {
           if (!res.ok) throw new Error('Failed to load emoji')
           const data = await res.json()
+
+          // Cache the data
+          lottieCache.set(lottieUrl, data)
+
           setAnimationData(data)
         })
         .catch(() => setError(true))
@@ -60,9 +71,32 @@ export function NotoEmoji({
     )
   }
 
-  // Static Image Mode
-  if (!animated) {
+  // Determine if we should show the Lottie animation
+  const showLottie = animationData && animated
+
+  if (showLottie) {
     return (
+      <div
+        className={cn('inline-flex items-center justify-center', className)}
+        style={{ width: size, height: size }}
+      >
+        <Lottie
+          animationData={animationData}
+          loop={loop}
+          autoplay={true}
+          style={{ width: '100%', height: '100%' }}
+        />
+      </div>
+    )
+  }
+
+  // Static Image Mode (Default)
+  // Also behaves as the "loading" state for Lottie if it's not ready yet
+  return (
+    <div
+      className={cn('inline-flex items-center justify-center', className)}
+      style={{ width: size, height: size }}
+    >
       <Image
         src={staticUrl}
         alt={emoji}
@@ -72,38 +106,6 @@ export function NotoEmoji({
         onError={() => setError(true)}
         unoptimized
       />
-    )
-  }
-
-  // Loading State for Animation
-  if (!animationData) {
-    return (
-      <Image
-        src={staticUrl} // Show static while loading Lottie
-        alt={emoji}
-        width={size}
-        height={size}
-        className={cn('inline-block object-contain opacity-50', className)}
-        onError={() => setError(true)}
-        unoptimized
-      />
-    )
-  }
-
-  // Lottie Animation Mode
-  return (
-    <div
-      className={cn('inline-flex items-center justify-center', className)}
-      style={{ width: size, height: size }}
-      onMouseEnter={() => hover && setIsHovered(true)}
-      onMouseLeave={() => hover && setIsHovered(false)}
-    >
-      <Lottie
-        animationData={animationData}
-        loop={hover ? isHovered : loop}
-        autoplay={hover ? isHovered : true}
-        style={{ width: '100%', height: '100%' }}
-      />
     </div>
   )
-}
+})

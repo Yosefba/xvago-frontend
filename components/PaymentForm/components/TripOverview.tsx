@@ -131,7 +131,7 @@ export const TripOverview: React.FC<TripOverviewProps> = ({
                   aria-label={`${hotelInfo.hotel.starRating} stars`}
                 >
                   {Array.from({ length: Math.round(hotelInfo.hotel.starRating) }).map((_, i) => (
-                    <NotoEmoji key={i} emoji="⭐" size={14} animated={true} />
+                    <NotoEmoji key={i} emoji="⭐" size={14} />
                   ))}
                 </div>
                 <span className="text-muted-foreground line-clamp-1 text-xs">

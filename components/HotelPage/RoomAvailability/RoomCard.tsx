@@ -98,7 +98,7 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
                   <Image
                     src={
                       primaryImage.includes('{size}')
-                        ? primaryImage.replace('{size}', 'x1080')
+                        ? primaryImage.replace('{size}', '1024x768')
                         : primaryImage
                     }
                     alt={roomName}

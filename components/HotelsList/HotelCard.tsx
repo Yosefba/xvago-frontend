@@ -1,9 +1,10 @@
 'use client'
 
 import { memo } from 'react'
+import { useTranslations } from 'next-intl'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Wifi, Car, Utensils, Accessibility } from 'lucide-react'
+import { Utensils } from 'lucide-react'
 import { HotelDto } from '@/lib/api/hotels'
 import HotelImageGallery from './HotelImageGallery'
 import { useFavorites } from '@/contexts/FavoritesContext'
@@ -16,25 +17,11 @@ interface HotelCardProps {
 
 export const HotelCard = memo(
   function HotelCard({ hotel, onClick }: HotelCardProps) {
+    const t = useTranslations('hotel.rooms')
     const { isFavorite, toggleFavorite } = useFavorites()
 
     const handleToggleFavorite = async () => {
       await toggleFavorite(hotel.hid)
-    }
-
-    const getAmenityIcon = (amenity: string) => {
-      switch (amenity) {
-        case 'wifi':
-          return <Wifi size={16} />
-        case 'parking':
-          return <Car size={16} />
-        case 'restaurant':
-          return <Utensils size={16} />
-        case 'accessible':
-          return <Accessibility size={16} />
-        default:
-          return null
-      }
     }
 
     return (
@@ -92,13 +79,13 @@ export const HotelCard = memo(
             </div>
 
             {/* Amenities/Features */}
-            <div className="mb-3 flex flex-wrap gap-1.5">
-              {hotel.features.map((feature, index) => (
+            <div className="mb-3 flex flex-wrap gap-1">
+              {hotel.features.slice(0, 5).map((feature, index) => (
                 <div
                   key={index}
-                  className="flex items-center gap-0.5 rounded-lg bg-sky-50 px-2.5 py-1.5 text-sky-600 transition-all duration-200 hover:-translate-y-px hover:bg-sky-100 dark:bg-sky-950/30 dark:text-sky-400 dark:hover:bg-sky-950/50"
+                  className="bg-secondary/40 border-border/50 text-muted-foreground hover:bg-secondary/60 flex items-center rounded-full border px-2 py-0.5 text-[11px] font-bold tracking-tight whitespace-nowrap backdrop-blur-xs transition-colors dark:border-white/10 dark:bg-white/5 dark:text-white/50 dark:hover:bg-white/10"
                 >
-                  {getAmenityIcon(feature)}
+                  {feature}
                 </div>
               ))}
             </div>
@@ -122,7 +109,7 @@ export const HotelCard = memo(
               )}
               {hotel.freeCancellation && (
                 <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
-                  ✓ Free Cancellation
+                  ✓ {t('rate.freeCancellation')}
                 </p>
               )}
             </div>
@@ -141,7 +128,7 @@ export const HotelCard = memo(
                 onClick={() => onClick(hotel.hid)}
                 className="w-auto rounded-2xl px-5 py-5 text-sm font-semibold transition-all duration-200 sm:w-full sm:px-6 sm:text-base"
               >
-                Show all rooms
+                {t('card.showAllRooms')}
               </Button>
             </div>
           </div>
