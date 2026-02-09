@@ -20,9 +20,15 @@ interface EmailStepProps {
   onSubmit: (email: string) => Promise<void>
   onGoogleSuccess: (credentialResponse: { credential?: string }) => Promise<void>
   onGoogleError: () => void
+  enableGoogleAuth?: boolean
 }
 
-export function EmailStep({ onSubmit, onGoogleSuccess, onGoogleError }: EmailStepProps) {
+export function EmailStep({
+  onSubmit,
+  onGoogleSuccess,
+  onGoogleError,
+  enableGoogleAuth = true,
+}: EmailStepProps) {
   const t = useTranslations('auth.otp')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const { resolvedTheme } = useTheme()
@@ -84,26 +90,30 @@ export function EmailStep({ onSubmit, onGoogleSuccess, onGoogleError }: EmailSte
       {/* Terms Notice */}
       <p className="text-muted-foreground text-center text-xs">{t('termsNotice')}</p>
 
-      {/* Divider */}
-      <div className="flex items-center gap-3">
-        <Separator className="flex-1" />
-        <span className="text-muted-foreground text-xs font-medium tracking-[0.08em] uppercase">
-          {t('orDivider')}
-        </span>
-        <Separator className="flex-1" />
-      </div>
+      {enableGoogleAuth && (
+        <>
+          {/* Divider */}
+          <div className="flex items-center gap-3">
+            <Separator className="flex-1" />
+            <span className="text-muted-foreground text-xs font-medium tracking-[0.08em] uppercase">
+              {t('orDivider')}
+            </span>
+            <Separator className="flex-1" />
+          </div>
 
-      {/* Google OAuth */}
-      <div className="flex justify-center">
-        <GoogleLogin
-          onSuccess={onGoogleSuccess}
-          onError={onGoogleError}
-          shape="rectangular"
-          size="large"
-          width="100%"
-          theme={resolvedTheme === 'dark' ? 'filled_black' : 'outline'}
-        />
-      </div>
+          {/* Google OAuth */}
+          <div className="flex justify-center">
+            <GoogleLogin
+              onSuccess={onGoogleSuccess}
+              onError={onGoogleError}
+              shape="rectangular"
+              size="large"
+              width="100%"
+              theme={resolvedTheme === 'dark' ? 'filled_black' : 'outline'}
+            />
+          </div>
+        </>
+      )}
     </form>
   )
 }

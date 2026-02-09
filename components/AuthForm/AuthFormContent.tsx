@@ -1,16 +1,13 @@
 'use client'
 
+import { useState } from 'react'
+
 import { useSnackbar } from 'notistack'
-import { AnimatePresence, m } from 'framer-motion'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 
 import { sendOTP, verifyOTP, completeSignup, loginWithGoogle } from '@/lib/api/auth'
 import { useAuth } from '@/contexts/authContext'
-import { parseAxiosError } from '@/utils/errorHandler'
-import { useReducedMotion } from '@/hooks/use-reduced-motion'
-import { AUTH_FORM_CONFIG, slideVariants } from '@/lib/animations/authForm'
-
-import { useAuthFormState } from './hooks/useAuthFormState'
+import { parseApiError } from '@/utils/errorHandler'
 import { EmailStep } from './steps/EmailStep'
 import { CodeStep } from './steps/CodeStep'
 import { NameStep } from './steps/NameStep'
@@ -18,33 +15,22 @@ import type { GooglePayload } from './types'
 
 interface AuthFormContentProps {
   onSuccess?: () => void
+  enableGoogleAuth?: boolean
 }
 
-export function AuthFormContent({ onSuccess }: AuthFormContentProps) {
-  const {
-    step,
-    email,
-    attemptsLeft,
-    direction,
-    goToCode,
-    goToName,
-    goBack,
-    setAttemptsLeft,
-    reset,
-  } = useAuthFormState()
+type AuthStep = 'email' | 'code' | 'name'
 
-  const locale = useLocale()
+const DEFAULT_AUTH_ERROR = 'Something went wrong. Please try again.'
+
+export function AuthFormContent({ onSuccess, enableGoogleAuth = true }: AuthFormContentProps) {
+  const [step, setStep] = useState<AuthStep>('email')
+  const [email, setEmail] = useState('')
+  const [attemptsLeft, setAttemptsLeft] = useState(3)
   const { setUser } = useAuth()
   const { enqueueSnackbar } = useSnackbar()
   const t = useTranslations('auth.otp')
-  const prefersReducedMotion = useReducedMotion()
-
-  // RTL-aware direction for slide animation
-  const isRTL = locale === 'he'
-  const animationDirection = isRTL ? -direction : direction
 
   const handleSuccess = () => {
-    reset()
     onSuccess?.()
   }
 
@@ -52,10 +38,12 @@ export function AuthFormContent({ onSuccess }: AuthFormContentProps) {
   const handleSendOTP = async (emailInput: string) => {
     try {
       await sendOTP(emailInput)
-      goToCode(emailInput)
+      setEmail(emailInput)
+      setAttemptsLeft(3)
+      setStep('code')
       enqueueSnackbar(t('codeSent'), { variant: 'success' })
     } catch (err) {
-      const { message } = parseAxiosError(err)
+      const { message } = parseApiError(err)
       enqueueSnackbar(message, { variant: 'error' })
       throw err
     }
@@ -63,11 +51,16 @@ export function AuthFormContent({ onSuccess }: AuthFormContentProps) {
 
   /** Step 2: Verify OTP */
   const handleVerifyOTP = async (code: string) => {
+    if (!email) {
+      enqueueSnackbar(DEFAULT_AUTH_ERROR, { variant: 'error' })
+      return
+    }
+
     try {
       const result = await verifyOTP(email, code)
 
       if (result.isNewUser) {
-        goToName()
+        setStep('name')
       } else {
         if (result.user) {
           setUser(result.user)
@@ -75,23 +68,12 @@ export function AuthFormContent({ onSuccess }: AuthFormContentProps) {
         handleSuccess()
       }
     } catch (err: unknown) {
-      const { message } = parseAxiosError(err)
+      const { message, attemptsLeft: nextAttemptsLeft } = parseApiError(err)
 
-      // Handle rate limiting or attempt tracking
-      if (
-        err &&
-        typeof err === 'object' &&
-        'response' in err &&
-        err.response &&
-        typeof err.response === 'object' &&
-        'data' in err.response &&
-        err.response.data &&
-        typeof err.response.data === 'object' &&
-        'attemptsLeft' in err.response.data
-      ) {
-        setAttemptsLeft(err.response.data.attemptsLeft as number)
+      if (typeof nextAttemptsLeft === 'number') {
+        setAttemptsLeft(nextAttemptsLeft)
       } else {
-        setAttemptsLeft(Math.max(0, attemptsLeft - 1))
+        setAttemptsLeft(prev => Math.max(0, prev - 1))
       }
 
       enqueueSnackbar(message, { variant: 'error' })
@@ -107,7 +89,7 @@ export function AuthFormContent({ onSuccess }: AuthFormContentProps) {
       enqueueSnackbar(t('accountCreated'), { variant: 'success' })
       handleSuccess()
     } catch (err) {
-      const { message } = parseAxiosError(err)
+      const { message } = parseApiError(err)
       enqueueSnackbar(message, { variant: 'error' })
       throw err
     }
@@ -115,12 +97,17 @@ export function AuthFormContent({ onSuccess }: AuthFormContentProps) {
 
   /** Resend OTP */
   const handleResendOTP = async () => {
+    if (!email) {
+      enqueueSnackbar(DEFAULT_AUTH_ERROR, { variant: 'error' })
+      return
+    }
+
     try {
       await sendOTP(email)
       setAttemptsLeft(3)
       enqueueSnackbar(t('newCodeSent'), { variant: 'success' })
     } catch (err) {
-      const { message } = parseAxiosError(err)
+      const { message } = parseApiError(err)
       enqueueSnackbar(message, { variant: 'error' })
       throw err
     }
@@ -140,7 +127,7 @@ export function AuthFormContent({ onSuccess }: AuthFormContentProps) {
       setUser(resp.user)
       handleSuccess()
     } catch (err) {
-      const { message } = parseAxiosError(err)
+      const { message } = parseApiError(err)
       enqueueSnackbar(message, { variant: 'error' })
     }
   }
@@ -149,41 +136,31 @@ export function AuthFormContent({ onSuccess }: AuthFormContentProps) {
     enqueueSnackbar(t('googleFailed'), { variant: 'error' })
   }
 
-  const transition = prefersReducedMotion ? AUTH_FORM_CONFIG.REDUCED_MOTION : AUTH_FORM_CONFIG.SLIDE
-
   return (
-    <div className="relative w-full overflow-hidden px-1">
-      <AnimatePresence mode="wait" custom={animationDirection} initial={false}>
-        <m.div
-          key={step}
-          custom={animationDirection}
-          variants={slideVariants}
-          initial="enter"
-          animate="center"
-          exit="exit"
-          transition={transition}
-        >
-          {step === 'email' && (
-            <EmailStep
-              onSubmit={handleSendOTP}
-              onGoogleSuccess={handleGoogleSuccess}
-              onGoogleError={handleGoogleError}
-            />
-          )}
+    <div className="w-full px-1">
+      {step === 'email' && (
+        <EmailStep
+          enableGoogleAuth={enableGoogleAuth}
+          onSubmit={handleSendOTP}
+          onGoogleSuccess={handleGoogleSuccess}
+          onGoogleError={handleGoogleError}
+        />
+      )}
 
-          {step === 'code' && (
-            <CodeStep
-              email={email}
-              onSubmit={handleVerifyOTP}
-              onResend={handleResendOTP}
-              onBack={goBack}
-              attemptsLeft={attemptsLeft}
-            />
-          )}
+      {step === 'code' && (
+        <CodeStep
+          email={email}
+          onSubmit={handleVerifyOTP}
+          onResend={handleResendOTP}
+          onBack={() => {
+            setStep('email')
+            setAttemptsLeft(3)
+          }}
+          attemptsLeft={attemptsLeft}
+        />
+      )}
 
-          {step === 'name' && <NameStep email={email} onSubmit={handleCompleteSignup} />}
-        </m.div>
-      </AnimatePresence>
+      {step === 'name' && <NameStep email={email} onSubmit={handleCompleteSignup} />}
     </div>
   )
 }

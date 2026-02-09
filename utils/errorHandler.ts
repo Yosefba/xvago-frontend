@@ -1,28 +1,78 @@
 // utils/errorHandler.ts
 import { AxiosError } from 'axios'
+import { HttpError } from '@/lib/api/client'
+
+type ParsedError = {
+  message: string
+  status?: number
+  attemptsLeft?: number
+  fieldErrors?: Record<string, string>
+}
+
+const DEFAULT_ERROR_MESSAGE = 'Something went wrong'
+
+function readMessage(data: unknown, fallback: string): string {
+  if (data && typeof data === 'object') {
+    if ('message' in data && typeof data.message === 'string' && data.message.trim()) {
+      return data.message
+    }
+    if ('error' in data && typeof data.error === 'string' && data.error.trim()) {
+      return data.error
+    }
+  }
+  return fallback
+}
+
+function readFieldErrors(data: unknown): Record<string, string> | undefined {
+  if (!data || typeof data !== 'object' || !('errors' in data) || !data.errors) {
+    return undefined
+  }
+  return data.errors as Record<string, string>
+}
+
+function readAttemptsLeft(data: unknown): number | undefined {
+  if (!data || typeof data !== 'object' || !('attemptsLeft' in data)) {
+    return undefined
+  }
+  const value = data.attemptsLeft
+  return typeof value === 'number' ? value : undefined
+}
 
 /**
- * Extract a user‑friendly error message from an AxiosError.
- * It knows about:
- *   - `error.response.data.message` (generic backend message)
- *   - `error.response.data.errors` (field‑level map)
- *   - Network errors / timeouts
+ * Extract a user-friendly error message from either:
+ * - fetch client `HttpError` (`status`, `data`)
+ * - legacy Axios errors (`response.data`)
+ * - unknown thrown values.
  */
-export const parseAxiosError = (
-  error: unknown
-): { message: string; fieldErrors?: Record<string, string> } => {
-  if (error instanceof AxiosError) {
-    // Backend sent a validation map { errors: { email: "...", password: "…" } }
-    const fieldErrors = (error.response?.data as any)?.errors as Record<string, string> | undefined
-    const message = (error.response?.data as any)?.message ?? 'Something went wrong'
-
-    if (fieldErrors) {
-      return { message, fieldErrors }
+export const parseApiError = (error: unknown): ParsedError => {
+  if (error instanceof HttpError) {
+    const fieldErrors = readFieldErrors(error.data)
+    return {
+      message: readMessage(error.data, error.message || DEFAULT_ERROR_MESSAGE),
+      status: error.status,
+      attemptsLeft: readAttemptsLeft(error.data),
+      ...(fieldErrors ? { fieldErrors } : {}),
     }
-
-    return { message }
   }
 
-  // Not an AxiosError – maybe a thrown literal or something else.
-  return { message: (error as any)?.message ?? 'Unexpected error' }
+  if (error instanceof AxiosError) {
+    const responseData = error.response?.data
+    const fieldErrors = readFieldErrors(responseData)
+
+    return {
+      message: readMessage(responseData, error.message || DEFAULT_ERROR_MESSAGE),
+      status: error.response?.status,
+      attemptsLeft: readAttemptsLeft(responseData),
+      ...(fieldErrors ? { fieldErrors } : {}),
+    }
+  }
+
+  if (error instanceof Error) {
+    return { message: error.message || DEFAULT_ERROR_MESSAGE }
+  }
+
+  return { message: DEFAULT_ERROR_MESSAGE }
 }
+
+// Backward-compatible export for existing imports.
+export const parseAxiosError = parseApiError
