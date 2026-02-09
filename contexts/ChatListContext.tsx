@@ -114,10 +114,10 @@ export const ChatListProvider: React.FC<{ children: ReactNode; defer?: boolean }
       }
     }
 
-    const timeout = window.setTimeout(run, 0)
+    const timeout = setTimeout(run, 0)
     return () => {
       cancelled = true
-      window.clearTimeout(timeout)
+      clearTimeout(timeout)
     }
   }, [user?.id, defer])
 

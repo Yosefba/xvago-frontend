@@ -78,10 +78,10 @@ export const AuthProvider = ({
       }
     }
 
-    const timeout = window.setTimeout(run, 0)
+    const timeout = setTimeout(run, 0)
     return () => {
       cancelled = true
-      window.clearTimeout(timeout)
+      clearTimeout(timeout)
     }
   }, [defer])
 
