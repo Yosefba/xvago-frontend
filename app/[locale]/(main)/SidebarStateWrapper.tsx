@@ -1,13 +1,20 @@
 'use client'
 
 import React from 'react'
+import dynamic from 'next/dynamic'
 import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar'
-import { AppSidebar } from '@/components/Sidebar/AppSidebar'
 import { TopBar } from '@/components/Sidebar/TopBar'
-import { MobileSidebarDrawer } from '@/components/Sidebar/MobileSidebarDrawer'
 import MainLayoutProviders from './MainLayoutProviders'
 import AuthModalContainer from '@/components/AuthForm/AuthModalContainer'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
+
+// Lazy load sidebar components
+const AppSidebar = dynamic(() =>
+  import('@/components/Sidebar/AppSidebar').then(mod => mod.AppSidebar)
+)
+const MobileSidebarDrawer = dynamic(() =>
+  import('@/components/Sidebar/MobileSidebarDrawer').then(mod => mod.MobileSidebarDrawer)
+)
 
 interface SidebarStateWrapperProps {
   children: React.ReactNode

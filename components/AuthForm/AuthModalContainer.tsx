@@ -1,15 +1,22 @@
 'use client'
 
 import { useRouter } from '@/i18n/routing'
-import { GoogleOAuthProvider } from '@react-oauth/google'
+import dynamic from 'next/dynamic'
 
 import { useAuth } from '@/contexts/authContext'
 
 import { AuthModal } from './AuthModal'
-import { AuthFormContent } from './AuthFormContent'
 import { useAuthFormState } from './hooks/useAuthFormState'
 
 const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || ''
+
+// Lazy load heavy components
+const GoogleOAuthProvider = dynamic(
+  () => import('@react-oauth/google').then(mod => mod.GoogleOAuthProvider),
+  { ssr: false }
+)
+
+const AuthFormContent = dynamic(() => import('./AuthFormContent').then(mod => mod.AuthFormContent))
 
 /**
  * Container component that renders the AuthModal based on auth context state.
@@ -39,11 +46,13 @@ export function AuthModalContainer() {
   }
 
   return (
-    <GoogleOAuthProvider clientId={googleClientId}>
-      <AuthModal open={showAuthModal} onOpenChange={handleOpenChange}>
-        <AuthFormContent onSuccess={handleSuccess} />
-      </AuthModal>
-    </GoogleOAuthProvider>
+    <AuthModal open={showAuthModal} onOpenChange={handleOpenChange}>
+      {showAuthModal && (
+        <GoogleOAuthProvider clientId={googleClientId}>
+          <AuthFormContent onSuccess={handleSuccess} />
+        </GoogleOAuthProvider>
+      )}
+    </AuthModal>
   )
 }
 

@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import { PanelLeftClose } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useAuth } from '@/contexts/authContext'
@@ -57,7 +57,7 @@ export function DesktopSidebarContent() {
             />
             <AnimatePresence initial={false} mode="popLayout">
               {!isCollapsed && (
-                <motion.span
+                <m.span
                   key="logo-text"
                   initial={{ opacity: 0, filter: 'blur(4px)' }}
                   animate={{ opacity: 1, filter: 'blur(0px)' }}
@@ -66,7 +66,7 @@ export function DesktopSidebarContent() {
                   className="inline-flex text-lg leading-6 font-semibold whitespace-nowrap"
                 >
                   Xvago
-                </motion.span>
+                </m.span>
               )}
             </AnimatePresence>
           </div>
@@ -74,7 +74,7 @@ export function DesktopSidebarContent() {
           {/* Collapse button - only visible when expanded */}
           <AnimatePresence initial={false} mode="popLayout">
             {!isCollapsed && (
-              <motion.div
+              <m.div
                 key="collapse-button"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -88,7 +88,7 @@ export function DesktopSidebarContent() {
                 >
                   <PanelLeftClose />
                 </SidebarMenuButton>
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
         </div>

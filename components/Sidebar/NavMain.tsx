@@ -2,7 +2,7 @@
 
 import { PanelLeft } from 'lucide-react'
 import { TbMessageCirclePlus } from 'react-icons/tb'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/routing'
 import { SIDEBAR_CONFIG } from '@/lib/animations/sidebar'
@@ -40,7 +40,7 @@ export function NavMain({ isCollapsed, user, onNewChat, onToggleSidebar }: NavMa
           {/* Expand button - only when collapsed, as first menu item */}
           <AnimatePresence initial={false}>
             {isCollapsed ? (
-              <motion.li
+              <m.li
                 key="expand-button"
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
@@ -55,7 +55,7 @@ export function NavMain({ isCollapsed, user, onNewChat, onToggleSidebar }: NavMa
                 >
                   <PanelLeft />
                 </SidebarMenuButton>
-              </motion.li>
+              </m.li>
             ) : null}
           </AnimatePresence>
 
@@ -70,7 +70,7 @@ export function NavMain({ isCollapsed, user, onNewChat, onToggleSidebar }: NavMa
               <TbMessageCirclePlus />
               <AnimatePresence initial={false} mode="popLayout">
                 {!isCollapsed && (
-                  <motion.span
+                  <m.span
                     key="new-chat-label"
                     variants={textVariants}
                     initial="collapsed"
@@ -80,7 +80,7 @@ export function NavMain({ isCollapsed, user, onNewChat, onToggleSidebar }: NavMa
                     className="inline-flex"
                   >
                     {t('chatList.newChat')}
-                  </motion.span>
+                  </m.span>
                 )}
               </AnimatePresence>
             </SidebarMenuButton>
@@ -93,7 +93,7 @@ export function NavMain({ isCollapsed, user, onNewChat, onToggleSidebar }: NavMa
                   <item.icon />
                   <AnimatePresence initial={false} mode="popLayout">
                     {!isCollapsed && (
-                      <motion.span
+                      <m.span
                         key={`${item.href}-label`}
                         variants={textVariants}
                         initial="collapsed"
@@ -103,7 +103,7 @@ export function NavMain({ isCollapsed, user, onNewChat, onToggleSidebar }: NavMa
                         className="inline-flex"
                       >
                         {t(item.title)}
-                      </motion.span>
+                      </m.span>
                     )}
                   </AnimatePresence>
                 </Link>

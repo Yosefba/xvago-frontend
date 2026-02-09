@@ -1,7 +1,7 @@
 'use client'
 
 import { useSnackbar } from 'notistack'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import { useLocale, useTranslations } from 'next-intl'
 
 import { sendOTP, verifyOTP, completeSignup, loginWithGoogle } from '@/lib/api/auth'
@@ -154,7 +154,7 @@ export function AuthFormContent({ onSuccess }: AuthFormContentProps) {
   return (
     <div className="relative w-full overflow-hidden px-1">
       <AnimatePresence mode="wait" custom={animationDirection} initial={false}>
-        <motion.div
+        <m.div
           key={step}
           custom={animationDirection}
           variants={slideVariants}
@@ -182,7 +182,7 @@ export function AuthFormContent({ onSuccess }: AuthFormContentProps) {
           )}
 
           {step === 'name' && <NameStep email={email} onSubmit={handleCompleteSignup} />}
-        </motion.div>
+        </m.div>
       </AnimatePresence>
     </div>
   )

@@ -4,7 +4,7 @@ import * as React from 'react'
 import { Slot } from '@radix-ui/react-slot'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { PanelLeft } from 'lucide-react'
-import { motion } from 'framer-motion'
+import { m, LazyMotion, domAnimation } from 'framer-motion'
 
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
@@ -133,29 +133,31 @@ const SidebarProvider = React.forwardRef<
     return (
       <SidebarContext.Provider value={contextValue}>
         <TooltipProvider delayDuration={0}>
-          <motion.div
-            initial={false}
-            animate={{
-              gridTemplateColumns,
-            }}
-            style={
-              {
-                '--sidebar-width': SIDEBAR_WIDTH,
-                '--sidebar-width-icon': SIDEBAR_WIDTH_ICON,
-                ...style,
-              } as React.CSSProperties
-            }
-            className={cn(
-              'group/sidebar-wrapper has-[[data-variant=inset]]:bg-sidebar grid min-h-svh w-full',
-              className
-            )}
-            transition={
-              prefersReducedMotion ? SIDEBAR_CONFIG.REDUCED_MOTION : SIDEBAR_CONFIG.SPRING
-            }
-            ref={ref}
-          >
-            {children}
-          </motion.div>
+          <LazyMotion features={domAnimation}>
+            <m.div
+              initial={false}
+              animate={{
+                gridTemplateColumns,
+              }}
+              style={
+                {
+                  '--sidebar-width': SIDEBAR_WIDTH,
+                  '--sidebar-width-icon': SIDEBAR_WIDTH_ICON,
+                  ...style,
+                } as React.CSSProperties
+              }
+              className={cn(
+                'group/sidebar-wrapper has-[[data-variant=inset]]:bg-sidebar grid min-h-svh w-full',
+                className
+              )}
+              transition={
+                prefersReducedMotion ? SIDEBAR_CONFIG.REDUCED_MOTION : SIDEBAR_CONFIG.SPRING
+              }
+              ref={ref}
+            >
+              {children}
+            </m.div>
+          </LazyMotion>
         </TooltipProvider>
       </SidebarContext.Provider>
     )
