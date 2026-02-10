@@ -79,6 +79,7 @@ export function PopularDestinationsCarousel({
   })
 
   const eagerImageCount = isMobile ? 2 : 4
+  const carouselImageQuality = isMobile ? 55 : 65
 
   const onSelect = useCallback(() => {
     if (!emblaApi) return
@@ -227,6 +228,7 @@ export function PopularDestinationsCarousel({
                     alt={destination.destinationLocalized}
                     fill
                     sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                    quality={carouselImageQuality}
                     className="object-cover"
                     priority={index < eagerImageCount}
                     {...(index < eagerImageCount

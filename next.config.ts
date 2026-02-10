@@ -46,6 +46,9 @@ const nextConfig: NextConfig = {
   },
 
   images: {
+    // Prefer modern formats and constrain quality levels used by next/image
+    formats: ['image/avif', 'image/webp'],
+    qualities: [50, 55, 60, 65, 75],
     remotePatterns: [
       {
         protocol: 'http',
