@@ -2,6 +2,9 @@ import { redirect } from 'next/navigation'
 import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query'
 import { getServerCurrentUser } from '@/lib/api/server-auth'
 import { getServerAllFavorites } from '@/lib/api/server-main'
+import {
+  favoritesListQueryOptions,
+} from '@/lib/query/main-queries'
 import { MyFavoritesClientPage } from './MyFavoritesClientPage'
 
 interface MyFavoritesPageProps {
@@ -17,10 +20,7 @@ export default async function MyFavoritesPage({ params }: MyFavoritesPageProps) 
   }
 
   const queryClient = new QueryClient()
-  await queryClient.prefetchQuery({
-    queryKey: ['favorites', 'all'],
-    queryFn: () => getServerAllFavorites(locale),
-  })
+  await queryClient.prefetchQuery(favoritesListQueryOptions(() => getServerAllFavorites(locale)))
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>

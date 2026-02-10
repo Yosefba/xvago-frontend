@@ -5,6 +5,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Loader2 } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { FavoritesResponse, getAllFavorites } from '../../lib/api/favorites'
+import {
+  favoritesQueryKey,
+  favoritesListQueryOptions,
+} from '@/lib/query/main-queries'
 import { FavoriteHotelCard } from './FavoriteHotelCard'
 import { useFavorites } from '../../contexts/FavoritesContext'
 
@@ -12,17 +16,15 @@ export function FavoritesList() {
   const t = useTranslations('favorites')
   const queryClient = useQueryClient()
   const { refreshFavorites } = useFavorites()
+  const baseQueryOptions = favoritesListQueryOptions(getAllFavorites)
   const { data, isLoading, error } = useQuery({
-    queryKey: ['favorites', 'all'],
-    queryFn: getAllFavorites,
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
+    ...baseQueryOptions,
     retry: 1,
   })
   const favorites = data?.favorites ?? []
 
   const handleRemoveFavorite = async (hotelHid: number) => {
-    queryClient.setQueryData<FavoritesResponse>(['favorites', 'all'], prev => {
+    queryClient.setQueryData<FavoritesResponse>(favoritesQueryKey(), prev => {
       if (!prev) {
         return prev
       }

@@ -2,15 +2,30 @@
 
 import { useEffect, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { usePathname, useRouter } from '@/i18n/routing'
 import { useAuth } from '@/contexts/authContext'
+
+function sanitizeNextPath(value: string | null): string | undefined {
+  if (!value) {
+    return undefined
+  }
+
+  if (!value.startsWith('/') || value.startsWith('//')) {
+    return undefined
+  }
+
+  return value
+}
 
 /**
  * Opens the auth modal when the URL includes auth intent query params.
  * Example: ?auth=1&next=/my-bookings
  */
 export default function AuthIntentListener() {
+  const router = useRouter()
+  const pathname = usePathname()
   const searchParams = useSearchParams()
-  const { openAuthModal, showAuthModal } = useAuth()
+  const { openAuthModal, showAuthModal, user, loading } = useAuth()
   const handledKeyRef = useRef<string | null>(null)
 
   useEffect(() => {
@@ -20,8 +35,28 @@ export default function AuthIntentListener() {
       return
     }
 
-    const nextPath = searchParams.get('next') ?? undefined
+    const nextPath = sanitizeNextPath(searchParams.get('next'))
     const key = `${authIntent}:${nextPath ?? ''}`
+
+    if (loading) {
+      return
+    }
+
+    if (user) {
+      handledKeyRef.current = key
+
+      if (nextPath && nextPath !== pathname) {
+        router.replace(nextPath, { scroll: false })
+        return
+      }
+
+      const params = new URLSearchParams(searchParams.toString())
+      params.delete('auth')
+      params.delete('next')
+      const queryString = params.toString()
+      router.replace(queryString ? `${pathname}?${queryString}` : pathname, { scroll: false })
+      return
+    }
 
     if (handledKeyRef.current === key || showAuthModal) {
       return
@@ -29,7 +64,7 @@ export default function AuthIntentListener() {
 
     handledKeyRef.current = key
     openAuthModal(nextPath)
-  }, [searchParams, openAuthModal, showAuthModal])
+  }, [searchParams, openAuthModal, showAuthModal, user, loading, pathname, router])
 
   return null
 }

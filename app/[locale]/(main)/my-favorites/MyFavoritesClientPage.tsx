@@ -1,5 +1,3 @@
-'use client'
-
 import { FavoritesList } from '@/components/Favorites/FavoritesList'
 
 export function MyFavoritesClientPage() {

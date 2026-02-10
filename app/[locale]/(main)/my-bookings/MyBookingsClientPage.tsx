@@ -1,8 +1,5 @@
-'use client'
-
 import { Suspense } from 'react'
-import { motion } from 'framer-motion'
-import { useTranslations } from 'next-intl'
+import { getTranslations } from 'next-intl/server'
 import { BookingsList } from '@/components/Bookings/BookingsList'
 
 function BookingsListSkeleton() {
@@ -24,8 +21,8 @@ function BookingsListSkeleton() {
   )
 }
 
-export function MyBookingsClientPage() {
-  const t = useTranslations('pages.myBookings')
+export async function MyBookingsClientPage() {
+  const t = await getTranslations('pages.myBookings')
 
   return (
     <div className="bg-background selection:bg-primary/10 selection:text-primary flex min-h-full flex-1 flex-col">
@@ -36,27 +33,18 @@ export function MyBookingsClientPage() {
 
       <div className="w-full flex-1">
         <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.25, 0.4, 0.25, 1] }}
-            className="mb-6 flex flex-col items-center text-center md:items-start md:text-left"
-          >
+          <div className="mb-6 flex flex-col items-center text-center md:items-start md:text-left">
             <h1 className="text-foreground text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl lg:text-5xl">
               {t('title')}
             </h1>
             <p className="text-muted-foreground mt-4 max-w-2xl text-lg">{t('subtitle')}</p>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2, ease: [0.25, 0.4, 0.25, 1] }}
-          >
+          <div>
             <Suspense fallback={<BookingsListSkeleton />}>
               <BookingsList />
             </Suspense>
-          </motion.div>
+          </div>
         </div>
       </div>
     </div>

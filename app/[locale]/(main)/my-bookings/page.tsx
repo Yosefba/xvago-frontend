@@ -2,6 +2,10 @@ import { redirect } from 'next/navigation'
 import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query'
 import { getServerCurrentUser } from '@/lib/api/server-auth'
 import { getServerUserBookings } from '@/lib/api/server-main'
+import {
+  bookingsListQueryOptions,
+  createBookingsQueryParams,
+} from '@/lib/query/main-queries'
 import { MyBookingsClientPage } from './MyBookingsClientPage'
 
 interface MyBookingsPageProps {
@@ -17,10 +21,11 @@ export default async function MyBookingsPage({ params }: MyBookingsPageProps) {
   }
 
   const queryClient = new QueryClient()
-  await queryClient.prefetchQuery({
-    queryKey: ['bookings', 'all', 1, ''],
-    queryFn: () => getServerUserBookings(locale),
-  })
+  const queryParams = createBookingsQueryParams()
+
+  await queryClient.prefetchQuery(
+    bookingsListQueryOptions(queryParams, () => getServerUserBookings(locale, queryParams))
+  )
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>

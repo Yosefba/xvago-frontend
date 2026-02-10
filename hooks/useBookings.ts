@@ -1,6 +1,13 @@
 // hooks/useBookings.ts
 import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query'
-import { getUserBookings, Booking, BookingsSummary, Pagination } from '../lib/api/bookings'
+import { getUserBookings } from '../lib/api/bookings'
+import {
+  BOOKINGS_PAGE_SIZE_DEFAULT,
+  bookingsListQueryOptions,
+  bookingsQueryKey,
+  createBookingsQueryParams,
+  type BookingsFilter,
+} from '@/lib/query/main-queries'
 
 /**
  * React Query hook for fetching user bookings with automatic caching and state management
@@ -20,22 +27,18 @@ import { getUserBookings, Booking, BookingsSummary, Pagination } from '../lib/ap
  * @returns Query result with bookings data, loading state, error, and utility functions
  */
 export function useBookings(
-  filter: 'all' | 'upcoming' | 'current' | 'past' | 'cancelled' = 'all',
+  filter: BookingsFilter = 'all',
   page = 1,
   search = ''
 ) {
   const queryClient = useQueryClient()
+  const queryParams = createBookingsQueryParams({ filter, page, search })
+  const baseQueryOptions = bookingsListQueryOptions(queryParams, () =>
+    getUserBookings({ ...queryParams, pageSize: BOOKINGS_PAGE_SIZE_DEFAULT })
+  )
 
   const query = useQuery({
-    // Query key includes all parameters that affect the data
-    queryKey: ['bookings', filter, page, search],
-
-    // Query function to fetch the data
-    queryFn: () => getUserBookings({ filter, page, pageSize: 10, search }),
-
-    // Cache configuration
-    staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
-    gcTime: 10 * 60 * 1000, // Keep unused data in cache for 10 minutes (formerly cacheTime)
+    ...baseQueryOptions,
 
     // Keep previous data visible while fetching new data (prevents flicker on filter/page change)
     placeholderData: keepPreviousData,
@@ -56,17 +59,16 @@ export function useBookings(
    * Clear cache for a specific filter/page/search combination
    */
   const clearCacheForKey = (
-    specificFilter?: string,
+    specificFilter?: BookingsFilter,
     specificPage?: number,
     specificSearch?: string
   ) => {
     queryClient.invalidateQueries({
-      queryKey: [
-        'bookings',
-        specificFilter ?? filter,
-        specificPage ?? page,
-        specificSearch ?? search,
-      ],
+      queryKey: bookingsQueryKey({
+        filter: specificFilter ?? queryParams.filter,
+        page: specificPage ?? queryParams.page,
+        search: specificSearch ?? queryParams.search,
+      }),
     })
   }
 

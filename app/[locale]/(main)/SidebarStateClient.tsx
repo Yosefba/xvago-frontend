@@ -2,7 +2,7 @@
 
 import React from 'react'
 import dynamic from 'next/dynamic'
-import { useSelectedLayoutSegments } from 'next/navigation'
+import { useSearchParams, useSelectedLayoutSegments } from 'next/navigation'
 import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar'
 import { TopBar } from '@/components/Sidebar/TopBar'
 import MainLayoutProviders from './MainLayoutProviders'
@@ -39,10 +39,12 @@ function RouteScopedChatProviders({ children }: { children: React.ReactNode }) {
 
 function MainLayoutScope({ children }: { children: React.ReactNode }) {
   const segments = useSelectedLayoutSegments()
+  const searchParams = useSearchParams()
   const isHome = segments.length === 0
+  const hasAuthIntent = searchParams.get('auth') === '1'
 
   return (
-    <AuthProviders deferAuth={isHome}>
+    <AuthProviders deferAuth={isHome && !hasAuthIntent}>
       <AuthIntentListener />
       <MainLayoutProviders>
         <RouteScopedChatProviders>{children}</RouteScopedChatProviders>

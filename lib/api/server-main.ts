@@ -3,6 +3,11 @@ import 'server-only'
 import { headers } from 'next/headers'
 import type { GetBookingsResponse } from './bookings'
 import type { FavoritesResponse } from './favorites'
+import {
+  BOOKINGS_PAGE_SIZE_DEFAULT,
+  createBookingsQueryParams,
+  type BookingsQueryParams,
+} from '@/lib/query/main-queries'
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL
   ? `${process.env.NEXT_PUBLIC_API_URL}/api`
@@ -45,12 +50,15 @@ async function serverGet<T>(path: string, locale: string, params?: Record<string
   return (await response.json()) as T
 }
 
-export async function getServerUserBookings(locale: string): Promise<GetBookingsResponse> {
+export async function getServerUserBookings(
+  locale: string,
+  params: Partial<BookingsQueryParams> = {}
+): Promise<GetBookingsResponse> {
+  const normalizedParams = createBookingsQueryParams(params)
+
   return serverGet<GetBookingsResponse>('/bookings/my-bookings', locale, {
-    filter: 'all',
-    page: 1,
-    pageSize: 10,
-    search: '',
+    ...normalizedParams,
+    pageSize: BOOKINGS_PAGE_SIZE_DEFAULT,
   })
 }
 
