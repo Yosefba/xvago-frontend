@@ -83,10 +83,10 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
     isLoading: isLoadingPopularDestinations,
   } = usePopularDestinations()
 
-  // Handle search - use CSR route for interactive searches
+  // Handle search
   const handleSearch = useCallback(() => {
     if (selectedDestination) {
-      performSearch({ useCSR: true })
+      performSearch()
     }
   }, [selectedDestination, performSearch])
 

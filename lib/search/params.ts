@@ -164,7 +164,3 @@ export function parseDestinationSearchParams(
     filters: extractFilters(validated),
   }
 }
-
-// Legacy alias for backward compatibility
-export const parseGuests = parseOccupancy
-export const serializeGuests = serializeOccupancy

@@ -62,10 +62,8 @@ export const isCanonicalSlug = (
 export const buildHotelPath = (
   locale: string,
   hotelName: string,
-  hotelId: string | number,
-  options?: { useCSR?: boolean }
+  hotelId: string | number
 ): string => {
   const slug = buildHotelSlug(hotelName, hotelId)
-  const prefix = options?.useCSR ? '/s' : ''
-  return `/${locale}${prefix}/hotels/${slug}`
+  return `/${locale}/hotels/${slug}`
 }

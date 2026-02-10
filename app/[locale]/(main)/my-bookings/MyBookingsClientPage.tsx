@@ -3,7 +3,6 @@
 import { Suspense } from 'react'
 import { motion } from 'framer-motion'
 import { useTranslations } from 'next-intl'
-import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { BookingsList } from '@/components/Bookings/BookingsList'
 
 function BookingsListSkeleton() {
@@ -27,11 +26,6 @@ function BookingsListSkeleton() {
 
 export function MyBookingsClientPage() {
   const t = useTranslations('pages.myBookings')
-  const { isLoading, isAuthenticated } = useRequireAuth()
-
-  if (isLoading || !isAuthenticated) {
-    return null
-  }
 
   return (
     <div className="bg-background selection:bg-primary/10 selection:text-primary flex min-h-full flex-1 flex-col">

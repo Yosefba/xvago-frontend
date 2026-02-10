@@ -1,8 +1,10 @@
 import type { Metadata } from 'next'
+import { Suspense } from 'react'
 import { getTranslations } from 'next-intl/server'
-import { parseSearchParams } from '@/lib/search/params'
+import { parseSearchParams, type ParsedSearchCriteria } from '@/lib/search/params'
 import { searchHotels } from '@/lib/search/api'
 import SearchClient from './search-client'
+import RegionSearchLoading from './loading'
 
 type PageProps = {
   params: Promise<{ locale: string; countryName: string; regionName: string; regionId: string }>
@@ -54,11 +56,24 @@ export default async function RegionSearchPage({ params, searchParams }: PagePro
 
   // Parse search params using shared helper (DRY - same logic as client)
   const searchCriteria = parseSearchParams(awaitedSearchParams, regionId, regionName)
+  const searchKey = buildSearchParamsKey(awaitedSearchParams)
 
-  // Fetch initial hotel results on the server for SEO
+  return (
+    <Suspense key={`${regionId}:${searchKey}`} fallback={<RegionSearchLoading />}>
+      <RegionSearchResults locale={locale} searchCriteria={searchCriteria} />
+    </Suspense>
+  )
+}
+
+async function RegionSearchResults({
+  locale,
+  searchCriteria,
+}: {
+  locale: string
+  searchCriteria: ParsedSearchCriteria
+}) {
   const initialData = await searchHotels(searchCriteria, locale)
 
-  // Return client component with server-fetched data
   return (
     <SearchClient
       regionId={searchCriteria.regionId}
@@ -66,4 +81,16 @@ export default async function RegionSearchPage({ params, searchParams }: PagePro
       initialData={initialData}
     />
   )
+}
+
+function buildSearchParamsKey(params: Record<string, string | undefined>): string {
+  const query = new URLSearchParams()
+
+  for (const [key, value] of Object.entries(params)) {
+    if (typeof value === 'string' && value.length > 0) {
+      query.set(key, value)
+    }
+  }
+
+  return query.toString()
 }

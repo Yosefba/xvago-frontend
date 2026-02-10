@@ -30,6 +30,23 @@ const SIDEBAR_WIDTH_MOBILE = '18rem'
 const SIDEBAR_WIDTH_ICON = '3rem'
 const SIDEBAR_KEYBOARD_SHORTCUT = 'b'
 
+function readSidebarOpenFromCookie(): boolean | null {
+  if (typeof document === 'undefined') {
+    return null
+  }
+
+  const entry = document.cookie
+    .split('; ')
+    .find(cookie => cookie.startsWith(`${SIDEBAR_COOKIE_NAME}=`))
+
+  if (!entry) {
+    return null
+  }
+
+  const value = entry.split('=')[1]
+  return value === 'true'
+}
+
 type SidebarContextProps = {
   state: 'expanded' | 'collapsed'
   open: boolean
@@ -60,7 +77,7 @@ const SidebarProvider = React.forwardRef<
   }
 >(
   (
-    { defaultOpen = true, open: openProp, onOpenChange: setOpenProp, className, style, children },
+    { defaultOpen, open: openProp, onOpenChange: setOpenProp, className, style, children },
     ref
   ) => {
     const isMobile = useIsMobile()
@@ -68,7 +85,7 @@ const SidebarProvider = React.forwardRef<
 
     // This is the internal state of the sidebar.
     // We use openProp and setOpenProp for control from outside the component.
-    const [_open, _setOpen] = React.useState(defaultOpen)
+    const [_open, _setOpen] = React.useState(defaultOpen ?? true)
     const open = openProp ?? _open
     const setOpen = React.useCallback(
       (value: boolean | ((value: boolean) => boolean)) => {
@@ -91,6 +108,17 @@ const SidebarProvider = React.forwardRef<
     }, [isMobile, setOpen, setOpenMobile])
 
     // Adds a keyboard shortcut to toggle the sidebar.
+    React.useEffect(() => {
+      if (typeof defaultOpen === 'boolean') {
+        return
+      }
+
+      const cookieValue = readSidebarOpenFromCookie()
+      if (cookieValue !== null) {
+        _setOpen(cookieValue)
+      }
+    }, [defaultOpen])
+
     React.useEffect(() => {
       const handleKeyDown = (event: KeyboardEvent) => {
         if (event.key === SIDEBAR_KEYBOARD_SHORTCUT && (event.metaKey || event.ctrlKey)) {

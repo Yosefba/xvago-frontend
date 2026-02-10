@@ -1,46 +1,44 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
 import { useTranslations } from 'next-intl'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Loader2 } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { FavoriteHotel, getAllFavorites } from '../../lib/api/favorites'
+import { FavoritesResponse, getAllFavorites } from '../../lib/api/favorites'
 import { FavoriteHotelCard } from './FavoriteHotelCard'
 import { useFavorites } from '../../contexts/FavoritesContext'
 
 export function FavoritesList() {
   const t = useTranslations('favorites')
-  const [favorites, setFavorites] = useState<FavoriteHotel[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const queryClient = useQueryClient()
   const { refreshFavorites } = useFavorites()
-
-  const loadFavorites = useCallback(async () => {
-    try {
-      setLoading(true)
-      setError(null)
-      const data = await getAllFavorites()
-      setFavorites(data.favorites)
-    } catch (err: unknown) {
-      const catchError = err as { response?: { data?: { message?: string } } }
-      setError(catchError?.response?.data?.message || t('loadFailed'))
-    } finally {
-      setLoading(false)
-    }
-  }, [t])
-
-  useEffect(() => {
-    loadFavorites()
-  }, [loadFavorites])
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['favorites', 'all'],
+    queryFn: getAllFavorites,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+    retry: 1,
+  })
+  const favorites = data?.favorites ?? []
 
   const handleRemoveFavorite = async (hotelHid: number) => {
-    // Optimistically remove from list
-    setFavorites(prev => prev.filter(fav => fav.hotelHid !== hotelHid))
+    queryClient.setQueryData<FavoritesResponse>(['favorites', 'all'], prev => {
+      if (!prev) {
+        return prev
+      }
+
+      return {
+        ...prev,
+        count: Math.max(0, prev.count - 1),
+        favorites: prev.favorites.filter(fav => fav.hotelHid !== hotelHid),
+      }
+    })
+
     // Refresh the favorites context to update favorite state everywhere
     await refreshFavorites()
   }
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="flex min-h-[400px] items-center justify-center">
         <Loader2 className="text-muted-foreground h-8 w-8 animate-spin" />
@@ -49,9 +47,11 @@ export function FavoritesList() {
   }
 
   if (error) {
+    const message = error instanceof Error ? error.message : t('loadFailed')
+
     return (
       <Alert variant="destructive" className="mt-2">
-        <AlertDescription>{error}</AlertDescription>
+        <AlertDescription>{message}</AlertDescription>
       </Alert>
     )
   }

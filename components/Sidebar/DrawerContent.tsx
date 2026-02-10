@@ -7,9 +7,8 @@ import { SIDEBAR_CONFIG } from '@/lib/animations/sidebar'
 import { useRouter } from '@/i18n/routing'
 import { useTranslations } from 'next-intl'
 import { useAuth } from '../../contexts/authContext'
-import { useOptionalChat } from '@/hooks/use-optional-chat'
 import { NAVIGATION_ITEMS } from '@/lib/constants/navigation'
-import { ChatList } from '../ChatView/ChatList/ChatList'
+import dynamic from 'next/dynamic'
 import { NavItem } from './NavItem'
 import { UserMenu } from './UserMenu'
 import { AuthButtons } from './AuthButtons'
@@ -17,12 +16,15 @@ import { Button } from '@/components/ui/button'
 import { useSidebar } from '@/components/ui/sidebar'
 import Image from 'next/image'
 
+const ChatList = dynamic(() => import('../ChatView/ChatList/ChatList').then(mod => mod.ChatList), {
+  loading: () => <div className="bg-sidebar-accent/40 mt-2 h-24 animate-pulse rounded-md" />,
+})
+
 export const DrawerContent: React.FC = () => {
   const t = useTranslations()
   const { user, loading } = useAuth()
   const router = useRouter()
   const { setOpenMobile, isMobile } = useSidebar()
-  const { deselectChat } = useOptionalChat()
 
   const handleClose = () => {
     if (isMobile) {
@@ -36,7 +38,7 @@ export const DrawerContent: React.FC = () => {
   }
 
   const handleNewChat = () => {
-    deselectChat?.()
+    router.push('/')
     handleClose()
   }
 

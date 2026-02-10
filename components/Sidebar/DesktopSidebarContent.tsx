@@ -1,11 +1,12 @@
 'use client'
 
 import React, { useState } from 'react'
+import dynamic from 'next/dynamic'
 import { AnimatePresence, m } from 'framer-motion'
 import { PanelLeftClose } from 'lucide-react'
+import { useRouter } from '@/i18n/routing'
 import { useTranslations } from 'next-intl'
 import { useAuth } from '@/contexts/authContext'
-import { useOptionalChat } from '@/hooks/use-optional-chat'
 import { SIDEBAR_CONFIG } from '@/lib/animations/sidebar'
 import { UserSettingsDialog } from '@/components/Profile/UserSettingsDialog'
 import { NavMain } from '@/components/Sidebar/NavMain'
@@ -19,8 +20,14 @@ import {
   SidebarMenuButton,
   useSidebar,
 } from '@/components/ui/sidebar'
-import { ChatList } from '../ChatView/ChatList/ChatList'
 import Image from 'next/image'
+
+const ChatList = dynamic(
+  () => import('../ChatView/ChatList/ChatList').then(mod => mod.ChatList),
+  {
+    loading: () => <div className="bg-sidebar-accent/40 mt-1 h-24 animate-pulse rounded-md" />,
+  }
+)
 /**
  * Desktop sidebar content following shadcn patterns for smooth CSS animations.
  * Architecture:
@@ -30,15 +37,15 @@ import Image from 'next/image'
  */
 export function DesktopSidebarContent() {
   const t = useTranslations()
+  const router = useRouter()
   const { user, loading, logout, openAuthModal } = useAuth()
   const { state, toggleSidebar } = useSidebar()
   const [settingsDialogOpen, setSettingsDialogOpen] = useState(false)
-  const { deselectChat } = useOptionalChat()
 
   const isCollapsed = state === 'collapsed'
 
   const handleNewChat = () => {
-    deselectChat?.()
+    router.push('/')
   }
 
   return (

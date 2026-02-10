@@ -2,14 +2,17 @@
 
 import React from 'react'
 import dynamic from 'next/dynamic'
-import { usePathname } from 'next/navigation'
+import { useSelectedLayoutSegments } from 'next/navigation'
 import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar'
 import { TopBar } from '@/components/Sidebar/TopBar'
 import MainLayoutProviders from './MainLayoutProviders'
 import CoreProviders from '../../CoreProviders'
 import AuthProviders from '../../AuthProviders'
-import AuthModalContainer from '@/components/AuthForm/AuthModalContainer'
+import AuthIntentListener from './AuthIntentListener'
+import AuthModalGate from './AuthModalGate'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
+import { ChatListProvider } from '@/contexts/ChatListContext'
+import { ChatThreadProvider } from '@/contexts/ChatThreadContext'
 
 // Lazy load sidebar components
 const AppSidebar = dynamic(() =>
@@ -21,7 +24,32 @@ const MobileSidebarDrawer = dynamic(() =>
 
 interface SidebarStateClientProps {
   children: React.ReactNode
-  defaultOpen?: boolean
+}
+
+function RouteScopedChatProviders({ children }: { children: React.ReactNode }) {
+  const segments = useSelectedLayoutSegments()
+  const isChatThreadScope = segments.includes('chats') || segments.includes('(chat)')
+
+  return (
+    <ChatListProvider defer={!isChatThreadScope}>
+      {isChatThreadScope ? <ChatThreadProvider>{children}</ChatThreadProvider> : children}
+    </ChatListProvider>
+  )
+}
+
+function MainLayoutScope({ children }: { children: React.ReactNode }) {
+  const segments = useSelectedLayoutSegments()
+  const isHome = segments.length === 0
+
+  return (
+    <AuthProviders deferAuth={isHome}>
+      <AuthIntentListener />
+      <MainLayoutProviders>
+        <RouteScopedChatProviders>{children}</RouteScopedChatProviders>
+      </MainLayoutProviders>
+      <AuthModalGate />
+    </AuthProviders>
+  )
 }
 
 /**
@@ -29,42 +57,32 @@ interface SidebarStateClientProps {
  * Uses SidebarProvider with built-in grid animations
  * Renders desktop sidebar and mobile drawer separately
  */
-export default function SidebarStateClient({
-  children,
-  defaultOpen = false,
-}: SidebarStateClientProps) {
-  const pathname = usePathname()
-  const pathSegments = pathname.split('/').filter(Boolean)
-  const isHome = pathSegments.length === 1
-
+export default function SidebarStateClient({ children }: SidebarStateClientProps) {
   return (
     <CoreProviders>
-      <AuthProviders deferAuth={isHome}>
-        <MainLayoutProviders deferChatLoad={isHome}>
-          <SidebarProvider defaultOpen={defaultOpen}>
-            {/* Desktop Sidebar - hidden on mobile via shadcn internals */}
-            <AppSidebar />
+      <MainLayoutScope>
+        <SidebarProvider>
+          {/* Desktop Sidebar - hidden on mobile via shadcn internals */}
+          <AppSidebar />
 
-            {/* Mobile Drawer - rendered separately, unchanged */}
-            <MobileSidebarDrawer />
+          {/* Mobile Drawer - rendered separately, unchanged */}
+          <MobileSidebarDrawer />
 
-            {/* Main content area - SidebarInset IS the <main> element */}
-            <SidebarInset className="bg-sidebar flex flex-col md:h-svh md:overflow-hidden md:pe-2 md:pb-2">
-              {/* TopBar - fixed at top on desktop, sticky on mobile */}
-              <TopBar className="flex-none" />
+          {/* Main content area - SidebarInset IS the <main> element */}
+          <SidebarInset className="bg-sidebar flex flex-col md:h-svh md:overflow-hidden md:pe-2 md:pb-2">
+            {/* TopBar - fixed at top on desktop, sticky on mobile */}
+            <TopBar className="flex-none" />
 
-              {/* Content scroll container - mobile: document scroll, desktop: inner scroll */}
-              <div
-                data-scroll-container
-                className="bg-background flex-1 md:overflow-y-auto md:rounded-sm dark:md:border"
-              >
-                <ErrorBoundary>{children}</ErrorBoundary>
-              </div>
-            </SidebarInset>
-          </SidebarProvider>
-          <AuthModalContainer />
-        </MainLayoutProviders>
-      </AuthProviders>
+            {/* Content scroll container - mobile: document scroll, desktop: inner scroll */}
+            <div
+              data-scroll-container
+              className="bg-background flex-1 md:overflow-y-auto md:rounded-sm dark:md:border"
+            >
+              <ErrorBoundary>{children}</ErrorBoundary>
+            </div>
+          </SidebarInset>
+        </SidebarProvider>
+      </MainLayoutScope>
     </CoreProviders>
   )
 }

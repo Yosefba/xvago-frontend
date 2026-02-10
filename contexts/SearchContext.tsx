@@ -1,6 +1,6 @@
 'use client'
 
-import { ReactNode, useCallback, useEffect, useTransition } from 'react'
+import { useCallback, useEffect, useTransition } from 'react'
 import { useRouter } from '@/i18n/routing'
 import { useParams, useSearchParams } from 'next/navigation'
 import { create } from 'zustand'
@@ -24,10 +24,6 @@ import {
 import { parseHotelSlug } from '@/lib/search/hotel-slug'
 import { buildDestinationSlug } from '@/lib/search/destination-slug'
 
-interface SearchOptions {
-  useCSR?: boolean
-}
-
 // Search widget tab: 0=destination, 1=dates, 2=guests, null=closed
 type SearchWidgetTab = 0 | 1 | 2 | null
 
@@ -49,8 +45,8 @@ interface SearchContextProps {
   getCheckInString: () => string
   getCheckOutString: () => string
   resetSearch: () => void
-  performSearch: (options?: SearchOptions) => void
-  navigateToHotel: (hotelId: string | number, hotelName: string, options?: SearchOptions) => void
+  performSearch: () => void
+  navigateToHotel: (hotelId: string | number, hotelName: string) => void
   updateSearchParams: (params: { dateRange?: DateRange; occupancy?: RoomOccupancyConfig }) => void
 }
 
@@ -206,15 +202,13 @@ export const useSearch = (): SearchContextProps => {
 
   /**
    * Navigate to search results page
-   * @param options.useCSR - If true, navigates to CSR route (/s/) for interactive search
    */
   const performSearch = useCallback(
-    (options?: SearchOptions) => {
+    () => {
       if (!selectedDestination) return
 
       const query = buildQueryString()
       const suffix = query ? `?${query}` : ''
-      const routePrefix = options?.useCSR ? '/s' : ''
 
       startTransition(() => {
         if (selectedDestination.type === 'hotel') {
@@ -223,18 +217,18 @@ export const useSearch = (): SearchContextProps => {
             selectedDestination.name || selectedDestination.hid || selectedDestination.id
           )
           const slugWithId = `${slug}-${selectedDestination.hid}`
-          router.push(`${routePrefix}/hotels/${slugWithId}${suffix}`)
+          router.push(`/hotels/${slugWithId}${suffix}`)
         } else if (selectedDestination.type === 'popular_destination') {
           // Popular destination search: /destination/{slug}-{uuid}
           const slug = buildDestinationSlug(
             selectedDestination.destinationLocalized,
             selectedDestination.id
           )
-          router.push(`${routePrefix}/destination/${slug}${suffix}`)
+          router.push(`/destination/${slug}${suffix}`)
         } else {
           // Region search: /country/{countryName}/{regionName}/{regionId}
           router.push(
-            `${routePrefix}/country/${selectedDestination.country_name}/${encodeURI(selectedDestination.name)}/${selectedDestination.id}${suffix}`
+            `/country/${selectedDestination.country_name}/${encodeURI(selectedDestination.name)}/${selectedDestination.id}${suffix}`
           )
         }
       })
@@ -246,18 +240,16 @@ export const useSearch = (): SearchContextProps => {
    * Navigate directly to a hotel page
    * @param hotelId - Hotel ID
    * @param hotelName - Hotel name for URL slug
-   * @param options.useCSR - If true, navigates to CSR route (/s/) for interactive navigation
    */
   const navigateToHotel = useCallback(
-    (hotelId: string | number, hotelName: string, options?: SearchOptions) => {
+    (hotelId: string | number, hotelName: string) => {
       const query = buildQueryString()
       const suffix = query ? `?${query}` : ''
-      const routePrefix = options?.useCSR ? '/s' : ''
       const slug = slugify(hotelName || `${hotelId}`)
       const slugWithId = `${slug}-${hotelId}`
 
       startTransition(() => {
-        router.push(`${routePrefix}/hotels/${slugWithId}${suffix}`)
+        router.push(`/hotels/${slugWithId}${suffix}`)
       })
     },
     [buildQueryString, router, startTransition]
@@ -298,9 +290,3 @@ export const useSearch = (): SearchContextProps => {
     updateSearchParams,
   }
 }
-
-// Legacy exports for backward compatibility
-export {
-  parseOccupancy as parseGuests,
-  serializeOccupancy as serializeGuests,
-} from '@/lib/search/occupancy'

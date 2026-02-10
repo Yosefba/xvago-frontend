@@ -1,6 +1,5 @@
 'use client'
 
-import { useParams, useSearchParams } from 'next/navigation'
 import { useRouter } from '@/i18n/routing'
 import { useTranslations } from 'next-intl'
 import { AlertTriangle } from 'lucide-react'
@@ -16,16 +15,17 @@ import { parseHotelSlug } from '@/lib/search/hotel-slug'
  * The rateHash contains all booking details (dates, occupancy, room, price).
  * No need for SearchContext - payment page is fully shareable via URL.
  */
-export default function PaymentPageContent() {
+interface PaymentPageContentProps {
+  hotelSlug: string
+  rateHash: string | null
+}
+
+export default function PaymentPageContent({ hotelSlug, rateHash }: PaymentPageContentProps) {
   const t = useTranslations('pages.payment.missingRate')
-  const params = useParams()
-  const searchParams = useSearchParams()
   const router = useRouter()
 
-  const hotelSlug = params?.hotelId as string
   const { id: hotelIdStr } = parseHotelSlug(hotelSlug)
   const expectedHid = hotelIdStr ? parseInt(hotelIdStr, 10) : 0
-  const rateHash = searchParams?.get('rateHash')
 
   const { prebook, createBooking } = useBooking()
 

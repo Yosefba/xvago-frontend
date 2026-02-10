@@ -218,7 +218,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
 
   const handleSearch = () => {
     if (selectedDestination && dateRange.checkIn && dateRange.checkOut) {
-      performSearch({ useCSR: true })
+      performSearch()
       onSearch?.()
       onClose()
     }

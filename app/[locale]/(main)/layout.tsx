@@ -1,4 +1,4 @@
-import SidebarStateWrapper from './SidebarStateWrapper'
+import SidebarStateClient from './SidebarStateClient'
 
 interface MainLayoutProps {
   children: React.ReactNode
@@ -7,14 +7,13 @@ interface MainLayoutProps {
 
 /**
  * Main layout for authenticated routes
- * This is now a Server Component! Client-side logic (sidebar state, providers)
- * is handled by SidebarStateWrapper.
+ * This is a Server Component. Client-side layout logic is handled by SidebarStateClient.
  */
 export default function MainLayout({ children, hotel }: MainLayoutProps) {
   return (
-    <SidebarStateWrapper>
+    <SidebarStateClient>
       {children}
       {hotel}
-    </SidebarStateWrapper>
+    </SidebarStateClient>
   )
 }

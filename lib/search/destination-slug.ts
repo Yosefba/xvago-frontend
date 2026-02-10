@@ -58,10 +58,8 @@ export const buildDestinationSlug = (name: string, destinationId: string): strin
 export const buildDestinationPath = (
   locale: string,
   destinationName: string,
-  destinationId: string,
-  options?: { useCSR?: boolean }
+  destinationId: string
 ): string => {
   const slug = buildDestinationSlug(destinationName, destinationId)
-  const prefix = options?.useCSR ? '/s' : ''
-  return `/${locale}${prefix}/destination/${slug}`
+  return `/${locale}/destination/${slug}`
 }

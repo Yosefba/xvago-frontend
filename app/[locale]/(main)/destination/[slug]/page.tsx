@@ -1,9 +1,14 @@
 import type { Metadata } from 'next'
+import { Suspense } from 'react'
 import { getTranslations } from 'next-intl/server'
-import { parseDestinationSearchParams } from '@/lib/search/params'
+import {
+  parseDestinationSearchParams,
+  type ParsedDestinationSearchCriteria,
+} from '@/lib/search/params'
 import { parseDestinationSlug } from '@/lib/search/destination-slug'
 import { searchDestinationHotels } from '@/lib/search/api'
 import SearchClient from './search-client'
+import DestinationSearchLoading from './loading'
 
 type PageProps = {
   params: Promise<{ locale: string; slug: string }>
@@ -69,11 +74,24 @@ export default async function DestinationSearchPage({ params, searchParams }: Pa
     destinationId,
     destinationName
   )
+  const searchKey = buildSearchParamsKey(awaitedSearchParams)
 
-  // Fetch initial hotel results on the server for SEO
+  return (
+    <Suspense key={`${slug}:${searchKey}`} fallback={<DestinationSearchLoading />}>
+      <DestinationSearchResults locale={locale} searchCriteria={searchCriteria} />
+    </Suspense>
+  )
+}
+
+async function DestinationSearchResults({
+  locale,
+  searchCriteria,
+}: {
+  locale: string
+  searchCriteria: ParsedDestinationSearchCriteria
+}) {
   const initialData = await searchDestinationHotels(searchCriteria, locale)
 
-  // Return client component with server-fetched data
   return (
     <SearchClient
       destinationId={searchCriteria.destinationId}
@@ -81,4 +99,16 @@ export default async function DestinationSearchPage({ params, searchParams }: Pa
       initialData={initialData}
     />
   )
+}
+
+function buildSearchParamsKey(params: Record<string, string | undefined>): string {
+  const query = new URLSearchParams()
+
+  for (const [key, value] of Object.entries(params)) {
+    if (typeof value === 'string' && value.length > 0) {
+      query.set(key, value)
+    }
+  }
+
+  return query.toString()
 }
