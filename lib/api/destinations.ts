@@ -50,10 +50,13 @@ export interface DestinationSearchResponse {
 /**
  * Get popular destinations for the user's country
  * Country is auto-detected from CF-IPCountry header on backend
- * Locale is sent via Accept-Language header (set globally by client)
+ * Locale can be sent via Accept-Language header
  */
-export async function getPopularDestinations(): Promise<PopularDestinationsResponse> {
-  const { data } = await http.get<PopularDestinationsResponse>('/destinations/popular')
+export async function getPopularDestinations(locale?: string): Promise<PopularDestinationsResponse> {
+  const { data } = await http.get<PopularDestinationsResponse>(
+    '/destinations/popular',
+    locale ? { headers: { 'Accept-Language': locale } } : undefined
+  )
   return data
 }
 
