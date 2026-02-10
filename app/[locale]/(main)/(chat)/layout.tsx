@@ -1,13 +1,4 @@
-'use client'
-
-import dynamic from 'next/dynamic'
-
-// Lazy-load MessageInput to reduce initial JS bundle
-// This defers audio recording, streaming, and autocomplete until needed
-const MessageInput = dynamic(
-  () => import('@/components/ChatView/MessageInput').then(mod => mod.MessageInput),
-  { ssr: false }
-)
+import { MessageInput } from '@/components/ChatView/MessageInput'
 
 interface ChatLayoutProps {
   children: React.ReactNode

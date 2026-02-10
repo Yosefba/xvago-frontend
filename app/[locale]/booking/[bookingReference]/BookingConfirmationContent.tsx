@@ -1,7 +1,6 @@
 'use client'
 
-import React, { useEffect } from 'react'
-import { useParams } from 'next/navigation'
+import React from 'react'
 import { useRouter } from '@/i18n/routing'
 import { useTranslations } from 'next-intl'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -11,27 +10,21 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useBookingStatus } from '../../../../hooks/useBookingStatus'
 import { BookingStatusDisplay } from '../../../../components/BookingStatus/BookingStatusDisplay'
 
-export default function BookingConfirmationContent() {
+interface BookingConfirmationContentProps {
+  bookingReference: string
+}
+
+export default function BookingConfirmationContent({
+  bookingReference,
+}: BookingConfirmationContentProps) {
   const t = useTranslations('pages.bookingConfirmation')
-  const params = useParams()
   const router = useRouter()
-  const bookingReference = params.bookingReference as string
 
   const { bookingStatus, loading, error } = useBookingStatus({
     bookingReference: bookingReference || null,
     pollingInterval: 3000,
     enabled: !!bookingReference,
   })
-
-  useEffect(() => {
-    if (!bookingReference) {
-      router.push('/')
-    }
-  }, [bookingReference, router])
-
-  if (!bookingReference) {
-    return null
-  }
 
   return (
     <div className="bg-background text-foreground flex min-h-screen items-center justify-center px-3 py-10">

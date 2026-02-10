@@ -1,17 +1,18 @@
 'use client'
 
 import { useMemo, useCallback } from 'react'
-import { useParams } from 'next/navigation'
 import { HotelList } from '@/components/DialogButton/HotelList'
 import { useFiltersFromUrl } from '@/lib/hooks/use-search-params'
 import { useAvailableFilters, useInfiniteDestinationSearch } from '@/lib/hooks/use-hotel-search'
 import { parseDestinationSlug } from '@/lib/search/destination-slug'
 
-export default function CSRDestinationPageContent() {
-  const params = useParams()
+interface CSRDestinationPageContentProps {
+  slug: string
+}
 
-  const { id: destinationId, nameFromSlug } = parseDestinationSlug(params.slug as string)
-  const destinationName = nameFromSlug ?? (params.slug as string)
+export default function CSRDestinationPageContent({ slug }: CSRDestinationPageContentProps) {
+  const { id: destinationId, nameFromSlug } = parseDestinationSlug(slug)
+  const destinationName = nameFromSlug ?? slug
 
   const { filters, updateFilter, clearFilters, hasFilters, activeFilterCount } = useFiltersFromUrl()
 
