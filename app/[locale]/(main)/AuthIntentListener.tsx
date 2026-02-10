@@ -17,6 +17,18 @@ function sanitizeNextPath(value: string | null): string | undefined {
   return value
 }
 
+function clearAuthIntentFromUrl(
+  pathname: string,
+  searchParams: { toString(): string },
+  router: ReturnType<typeof useRouter>
+) {
+  const params = new URLSearchParams(searchParams.toString())
+  params.delete('auth')
+  params.delete('next')
+  const queryString = params.toString()
+  router.replace(queryString ? `${pathname}?${queryString}` : pathname, { scroll: false })
+}
+
 /**
  * Opens the auth modal when the URL includes auth intent query params.
  * Example: ?auth=1&next=/my-bookings
@@ -50,11 +62,7 @@ export default function AuthIntentListener() {
         return
       }
 
-      const params = new URLSearchParams(searchParams.toString())
-      params.delete('auth')
-      params.delete('next')
-      const queryString = params.toString()
-      router.replace(queryString ? `${pathname}?${queryString}` : pathname, { scroll: false })
+      clearAuthIntentFromUrl(pathname, searchParams, router)
       return
     }
 

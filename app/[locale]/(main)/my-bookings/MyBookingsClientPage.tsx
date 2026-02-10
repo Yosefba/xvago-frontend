@@ -1,6 +1,7 @@
 import { Suspense } from 'react'
 import { getTranslations } from 'next-intl/server'
 import { BookingsList } from '@/components/Bookings/BookingsList'
+import { RequireAuth } from '@/components/Auth/RequireAuth'
 
 function BookingsListSkeleton() {
   return (
@@ -41,9 +42,11 @@ export async function MyBookingsClientPage() {
           </div>
 
           <div>
-            <Suspense fallback={<BookingsListSkeleton />}>
-              <BookingsList />
-            </Suspense>
+            <RequireAuth nextPath="/my-bookings" fallback={<BookingsListSkeleton />}>
+              <Suspense fallback={<BookingsListSkeleton />}>
+                <BookingsList />
+              </Suspense>
+            </RequireAuth>
           </div>
         </div>
       </div>

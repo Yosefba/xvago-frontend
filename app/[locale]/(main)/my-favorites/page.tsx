@@ -1,4 +1,3 @@
-import { redirect } from 'next/navigation'
 import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query'
 import { getServerCurrentUser } from '@/lib/api/server-auth'
 import { getServerAllFavorites } from '@/lib/api/server-main'
@@ -15,12 +14,14 @@ export default async function MyFavoritesPage({ params }: MyFavoritesPageProps) 
   const { locale } = await params
   const user = await getServerCurrentUser(locale)
 
-  if (!user) {
-    redirect(`/${locale}?auth=1&next=${encodeURIComponent('/my-favorites')}`)
-  }
-
   const queryClient = new QueryClient()
-  await queryClient.prefetchQuery(favoritesListQueryOptions(() => getServerAllFavorites(locale)))
+  if (user) {
+    try {
+      await queryClient.prefetchQuery(favoritesListQueryOptions(() => getServerAllFavorites(locale)))
+    } catch {
+      // Auth/session might only be available client-side; render without server-prefetched data.
+    }
+  }
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
