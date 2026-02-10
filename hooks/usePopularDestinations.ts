@@ -29,7 +29,7 @@ export function usePopularDestinations(initialData: PopularDestinationsResponse 
 
   const query = useQuery({
     queryKey: ['popular-destinations', locale],
-    queryFn: getPopularDestinations,
+    queryFn: () => getPopularDestinations(locale),
     initialData: initialData ?? undefined,
     staleTime: 60 * 60 * 1000, // 1 hour - backend caches aggressively
     gcTime: 2 * 60 * 60 * 1000, // 2 hours
