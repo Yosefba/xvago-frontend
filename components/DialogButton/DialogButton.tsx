@@ -1,17 +1,16 @@
 'use client'
 
-import React, { useState } from 'react'
+import React from 'react'
+import dynamic from 'next/dynamic'
 import { useParams, useSearchParams } from 'next/navigation'
 import { useRouter } from '@/i18n/routing'
 import { DetailedButton } from './DetailedButton'
 import { HotelList } from './HotelList'
 import { SearchResultChatDto, SearchResultDto } from '@/types/searchResultDto'
-import { RoomOccupancyConfig } from '@/types/general'
 import { ArrowLeft, X } from 'lucide-react'
 import { useHotelsDialog } from '@/hooks/useHotelsDialog'
 import { useBooking } from '@/hooks/useBooking'
 import HotelPage from '../HotelPage/HotelPage'
-import { PaymentForm } from '../PaymentForm'
 import { Dialog, DialogPortal, DialogOverlay } from '@/components/ui/dialog'
 import { VisuallyHidden } from '@/components/ui/visually-hidden'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
@@ -24,6 +23,11 @@ interface DialogButtonProps {
   data: SearchResultDto
   metadata: SearchResultChatDto['metadata']
 }
+
+const PaymentForm = dynamic(
+  () => import('../PaymentForm').then(mod => ({ default: mod.PaymentForm })),
+  { ssr: false }
+)
 
 // Custom DialogContent with slide-from-right animation
 // On desktop: centered dialog that slides from right

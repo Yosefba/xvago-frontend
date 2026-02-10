@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils'
 import { WELCOME_CONFIG, getCarouselItemDelay } from '@/lib/animations/welcome'
 import { getDirection } from '@/i18n/config'
 import type { Destination } from '@/hooks/usePopularDestinations'
+import { useIsMobile } from '@/hooks/use-mobile'
 
 type Group = 'domestic' | 'international'
 
@@ -39,6 +40,7 @@ export function PopularDestinationsCarousel({
   const locale = useLocale()
   const direction = getDirection(locale)
   const isRtl = direction === 'rtl'
+  const isMobile = useIsMobile()
 
   const carouselOptions: EmblaOptionsType = useMemo(
     () => ({
@@ -71,9 +73,12 @@ export function PopularDestinationsCarousel({
   const [canScrollPrev, setCanScrollPrev] = useState(false)
   const [canScrollNext, setCanScrollNext] = useState(false)
   const [isHovered, setIsHovered] = useState(false)
+  const [loadedSlideIndexes, setLoadedSlideIndexes] = useState<Set<number>>(new Set([0, 1]))
   const [activeGroup, setActiveGroup] = useState<Group>(() => {
     return domesticCount > 0 ? 'domestic' : 'international'
   })
+
+  const eagerImageCount = isMobile ? 2 : 4
 
   const onSelect = useCallback(() => {
     if (!emblaApi) return
@@ -85,7 +90,22 @@ export function PopularDestinationsCarousel({
     const nextGroup: Group =
       domesticCount > 0 && snapIndex < domesticCount ? 'domestic' : 'international'
     setActiveGroup(nextGroup)
-  }, [emblaApi, domesticCount])
+
+    const visibleSlideIndexes = emblaApi.slidesInView()
+    const nearbySlideIndexes = [snapIndex - 1, snapIndex, snapIndex + 1].filter(
+      index => index >= 0 && index < items.length
+    )
+
+    setLoadedSlideIndexes(prev => {
+      const next = new Set(prev)
+      for (let i = 0; i < Math.min(eagerImageCount, items.length); i += 1) {
+        next.add(i)
+      }
+      visibleSlideIndexes.forEach(index => next.add(index))
+      nearbySlideIndexes.forEach(index => next.add(index))
+      return next
+    })
+  }, [eagerImageCount, emblaApi, domesticCount, items.length])
 
   useEffect(() => {
     if (!emblaApi) return
@@ -201,16 +221,17 @@ export function PopularDestinationsCarousel({
                 role={onDestinationClick ? 'button' : undefined}
                 tabIndex={onDestinationClick ? 0 : undefined}
               >
-                {destination.imageUrl ? (
+                {destination.imageUrl && loadedSlideIndexes.has(index) ? (
                   <Image
                     src={destination.imageUrl}
                     alt={destination.destinationLocalized}
                     fill
                     sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                     className="object-cover"
-                    priority={index < 4}
-                    // Explicit fetchPriority for LCP - ensures browser prioritizes visible images
-                    {...(index < 4 ? { fetchPriority: 'high' as const } : {})}
+                    priority={index < eagerImageCount}
+                    {...(index < eagerImageCount
+                      ? { fetchPriority: 'high' as const }
+                      : { loading: 'lazy' as const })}
                   />
                 ) : (
                   <div className="bg-muted h-full w-full" />

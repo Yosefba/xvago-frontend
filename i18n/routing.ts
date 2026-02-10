@@ -8,8 +8,11 @@ export const routing = defineRouting({
   // Default locale
   defaultLocale: 'en',
 
-  // Always show locale prefix in URL
-  localePrefix: 'always',
+  // Keep default locale unprefixed to avoid extra / -> /en redirect on first load
+  localePrefix: 'as-needed',
+
+  // Prevent locale detection redirects on landing; use explicit locale routing instead
+  localeDetection: true,
 })
 
 // Lightweight wrappers around Next.js' navigation APIs
