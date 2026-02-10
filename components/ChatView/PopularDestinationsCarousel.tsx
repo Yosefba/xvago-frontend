@@ -79,7 +79,7 @@ export function PopularDestinationsCarousel({
   })
 
   const eagerImageCount = isMobile ? 2 : 4
-  const carouselImageQuality = isMobile ? 55 : 65
+  const carouselImageQuality = 60
 
   const onSelect = useCallback(() => {
     if (!emblaApi) return
