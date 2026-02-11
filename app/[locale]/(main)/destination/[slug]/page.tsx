@@ -7,6 +7,7 @@ import {
 } from '@/lib/search/params'
 import { parseDestinationSlug } from '@/lib/search/destination-slug'
 import { searchDestinationHotels } from '@/lib/search/api'
+import { buildLocalePath } from '@/lib/seo/locale-paths'
 import SearchClient from './search-client'
 import DestinationSearchLoading from './loading'
 
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description,
     },
     alternates: {
-      canonical: `/${locale}/destination/${slug}`,
+      canonical: buildLocalePath(`/destination/${slug}`, locale),
     },
   }
 }

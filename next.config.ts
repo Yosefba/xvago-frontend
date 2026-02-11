@@ -10,6 +10,14 @@ const withBundleAnalyzer = bundleAnalyzer({
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  compress: true,
+  async rewrites() {
+    return [
+      { source: '/sitemap.xml', destination: '/sitemap' },
+      { source: '/sitemaps/static.xml', destination: '/sitemaps/static' },
+      { source: '/sitemaps/hotels/:chunkId.xml', destination: '/sitemaps/hotels/:chunkId' },
+    ]
+  },
 
   // Optimize package imports for tree-shaking (reduces bundle size significantly)
   experimental: {

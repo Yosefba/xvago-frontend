@@ -3,6 +3,7 @@ import { Suspense } from 'react'
 import { getTranslations } from 'next-intl/server'
 import { parseSearchParams, type ParsedSearchCriteria } from '@/lib/search/params'
 import { searchHotels } from '@/lib/search/api'
+import { buildLocalePath } from '@/lib/seo/locale-paths'
 import SearchClient from './search-client'
 import RegionSearchLoading from './loading'
 
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description,
     },
     alternates: {
-      canonical: `/${locale}/country/${countryName}/${regionName}/${regionId}`,
+      canonical: buildLocalePath(`/country/${countryName}/${regionName}/${regionId}`, locale),
     },
   }
 }

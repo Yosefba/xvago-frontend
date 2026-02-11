@@ -7,6 +7,7 @@ import { getHotelPage } from '@/lib/api/hotels'
 import { parseHotelSlug, buildHotelSlug } from '@/lib/search/hotel-slug'
 import { parseDate, ensureValidDateRange, formatDate } from '@/lib/search/dates'
 import { parseOccupancy, serializeOccupancy, DEFAULT_OCCUPANCY } from '@/lib/search/occupancy'
+import { buildLocaleAlternates, buildLocalePath } from '@/lib/seo/locale-paths'
 
 type PageProps = {
   params: Promise<{ locale: string; hotelId: string }>
@@ -61,11 +62,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       images: [image],
     },
     alternates: {
-      canonical: `/${locale}/hotels/${canonicalSlug}`,
-      languages: {
-        en: `/en/hotels/${canonicalSlug}`,
-        he: `/he/hotels/${canonicalSlug}`,
-      },
+      canonical: buildLocalePath(`/hotels/${canonicalSlug}`, locale),
+      languages: buildLocaleAlternates(`/hotels/${canonicalSlug}`),
     },
   }
 }
@@ -145,14 +143,16 @@ export default async function HotelPageRoute({ params, searchParams }: PageProps
   }
 
   const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://xvago.com'
-  const hotelUrl = `${BASE_URL}/${locale}/hotels/${canonicalSlug}`
+  const hotelPath = buildLocalePath(`/hotels/${canonicalSlug}`, locale)
+  const hotelUrl = `${BASE_URL}${hotelPath}`
+  const homeUrl = `${BASE_URL}${buildLocalePath('/', locale)}`
 
   return (
     <>
       <HotelJsonLd hotel={hotelData} locale={locale} url={hotelUrl} />
       <BreadcrumbJsonLd
         items={[
-          { name: tBreadcrumb('home'), url: `${BASE_URL}/${locale}` },
+          { name: tBreadcrumb('home'), url: homeUrl },
           { name: hotelData.name ?? tBreadcrumb('hotelFallback'), url: hotelUrl },
         ]}
       />
