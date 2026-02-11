@@ -1,0 +1,144 @@
+const PROXY_CACHE_CONTROL = 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400'
+const DEFAULT_MANIFEST_PATH = '/active-version.json'
+const MANIFEST_REVALIDATE_SECONDS = 60
+const SITEMAP_PROXY_REVALIDATE_SECONDS = 3600
+
+type ActiveVersionManifest = {
+  versionPrefix: string
+  indexPath: string
+  staticPath: string
+  hotelsPathPattern: string
+  shardCount?: number
+}
+
+export async function createIndexSitemapProxyResponse(): Promise<Response> {
+  const manifest = await getActiveVersionManifest()
+  const path = manifest.indexPath || '/sitemap.xml'
+  return proxyVersionedSitemap(path, manifest)
+}
+
+export async function createStaticSitemapProxyResponse(): Promise<Response> {
+  const manifest = await getActiveVersionManifest()
+  const path = manifest.staticPath || '/sitemaps/static.xml'
+  return proxyVersionedSitemap(path, manifest)
+}
+
+export async function createHotelSitemapProxyResponse(chunkId: number): Promise<Response> {
+  const manifest = await getActiveVersionManifest()
+  if (typeof manifest.shardCount === 'number' && chunkId >= manifest.shardCount) {
+    return new Response('Not Found', { status: 404, headers: { 'Cache-Control': 'no-store' } })
+  }
+  const pattern = manifest.hotelsPathPattern || '/sitemaps/hotels/{chunkId}.xml'
+  const path = pattern.replace('{chunkId}', String(chunkId))
+  return proxyVersionedSitemap(path, manifest)
+}
+
+export function createSitemapProxyErrorResponse(error: unknown): Response {
+  const message = error instanceof Error ? error.message : 'Unknown sitemap proxy error'
+
+  return new Response(`Sitemap proxy failed: ${message}`, {
+    status: 500,
+    headers: {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'no-store',
+    },
+  })
+}
+
+async function getActiveVersionManifest(): Promise<ActiveVersionManifest> {
+  const manifestUrl = buildSitemapStorageUrl(DEFAULT_MANIFEST_PATH)
+
+  const response = await fetch(manifestUrl, {
+    method: 'GET',
+    headers: {
+      Accept: 'application/json',
+    },
+    next: {
+      revalidate: MANIFEST_REVALIDATE_SECONDS,
+    },
+  })
+
+  if (!response.ok) {
+    throw new Error(`active-version.json fetch failed (${response.status})`)
+  }
+
+  const manifest = (await response.json()) as Partial<ActiveVersionManifest>
+  if (!manifest.versionPrefix || typeof manifest.versionPrefix !== 'string') {
+    throw new Error('active-version.json is missing "versionPrefix"')
+  }
+
+  return {
+    versionPrefix: manifest.versionPrefix,
+    indexPath: manifest.indexPath || '/sitemap.xml',
+    staticPath: manifest.staticPath || '/sitemaps/static.xml',
+    hotelsPathPattern: manifest.hotelsPathPattern || '/sitemaps/hotels/{chunkId}.xml',
+    shardCount: typeof manifest.shardCount === 'number' ? manifest.shardCount : undefined,
+  }
+}
+
+async function proxyVersionedSitemap(
+  path: string,
+  manifest: ActiveVersionManifest
+): Promise<Response> {
+  const storagePath = joinPaths(manifest.versionPrefix, path)
+  const upstreamUrl = buildSitemapStorageUrl(storagePath)
+
+  const upstream = await fetch(upstreamUrl, {
+    method: 'GET',
+    headers: {
+      Accept: 'application/xml,text/xml;q=0.9,*/*;q=0.8',
+    },
+    next: {
+      revalidate: SITEMAP_PROXY_REVALIDATE_SECONDS,
+    },
+  })
+
+  if (upstream.status === 404) {
+    return new Response('Not Found', { status: 404, headers: { 'Cache-Control': 'no-store' } })
+  }
+
+  if (!upstream.ok) {
+    throw new Error(`upstream sitemap fetch failed (${upstream.status})`)
+  }
+
+  const headers = new Headers({
+    'Content-Type': upstream.headers.get('content-type') || 'application/xml; charset=utf-8',
+    'Cache-Control': upstream.headers.get('cache-control') || PROXY_CACHE_CONTROL,
+  })
+
+  copyIfPresent(upstream.headers, headers, 'etag')
+  copyIfPresent(upstream.headers, headers, 'last-modified')
+
+  return new Response(upstream.body, {
+    status: 200,
+    headers,
+  })
+}
+
+function buildSitemapStorageUrl(path: string): URL {
+  const baseUrl = process.env.SITEMAP_STORAGE_BASE_URL
+
+  if (!baseUrl) {
+    throw new Error('SITEMAP_STORAGE_BASE_URL is not configured')
+  }
+
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`
+  return new URL(normalizedPath, ensureTrailingSlash(baseUrl))
+}
+
+function joinPaths(base: string, suffix: string): string {
+  const normalizedBase = base.replace(/^\/+|\/+$/g, '')
+  const normalizedSuffix = suffix.replace(/^\/+/, '')
+  return `/${normalizedBase}/${normalizedSuffix}`
+}
+
+function ensureTrailingSlash(value: string): string {
+  return value.endsWith('/') ? value : `${value}/`
+}
+
+function copyIfPresent(source: Headers, target: Headers, headerName: string): void {
+  const value = source.get(headerName)
+  if (value) {
+    target.set(headerName, value)
+  }
+}

@@ -1,20 +1,14 @@
-import { NextResponse } from 'next/server'
-import { buildAlternateAbsoluteUrls, buildCanonicalAbsoluteUrl } from '@/lib/seo/sitemap'
-import { createSitemapXmlResponse } from '@/lib/seo/sitemap-response'
-import { buildUrlSetXml } from '@/lib/seo/sitemap-xml'
-
-const STATIC_PUBLIC_PATHS = ['/']
-const STATIC_SITEMAP_LASTMOD = process.env.SITEMAP_STATIC_LASTMOD ?? new Date().toISOString()
+import {
+  createSitemapProxyErrorResponse,
+  createStaticSitemapProxyResponse,
+} from '@/lib/seo/sitemap-distribution'
 
 export async function GET() {
-  const entries = STATIC_PUBLIC_PATHS.map(path => ({
-    loc: buildCanonicalAbsoluteUrl(path),
-    alternates: buildAlternateAbsoluteUrls(path),
-    lastmod: STATIC_SITEMAP_LASTMOD,
-  }))
-
-  const xml = buildUrlSetXml(entries)
-  return createSitemapXmlResponse(xml)
+  try {
+    return createStaticSitemapProxyResponse()
+  } catch (error) {
+    return createSitemapProxyErrorResponse(error)
+  }
 }
 
 export const revalidate = false
