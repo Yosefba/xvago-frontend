@@ -1,8 +1,9 @@
 'use client'
 
-import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react'
+import React, { useState, useMemo, useEffect, useCallback } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { Moon, ChevronLeft, ChevronRight } from 'lucide-react'
+import { getDirection } from '@/i18n/shared'
 
 interface DatePickerContentProps {
   checkIn?: Date | null
@@ -22,6 +23,7 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
 }) => {
   const t = useTranslations('search.datePicker')
   const locale = useLocale()
+  const isRTL = getDirection(locale) === 'rtl'
   const [checkIn, setCheckIn] = useState<Date | null>(controlledCheckIn)
   const [checkOut, setCheckOut] = useState<Date | null>(controlledCheckOut)
   const [hoveredDate, setHoveredDate] = useState<Date | null>(null)
@@ -40,8 +42,6 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
     ],
     [t]
   )
-  const scrollRef = useRef<HTMLDivElement | null>(null)
-
   const today = useMemo(() => {
     const d = new Date()
     d.setHours(0, 0, 0, 0)
@@ -179,6 +179,22 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
     return Math.ceil((checkOut.getTime() - checkIn.getTime()) / (1000 * 60 * 60 * 24))
   }, [checkIn, checkOut])
 
+  const getRangeEdgeClasses = useCallback(
+    (isStart: boolean, isEnd: boolean, hasRange: boolean) => {
+      if (isStart && hasRange) {
+        return isRTL ? 'rounded-r-lg rounded-l-none' : 'rounded-l-lg rounded-r-none'
+      }
+      if (isStart) {
+        return 'rounded-lg'
+      }
+      if (isEnd) {
+        return isRTL ? 'rounded-r-none rounded-l-lg' : 'rounded-l-none rounded-r-lg'
+      }
+      return ''
+    },
+    [isRTL]
+  )
+
   const renderMonth = (monthOffset: number = 0) => {
     const monthDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + monthOffset)
     const days = getDaysInMonth(monthDate)
@@ -229,19 +245,17 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
                   !isSelected && !inRange && !inHoverRange && !isPast
                     ? 'hover:border-primary hover:bg-muted focus-visible:outline-primary/60 rounded-lg hover:scale-105 hover:border focus-visible:outline-2'
                     : ''
-                } ${isToday && !isSelected ? 'bg-primary/5 text-primary font-extrabold' : ''} ${
-                  isStart && (checkOut || inHoverRange)
-                    ? 'rounded-l-lg rounded-r-none'
-                    : isStart
-                      ? 'rounded-lg'
-                      : ''
-                } ${isEnd ? 'rounded-l-none rounded-r-lg' : ''} ${
+                } ${isToday && !isSelected ? 'bg-primary/5 text-primary font-extrabold' : ''} ${getRangeEdgeClasses(
+                  isStart,
+                  isEnd,
+                  Boolean(checkOut || inHoverRange)
+                )} ${
                   (inRange || inHoverRange) && !isStart && !isEnd ? 'rounded-none' : ''
                 }`}
               >
                 {date.getDate()}
                 {isToday && !isSelected && (
-                  <div className="bg-primary absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 transform rounded-full" />
+                  <div className="bg-primary absolute bottom-1 start-1/2 h-1 w-1 -translate-x-1/2 transform rounded-full" />
                 )}
               </button>
             )
@@ -287,19 +301,17 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
                     !isSelected && !inRange && !isPast
                       ? 'active:bg-muted focus-visible:outline-primary/60 rounded-lg focus-visible:outline-2 active:scale-95'
                       : ''
-                  } ${isToday && !isSelected ? 'bg-primary/5 text-primary font-extrabold' : ''} ${
-                    isStart && checkOut
-                      ? 'rounded-l-lg rounded-r-none'
-                      : isStart
-                        ? 'rounded-lg'
-                        : ''
-                  } ${isEnd ? 'rounded-l-none rounded-r-lg' : ''} ${
+                  } ${isToday && !isSelected ? 'bg-primary/5 text-primary font-extrabold' : ''} ${getRangeEdgeClasses(
+                    isStart,
+                    isEnd,
+                    Boolean(checkOut)
+                  )} ${
                     inRange && !isStart && !isEnd ? 'rounded-none' : ''
                   }`}
                 >
                   {date.getDate()}
                   {isToday && !isSelected && (
-                    <div className="bg-primary absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 transform rounded-full" />
+                    <div className="bg-primary absolute bottom-1 start-1/2 h-1 w-1 -translate-x-1/2 transform rounded-full" />
                   )}
                 </button>
               )
@@ -324,7 +336,9 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
               <span className="text-foreground text-sm font-semibold">{formatDate(checkIn)}</span>
             </div>
 
-            <div className="text-muted-foreground/70 text-base font-semibold">→</div>
+            <div className="text-muted-foreground/70 text-base font-semibold">
+              {isRTL ? '←' : '→'}
+            </div>
 
             <div className="border-border bg-card hover:border-primary flex min-w-[120px] flex-1 flex-col items-start rounded-lg border p-2 transition-all hover:shadow-sm">
               <span className="text-muted-foreground text-[10px] font-semibold tracking-wide uppercase">
@@ -355,13 +369,13 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
                   className="hover:bg-muted cursor-pointer rounded-lg p-1.5 transition-colors disabled:opacity-30"
                   disabled={currentMonth <= new Date(today.getFullYear(), today.getMonth())}
                 >
-                  <ChevronLeft className="h-5 w-5" />
+                  {isRTL ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
                 </button>
                 <button
                   onClick={nextMonth}
                   className="hover:bg-muted cursor-pointer rounded-lg p-1.5 transition-colors"
                 >
-                  <ChevronRight className="h-5 w-5" />
+                  {isRTL ? <ChevronLeft className="h-5 w-5" /> : <ChevronRight className="h-5 w-5" />}
                 </button>
               </div>
             </div>

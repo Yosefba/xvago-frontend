@@ -144,7 +144,7 @@ const RoomAvailabilityError: React.FC<{ error: RoomAvailabilityError; onRetry?: 
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.5, ease: [0.22, 0.61, 0.36, 1] }}
     >
-      <div className="bg-muted border-border rounded-[60px] border p-10 text-center md:p-16">
+      <div className="bg-muted border-border rounded-[32px] border p-10 text-center md:p-16">
         <div className="mx-auto mb-4 flex justify-center">{getErrorIcon()}</div>
 
         <h6 className="text-foreground mb-3 text-lg font-semibold tracking-tight md:text-xl">

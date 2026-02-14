@@ -1,12 +1,13 @@
 'use client'
 
-import { PanelLeft } from 'lucide-react'
+import { PanelLeft, PanelRight } from 'lucide-react'
 import { TbMessageCirclePlus } from 'react-icons/tb'
 import { AnimatePresence, m } from 'framer-motion'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { Link } from '@/i18n/routing'
 import { SIDEBAR_CONFIG } from '@/lib/animations/sidebar'
 import { NAVIGATION_ITEMS } from '@/lib/constants/navigation'
+import { getDirection } from '@/i18n/shared'
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -24,6 +25,8 @@ interface NavMainProps {
 
 export function NavMain({ isCollapsed, user, onNewChat, onToggleSidebar }: NavMainProps) {
   const t = useTranslations()
+  const locale = useLocale()
+  const isRTL = getDirection(locale) === 'rtl'
 
   const textVariants = {
     expanded: { opacity: 1, filter: 'blur(0px)' },
@@ -53,7 +56,7 @@ export function NavMain({ isCollapsed, user, onNewChat, onToggleSidebar }: NavMa
                   onClick={onToggleSidebar}
                   tooltip={t('sidebar.openMenu')}
                 >
-                  <PanelLeft />
+                  {isRTL ? <PanelRight /> : <PanelLeft />}
                 </SidebarMenuButton>
               </m.li>
             ) : null}

@@ -38,13 +38,13 @@ export const ErrorSnackbar: React.FC<ErrorSnackbarProps> = ({
   if (!open || !message) return null
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-2 fixed bottom-6 left-6 z-50">
-      <Alert variant="destructive" className="max-w-md pr-10 shadow-lg">
+    <div className="animate-in fade-in slide-in-from-bottom-2 fixed bottom-6 start-6 z-50">
+      <Alert variant="destructive" className="max-w-md pe-10 shadow-lg">
         <AlertDescription className="text-sm">{message}</AlertDescription>
         <button
           type="button"
           onClick={onClose}
-          className="hover:bg-accent absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1.5 opacity-70 transition-opacity hover:opacity-100"
+          className="hover:bg-accent absolute top-1/2 end-2 -translate-y-1/2 rounded-md p-1.5 opacity-70 transition-opacity hover:opacity-100"
           aria-label="Close"
         >
           <X className="h-4 w-4" />

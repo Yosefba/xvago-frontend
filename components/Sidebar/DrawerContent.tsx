@@ -1,11 +1,11 @@
 'use client'
 
 import React from 'react'
-import { MessageCirclePlus, PanelLeft } from 'lucide-react'
+import { MessageCirclePlus, PanelLeft, PanelRight } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { SIDEBAR_CONFIG } from '@/lib/animations/sidebar'
 import { useRouter } from '@/i18n/routing'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useAuth } from '../../contexts/authContext'
 import { NAVIGATION_ITEMS } from '@/lib/constants/navigation'
 import dynamic from 'next/dynamic'
@@ -15,6 +15,7 @@ import { AuthButtons } from './AuthButtons'
 import { Button } from '@/components/ui/button'
 import { useSidebar } from '@/components/ui/sidebar'
 import Image from 'next/image'
+import { getDirection } from '@/i18n/shared'
 
 const ChatList = dynamic(() => import('../ChatView/ChatList/ChatList').then(mod => mod.ChatList), {
   loading: () => <div className="bg-sidebar-accent/40 mt-2 h-24 animate-pulse rounded-md" />,
@@ -22,9 +23,11 @@ const ChatList = dynamic(() => import('../ChatView/ChatList/ChatList').then(mod 
 
 export const DrawerContent: React.FC = () => {
   const t = useTranslations()
+  const locale = useLocale()
   const { user, loading } = useAuth()
   const router = useRouter()
   const { setOpenMobile, isMobile } = useSidebar()
+  const isRTL = getDirection(locale) === 'rtl'
 
   const handleClose = () => {
     if (isMobile) {
@@ -68,7 +71,11 @@ export const DrawerContent: React.FC = () => {
           </AnimatePresence>
         </div>
         <Button variant="ghost" size="icon" onClick={handleClose} className="text-foreground">
-          <PanelLeft className="size-5" strokeWidth={1.5} />
+          {isRTL ? (
+            <PanelRight className="size-5" strokeWidth={1.5} />
+          ) : (
+            <PanelLeft className="size-5" strokeWidth={1.5} />
+          )}
         </Button>
       </div>
 

@@ -10,7 +10,7 @@ import { useLocale } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { WELCOME_CONFIG, getCarouselItemDelay } from '@/lib/animations/welcome'
-import { getDirection } from '@/i18n/config'
+import { getDirection } from '@/i18n/shared'
 import type { Destination } from '@/hooks/usePopularDestinations'
 import { useIsMobile } from '@/hooks/use-mobile'
 
@@ -198,7 +198,7 @@ export function PopularDestinationsCarousel({
         onMouseLeave={() => setIsHovered(false)}
       >
         <div ref={emblaRef} className="-mx-4 touch-pan-y overflow-hidden px-4 sm:mx-0 sm:px-0">
-          <div className="flex gap-3 pr-4 sm:pr-0">
+          <div className="flex gap-3 pe-4 sm:pe-0">
             {items.map((destination, index) => (
               <motion.div
                 key={destination.key}
@@ -256,7 +256,7 @@ export function PopularDestinationsCarousel({
           <div
             className={cn(
               'from-background/35 pointer-events-none absolute inset-y-0 hidden w-10 to-transparent md:block',
-              isRtl ? 'left-0 bg-gradient-to-r' : 'right-0 bg-gradient-to-l'
+              isRtl ? 'start-0 bg-gradient-to-r' : 'end-0 bg-gradient-to-l'
             )}
           />
         ) : null}

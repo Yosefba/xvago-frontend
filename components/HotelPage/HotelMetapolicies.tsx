@@ -21,7 +21,6 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeRaw from 'rehype-raw'
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
 
 // Icon mapping for policy types
 const iconMap = {
@@ -99,7 +98,7 @@ const HotelMetapolicies: React.FC<HotelMetapoliciesProps> = ({ metapolicies, ext
   // Get icon component for type
   const getIcon = (type: string) => {
     const IconComponent = iconMap[type as keyof typeof iconMap] || FileText
-    return <IconComponent size={20} />
+    return <IconComponent size={18} />
   }
 
   // Bold numbers and currency codes in text
@@ -124,7 +123,9 @@ const HotelMetapolicies: React.FC<HotelMetapoliciesProps> = ({ metapolicies, ext
   // Simple markdown components for extraInfo
   const markdownComponents = {
     p: ({ children }: { children?: React.ReactNode }) => (
-      <p className="text-foreground mb-3 text-sm leading-relaxed last:mb-0 sm:mb-3.5">{children}</p>
+      <p className="text-foreground/90 mb-3 text-[15px] leading-7 last:mb-0 sm:mb-3.5">
+        {children}
+      </p>
     ),
     h1: ({ children }: { children?: React.ReactNode }) => (
       <h1 className="text-foreground mt-8 mb-4 text-2xl font-semibold sm:mt-10 sm:mb-5">
@@ -142,17 +143,17 @@ const HotelMetapolicies: React.FC<HotelMetapoliciesProps> = ({ metapolicies, ext
       </h3>
     ),
     ul: ({ children }: { children?: React.ReactNode }) => (
-      <ul className="text-foreground my-3 list-inside list-disc space-y-2 text-sm sm:my-3.5 sm:space-y-2.5">
+      <ul className="text-foreground/90 my-3 list-inside list-disc space-y-2 text-[15px] leading-7 sm:my-3.5 sm:space-y-2.5">
         {children}
       </ul>
     ),
     ol: ({ children }: { children?: React.ReactNode }) => (
-      <ol className="text-foreground my-3 list-inside list-decimal space-y-2 text-sm sm:my-3.5 sm:space-y-2.5">
+      <ol className="text-foreground/90 my-3 list-inside list-decimal space-y-2 text-[15px] leading-7 sm:my-3.5 sm:space-y-2.5">
         {children}
       </ol>
     ),
     li: ({ children }: { children?: React.ReactNode }) => (
-      <li className="text-foreground text-sm leading-relaxed">{children}</li>
+      <li className="text-foreground/90 text-[15px] leading-7">{children}</li>
     ),
     strong: ({ children }: { children?: React.ReactNode }) => (
       <strong className="text-foreground font-semibold">{children}</strong>
@@ -186,45 +187,40 @@ const HotelMetapolicies: React.FC<HotelMetapoliciesProps> = ({ metapolicies, ext
   }
 
   return (
-    <section className="bg-card text-card-foreground flex h-full flex-col rounded-[60px] border p-8">
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <div className="space-y-1">
-          <p className="text-foreground text-lg font-semibold tracking-tight">Hotel Policies</p>
-        </div>
+    <section className="bg-card text-card-foreground border-border/70 rounded-4xl border px-5 py-6 sm:px-8 sm:py-8">
+      <div className="flex items-center justify-between gap-3 pb-2 sm:pb-3">
+        <h2 className="text-foreground text-xl font-semibold tracking-tight sm:text-2xl">
+          Hotel Policies
+        </h2>
       </div>
 
-      <div className="flex-1 space-y-10 pt-2">
-        {displayedGroups.map((group, groupIndex) => (
-          <div
-            key={group.type}
-            className={cn(groupIndex > 0 && 'border-border border-t pt-8 sm:pt-10')}
-          >
-            <div className="mb-4 flex items-center gap-3">
-              <div className="text-primary bg-primary/10 flex h-9 w-9 items-center justify-center rounded-full">
-                {getIcon(group.type)}
-              </div>
-              <h3 className="text-primary text-base leading-tight font-semibold">
+      <div className="mt-6 grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 sm:gap-y-10 lg:grid-cols-3">
+        {displayedGroups.map(group => (
+          <article key={group.type} className="space-y-4">
+            <div className="flex items-center gap-2.5">
+              <span className="text-foreground/80 inline-flex shrink-0">{getIcon(group.type)}</span>
+              <h3 className="text-foreground text-[15px] leading-tight font-semibold sm:text-base">
                 {formatType(group.type)}
               </h3>
             </div>
 
-            <div className="space-y-4 sm:space-y-5">
+            <div className="space-y-2">
               {group.descriptions.map((description, descIndex) => (
-                <p key={descIndex} className="text-foreground text-sm leading-relaxed">
+                <p key={descIndex} className="text-foreground/90 text-[15px] leading-7">
                   {formatDescription(description.charAt(0).toUpperCase() + description.slice(1))}
                 </p>
               ))}
             </div>
-          </div>
+          </article>
         ))}
 
         {extraInfo && (
-          <div className="border-border border-t pt-8 sm:pt-10">
-            <div className="mb-4 flex items-center gap-3">
-              <div className="text-primary bg-primary/10 flex h-9 w-9 items-center justify-center rounded-full">
+          <article className="space-y-4 sm:col-span-2 lg:col-span-3">
+            <div className="flex items-center gap-2.5">
+              <span className="text-foreground/80 inline-flex shrink-0">
                 {getIcon('additional_info')}
-              </div>
-              <h3 className="text-primary text-base leading-tight font-semibold">
+              </span>
+              <h3 className="text-foreground text-[15px] leading-tight font-semibold sm:text-base">
                 Additional Information
               </h3>
             </div>
@@ -244,16 +240,16 @@ const HotelMetapolicies: React.FC<HotelMetapoliciesProps> = ({ metapolicies, ext
                 {JSON.stringify(extraInfo, null, 2)}
               </pre>
             )}
-          </div>
+          </article>
         )}
       </div>
 
       {shouldShowExpandButton && (
-        <div className="mt-10 flex items-center justify-center sm:mt-12">
+        <div className="mt-8 flex items-center justify-center sm:mt-10">
           <Button
             onClick={() => setIsExpanded(!isExpanded)}
-            variant="outline"
-            className="flex items-center gap-2 border px-6 py-2.5 transition-all duration-300 ease-[cubic-bezier(0.22,0.61,0.36,1)]"
+            variant="secondary"
+            className="flex items-center gap-2 px-5 py-2.5 transition-all duration-300 ease-[cubic-bezier(0.22,0.61,0.36,1)]"
           >
             {isExpanded
               ? 'Show less'

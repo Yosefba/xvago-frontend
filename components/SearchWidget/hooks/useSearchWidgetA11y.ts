@@ -6,6 +6,7 @@ interface UseSearchWidgetA11yOptions {
   setActiveTab: (tab: TabId | null) => void
   onSearch: () => void
   searchDisabled: boolean
+  isRTL: boolean
 }
 
 interface TabA11yProps {
@@ -31,6 +32,7 @@ export function useSearchWidgetA11y({
   setActiveTab,
   onSearch,
   searchDisabled,
+  isRTL,
 }: UseSearchWidgetA11yOptions) {
   const tabRefs = useRef<(HTMLElement | null)[]>([null, null, null])
 
@@ -47,7 +49,12 @@ export function useSearchWidgetA11y({
         case 'ArrowRight':
         case 'ArrowDown': {
           event.preventDefault()
-          const nextTab = activeTab === null ? 0 : (((activeTab + 1) % TAB_COUNT) as TabId)
+          const nextTab =
+            activeTab === null
+              ? 0
+              : ((isRTL
+                  ? (activeTab - 1 + TAB_COUNT) % TAB_COUNT
+                  : (activeTab + 1) % TAB_COUNT) as TabId)
           setActiveTab(nextTab)
           tabRefs.current[nextTab]?.focus()
           break
@@ -56,7 +63,11 @@ export function useSearchWidgetA11y({
         case 'ArrowUp': {
           event.preventDefault()
           const prevTab =
-            activeTab === null ? 2 : (((activeTab - 1 + TAB_COUNT) % TAB_COUNT) as TabId)
+            activeTab === null
+              ? 2
+              : ((isRTL
+                  ? (activeTab + 1) % TAB_COUNT
+                  : (activeTab - 1 + TAB_COUNT) % TAB_COUNT) as TabId)
           setActiveTab(prevTab)
           tabRefs.current[prevTab]?.focus()
           break
@@ -88,7 +99,7 @@ export function useSearchWidgetA11y({
         }
       }
     },
-    [activeTab, setActiveTab, onSearch, searchDisabled]
+    [activeTab, setActiveTab, onSearch, searchDisabled, isRTL]
   )
 
   const getTabProps = useCallback(

@@ -6,6 +6,7 @@ import { useChatList } from '@/contexts/ChatListContext'
 import { Chat } from '@/types/chat'
 import { cn } from '@/lib/utils'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import { getDirection } from '@/i18n/shared'
 
 // Local components
 import EmptyStateComponent from './EmptyStateComponent'
@@ -29,6 +30,7 @@ interface ChatListProps {
 export const ChatList: React.FC<ChatListProps> = ({ onChatSelect }) => {
   const t = useTranslations()
   const locale = useLocale()
+  const dir = getDirection(locale)
   const { chats, selectedChat, selectChat } = useChatList()
 
   // Custom hooks for chat management
@@ -121,7 +123,7 @@ export const ChatList: React.FC<ChatListProps> = ({ onChatSelect }) => {
           aria-hidden="true"
         />
 
-        <ScrollArea className="-mr-3 flex flex-1 flex-col overflow-y-hidden pr-3 md:-me-1">
+        <ScrollArea dir={dir} className="-me-3 flex flex-1 flex-col overflow-y-hidden pe-3 md:-me-1">
           {/* Top Sentinel - Detects when we are at the top */}
           <div ref={topSentinelRef} className="h-px w-full flex-none opacity-0" />
 

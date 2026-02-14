@@ -129,7 +129,7 @@ function DesktopChildAgeChip({
   t,
 }: ChildAgeCellProps) {
   return (
-    <div className="border-border bg-card group relative flex h-10 items-center gap-2 rounded-lg border pr-2 pl-3 shadow-sm">
+    <div className="border-border bg-card group relative flex h-10 items-center gap-2 rounded-lg border pe-2 ps-3 shadow-sm">
       <span className="text-muted-foreground text-xs font-medium">
         {t('childAge', { index: childIndex + 1 })}
       </span>

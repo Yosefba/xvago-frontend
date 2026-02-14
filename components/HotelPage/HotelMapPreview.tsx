@@ -123,7 +123,7 @@ const HotelMapPreview: React.FC<HotelMapPreviewProps> = ({
 
   return (
     <>
-      <div className="bg-card text-card-foreground flex h-full flex-col rounded-[60px] border p-8">
+      <div className="bg-card text-card-foreground flex h-full flex-col rounded-4xl border p-8">
         <div className="mb-2 flex items-center justify-between gap-2">
           <div className="space-y-1">
             <p className="text-foreground text-lg font-semibold tracking-tight">{t('title')}</p>

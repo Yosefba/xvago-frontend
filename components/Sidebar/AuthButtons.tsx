@@ -1,9 +1,10 @@
 'use client'
 
 import React from 'react'
+import { useLocale, useTranslations } from 'next-intl'
 import { LogIn } from 'lucide-react'
-import { useTranslations } from 'next-intl'
 import { useAuth } from '@/contexts/authContext'
+import { getDirection } from '@/i18n/shared'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
@@ -33,7 +34,10 @@ export const AuthButtons: React.FC<AuthButtonsProps> = ({
   className,
 }) => {
   const t = useTranslations()
+  const locale = useLocale()
   const { openAuthModal } = useAuth()
+  const isRTL = getDirection(locale) === 'rtl'
+  const tooltipSide = isRTL ? 'left' : 'right'
 
   const handleAuthClick = () => {
     openAuthModal()
@@ -48,7 +52,7 @@ export const AuthButtons: React.FC<AuthButtonsProps> = ({
           onClick={handleAuthClick}
           className="my-1 w-full justify-start px-3 py-2"
         >
-          <LogIn className="mr-2 h-4 w-4" />
+          <LogIn className="me-2 h-4 w-4" />
           {t('auth.signIn')}
         </Button>
       )
@@ -67,7 +71,7 @@ export const AuthButtons: React.FC<AuthButtonsProps> = ({
               <LogIn className="h-4 w-4" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent side="right">
+          <TooltipContent side={tooltipSide}>
             <p>{t('auth.signIn')}</p>
           </TooltipContent>
         </Tooltip>

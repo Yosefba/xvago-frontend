@@ -340,6 +340,40 @@ const amenityIconMap: Record<string, keyof typeof iconImports> = {
   'Pets Not Allowed': 'Default',
 }
 
+const amenityGroupIconMap: Record<string, keyof typeof iconImports> = {
+  accessibility: 'Accessibility',
+  'beauty and wellness': 'Spa',
+  business: 'Business',
+  general: 'Default',
+  'health and safety measures': 'Security',
+  internet: 'WiFi',
+  kids: 'Family',
+  'languages spoken': 'Conference',
+  meals: 'Restaurant',
+  parking: 'Parking',
+  pets: 'Default',
+  'pool and beach': 'Pool',
+  recreation: 'Entertainment',
+  rooms: 'RoomService',
+  'services and amenities': 'Concierge',
+  sports: 'Sports',
+  'tourist services': 'Concierge',
+  transfer: 'Shuttle',
+  'winter sports': 'Sports',
+}
+
+const normalizeAmenityGroupKey = (groupNameKey?: string | null): string =>
+  groupNameKey?.trim().toLowerCase() ?? ''
+
+const getAmenityGroupIconKey = (groupNameKey?: string | null): keyof typeof iconImports => {
+  return amenityGroupIconMap[normalizeAmenityGroupKey(groupNameKey)] || 'Default'
+}
+
+const getAmenityGroupIcon = (groupNameKey?: string | null): LucideIcon => {
+  const iconKey = getAmenityGroupIconKey(groupNameKey)
+  return iconImports[iconKey]
+}
+
 // Icon component with lazy loading
 interface AmenityIconProps {
   amenity: string
@@ -375,5 +409,13 @@ const useAmenityIcon = (amenity: string) => {
   }
 }
 
-export { AmenityIcon, mapAmenityToIcon, useAmenityIcon, amenityIconMap, getAmenityIcon }
+export {
+  AmenityIcon,
+  mapAmenityToIcon,
+  useAmenityIcon,
+  amenityIconMap,
+  getAmenityIcon,
+  getAmenityGroupIcon,
+  getAmenityGroupIconKey,
+}
 export type { AmenityIconProps }

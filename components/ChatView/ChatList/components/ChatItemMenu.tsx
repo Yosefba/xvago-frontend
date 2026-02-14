@@ -1,7 +1,7 @@
 'use client'
 
 import { MoreVertical, Trash2, Edit3, Pin, PinOff } from 'lucide-react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import {
@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Chat } from '@/types/chat'
 import { cn } from '@/lib/utils'
+import { getDirection } from '@/i18n/shared'
 
 interface ChatItemMenuProps {
   /** The chat this menu belongs to */
@@ -44,11 +45,13 @@ export const ChatItemMenu: React.FC<ChatItemMenuProps> = ({
   onDelete,
 }) => {
   const t = useTranslations()
+  const locale = useLocale()
+  const isRTL = getDirection(locale) === 'rtl'
 
   return (
     <div
       className={cn(
-        'absolute top-1/2 right-1 flex -translate-y-1/2 items-center',
+        'absolute top-1/2 end-1 flex -translate-y-1/2 items-center',
         // Show on mobile only when selected OR menu is open (to maintain anchor)
         isSelected || isOpen ? 'block' : 'hidden md:group-hover/chat-item:block'
       )}
@@ -74,7 +77,7 @@ export const ChatItemMenu: React.FC<ChatItemMenuProps> = ({
                 </Button>
               </DropdownMenuTrigger>
             </TooltipTrigger>
-            <TooltipContent side="right">
+            <TooltipContent side={isRTL ? 'left' : 'right'}>
               <p>{t('chatList.moreOptions')}</p>
             </TooltipContent>
           </Tooltip>

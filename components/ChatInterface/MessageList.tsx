@@ -9,14 +9,37 @@ import type { Message } from '../../types/chat'
 import { CustomAssistantMessage } from './CustomAssistantMessage'
 import { StatusIndicator } from './StatusIndicator'
 import { markdownComponents } from './Markdown'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Button } from '@/components/ui/button'
 import { Check, Copy, MessageCirclePlus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
+const SCROLL_SNAP_THRESHOLD_PX = 120
+
+function getScrollParent(node: HTMLElement | null): HTMLElement | null {
+  let current = node?.parentElement ?? null
+
+  while (current) {
+    const { overflowY } = window.getComputedStyle(current)
+    if (overflowY === 'auto' || overflowY === 'scroll') {
+      return current
+    }
+    current = current.parentElement
+  }
+
+  return null
+}
+
+function isNearBottom(container: HTMLElement, threshold = SCROLL_SNAP_THRESHOLD_PX): boolean {
+  const distanceToBottom = container.scrollHeight - container.scrollTop - container.clientHeight
+  return distanceToBottom <= threshold
+}
+
 const MessageList = React.memo(
   ({ messages, loading }: { messages: Message[]; loading: boolean }) => {
     const endRef = useRef<HTMLDivElement>(null)
+    const hasInitialScrollRef = useRef(false)
+    const shouldAutoScrollRef = useRef(true)
     const router = useRouter()
     const t = useTranslations('chat.messageList')
     const tChatList = useTranslations('chatList')
@@ -24,7 +47,37 @@ const MessageList = React.memo(
     const [copiedId, setCopiedId] = useState<string | null>(null)
 
     useEffect(() => {
-      endRef.current?.scrollIntoView({ behavior: 'instant' })
+      const endElement = endRef.current
+      if (!endElement) return
+
+      const scrollContainer = getScrollParent(endElement)
+      if (!scrollContainer) return
+
+      const handleScroll = () => {
+        shouldAutoScrollRef.current = isNearBottom(scrollContainer)
+      }
+
+      handleScroll()
+      scrollContainer.addEventListener('scroll', handleScroll, { passive: true })
+
+      return () => {
+        scrollContainer.removeEventListener('scroll', handleScroll)
+      }
+    }, [])
+
+    useEffect(() => {
+      const endElement = endRef.current
+      if (!endElement) return
+
+      if (!hasInitialScrollRef.current) {
+        hasInitialScrollRef.current = true
+        endElement.scrollIntoView({ block: 'end' })
+        return
+      }
+
+      if (shouldAutoScrollRef.current || loading) {
+        endElement.scrollIntoView({ block: 'end' })
+      }
     }, [messages, loading])
 
     const handleCopy = async (message: Message) => {
@@ -56,7 +109,14 @@ const MessageList = React.memo(
 
     return (
       <div className="relative mt-8 flex grow flex-col items-center">
-        <div className="flex w-full max-w-3xl grow flex-col gap-2 pb-4">
+        <div
+          className="flex w-full max-w-3xl grow flex-col gap-2 pb-4"
+          role="log"
+          aria-live="polite"
+          aria-relevant="additions"
+          aria-atomic="false"
+          aria-label="Chat messages"
+        >
           {messages.map((msg, index) => {
             const key = msg.id ?? index
             const isUser = msg.role === 'user'
@@ -72,14 +132,14 @@ const MessageList = React.memo(
               >
                 <div className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
                   <div
-                    className="flex flex-col"
+                    className={`flex flex-col ${isUser ? 'group/user-message' : ''}`}
                     style={{
-                      maxWidth: isUser ? '75%' : '100%',
+                      maxWidth: isUser ? '70%' : '100%',
                       width: isUser ? 'auto' : '100%',
                     }}
                   >
                     <div
-                      className={`text-foreground rounded-2xl px-3 py-2 wrap-break-word whitespace-pre-wrap ${msg.role === 'user' ? 'bg-primary/20 dark:bg-primary/30' : 'bg-transparent'}`}
+                      className={`text-foreground rounded-2xl px-4 py-2.5 break-words whitespace-pre-wrap [overflow-wrap:anywhere] ${msg.role === 'user' ? 'bg-primary/8 dark:bg-primary/20 border-primary/18 dark:border-primary/30 border shadow-[0_1px_2px_rgb(0_0_0_/_.06)] backdrop-blur-[1px]' : 'bg-transparent'}`}
                     >
                       {/* Show status indicator for streaming assistant messages */}
                       <AnimatePresence mode="wait">
@@ -103,28 +163,27 @@ const MessageList = React.memo(
                     </div>
 
                     {isUser && (
-                      <div className="mt-0.5 flex justify-end">
-                        <TooltipProvider>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => handleCopy(msg)}
-                                className="h-auto px-1.5 py-0.5 opacity-50 transition-opacity hover:opacity-70"
-                              >
-                                {copiedId === msg.id ? (
-                                  <Check className="h-4 w-4" />
-                                ) : (
-                                  <Copy className="h-4 w-4" />
-                                )}
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent side="bottom">
-                              <p>{t('copy')}</p>
-                            </TooltipContent>
-                          </Tooltip>
-                        </TooltipProvider>
+                      <div className="mt-1 flex justify-end">
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon-sm"
+                              onClick={() => handleCopy(msg)}
+                              aria-label={t('copy')}
+                              className="text-muted-foreground hover:text-foreground focus-visible:text-foreground size-7 rounded-full opacity-100 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/user-message:opacity-100 [@media(hover:hover)]:group-focus-within/user-message:opacity-100"
+                            >
+                              {copiedId === msg.id ? (
+                                <Check className="h-4 w-4" />
+                              ) : (
+                                <Copy className="h-4 w-4" />
+                              )}
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent side="bottom">
+                            <p>{t('copy')}</p>
+                          </TooltipContent>
+                        </Tooltip>
                       </div>
                     )}
                   </div>

@@ -120,7 +120,7 @@ export const markdownComponents: Components = {
   ),
 
   // Horizontal rule
-  hr: () => <hr className="border-border my-4 border-t border-none" />,
+  hr: () => <hr className="border-border my-4 border-0 border-t" />,
 
   // Tables
   table: ({ children }) => (

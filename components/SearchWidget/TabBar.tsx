@@ -31,6 +31,7 @@ interface TabBarProps {
   getTabProps: (index: TabId) => TabA11yProps
   setTabRef: (index: number) => (el: HTMLElement | null) => void
   handleKeyDown: (e: React.KeyboardEvent) => void
+  isRTL: boolean
   // Tab content slots
   destinationInput: ReactNode
   dateRangeText: string
@@ -51,6 +52,7 @@ export function TabBar({
   getTabProps,
   setTabRef,
   handleKeyDown,
+  isRTL,
   destinationInput,
   dateRangeText,
   occupancyText,
@@ -68,9 +70,6 @@ export function TabBar({
       const tab = tabElementRefs.current[activeTab]
       const container = containerRef.current
       if (tab && container) {
-        // Detect RTL direction
-        const isRTL = window.getComputedStyle(container).direction === 'rtl'
-
         // Update pill style - offsetLeft works correctly for both LTR and RTL
         setPillStyle({
           width: tab.offsetWidth,
@@ -98,7 +97,7 @@ export function TabBar({
       setPillStyle(prev => ({ ...prev, opacity: 0 }))
       onPositionChange?.(null)
     }
-  }, [activeTab, onPositionChange])
+  }, [activeTab, onPositionChange, isRTL])
 
   // Combined ref setter for both internal tracking and external a11y refs
   const createRefSetter = (index: number) => (el: HTMLElement | null) => {
@@ -125,7 +124,7 @@ export function TabBar({
       <div className="relative flex gap-0">
         {/* Animated Pill Background */}
         <div
-          className="bg-card/90 dark:bg-card/90 absolute left-0 shadow-[0_4px_12px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,0,0,0.08)]"
+          className="bg-card/90 dark:bg-card/90 absolute start-0 shadow-[0_4px_12px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,0,0,0.08)]"
           style={{
             height: `${config.height}px`,
             borderRadius: `${config.borderRadius * 4}px`,
@@ -152,7 +151,7 @@ export function TabBar({
             flex: config.tabFlexRatios.destination,
             height: `${config.height}px`,
             borderRadius: `${(config.borderRadius - 1) * 4}px`,
-            paddingLeft: `${config.padding * 8}px`,
+            paddingInlineStart: `${config.padding * 8}px`,
             transitionDuration: SEARCH_WIDGET_CONFIG.CSS_DURATION_FAST,
           }}
         >

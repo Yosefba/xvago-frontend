@@ -6,7 +6,7 @@ import { Dialog, DialogOverlay, DialogPortal, DialogTitle } from '@/components/u
 import { VisuallyHidden } from '@/components/ui/visually-hidden'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { X, MapPin, Calendar, Users, Search, ChevronLeft } from 'lucide-react'
+import { X, Search, ChevronLeft, ChevronRight } from 'lucide-react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { cn } from '@/lib/utils'
 import { useSearch } from '@/contexts/SearchContext'
@@ -19,6 +19,7 @@ import { usePopularDestinations } from '@/hooks/usePopularDestinations'
 import type { SearchOption } from '@/types/search'
 import type { Destination } from '@/lib/api/destinations'
 import { NotoEmoji } from '../ui/NotoEmoji'
+import { getDirection } from '@/i18n/shared'
 
 interface FullScreenSearchDialogProps {
   open: boolean
@@ -57,6 +58,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
 }) => {
   const t = useTranslations('searchWidget.fullscreen')
   const locale = useLocale()
+  const isRTL = getDirection(locale) === 'rtl'
   const sharedId = useId()
   const {
     selectedDestination,
@@ -523,9 +525,9 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                           size="icon"
                           aria-label="Back"
                           onClick={closeDestinationOverlay}
-                          className="absolute left-1 z-10 h-10 w-10 shrink-0 rounded-xl"
+                          className="absolute start-1 z-10 h-10 w-10 shrink-0 rounded-xl"
                         >
-                          <ChevronLeft className="h-5 w-5" />
+                          {isRTL ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
                         </Button>
 
                         {/* Input takes full width with padding for adornments */}
@@ -563,7 +565,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                             size="icon"
                             aria-label="Clear destination"
                             onClick={handleClearDestination}
-                            className="absolute right-1 z-10 h-10 w-10 shrink-0 rounded-xl"
+                            className="absolute end-1 z-10 h-10 w-10 shrink-0 rounded-xl"
                           >
                             <X className="h-4 w-4" />
                           </Button>

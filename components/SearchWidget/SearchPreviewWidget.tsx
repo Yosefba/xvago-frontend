@@ -20,6 +20,7 @@ import { SIZE_CONFIGS, CONTAINER_MAX_WIDTHS } from './constants'
 import type { TabId, WidgetSize } from './types'
 import type { SearchOption } from '@/types/search'
 import type { Destination } from '@/lib/api/destinations'
+import { getDirection } from '@/i18n/shared'
 
 const SearchResults = dynamic(() =>
   import('@/components/HotelSearchBox/SearchResults').then(mod => mod.SearchResults)
@@ -43,6 +44,7 @@ interface SearchPreviewWidgetProps {
 export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps) {
   const t = useTranslations('searchWidget')
   const locale = useLocale()
+  const isRTL = getDirection(locale) === 'rtl'
   const isMobile = useIsMobile()
   const [dropdownPosition, setDropdownPosition] = React.useState<DropdownPositionInfo | null>(null)
   const anchorRef = useRef<HTMLDivElement>(null)
@@ -96,6 +98,7 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
     setActiveTab,
     onSearch: handleSearch,
     searchDisabled: !selectedDestination,
+    isRTL,
   })
 
   // Sync input value with selected destination
@@ -226,6 +229,7 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
           getTabProps={getTabProps}
           setTabRef={setTabRef}
           handleKeyDown={handleKeyDown}
+          isRTL={isRTL}
           tabCaptions={[t('tabs.whereTo'), t('tabs.when'), t('tabs.roomsGuests')]}
           ariaLabel={t('ariaLabels.searchOptions')}
           destinationInput={

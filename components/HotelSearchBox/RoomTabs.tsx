@@ -3,9 +3,10 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react'
 import { Plus, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import useEmblaCarousel from 'embla-carousel-react'
 import { SEARCH_WIDGET_CONFIG } from '@/lib/animations/searchWidget'
+import { getDirection } from '@/i18n/shared'
 
 interface RoomTabsProps {
   roomCount: number
@@ -29,6 +30,8 @@ export function RoomTabs({
   variant = 'desktop',
 }: RoomTabsProps) {
   const t = useTranslations('occupancyPicker')
+  const locale = useLocale()
+  const isRTL = getDirection(locale) === 'rtl'
   const isMobile = variant === 'mobile'
 
   if (isMobile) {
@@ -41,6 +44,7 @@ export function RoomTabs({
         onRemoveRoom={onRemoveRoom}
         canAddRoom={canAddRoom}
         canRemoveRoom={canRemoveRoom}
+        isRTL={isRTL}
         t={t}
       />
     )
@@ -55,6 +59,7 @@ export function RoomTabs({
       onRemoveRoom={onRemoveRoom}
       canAddRoom={canAddRoom}
       canRemoveRoom={canRemoveRoom}
+      isRTL={isRTL}
       t={t}
     />
   )
@@ -68,6 +73,7 @@ interface InternalTabsProps {
   onRoomChange: (index: number) => void
   onAddRoom: () => void
   canAddRoom: boolean
+  isRTL: boolean
   t: ReturnType<typeof useTranslations<'occupancyPicker'>>
 }
 
@@ -125,7 +131,7 @@ function MobileRoomTabs({
                   onKeyDown={e =>
                     e.key === 'Enter' && handleRemove(e as unknown as React.MouseEvent, index)
                   }
-                  className="bg-muted hover:bg-destructive/10 hover:text-destructive text-muted-foreground absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full transition-colors"
+                  className="bg-muted hover:bg-destructive/10 hover:text-destructive text-muted-foreground absolute -top-1 -end-1 flex h-5 w-5 items-center justify-center rounded-full transition-colors"
                 >
                   <X className="h-3 w-3" />
                 </span>
@@ -155,6 +161,7 @@ function DesktopRoomTabs({
   onRemoveRoom,
   canAddRoom,
   canRemoveRoom,
+  isRTL,
   t,
 }: InternalTabsProps) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -178,15 +185,15 @@ function DesktopRoomTabs({
     (e: React.KeyboardEvent) => {
       if (e.key === 'ArrowRight') {
         e.preventDefault()
-        const nextIndex = Math.min(activeRoom + 1, roomCount - 1)
+        const nextIndex = isRTL ? Math.max(activeRoom - 1, 0) : Math.min(activeRoom + 1, roomCount - 1)
         onRoomChange(nextIndex)
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault()
-        const prevIndex = Math.max(activeRoom - 1, 0)
+        const prevIndex = isRTL ? Math.min(activeRoom + 1, roomCount - 1) : Math.max(activeRoom - 1, 0)
         onRoomChange(prevIndex)
       }
     },
-    [activeRoom, roomCount, onRoomChange]
+    [activeRoom, roomCount, onRoomChange, isRTL]
   )
 
   const handleRemove = (e: React.MouseEvent, index: number) => {
@@ -203,7 +210,7 @@ function DesktopRoomTabs({
     >
       {/* Animated Pill Background */}
       <div
-        className="bg-card border-border absolute top-1 left-1 h-[calc(100%-8px)] rounded-full border shadow-sm"
+        className="bg-card border-border absolute top-1 start-1 h-[calc(100%-8px)] rounded-full border shadow-sm"
         style={{
           transitionProperty: 'transform, width, opacity',
           transitionDuration: SEARCH_WIDGET_CONFIG.CSS_DURATION,
@@ -228,7 +235,7 @@ function DesktopRoomTabs({
             activeRoom === index
               ? 'text-foreground'
               : 'text-muted-foreground hover:text-foreground cursor-pointer',
-            canRemoveRoom && activeRoom === index && 'pr-7'
+            canRemoveRoom && activeRoom === index && 'pe-7'
           )}
         >
           {t('roomLabel', { index: index + 1 })}
@@ -240,7 +247,7 @@ function DesktopRoomTabs({
               onKeyDown={e =>
                 e.key === 'Enter' && handleRemove(e as unknown as React.MouseEvent, index)
               }
-              className="hover:bg-destructive/10 hover:text-destructive text-muted-foreground absolute top-1/2 right-1 flex h-5 w-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full transition-colors"
+              className="hover:bg-destructive/10 hover:text-destructive text-muted-foreground absolute top-1/2 end-1 flex h-5 w-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full transition-colors"
             >
               <X className="h-4 w-4" />
             </span>

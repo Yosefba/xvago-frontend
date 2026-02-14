@@ -1,8 +1,10 @@
 'use client'
 
 import React from 'react'
+import { useLocale } from 'next-intl'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { Sidebar } from '@/components/ui/sidebar'
+import { getDirection } from '@/i18n/shared'
 import { DesktopSidebarContent } from './DesktopSidebarContent'
 
 /**
@@ -13,6 +15,8 @@ import { DesktopSidebarContent } from './DesktopSidebarContent'
  */
 export function AppSidebar() {
   const isMobile = useIsMobile()
+  const locale = useLocale()
+  const side = getDirection(locale) === 'rtl' ? 'right' : 'left'
 
   // Only render on desktop (mobile uses MobileSidebarDrawer)
   if (isMobile) {
@@ -20,7 +24,7 @@ export function AppSidebar() {
   }
 
   return (
-    <Sidebar collapsible="icon" className="border-none">
+    <Sidebar side={side} collapsible="icon" className="border-none">
       <DesktopSidebarContent />
     </Sidebar>
   )

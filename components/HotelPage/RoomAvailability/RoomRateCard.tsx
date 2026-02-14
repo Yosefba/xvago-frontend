@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { Bed, Shield, Utensils, Check, HelpCircle, Info } from 'lucide-react'
 import { motion } from 'framer-motion'
 
@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import type { CancellationPolicyDto, TaxNotIncluded } from '@/types/RoomAvailabilityDto'
+import { getDirection } from '@/i18n/shared'
 
 export interface RoomRateCardProps {
   bedding?: string
@@ -59,6 +60,8 @@ export function RoomRateCard({
   className,
 }: RoomRateCardProps) {
   const t = useTranslations('hotel.rooms.rate')
+  const locale = useLocale()
+  const isRTL = getDirection(locale) === 'rtl'
 
   // Group taxes by currency and sum amounts
   const groupedTaxes = React.useMemo(() => {
@@ -129,7 +132,7 @@ export function RoomRateCard({
                     <span className="text-muted-foreground mt-0.5 block text-xs font-medium">
                       {t('freeUntil')}{' '}
                       {new Date(cancellationPolicy.freeCancellationBefore).toLocaleDateString(
-                        'en-US',
+                        locale,
                         {
                           month: 'short',
                           day: 'numeric',
@@ -187,7 +190,7 @@ export function RoomRateCard({
         {/* Right Section: Price & Action */}
         <div className="bg-muted/30 flex flex-col justify-between p-5 md:w-[240px] md:p-6">
           <div className="flex flex-row items-center justify-between md:flex-col md:items-end md:gap-1">
-            <div className="text-right">
+            <div className="text-end">
               <span className="text-muted-foreground mb-1 block text-xs font-semibold tracking-wider uppercase">
                 {t('totalPrice')}
               </span>
@@ -203,7 +206,7 @@ export function RoomRateCard({
             <div className="hidden" />
           </div>
 
-          <div className="mt-2 text-right">
+          <div className="mt-2 text-end">
             {!groupedTaxes ? (
               <p className="text-muted-foreground text-xs font-medium">{t('includesTaxes')}</p>
             ) : (
@@ -215,7 +218,7 @@ export function RoomRateCard({
                     </p>
                   </div>
                 </TooltipTrigger>
-                <TooltipContent side="left" className="p-3">
+                <TooltipContent side={isRTL ? 'right' : 'left'} className="p-3">
                   <div className="space-y-1.5">
                     <p className="mb-1 border-b pb-1 text-xs font-semibold">Taxes not included:</p>
                     {groupedTaxes.map((tax, idx) => (
@@ -241,7 +244,7 @@ export function RoomRateCard({
             >
               {t('reserve')}
             </Button>
-            <p className="text-muted-foreground mt-2 text-center text-[10px] md:text-right">
+            <p className="text-muted-foreground mt-2 text-center text-[10px] md:text-end">
               {t('confirmationInstant', { defaultValue: 'Instant confirmation' })}
             </p>
           </div>

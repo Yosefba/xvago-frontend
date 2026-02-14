@@ -23,7 +23,7 @@ export function DestinationsCarouselSkeleton({ count = 5 }: DestinationsCarousel
 
       {/* Carousel skeleton matching actual carousel dimensions */}
       <div className="-mx-4 overflow-hidden px-4 sm:mx-0 sm:px-0">
-        <div className="flex gap-3 pr-4 sm:pr-0">
+        <div className="flex gap-3 pe-4 sm:pe-0">
           {Array.from({ length: count }).map((_, index) => (
             <div
               key={index}

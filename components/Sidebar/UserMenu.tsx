@@ -73,7 +73,7 @@ export const UserMenu: React.FC<UserMenuProps> = ({
               className={`flex w-full items-center gap-3 rounded-lg py-6 ${className}`}
             >
               {avatar}
-              <span className="text-foreground flex-1 truncate text-left text-sm font-medium">
+              <span className="text-foreground flex-1 truncate text-start text-sm font-medium">
                 {user.firstName || user.email}
               </span>
               <MoreHorizontal className="h-4 w-4" />
@@ -99,11 +99,11 @@ export const UserMenu: React.FC<UserMenuProps> = ({
 
         <DropdownMenuContent align="start" className={isExpanded ? 'w-[228px]' : 'w-[200px]'}>
           <DropdownMenuItem onClick={handleOpenSettings}>
-            <Settings className="mr-2 h-4 w-4" />
+            <Settings className="me-2 h-4 w-4" />
             {t('auth.settings')}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={handleLogout}>
-            <LogOut className="mr-2 h-4 w-4" />
+            <LogOut className="me-2 h-4 w-4" />
             {t('auth.logout')}
           </DropdownMenuItem>
         </DropdownMenuContent>

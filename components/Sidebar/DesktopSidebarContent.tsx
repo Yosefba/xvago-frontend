@@ -3,11 +3,12 @@
 import React, { useState } from 'react'
 import dynamic from 'next/dynamic'
 import { AnimatePresence, m } from 'framer-motion'
-import { PanelLeftClose } from 'lucide-react'
+import { PanelLeftClose, PanelRightClose } from 'lucide-react'
 import { useRouter } from '@/i18n/routing'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useAuth } from '@/contexts/authContext'
 import { SIDEBAR_CONFIG } from '@/lib/animations/sidebar'
+import { getDirection } from '@/i18n/shared'
 import { UserSettingsDialog } from '@/components/Profile/UserSettingsDialog'
 import { NavMain } from '@/components/Sidebar/NavMain'
 import { NavUser } from '@/components/Sidebar/NavUser'
@@ -37,10 +38,12 @@ const ChatList = dynamic(
  */
 export function DesktopSidebarContent() {
   const t = useTranslations()
+  const locale = useLocale()
   const router = useRouter()
   const { user, loading, logout, openAuthModal } = useAuth()
   const { state, toggleSidebar } = useSidebar()
   const [settingsDialogOpen, setSettingsDialogOpen] = useState(false)
+  const isRTL = getDirection(locale) === 'rtl'
 
   const isCollapsed = state === 'collapsed'
 
@@ -93,7 +96,7 @@ export function DesktopSidebarContent() {
                   tooltip={t('sidebar.collapseMenu')}
                   className="shrink-0"
                 >
-                  <PanelLeftClose />
+                  {isRTL ? <PanelRightClose /> : <PanelLeftClose />}
                 </SidebarMenuButton>
               </m.div>
             )}

@@ -1,30 +1,38 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import Image from 'next/image'
 import useEmblaCarousel from 'embla-carousel-react'
 import { motion } from 'framer-motion'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { useLocale } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { WELCOME_CONFIG, getCarouselItemDelay } from '@/lib/animations/welcome'
 import type { Destination } from '@/hooks/usePopularDestinations'
 import { EmblaOptionsType } from 'embla-carousel'
+import { getDirection } from '@/i18n/shared'
 
 interface DestinationsCarouselProps {
   destinations: Destination[]
   title: string
 }
 
-const CAROUSEL_OPTIONS: EmblaOptionsType = {
-  loop: false,
-  align: 'start',
-  skipSnaps: false,
-  dragFree: true,
-}
-
 export function DestinationsCarousel({ destinations, title }: DestinationsCarouselProps) {
-  const [emblaRef, emblaApi] = useEmblaCarousel(CAROUSEL_OPTIONS)
+  const locale = useLocale()
+  const direction = getDirection(locale)
+  const isRtl = direction === 'rtl'
+  const carouselOptions: EmblaOptionsType = useMemo(
+    () => ({
+      loop: false,
+      align: 'start',
+      skipSnaps: false,
+      dragFree: true,
+      direction,
+    }),
+    [direction]
+  )
+  const [emblaRef, emblaApi] = useEmblaCarousel(carouselOptions)
   const [canScrollPrev, setCanScrollPrev] = useState(false)
   const [canScrollNext, setCanScrollNext] = useState(false)
   const [isHovered, setIsHovered] = useState(false)
@@ -77,7 +85,7 @@ export function DestinationsCarousel({ destinations, title }: DestinationsCarous
         onMouseLeave={() => setIsHovered(false)}
       >
         <div ref={emblaRef} className="-mx-4 touch-pan-y overflow-hidden px-4 sm:mx-0 sm:px-0">
-          <div className="flex gap-3 pr-4 sm:pr-0">
+          <div className="flex gap-3 pe-4 sm:pe-0">
             {destinations.map((destination, index) => (
               <motion.div
                 key={destination.destination}
@@ -122,13 +130,13 @@ export function DestinationsCarousel({ destinations, title }: DestinationsCarous
             size="icon"
             onClick={scrollPrev}
             className={cn(
-              'bg-background/90 hover:bg-background absolute top-1/2 left-2 z-10 h-8 w-8 -translate-y-1/2 rounded-full shadow-md backdrop-blur-sm transition-opacity duration-200',
+              'bg-background/90 hover:bg-background absolute top-1/2 start-2 z-10 h-8 w-8 -translate-y-1/2 rounded-full shadow-md backdrop-blur-sm transition-opacity duration-200',
               'hidden md:flex',
               isHovered ? 'opacity-100' : 'opacity-0'
             )}
             aria-label="Previous"
           >
-            <ChevronLeft className="h-5 w-5" />
+            {isRtl ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
           </Button>
         )}
 
@@ -138,13 +146,13 @@ export function DestinationsCarousel({ destinations, title }: DestinationsCarous
             size="icon"
             onClick={scrollNext}
             className={cn(
-              'bg-background/90 hover:bg-background absolute top-1/2 right-2 z-10 h-8 w-8 -translate-y-1/2 rounded-full shadow-md backdrop-blur-sm transition-opacity duration-200',
+              'bg-background/90 hover:bg-background absolute top-1/2 end-2 z-10 h-8 w-8 -translate-y-1/2 rounded-full shadow-md backdrop-blur-sm transition-opacity duration-200',
               'hidden md:flex',
               isHovered ? 'opacity-100' : 'opacity-0'
             )}
             aria-label="Next"
           >
-            <ChevronRight className="h-5 w-5" />
+            {isRtl ? <ChevronLeft className="h-5 w-5" /> : <ChevronRight className="h-5 w-5" />}
           </Button>
         )}
       </div>

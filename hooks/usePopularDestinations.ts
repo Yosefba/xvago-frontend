@@ -8,7 +8,7 @@ import {
   type Destination,
   type PopularDestinationsResponse,
 } from '@/lib/api/destinations'
-import { getLocalizedCountryName } from '@/i18n/config'
+import { getLocalizedCountryName } from '@/i18n/shared'
 
 // Re-export types for consumers
 export type { Destination, PopularDestinationsResponse }

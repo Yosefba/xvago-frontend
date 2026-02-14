@@ -153,6 +153,7 @@ export interface DescriptionItem {
 
 interface AmenityGroup {
   groupName: string
+  groupNameKey?: string
   features: string[]
 }
 

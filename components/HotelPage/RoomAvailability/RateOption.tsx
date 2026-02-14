@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { Bed, Utensils, Shield, Clock, AlertCircle, HelpCircle } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { Button } from '@/components/ui/button'
@@ -62,6 +62,7 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
     index = 0,
   }) => {
     const t = useTranslations('hotel.rooms.rate')
+    const locale = useLocale()
 
     // Group taxes by currency and sum amounts
     const groupedTaxes = React.useMemo(() => {
@@ -179,7 +180,7 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
                 <p className="text-muted-foreground text-[0.8125rem] font-medium tracking-[-0.005em]">
                   {t('freeUntil')}{' '}
                   <span className="text-foreground font-semibold">
-                    {new Date(cancellationPolicy.freeCancellationBefore).toLocaleString('en-US', {
+                    {new Date(cancellationPolicy.freeCancellationBefore).toLocaleString(locale, {
                       month: 'short',
                       day: 'numeric',
                       hour: '2-digit',

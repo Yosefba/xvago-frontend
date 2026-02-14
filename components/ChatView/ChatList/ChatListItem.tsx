@@ -80,7 +80,7 @@ const ChatListItemComponent: React.FC<ChatListItemProps> = ({
       onKeyDown={handleChatRowKeyDown}
       onContextMenu={handleOpenMenu}
       className={cn(
-        'group/chat-item relative flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-2.5 text-left',
+        'group/chat-item relative flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-2.5 text-start',
         'transition-all duration-200 ease-out',
         'hover:bg-accent/60',
         'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',

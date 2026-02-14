@@ -1,9 +1,9 @@
 'use client'
 
 import React from 'react'
+import { useLocale, useTranslations } from 'next-intl'
 import { TbAlignJustified, TbMessageCirclePlus } from 'react-icons/tb'
 import { useRouter } from '@/i18n/routing'
-import { useTranslations } from 'next-intl'
 import { useAuth } from '../../contexts/authContext'
 import { useOptionalChat } from '../../hooks/use-optional-chat'
 import { UserMenu } from './UserMenu'
@@ -15,6 +15,7 @@ import { useSidebar } from '@/components/ui/sidebar'
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
 import { useTopBarStore } from '@/stores/topBarStore'
 import { cn } from '@/lib/utils'
+import { getDirection } from '@/i18n/shared'
 
 interface TopBarProps {
   /** Title to display in the center */
@@ -25,11 +26,14 @@ interface TopBarProps {
 
 export const TopBar: React.FC<TopBarProps> = ({ title, className }) => {
   const t = useTranslations()
+  const locale = useLocale()
   const router = useRouter()
   const { user, loading } = useAuth()
   const { toggleSidebar, isMobile } = useSidebar()
   const { isKeyboardOpen } = useKeyboardHeight()
   const customAction = useTopBarStore(state => state.customAction)
+  const isRTL = getDirection(locale) === 'rtl'
+  const tooltipSide = isRTL ? 'left' : 'right'
 
   // Get optional chat context
   const { deselectChat } = useOptionalChat()
@@ -44,7 +48,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title, className }) => {
       <header
         className={cn(
           'bg-background md:bg-sidebar z-40 flex h-[var(--header-height)] items-center md:px-3',
-          isMobile && isKeyboardOpen ? 'fixed top-0 right-0 left-0' : 'sticky top-0',
+          isMobile && isKeyboardOpen ? 'fixed inset-x-0 top-0' : 'sticky top-0',
           className
         )}
       >
@@ -64,7 +68,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title, className }) => {
                     <TbAlignJustified className="size-5.25" strokeWidth={1.5} />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent side="right">{t('sidebar.menu')}</TooltipContent>
+                <TooltipContent side={tooltipSide}>{t('sidebar.menu')}</TooltipContent>
               </Tooltip>
             </div>
           )}
@@ -73,7 +77,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title, className }) => {
           {!isMobile && (
             <div
               className={cn(
-                'ml-auto flex items-center justify-end',
+                'ms-auto flex items-center justify-end',
                 'min-w-[140px]',
                 'transition-opacity duration-300 ease-out',
                 loading ? 'pointer-events-none opacity-0' : 'opacity-100'
@@ -99,7 +103,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title, className }) => {
 
           {/* Mobile: New chat button or Custom Action */}
           {isMobile && (
-            <div className="ml-auto flex items-center">
+            <div className="ms-auto flex items-center">
               {customAction ? (
                 customAction
               ) : (
@@ -115,7 +119,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title, className }) => {
                       <TbMessageCirclePlus className="size-5.25" strokeWidth={1.5} />
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent side="right">{t('sidebar.newChat')}</TooltipContent>
+                  <TooltipContent side={tooltipSide}>{t('sidebar.newChat')}</TooltipContent>
                 </Tooltip>
               )}
             </div>
@@ -126,7 +130,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title, className }) => {
             <>
               <div
                 className={cn(
-                  'ml-auto flex items-center justify-end',
+                  'ms-auto flex items-center justify-end',
                   'min-w-[100px]',
                   'transition-opacity duration-300 ease-out',
                   loading ? 'pointer-events-none opacity-0' : 'opacity-100'

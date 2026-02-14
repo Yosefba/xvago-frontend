@@ -1,15 +1,15 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter, Heebo, Cairo } from 'next/font/google'
+import { Manrope, Heebo, Cairo } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server'
-import { locales, getDirection, type Locale } from '@/i18n/config'
+import { locales, getDirection, type Locale } from '@/i18n/shared'
 import { notFound } from 'next/navigation'
 import '../globals.css'
 
 // Latin font (English, Ukrainian)
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
+const manrope = Manrope({
+  subsets: ['latin', 'cyrillic'],
+  variable: '--font-manrope',
   display: 'swap',
 })
 
@@ -104,10 +104,11 @@ export default async function LocaleLayout({
 
   // Determine direction and font based on locale
   const dir = getDirection(locale)
-  const fontClass = locale === 'he' || locale === 'ar' ? heebo.variable : inter.variable
+  const fontStyle =
+    locale === 'he' ? heebo.style : locale === 'ar' ? cairo.style : manrope.style
 
   return (
-    <html lang={locale} dir={dir} className={fontClass} suppressHydrationWarning>
+    <html lang={locale} dir={dir} suppressHydrationWarning>
       <head>
         {/* Preconnect for API server (with credentials for cookie-based auth) */}
         {process.env.NEXT_PUBLIC_API_URL && (
@@ -121,7 +122,7 @@ export default async function LocaleLayout({
           </>
         )}
       </head>
-      <body>
+      <body style={fontStyle}>
         <NextIntlClientProvider messages={messages} locale={locale}>
           {children}
         </NextIntlClientProvider>

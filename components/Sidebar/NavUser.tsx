@@ -87,16 +87,16 @@ function UserMenuButton({ user, isCollapsed, onOpenSettings, onLogout }: UserMen
         >
           {avatar}
           <span className="truncate">{user.firstName ?? user.email}</span>
-          {!isCollapsed && <MoreHorizontal className="ml-auto size-4" />}
+          {!isCollapsed && <MoreHorizontal className="ms-auto size-4" />}
         </SidebarMenuButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" side="top" className="w-[200px]">
         <DropdownMenuItem onClick={onOpenSettings}>
-          <Settings className="mr-2 size-4" />
+          <Settings className="me-2 size-4" />
           {t('auth.settings')}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={onLogout}>
-          <LogOut className="mr-2 size-4" />
+          <LogOut className="me-2 size-4" />
           {t('auth.logout')}
         </DropdownMenuItem>
       </DropdownMenuContent>

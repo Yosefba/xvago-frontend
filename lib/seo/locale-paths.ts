@@ -1,4 +1,4 @@
-import { defaultLocale, locales } from '@/i18n/config'
+import { defaultLocale, locales } from '@/i18n/shared'
 
 function normalizePath(path: string): string {
   if (!path) return '/'
