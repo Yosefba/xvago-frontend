@@ -520,15 +520,25 @@
         "lastName": "Příjmení",
         "phone": "Telefon"
       },
+      "hints": {
+        "email": "Potvrzení rezervace pošleme na tento e-mail.",
+        "phone": "Uveďte předvolbu země, aby vás mohl hotel v případě potřeby kontaktovat."
+      },
       "locked": {
+        "confirmed": "Údaje jsou potvrzené. Můžete pokračovat k platbě.",
         "changeDetails": "Změnit údaje",
-        "countryLabel": "Země/Region",
         "emailLabel": "E-mail",
         "nameLabel": "Jméno",
-        "notSpecified": "Neurčeno",
         "phoneLabel": "Telefon"
       },
-      "title": "Vaše údaje"
+      "subtitle": "Zadejte údaje hosta přesně tak, jak jsou uvedeny v cestovních dokladech.",
+      "validation": {
+        "email": "Zadejte platnou e-mailovou adresu.",
+        "nameLength": "Musí mít alespoň 2 znaky.",
+        "phone": "Zadejte platné telefonní číslo.",
+        "required": "Toto pole je povinné."
+      },
+      "title": "Údaje hlavního hosta"
     },
     "expressCheckout": {
       "error": {
@@ -537,6 +547,23 @@
       "orPayWithCard": "Nebo zaplaťte kartou"
     },
     "section": {
+      "cta": {
+        "back": "Zpět",
+        "continue": "Pokračovat k platbě",
+        "creating": "Vytváříme rezervaci...",
+        "secure": "Bezpečná platba přes Stripe.",
+        "summary": "Částka k úhradě nyní",
+        "tryAgain": "Zkusit znovu",
+        "validation": {
+          "default": "Pro pokračování vyplňte všechna povinná pole.",
+          "email": "E-mail je povinný.",
+          "emailFormat": "Pro pokračování zadejte platný e-mail.",
+          "firstName": "Jméno je povinné.",
+          "lastName": "Příjmení je povinné.",
+          "phone": "Telefonní číslo je povinné.",
+          "phoneFormat": "Pro pokračování zadejte platné telefonní číslo."
+        }
+      },
       "errors": {
         "backToHotel": "Zpět k hotelu",
         "expired": {
@@ -554,7 +581,20 @@
         }
       },
       "preparing": "Příprava vaší rezervace... Může to trvat až 20 sekund",
+      "subtitle": "Dokončete platbu bezpečně pro potvrzení rezervace.",
       "title": "Platba"
+    },
+    "stripeForm": {
+      "errors": {
+        "confirmFailed": "Platbu se nepodařilo potvrdit. Zkuste to prosím znovu.",
+        "generic": "Při platbě došlo k chybě.",
+        "processing": "Platba se zpracovává. Po dokončení vás budeme informovat.",
+        "requiresAction": "K dokončení platby je vyžadováno další ověření.",
+        "unexpected": "Došlo k neočekávané chybě."
+      },
+      "pay": "Zaplatit {total}",
+      "payFallback": "Zaplatit nyní",
+      "processing": "Zpracovává se..."
     }
   },
   "search": {

@@ -39,7 +39,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
     router.push('/?expired=true')
   }, [router])
 
-  const handleMismatch = useCallback((message: string) => {
+  const handleMismatch = useCallback(() => {
     // Error is already shown in the UI via the error state
     // Could optionally navigate back to hotel page
   }, [])
@@ -63,7 +63,6 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
   const {
     customerDetails,
     handleInputChange,
-    handleNationalityChange,
     isDetailsLocked,
     lockDetails,
     unlockDetails,
@@ -73,7 +72,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
   return (
     <div className="mx-auto mt-0 mb-10 w-full max-w-7xl px-0 sm:px-6 md:my-10 lg:px-8">
       <div className="flex flex-col items-start gap-4 md:flex-row md:gap-8 lg:gap-12">
-        {/* Right Column: Trip Overview (Sticky on Desktop) */}
+        {/* Right Column: Trip Overview (Mobile First, Desktop Sticky) */}
         <div className="order-1 w-full md:sticky md:top-24 md:order-2 md:basis-[40%] lg:basis-[35%]">
           <TripOverview
             hotelInfo={hotelInfo}
@@ -82,12 +81,11 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
           />
         </div>
 
-        {/* Left Column: Customer Details & Payment (Mobile Second) */}
+        {/* Left Column: Main Guest Details & Payment */}
         <div className="order-2 w-full px-4 sm:px-0 md:order-1 md:basis-[58%]">
           <CustomerDetailsForm
             customerDetails={customerDetails}
             onInputChange={handleInputChange}
-            onNationalityChange={handleNationalityChange}
             locked={isDetailsLocked}
             onEdit={unlockDetails}
           />
@@ -102,7 +100,6 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
             createBooking={createBooking}
             onPaymentSuccess={onSuccess}
             onDetailsLock={lockDetails}
-            isDetailsLocked={isDetailsLocked}
             resetTrigger={resetTrigger}
             onBack={onBack}
           />

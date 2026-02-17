@@ -4,11 +4,22 @@ import React from 'react'
 import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Loader2 } from 'lucide-react'
+import { useLocale, useTranslations } from 'next-intl'
 
 interface CreateBookingButtonProps {
   isCreating: boolean
   error: string | null
   isFormValid: boolean
+  validationMessage:
+    | 'firstName'
+    | 'lastName'
+    | 'email'
+    | 'emailFormat'
+    | 'phone'
+    | 'phoneFormat'
+    | null
+  amount?: number | string
+  currency?: string
   onCreateBooking: () => void
   onBack: () => void
 }
@@ -20,43 +31,72 @@ export const CreateBookingButton: React.FC<CreateBookingButtonProps> = ({
   isCreating,
   error,
   isFormValid,
+  validationMessage,
+  amount,
+  currency,
   onCreateBooking,
   onBack,
 }) => {
+  const t = useTranslations('payment.section.cta')
+  const locale = useLocale()
+
+  const parsedAmount = typeof amount === 'string' ? Number.parseFloat(amount) : amount
+  const hasValidAmount = typeof parsedAmount === 'number' && Number.isFinite(parsedAmount)
+  const formattedAmount =
+    hasValidAmount && currency
+      ? new Intl.NumberFormat(locale, { style: 'currency', currency }).format(parsedAmount)
+      : null
+
+  const validationMessageKey =
+    validationMessage !== null ? `validation.${validationMessage}` : 'validation.default'
+
   return (
-    <>
+    <div className="space-y-4">
       {error && (
         <Alert variant="destructive" className="mb-3">
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
 
+      {!error && (
+        <div className="rounded-xl border border-border/70 bg-muted/30 px-4 py-3">
+          <p className="text-muted-foreground text-sm">{t('summary')}</p>
+          {formattedAmount && <p className="text-foreground mt-1 text-lg font-semibold">{formattedAmount}</p>}
+          <p className="text-muted-foreground mt-1 text-xs">{t('secure')}</p>
+        </div>
+      )}
+
       {error ? (
         <div className="flex gap-3">
           <Button onClick={onBack} variant="outline" size="lg" className="w-1/2">
-            Go Back
+            {t('back')}
           </Button>
           <Button onClick={onCreateBooking} size="lg" className="w-1/2">
-            Try Again
+            {t('tryAgain')}
           </Button>
         </div>
       ) : (
-        <Button
-          onClick={onCreateBooking}
-          size="lg"
-          className="w-full"
-          disabled={isCreating || !isFormValid}
-        >
-          {isCreating ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Creating Booking...
-            </>
-          ) : (
-            'Continue to Payment'
+        <div className="space-y-2">
+          <Button
+            onClick={onCreateBooking}
+            size="lg"
+            className="w-full"
+            disabled={isCreating || !isFormValid}
+          >
+            {isCreating ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                {t('creating')}
+              </>
+            ) : (
+              t('continue')
+            )}
+          </Button>
+          {!isFormValid && (
+            <p className="text-muted-foreground text-sm">{t(validationMessageKey)}</p>
           )}
-        </Button>
+        </div>
       )}
-    </>
+    </div>
   )
 }

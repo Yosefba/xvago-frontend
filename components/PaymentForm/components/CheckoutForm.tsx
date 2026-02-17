@@ -86,17 +86,43 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
   }
 
   // Show button to create booking and initialize payment
+  const normalizedDetails = {
+    firstName: customerDetails.firstName.trim(),
+    lastName: customerDetails.lastName.trim(),
+    email: customerDetails.email.trim(),
+    phone: customerDetails.phone.trim(),
+  }
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  const phoneRegex = /^[+]?[\d\s\-()]{7,20}$/
+
   const isFormValid =
-    !!customerDetails.firstName &&
-    !!customerDetails.lastName &&
-    !!customerDetails.email &&
-    !!customerDetails.phone
+    !!normalizedDetails.firstName &&
+    !!normalizedDetails.lastName &&
+    emailRegex.test(normalizedDetails.email) &&
+    phoneRegex.test(normalizedDetails.phone)
+
+  const validationMessage = !normalizedDetails.firstName
+    ? 'firstName'
+    : !normalizedDetails.lastName
+      ? 'lastName'
+      : !normalizedDetails.email
+        ? 'email'
+        : !emailRegex.test(normalizedDetails.email)
+          ? 'emailFormat'
+          : !normalizedDetails.phone
+            ? 'phone'
+            : !phoneRegex.test(normalizedDetails.phone)
+              ? 'phoneFormat'
+              : null
 
   return (
     <CreateBookingButton
       isCreating={isCreating}
       error={error}
       isFormValid={isFormValid}
+      validationMessage={validationMessage}
+      amount={prebookData?.rate.amount}
+      currency={prebookData?.rate.currency}
       onCreateBooking={handleCreateBooking}
       onBack={onBack}
     />

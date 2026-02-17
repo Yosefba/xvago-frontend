@@ -8,6 +8,7 @@ import { ExpressCheckout } from './ExpressCheckout'
 import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Loader2 } from 'lucide-react'
+import { useLocale, useTranslations } from 'next-intl'
 
 interface StripePaymentFormProps {
   customerDetails: CustomerDetails
@@ -29,8 +30,23 @@ export const StripePaymentForm: React.FC<StripePaymentFormProps> = ({
 }) => {
   const stripe = useStripe()
   const elements = useElements()
+  const t = useTranslations('payment.stripeForm')
+  const locale = useLocale()
   const [isProcessing, setIsProcessing] = useState(false)
   const [paymentError, setPaymentError] = useState<string | null>(null)
+
+  const parsedAmount =
+    typeof prebookData?.rate.amount === 'string'
+      ? Number.parseFloat(prebookData.rate.amount)
+      : prebookData?.rate.amount
+  const hasValidAmount = typeof parsedAmount === 'number' && Number.isFinite(parsedAmount)
+  const formattedTotal =
+    hasValidAmount && prebookData?.rate.currency
+      ? new Intl.NumberFormat(locale, {
+          style: 'currency',
+          currency: prebookData.rate.currency,
+        }).format(parsedAmount)
+      : null
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -59,7 +75,7 @@ export const StripePaymentForm: React.FC<StripePaymentFormProps> = ({
       })
 
       if (error) {
-        setPaymentError(error.message || 'An error occurred during payment')
+        setPaymentError(error.message || t('errors.generic'))
         setIsProcessing(false)
         return
       }
@@ -68,15 +84,15 @@ export const StripePaymentForm: React.FC<StripePaymentFormProps> = ({
       if (status === 'succeeded' || status === 'requires_capture') {
         onPaymentSuccess(bookingReference)
       } else if (status === 'processing') {
-        setPaymentError('Payment is processing. We will update once completed.')
+        setPaymentError(t('errors.processing'))
       } else if (status === 'requires_action') {
-        setPaymentError('Additional authentication is required to complete payment.')
+        setPaymentError(t('errors.requiresAction'))
       } else {
-        setPaymentError('Unable to confirm payment. Please try again.')
+        setPaymentError(t('errors.confirmFailed'))
       }
       setIsProcessing(false)
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'An unexpected error occurred'
+      const errorMessage = err instanceof Error ? err.message : t('errors.unexpected')
       setPaymentError(errorMessage)
       setIsProcessing(false)
     }
@@ -110,10 +126,10 @@ export const StripePaymentForm: React.FC<StripePaymentFormProps> = ({
         {isProcessing ? (
           <>
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            Processing...
+            {t('processing')}
           </>
         ) : (
-          `Pay ${prebookData?.rate.currency} ${prebookData?.rate.amount}`
+          formattedTotal ? t('pay', { total: formattedTotal }) : t('payFallback')
         )}
       </Button>
     </form>

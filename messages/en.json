@@ -520,15 +520,25 @@
         "lastName": "Last Name",
         "phone": "Phone"
       },
+      "hints": {
+        "email": "We'll send your booking confirmation to this email.",
+        "phone": "Include country code so the property can reach you if needed."
+      },
       "locked": {
+        "confirmed": "Details confirmed. You can continue to payment.",
         "changeDetails": "Change Details",
-        "countryLabel": "Country/Region",
         "emailLabel": "Email",
         "nameLabel": "Name",
-        "notSpecified": "Not specified",
         "phoneLabel": "Phone"
       },
-      "title": "Your Details"
+      "subtitle": "Enter the guest details exactly as they appear on travel documents.",
+      "validation": {
+        "email": "Enter a valid email address.",
+        "nameLength": "Must be at least 2 characters.",
+        "phone": "Enter a valid phone number.",
+        "required": "This field is required."
+      },
+      "title": "Main Guest Details"
     },
     "expressCheckout": {
       "error": {
@@ -537,6 +547,23 @@
       "orPayWithCard": "Or pay with card"
     },
     "section": {
+      "cta": {
+        "back": "Go Back",
+        "continue": "Continue to Payment",
+        "creating": "Creating Booking...",
+        "secure": "Secure checkout powered by Stripe.",
+        "summary": "Amount due now",
+        "tryAgain": "Try Again",
+        "validation": {
+          "default": "Complete all required fields to continue.",
+          "email": "Email is required.",
+          "emailFormat": "Enter a valid email address to continue.",
+          "firstName": "First name is required.",
+          "lastName": "Last name is required.",
+          "phone": "Phone number is required.",
+          "phoneFormat": "Enter a valid phone number to continue."
+        }
+      },
       "errors": {
         "backToHotel": "Back to hotel",
         "expired": {
@@ -554,7 +581,20 @@
         }
       },
       "preparing": "Preparing your booking... This may take up to 20 seconds",
+      "subtitle": "Complete payment securely to confirm your reservation.",
       "title": "Payment"
+    },
+    "stripeForm": {
+      "errors": {
+        "confirmFailed": "Unable to confirm payment. Please try again.",
+        "generic": "An error occurred during payment.",
+        "processing": "Payment is processing. We will update once completed.",
+        "requiresAction": "Additional authentication is required to complete payment.",
+        "unexpected": "An unexpected error occurred."
+      },
+      "pay": "Pay {total}",
+      "payFallback": "Pay now",
+      "processing": "Processing..."
     }
   },
   "search": {

@@ -23,7 +23,6 @@ interface PaymentSectionProps {
   createBooking: (hash: string, prebookId: string, guestData: GuestData) => Promise<BookingResponse>
   onPaymentSuccess: (bookingReference: string) => void
   onDetailsLock: () => void
-  isDetailsLocked: boolean
   resetTrigger: number
   onBack: () => void
 }
@@ -75,7 +74,7 @@ export const PaymentSection: React.FC<PaymentSectionProps> = ({
     }
 
     return (
-      <Alert variant="destructive" className="mx-6 mb-4">
+      <Alert variant="destructive" className="mb-4">
         <div className="flex items-start gap-3">
           {getErrorIcon()}
           <div className="flex-1">
@@ -98,27 +97,24 @@ export const PaymentSection: React.FC<PaymentSectionProps> = ({
   }
 
   return (
-    <Card className="bg-card mt-3 rounded-3xl border shadow-none sm:rounded-4xl">
+    <Card className="bg-card mt-4 rounded-3xl border border-border/70 shadow-sm sm:rounded-4xl">
       <CardHeader className="pb-4">
         <CardTitle className="text-foreground text-lg font-semibold">{t('title')}</CardTitle>
+        <p className="text-muted-foreground text-sm">{t('subtitle')}</p>
       </CardHeader>
-
-      {renderError()}
-
-      {isLoading ? (
-        <CardContent>
-          <div className="space-y-3">
-            <div className="bg-muted/60 h-10 animate-pulse rounded-lg" />
-            <div className="bg-muted/60 h-10 animate-pulse rounded-lg" />
-            <div className="bg-muted/60 h-10 animate-pulse rounded-lg" />
-            <div className="text-muted-foreground flex items-center gap-2 pt-2 text-sm">
+      <CardContent className="space-y-4 pt-0">
+        {renderError()}
+        {isLoading ? (
+          <div className="space-y-4">
+            <div className="bg-muted/60 h-12 animate-pulse rounded-xl" />
+            <div className="bg-muted/60 h-28 animate-pulse rounded-xl" />
+            <div className="bg-muted/60 h-12 animate-pulse rounded-xl" />
+            <div className="text-muted-foreground flex items-center gap-2 text-sm">
               <Loader2 className="h-4 w-4 animate-spin" />
               <span>{t('preparing')}</span>
             </div>
           </div>
-        </CardContent>
-      ) : prebookData ? (
-        <CardContent>
+        ) : prebookData ? (
           <CheckoutForm
             rateHash={rateHash}
             customerDetails={customerDetails}
@@ -129,8 +125,8 @@ export const PaymentSection: React.FC<PaymentSectionProps> = ({
             resetTrigger={resetTrigger}
             onBack={onBack}
           />
-        </CardContent>
-      ) : null}
+        ) : null}
+      </CardContent>
     </Card>
   )
 }
