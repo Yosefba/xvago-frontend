@@ -1,5 +1,4 @@
-# PROD (default)
-name = "xvago-frontend-prod"
+name = "xvago-frontend"
 main = ".open-next/worker.js"
 compatibility_date = "2025-11-08"
 compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
@@ -8,12 +7,10 @@ compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
 directory = ".open-next/assets"
 binding = "ASSETS"
 
-# OpenNext uses this service binding; point it at *this* worker name
 [[services]]
 binding = "WORKER_SELF_REFERENCE"
-service = "xvago-frontend-prod"
+service = "xvago-frontend"
 
-# DEV environment
 [env.dev]
 name = "xvago-frontend-dev"
 
