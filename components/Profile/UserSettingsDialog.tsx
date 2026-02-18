@@ -15,12 +15,6 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Drawer, DrawerContent, DrawerTitle, DrawerClose } from '@/components/ui/drawer'
 
-const profileSchema = z.object({
-  firstName: z.string().min(1, { message: 'First name is required' }),
-  lastName: z.string().min(1, { message: 'Last name is required' }),
-  phone: z.string().optional(),
-})
-
 interface UserSettingsDialogProps {
   open: boolean
   onClose: () => void
@@ -303,6 +297,12 @@ export const UserSettingsDialog: React.FC<UserSettingsDialogProps> = ({ open, on
     return () => window.removeEventListener('resize', checkMobile)
   }, [])
 
+  const profileSchema = z.object({
+    firstName: z.string().min(1, { message: t('settings.firstNameRequired') }),
+    lastName: z.string().min(1, { message: t('settings.lastNameRequired') }),
+    phone: z.string().optional(),
+  })
+
   const tabs: TabConfig[] = [
     { value: 'general', label: t('settings.general'), icon: <Settings className="h-4 w-4" /> },
     { value: 'profile', label: t('settings.profile'), icon: <User className="h-4 w-4" /> },
@@ -363,7 +363,7 @@ export const UserSettingsDialog: React.FC<UserSettingsDialogProps> = ({ open, on
         'message' in err.response.data &&
         typeof err.response.data.message === 'string'
           ? err.response.data.message
-          : 'Failed to update profile'
+          : t('settings.updateFailed')
       setError(errorMessage)
     } finally {
       setLoading(false)

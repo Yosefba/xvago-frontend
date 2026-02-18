@@ -10,3 +10,11 @@ binding = "ASSETS"
 [[services]]
 binding = "WORKER_SELF_REFERENCE"
 service = "xvago-frontend"
+
+
+[env.dev]
+name = "xvago-frontend-dev"
+
+[[env.dev.services]]
+binding = "WORKER_SELF_REFERENCE"
+service = "xvago-frontend-dev"

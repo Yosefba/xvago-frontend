@@ -230,7 +230,6 @@
     },
     "untitledChat": "צ'אט ללא כותרת"
   },
-
   "dialogHotelList": {
     "clearFilters": "נקה את כל הסינונים",
     "emptyDescription": "לא הצלחנו למצוא מלונות התואמים את הקריטריונים שלך. נסה לשנות את הסינונים או לשנות את תאריכי החיפוש.",
@@ -662,14 +661,20 @@
   },
   "settings": {
     "cancel": "ביטול",
+    "email": "אימייל",
+    "firstName": "שם פרטי",
+    "firstNameRequired": "שם פרטי הוא שדה חובה",
     "general": "כללי",
     "language": "שפה",
+    "languageArabic": "ערבית (Arabic)",
+    "languageCzech": "Čeština (צ'כית)",
     "languageEnglish": "English (אנגלית)",
     "languageHebrew": "עברית",
-    "languageCzech": "Čeština (צ'כית)",
-    "languageUkrainian": "Українська (אוקראינית)",
-    "languageArabic": "ערבית (Arabic)",
     "languageSystem": "ברירת מחדל של המערכת",
+    "languageUkrainian": "Українська (אוקראינית)",
+    "lastName": "שם משפחה",
+    "lastNameRequired": "שם משפחה הוא שדה חובה",
+    "phoneNumber": "מספר טלפון",
     "profile": "פרופיל",
     "profileUpdated": "הפרופיל עודכן בהצלחה!",
     "saveChanges": "שמור שינויים",
@@ -677,7 +682,8 @@
     "themeDark": "כהה",
     "themeLight": "בהיר",
     "themeSystem": "מערכת",
-    "title": "הגדרות"
+    "title": "הגדרות",
+    "updateFailed": "עדכון הפרופיל נכשל"
   },
   "sidebar": {
     "account": "חשבון",

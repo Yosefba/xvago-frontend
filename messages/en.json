@@ -230,7 +230,6 @@
     },
     "untitledChat": "Untitled chat"
   },
-
   "dialogHotelList": {
     "clearFilters": "Clear all filters",
     "emptyDescription": "We couldn't find any hotels matching your criteria. Try adjusting your filters or changing your search dates.",
@@ -662,14 +661,20 @@
   },
   "settings": {
     "cancel": "Cancel",
+    "email": "Email",
+    "firstName": "First Name",
+    "firstNameRequired": "First name is required",
     "general": "General",
     "language": "Language",
+    "languageArabic": "العربية (Arabic)",
+    "languageCzech": "Čeština (Czech)",
     "languageEnglish": "English",
     "languageHebrew": "עברית (Hebrew)",
-    "languageCzech": "Čeština (Czech)",
-    "languageUkrainian": "Українська (Ukrainian)",
-    "languageArabic": "العربية (Arabic)",
     "languageSystem": "System Default",
+    "languageUkrainian": "Українська (Ukrainian)",
+    "lastName": "Last Name",
+    "lastNameRequired": "Last name is required",
+    "phoneNumber": "Phone Number",
     "profile": "Profile",
     "profileUpdated": "Profile updated successfully!",
     "saveChanges": "Save Changes",
@@ -677,7 +682,8 @@
     "themeDark": "Dark",
     "themeLight": "Light",
     "themeSystem": "System",
-    "title": "Settings"
+    "title": "Settings",
+    "updateFailed": "Failed to update profile"
   },
   "sidebar": {
     "account": "Account",

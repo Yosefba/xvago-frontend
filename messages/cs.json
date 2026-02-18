@@ -230,7 +230,6 @@
     },
     "untitledChat": "Bezejmenný chat"
   },
-
   "dialogHotelList": {
     "clearFilters": "Vymazat všechny filtry",
     "emptyDescription": "Nepodařilo se nám najít žádné hotely odpovídající vašim kritériím. Zkuste upravit filtry nebo změnit data vyhledávání.",
@@ -662,14 +661,20 @@
   },
   "settings": {
     "cancel": "Zrušit",
+    "email": "E-mail",
+    "firstName": "Křestní jméno",
+    "firstNameRequired": "Křestní jméno je povinné",
     "general": "Obecné",
     "language": "Jazyk",
+    "languageArabic": "Arabština (Arabic)",
+    "languageCzech": "Čeština (Czech)",
     "languageEnglish": "English (Anglicky)",
     "languageHebrew": "עברית (Hebrejsky)",
-    "languageCzech": "Čeština (Czech)",
-    "languageUkrainian": "Українська (Ukrajinsky)",
-    "languageArabic": "Arabština (Arabic)",
     "languageSystem": "Výchozí nastavení systému",
+    "languageUkrainian": "Українська (Ukrajinsky)",
+    "lastName": "Příjmení",
+    "lastNameRequired": "Příjmení je povinné",
+    "phoneNumber": "Telefonní číslo",
     "profile": "Profil",
     "profileUpdated": "Profil byl úspěšně aktualizován!",
     "saveChanges": "Uložit změny",
@@ -677,7 +682,8 @@
     "themeDark": "Tmavý",
     "themeLight": "Světlý",
     "themeSystem": "Systém",
-    "title": "Nastavení"
+    "title": "Nastavení",
+    "updateFailed": "Aktualizace profilu se nezdařila"
   },
   "sidebar": {
     "account": "Účet",

@@ -57,7 +57,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
 
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-4">
         <Label className="text-sm font-medium md:min-w-[120px]">
-          First Name <span className="text-destructive">*</span>
+          {t('settings.firstName')} <span className="text-destructive">*</span>
         </Label>
         <div className="flex-1 md:max-w-[450px]">
           <div className="relative">
@@ -77,7 +77,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
 
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-4">
         <Label className="text-sm font-medium md:min-w-[120px]">
-          Last Name <span className="text-destructive">*</span>
+          {t('settings.lastName')} <span className="text-destructive">*</span>
         </Label>
         <div className="flex-1 md:max-w-[450px]">
           <div className="relative">
@@ -96,7 +96,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
       </div>
 
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-4">
-        <Label className="text-sm font-medium md:min-w-[120px]">Phone Number</Label>
+        <Label className="text-sm font-medium md:min-w-[120px]">{t('settings.phoneNumber')}</Label>
         <div className="flex-1 md:max-w-[450px]">
           <div className="relative">
             <Phone className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
@@ -113,7 +113,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
       </div>
 
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-4">
-        <Label className="text-sm font-medium md:min-w-[120px]">Email</Label>
+        <Label className="text-sm font-medium md:min-w-[120px]">{t('settings.email')}</Label>
         <div className="flex-1 md:max-w-[450px]">
           <div className="relative">
             <Mail className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />

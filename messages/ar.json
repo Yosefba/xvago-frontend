@@ -661,14 +661,20 @@
   },
   "settings": {
     "cancel": "إلغاء",
+    "email": "البريد الإلكتروني",
+    "firstName": "الاسم الأول",
+    "firstNameRequired": "الاسم الأول مطلوب",
     "general": "عام",
     "language": "اللغة",
+    "languageArabic": "العربية (Arabic)",
+    "languageCzech": "Čeština (التشيكية)",
     "languageEnglish": "English",
     "languageHebrew": "עברית (العبرية)",
-    "languageCzech": "Čeština (التشيكية)",
-    "languageUkrainian": "Українська (الأوكرانية)",
-    "languageArabic": "العربية (Arabic)",
     "languageSystem": "افتراضي النظام",
+    "languageUkrainian": "Українська (الأوكرانية)",
+    "lastName": "اسم العائلة",
+    "lastNameRequired": "اسم العائلة مطلوب",
+    "phoneNumber": "رقم الهاتف",
     "profile": "الملف الشخصي",
     "profileUpdated": "تم تحديث الملف الشخصي بنجاح!",
     "saveChanges": "حفظ التغييرات",
@@ -676,7 +682,8 @@
     "themeDark": "داكن",
     "themeLight": "فاتح",
     "themeSystem": "النظام",
-    "title": "الإعدادات"
+    "title": "الإعدادات",
+    "updateFailed": "فشل تحديث الملف الشخصي"
   },
   "sidebar": {
     "account": "الحساب",
