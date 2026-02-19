@@ -18,7 +18,7 @@
       "creatingAccountFor": "Registrace jako <email>{email}</email>",
       "fields": {
         "email": "E-mail",
-        "firstName": "Jméno",
+        "firstName": "Křestní jméno",
         "lastName": "Příjmení"
       },
       "googleFailed": "Přihlášení přes Google selhalo",
@@ -71,13 +71,13 @@
   "bookings": {
     "cancellationButton": {
       "daysLeft": "({count, plural, one {zbývá # den} few {zbývají # dny} many {zbývá # dnů} other {zbývá # dnů}})",
-      "freeLabel": "Zrušit zdarma",
+      "freeLabel": "Bezplatné zrušení",
       "paidLabel": "Zrušit ({amount} {currency})"
     },
     "cancellationModal": {
       "close": "Zavřít",
       "confirm": "Potvrdit zrušení",
-      "description": "Zkontrolujte podrobnosti o zrušení a potvrďte pro zrušení rezervace",
+      "description": "Zkontrolujte podrobnosti o zrušení a potvrďte pro pokračování.",
       "error": {
         "fallbackMessage": "Zrušení se nezdařilo. Zkuste to prosím znovu nebo kontaktujte podporu."
       },
@@ -88,7 +88,7 @@
       },
       "free": {
         "endsIn": "Bezplatné zrušení končí za {count, plural, one {# den} few {# dny} many {# dnů} other {# dnů}}",
-        "refund": "Obdržíte plný refundaci.",
+        "refund": "Obdržíte plnou refundaci.",
         "title": "Bezplatné zrušení k dispozici"
       },
       "keepBooking": "Ponechat rezervaci",
@@ -100,7 +100,7 @@
         "title": "Podmínky zrušení"
       },
       "processing": "Zpracování...",
-      "reference": "Ref: {ref}",
+      "reference": "Číslo rezervace: {ref}",
       "success": {
         "refundAmountLabel": "Částka vrácení",
         "status": "Stav:",
@@ -135,7 +135,7 @@
         "cancelledTitle": "Žádné zrušené rezervace",
         "currentDescription": "Momentálně nejste ubytováni v žádném hotelu.",
         "currentTitle": "Žádné probíhající pobyty",
-        "defaultDescription": "Zde se zobrazí vaše rezervace hotelů po dokončení rezervace.",
+        "defaultDescription": "Dokončete rezervaci a zobrazí se zde.",
         "defaultTitle": "Zatím žádné rezervace",
         "explore": "Prozkoumat hotely",
         "pastDescription": "Zatím nemáte žádné minulé rezervace.",
@@ -260,7 +260,7 @@
     },
     "propertyType": "Typ ubytování",
     "propertyTypes": {
-      "Apart-hotel": "Apart-hotel",
+      "Apart-hotel": "Aparthotel",
       "Apartment": "Apartmán",
       "BNB": "B&B",
       "Boutique_and_Design": "Boutique a Design",
@@ -272,9 +272,9 @@
       "Guesthouse": "Penzion",
       "Hostel": "Hostel",
       "Hotel": "Hotel",
-      "Mini-hotel": "Mini-hotel",
+      "Mini-hotel": "Minihotel",
       "Resort": "Resort",
-      "Sanatorium": "Sanatorium",
+      "Sanatorium": "Wellness hotel",
       "Villas_and_Bungalows": "Vily a bungalovy"
     },
     "showAll": "Zobrazit vše ({count})",
@@ -325,10 +325,10 @@
   },
   "hotel": {
     "allAmenities": {
-      "title": "Všechny vybavení"
+      "title": "Všechno vybavení"
     },
     "amenities": {
-      "all": "Všechna vybavení • {count}",
+      "all": "Všechno vybavení • {count}",
       "subtitle": "Oblíbené vybavení tohoto ubytování",
       "title": "Populární vybavení"
     },
@@ -342,7 +342,7 @@
       "ecoTooltip": "Tento objekt je certifikován jako šetrný k životnímu prostředí",
       "from": "Od",
       "showOnMap": "Zobrazit na mapě",
-      "totalFor": "celkem za {count, plural, one {# noc} few {# noci} many {# nocí} other {# nocí}}",
+      "totalFor": "Celkem za {count, plural, one {# noc} few {# noci} many {# nocí} other {# nocí}}",
       "viewRooms": "Zobrazit pokoje"
     },
     "map": {
@@ -515,7 +515,7 @@
     "customerDetails": {
       "fields": {
         "email": "E-mail",
-        "firstName": "Jméno",
+        "firstName": "Křestní jméno",
         "lastName": "Příjmení",
         "phone": "Telefon"
       },
@@ -579,7 +579,7 @@
           "title": "Hotel nenalezen"
         }
       },
-      "preparing": "Příprava vaší rezervace... Může to trvat až 20 sekund",
+      "preparing": "Příprava vaší rezervace... Může to trvat až 20 sekund.",
       "subtitle": "Dokončete platbu bezpečně pro potvrzení rezervace.",
       "title": "Platba"
     },
@@ -663,7 +663,7 @@
     "cancel": "Zrušit",
     "email": "E-mail",
     "firstName": "Křestní jméno",
-    "firstNameRequired": "Křestní jméno je povinné",
+    "firstNameRequired": "Křestní jméno je povinné.",
     "general": "Obecné",
     "language": "Jazyk",
     "languageArabic": "Arabština (Arabic)",
@@ -673,7 +673,7 @@
     "languageSystem": "Výchozí nastavení systému",
     "languageUkrainian": "Українська (Ukrajinsky)",
     "lastName": "Příjmení",
-    "lastNameRequired": "Příjmení je povinné",
+    "lastNameRequired": "Příjmení je povinné.",
     "phoneNumber": "Telefonní číslo",
     "profile": "Profil",
     "profileUpdated": "Profil byl úspěšně aktualizován!",

@@ -71,13 +71,13 @@
   "bookings": {
     "cancellationButton": {
       "daysLeft": "({count, plural, one {נותר יום אחד} other {נותרו # ימים}})",
-      "freeLabel": "בטל בחינם",
+      "freeLabel": "ביטול חינם",
       "paidLabel": "בטל ({amount} {currency})"
     },
     "cancellationModal": {
       "close": "סגור",
       "confirm": "אשר ביטול",
-      "description": "עיין בפרטי הביטול ואשר כדי לבטל את ההזמנה שלך",
+      "description": "עיין בפרטי הביטול ואשר כדי להמשיך.",
       "error": {
         "fallbackMessage": "הביטול נכשל. אנא נסה שוב או צור קשר עם התמיכה."
       },
@@ -100,7 +100,7 @@
         "title": "מדיניות ביטול"
       },
       "processing": "מעבד...",
-      "reference": "אסמכתא: {ref}",
+      "reference": "אסמכתת הזמנה: {ref}",
       "success": {
         "refundAmountLabel": "סכום החזר",
         "status": "סטטוס:",
@@ -135,7 +135,7 @@
         "cancelledTitle": "אין הזמנות מבוטלות",
         "currentDescription": "אינך שוהה כרגע בשום מלון.",
         "currentTitle": "אין שהיות פעילות",
-        "defaultDescription": "הזמנות המלון שלך יופיעו כאן לאחר שתשלים הזמנה.",
+        "defaultDescription": "השלם הזמנה והיא תופיע כאן.",
         "defaultTitle": "אין עדיין הזמנות",
         "explore": "חקור מלונות",
         "pastDescription": "אין לך עדיין הזמנות עבר.",
@@ -274,7 +274,7 @@
       "Hotel": "מלון",
       "Mini-hotel": "מיני-מלון",
       "Resort": "אתר נופש",
-      "Sanatorium": "סנטוריום",
+      "Sanatorium": "אתר נופש בריאות",
       "Villas_and_Bungalows": "וילות ובונגלוס"
     },
     "showAll": "הצג הכל ({count})",
@@ -579,7 +579,7 @@
           "title": "המלון לא נמצא"
         }
       },
-      "preparing": "מכין את ההזמנה שלך... זה עשוי לקחת עד 20 שניות",
+      "preparing": "מכין את ההזמנה שלך... זה עשוי לקחת עד 20 שניות.",
       "subtitle": "השלם את התשלום בצורה מאובטחת כדי לאשר את ההזמנה שלך.",
       "title": "תשלום"
     },
@@ -663,7 +663,7 @@
     "cancel": "ביטול",
     "email": "אימייל",
     "firstName": "שם פרטי",
-    "firstNameRequired": "שם פרטי הוא שדה חובה",
+    "firstNameRequired": "שם פרטי הוא שדה חובה.",
     "general": "כללי",
     "language": "שפה",
     "languageArabic": "ערבית (Arabic)",
@@ -673,7 +673,7 @@
     "languageSystem": "ברירת מחדל של המערכת",
     "languageUkrainian": "Українська (אוקראינית)",
     "lastName": "שם משפחה",
-    "lastNameRequired": "שם משפחה הוא שדה חובה",
+    "lastNameRequired": "שם משפחה הוא שדה חובה.",
     "phoneNumber": "מספר טלפון",
     "profile": "פרופיל",
     "profileUpdated": "הפרופיל עודכן בהצלחה!",

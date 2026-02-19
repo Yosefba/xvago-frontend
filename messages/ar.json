@@ -77,7 +77,7 @@
     "cancellationModal": {
       "close": "إغلاق",
       "confirm": "تأكيد الإلغاء",
-      "description": "راجع تفاصيل الإلغاء وأكد لإلغاء حجزك",
+      "description": "راجع تفاصيل الإلغاء وأكد للمتابعة.",
       "error": {
         "fallbackMessage": "فشل إلغاء الحجز. يرجى المحاولة مرة أخرى أو الاتصال بالدعم."
       },
@@ -100,7 +100,7 @@
         "title": "سياسة الإلغاء"
       },
       "processing": "جاري المعالجة...",
-      "reference": "المرجع: {ref}",
+      "reference": "مرجع الحجز: {ref}",
       "success": {
         "refundAmountLabel": "مبلغ الاسترداد",
         "status": "الحالة:",
@@ -135,7 +135,7 @@
         "cancelledTitle": "لا توجد حجوزات ملغاة",
         "currentDescription": "أنت لا تقيم حالياً في أي فندق.",
         "currentTitle": "لا توجد إقامات حالية",
-        "defaultDescription": "ستظهر حجوزات الفنادق الخاصة بك هنا بمجرد إكمال الحجز.",
+        "defaultDescription": "أكمل حجزاً وسيظهر هنا.",
         "defaultTitle": "لا توجد حجوزات بعد",
         "explore": "استكشف الفنادق",
         "pastDescription": "ليس لديك أي حجوزات سابقة بعد.",
@@ -274,7 +274,7 @@
       "Hotel": "فندق",
       "Mini-hotel": "فندق صغير",
       "Resort": "منتجع",
-      "Sanatorium": "مصحة",
+      "Sanatorium": "منتجع صحي",
       "Villas_and_Bungalows": "فيلات وبنغل"
     },
     "showAll": "عرض الكل ({count})",
@@ -579,7 +579,7 @@
           "title": "الفندق غير موجود"
         }
       },
-      "preparing": "نجهز حجزك... قد يستغرق هذا ما يصل إلى 20 ثانية",
+      "preparing": "نجهز حجزك... قد يستغرق هذا ما يصل إلى 20 ثانية.",
       "subtitle": "أكمل الدفع بأمان لتأكيد حجزك.",
       "title": "الدفع"
     },
@@ -617,11 +617,11 @@
     "results": {
       "destinations": "الوجهات",
       "hotels": "الفنادق",
-      "noRecent": "لا توجد أبحاث حديثة",
+      "noRecent": "لا توجد عمليات بحث حديثة",
       "noResults": "لم يتم العثور على نتائج",
       "popularIn": "رائج في {country}",
       "popularInternational": "وجهات دولية رائجة",
-      "recentSearches": "أبحاث حديثة",
+      "recentSearches": "عمليات بحث حديثة",
       "startTyping": "ابدأ الكتابة للبحث عن فنادق",
       "tryDifferentKeywords": "جرب البحث بكلمات مفتاحية مختلفة",
       "typeMore": "اكتب حرفين على الأقل للبحث"
@@ -663,7 +663,7 @@
     "cancel": "إلغاء",
     "email": "البريد الإلكتروني",
     "firstName": "الاسم الأول",
-    "firstNameRequired": "الاسم الأول مطلوب",
+    "firstNameRequired": "الاسم الأول مطلوب.",
     "general": "عام",
     "language": "اللغة",
     "languageArabic": "العربية (Arabic)",
@@ -673,7 +673,7 @@
     "languageSystem": "افتراضي النظام",
     "languageUkrainian": "Українська (الأوكرانية)",
     "lastName": "اسم العائلة",
-    "lastNameRequired": "اسم العائلة مطلوب",
+    "lastNameRequired": "اسم العائلة مطلوب.",
     "phoneNumber": "رقم الهاتف",
     "profile": "الملف الشخصي",
     "profileUpdated": "تم تحديث الملف الشخصي بنجاح!",
