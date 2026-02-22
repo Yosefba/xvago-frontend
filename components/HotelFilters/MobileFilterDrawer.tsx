@@ -87,6 +87,7 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
         dismissible
         shouldScaleBackground
         autoFocus
+        repositionInputs={false}
       >
         <Drawer.Portal>
           {/* Overlay */}
@@ -107,7 +108,7 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
               bottom: 0,
               left: 0,
               right: 0,
-              maxHeight: '90vh',
+              maxHeight: '90dvh',
               display: 'flex',
               flexDirection: 'column',
               backgroundColor: 'var(--background)',

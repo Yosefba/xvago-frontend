@@ -160,7 +160,7 @@ export function PopularDestinationsCarousel({
         </div>
 
         {/* Desktop-only nav buttons */}
-        <div className="hidden items-center gap-1 md:flex">
+        <div className="bg-muted/60 hidden items-center gap-1 rounded-full p-1 md:flex">
           <Button
             type="button"
             variant="ghost"
@@ -168,10 +168,7 @@ export function PopularDestinationsCarousel({
             onClick={scrollPrev}
             disabled={!canScrollPrev}
             aria-label="Previous"
-            className={cn(
-              'bg-card/90 hover:bg-card h-8 w-8 rounded-full shadow-md backdrop-blur-sm',
-              !canScrollPrev && 'opacity-40'
-            )}
+            className="text-muted-foreground hover:text-foreground hover:bg-background/80 h-8 w-8 rounded-full transition-colors duration-150 disabled:opacity-35"
           >
             {isRtl ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
           </Button>
@@ -182,10 +179,7 @@ export function PopularDestinationsCarousel({
             onClick={scrollNext}
             disabled={!canScrollNext}
             aria-label="Next"
-            className={cn(
-              'bg-card/90 hover:bg-card h-8 w-8 rounded-full shadow-md backdrop-blur-sm',
-              !canScrollNext && 'opacity-40'
-            )}
+            className="text-muted-foreground hover:text-foreground hover:bg-background/80 h-8 w-8 rounded-full transition-colors duration-150 disabled:opacity-35"
           >
             {isRtl ? <ChevronLeft className="h-5 w-5" /> : <ChevronRight className="h-5 w-5" />}
           </Button>

@@ -200,10 +200,10 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
 
             {showRoomAmenities && showRoomAmenities.length > 0 ? (
               <div className="mt-5">
-                <div className="text-muted-foreground mb-2 text-sm font-semibold">
-                  {t('amenitiesTitle', { defaultValue: 'Room amenities' })}
-                </div>
-                <RoomAmenitiesStrip amenities={showRoomAmenities} />
+                <RoomAmenitiesStrip
+                  amenities={showRoomAmenities}
+                  title={t('amenitiesTitle', { defaultValue: 'Room amenities' })}
+                />
               </div>
             ) : null}
 

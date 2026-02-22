@@ -88,7 +88,7 @@ export function RoomRateCard({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       className={cn(
-        'border-border bg-card hover:border-primary/50 relative overflow-hidden rounded-4xl border transition-all duration-300 hover:shadow-sm',
+        'border-border/70 bg-card relative overflow-hidden rounded-3xl border transition-colors duration-200',
         className
       )}
     >
@@ -98,16 +98,16 @@ export function RoomRateCard({
           {/* Bedding Header */}
           <div className="mb-4 flex items-center gap-3">
             {bedding ? (
-              <div className="bg-primary/10 text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-lg">
+              <div className="bg-primary/12 text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
                 <Bed size={20} strokeWidth={2.5} />
               </div>
             ) : (
-              <div className="bg-muted text-muted-foreground flex h-10 w-10 shrink-0 items-center justify-center rounded-lg">
+              <div className="bg-muted text-muted-foreground flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
                 <BedQuestionIcon size="small" />
               </div>
             )}
             <div>
-              <h4 className="text-foreground text-base leading-tight font-bold capitalize">
+              <h4 className="text-foreground text-base leading-tight font-semibold capitalize">
                 {bedding || 'Various bed types'}
               </h4>
               {/* <p className="text-muted-foreground mt-0.5 text-xs font-medium">
@@ -125,7 +125,7 @@ export function RoomRateCard({
                   <Check size={16} className="text-green-600 dark:text-green-500" strokeWidth={3} />
                 </div>
                 <div>
-                  <span className="block text-sm font-bold text-green-700 dark:text-green-400">
+                  <span className="block text-sm font-semibold text-green-700 dark:text-green-400">
                     {t('freeCancellation')}
                   </span>
                   {cancellationPolicy.freeCancellationBefore && (
@@ -155,7 +155,7 @@ export function RoomRateCard({
                   />
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-sm font-bold text-green-700 dark:text-green-400">
+                  <span className="text-sm font-semibold text-green-700 dark:text-green-400">
                     {showMeal}
                   </span>
                   {noChildMeal && (
@@ -185,18 +185,18 @@ export function RoomRateCard({
         </div>
 
         {/* Divider (Horizontal on mobile, Vertical on desktop) */}
-        <div className="bg-border h-px w-full md:h-auto md:w-px" />
+        <div className="bg-border/70 h-px w-full md:h-auto md:w-px" />
 
         {/* Right Section: Price & Action */}
-        <div className="bg-muted/30 flex flex-col justify-between p-5 md:w-[240px] md:p-6">
+        <div className="bg-muted/20 flex flex-col justify-between p-5 md:w-[240px] md:p-6">
           <div className="flex flex-row items-center justify-between md:flex-col md:items-end md:gap-1">
             <div className="text-end">
               <span className="text-muted-foreground mb-1 block text-xs font-semibold tracking-wider uppercase">
                 {t('totalPrice')}
               </span>
               <div className="flex items-baseline justify-end gap-1">
-                <span className="text-foreground text-lg font-bold">€</span>
-                <span className="text-foreground text-3xl font-extrabold tracking-tight">
+                <span className="text-foreground text-base font-semibold">€</span>
+                <span className="text-foreground text-3xl font-bold tracking-tight">
                   {Number(price) ?? price}
                 </span>
               </div>
@@ -240,7 +240,7 @@ export function RoomRateCard({
               onClick={onReserve}
               disabled={disabled}
               size="lg"
-              className="h-12 w-full rounded-xl text-base font-semibold shadow-sm"
+              className="h-12 w-full rounded-xl text-base font-semibold"
             >
               {t('reserve')}
             </Button>

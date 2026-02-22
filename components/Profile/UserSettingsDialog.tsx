@@ -74,7 +74,7 @@ const MobileView: React.FC<MobileViewProps> = ({
       dismissible={!profileProps.loading}
       modal={true}
     >
-      <DrawerContent className="text-foreground bg-background fixed right-0 bottom-0 left-0 z-50 flex h-[80vh] max-h-[90vh] flex-col rounded-t-3xl! text-base leading-relaxed outline-none">
+      <DrawerContent className="text-foreground bg-background z-50 flex h-[80dvh] max-h-[90dvh] flex-col rounded-t-3xl! text-base leading-relaxed outline-none">
         {/* Header */}
         <div className="flex shrink-0 items-center justify-between px-4 py-3">
           <DrawerTitle className="text-foreground text-lg font-semibold">

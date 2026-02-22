@@ -1,5 +1,9 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import 'yet-another-react-lightbox/styles.css';
+@import 'yet-another-react-lightbox/plugins/captions.css';
+@import 'yet-another-react-lightbox/plugins/counter.css';
+@import 'yet-another-react-lightbox/plugins/thumbnails.css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -33,19 +37,19 @@ main {
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(54.06% 0.209 269);
+  --primary: #405de6;
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(94.007% 0.00011 271.152);
-  --muted-foreground: oklch(0.45 0 0);
+  --muted-foreground: oklch(0.4 0.004 271);
   --accent: oklch(0.92 0.0075 269);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: #dddddd;
+  --border: theme('colors.slate.200/0.9');
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
-  --sidebar: oklch(0.97 0.0075 269);
+  --sidebar: #f8fafd;
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
@@ -68,7 +72,7 @@ main {
 .dark {
   --radius: 0.825rem;
   --background: oklch(0.2198 0.0286 268.87);
-  --foreground: oklch(1 0 0);
+  --foreground: oklch(0.95 0 0);
   --card: oklch(0.25 0.03 268.87);
   --card-foreground: oklch(0.95 0 0);
   --popover: oklch(0.2503 0.0336 268.97);
@@ -155,6 +159,13 @@ main {
   }
 }
 
+@layer components {
+  /* Stable contrast for controls rendered directly over photos/videos */
+  .on-image-icon-button {
+    @apply bg-black/35 text-white shadow-[0_1px_2px_rgba(0,0,0,0.35)] ring-1 ring-white/25 backdrop-blur-[1px] hover:bg-black/45 hover:text-white;
+  }
+}
+
 /* Chat input fade gradient - adapts to theme */
 .chat-fade-gradient {
   background: linear-gradient(
@@ -187,5 +198,26 @@ main {
       animation-range: 0 40vh;
       will-change: filter, transform;
     }
+  }
+}
+
+/* Lightbox cursor behavior */
+@media (hover: hover) and (pointer: fine) {
+  .hotel-lightbox .yarl__button,
+  .hotel-lightbox .yarl__navigation_prev,
+  .hotel-lightbox .yarl__navigation_next {
+    cursor: pointer;
+  }
+
+  .hotel-lightbox .yarl__slide_wrapper .yarl__slide_image {
+    cursor: zoom-in;
+  }
+
+  .hotel-lightbox--zoomed .yarl__slide_wrapper_interactive .yarl__slide_image {
+    cursor: grab;
+  }
+
+  .hotel-lightbox--zoomed .yarl__slide_wrapper_interactive:active .yarl__slide_image {
+    cursor: grabbing;
   }
 }
