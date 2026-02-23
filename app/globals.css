@@ -61,6 +61,14 @@ main {
   --foreground: oklch(0.145 0 0);
   --dialog: #f7f7f7;
   --dialog-foreground: oklch(0.145 0 0);
+  --booking-info-bg: #e8f0fe;
+  --booking-info-fg: #1a73e8;
+  --booking-success-bg: #e6f4ea;
+  --booking-success-fg: #137333;
+  --booking-warning-bg: #fff4e5;
+  --booking-warning-fg: #b06000;
+  --booking-error-bg: #fce8e6;
+  --booking-error-fg: #c5221f;
 }
 
 @media (min-width: 768px) {
@@ -100,6 +108,14 @@ main {
   --sidebar-ring: oklch(0.45 0 0);
   --dialog: oklch(0.27 0.032 268.87);
   --dialog-foreground: oklch(0.95 0 0);
+  --booking-info-bg: color-mix(in oklch, #8ab4f8 24%, transparent);
+  --booking-info-fg: #8ab4f8;
+  --booking-success-bg: color-mix(in oklch, #81c995 22%, transparent);
+  --booking-success-fg: #81c995;
+  --booking-warning-bg: color-mix(in oklch, #fdd663 22%, transparent);
+  --booking-warning-fg: #fdd663;
+  --booking-error-bg: color-mix(in oklch, #f28b82 22%, transparent);
+  --booking-error-fg: #f28b82;
 }
 
 @theme inline {
