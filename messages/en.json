@@ -15,7 +15,6 @@
       "continue": "Continue with email",
       "createAccount": "Create account",
       "creatingAccount": "Creating account...",
-      "creatingAccountFor": "Signing up as <email>{email}</email>",
       "fields": {
         "email": "Email",
         "firstName": "First Name",
@@ -28,7 +27,6 @@
       "placeholders": {
         "email": "name@example.com"
       },
-      "processing": "Processing",
       "resendCode": "Resend code",
       "resendIn": "Resend in {seconds}s",
       "sending": "Sending...",
@@ -38,7 +36,8 @@
       "verifyCode": "Verify",
       "verifying": "Verifying...",
       "welcomeDescription": "Enter your email address to continue",
-      "welcomeTitle": "Sign in or create account"
+      "progressLabel": "Authentication progress",
+      "stepLabel": "Step {step} of {total}"
     },
     "settings": "Settings",
     "signUpFree": "Sign Up for free"

@@ -26,24 +26,26 @@ export const sendOTP = async (email: string): Promise<{ message: string }> => {
 export const verifyOTP = async (
   email: string,
   code: string
-): Promise<{ isNewUser: boolean; user?: AuthResponse['user'] }> => {
-  const { data } = await http.post<{ isNewUser: boolean; user?: AuthResponse['user'] }>(
-    '/auth/otp/verify',
-    {
-      email,
-      code,
-    }
-  )
+): Promise<{ isNewUser: boolean; signupToken?: string; message?: string; user?: AuthResponse['user'] }> => {
+  const { data } = await http.post<{
+    isNewUser: boolean
+    signupToken?: string
+    message?: string
+    user?: AuthResponse['user']
+  }>('/auth/otp/verify', {
+    email,
+    code,
+  })
   return data
 }
 
 export const completeSignup = async (
-  email: string,
+  signupToken: string,
   firstName: string,
   lastName: string
 ): Promise<AuthResponse> => {
   const { data } = await http.post<AuthResponse>('/auth/otp/complete', {
-    email,
+    signupToken,
     firstName,
     lastName,
   })

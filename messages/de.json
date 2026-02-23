@@ -15,7 +15,6 @@
       "continue": "Mit E-Mail fortfahren",
       "createAccount": "Konto erstellen",
       "creatingAccount": "Konto wird erstellt...",
-      "creatingAccountFor": "Registrierung als <email>{email}</email>",
       "fields": {
         "email": "E-Mail",
         "firstName": "Vorname",
@@ -28,7 +27,6 @@
       "placeholders": {
         "email": "name@beispiel.de"
       },
-      "processing": "Verarbeitung läuft",
       "resendCode": "Code erneut senden",
       "resendIn": "Erneut senden in {seconds}s",
       "sending": "Senden...",
@@ -38,7 +36,8 @@
       "verifyCode": "Verifizieren",
       "verifying": "Überprüfung...",
       "welcomeDescription": "Geben Sie Ihre E-Mail-Adresse ein, um fortzufahren",
-      "welcomeTitle": "Anmelden oder Konto erstellen"
+      "progressLabel": "Fortschritt der Authentifizierung",
+      "stepLabel": "Schritt {step} von {total}"
     },
     "settings": "Einstellungen",
     "signUpFree": "Kostenlos registrieren"

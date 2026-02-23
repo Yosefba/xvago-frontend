@@ -15,7 +15,6 @@
       "continue": "المتابعة بالبريد الإلكتروني",
       "createAccount": "إنشاء حساب",
       "creatingAccount": "جاري إنشاء الحساب...",
-      "creatingAccountFor": "جاري التسجيل بـ <email>{email}</email>",
       "fields": {
         "email": "البريد الإلكتروني",
         "firstName": "الاسم الأول",
@@ -28,7 +27,6 @@
       "placeholders": {
         "email": "name@example.com"
       },
-      "processing": "جاري المعالجة",
       "resendCode": "إعادة إرسال الرمز",
       "resendIn": "إعادة الإرسال خلال {seconds} ثانية",
       "sending": "جاري الإرسال...",
@@ -38,7 +36,8 @@
       "verifyCode": "تحقق",
       "verifying": "جاري التحقق...",
       "welcomeDescription": "أدخل بريدك الإلكتروني للمتابعة",
-      "welcomeTitle": "تسجيل الدخول أو إنشاء حساب"
+      "progressLabel": "تقدم المصادقة",
+      "stepLabel": "الخطوة {step} من {total}"
     },
     "settings": "الإعدادات",
     "signUpFree": "سجل مجاناً"

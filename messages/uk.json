@@ -15,7 +15,6 @@
       "continue": "Продовжити з електронною поштою",
       "createAccount": "Створити обліковий запис",
       "creatingAccount": "Створення облікового запису...",
-      "creatingAccountFor": "Реєстрація як <email>{email}</email>",
       "fields": {
         "email": "Електронна пошта",
         "firstName": "Ім'я",
@@ -28,7 +27,6 @@
       "placeholders": {
         "email": "name@example.com"
       },
-      "processing": "Обробка",
       "resendCode": "Надіслати код повторно",
       "resendIn": "Повторна відправка через {seconds} сек",
       "sending": "Відправка...",
@@ -38,7 +36,8 @@
       "verifyCode": "Підтвердити",
       "verifying": "Підтвердження...",
       "welcomeDescription": "Введіть адресу електронної пошти, щоб продовжити",
-      "welcomeTitle": "Увійдіть або створіть обліковий запис"
+      "progressLabel": "Прогрес автентифікації",
+      "stepLabel": "Крок {step} з {total}"
     },
     "settings": "Налаштування",
     "signUpFree": "Зареєструватися безкоштовно"

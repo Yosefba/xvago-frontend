@@ -6,6 +6,7 @@ type ParsedError = {
   message: string
   status?: number
   attemptsLeft?: number
+  code?: string
   fieldErrors?: Record<string, string>
 }
 
@@ -38,6 +39,24 @@ function readAttemptsLeft(data: unknown): number | undefined {
   return typeof value === 'number' ? value : undefined
 }
 
+function readCode(data: unknown): string | undefined {
+  if (!data || typeof data !== 'object') {
+    return undefined
+  }
+
+  const candidate = (data as Record<string, unknown>).code
+  if (typeof candidate === 'string' && candidate.trim()) {
+    return candidate
+  }
+
+  const errorCode = (data as Record<string, unknown>).errorCode
+  if (typeof errorCode === 'string' && errorCode.trim()) {
+    return errorCode
+  }
+
+  return undefined
+}
+
 /**
  * Extract a user-friendly error message from either:
  * - fetch client `HttpError` (`status`, `data`)
@@ -51,6 +70,7 @@ export const parseApiError = (error: unknown): ParsedError => {
       message: readMessage(error.data, error.message || DEFAULT_ERROR_MESSAGE),
       status: error.status,
       attemptsLeft: readAttemptsLeft(error.data),
+      code: readCode(error.data),
       ...(fieldErrors ? { fieldErrors } : {}),
     }
   }
@@ -63,6 +83,7 @@ export const parseApiError = (error: unknown): ParsedError => {
       message: readMessage(responseData, error.message || DEFAULT_ERROR_MESSAGE),
       status: error.response?.status,
       attemptsLeft: readAttemptsLeft(responseData),
+      code: readCode(responseData),
       ...(fieldErrors ? { fieldErrors } : {}),
     }
   }

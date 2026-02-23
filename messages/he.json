@@ -15,7 +15,6 @@
       "continue": "המשך עם אימייל",
       "createAccount": "צור חשבון",
       "creatingAccount": "יוצר חשבון...",
-      "creatingAccountFor": "נרשם כ-<email>{email}</email>",
       "fields": {
         "email": "אימייל",
         "firstName": "שם פרטי",
@@ -28,7 +27,6 @@
       "placeholders": {
         "email": "name@example.com"
       },
-      "processing": "מעבד",
       "resendCode": "שלח קוד מחדש",
       "resendIn": "שלח שוב בעוד {seconds} שניות",
       "sending": "שולח...",
@@ -38,7 +36,8 @@
       "verifyCode": "אמת",
       "verifying": "מאמת...",
       "welcomeDescription": "הזן את כתובת האימייל שלך כדי להמשיך",
-      "welcomeTitle": "התחברות או הרשמה"
+      "progressLabel": "התקדמות האימות",
+      "stepLabel": "שלב {step} מתוך {total}"
     },
     "settings": "הגדרות",
     "signUpFree": "הרשמה בחינם"

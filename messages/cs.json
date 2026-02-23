@@ -15,7 +15,6 @@
       "continue": "Pokračovat s e-mailem",
       "createAccount": "Vytvořit účet",
       "creatingAccount": "Vytváření účtu...",
-      "creatingAccountFor": "Registrace jako <email>{email}</email>",
       "fields": {
         "email": "E-mail",
         "firstName": "Křestní jméno",
@@ -28,7 +27,6 @@
       "placeholders": {
         "email": "jmeno@priklad.cz"
       },
-      "processing": "Zpracovávání",
       "resendCode": "Znovu odeslat kód",
       "resendIn": "Znovu odeslat za {seconds} s",
       "sending": "Odesílání...",
@@ -38,7 +36,8 @@
       "verifyCode": "Ověřit",
       "verifying": "Ověřování...",
       "welcomeDescription": "Zadejte svou e-mailovou adresu pro pokračování",
-      "welcomeTitle": "Přihlaste se nebo vytvořte účet"
+      "progressLabel": "Průběh ověření",
+      "stepLabel": "Krok {step} z {total}"
     },
     "settings": "Nastavení",
     "signUpFree": "Zaregistrovat se zdarma"
