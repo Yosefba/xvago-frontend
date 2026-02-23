@@ -410,6 +410,7 @@
       },
       "rate": {
         "beddingUnknown": "Various bed types",
+        "cancellationCharges": "Cancellation charges",
         "childMealsNotIncluded": "Child meals not included",
         "confirmationInstant": "Instant confirmation",
         "freeCancellation": "Free Cancellation",
@@ -660,6 +661,7 @@
   },
   "settings": {
     "cancel": "Cancel",
+    "currency": "Currency",
     "email": "Email",
     "firstName": "First Name",
     "firstNameRequired": "First name is required.",

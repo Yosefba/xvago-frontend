@@ -410,6 +410,7 @@
       },
       "rate": {
         "beddingUnknown": "Různé typy postelí",
+        "cancellationCharges": "Storno poplatky",
         "childMealsNotIncluded": "Jídlo pro děti není zahrnuto",
         "confirmationInstant": "Okamžité potvrzení",
         "freeCancellation": "Bezplatné zrušení",
@@ -660,6 +661,7 @@
   },
   "settings": {
     "cancel": "Zrušit",
+    "currency": "Měna",
     "email": "E-mail",
     "firstName": "Křestní jméno",
     "firstNameRequired": "Křestní jméno je povinné.",

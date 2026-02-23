@@ -9,6 +9,7 @@ import { RoomHeader } from './RoomAvailability/RoomHeader'
 import { RoomCard } from './RoomAvailability/RoomCard'
 import { LayoutGroup, motion } from 'framer-motion'
 import { AlertCircle, RefreshCw, Calendar, HelpCircle } from 'lucide-react'
+import type { SupportedCurrency } from '@/lib/currency/constants'
 
 interface RoomAvailabilityProps {
   roomsData: RoomAvailabilityDto | null
@@ -16,6 +17,7 @@ interface RoomAvailabilityProps {
   error?: RoomAvailabilityError | null
   onRetry?: () => void
   onBook?: (hash: string, roomName: string, price: string) => void
+  currencyCode: SupportedCurrency
 }
 
 export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({
@@ -24,6 +26,7 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({
   error,
   onRetry,
   onBook,
+  currencyCode,
 }) => {
   const t = useTranslations('hotel.rooms')
   const [activeRoomIndex, setActiveRoomIndex] = React.useState<number | null>(null)
@@ -77,6 +80,7 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({
               onOpen={() => setActiveRoomIndex(roomIndex)}
               onClose={() => setActiveRoomIndex(null)}
               ariaLabelOpen={t('card.openAria', { defaultValue: 'View room details and rates' })}
+              currencyCode={currencyCode}
             />
           ))}
         </div>

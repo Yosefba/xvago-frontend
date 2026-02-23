@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { useTheme } from 'next-themes'
 import { Moon, Sun, Monitor } from 'lucide-react'
 import { useLocale } from 'next-intl'
+import { usePathname as useNextPathname, useRouter as useNextRouter, useSearchParams } from 'next/navigation'
 import { usePathname, useRouter } from '@/i18n/routing'
 import { cn } from '@/lib/utils'
 import {
@@ -14,6 +15,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { SUPPORTED_CURRENCIES, normalizeCurrency } from '@/lib/currency/constants'
+import { useCurrencyStore } from '@/lib/stores/currency-store'
+import { useSelectedCurrency } from '@/lib/hooks/use-selected-currency'
 
 type GeneralTabProps = Record<string, never>
 
@@ -51,14 +55,34 @@ export const GeneralTab: React.FC<GeneralTabProps> = () => {
   const locale = useLocale()
   const router = useRouter()
   const pathname = usePathname()
+  const nextPathname = useNextPathname()
+  const nextRouter = useNextRouter()
+  const searchParams = useSearchParams()
   const [isPending, startTransition] = React.useTransition()
   const { theme, setTheme } = useTheme()
+  const selectedCurrency = useSelectedCurrency()
+  const setSelectedCurrency = useCurrencyStore(state => state.setSelectedCurrency)
   const [mounted, setMounted] = useState(false)
 
   const handleLanguageChange = (value: string) => {
     startTransition(() => {
       router.replace(pathname, { locale: value })
     })
+  }
+
+  const handleCurrencyChange = (value: string) => {
+    const currency = normalizeCurrency(value)
+    setSelectedCurrency(currency)
+
+    const next = new URLSearchParams(searchParams?.toString() ?? '')
+    next.set('currency', currency)
+    next.delete('searchId')
+    next.delete('rateHash')
+    next.delete('prebookId')
+
+    const query = next.toString()
+    const targetPath = nextPathname || pathname
+    nextRouter.replace(query ? `${targetPath}?${query}` : targetPath, { scroll: false })
   }
 
   // Avoid hydration mismatch - defer setState to avoid synchronous setState in effect
@@ -86,6 +110,24 @@ export const GeneralTab: React.FC<GeneralTabProps> = () => {
             <SelectItem value="uk">{t('settings.languageUkrainian')}</SelectItem>
             <SelectItem value="cs">{t('settings.languageCzech')}</SelectItem>
             <SelectItem value="ar">{t('settings.languageArabic')}</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-foreground min-w-[100px] text-sm font-medium">
+          {t('settings.currency')}
+        </span>
+        <Select value={selectedCurrency} onValueChange={handleCurrencyChange}>
+          <SelectTrigger className="dark:bg-muted dark:hover:bg-muted/80 bg-muted hover:bg-muted/80 w-auto min-w-[120px] cursor-pointer rounded-xl border-none px-4 py-2 font-medium transition-colors">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent className="z-1500">
+            {SUPPORTED_CURRENCIES.map(currency => (
+              <SelectItem key={currency} value={currency}>
+                {currency}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>

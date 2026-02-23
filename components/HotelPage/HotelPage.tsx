@@ -20,6 +20,7 @@ import RoomAvailability from './RoomAvailability'
 import { MapPreviewSkeleton } from './MapPreviewSkeleton'
 import PopularAmenitiesCard from './PopularAmenitiesCard'
 import { HotelPageSkeleton } from './HotelPageSkeleton'
+import { useSelectedCurrency } from '@/lib/hooks/use-selected-currency'
 
 const HotelMapPreview = dynamic(() => import('./HotelMapPreview'), {
   loading: () => <MapPreviewSkeleton />,
@@ -54,6 +55,7 @@ export default function HotelPage({
 }: HotelPageProps) {
   const router = useRouter()
   const hid = typeof hotelId === 'string' ? Number(hotelId) : hotelId
+  const selectedCurrency = useSelectedCurrency()
 
   const containerRef = useRef<HTMLDivElement>(null)
   const roomsRef = useRef<HTMLDivElement>(null)
@@ -82,6 +84,7 @@ export default function HotelPage({
     checkOut: checkOut ?? '',
     guests,
     searchId,
+    currency: selectedCurrency,
     initialData: initialRooms ?? undefined,
     enabled: Boolean(checkIn) && Boolean(checkOut) && !initialRooms,
   })
@@ -112,7 +115,10 @@ export default function HotelPage({
       return
     }
     const hotelSlug = buildHotelSlug(hotel?.name ?? '', hotelId)
-    router.push(`/hotels/${hotelSlug}/payment?rateHash=${rateHash}`)
+    const query = new URLSearchParams()
+    query.set('rateHash', rateHash)
+    query.set('currency', selectedCurrency)
+    router.push(`/hotels/${hotelSlug}/payment?${query.toString()}`)
   }
 
   if (hotelLoading || !hotel) {
@@ -153,6 +159,7 @@ export default function HotelPage({
                 distanceFromCenter=""
                 distanceFromLandmark=""
                 priceFrom={lowestPrice}
+                currency={selectedCurrency}
                 isPriceLoading={roomsLoading}
                 onShowRooms={scrollToRooms}
                 totalNights={nights}
@@ -206,6 +213,7 @@ export default function HotelPage({
                       error={roomsError}
                       onRetry={retryRooms}
                       onBook={handleBookRoom}
+                      currencyCode={selectedCurrency}
                     />
                   </div>
                 )}

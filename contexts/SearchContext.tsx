@@ -23,6 +23,9 @@ import {
 } from '@/lib/search/occupancy'
 import { parseHotelSlug } from '@/lib/search/hotel-slug'
 import { buildDestinationSlug } from '@/lib/search/destination-slug'
+import type { SupportedCurrency } from '@/lib/currency/constants'
+import { useCurrencyStore } from '@/lib/stores/currency-store'
+import { useSelectedCurrency } from '@/lib/hooks/use-selected-currency'
 
 // Search widget tab: 0=destination, 1=dates, 2=guests, null=closed
 type SearchWidgetTab = 0 | 1 | 2 | null
@@ -35,6 +38,8 @@ interface SearchContextProps {
   setOccupancy: (config: RoomOccupancyConfig) => void
   selectedDestination: SearchOption | null
   setSelectedDestination: (destination: SearchOption | null) => void
+  selectedCurrency: SupportedCurrency
+  setSelectedCurrency: (currency: string) => void
   // Widget UI state (shared between desktop/mobile)
   searchWidgetTab: SearchWidgetTab
   setSearchWidgetTab: (tab: SearchWidgetTab) => void
@@ -122,6 +127,8 @@ export const useSearch = (): SearchContextProps => {
   const params = useParams()
   const searchParams = useSearchParams()
   const [isNavigationPending, startTransition] = useTransition()
+  const selectedCurrency = useSelectedCurrency()
+  const setSelectedCurrency = useCurrencyStore(state => state.setSelectedCurrency)
 
   useSyncFromUrl()
 
@@ -164,9 +171,10 @@ export const useSearch = (): SearchContextProps => {
 
     const guestsParam = serializeOccupancy(occupancy)
     if (guestsParam) query.set('guests', guestsParam)
+    if (selectedCurrency) query.set('currency', selectedCurrency)
 
     return query.toString()
-  }, [getCheckInString, getCheckOutString, occupancy])
+  }, [getCheckInString, getCheckOutString, occupancy, selectedCurrency])
 
   // Sync destination from URL params
   useEffect(() => {
@@ -275,6 +283,8 @@ export const useSearch = (): SearchContextProps => {
     setOccupancy,
     selectedDestination,
     setSelectedDestination,
+    selectedCurrency,
+    setSelectedCurrency,
     // Widget UI state
     searchWidgetTab,
     setSearchWidgetTab,

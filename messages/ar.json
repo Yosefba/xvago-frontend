@@ -410,6 +410,7 @@
       },
       "rate": {
         "beddingUnknown": "أنواع أسرّة مختلفة",
+        "cancellationCharges": "رسوم الإلغاء",
         "childMealsNotIncluded": "وجبات الأطفال غير مشمولة",
         "confirmationInstant": "تأكيد فوري",
         "freeCancellation": "إلغاء مجاني",
@@ -660,6 +661,7 @@
   },
   "settings": {
     "cancel": "إلغاء",
+    "currency": "العملة",
     "email": "البريد الإلكتروني",
     "firstName": "الاسم الأول",
     "firstNameRequired": "الاسم الأول مطلوب.",

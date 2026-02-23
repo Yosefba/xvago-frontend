@@ -10,6 +10,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { cn } from '@/lib/utils'
 import type { CancellationPolicyDto, TaxNotIncluded } from '@/types/RoomAvailabilityDto'
 import { getDirection } from '@/i18n/shared'
+import type { SupportedCurrency } from '@/lib/currency/constants'
 
 export interface RoomRateCardProps {
   bedding?: string
@@ -18,6 +19,7 @@ export interface RoomRateCardProps {
   freeCancellation: boolean
   cancellationPolicy: CancellationPolicyDto
   price: string
+  currencyCode: SupportedCurrency
   taxesNotIncluded?: TaxNotIncluded[]
   onReserve: () => void
   disabled?: boolean
@@ -54,6 +56,7 @@ export function RoomRateCard({
   freeCancellation,
   cancellationPolicy,
   price,
+  currencyCode,
   taxesNotIncluded = [],
   onReserve,
   disabled,
@@ -195,10 +198,8 @@ export function RoomRateCard({
                 {t('totalPrice')}
               </span>
               <div className="flex items-baseline justify-end gap-1">
-                <span className="text-foreground text-base font-semibold">€</span>
-                <span className="text-foreground text-3xl font-bold tracking-tight">
-                  {Number(price) ?? price}
-                </span>
+                <span className="text-foreground text-base font-semibold">{currencyCode}</span>
+                <span className="text-foreground text-3xl font-bold tracking-tight">{price}</span>
               </div>
             </div>
 
@@ -244,7 +245,7 @@ export function RoomRateCard({
             >
               {t('reserve')}
             </Button>
-            <p className="text-muted-foreground mt-2 text-center text-[10px] md:text-end">
+            <p className="text-muted-foreground mt-2 text-center text-[10px] font-medium">
               {t('confirmationInstant', { defaultValue: 'Instant confirmation' })}
             </p>
           </div>

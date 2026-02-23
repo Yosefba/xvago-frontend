@@ -1,5 +1,5 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useLocale } from 'next-intl'
 import {
@@ -47,12 +47,35 @@ export function useInfiniteHotelSearch({
       checkIn: criteria.checkIn,
       checkOut: criteria.checkOut,
       guests: criteria.guests,
+      currency: criteria.currency,
     }),
-    [criteria.regionId, criteria.regionName, criteria.checkIn, criteria.checkOut, criteria.guests]
+    [
+      criteria.regionId,
+      criteria.regionName,
+      criteria.checkIn,
+      criteria.checkOut,
+      criteria.guests,
+      criteria.currency,
+    ]
   )
+
+  const baseSearchSignature = useMemo(() => JSON.stringify(baseSearchKey), [baseSearchKey])
 
   // Track the searchId so we can reuse it when only filters change
   const searchIdRef = useRef<string | undefined>(initialData?.searchId)
+  const prevBaseSearchSignatureRef = useRef(baseSearchSignature)
+
+  // Currency/date/guest/destination changes must trigger a fresh search context.
+  useEffect(() => {
+    if (prevBaseSearchSignatureRef.current !== baseSearchSignature) {
+      prevBaseSearchSignatureRef.current = baseSearchSignature
+      searchIdRef.current = undefined
+    }
+  }, [baseSearchSignature])
+
+  useEffect(() => {
+    searchIdRef.current = initialData?.searchId
+  }, [initialData?.searchId])
 
   return useInfiniteQuery({
     // Key includes base search params + filters separately
@@ -128,6 +151,7 @@ export function useInfiniteDestinationSearch({
       checkIn: criteria.checkIn,
       checkOut: criteria.checkOut,
       guests: criteria.guests,
+      currency: criteria.currency,
     }),
     [
       criteria.destinationId,
@@ -135,11 +159,27 @@ export function useInfiniteDestinationSearch({
       criteria.checkIn,
       criteria.checkOut,
       criteria.guests,
+      criteria.currency,
     ]
   )
 
+  const baseSearchSignature = useMemo(() => JSON.stringify(baseSearchKey), [baseSearchKey])
+
   // Track the searchId so we can reuse it when only filters change
   const searchIdRef = useRef<string | undefined>(initialData?.searchId)
+  const prevBaseSearchSignatureRef = useRef(baseSearchSignature)
+
+  // Currency/date/guest/destination changes must trigger a fresh search context.
+  useEffect(() => {
+    if (prevBaseSearchSignatureRef.current !== baseSearchSignature) {
+      prevBaseSearchSignatureRef.current = baseSearchSignature
+      searchIdRef.current = undefined
+    }
+  }, [baseSearchSignature])
+
+  useEffect(() => {
+    searchIdRef.current = initialData?.searchId
+  }, [initialData?.searchId])
 
   return useInfiniteQuery({
     queryKey: ['destination-search', baseSearchKey, criteria.filters],

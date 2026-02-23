@@ -2,6 +2,7 @@
 import { http } from './client'
 import type { RoomOccupancyConfig } from '@/types/general'
 import type { HotelFilters, SearchResultDto, SearchStatus } from './hotels'
+import type { SupportedCurrency } from '@/lib/currency/constants'
 
 // ============== TYPES ==============
 
@@ -32,6 +33,7 @@ export interface DestinationSearchRequest {
   check_in: string
   check_out: string
   guests: RoomOccupancyConfig
+  currency?: SupportedCurrency
 }
 
 /** Response from starting a destination search */

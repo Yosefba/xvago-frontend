@@ -410,6 +410,7 @@
       },
       "rate": {
         "beddingUnknown": "סוגי מיטות שונים",
+        "cancellationCharges": "דמי ביטול",
         "childMealsNotIncluded": "ארוחות ילדים לא כלולות",
         "confirmationInstant": "אישור מיידי",
         "freeCancellation": "ביטול חינם",
@@ -660,6 +661,7 @@
   },
   "settings": {
     "cancel": "ביטול",
+    "currency": "מטבע",
     "email": "אימייל",
     "firstName": "שם פרטי",
     "firstNameRequired": "שם פרטי הוא שדה חובה.",

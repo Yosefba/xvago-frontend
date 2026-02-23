@@ -14,6 +14,7 @@ export async function searchHotels(
       check_in: criteria.checkIn,
       check_out: criteria.checkOut,
       guests: criteria.guests,
+      currency: criteria.currency,
     },
     locale
   )
@@ -38,6 +39,7 @@ export async function searchDestinationHotels(
       check_in: criteria.checkIn,
       check_out: criteria.checkOut,
       guests: criteria.guests,
+      currency: criteria.currency,
     },
     locale
   )

@@ -12,6 +12,7 @@ import {
 import type { RoomAvailabilityDto } from '@/types/RoomAvailabilityDto'
 import type { RoomOccupancyConfig } from '@/types/general'
 import { DEFAULT_OCCUPANCY } from '@/lib/search/occupancy'
+import type { SupportedCurrency } from '@/lib/currency/constants'
 
 interface UseRoomAvailabilityArgs {
   hotelId: number
@@ -19,6 +20,7 @@ interface UseRoomAvailabilityArgs {
   checkOut: string
   guests?: RoomOccupancyConfig
   searchId?: string
+  currency?: SupportedCurrency
   initialData?: RoomAvailabilityDto
   enabled?: boolean
 }
@@ -29,6 +31,7 @@ export function useRoomAvailability({
   checkOut,
   guests,
   searchId,
+  currency,
   initialData,
   enabled = true,
 }: UseRoomAvailabilityArgs) {
@@ -36,7 +39,7 @@ export function useRoomAvailability({
   const locale = useLocale()
   const guestsConfig = guests ?? DEFAULT_OCCUPANCY
 
-  const queryKey = ['room-availability', hotelId, checkIn, checkOut, guestsConfig, searchId]
+  const queryKey = ['room-availability', hotelId, checkIn, checkOut, guestsConfig, searchId, currency]
 
   const query = useQuery<RoomAvailabilityDto, RoomAvailabilityError>({
     queryKey,
@@ -48,6 +51,7 @@ export function useRoomAvailability({
           checkout: checkOut,
           guests: guestsConfig,
           searchId,
+          currency,
           locale,
         })
       } catch (error) {

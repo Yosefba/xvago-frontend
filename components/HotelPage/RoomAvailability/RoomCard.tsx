@@ -13,6 +13,7 @@ import { ExpandableCardModal } from '@/components/ui/ExpandableCardModal'
 import { RoomAmenitiesStrip } from './RoomAmenitiesStrip'
 import { RoomRateCard } from './RoomRateCard'
 import { RoomGallery } from './RoomGallery'
+import type { SupportedCurrency } from '@/lib/currency/constants'
 
 interface RoomCardProps {
   roomName: string
@@ -26,6 +27,7 @@ interface RoomCardProps {
   onOpen: () => void
   onClose: () => void
   ariaLabelOpen: string
+  currencyCode: SupportedCurrency
 }
 
 export const RoomCard: React.FC<RoomCardProps> = React.memo(
@@ -41,6 +43,7 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
     onOpen,
     onClose,
     ariaLabelOpen,
+    currencyCode,
   }) => {
     const t = useTranslations('hotel.rooms.card')
 
@@ -148,7 +151,7 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
                       {t('fromLabel', { defaultValue: 'From' })}
                     </div>
                     <div className="text-primary flex items-baseline gap-1 text-2xl font-bold">
-                      <span aria-hidden="true">€</span>
+                      <span aria-hidden="true">{currencyCode}</span>
                       <span>{cheapestRate ? cheapestRate.net : '-'}</span>
                     </div>
                   </div>
@@ -221,6 +224,7 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
                     freeCancellation={rate.freeCancellation}
                     cancellationPolicy={rate.cancellationPolicy}
                     price={rate.net}
+                    currencyCode={currencyCode}
                     taxesNotIncluded={rate.taxesNotIncluded}
                     onReserve={() => handleReserve(rate)}
                     disabled={!onBook}
@@ -244,7 +248,8 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
       prevProps.isActive !== nextProps.isActive ||
       prevProps.onOpen !== nextProps.onOpen ||
       prevProps.onClose !== nextProps.onClose ||
-      prevProps.ariaLabelOpen !== nextProps.ariaLabelOpen
+      prevProps.ariaLabelOpen !== nextProps.ariaLabelOpen ||
+      prevProps.currencyCode !== nextProps.currencyCode
     ) {
       return false
     }

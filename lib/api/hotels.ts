@@ -2,6 +2,7 @@
 import { http } from './client'
 import { RoomOccupancyConfig } from '../../types/general'
 import { RoomAvailabilityDto } from '../../types/RoomAvailabilityDto'
+import type { SupportedCurrency } from '@/lib/currency/constants'
 
 // ============== TYPES ==============
 
@@ -144,6 +145,7 @@ export interface ChatSearchRequest {
   check_out: string
   hotel_name?: string
   guests: RoomOccupancyConfig
+  currency?: SupportedCurrency
 }
 
 export interface DescriptionItem {
@@ -386,6 +388,7 @@ export async function getRoomAvailability(args: {
   checkout: string
   guests: RoomOccupancyConfig
   searchId?: string
+  currency?: SupportedCurrency
   locale?: string
 }): Promise<RoomAvailabilityDto> {
   const { locale, ...body } = args
