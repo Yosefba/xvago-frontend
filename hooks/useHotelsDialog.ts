@@ -120,6 +120,7 @@ export function useHotelsDialog({
 
   // Debounce timer ref for filter changes
   const filterDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const filterRequestAbortRef = useRef<AbortController | null>(null)
   // Track the previous filters to detect actual changes (not just initialization)
   const prevFiltersRef = useRef<HotelFilters>({})
 
@@ -169,7 +170,7 @@ export function useHotelsDialog({
     // This prevents re-fetching when filters return empty results
     if (!open || initialLoadComplete) return
 
-    let isMounted = true
+    const controller = new AbortController()
     setLoading(true)
 
     // Only send backend-supported fields
@@ -181,9 +182,9 @@ export function useHotelsDialog({
       guests: metadata.guests,
     }
 
-    hotelsSearch(searchRequest, undefined, filters)
+    hotelsSearch(searchRequest, undefined, filters, controller.signal)
       .then(result => {
-        if (isMounted) {
+        if (!controller.signal.aborted) {
           setAllHotels(result.hotels)
           setPagination(result.pagination)
           setSearchId(result.searchId)
@@ -196,16 +197,17 @@ export function useHotelsDialog({
         }
       })
       .catch(error => {
+        if (controller.signal.aborted) return
         console.error('Failed to fetch hotels:', error)
       })
       .finally(() => {
-        if (isMounted) {
+        if (!controller.signal.aborted) {
           setLoading(false)
         }
       })
 
     return () => {
-      isMounted = false
+      controller.abort()
     }
   }, [open, initialLoadComplete, metadata, filters, setCurrencyFromBackend])
 
@@ -213,32 +215,36 @@ export function useHotelsDialog({
   useEffect(() => {
     if (!searchId || !open) return
 
-    let isMounted = true
+    const controller = new AbortController()
     setLoadingFilters(true)
 
-    getAvailableFilters(searchId)
+    getAvailableFilters(searchId, controller.signal)
       .then(filters => {
-        if (isMounted) {
+        if (!controller.signal.aborted) {
           setAvailableFilters(filters)
         }
       })
       .catch(error => {
+        if (controller.signal.aborted) return
         console.error('Failed to fetch available filters:', error)
       })
       .finally(() => {
-        if (isMounted) {
+        if (!controller.signal.aborted) {
           setLoadingFilters(false)
         }
       })
 
     return () => {
-      isMounted = false
+      controller.abort()
     }
   }, [searchId, open])
 
   // Apply filters with debouncing
   useEffect(() => {
-    if (!searchId || !open) return
+    if (!searchId || !open) {
+      setApplyingFilters(false)
+      return
+    }
 
     // Check if filters actually changed
     const filtersChanged = JSON.stringify(filters) !== JSON.stringify(prevFiltersRef.current)
@@ -260,16 +266,23 @@ export function useHotelsDialog({
     if (filterDebounceRef.current) {
       clearTimeout(filterDebounceRef.current)
     }
+    if (filterRequestAbortRef.current) {
+      filterRequestAbortRef.current.abort()
+      filterRequestAbortRef.current = null
+    }
 
     // Debounce filter changes (300ms for most filters, immediate for checkboxes)
     const shouldDebounce = filters.minPrice || filters.maxPrice
     const debounceTime = shouldDebounce ? 300 : 0
 
     filterDebounceRef.current = setTimeout(async () => {
+      const controller = new AbortController()
+      filterRequestAbortRef.current = controller
       setApplyingFilters(true)
 
       try {
-        const result = await getSearchPage(searchId, 1, 20, filters)
+        const result = await getSearchPage(searchId, 1, 20, filters, undefined, controller.signal)
+        if (controller.signal.aborted) return
         setAllHotels(result.hotels)
         setPagination(result.pagination)
         if (result.effectiveCurrency) {
@@ -279,9 +292,15 @@ export function useHotelsDialog({
         // Update previous filters
         prevFiltersRef.current = filters
       } catch (error) {
+        if (controller.signal.aborted) return
         console.error('Failed to apply filters:', error)
       } finally {
-        setApplyingFilters(false)
+        if (!controller.signal.aborted) {
+          setApplyingFilters(false)
+        }
+        if (filterRequestAbortRef.current === controller) {
+          filterRequestAbortRef.current = null
+        }
       }
     }, debounceTime)
 
@@ -289,6 +308,11 @@ export function useHotelsDialog({
       if (filterDebounceRef.current) {
         clearTimeout(filterDebounceRef.current)
       }
+      if (filterRequestAbortRef.current) {
+        filterRequestAbortRef.current.abort()
+        filterRequestAbortRef.current = null
+      }
+      setApplyingFilters(false)
     }
   }, [filters, searchId, open, setCurrencyFromBackend])
 

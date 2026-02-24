@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, useRef, memo } from 'react'
+import { useState, useCallback, useRef, useEffect, memo } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { v4 as uuidv4 } from 'uuid'
 import { chatApi } from '../../lib/api/chat'
@@ -300,6 +300,15 @@ export const MessageInput: React.FC = memo(() => {
       await startRecording()
     }
   }, [recordingState, stopRecording, startRecording, handleVoiceSend])
+
+  useEffect(() => {
+    return () => {
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort()
+        abortControllerRef.current = null
+      }
+    }
+  }, [])
 
   return (
     <div

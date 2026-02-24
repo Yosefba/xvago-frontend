@@ -5,7 +5,8 @@ import type { ParsedSearchCriteria, ParsedDestinationSearchCriteria } from '@/li
 
 export async function searchHotels(
   criteria: ParsedSearchCriteria,
-  locale?: string
+  locale?: string,
+  signal?: AbortSignal
 ): Promise<SearchResultDto> {
   const baseResult = await hotelsSearch(
     {
@@ -15,7 +16,9 @@ export async function searchHotels(
       check_out: criteria.checkOut,
       guests: criteria.guests,
     },
-    locale
+    locale,
+    undefined,
+    signal
   )
 
   const hasFilters = Object.keys(criteria.filters).length > 0
@@ -23,7 +26,7 @@ export async function searchHotels(
     return baseResult
   }
 
-  const filtered = await getSearchPage(baseResult.searchId, 1, 20, criteria.filters, locale)
+  const filtered = await getSearchPage(baseResult.searchId, 1, 20, criteria.filters, locale, signal)
   return {
     ...filtered,
     searchId: baseResult.searchId,
@@ -34,7 +37,8 @@ export async function searchHotels(
 
 export async function searchDestinationHotels(
   criteria: ParsedDestinationSearchCriteria,
-  locale?: string
+  locale?: string,
+  signal?: AbortSignal
 ): Promise<SearchResultDto> {
   const baseResult = await destinationSearch(
     {
@@ -44,7 +48,8 @@ export async function searchDestinationHotels(
       check_out: criteria.checkOut,
       guests: criteria.guests,
     },
-    locale
+    locale,
+    signal
   )
 
   const hasFilters = Object.keys(criteria.filters).length > 0
@@ -57,7 +62,8 @@ export async function searchDestinationHotels(
     1,
     20,
     criteria.filters,
-    locale
+    locale,
+    signal
   )
   return {
     ...filtered,
@@ -71,12 +77,13 @@ export async function getHotelsPage(
   searchId: string,
   page: number,
   filters?: HotelFilters,
-  locale?: string
+  locale?: string,
+  signal?: AbortSignal
 ) {
-  return getSearchPage(searchId, page, 20, filters, locale)
+  return getSearchPage(searchId, page, 20, filters, locale, signal)
 }
 
-export async function fetchAvailableFilters(searchId?: string) {
+export async function fetchAvailableFilters(searchId?: string, signal?: AbortSignal) {
   if (!searchId) return null
-  return getAvailableFilters(searchId)
+  return getAvailableFilters(searchId, signal)
 }

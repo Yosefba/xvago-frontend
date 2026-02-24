@@ -249,13 +249,11 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
                   isStart,
                   isEnd,
                   Boolean(checkOut || inHoverRange)
-                )} ${
-                  (inRange || inHoverRange) && !isStart && !isEnd ? 'rounded-none' : ''
-                }`}
+                )} ${(inRange || inHoverRange) && !isStart && !isEnd ? 'rounded-none' : ''}`}
               >
                 {date.getDate()}
                 {isToday && !isSelected && (
-                  <div className="bg-primary absolute bottom-1 start-1/2 h-1 w-1 -translate-x-1/2 transform rounded-full" />
+                  <div className="bg-primary absolute start-1/2 bottom-1 h-1 w-1 -translate-x-1/2 transform rounded-full" />
                 )}
               </button>
             )
@@ -305,13 +303,11 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
                     isStart,
                     isEnd,
                     Boolean(checkOut)
-                  )} ${
-                    inRange && !isStart && !isEnd ? 'rounded-none' : ''
-                  }`}
+                  )} ${inRange && !isStart && !isEnd ? 'rounded-none' : ''}`}
                 >
                   {date.getDate()}
                   {isToday && !isSelected && (
-                    <div className="bg-primary absolute bottom-1 start-1/2 h-1 w-1 -translate-x-1/2 transform rounded-full" />
+                    <div className="bg-primary absolute start-1/2 bottom-1 h-1 w-1 -translate-x-1/2 transform rounded-full" />
                   )}
                 </button>
               )
@@ -369,13 +365,21 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
                   className="hover:bg-muted cursor-pointer rounded-lg p-1.5 transition-colors disabled:opacity-30"
                   disabled={currentMonth <= new Date(today.getFullYear(), today.getMonth())}
                 >
-                  {isRTL ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
+                  {isRTL ? (
+                    <ChevronRight className="h-5 w-5" />
+                  ) : (
+                    <ChevronLeft className="h-5 w-5" />
+                  )}
                 </button>
                 <button
                   onClick={nextMonth}
                   className="hover:bg-muted cursor-pointer rounded-lg p-1.5 transition-colors"
                 >
-                  {isRTL ? <ChevronLeft className="h-5 w-5" /> : <ChevronRight className="h-5 w-5" />}
+                  {isRTL ? (
+                    <ChevronLeft className="h-5 w-5" />
+                  ) : (
+                    <ChevronRight className="h-5 w-5" />
+                  )}
                 </button>
               </div>
             </div>
@@ -436,7 +440,7 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
                   setCheckOut(end)
                   emitChange(start, end)
                 }}
-                className="border-border hover:border-primary hover:bg-primary/10 hover:text-primary text-foreground/90 cursor-pointer rounded-full border px-3 py-2 text-[11px] font-semibold tracking-[0.06em] uppercase transition-all active:scale-95"
+                className="border-border hover:border-foreground text-foreground/90 cursor-pointer rounded-full border px-3 py-2 text-[11px] font-semibold tracking-[0.06em] transition-all active:scale-95"
               >
                 {preset.label}
               </button>

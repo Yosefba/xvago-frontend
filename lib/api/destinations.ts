@@ -50,6 +50,42 @@ export interface DestinationSearchResponse {
 
 // ============== API FUNCTIONS ==============
 
+function getAbortError() {
+  const error = new Error('Request aborted')
+  error.name = 'AbortError'
+  return error
+}
+
+function throwIfAborted(signal?: AbortSignal) {
+  if (signal?.aborted) {
+    throw getAbortError()
+  }
+}
+
+function abortableDelay(ms: number, signal?: AbortSignal) {
+  if (!signal) {
+    return new Promise<void>(resolve => setTimeout(resolve, ms))
+  }
+  if (signal.aborted) {
+    return Promise.reject(getAbortError())
+  }
+
+  return new Promise<void>((resolve, reject) => {
+    const timeoutId = setTimeout(() => {
+      signal.removeEventListener('abort', onAbort)
+      resolve()
+    }, ms)
+
+    const onAbort = () => {
+      clearTimeout(timeoutId)
+      signal.removeEventListener('abort', onAbort)
+      reject(getAbortError())
+    }
+
+    signal.addEventListener('abort', onAbort, { once: true })
+  })
+}
+
 /**
  * Get popular destinations for the user's country
  * Country is auto-detected from CF-IPCountry header on backend
@@ -68,12 +104,17 @@ export async function getPopularDestinations(locale?: string): Promise<PopularDe
  */
 export async function startDestinationSearch(
   request: DestinationSearchRequest,
-  locale?: string
+  locale?: string,
+  signal?: AbortSignal
 ): Promise<DestinationSearchResponse> {
+  const config = {
+    ...(locale ? { headers: { 'Accept-Language': locale } } : {}),
+    ...(signal ? { signal } : {}),
+  }
   const { data } = await http.post<DestinationSearchResponse>(
     '/hotels/destination-search',
     request,
-    locale ? { headers: { 'Accept-Language': locale } } : undefined
+    config
   )
   return data
 }
@@ -81,18 +122,29 @@ export async function startDestinationSearch(
 /**
  * Check the status of a destination search (reuses hotel search status endpoint)
  */
-export async function getDestinationSearchStatus(searchId: string): Promise<SearchStatus> {
-  const { data } = await http.post<SearchStatus>('/hotels/chat-search/status', { searchId })
+export async function getDestinationSearchStatus(
+  searchId: string,
+  signal?: AbortSignal
+): Promise<SearchStatus> {
+  const { data } = await http.post<SearchStatus>(
+    '/hotels/chat-search/status',
+    { searchId },
+    signal ? { signal } : undefined
+  )
   return data
 }
 
 /**
  * Wait for destination search completion with polling
  */
-export async function waitForDestinationSearchCompletion(searchId: string): Promise<void> {
-  const checkStatus = async () => getDestinationSearchStatus(searchId)
+export async function waitForDestinationSearchCompletion(
+  searchId: string,
+  signal?: AbortSignal
+): Promise<void> {
+  const checkStatus = async () => getDestinationSearchStatus(searchId, signal)
 
   // Check immediately
+  throwIfAborted(signal)
   let status = await checkStatus()
   if (status.status === 'completed') return
   if (status.status === 'failed') throw new Error(status.message ?? 'Search failed')
@@ -100,7 +152,9 @@ export async function waitForDestinationSearchCompletion(searchId: string): Prom
   // Poll with exponential backoff
   let delay = 500
   while (true) {
-    await new Promise(resolve => setTimeout(resolve, delay))
+    throwIfAborted(signal)
+    await abortableDelay(delay, signal)
+    throwIfAborted(signal)
     status = await checkStatus()
 
     if (status.status === 'completed') return
@@ -119,12 +173,17 @@ export async function getDestinationSearchPage(
   page: number = 1,
   pageSize: number = 20,
   filters?: HotelFilters,
-  locale?: string
+  locale?: string,
+  signal?: AbortSignal
 ): Promise<SearchResultDto> {
+  const config = {
+    ...(locale ? { headers: { 'Accept-Language': locale } } : {}),
+    ...(signal ? { signal } : {}),
+  }
   const { data } = await http.post<SearchResultDto>(
     '/hotels/chat-search/results',
     { searchId, page, pageSize, filters },
-    locale ? { headers: { 'Accept-Language': locale } } : undefined
+    config
   )
   return data
 }
@@ -135,12 +194,20 @@ export async function getDestinationSearchPage(
  */
 export async function destinationSearch(
   request: DestinationSearchRequest,
-  locale?: string
+  locale?: string,
+  signal?: AbortSignal
 ): Promise<SearchResultDto> {
-  const startResult = await startDestinationSearch(request, locale)
-  await waitForDestinationSearchCompletion(startResult.searchId)
+  const startResult = await startDestinationSearch(request, locale, signal)
+  await waitForDestinationSearchCompletion(startResult.searchId, signal)
 
-  const firstPage = await getDestinationSearchPage(startResult.searchId, 1, 20, undefined, locale)
+  const firstPage = await getDestinationSearchPage(
+    startResult.searchId,
+    1,
+    20,
+    undefined,
+    locale,
+    signal
+  )
   return {
     ...firstPage,
     effectiveCurrency: firstPage.effectiveCurrency ?? startResult.effectiveCurrency,

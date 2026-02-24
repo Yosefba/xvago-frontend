@@ -209,17 +209,58 @@ export interface ProcessedMetapolicies {
 
 // ============== API FUNCTIONS ==============
 
+function getAbortError() {
+  const error = new Error('Request aborted')
+  error.name = 'AbortError'
+  return error
+}
+
+function throwIfAborted(signal?: AbortSignal) {
+  if (signal?.aborted) {
+    throw getAbortError()
+  }
+}
+
+function abortableDelay(ms: number, signal?: AbortSignal) {
+  if (!signal) {
+    return new Promise<void>(resolve => setTimeout(resolve, ms))
+  }
+  if (signal.aborted) {
+    return Promise.reject(getAbortError())
+  }
+
+  return new Promise<void>((resolve, reject) => {
+    const timeoutId = setTimeout(() => {
+      signal.removeEventListener('abort', onAbort)
+      resolve()
+    }, ms)
+
+    const onAbort = () => {
+      clearTimeout(timeoutId)
+      signal.removeEventListener('abort', onAbort)
+      reject(getAbortError())
+    }
+
+    signal.addEventListener('abort', onAbort, { once: true })
+  })
+}
+
 /**
  * Start a hotel search and return the search ID
  */
 export async function startHotelsSearch(
   request: ChatSearchRequest,
-  locale?: string
+  locale?: string,
+  signal?: AbortSignal
 ): Promise<SearchStatus> {
+  const config = {
+    ...(locale ? { headers: { 'Accept-Language': locale } } : {}),
+    ...(signal ? { signal } : {}),
+  }
   const { data } = await http.post<SearchStatus>(
     '/hotels/chat-search',
     request,
-    locale ? { headers: { 'Accept-Language': locale } } : undefined
+    config
   )
   return data
 }
@@ -227,18 +268,23 @@ export async function startHotelsSearch(
 /**
  * Check the status of a hotel search
  */
-export async function getSearchStatus(searchId: string): Promise<SearchStatus> {
-  const { data } = await http.post<SearchStatus>('/hotels/chat-search/status', { searchId })
+export async function getSearchStatus(searchId: string, signal?: AbortSignal): Promise<SearchStatus> {
+  const { data } = await http.post<SearchStatus>(
+    '/hotels/chat-search/status',
+    { searchId },
+    signal ? { signal } : undefined
+  )
   return data
 }
 
 /**
  * Wait for search completion with polling
  */
-export async function waitForSearchCompletion(searchId: string): Promise<void> {
-  const checkStatus = async () => getSearchStatus(searchId)
+export async function waitForSearchCompletion(searchId: string, signal?: AbortSignal): Promise<void> {
+  const checkStatus = async () => getSearchStatus(searchId, signal)
 
   // Check immediately
+  throwIfAborted(signal)
   let status = await checkStatus()
   if (status.status === 'completed') return
   if (status.status === 'failed') throw new Error(status.message || 'Search failed')
@@ -246,7 +292,9 @@ export async function waitForSearchCompletion(searchId: string): Promise<void> {
   // Poll with exponential backoff
   let delay = 500
   while (true) {
-    await new Promise(resolve => setTimeout(resolve, delay))
+    throwIfAborted(signal)
+    await abortableDelay(delay, signal)
+    throwIfAborted(signal)
     status = await checkStatus()
 
     if (status.status === 'completed') return
@@ -265,8 +313,13 @@ export async function getSearchPage(
   page: number = 1,
   pageSize: number = 20,
   filters?: HotelFilters,
-  locale?: string
+  locale?: string,
+  signal?: AbortSignal
 ): Promise<SearchResultDto> {
+  const config = {
+    ...(locale ? { headers: { 'Accept-Language': locale } } : {}),
+    ...(signal ? { signal } : {}),
+  }
   const { data } = await http.post<SearchResultDto>(
     '/hotels/chat-search/results',
     {
@@ -275,7 +328,7 @@ export async function getSearchPage(
       pageSize,
       filters,
     },
-    locale ? { headers: { 'Accept-Language': locale } } : undefined
+    config
   )
   return data
 }
@@ -283,10 +336,15 @@ export async function getSearchPage(
 /**
  * Get available filters for a search
  */
-export async function getAvailableFilters(searchId: string): Promise<AvailableFilters> {
-  const { data } = await http.post<AvailableFilters>('/hotels/chat-search/filters', {
-    searchId,
-  })
+export async function getAvailableFilters(
+  searchId: string,
+  signal?: AbortSignal
+): Promise<AvailableFilters> {
+  const { data } = await http.post<AvailableFilters>(
+    '/hotels/chat-search/filters',
+    { searchId },
+    signal ? { signal } : undefined
+  )
   return data
 }
 
@@ -297,12 +355,13 @@ export async function getAvailableFilters(searchId: string): Promise<AvailableFi
 export async function hotelsSearch(
   request: ChatSearchRequest,
   locale?: string,
-  filters?: HotelFilters
+  filters?: HotelFilters,
+  signal?: AbortSignal
 ): Promise<SearchResultDto> {
-  const startResult = await startHotelsSearch(request, locale)
-  await waitForSearchCompletion(startResult.searchId)
+  const startResult = await startHotelsSearch(request, locale, signal)
+  await waitForSearchCompletion(startResult.searchId, signal)
 
-  const firstPage = await getSearchPage(startResult.searchId, 1, 20, filters, locale)
+  const firstPage = await getSearchPage(startResult.searchId, 1, 20, filters, locale, signal)
   return {
     ...firstPage,
     effectiveCurrency: firstPage.effectiveCurrency ?? startResult.effectiveCurrency,
