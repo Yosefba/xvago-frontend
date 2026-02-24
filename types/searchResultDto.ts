@@ -1,4 +1,5 @@
 import { RoomOccupancyConfig } from './general'
+import type { CurrencySource, SupportedCurrency } from '@/lib/currency/constants'
 
 /* --------------------------------------------------------------
  * Filter types for hotel search
@@ -51,6 +52,8 @@ export interface SearchResultDto {
   }
 
   searchId: string
+  effectiveCurrency?: SupportedCurrency
+  currencySource?: CurrencySource
 
   /** Applied filters information (optional, returned by backend) */
   appliedFilters?: {

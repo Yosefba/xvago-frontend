@@ -248,7 +248,7 @@ export const VirtualHotelList = memo(function VirtualHotelList({
   // Pick the active virtualizer
   const rowVirtualizer = useContainerScroll ? containerVirtualizer : windowVirtualizer
 
-  const { getCheckInString, getCheckOutString, occupancy, selectedCurrency } = useSearch()
+  const { getCheckInString, getCheckOutString, occupancy } = useSearch()
 
   const buildQuerySuffix = useCallback(
     (searchIdParam?: string, hotelName?: string) => {
@@ -275,12 +275,11 @@ export const VirtualHotelList = memo(function VirtualHotelList({
       const guestsParam = serializeOccupancy(occupancy)
       if (guestsParam) params.set('guests', guestsParam)
       if (searchIdParam) params.set('searchId', searchIdParam)
-      if (selectedCurrency) params.set('currency', selectedCurrency)
 
       const qs = params.toString()
       return qs ? `?${qs}` : ''
     },
-    [getCheckInString, getCheckOutString, occupancy, selectedCurrency]
+    [getCheckInString, getCheckOutString, occupancy]
   )
 
   const handleHotelClick = useCallback(

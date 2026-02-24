@@ -1,6 +1,12 @@
 // lib/api/auth.ts
 import { http } from './client'
 import type { AuthResponse, LoginPayload, SignUpPayload, GooglePayload, User } from './types'
+import {
+  normalizeCurrency,
+  normalizeCurrencySource,
+  type CurrencySource,
+  type SupportedCurrency,
+} from '@/lib/currency/constants'
 
 /** ----------------- EMAIL / PASSWORD ----------------- */
 export const loginOrSignupWithEmail = async (
@@ -64,6 +70,27 @@ export const updateProfile = async (
 export const getCurrentUser = async (): Promise<User> => {
   const { data } = await http.get<User>('/auth/me')
   return data
+}
+
+/** ----------------- CURRENCY PREFERENCE ----------------- */
+export interface UpdateCurrencyPreferenceResponse {
+  currency: SupportedCurrency
+  source: CurrencySource
+  persistedToProfile: boolean
+}
+
+export const updateCurrencyPreference = async (
+  currency: string
+): Promise<UpdateCurrencyPreferenceResponse> => {
+  const normalizedCurrency = normalizeCurrency(currency)
+  const { data } = await http.put<UpdateCurrencyPreferenceResponse>('/auth/preferences/currency', {
+    currency: normalizedCurrency,
+  })
+  return {
+    ...data,
+    currency: normalizeCurrency(data.currency),
+    source: normalizeCurrencySource(data.source),
+  }
 }
 
 /** ----------------- LOGOUT ----------------- */

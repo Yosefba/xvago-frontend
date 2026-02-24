@@ -8,7 +8,7 @@ import type { SearchResultDto, HotelDto, AvailableFilters, HotelFilters } from '
 import { useFilters } from './useFilters'
 import { SearchResultChatDto } from '@/types/searchResultDto'
 import { getFilterKeys } from '@/lib/search/params'
-import { useSelectedCurrency } from '@/lib/hooks/use-selected-currency'
+import { useCurrencyStore } from '@/lib/stores/currency-store'
 
 interface UseHotelsDialogParams {
   chatId: string | undefined
@@ -43,7 +43,8 @@ export function useHotelsDialog({
   const pathname = usePathname()
   const router = useRouter()
   const searchParams = useSearchParams()
-  const selectedCurrency = useSelectedCurrency()
+  const searchRefreshToken = useCurrencyStore(state => state.searchRefreshToken)
+  const setCurrencyFromBackend = useCurrencyStore(state => state.setCurrencyFromBackend)
 
   // Read state from URL search params
   const dialogType = searchParams.get('dialog')
@@ -124,6 +125,10 @@ export function useHotelsDialog({
 
   // Sync with initialData when it changes (e.g., different message selected)
   useEffect(() => {
+    if (initialData?.effectiveCurrency) {
+      setCurrencyFromBackend(initialData.effectiveCurrency, initialData.currencySource)
+    }
+
     if (initialData && initialData.hotels?.length > 0) {
       setAllHotels(initialData.hotels)
       setPagination(initialData.pagination)
@@ -132,7 +137,7 @@ export function useHotelsDialog({
       // Reset filter tracking when loading new data
       prevFiltersRef.current = {}
     }
-  }, [initialData])
+  }, [initialData, setCurrencyFromBackend])
 
   // Reset filter tracking when dialog opens/closes
   useEffect(() => {
@@ -154,7 +159,7 @@ export function useHotelsDialog({
     setSearchId('')
     setInitialLoadComplete(false)
     prevFiltersRef.current = {}
-  }, [selectedCurrency, open])
+  }, [searchRefreshToken, open])
 
   // Fetch hotels only once when we first open the dialog and don't have data
   useEffect(() => {
@@ -174,7 +179,6 @@ export function useHotelsDialog({
       check_out: metadata.check_out,
       hotel_name: metadata.hotel_name,
       guests: metadata.guests,
-      currency: selectedCurrency,
     }
 
     hotelsSearch(searchRequest, undefined, filters)
@@ -184,6 +188,9 @@ export function useHotelsDialog({
           setPagination(result.pagination)
           setSearchId(result.searchId)
           setInitialLoadComplete(true)
+          if (result.effectiveCurrency) {
+            setCurrencyFromBackend(result.effectiveCurrency, result.currencySource)
+          }
           // Update prevFiltersRef to avoid redundant fetch in filter effect
           prevFiltersRef.current = filters
         }
@@ -200,7 +207,7 @@ export function useHotelsDialog({
     return () => {
       isMounted = false
     }
-  }, [open, initialLoadComplete, metadata, filters, selectedCurrency])
+  }, [open, initialLoadComplete, metadata, filters, setCurrencyFromBackend])
 
   // Fetch available filters when searchId is available
   useEffect(() => {
@@ -265,6 +272,9 @@ export function useHotelsDialog({
         const result = await getSearchPage(searchId, 1, 20, filters)
         setAllHotels(result.hotels)
         setPagination(result.pagination)
+        if (result.effectiveCurrency) {
+          setCurrencyFromBackend(result.effectiveCurrency, result.currencySource)
+        }
 
         // Update previous filters
         prevFiltersRef.current = filters
@@ -280,7 +290,7 @@ export function useHotelsDialog({
         clearTimeout(filterDebounceRef.current)
       }
     }
-  }, [filters, searchId, open])
+  }, [filters, searchId, open, setCurrencyFromBackend])
 
   // Load more hotels for infinite scroll
   const loadMoreHotels = useCallback(async () => {
@@ -318,9 +328,7 @@ export function useHotelsDialog({
 
       return `${pathname}?${newParams.toString()}`
     },
-    // Only depend on pathname - searchParams should be read fresh when called
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [pathname]
+    [pathname, searchParams]
   )
 
   // Navigation functions using search params
@@ -335,13 +343,12 @@ export function useHotelsDialog({
       hotelId: undefined,
       view: undefined,
       rateHash: undefined,
-      currency: selectedCurrency,
       ...initialFilters, // Spread initial filters into URL params
     }
 
     const url = createUrlWithParams(params)
     router.push(url)
-  }, [chatId, id, router, createUrlWithParams, initialFilters, selectedCurrency])
+  }, [chatId, id, router, createUrlWithParams, initialFilters])
 
   const closeDialog = useCallback(() => {
     if (!chatId) return
@@ -412,11 +419,10 @@ export function useHotelsDialog({
         hotelId: hotelId,
         view: 'payment',
         rateHash: rateHash,
-        currency: selectedCurrency,
       })
       router.push(url)
     },
-    [chatId, id, hotelId, router, createUrlWithParams, selectedCurrency]
+    [chatId, id, hotelId, router, createUrlWithParams]
   )
 
   const hasMore = pagination ? pagination.page < pagination.totalPages : false

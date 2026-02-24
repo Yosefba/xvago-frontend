@@ -1,10 +1,11 @@
 'use client'
 
-import { useMemo, useCallback } from 'react'
+import { useMemo, useCallback, useEffect } from 'react'
 import { HotelList } from '@/components/DialogButton/HotelList'
 import { useFiltersFromUrl } from '@/lib/hooks/use-search-params'
 import { useAvailableFilters, useInfiniteDestinationSearch } from '@/lib/hooks/use-hotel-search'
 import type { SearchResultDto } from '@/lib/api/hotels'
+import { useCurrencyStore } from '@/lib/stores/currency-store'
 
 type SearchClientProps = {
   destinationId: string
@@ -18,6 +19,7 @@ export default function SearchClient({
   initialData,
 }: SearchClientProps) {
   const { filters, updateFilter, clearFilters, hasFilters, activeFilterCount } = useFiltersFromUrl()
+  const setCurrencyFromBackend = useCurrencyStore(state => state.setCurrencyFromBackend)
 
   const { data, isPending, isFetching, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useInfiniteDestinationSearch({
@@ -29,6 +31,12 @@ export default function SearchClient({
   const firstPage = data?.pages?.[0]
   const searchId = firstPage?.searchId
   const hotels = useMemo(() => data?.pages?.flatMap(page => page.hotels) ?? [], [data])
+
+  useEffect(() => {
+    if (firstPage?.effectiveCurrency) {
+      setCurrencyFromBackend(firstPage.effectiveCurrency, firstPage.currencySource)
+    }
+  }, [firstPage?.effectiveCurrency, firstPage?.currencySource, setCurrencyFromBackend])
 
   const { data: availableFilters, isLoading: loadingFilters } = useAvailableFilters(searchId)
 

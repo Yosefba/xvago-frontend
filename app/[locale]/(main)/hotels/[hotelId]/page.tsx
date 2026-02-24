@@ -8,7 +8,6 @@ import { parseHotelSlug, buildHotelSlug } from '@/lib/search/hotel-slug'
 import { parseDate, ensureValidDateRange, formatDate } from '@/lib/search/dates'
 import { parseOccupancy, serializeOccupancy, DEFAULT_OCCUPANCY } from '@/lib/search/occupancy'
 import { buildLocaleAlternates, buildLocalePath } from '@/lib/seo/locale-paths'
-import { normalizeCurrency } from '@/lib/currency/constants'
 
 type PageProps = {
   params: Promise<{ locale: string; hotelId: string }>
@@ -103,14 +102,11 @@ export default async function HotelPageRoute({ params, searchParams }: PageProps
     typeof awaitedSearchParams.guests === 'string' ? awaitedSearchParams.guests : null
   const searchId =
     typeof awaitedSearchParams.searchId === 'string' ? awaitedSearchParams.searchId : undefined
-  const rawCurrency =
-    typeof awaitedSearchParams.currency === 'string' ? awaitedSearchParams.currency : undefined
 
   const range = ensureValidDateRange(parseDate(rawCheckIn), parseDate(rawCheckOut))
   const guests = parseOccupancy(rawGuests) ?? DEFAULT_OCCUPANCY
   const checkIn = formatDate(range.checkIn)
   const checkOut = formatDate(range.checkOut)
-  const currency = rawCurrency ? normalizeCurrency(rawCurrency) : undefined
 
   // Get translations for breadcrumbs
   const tBreadcrumb = await getTranslations({ locale, namespace: 'pages.hotelDetail.breadcrumb' })
@@ -136,7 +132,6 @@ export default async function HotelPageRoute({ params, searchParams }: PageProps
     if (checkOut) qs.set('checkOut', checkOut)
     if (guests) qs.set('guests', serializeOccupancy(guests))
     if (searchId) qs.set('searchId', searchId)
-    if (currency) qs.set('currency', currency)
     qs.set('hotelName', hotelData.name || '')
 
     const queryString = qs.toString()

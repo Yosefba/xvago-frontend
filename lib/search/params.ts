@@ -8,7 +8,6 @@ import type { HotelFilters } from '@/lib/api/hotels'
 import type { RoomOccupancyConfig } from '@/types/general'
 import { parseDate, formatDate, ensureValidDateRange } from './dates'
 import { parseOccupancy, serializeOccupancy, DEFAULT_OCCUPANCY } from './occupancy'
-import { normalizeCurrency, type SupportedCurrency } from '@/lib/currency/constants'
 
 // Re-export utilities for convenience
 export { formatDate, parseDate, ensureValidDateRange } from './dates'
@@ -33,7 +32,6 @@ export const searchParamsSchema = z.object({
   checkIn: z.string().optional(),
   checkOut: z.string().optional(),
   guests: z.string().optional(),
-  currency: z.string().optional(),
   hotelName: z.string().optional(),
   kind: z.string().optional(),
   minStarRating: z.string().optional(),
@@ -53,7 +51,6 @@ export type ParsedSearchCriteria = {
   checkIn: string
   checkOut: string
   guests: RoomOccupancyConfig
-  currency: SupportedCurrency
   filters: HotelFilters
 }
 
@@ -63,7 +60,6 @@ export type ParsedDestinationSearchCriteria = {
   checkIn: string
   checkOut: string
   guests: RoomOccupancyConfig
-  currency: SupportedCurrency
   filters: HotelFilters
 }
 
@@ -104,7 +100,6 @@ export function parseSearchParams(
     checkIn: formatDate(range.checkIn),
     checkOut: formatDate(range.checkOut),
     guests,
-    currency: normalizeCurrency(validated.currency),
     filters: extractFilters(validated),
   }
 }
@@ -117,7 +112,6 @@ export function buildSearchQuery(
     checkIn: string
     checkOut: string
     guests: RoomOccupancyConfig
-    currency: SupportedCurrency
     filters: HotelFilters
   }>
 ): URLSearchParams {
@@ -126,7 +120,6 @@ export function buildSearchQuery(
   if (next.checkIn) params.set('checkIn', next.checkIn)
   if (next.checkOut) params.set('checkOut', next.checkOut)
   if (next.guests) params.set('guests', serializeOccupancy(next.guests))
-  if (next.currency) params.set('currency', next.currency)
 
   Object.entries(next.filters ?? {}).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== '') {
@@ -168,7 +161,6 @@ export function parseDestinationSearchParams(
     checkIn: formatDate(range.checkIn),
     checkOut: formatDate(range.checkOut),
     guests,
-    currency: normalizeCurrency(validated.currency),
     filters: extractFilters(validated),
   }
 }

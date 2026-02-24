@@ -6,7 +6,6 @@ import { AlertTriangle } from 'lucide-react'
 import { useBooking } from '@/hooks/useBooking'
 import { PaymentForm } from '@/components/PaymentForm'
 import { parseHotelSlug } from '@/lib/search/hotel-slug'
-import { useSelectedCurrency } from '@/lib/hooks/use-selected-currency'
 
 /**
  * PaymentPage handles the payment flow for hotel bookings.
@@ -24,7 +23,6 @@ interface PaymentPageContentProps {
 export default function PaymentPageContent({ hotelSlug, rateHash }: PaymentPageContentProps) {
   const t = useTranslations('pages.payment.missingRate')
   const router = useRouter()
-  const selectedCurrency = useSelectedCurrency()
 
   const { id: hotelIdStr } = parseHotelSlug(hotelSlug)
   const expectedHid = hotelIdStr ? parseInt(hotelIdStr, 10) : 0
@@ -33,7 +31,7 @@ export default function PaymentPageContent({ hotelSlug, rateHash }: PaymentPageC
 
   // Navigate back to hotel detail page
   const handleBack = () => {
-    router.push(`/hotels/${hotelSlug}?currency=${selectedCurrency}`)
+    router.push(`/hotels/${hotelSlug}`)
   }
 
   // Navigate to booking confirmation page on success

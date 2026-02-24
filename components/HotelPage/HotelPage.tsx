@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useRef } from 'react'
+import React, { useEffect, useRef } from 'react'
 import dynamic from 'next/dynamic'
 import { useRouter } from '@/i18n/routing'
 import type { HotelPageDto } from '@/lib/api/hotels'
@@ -21,6 +21,7 @@ import { MapPreviewSkeleton } from './MapPreviewSkeleton'
 import PopularAmenitiesCard from './PopularAmenitiesCard'
 import { HotelPageSkeleton } from './HotelPageSkeleton'
 import { useSelectedCurrency } from '@/lib/hooks/use-selected-currency'
+import { useCurrencyStore } from '@/lib/stores/currency-store'
 
 const HotelMapPreview = dynamic(() => import('./HotelMapPreview'), {
   loading: () => <MapPreviewSkeleton />,
@@ -56,6 +57,8 @@ export default function HotelPage({
   const router = useRouter()
   const hid = typeof hotelId === 'string' ? Number(hotelId) : hotelId
   const selectedCurrency = useSelectedCurrency()
+  const searchRefreshToken = useCurrencyStore(state => state.searchRefreshToken)
+  const setCurrencyFromBackend = useCurrencyStore(state => state.setCurrencyFromBackend)
 
   const containerRef = useRef<HTMLDivElement>(null)
   const roomsRef = useRef<HTMLDivElement>(null)
@@ -84,10 +87,16 @@ export default function HotelPage({
     checkOut: checkOut ?? '',
     guests,
     searchId,
-    currency: selectedCurrency,
+    refreshKey: searchRefreshToken,
     initialData: initialRooms ?? undefined,
     enabled: Boolean(checkIn) && Boolean(checkOut) && !initialRooms,
   })
+
+  useEffect(() => {
+    if (roomsData?.effectiveCurrency) {
+      setCurrencyFromBackend(roomsData.effectiveCurrency, roomsData.currencySource)
+    }
+  }, [roomsData?.effectiveCurrency, roomsData?.currencySource, setCurrencyFromBackend])
 
   const scrollToRooms = () => {
     if (roomsRef.current) {
@@ -117,7 +126,6 @@ export default function HotelPage({
     const hotelSlug = buildHotelSlug(hotel?.name ?? '', hotelId)
     const query = new URLSearchParams()
     query.set('rateHash', rateHash)
-    query.set('currency', selectedCurrency)
     router.push(`/hotels/${hotelSlug}/payment?${query.toString()}`)
   }
 
@@ -128,6 +136,7 @@ export default function HotelPage({
   const nights = checkIn && checkOut ? calculateNights(checkIn, checkOut) : 0
   const lowestPrice = getLowestPrice(roomsData)
   const hasMap = typeof hotel.latitude === 'number' && typeof hotel.longitude === 'number'
+  const displayCurrency = roomsData?.effectiveCurrency ?? selectedCurrency
 
   return (
     <div className="text-foreground bg-background flex min-h-full flex-1 flex-col text-base leading-relaxed">
@@ -159,7 +168,7 @@ export default function HotelPage({
                 distanceFromCenter=""
                 distanceFromLandmark=""
                 priceFrom={lowestPrice}
-                currency={selectedCurrency}
+                currency={displayCurrency}
                 isPriceLoading={roomsLoading}
                 onShowRooms={scrollToRooms}
                 totalNights={nights}
@@ -213,7 +222,7 @@ export default function HotelPage({
                       error={roomsError}
                       onRetry={retryRooms}
                       onBook={handleBookRoom}
-                      currencyCode={selectedCurrency}
+                      currencyCode={displayCurrency}
                     />
                   </div>
                 )}

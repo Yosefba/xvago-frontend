@@ -1,36 +1,43 @@
 'use client'
 
-import { useEffect, useMemo } from 'react'
-import { useSearchParams } from 'next/navigation'
-import {
-  isSupportedCurrency,
-  DEFAULT_CURRENCY,
-  type SupportedCurrency,
-} from '@/lib/currency/constants'
+import { useEffect } from 'react'
+import { normalizeCurrency, type SupportedCurrency } from '@/lib/currency/constants'
 import { useCurrencyStore } from '@/lib/stores/currency-store'
 
 /**
  * Source of truth for selected currency on the client:
- * - URL `currency` param when present
- * - persisted user preference otherwise
+ * - session cookies from backend resolution (override -> auto) when present
+ * - otherwise persisted state synced from backend metadata/manual updates
  */
 export function useSelectedCurrency(): SupportedCurrency {
-  const searchParams = useSearchParams()
   const storedCurrency = useCurrencyStore(state => state.selectedCurrency)
-  const setSelectedCurrency = useCurrencyStore(state => state.setSelectedCurrency)
-
-  const currencyFromUrl = useMemo<SupportedCurrency | null>(() => {
-    const raw = searchParams?.get('currency')
-    if (!raw) return null
-    const normalized = raw.toUpperCase()
-    return isSupportedCurrency(normalized) ? normalized : DEFAULT_CURRENCY
-  }, [searchParams])
+  const setCurrencyFromBackend = useCurrencyStore(state => state.setCurrencyFromBackend)
 
   useEffect(() => {
-    if (currencyFromUrl && currencyFromUrl !== storedCurrency) {
-      setSelectedCurrency(currencyFromUrl)
-    }
-  }, [currencyFromUrl, setSelectedCurrency, storedCurrency])
+    if (typeof document === 'undefined') return
 
-  return currencyFromUrl ?? storedCurrency ?? DEFAULT_CURRENCY
+    const cookies = document.cookie.split(';').map(part => part.trim())
+    const overrideCookie = cookies.find(cookie => cookie.startsWith('xvago_currency_override='))
+    const autoCookie = cookies.find(cookie => cookie.startsWith('xvago_currency_auto='))
+    const cookieValue = overrideCookie ?? autoCookie
+
+    if (!cookieValue) return
+
+    const [, rawValue] = cookieValue.split('=')
+
+    let decodedCookieValue = rawValue || ''
+    try {
+      decodedCookieValue = decodeURIComponent(decodedCookieValue)
+    } catch {
+      // Ignore malformed cookie values and fall back to normalized default.
+    }
+
+    const cookieCurrency = normalizeCurrency(decodedCookieValue)
+    if (cookieCurrency !== storedCurrency) {
+      const source = overrideCookie ? 'override_cookie' : 'auto_cookie'
+      setCurrencyFromBackend(cookieCurrency, source)
+    }
+  }, [setCurrencyFromBackend, storedCurrency])
+
+  return storedCurrency
 }

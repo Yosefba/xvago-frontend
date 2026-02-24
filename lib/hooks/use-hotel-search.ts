@@ -11,6 +11,7 @@ import {
 import { parseSearchParams, parseDestinationSearchParams } from '@/lib/search/params'
 import { getDestinationSearchPage } from '@/lib/api/destinations'
 import type { AvailableFilters, SearchResultDto } from '@/lib/api/hotels'
+import { useCurrencyStore } from '@/lib/stores/currency-store'
 
 type UseInfiniteHotelSearchArgs = {
   regionId: number
@@ -33,6 +34,7 @@ export function useInfiniteHotelSearch({
 }: UseInfiniteHotelSearchArgs) {
   const locale = useLocale()
   const searchParams = useSearchParams()
+  const searchRefreshToken = useCurrencyStore(state => state.searchRefreshToken)
   const criteria = useMemo(
     () => parseSearchParams(searchParams, regionId, regionName),
     [regionId, regionName, searchParams]
@@ -47,7 +49,7 @@ export function useInfiniteHotelSearch({
       checkIn: criteria.checkIn,
       checkOut: criteria.checkOut,
       guests: criteria.guests,
-      currency: criteria.currency,
+      searchRefreshToken,
     }),
     [
       criteria.regionId,
@@ -55,7 +57,7 @@ export function useInfiniteHotelSearch({
       criteria.checkIn,
       criteria.checkOut,
       criteria.guests,
-      criteria.currency,
+      searchRefreshToken,
     ]
   )
 
@@ -65,7 +67,7 @@ export function useInfiniteHotelSearch({
   const searchIdRef = useRef<string | undefined>(initialData?.searchId)
   const prevBaseSearchSignatureRef = useRef(baseSearchSignature)
 
-  // Currency/date/guest/destination changes must trigger a fresh search context.
+  // Manual currency changes/date/guest/destination changes must trigger a fresh search context.
   useEffect(() => {
     if (prevBaseSearchSignatureRef.current !== baseSearchSignature) {
       prevBaseSearchSignatureRef.current = baseSearchSignature
@@ -138,6 +140,7 @@ export function useInfiniteDestinationSearch({
 }: UseInfiniteDestinationSearchArgs) {
   const locale = useLocale()
   const searchParams = useSearchParams()
+  const searchRefreshToken = useCurrencyStore(state => state.searchRefreshToken)
   const criteria = useMemo(
     () => parseDestinationSearchParams(searchParams, destinationId, destinationName),
     [destinationId, destinationName, searchParams]
@@ -151,7 +154,7 @@ export function useInfiniteDestinationSearch({
       checkIn: criteria.checkIn,
       checkOut: criteria.checkOut,
       guests: criteria.guests,
-      currency: criteria.currency,
+      searchRefreshToken,
     }),
     [
       criteria.destinationId,
@@ -159,7 +162,7 @@ export function useInfiniteDestinationSearch({
       criteria.checkIn,
       criteria.checkOut,
       criteria.guests,
-      criteria.currency,
+      searchRefreshToken,
     ]
   )
 
@@ -169,7 +172,7 @@ export function useInfiniteDestinationSearch({
   const searchIdRef = useRef<string | undefined>(initialData?.searchId)
   const prevBaseSearchSignatureRef = useRef(baseSearchSignature)
 
-  // Currency/date/guest/destination changes must trigger a fresh search context.
+  // Manual currency changes/date/guest/destination changes must trigger a fresh search context.
   useEffect(() => {
     if (prevBaseSearchSignatureRef.current !== baseSearchSignature) {
       prevBaseSearchSignatureRef.current = baseSearchSignature

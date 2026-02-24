@@ -171,10 +171,9 @@ export const useSearch = (): SearchContextProps => {
 
     const guestsParam = serializeOccupancy(occupancy)
     if (guestsParam) query.set('guests', guestsParam)
-    if (selectedCurrency) query.set('currency', selectedCurrency)
 
     return query.toString()
-  }, [getCheckInString, getCheckOutString, occupancy, selectedCurrency])
+  }, [getCheckInString, getCheckOutString, occupancy])
 
   // Sync destination from URL params
   useEffect(() => {

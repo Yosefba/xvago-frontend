@@ -15,9 +15,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { SUPPORTED_CURRENCIES, normalizeCurrency } from '@/lib/currency/constants'
+import {
+  SUPPORTED_CURRENCIES,
+  normalizeCurrency,
+  type SupportedCurrency,
+} from '@/lib/currency/constants'
 import { useCurrencyStore } from '@/lib/stores/currency-store'
 import { useSelectedCurrency } from '@/lib/hooks/use-selected-currency'
+import { updateCurrencyPreference } from '@/lib/api/auth'
 
 type GeneralTabProps = Record<string, never>
 
@@ -61,8 +66,11 @@ export const GeneralTab: React.FC<GeneralTabProps> = () => {
   const [isPending, startTransition] = React.useTransition()
   const { theme, setTheme } = useTheme()
   const selectedCurrency = useSelectedCurrency()
-  const setSelectedCurrency = useCurrencyStore(state => state.setSelectedCurrency)
+  const setCurrencyFromBackend = useCurrencyStore(state => state.setCurrencyFromBackend)
   const [mounted, setMounted] = useState(false)
+  const [isUpdatingCurrency, setIsUpdatingCurrency] = useState(false)
+  const [optimisticCurrency, setOptimisticCurrency] = useState<SupportedCurrency | null>(null)
+  const displayedCurrency = optimisticCurrency ?? selectedCurrency
 
   const handleLanguageChange = (value: string) => {
     startTransition(() => {
@@ -70,19 +78,33 @@ export const GeneralTab: React.FC<GeneralTabProps> = () => {
     })
   }
 
-  const handleCurrencyChange = (value: string) => {
+  const handleCurrencyChange = async (value: string) => {
+    if (isUpdatingCurrency) return
+
     const currency = normalizeCurrency(value)
-    setSelectedCurrency(currency)
+    if (currency === displayedCurrency) return
 
-    const next = new URLSearchParams(searchParams?.toString() ?? '')
-    next.set('currency', currency)
-    next.delete('searchId')
-    next.delete('rateHash')
-    next.delete('prebookId')
+    setOptimisticCurrency(currency)
+    setIsUpdatingCurrency(true)
 
-    const query = next.toString()
-    const targetPath = nextPathname || pathname
-    nextRouter.replace(query ? `${targetPath}?${query}` : targetPath, { scroll: false })
+    try {
+      const result = await updateCurrencyPreference(currency)
+      setCurrencyFromBackend(result.currency, result.source)
+
+      const next = new URLSearchParams(searchParams?.toString() ?? '')
+      next.delete('searchId')
+      next.delete('rateHash')
+      next.delete('prebookId')
+
+      const query = next.toString()
+      const targetPath = nextPathname || pathname
+      nextRouter.replace(query ? `${targetPath}?${query}` : targetPath, { scroll: false })
+    } catch (error) {
+      console.error('Failed to update currency preference', error)
+    } finally {
+      setIsUpdatingCurrency(false)
+      setOptimisticCurrency(null)
+    }
   }
 
   // Avoid hydration mismatch - defer setState to avoid synchronous setState in effect
@@ -118,7 +140,11 @@ export const GeneralTab: React.FC<GeneralTabProps> = () => {
         <span className="text-foreground min-w-[100px] text-sm font-medium">
           {t('settings.currency')}
         </span>
-        <Select value={selectedCurrency} onValueChange={handleCurrencyChange}>
+        <Select
+          value={displayedCurrency}
+          onValueChange={handleCurrencyChange}
+          disabled={isPending || isUpdatingCurrency}
+        >
           <SelectTrigger className="dark:bg-muted dark:hover:bg-muted/80 bg-muted hover:bg-muted/80 w-auto min-w-[120px] cursor-pointer rounded-xl border-none px-4 py-2 font-medium transition-colors">
             <SelectValue />
           </SelectTrigger>

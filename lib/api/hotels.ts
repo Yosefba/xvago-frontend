@@ -2,7 +2,7 @@
 import { http } from './client'
 import { RoomOccupancyConfig } from '../../types/general'
 import { RoomAvailabilityDto } from '../../types/RoomAvailabilityDto'
-import type { SupportedCurrency } from '@/lib/currency/constants'
+import type { CurrencySource, SupportedCurrency } from '@/lib/currency/constants'
 
 // ============== TYPES ==============
 
@@ -112,6 +112,8 @@ export interface SearchResultDto {
   pagination: SearchPagination
 
   searchId: string
+  effectiveCurrency?: SupportedCurrency
+  currencySource?: CurrencySource
 
   /** Applied filters information */
   appliedFilters?: {
@@ -134,6 +136,8 @@ export interface SearchStatus {
   searchId: string
   status: 'pending' | 'completed' | 'failed'
   message?: string
+  effectiveCurrency?: SupportedCurrency
+  currencySource?: CurrencySource
 }
 
 /** Chat search request */
@@ -145,7 +149,6 @@ export interface ChatSearchRequest {
   check_out: string
   hotel_name?: string
   guests: RoomOccupancyConfig
-  currency?: SupportedCurrency
 }
 
 export interface DescriptionItem {
@@ -212,13 +215,13 @@ export interface ProcessedMetapolicies {
 export async function startHotelsSearch(
   request: ChatSearchRequest,
   locale?: string
-): Promise<string> {
+): Promise<SearchStatus> {
   const { data } = await http.post<SearchStatus>(
     '/hotels/chat-search',
     request,
     locale ? { headers: { 'Accept-Language': locale } } : undefined
   )
-  return data.searchId
+  return data
 }
 
 /**
@@ -296,9 +299,15 @@ export async function hotelsSearch(
   locale?: string,
   filters?: HotelFilters
 ): Promise<SearchResultDto> {
-  const searchId = await startHotelsSearch(request, locale)
-  await waitForSearchCompletion(searchId)
-  return await getSearchPage(searchId, 1, 20, filters, locale)
+  const startResult = await startHotelsSearch(request, locale)
+  await waitForSearchCompletion(startResult.searchId)
+
+  const firstPage = await getSearchPage(startResult.searchId, 1, 20, filters, locale)
+  return {
+    ...firstPage,
+    effectiveCurrency: firstPage.effectiveCurrency ?? startResult.effectiveCurrency,
+    currencySource: firstPage.currencySource ?? startResult.currencySource,
+  }
 }
 
 /**
@@ -388,7 +397,6 @@ export async function getRoomAvailability(args: {
   checkout: string
   guests: RoomOccupancyConfig
   searchId?: string
-  currency?: SupportedCurrency
   locale?: string
 }): Promise<RoomAvailabilityDto> {
   const { locale, ...body } = args

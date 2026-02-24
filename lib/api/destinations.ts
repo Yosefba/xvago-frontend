@@ -2,7 +2,7 @@
 import { http } from './client'
 import type { RoomOccupancyConfig } from '@/types/general'
 import type { HotelFilters, SearchResultDto, SearchStatus } from './hotels'
-import type { SupportedCurrency } from '@/lib/currency/constants'
+import type { CurrencySource, SupportedCurrency } from '@/lib/currency/constants'
 
 // ============== TYPES ==============
 
@@ -33,12 +33,13 @@ export interface DestinationSearchRequest {
   check_in: string
   check_out: string
   guests: RoomOccupancyConfig
-  currency?: SupportedCurrency
 }
 
 /** Response from starting a destination search */
 export interface DestinationSearchResponse {
   searchId: string
+  effectiveCurrency?: SupportedCurrency
+  currencySource?: CurrencySource
   destination: {
     id: string
     name: string
@@ -68,13 +69,13 @@ export async function getPopularDestinations(locale?: string): Promise<PopularDe
 export async function startDestinationSearch(
   request: DestinationSearchRequest,
   locale?: string
-): Promise<string> {
+): Promise<DestinationSearchResponse> {
   const { data } = await http.post<DestinationSearchResponse>(
     '/hotels/destination-search',
     request,
     locale ? { headers: { 'Accept-Language': locale } } : undefined
   )
-  return data.searchId
+  return data
 }
 
 /**
@@ -136,7 +137,13 @@ export async function destinationSearch(
   request: DestinationSearchRequest,
   locale?: string
 ): Promise<SearchResultDto> {
-  const searchId = await startDestinationSearch(request, locale)
-  await waitForDestinationSearchCompletion(searchId)
-  return await getDestinationSearchPage(searchId, 1, 20, undefined, locale)
+  const startResult = await startDestinationSearch(request, locale)
+  await waitForDestinationSearchCompletion(startResult.searchId)
+
+  const firstPage = await getDestinationSearchPage(startResult.searchId, 1, 20, undefined, locale)
+  return {
+    ...firstPage,
+    effectiveCurrency: firstPage.effectiveCurrency ?? startResult.effectiveCurrency,
+    currencySource: firstPage.currencySource ?? startResult.currencySource,
+  }
 }
