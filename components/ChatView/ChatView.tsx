@@ -7,6 +7,7 @@ import { useChatThread } from '../../contexts/ChatThreadContext'
 import MessageList from '../ChatInterface/MessageList'
 import { useChatHistory } from '../../hooks/useChatHistory'
 import type { PopularDestinationsResponse } from '@/lib/api/destinations'
+import { Button } from '../ui/button'
 
 // Standard dynamic import (SSR enabled by default in Next.js app router for server components,
 // but here ChatView is a client component so it's Hydration)
@@ -21,9 +22,9 @@ interface ChatViewProps {
 export const ChatView = memo(({ initialPopularDestinations }: ChatViewProps) => {
   const { messages } = useChatThread()
 
-  useChatHistory()
+  const { loadingHistory, historyError, retry } = useChatHistory()
 
-  const isEmpty = messages.length === 0
+  const isEmpty = !loadingHistory && !historyError && messages.length === 0
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
@@ -32,7 +33,15 @@ export const ChatView = memo(({ initialPopularDestinations }: ChatViewProps) => 
           <WelcomeMessage key="welcome" initialPopularDestinations={initialPopularDestinations} />
         ) : (
           <div key="messages" className="flex flex-1 flex-col">
-            <MessageList messages={messages} loading={false} />
+            <MessageList messages={messages} loading={loadingHistory} />
+            {historyError ? (
+              <div className="mt-3 flex flex-col items-center gap-2 text-center">
+                <div className="text-destructive text-sm">{historyError}</div>
+                <Button type="button" size="sm" variant="outline" onClick={retry} disabled={loadingHistory}>
+                  Retry
+                </Button>
+              </div>
+            ) : null}
           </div>
         )}
       </AnimatePresence>

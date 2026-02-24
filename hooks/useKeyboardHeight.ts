@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useSyncExternalStore } from 'react'
 
 interface KeyboardState {
   keyboardHeight: number
@@ -8,49 +8,60 @@ interface KeyboardState {
   viewportHeight: number
 }
 
+const SERVER_KEYBOARD_STATE: KeyboardState = {
+  keyboardHeight: 0,
+  isKeyboardOpen: false,
+  viewportHeight: 0,
+}
+
+let cachedKeyboardState: KeyboardState = SERVER_KEYBOARD_STATE
+
+function readKeyboardState(): KeyboardState {
+  const viewportHeight = window.visualViewport?.height ?? window.innerHeight
+  const keyboardHeight = Math.max(0, window.innerHeight - viewportHeight)
+  const isKeyboardOpen = keyboardHeight > 150
+
+  if (
+    cachedKeyboardState.keyboardHeight === keyboardHeight &&
+    cachedKeyboardState.isKeyboardOpen === isKeyboardOpen &&
+    cachedKeyboardState.viewportHeight === viewportHeight
+  ) {
+    return cachedKeyboardState
+  }
+
+  cachedKeyboardState = { keyboardHeight, isKeyboardOpen, viewportHeight }
+  return cachedKeyboardState
+}
+
 export function useKeyboardHeight(): KeyboardState {
-  const [state, setState] = useState<KeyboardState>({
-    keyboardHeight: 0,
-    isKeyboardOpen: false,
-    viewportHeight: typeof window !== 'undefined' ? window.innerHeight : 0,
-  })
-
-  const updateKeyboardHeight = useCallback(() => {
-    if (typeof window === 'undefined') return
-
+  const subscribe = (onStoreChange: () => void) => {
     const visualViewport = window.visualViewport
-    if (!visualViewport) return
+    let timeoutId: ReturnType<typeof setTimeout> | undefined
 
-    const windowHeight = window.innerHeight
-    const viewportHeight = visualViewport.height
-    const keyboardHeight = Math.max(0, windowHeight - viewportHeight)
-
-    // Keyboard "open" if height > 150px (threshold for soft keyboards)
-    const isKeyboardOpen = keyboardHeight > 150
-
-    setState({ keyboardHeight, isKeyboardOpen, viewportHeight })
-  }, [])
-
-  useEffect(() => {
-    const visualViewport = window.visualViewport
-    if (!visualViewport) return
-
-    let timeoutId: ReturnType<typeof setTimeout>
-    const debouncedUpdate = () => {
-      clearTimeout(timeoutId)
-      timeoutId = setTimeout(updateKeyboardHeight, 50)
+    const debouncedNotify = () => {
+      if (timeoutId) clearTimeout(timeoutId)
+      timeoutId = setTimeout(onStoreChange, 50)
     }
 
-    visualViewport.addEventListener('resize', debouncedUpdate)
-    visualViewport.addEventListener('scroll', debouncedUpdate)
-    updateKeyboardHeight()
+    if (visualViewport) {
+      visualViewport.addEventListener('resize', debouncedNotify)
+      visualViewport.addEventListener('scroll', debouncedNotify)
+    }
+    window.addEventListener('resize', debouncedNotify)
 
     return () => {
-      clearTimeout(timeoutId)
-      visualViewport.removeEventListener('resize', debouncedUpdate)
-      visualViewport.removeEventListener('scroll', debouncedUpdate)
+      if (timeoutId) clearTimeout(timeoutId)
+      if (visualViewport) {
+        visualViewport.removeEventListener('resize', debouncedNotify)
+        visualViewport.removeEventListener('scroll', debouncedNotify)
+      }
+      window.removeEventListener('resize', debouncedNotify)
     }
-  }, [updateKeyboardHeight])
+  }
 
-  return state
+  const getSnapshot = (): KeyboardState => readKeyboardState()
+
+  const getServerSnapshot = (): KeyboardState => SERVER_KEYBOARD_STATE
+
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 }

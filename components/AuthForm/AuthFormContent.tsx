@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import { useSnackbar } from 'notistack'
 import { useTranslations } from 'next-intl'
@@ -53,11 +53,7 @@ export function AuthFormContent({ onSuccess, enableGoogleAuth = true }: AuthForm
     onSuccess?.()
   }
 
-  useEffect(() => {
-    if (step === 'name' && !signupToken) {
-      setStep('code')
-    }
-  }, [step, signupToken])
+  const currentStep: AuthStep = step === 'name' && !signupToken ? 'code' : step
 
   /** Step 1: Send OTP */
   const handleSendOTP = async (emailInput: string) => {
@@ -196,7 +192,7 @@ export function AuthFormContent({ onSuccess, enableGoogleAuth = true }: AuthForm
 
   return (
     <div className="w-full">
-      {step === 'email' && (
+      {currentStep === 'email' && (
         <EmailStep
           enableGoogleAuth={enableGoogleAuth}
           onSubmit={handleSendOTP}
@@ -205,7 +201,7 @@ export function AuthFormContent({ onSuccess, enableGoogleAuth = true }: AuthForm
         />
       )}
 
-      {step === 'code' && (
+      {currentStep === 'code' && (
         <CodeStep
           email={email}
           onSubmit={handleVerifyOTP}
@@ -219,7 +215,7 @@ export function AuthFormContent({ onSuccess, enableGoogleAuth = true }: AuthForm
         />
       )}
 
-      {step === 'name' && signupToken && <NameStep email={email} onSubmit={handleCompleteSignup} />}
+      {currentStep === 'name' && signupToken && <NameStep email={email} onSubmit={handleCompleteSignup} />}
     </div>
   )
 }

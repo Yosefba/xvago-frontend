@@ -214,15 +214,19 @@ export const useVoiceRecorder = (): UseVoiceRecorderReturn => {
           // Create AudioContext and decode audio
           if (!audioContextRef.current) {
             const audioWindow = window as Window & {
+              AudioContext?: typeof AudioContext
               webkitAudioContext?: typeof AudioContext
             }
-            const AudioContextClass = audioWindow.AudioContext || audioWindow.webkitAudioContext
+            const AudioContextClass = audioWindow.AudioContext ?? audioWindow.webkitAudioContext
             if (!AudioContextClass) {
               throw new Error('AudioContext is not supported in this browser')
             }
             audioContextRef.current = new AudioContextClass()
           }
           const audioContext = audioContextRef.current
+          if (!audioContext) {
+            throw new Error('Failed to initialize audio context')
+          }
           const audioBuffer = await audioContext.decodeAudioData(arrayBuffer)
 
           // Convert AudioBuffer to WAV

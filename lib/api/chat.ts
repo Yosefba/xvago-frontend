@@ -1,4 +1,4 @@
-import { Chat, Message } from '../../types/chat'
+import { Chat, Message, MessageStatus } from '../../types/chat'
 import { http } from './client'
 import { decodeSseEvent, parseSseChunk } from './utils'
 
@@ -58,6 +58,153 @@ export interface UserChats {
   limit: number
   totalChats: number
   chats: Chat[]
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null
+
+const readString = (value: unknown): string | undefined => {
+  if (typeof value !== 'string') return undefined
+  return value.length > 0 ? value : undefined
+}
+
+const createFallbackId = (prefix: string, index = 0) =>
+  `${prefix}-${Date.now()}-${index}-${Math.random().toString(36).slice(2, 8)}`
+
+const normalizeRole = (value: unknown): Message['role'] => {
+  if (typeof value !== 'string') return 'assistant'
+
+  const normalized = value.toLowerCase()
+  if (normalized === 'user' || normalized === 'assistant' || normalized === 'tool') {
+    return normalized
+  }
+
+  return 'assistant'
+}
+
+const normalizeStatus = (value: unknown): MessageStatus => {
+  if (typeof value !== 'string') return MessageStatus.COMPLETED
+
+  switch (value.toUpperCase()) {
+    case MessageStatus.PENDING:
+      return MessageStatus.PENDING
+    case MessageStatus.STREAMING:
+      return MessageStatus.STREAMING
+    case MessageStatus.INCOMPLETE:
+      return MessageStatus.INCOMPLETE
+    case MessageStatus.ERROR:
+      return MessageStatus.ERROR
+    default:
+      return MessageStatus.COMPLETED
+  }
+}
+
+const normalizeContent = (value: unknown): Message['content'] => {
+  if (typeof value === 'string') return value
+  if (isRecord(value)) return value
+  if (value === null || value === undefined) return ''
+  return String(value)
+}
+
+const normalizeMessage = (raw: unknown, fallbackChatId: string, index: number): Message | null => {
+  if (!isRecord(raw)) return null
+
+  const id =
+    readString(raw.id) ??
+    readString(raw.messageId) ??
+    readString(raw.message_id) ??
+    createFallbackId(`msg-${fallbackChatId}`, index)
+
+  const chatId = readString(raw.chatId) ?? readString(raw.chat_id) ?? fallbackChatId
+
+  const createdAt = readString(raw.createdAt) ?? readString(raw.created_at) ?? new Date().toISOString()
+
+  const toolCalls = Array.isArray(raw.tool_calls) ? raw.tool_calls.filter(isRecord) : undefined
+  const customContent =
+    isRecord(raw.customContent) &&
+    isRecord(raw.customContent.metadata) &&
+    typeof raw.customContent.metadata.text === 'string' &&
+    typeof raw.customContent.metadata.component === 'string'
+      ? {
+          metadata: {
+            ...raw.customContent.metadata,
+            text: raw.customContent.metadata.text,
+            component: raw.customContent.metadata.component,
+          },
+          data: raw.customContent.data,
+        }
+      : undefined
+  const streamStatus = isRecord(raw.streamStatus) ? raw.streamStatus : undefined
+
+  return {
+    id,
+    chatId,
+    role: normalizeRole(raw.role),
+    content: normalizeContent(raw.content),
+    createdAt,
+    customContent,
+    tool_calls: toolCalls,
+    status: normalizeStatus(raw.status),
+    streamStatus: streamStatus as Message['streamStatus'],
+  }
+}
+
+const readMessagesPayload = (payload: unknown): unknown[] => {
+  if (Array.isArray(payload)) return payload
+  if (!isRecord(payload)) return []
+  if (Array.isArray(payload.history)) return payload.history
+  if (Array.isArray(payload.messages)) return payload.messages
+  if (Array.isArray(payload.data)) return payload.data
+  return []
+}
+
+const normalizeMessages = (payload: unknown, fallbackChatId: string): Message[] =>
+  readMessagesPayload(payload)
+    .map((item, index) => normalizeMessage(item, fallbackChatId, index))
+    .filter((msg): msg is Message => Boolean(msg))
+
+const normalizeChat = (raw: unknown, fallbackIndex = 0): Chat | null => {
+  if (!isRecord(raw)) {
+    if (typeof raw === 'string' && raw.length > 0) {
+      return {
+        id: raw,
+        title: '',
+        createdAt: new Date().toISOString(),
+        finishedAt: '',
+        messages: [],
+      }
+    }
+    return null
+  }
+
+  const id =
+    readString(raw.id) ?? readString(raw.chatId) ?? readString(raw.chat_id) ?? createFallbackId('chat', fallbackIndex)
+  const createdAt =
+    readString(raw.createdAt) ?? readString(raw.created_at) ?? readString(raw.startedAt) ?? new Date().toISOString()
+  const finishedAt = readString(raw.finishedAt) ?? readString(raw.finished_at) ?? ''
+  const title = readString(raw.title) ?? ''
+
+  return {
+    id,
+    title,
+    createdAt,
+    finishedAt,
+    isPinned:
+      typeof raw.isPinned === 'boolean'
+        ? raw.isPinned
+        : typeof raw.is_pinned === 'boolean'
+          ? raw.is_pinned
+          : false,
+    messages: [],
+  }
+}
+
+const readChatsPayload = (payload: unknown): unknown[] => {
+  if (Array.isArray(payload)) return payload
+  if (!isRecord(payload)) return []
+  if (Array.isArray(payload.chats)) return payload.chats
+  if (Array.isArray(payload.data)) return payload.data
+  return []
 }
 
 // ============== Streaming Helper ==============
@@ -153,8 +300,20 @@ async function processStream(
 export const chatApi = {
   // 1️⃣ Create a new chat → returns the new chat id
   async createChat(): Promise<Chat> {
-    const { data } = await http.post<Chat>('/chats')
-    return { ...data, messages: [] }
+    const { data } = await http.post<unknown>('/chats')
+    const chat = normalizeChat(data)
+
+    if (chat) {
+      return chat
+    }
+
+    return {
+      id: createFallbackId('chat'),
+      title: '',
+      createdAt: new Date().toISOString(),
+      finishedAt: '',
+      messages: [],
+    }
   },
 
   // 2️⃣ Post a message (streaming response)
@@ -186,32 +345,27 @@ export const chatApi = {
   },
 
   // 3️⃣ Get whole history (JSON array)
-  async getHistory(chatId: string): Promise<Message[]> {
-    const { data } = await http.get<{ history: Message[] }>(`/chats/${chatId}/history`)
-    return data.history
+  async getHistory(chatId: string, signal?: AbortSignal): Promise<Message[]> {
+    const { data } = await http.get<unknown>(`/chats/${chatId}/history`, { signal })
+    return normalizeMessages(data, chatId)
   },
 
-  // 4️⃣ Paginated messages (page starts at 1)
-  async getMessagesPage(chatId: string, offset: number, limit: number): Promise<Message[]> {
-    const { data } = await http.get<Message[]>(`/chats/${chatId}/messages`, {
-      params: { offset, limit },
-    })
-    return data
-  },
-
-  // 5️⃣ List all chats for a user (no messages)
+  // 4️⃣ List all chats for a user (no messages)
   async listUserChats(
     /** page & limit are optional; defaults are set backend‑side */
     page = 1,
     limit = 30
   ): Promise<Chat[]> {
-    const { data } = await http.get<{ chats: Chat[] }>('/users/chats', {
+    const { data } = await http.get<unknown>('/users/chats', {
       params: { page, limit },
     })
-    return data.chats
+
+    return readChatsPayload(data)
+      .map((chat, index) => normalizeChat(chat, index))
+      .filter((chat): chat is Chat => Boolean(chat))
   },
 
-  // 6️⃣ Cancel an ongoing stream
+  // 5️⃣ Cancel an ongoing stream
   async cancelStream(chatId: string): Promise<void> {
     const response = await fetch(`${http.defaults.baseURL}/chats/${chatId}/stream/cancel`, {
       method: 'POST',
@@ -227,7 +381,7 @@ export const chatApi = {
     }
   },
 
-  // 7️⃣ Resume a cancelled/incomplete stream
+  // 6️⃣ Resume a cancelled/incomplete stream
   async resumeStream(
     chatId: string,
     onChunk: (delta: string) => void,
@@ -254,7 +408,7 @@ export const chatApi = {
     await processStream(response, { onChunk, onCustomData, onTitle, onStatus }, signal)
   },
 
-  // 8️⃣ Pin/Unpin a chat
+  // 7️⃣ Pin/Unpin a chat
   async togglePinChat(
     chatId: string,
     isPinned: boolean
@@ -265,12 +419,12 @@ export const chatApi = {
     return data
   },
 
-  // 9️⃣ Delete a chat
+  // 8️⃣ Delete a chat
   async deleteChat(chatId: string): Promise<void> {
     await http.delete(`/chats/${chatId}`)
   },
 
-  // 🔟 Rename a chat
+  // 9️⃣ Rename a chat
   async renameChat(chatId: string, title: string): Promise<{ id: string; title: string }> {
     const { data } = await http.patch<{ id: string; title: string }>(`/chats/${chatId}/rename`, {
       title,
@@ -278,7 +432,7 @@ export const chatApi = {
     return data
   },
 
-  // 🔀 Autocomplete suggestions
+  // 🔟 Autocomplete suggestions
   async getAutocompleteSuggestions(
     query: string
   ): Promise<{ query: string; suggestions: string[] }> {

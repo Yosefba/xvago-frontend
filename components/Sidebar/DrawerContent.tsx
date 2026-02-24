@@ -16,9 +16,10 @@ import { Button } from '@/components/ui/button'
 import { useSidebar } from '@/components/ui/sidebar'
 import Image from 'next/image'
 import { getDirection } from '@/i18n/shared'
+import { ChatListSkeleton } from '@/components/ChatView/ChatList/ChatListSkeleton'
 
 const ChatList = dynamic(() => import('../ChatView/ChatList/ChatList').then(mod => mod.ChatList), {
-  loading: () => <div className="bg-sidebar-accent/40 mt-2 h-24 animate-pulse rounded-md" />,
+  loading: () => <ChatListSkeleton />,
 })
 
 export const DrawerContent: React.FC = () => {
@@ -106,10 +107,12 @@ export const DrawerContent: React.FC = () => {
       )}
 
       {/* Chat List */}
-      <ChatList onChatSelect={handleClose} />
+      <div className="min-h-0 flex flex-1 flex-col">
+        <ChatList onChatSelect={handleClose} />
+      </div>
 
       {/* Authentication Section */}
-      <div className="">
+      <div className="pt-2">
         {loading ? (
           <p className="text-muted-foreground px-2 text-xs">{t('sidebar.loading')}</p>
         ) : user ? (

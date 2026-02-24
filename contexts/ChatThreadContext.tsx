@@ -6,7 +6,6 @@ import React, {
   useState,
   useCallback,
   ReactNode,
-  useEffect,
   useRef,
   useMemo,
   Dispatch,
@@ -18,7 +17,7 @@ import { useParams } from 'next/navigation'
 interface ChatThreadContextProps {
   messages: Message[]
   appendMessages: (msgs: Message[]) => void
-  prependMessages: (msgs: Message[]) => void
+  setMessagesForChat: (chatId: string, messages: Message[]) => void
   patchMessage: (id: string, patch: Partial<Message>) => void
   resetMessages: () => void
   loadingHistory: boolean
@@ -32,37 +31,29 @@ interface ChatThreadContextProps {
 }
 
 const ChatThreadContext = createContext<ChatThreadContextProps | undefined>(undefined)
+const EMPTY_MESSAGES: Message[] = []
 
 export const ChatThreadProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const params = useParams()
   const chatId = params?.chatId as string | undefined
 
-  const [messages, setMessages] = useState<Message[]>([])
-  const [loadingHistory, setLoadingHistory] = useState(false)
-  const [historyError, setHistoryError] = useState<string | null>(null)
+  const [messagesByChat, setMessagesByChat] = useState<Record<string, Message[]>>({})
+  const [loadingHistoryByChat, setLoadingHistoryByChat] = useState<Record<string, boolean>>({})
+  const [historyErrorByChat, setHistoryErrorByChat] = useState<Record<string, string | null>>({})
   const [isFresh, setIsFresh] = useState<Set<string>>(new Set())
   const isFreshRef = useRef<Set<string>>(new Set())
-  const previousChatIdRef = useRef<string | undefined>(undefined)
-
-  // Clear messages when switching to a different chat
-  useEffect(() => {
-    // Don't clear if it's the same chat
-    if (previousChatIdRef.current === chatId) {
-      return
-    }
-
-    // Don't clear messages if this is a fresh chat (actively being created)
-    // Use ref for synchronous check since state updates are async
-    if (chatId && isFreshRef.current.has(chatId)) {
-      previousChatIdRef.current = chatId
-      return
-    }
-
-    // Clear messages and error when switching chats or going to home
-    setMessages([])
-    setHistoryError(null)
-    previousChatIdRef.current = chatId
-  }, [chatId])
+  const messages = useMemo(
+    () => (chatId ? (messagesByChat[chatId] ?? EMPTY_MESSAGES) : EMPTY_MESSAGES),
+    [chatId, messagesByChat]
+  )
+  const loadingHistory = useMemo(
+    () => (chatId ? loadingHistoryByChat[chatId] ?? false : false),
+    [chatId, loadingHistoryByChat]
+  )
+  const historyError = useMemo(
+    () => (chatId ? historyErrorByChat[chatId] ?? null : null),
+    [chatId, historyErrorByChat]
+  )
 
   const markChatAsFresh = useCallback((chatId: string) => {
     isFreshRef.current = new Set(isFreshRef.current).add(chatId)
@@ -79,24 +70,101 @@ export const ChatThreadProvider: React.FC<{ children: ReactNode }> = ({ children
   }, [])
 
   const appendMessages = useCallback((msgs: Message[]) => {
-    setMessages(prev => [...prev, ...msgs])
+    if (msgs.length === 0) return
+
+    setMessagesByChat(prev => {
+      const next = { ...prev }
+      const grouped = new Map<string, Message[]>()
+
+      for (const msg of msgs) {
+        const targetChatId = msg.chatId || chatId
+        if (!targetChatId) continue
+        const normalizedMessage = msg.chatId ? msg : { ...msg, chatId: targetChatId }
+
+        const existing = grouped.get(targetChatId)
+        if (existing) {
+          existing.push(normalizedMessage)
+        } else {
+          grouped.set(targetChatId, [normalizedMessage])
+        }
+      }
+
+      for (const [targetChatId, chatMessages] of grouped.entries()) {
+        next[targetChatId] = [...(next[targetChatId] ?? []), ...chatMessages]
+      }
+
+      return next
+    })
+  }, [chatId])
+
+  const setMessagesForChat = useCallback((targetChatId: string, chatMessages: Message[]) => {
+    if (!targetChatId) return
+    setMessagesByChat(prev => ({
+      ...prev,
+      [targetChatId]: chatMessages.map(msg =>
+        msg.chatId === targetChatId ? msg : { ...msg, chatId: targetChatId }
+      ),
+    }))
   }, [])
 
-  const prependMessages = useCallback((msgs: Message[]) => {
-    setMessages(prev => [...msgs, ...prev])
-  }, [])
-
-  const resetMessages = useCallback(() => setMessages([]), [])
+  const resetMessages = useCallback(() => {
+    if (!chatId) return
+    setMessagesByChat(prev => ({
+      ...prev,
+      [chatId]: [],
+    }))
+  }, [chatId])
 
   const patchMessage = useCallback((id: string, patch: Partial<Message>) => {
-    setMessages(prev => prev.map(msg => (msg.id === id ? { ...msg, ...patch } : msg)))
+    setMessagesByChat(prev => {
+      let changed = false
+      const next: Record<string, Message[]> = {}
+
+      for (const [targetChatId, chatMessages] of Object.entries(prev)) {
+        let chatChanged = false
+        const updatedMessages = chatMessages.map(msg => {
+          if (msg.id !== id) return msg
+          chatChanged = true
+          return { ...msg, ...patch }
+        })
+
+        next[targetChatId] = chatChanged ? updatedMessages : chatMessages
+        changed = changed || chatChanged
+      }
+
+      return changed ? next : prev
+    })
   }, [])
+
+  const setLoadingHistory = useCallback<Dispatch<SetStateAction<boolean>>>(
+    value => {
+      if (!chatId) return
+      setLoadingHistoryByChat(prev => {
+        const current = prev[chatId] ?? false
+        const nextValue = typeof value === 'function' ? value(current) : value
+        return { ...prev, [chatId]: nextValue }
+      })
+    },
+    [chatId]
+  )
+
+  const setHistoryError = useCallback<Dispatch<SetStateAction<string | null>>>(
+    value => {
+      if (!chatId) return
+      setHistoryErrorByChat(prev => {
+        const current = prev[chatId] ?? null
+        const nextValue = typeof value === 'function' ? value(current) : value
+        return { ...prev, [chatId]: nextValue }
+      })
+    },
+    [chatId]
+  )
 
   const value = useMemo(
     () => ({
       messages,
       appendMessages,
-      prependMessages,
+      setMessagesForChat,
       patchMessage,
       resetMessages,
       loadingHistory,
@@ -111,11 +179,13 @@ export const ChatThreadProvider: React.FC<{ children: ReactNode }> = ({ children
     [
       messages,
       appendMessages,
-      prependMessages,
+      setMessagesForChat,
       patchMessage,
       resetMessages,
       loadingHistory,
+      setLoadingHistory,
       historyError,
+      setHistoryError,
       isFresh,
       markChatAsFresh,
       markChatAsNotFresh,

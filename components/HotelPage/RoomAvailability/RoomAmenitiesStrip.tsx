@@ -24,6 +24,7 @@ export function RoomAmenitiesStrip({ amenities, title, className }: RoomAmenitie
 
   const scrollByAmount = React.useCallback(
     (direction: 'prev' | 'next') => {
+      if (amenities.length === 0) return
       const node = scrollerRef.current
       if (!node) return
 
@@ -32,15 +33,20 @@ export function RoomAmenitiesStrip({ amenities, title, className }: RoomAmenitie
       const amount = direction === 'next' ? delta * sign : -delta * sign
       node.scrollBy({ left: amount, behavior: 'smooth' })
     },
-    [isRtl]
+    [amenities.length, isRtl]
   )
-
-  if (amenities.length === 0) return null
 
   const PrevIcon = isRtl ? ChevronRight : ChevronLeft
   const NextIcon = isRtl ? ChevronLeft : ChevronRight
 
   const updateScrollState = React.useCallback(() => {
+    if (amenities.length === 0) {
+      setHasOverflow(false)
+      setCanScrollPrev(false)
+      setCanScrollNext(false)
+      return
+    }
+
     const node = scrollerRef.current
     if (!node) return
 
@@ -58,7 +64,7 @@ export function RoomAmenitiesStrip({ amenities, title, className }: RoomAmenitie
 
     setCanScrollPrev(node.scrollLeft > epsilon)
     setCanScrollNext(node.scrollLeft < maxScrollLeft - epsilon)
-  }, [])
+  }, [amenities.length])
 
   React.useEffect(() => {
     updateScrollState()
@@ -79,6 +85,8 @@ export function RoomAmenitiesStrip({ amenities, title, className }: RoomAmenitie
       window.removeEventListener('resize', updateScrollState)
     }
   }, [amenities.length, updateScrollState])
+
+  if (amenities.length === 0) return null
 
   return (
     <div className={cn('space-y-2', className)}>
