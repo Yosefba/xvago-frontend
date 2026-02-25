@@ -71,7 +71,7 @@
     "cancellationButton": {
       "daysLeft": "({count, plural, zero {بقي 0 يوم} one {بقي يوم واحد} two {بقي يومان} few {بقيت {count} أيام} many {بقي {count} يوماً} other {بقي {count} يوماً}})",
       "freeLabel": "إلغاء مجاني",
-      "paidLabel": "إلغاء ({amount} {currency})"
+      "paidLabel": "إلغاء ({amountWithCurrency})"
     },
     "cancellationModal": {
       "close": "إغلاق",
@@ -81,8 +81,8 @@
         "fallbackMessage": "فشل إلغاء الحجز. يرجى المحاولة مرة أخرى أو الاتصال بالدعم."
       },
       "fee": {
-        "cost": "التكلفة: {amount} {currency}",
-        "refund": "المبلغ المسترد: {amount} {currency}",
+        "cost": "التكلفة: {amountWithCurrency}",
+        "refund": "المبلغ المسترد: {amountWithCurrency}",
         "title": "تطبق رسوم إلغاء"
       },
       "free": {
@@ -92,7 +92,7 @@
       },
       "keepBooking": "الاحتفاظ بالحجز",
       "policy": {
-        "amount": "{amount} {currency}",
+        "amount": "{amountWithCurrency}",
         "checkIn": "تسجيل الوصول",
         "free": "مجاني",
         "now": "الآن",
@@ -663,6 +663,8 @@
   "settings": {
     "cancel": "إلغاء",
     "currency": "العملة",
+    "currencyPopular": "العملات الشائعة",
+    "currencyOther": "عملات أخرى",
     "email": "البريد الإلكتروني",
     "firstName": "الاسم الأول",
     "firstNameRequired": "الاسم الأول مطلوب.",

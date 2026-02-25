@@ -113,6 +113,7 @@ export const HotelCard = memo(
             <div className="bg-muted/20 flex w-full flex-row items-center justify-between gap-3 p-4 sm:flex-col sm:items-end sm:gap-2 lg:w-52">
               <div className="text-left sm:text-right">
                 <h4 className="text-foreground mb-0.5 text-xl font-semibold tracking-tight">
+                  {/* TODO(currency): switch to numeric amount + ISO code API contract to format via shared client helper. */}
                   {hotel.showCurrency} {hotel.showPrice}
                 </h4>
                 <p className="text-muted-foreground text-xs font-medium">

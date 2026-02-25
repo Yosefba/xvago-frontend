@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils'
 import type { CancellationPolicyDto, TaxNotIncluded } from '@/types/RoomAvailabilityDto'
 import { getDirection } from '@/i18n/shared'
 import type { SupportedCurrency } from '@/lib/currency/constants'
+import { formatCurrencyAmount, formatCurrencyParts } from '@/lib/currency/display'
 
 export interface RoomRateCardProps {
   bedding?: string
@@ -65,6 +66,14 @@ export function RoomRateCard({
   const t = useTranslations('hotel.rooms.rate')
   const locale = useLocale()
   const isRTL = getDirection(locale) === 'rtl'
+  const formattedPrice = React.useMemo(
+    () =>
+      formatCurrencyParts(price, currencyCode, locale, {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
+      }),
+    [currencyCode, locale, price]
+  )
 
   // Group taxes by currency and sum amounts
   const groupedTaxes = React.useMemo(() => {
@@ -198,8 +207,12 @@ export function RoomRateCard({
                 {t('totalPrice')}
               </span>
               <div className="flex items-baseline justify-end gap-1">
-                <span className="text-foreground text-base font-semibold">{currencyCode}</span>
-                <span className="text-foreground text-3xl font-bold tracking-tight">{price}</span>
+                <span className="text-foreground text-base font-semibold">
+                  {formattedPrice?.currencyToken ?? currencyCode}
+                </span>
+                <span className="text-foreground text-3xl font-bold tracking-tight">
+                  {formattedPrice?.numberPart ?? price}
+                </span>
               </div>
             </div>
 
@@ -226,7 +239,10 @@ export function RoomRateCard({
                       <div key={idx} className="flex justify-between gap-4 text-xs">
                         <span>Tax</span>
                         <span className="font-mono">
-                          {tax.amount.toFixed(2)} {tax.currency}
+                          {formatCurrencyAmount(tax.amount, tax.currency, locale, {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          }) ?? `${tax.amount.toFixed(2)} ${tax.currency}`}
                         </span>
                       </div>
                     ))}

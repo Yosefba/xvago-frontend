@@ -1,14 +1,14 @@
 'use client'
 
 import React, { useMemo, useState, useEffect } from 'react'
-import { Building2, Calendar, Clock, MapPin, User, Utensils, CreditCard } from 'lucide-react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Building2, Calendar, Clock, User, Utensils, CreditCard } from 'lucide-react'
+import { Card, CardContent } from '@/components/ui/card'
 import { NotoEmoji } from '@/components/ui/NotoEmoji'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PrebookResponse, PrebookInfoResponse } from '@/lib/api/bookings'
 import { useTranslations, useLocale } from 'next-intl'
-import { cn } from '@/lib/utils'
+import { formatCurrencyAmount } from '@/lib/currency/display'
 
 interface TripOverviewProps {
   hotelInfo: PrebookInfoResponse | null
@@ -23,6 +23,13 @@ export const TripOverview: React.FC<TripOverviewProps> = ({
 }) => {
   const t = useTranslations('payment.tripOverview')
   const locale = useLocale()
+  const formattedTotal =
+    prebookData?.rate.currency && prebookData?.rate.amount
+      ? formatCurrencyAmount(prebookData.rate.amount, prebookData.rate.currency, locale, {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 2,
+        })
+      : null
 
   // Format dates
   const dates = useMemo(() => {
@@ -201,11 +208,8 @@ export const TripOverview: React.FC<TripOverviewProps> = ({
                   <div className="flex items-baseline justify-between">
                     <span className="text-foreground text-sm font-semibold">{t('total')}</span>
                     <div className="text-right">
-                      <span className="text-muted-foreground mr-1 text-sm font-medium">
-                        {prebookData.rate.currency}
-                      </span>
                       <span className="text-primary text-xl font-bold tracking-tight">
-                        {prebookData.rate.amount}
+                        {formattedTotal ?? `${prebookData.rate.currency} ${prebookData.rate.amount}`}
                       </span>
                     </div>
                   </div>
@@ -223,7 +227,10 @@ export const TripOverview: React.FC<TripOverviewProps> = ({
                         >
                           <span>{tax.name}</span>
                           <span>
-                            {tax.currency} {tax.amount}
+                            {formatCurrencyAmount(tax.amount, tax.currency, locale, {
+                              minimumFractionDigits: 0,
+                              maximumFractionDigits: 2,
+                            }) ?? `${tax.currency} ${tax.amount}`}
                           </span>
                         </div>
                       ))}

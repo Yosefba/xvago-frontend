@@ -71,7 +71,7 @@
     "cancellationButton": {
       "daysLeft": "({count, plural, one {zbývá # den} few {zbývají # dny} many {zbývá # dnů} other {zbývá # dnů}})",
       "freeLabel": "Bezplatné zrušení",
-      "paidLabel": "Zrušit ({amount} {currency})"
+      "paidLabel": "Zrušit ({amountWithCurrency})"
     },
     "cancellationModal": {
       "close": "Zavřít",
@@ -81,8 +81,8 @@
         "fallbackMessage": "Zrušení se nezdařilo. Zkuste to prosím znovu nebo kontaktujte podporu."
       },
       "fee": {
-        "cost": "Cena: {amount} {currency}",
-        "refund": "Vrácení: {amount} {currency}",
+        "cost": "Cena: {amountWithCurrency}",
+        "refund": "Vrácení: {amountWithCurrency}",
         "title": "Platí poplatek za zrušení"
       },
       "free": {
@@ -92,7 +92,7 @@
       },
       "keepBooking": "Ponechat rezervaci",
       "policy": {
-        "amount": "{amount} {currency}",
+        "amount": "{amountWithCurrency}",
         "checkIn": "Check-in",
         "free": "Zdarma",
         "now": "Nyní",
@@ -663,6 +663,8 @@
   "settings": {
     "cancel": "Zrušit",
     "currency": "Měna",
+    "currencyPopular": "Oblíbené měny",
+    "currencyOther": "Ostatní měny",
     "email": "E-mail",
     "firstName": "Křestní jméno",
     "firstNameRequired": "Křestní jméno je povinné.",

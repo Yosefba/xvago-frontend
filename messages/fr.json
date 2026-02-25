@@ -71,7 +71,7 @@
     "cancellationButton": {
       "daysLeft": "({count, plural, one {# jour restant} other {# jours restants}})",
       "freeLabel": "Annulation gratuite",
-      "paidLabel": "Annuler ({amount} {currency})"
+      "paidLabel": "Annuler ({amountWithCurrency})"
     },
     "cancellationModal": {
       "close": "Fermer",
@@ -81,8 +81,8 @@
         "fallbackMessage": "Impossible d'annuler la réservation. Veuillez réessayer ou contacter le service client."
       },
       "fee": {
-        "cost": "Coût : {amount} {currency}",
-        "refund": "Remboursement : {amount} {currency}",
+        "cost": "Coût : {amountWithCurrency}",
+        "refund": "Remboursement : {amountWithCurrency}",
         "title": "Des frais d'annulation s'appliquent"
       },
       "free": {
@@ -92,7 +92,7 @@
       },
       "keepBooking": "Conserver la réservation",
       "policy": {
-        "amount": "{amount} {currency}",
+        "amount": "{amountWithCurrency}",
         "checkIn": "Arrivée",
         "free": "Gratuit",
         "now": "Maintenant",
@@ -661,6 +661,9 @@
   },
   "settings": {
     "cancel": "Annuler",
+    "currency": "Devise",
+    "currencyPopular": "Devises populaires",
+    "currencyOther": "Autres devises",
     "email": "Email",
     "firstName": "Prénom",
     "firstNameRequired": "Le prénom est obligatoire.",

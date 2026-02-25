@@ -204,7 +204,7 @@ export default function HotelPage({
                         <div
                           className={cn(
                             hasPopularAmenities || hasPointsOfInterest
-                              ? 'lg:col-span-8 lg:pr-8 xl:col-span-9 xl:pr-10'
+                              ? 'lg:col-span-8 lg:pe-8 xl:col-span-9 xl:pe-10'
                               : 'lg:col-span-12'
                           )}
                         >
@@ -217,7 +217,7 @@ export default function HotelPage({
                           className={cn(
                             'space-y-7',
                             hasDescription
-                              ? 'border-border/60 lg:col-span-4 lg:border-l lg:pl-8 xl:col-span-3 xl:pl-10'
+                              ? 'border-border/60 lg:col-span-4 lg:border-s lg:ps-8 xl:col-span-3 xl:ps-10'
                               : 'lg:col-span-12'
                           )}
                         >

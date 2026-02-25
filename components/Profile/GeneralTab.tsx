@@ -11,7 +11,10 @@ import { cn } from '@/lib/utils'
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
@@ -23,6 +26,7 @@ import {
 import { useCurrencyStore } from '@/lib/stores/currency-store'
 import { useSelectedCurrency } from '@/lib/hooks/use-selected-currency'
 import { updateCurrencyPreference } from '@/lib/api/auth'
+import { formatCurrencyParts } from '@/lib/currency/display'
 
 type GeneralTabProps = Record<string, never>
 
@@ -71,6 +75,17 @@ export const GeneralTab: React.FC<GeneralTabProps> = () => {
   const [isUpdatingCurrency, setIsUpdatingCurrency] = useState(false)
   const [optimisticCurrency, setOptimisticCurrency] = useState<SupportedCurrency | null>(null)
   const displayedCurrency = optimisticCurrency ?? selectedCurrency
+  const popularCurrencies = React.useMemo<SupportedCurrency[]>(() => ['EUR', 'USD', 'GBP'], [])
+  const popularCurrencySet = React.useMemo(() => new Set(popularCurrencies), [popularCurrencies])
+  const otherCurrencies = React.useMemo(
+    () => SUPPORTED_CURRENCIES.filter(currency => !popularCurrencySet.has(currency)),
+    [popularCurrencySet]
+  )
+
+  const getCurrencyLabel = (currency: SupportedCurrency) => {
+    const token = formatCurrencyParts(0, currency, locale)?.currencyToken ?? currency
+    return `${currency} - ${token}`
+  }
 
   const handleLanguageChange = (value: string) => {
     startTransition(() => {
@@ -123,15 +138,28 @@ export const GeneralTab: React.FC<GeneralTabProps> = () => {
           {t('settings.language')}
         </span>
         <Select value={locale} onValueChange={handleLanguageChange} disabled={isPending}>
-          <SelectTrigger className="dark:bg-muted dark:hover:bg-muted/80 bg-muted hover:bg-muted/80 w-auto cursor-pointer rounded-xl border-none px-4 py-2 font-medium transition-colors">
+          <SelectTrigger
+            className="notranslate dark:bg-muted dark:hover:bg-muted/80 bg-muted hover:bg-muted/80 w-auto cursor-pointer rounded-xl border-none px-4 py-2 font-medium transition-colors"
+            translate="no"
+          >
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="z-1500">
-            <SelectItem value="en">{t('settings.languageEnglish')}</SelectItem>
-            <SelectItem value="he">{t('settings.languageHebrew')}</SelectItem>
-            <SelectItem value="uk">{t('settings.languageUkrainian')}</SelectItem>
-            <SelectItem value="cs">{t('settings.languageCzech')}</SelectItem>
-            <SelectItem value="ar">{t('settings.languageArabic')}</SelectItem>
+          <SelectContent className="notranslate z-1500" translate="no">
+            <SelectItem value="en">
+              <span>{t('settings.languageEnglish')}</span>
+            </SelectItem>
+            <SelectItem value="he">
+              <span>{t('settings.languageHebrew')}</span>
+            </SelectItem>
+            <SelectItem value="uk">
+              <span>{t('settings.languageUkrainian')}</span>
+            </SelectItem>
+            <SelectItem value="cs">
+              <span>{t('settings.languageCzech')}</span>
+            </SelectItem>
+            <SelectItem value="ar">
+              <span>{t('settings.languageArabic')}</span>
+            </SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -145,15 +173,34 @@ export const GeneralTab: React.FC<GeneralTabProps> = () => {
           onValueChange={handleCurrencyChange}
           disabled={isPending || isUpdatingCurrency}
         >
-          <SelectTrigger className="dark:bg-muted dark:hover:bg-muted/80 bg-muted hover:bg-muted/80 w-auto min-w-[120px] cursor-pointer rounded-xl border-none px-4 py-2 font-medium transition-colors">
+          <SelectTrigger
+            className="notranslate dark:bg-muted dark:hover:bg-muted/80 bg-muted hover:bg-muted/80 w-auto min-w-[120px] cursor-pointer rounded-xl border-none px-4 py-2 font-medium transition-colors"
+            translate="no"
+          >
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="z-1500">
-            {SUPPORTED_CURRENCIES.map(currency => (
-              <SelectItem key={currency} value={currency}>
-                {currency}
-              </SelectItem>
-            ))}
+          <SelectContent className="notranslate z-1500" translate="no">
+            <SelectGroup>
+              <SelectLabel>
+                <span>{t('settings.currencyPopular')}</span>
+              </SelectLabel>
+              {popularCurrencies.map(currency => (
+                <SelectItem key={currency} value={currency}>
+                  <span>{getCurrencyLabel(currency)}</span>
+                </SelectItem>
+              ))}
+            </SelectGroup>
+            <SelectSeparator />
+            <SelectGroup>
+              <SelectLabel>
+                <span>{t('settings.currencyOther')}</span>
+              </SelectLabel>
+              {otherCurrencies.map(currency => (
+                <SelectItem key={currency} value={currency}>
+                  <span>{getCurrencyLabel(currency)}</span>
+                </SelectItem>
+              ))}
+            </SelectGroup>
           </SelectContent>
         </Select>
       </div>

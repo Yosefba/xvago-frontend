@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Loader2 } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
+import { formatCurrencyAmount } from '@/lib/currency/display'
 
 interface CreateBookingButtonProps {
   isCreating: boolean
@@ -44,7 +45,7 @@ export const CreateBookingButton: React.FC<CreateBookingButtonProps> = ({
   const hasValidAmount = typeof parsedAmount === 'number' && Number.isFinite(parsedAmount)
   const formattedAmount =
     hasValidAmount && currency
-      ? new Intl.NumberFormat(locale, { style: 'currency', currency }).format(parsedAmount)
+      ? formatCurrencyAmount(parsedAmount, currency, locale)
       : null
 
   const validationMessageKey =

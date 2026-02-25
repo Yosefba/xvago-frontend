@@ -71,7 +71,7 @@
     "cancellationButton": {
       "daysLeft": "({count, plural, one {נותר יום אחד} other {נותרו # ימים}})",
       "freeLabel": "ביטול חינם",
-      "paidLabel": "בטל ({amount} {currency})"
+      "paidLabel": "בטל ({amountWithCurrency})"
     },
     "cancellationModal": {
       "close": "סגור",
@@ -81,8 +81,8 @@
         "fallbackMessage": "הביטול נכשל. אנא נסה שוב או צור קשר עם התמיכה."
       },
       "fee": {
-        "cost": "עלות: {amount} {currency}",
-        "refund": "החזר: {amount} {currency}",
+        "cost": "עלות: {amountWithCurrency}",
+        "refund": "החזר: {amountWithCurrency}",
         "title": "חלה עמלת ביטול"
       },
       "free": {
@@ -92,7 +92,7 @@
       },
       "keepBooking": "שמור על ההזמנה",
       "policy": {
-        "amount": "{amount} {currency}",
+        "amount": "{amountWithCurrency}",
         "checkIn": "צ'ק-אין",
         "free": "חינם",
         "now": "עכשיו",
@@ -663,6 +663,8 @@
   "settings": {
     "cancel": "ביטול",
     "currency": "מטבע",
+    "currencyPopular": "מטבעות פופולריים",
+    "currencyOther": "מטבעות נוספים",
     "email": "אימייל",
     "firstName": "שם פרטי",
     "firstNameRequired": "שם פרטי הוא שדה חובה.",

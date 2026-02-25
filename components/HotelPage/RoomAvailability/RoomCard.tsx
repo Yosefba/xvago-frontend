@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import Image from 'next/image'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { motion } from 'framer-motion'
 import { ChevronRight } from 'lucide-react'
 
@@ -14,6 +14,7 @@ import { RoomAmenitiesStrip } from './RoomAmenitiesStrip'
 import { RoomRateCard } from './RoomRateCard'
 import { RoomGallery } from './RoomGallery'
 import type { SupportedCurrency } from '@/lib/currency/constants'
+import { formatCurrencyParts } from '@/lib/currency/display'
 
 interface RoomCardProps {
   roomName: string
@@ -46,8 +47,13 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
     currencyCode,
   }) => {
     const t = useTranslations('hotel.rooms.card')
+    const locale = useLocale()
 
     const primaryImage = images?.[0]
+    const currencyToken = React.useMemo(
+      () => formatCurrencyParts(0, currencyCode, locale)?.currencyToken ?? currencyCode,
+      [currencyCode, locale]
+    )
 
     const cheapestRate = React.useMemo(() => {
       if (rates.length === 0) return null
@@ -63,6 +69,14 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
       }
       return best
     }, [rates])
+
+    const formattedCheapestRate = React.useMemo(() => {
+      if (!cheapestRate) return null
+      return formatCurrencyParts(cheapestRate.net, currencyCode, locale, {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
+      })
+    }, [cheapestRate, currencyCode, locale])
 
     const handleOpenChange = React.useCallback(
       (nextOpen: boolean) => {
@@ -151,8 +165,8 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
                       {t('fromLabel', { defaultValue: 'From' })}
                     </div>
                     <div className="text-primary flex items-baseline gap-1 text-2xl font-bold">
-                      <span aria-hidden="true">{currencyCode}</span>
-                      <span>{cheapestRate ? cheapestRate.net : '-'}</span>
+                      <span aria-hidden="true">{currencyToken}</span>
+                      <span>{formattedCheapestRate?.numberPart ?? (cheapestRate ? cheapestRate.net : '-')}</span>
                     </div>
                   </div>
 

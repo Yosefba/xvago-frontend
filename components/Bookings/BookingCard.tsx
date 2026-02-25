@@ -13,16 +13,14 @@ import {
   Users,
   UtensilsCrossed,
   BedDouble,
-  FileText,
   Repeat,
-  ArrowRight,
 } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useTranslations, useLocale } from 'next-intl'
 import { useRouter } from '@/i18n/routing'
+import { formatCurrencyAmount } from '@/lib/currency/display'
 
 interface BookingCardProps {
   booking: Booking
@@ -80,6 +78,11 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
   )
 
   const dateRange = formatDateRange(booking.checkIn, booking.checkOut, locale)
+  const formattedTotal =
+    formatCurrencyAmount(booking.totalAmount, booking.currency, locale, {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    }) ?? `${booking.totalAmount} ${booking.currency}`
 
   const cardContent = (
     <div className="group bg-card border-border/50 relative overflow-hidden rounded-3xl border shadow-[0_4px_20px_rgba(0,0,0,0.05)] transition-all duration-300 md:hover:-translate-y-1 md:hover:shadow-xl">
@@ -140,12 +143,7 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
                 </div>
               </div>
               <div className="shrink-0 text-right">
-                <div className="text-foreground text-lg font-bold">
-                  {booking.totalAmount}
-                  <span className="text-muted-foreground ml-1 text-sm font-medium">
-                    {booking.currency}
-                  </span>
-                </div>
+                <div className="text-foreground text-lg font-bold">{formattedTotal}</div>
               </div>
             </div>
           )}
@@ -207,12 +205,7 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
             {isMobile && (
               <div className="border-border/40 flex items-center justify-between border-b pb-2 sm:border-none sm:pb-0">
                 <div className="text-muted-foreground text-sm">{t('total')}</div>
-                <div className="text-foreground text-lg font-bold">
-                  {booking.totalAmount}
-                  <span className="text-muted-foreground ml-1 text-sm font-medium">
-                    {booking.currency}
-                  </span>
-                </div>
+                <div className="text-foreground text-lg font-bold">{formattedTotal}</div>
               </div>
             )}
 

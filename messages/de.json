@@ -71,7 +71,7 @@
     "cancellationButton": {
       "daysLeft": "({count, plural, one {# Tag verbleibend} other {# Tage verbleibend}})",
       "freeLabel": "Kostenlose Stornierung",
-      "paidLabel": "Stornieren ({amount} {currency})"
+      "paidLabel": "Stornieren ({amountWithCurrency})"
     },
     "cancellationModal": {
       "close": "Schließen",
@@ -81,8 +81,8 @@
         "fallbackMessage": "Buchung konnte nicht storniert werden. Bitte versuchen Sie es erneut oder kontaktieren Sie den Support."
       },
       "fee": {
-        "cost": "Kosten: {amount} {currency}",
-        "refund": "Erstattung: {amount} {currency}",
+        "cost": "Kosten: {amountWithCurrency}",
+        "refund": "Erstattung: {amountWithCurrency}",
         "title": "Es fällt eine Stornierungsgebühr an"
       },
       "free": {
@@ -92,7 +92,7 @@
       },
       "keepBooking": "Buchung behalten",
       "policy": {
-        "amount": "{amount} {currency}",
+        "amount": "{amountWithCurrency}",
         "checkIn": "Check-in",
         "free": "Kostenlos",
         "now": "Jetzt",
@@ -661,6 +661,9 @@
   },
   "settings": {
     "cancel": "Abbrechen",
+    "currency": "Währung",
+    "currencyPopular": "Beliebte Währungen",
+    "currencyOther": "Weitere Währungen",
     "email": "E-Mail",
     "firstName": "Vorname",
     "firstNameRequired": "Vorname ist erforderlich.",

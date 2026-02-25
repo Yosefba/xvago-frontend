@@ -71,7 +71,7 @@
     "cancellationButton": {
       "daysLeft": "({count, plural, one {# day left} other {# days left}})",
       "freeLabel": "Free Cancellation",
-      "paidLabel": "Cancel ({amount} {currency})"
+      "paidLabel": "Cancel ({amountWithCurrency})"
     },
     "cancellationModal": {
       "close": "Close",
@@ -81,8 +81,8 @@
         "fallbackMessage": "Failed to cancel booking. Please try again or contact support."
       },
       "fee": {
-        "cost": "Cost: {amount} {currency}",
-        "refund": "Refund: {amount} {currency}",
+        "cost": "Cost: {amountWithCurrency}",
+        "refund": "Refund: {amountWithCurrency}",
         "title": "Cancellation fee applies"
       },
       "free": {
@@ -92,7 +92,7 @@
       },
       "keepBooking": "Keep Booking",
       "policy": {
-        "amount": "{amount} {currency}",
+        "amount": "{amountWithCurrency}",
         "checkIn": "Check-in",
         "free": "Free",
         "now": "Now",
@@ -663,6 +663,8 @@
   "settings": {
     "cancel": "Cancel",
     "currency": "Currency",
+    "currencyPopular": "Popular currencies",
+    "currencyOther": "Other currencies",
     "email": "Email",
     "firstName": "First Name",
     "firstNameRequired": "First name is required.",

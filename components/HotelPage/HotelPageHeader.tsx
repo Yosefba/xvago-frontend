@@ -1,11 +1,12 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import { NotoEmoji } from '../ui/NotoEmoji'
+import { formatCurrencyParts } from '@/lib/currency/display'
 
 interface HotelCardProps {
   name: string
@@ -45,27 +46,14 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
   totalNights = 1,
 }) => {
   const t = useTranslations('hotel.header')
-  const getCurrencySymbol = (currencyCode: string) => {
-    const symbols: Record<string, string> = {
-      EUR: '€',
-      USD: '$',
-      GBP: '£',
-      JPY: '¥',
-      CHF: 'CHF',
-      CAD: 'CA$',
-      AUD: 'A$',
-    }
-    return symbols[currencyCode] || currencyCode
-  }
-
-  const formatPrice = (price: number, currencyCode: string) => {
-    const symbol = getCurrencySymbol(currencyCode)
-    const formattedNumber = price.toLocaleString('en-US', {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2,
-    })
-    return { symbol, formattedNumber }
-  }
+  const locale = useLocale()
+  const formattedPrice =
+    priceFrom !== null
+      ? formatCurrencyParts(priceFrom, currency, locale, {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 2,
+        })
+      : null
 
   return (
     <article
@@ -144,10 +132,10 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
             </span>
             <div className="-mt-1 flex items-baseline gap-1">
               <span className="text-foreground text-3xl font-bold">
-                {formatPrice(priceFrom, currency).symbol}
+                {formattedPrice?.currencyToken ?? currency}
               </span>
               <span className="text-foreground text-3xl font-bold">
-                {formatPrice(priceFrom, currency).formattedNumber}
+                {formattedPrice?.numberPart ?? priceFrom}
               </span>
             </div>
             <span className="text-muted-foreground text-xs font-medium">

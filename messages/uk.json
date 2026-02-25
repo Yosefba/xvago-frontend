@@ -71,7 +71,7 @@
     "cancellationButton": {
       "daysLeft": "({count, plural, one {залишився # день} few {залишилося # дні} many {залишилося # днів} other {залишилося # днів}})",
       "freeLabel": "Безкоштовне скасування",
-      "paidLabel": "Скасувати ({amount} {currency})"
+      "paidLabel": "Скасувати ({amountWithCurrency})"
     },
     "cancellationModal": {
       "close": "Закрити",
@@ -81,8 +81,8 @@
         "fallbackMessage": "Не вдалося скасувати бронювання. Спробуйте ще раз або зверніться до підтримки."
       },
       "fee": {
-        "cost": "Вартість: {amount} {currency}",
-        "refund": "Повернення: {amount} {currency}",
+        "cost": "Вартість: {amountWithCurrency}",
+        "refund": "Повернення: {amountWithCurrency}",
         "title": "Застосовується плата за скасування"
       },
       "free": {
@@ -92,7 +92,7 @@
       },
       "keepBooking": "Зберегти бронювання",
       "policy": {
-        "amount": "{amount} {currency}",
+        "amount": "{amountWithCurrency}",
         "checkIn": "Заїзд",
         "free": "Безкоштовно",
         "now": "Зараз",
@@ -663,6 +663,8 @@
   "settings": {
     "cancel": "Скасувати",
     "currency": "Валюта",
+    "currencyPopular": "Популярні валюти",
+    "currencyOther": "Інші валюти",
     "email": "Електронна пошта",
     "firstName": "Ім'я",
     "firstNameRequired": "Ім'я обов'язкове.",
