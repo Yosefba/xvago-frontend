@@ -179,7 +179,8 @@
   },
   "chat": {
     "messageList": {
-      "copy": "نسخ"
+      "copy": "نسخ",
+      "scrollToBottom": "التمرير إلى الأسفل"
     },
     "welcome": {
       "domesticTitle": "استكشف {country}",

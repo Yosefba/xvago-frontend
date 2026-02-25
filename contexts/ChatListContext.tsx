@@ -70,7 +70,7 @@ export const ChatListProvider: React.FC<{ children: ReactNode; defer?: boolean }
 
   const selectChat = useCallback(
     (chat: Chat) => {
-      router.push(`/chats/${chat.id}`)
+      router.push(`/chats/${chat.id}`, { scroll: false })
     },
     [router]
   )
@@ -78,7 +78,7 @@ export const ChatListProvider: React.FC<{ children: ReactNode; defer?: boolean }
   const createAndSelectNewChat = useCallback(async (): Promise<string> => {
     const newChat = await chatApi.createChat()
     setChats(prev => [...prev, newChat])
-    router.push(`/chats/${newChat.id}`)
+    router.push(`/chats/${newChat.id}`, { scroll: false })
     return newChat.id
   }, [router])
 
@@ -147,7 +147,7 @@ export const ChatListProvider: React.FC<{ children: ReactNode; defer?: boolean }
   }, [authLoading, defer, userId])
 
   const deselectChat = useCallback(() => {
-    router.push('/')
+    router.push('/', { scroll: false })
   }, [router])
 
   const pinChat = useCallback(async (chatId: string, isPinned: boolean) => {

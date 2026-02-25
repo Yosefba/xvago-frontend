@@ -4,6 +4,7 @@ import { memo } from 'react'
 import dynamic from 'next/dynamic'
 import { AnimatePresence } from 'framer-motion'
 import { useChatThread } from '../../contexts/ChatThreadContext'
+import { useChatList } from '../../contexts/ChatListContext'
 import MessageList from '../ChatInterface/MessageList'
 import { useChatHistory } from '../../hooks/useChatHistory'
 import type { PopularDestinationsResponse } from '@/lib/api/destinations'
@@ -21,6 +22,7 @@ interface ChatViewProps {
 
 export const ChatView = memo(({ initialPopularDestinations }: ChatViewProps) => {
   const { messages } = useChatThread()
+  const { chatId } = useChatList()
 
   const { loadingHistory, historyError, retry } = useChatHistory()
 
@@ -33,7 +35,7 @@ export const ChatView = memo(({ initialPopularDestinations }: ChatViewProps) => 
           <WelcomeMessage key="welcome" initialPopularDestinations={initialPopularDestinations} />
         ) : (
           <div key="messages" className="flex flex-1 flex-col">
-            <MessageList messages={messages} loading={loadingHistory} />
+            <MessageList messages={messages} loading={loadingHistory} chatId={chatId} />
             {historyError ? (
               <div className="mt-3 flex flex-col items-center gap-2 text-center">
                 <div className="text-destructive text-sm">{historyError}</div>

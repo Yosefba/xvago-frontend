@@ -179,7 +179,8 @@
   },
   "chat": {
     "messageList": {
-      "copy": "Copier"
+      "copy": "Copier",
+      "scrollToBottom": "Faire défiler vers le bas"
     },
     "welcome": {
       "domesticTitle": "Explorer : {country}",

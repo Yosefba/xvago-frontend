@@ -179,7 +179,8 @@
   },
   "chat": {
     "messageList": {
-      "copy": "Копіювати"
+      "copy": "Копіювати",
+      "scrollToBottom": "Прокрутити вниз"
     },
     "welcome": {
       "domesticTitle": "Досліджуйте {country}",

@@ -179,7 +179,8 @@
   },
   "chat": {
     "messageList": {
-      "copy": "העתק"
+      "copy": "העתק",
+      "scrollToBottom": "גלול לתחתית"
     },
     "welcome": {
       "domesticTitle": "גלו את {country}",

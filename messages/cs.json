@@ -179,7 +179,8 @@
   },
   "chat": {
     "messageList": {
-      "copy": "Kopírovat"
+      "copy": "Kopírovat",
+      "scrollToBottom": "Posunout dolů"
     },
     "welcome": {
       "domesticTitle": "Prozkoumejte {country}",
