@@ -11,6 +11,7 @@ import {
 import { parseSearchParams, parseDestinationSearchParams } from '@/lib/search/params'
 import { getDestinationSearchPage } from '@/lib/api/destinations'
 import type { AvailableFilters, SearchResultDto } from '@/lib/api/hotels'
+import { useAdoptCurrencyResolution } from '@/lib/hooks/use-adopt-currency-resolution'
 import { useCurrencyStore } from '@/lib/stores/currency-store'
 
 type UseInfiniteHotelSearchArgs = {
@@ -34,7 +35,7 @@ export function useInfiniteHotelSearch({
 }: UseInfiniteHotelSearchArgs) {
   const locale = useLocale()
   const searchParams = useSearchParams()
-  const searchRefreshToken = useCurrencyStore(state => state.searchRefreshToken)
+  const currencyRevision = useCurrencyStore(state => state.currencyRevision)
   const criteria = useMemo(
     () => parseSearchParams(searchParams, regionId, regionName),
     [regionId, regionName, searchParams]
@@ -44,12 +45,12 @@ export function useInfiniteHotelSearch({
   // do not keep reusing stale server-provided initialData.
   const [hydrationSnapshot] = useState(() => ({
     criteriaSignature,
-    searchRefreshToken,
+    currencyRevision,
   }))
   const shouldUseInitialData = Boolean(
     initialData &&
       hydrationSnapshot.criteriaSignature === criteriaSignature &&
-      hydrationSnapshot.searchRefreshToken === searchRefreshToken
+      hydrationSnapshot.currencyRevision === currencyRevision
   )
 
   // Separate base search params (dates, guests, region) from filters
@@ -61,7 +62,7 @@ export function useInfiniteHotelSearch({
       checkIn: criteria.checkIn,
       checkOut: criteria.checkOut,
       guests: criteria.guests,
-      searchRefreshToken,
+      currencyRevision,
     }),
     [
       criteria.regionId,
@@ -69,7 +70,7 @@ export function useInfiniteHotelSearch({
       criteria.checkIn,
       criteria.checkOut,
       criteria.guests,
-      searchRefreshToken,
+      currencyRevision,
     ]
   )
 
@@ -94,7 +95,7 @@ export function useInfiniteHotelSearch({
     searchIdContextRef.current = baseSearchSignature
   }, [baseSearchSignature, initialData?.searchId, shouldUseInitialData])
 
-  return useInfiniteQuery({
+  const query = useInfiniteQuery({
     // Key includes base search params + filters separately
     // When only filters change, we refetch with same searchId (fast)
     // When dates/guests/region change, we get a new searchId (necessary)
@@ -143,6 +144,14 @@ export function useInfiniteHotelSearch({
     },
     staleTime: 5 * 60 * 1000,
   })
+
+  const firstPage = query.data?.pages?.[0]
+  useAdoptCurrencyResolution({
+    effectiveCurrency: firstPage?.effectiveCurrency,
+    currencySource: firstPage?.currencySource,
+  })
+
+  return query
 }
 
 type UseInfiniteDestinationSearchArgs = {
@@ -158,7 +167,7 @@ export function useInfiniteDestinationSearch({
 }: UseInfiniteDestinationSearchArgs) {
   const locale = useLocale()
   const searchParams = useSearchParams()
-  const searchRefreshToken = useCurrencyStore(state => state.searchRefreshToken)
+  const currencyRevision = useCurrencyStore(state => state.currencyRevision)
   const criteria = useMemo(
     () => parseDestinationSearchParams(searchParams, destinationId, destinationName),
     [destinationId, destinationName, searchParams]
@@ -168,12 +177,12 @@ export function useInfiniteDestinationSearch({
   // do not keep reusing stale server-provided initialData.
   const [hydrationSnapshot] = useState(() => ({
     criteriaSignature,
-    searchRefreshToken,
+    currencyRevision,
   }))
   const shouldUseInitialData = Boolean(
     initialData &&
       hydrationSnapshot.criteriaSignature === criteriaSignature &&
-      hydrationSnapshot.searchRefreshToken === searchRefreshToken
+      hydrationSnapshot.currencyRevision === currencyRevision
   )
 
   // Separate base search params (dates, guests, destination) from filters
@@ -184,7 +193,7 @@ export function useInfiniteDestinationSearch({
       checkIn: criteria.checkIn,
       checkOut: criteria.checkOut,
       guests: criteria.guests,
-      searchRefreshToken,
+      currencyRevision,
     }),
     [
       criteria.destinationId,
@@ -192,7 +201,7 @@ export function useInfiniteDestinationSearch({
       criteria.checkIn,
       criteria.checkOut,
       criteria.guests,
-      searchRefreshToken,
+      currencyRevision,
     ]
   )
 
@@ -217,7 +226,7 @@ export function useInfiniteDestinationSearch({
     searchIdContextRef.current = baseSearchSignature
   }, [baseSearchSignature, initialData?.searchId, shouldUseInitialData])
 
-  return useInfiniteQuery({
+  const query = useInfiniteQuery({
     queryKey: ['destination-search', baseSearchKey, criteria.filters],
     initialPageParam: { page: 1, searchId: shouldUseInitialData ? initialData?.searchId : undefined },
     initialData: shouldUseInitialData ? buildInitialInfiniteData(initialData) : undefined,
@@ -262,6 +271,14 @@ export function useInfiniteDestinationSearch({
     },
     staleTime: 5 * 60 * 1000,
   })
+
+  const firstPage = query.data?.pages?.[0]
+  useAdoptCurrencyResolution({
+    effectiveCurrency: firstPage?.effectiveCurrency,
+    currencySource: firstPage?.currencySource,
+  })
+
+  return query
 }
 
 export function useAvailableFilters(searchId?: string) {

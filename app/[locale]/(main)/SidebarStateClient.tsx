@@ -17,9 +17,11 @@ import { ChatListProvider } from '@/contexts/ChatListContext'
 import { ChatThreadProvider } from '@/contexts/ChatThreadContext'
 import { loadUserSettingsDialog } from '@/components/Profile/userSettingsDialogLoader'
 import { useUserSettingsDialogStore } from '@/stores/userSettingsDialogStore'
+import type { CurrencySnapshot } from '@/lib/currency/model'
 
 interface SidebarStateClientProps {
   children: React.ReactNode
+  currencySnapshot: CurrencySnapshot
 }
 
 const UserSettingsDialog = dynamic(
@@ -71,9 +73,9 @@ function MainLayoutScope({ children }: { children: React.ReactNode }) {
  * Uses SidebarProvider with built-in grid animations
  * Renders desktop sidebar and mobile drawer separately
  */
-export default function SidebarStateClient({ children }: SidebarStateClientProps) {
+export default function SidebarStateClient({ children, currencySnapshot }: SidebarStateClientProps) {
   return (
-    <CoreProviders>
+    <CoreProviders currencySnapshot={currencySnapshot}>
       <MainLayoutScope>
         <SidebarProvider>
           {/* Desktop Sidebar - hidden on mobile via shadcn internals */}

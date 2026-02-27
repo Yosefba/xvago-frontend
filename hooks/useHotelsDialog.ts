@@ -8,11 +8,11 @@ import type { SearchResultDto, HotelDto, AvailableFilters, HotelFilters } from '
 import { useFilters } from './useFilters'
 import { SearchResultChatDto } from '@/types/searchResultDto'
 import { getFilterKeys } from '@/lib/search/params'
+import { useAdoptCurrencyResolution } from '@/lib/hooks/use-adopt-currency-resolution'
 import { useCurrencyStore } from '@/lib/stores/currency-store'
 
 interface UseHotelsDialogParams {
   chatId: string | undefined
-  messageId: string | undefined
   id: string
   metadata: SearchResultChatDto['metadata']
   initialData: SearchResultDto
@@ -35,7 +35,6 @@ type ViewState = 'list' | 'detail' | 'payment'
  */
 export function useHotelsDialog({
   chatId,
-  messageId,
   id,
   metadata,
   initialData,
@@ -43,8 +42,7 @@ export function useHotelsDialog({
   const pathname = usePathname()
   const router = useRouter()
   const searchParams = useSearchParams()
-  const searchRefreshToken = useCurrencyStore(state => state.searchRefreshToken)
-  const setCurrencyFromBackend = useCurrencyStore(state => state.setCurrencyFromBackend)
+  const currencyRevision = useCurrencyStore(state => state.currencyRevision)
 
   // Read state from URL search params
   const dialogType = searchParams.get('dialog')
@@ -76,6 +74,13 @@ export function useHotelsDialog({
   const [loading, setLoading] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
   const [initialLoadComplete, setInitialLoadComplete] = useState(!!initialData?.hotels?.length)
+  const [effectiveCurrency, setEffectiveCurrency] = useState(initialData?.effectiveCurrency)
+  const [effectiveCurrencySource, setEffectiveCurrencySource] = useState(initialData?.currencySource)
+
+  useAdoptCurrencyResolution({
+    effectiveCurrency,
+    currencySource: effectiveCurrencySource,
+  })
 
   // Initialize filters from metadata.appliedFilters
   const initialFilters = useMemo(() => {
@@ -124,11 +129,21 @@ export function useHotelsDialog({
   // Track the previous filters to detect actual changes (not just initialization)
   const prevFiltersRef = useRef<HotelFilters>({})
 
+  const syncCurrencyResolution = useCallback(
+    (result?: Pick<SearchResultDto, 'effectiveCurrency' | 'currencySource'>) => {
+      if (!result?.effectiveCurrency) {
+        return
+      }
+
+      setEffectiveCurrency(result.effectiveCurrency)
+      setEffectiveCurrencySource(result.currencySource)
+    },
+    []
+  )
+
   // Sync with initialData when it changes (e.g., different message selected)
   useEffect(() => {
-    if (initialData?.effectiveCurrency) {
-      setCurrencyFromBackend(initialData.effectiveCurrency, initialData.currencySource)
-    }
+    syncCurrencyResolution(initialData)
 
     if (initialData && initialData.hotels?.length > 0) {
       setAllHotels(initialData.hotels)
@@ -138,7 +153,7 @@ export function useHotelsDialog({
       // Reset filter tracking when loading new data
       prevFiltersRef.current = {}
     }
-  }, [initialData, setCurrencyFromBackend])
+  }, [initialData, syncCurrencyResolution])
 
   // Reset filter tracking when dialog opens/closes
   useEffect(() => {
@@ -160,7 +175,7 @@ export function useHotelsDialog({
     setSearchId('')
     setInitialLoadComplete(false)
     prevFiltersRef.current = {}
-  }, [searchRefreshToken, open])
+  }, [currencyRevision, open])
 
   // Fetch hotels only once when we first open the dialog and don't have data
   useEffect(() => {
@@ -189,9 +204,7 @@ export function useHotelsDialog({
           setPagination(result.pagination)
           setSearchId(result.searchId)
           setInitialLoadComplete(true)
-          if (result.effectiveCurrency) {
-            setCurrencyFromBackend(result.effectiveCurrency, result.currencySource)
-          }
+          syncCurrencyResolution(result)
           // Update prevFiltersRef to avoid redundant fetch in filter effect
           prevFiltersRef.current = filters
         }
@@ -209,7 +222,7 @@ export function useHotelsDialog({
     return () => {
       controller.abort()
     }
-  }, [open, initialLoadComplete, metadata, filters, setCurrencyFromBackend])
+  }, [open, initialLoadComplete, metadata, filters, syncCurrencyResolution])
 
   // Fetch available filters when searchId is available
   useEffect(() => {
@@ -285,9 +298,7 @@ export function useHotelsDialog({
         if (controller.signal.aborted) return
         setAllHotels(result.hotels)
         setPagination(result.pagination)
-        if (result.effectiveCurrency) {
-          setCurrencyFromBackend(result.effectiveCurrency, result.currencySource)
-        }
+        syncCurrencyResolution(result)
 
         // Update previous filters
         prevFiltersRef.current = filters
@@ -314,7 +325,7 @@ export function useHotelsDialog({
       }
       setApplyingFilters(false)
     }
-  }, [filters, searchId, open, setCurrencyFromBackend])
+  }, [filters, searchId, open, syncCurrencyResolution])
 
   // Load more hotels for infinite scroll
   const loadMoreHotels = useCallback(async () => {
@@ -329,12 +340,13 @@ export function useHotelsDialog({
 
       setAllHotels(prev => [...prev, ...result.hotels])
       setPagination(result.pagination)
+      syncCurrencyResolution(result)
     } catch (error) {
       console.error('Failed to load more hotels:', error)
     } finally {
       setLoadingMore(false)
     }
-  }, [searchId, pagination, loadingMore, filters])
+  }, [searchId, pagination, loadingMore, filters, syncCurrencyResolution])
 
   // Helper to create URL with search params
   const createUrlWithParams = useCallback(

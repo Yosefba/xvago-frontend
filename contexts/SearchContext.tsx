@@ -24,7 +24,6 @@ import {
 import { parseHotelSlug } from '@/lib/search/hotel-slug'
 import { buildDestinationSlug } from '@/lib/search/destination-slug'
 import type { SupportedCurrency } from '@/lib/currency/constants'
-import { useCurrencyStore } from '@/lib/stores/currency-store'
 import { useSelectedCurrency } from '@/lib/hooks/use-selected-currency'
 
 // Search widget tab: 0=destination, 1=dates, 2=guests, null=closed
@@ -39,7 +38,6 @@ interface SearchContextProps {
   selectedDestination: SearchOption | null
   setSelectedDestination: (destination: SearchOption | null) => void
   selectedCurrency: SupportedCurrency
-  setSelectedCurrency: (currency: string) => void
   // Widget UI state (shared between desktop/mobile)
   searchWidgetTab: SearchWidgetTab
   setSearchWidgetTab: (tab: SearchWidgetTab) => void
@@ -128,11 +126,9 @@ export const useSearch = (): SearchContextProps => {
   const searchParams = useSearchParams()
   const [isNavigationPending, startTransition] = useTransition()
   const selectedCurrency = useSelectedCurrency()
-  const setSelectedCurrency = useCurrencyStore(state => state.setSelectedCurrency)
 
   useSyncFromUrl()
 
-  const locale = (params?.locale as string) || 'en'
   const countryName = params?.countryName as string | undefined
   const regionName = params?.regionName as string | undefined
   const regionId = params?.regionId as string | undefined
@@ -283,7 +279,6 @@ export const useSearch = (): SearchContextProps => {
     selectedDestination,
     setSelectedDestination,
     selectedCurrency,
-    setSelectedCurrency,
     // Widget UI state
     searchWidgetTab,
     setSearchWidgetTab,

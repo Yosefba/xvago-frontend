@@ -1,65 +1,56 @@
 'use client'
 
 import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
 import {
   DEFAULT_CURRENCY,
-  normalizeCurrency,
-  normalizeCurrencySource,
   type CurrencySource,
-  type SupportedCurrency,
 } from '@/lib/currency/constants'
+import {
+  applyBackendResolution,
+  applyBootstrapSnapshot,
+  applyUserConfirmedChange,
+} from '@/lib/currency/reducer'
+import type { CurrencySnapshot, CurrencyState } from '@/lib/currency/model'
 
-interface CurrencyState {
-  selectedCurrency: SupportedCurrency
-  currencySource: CurrencySource
-  searchRefreshToken: number
-  setSelectedCurrency: (currency: string) => void
-  setCurrencyFromBackend: (currency: string, source?: CurrencySource) => void
+interface CurrencyStore extends CurrencyState {
+  bootstrapFromSnapshot: (snapshot: CurrencySnapshot) => void
+  adoptBackendResolution: (currency: string | null | undefined, source?: CurrencySource) => void
+  confirmUserChange: (currency: string | null | undefined, source?: CurrencySource) => void
 }
 
-export const useCurrencyStore = create<CurrencyState>()(
-  persist(
-    set => ({
-      selectedCurrency: DEFAULT_CURRENCY,
-      currencySource: 'default',
-      searchRefreshToken: 0,
-      setSelectedCurrency: (currency: string) =>
-        set(state => {
-          const nextCurrency = normalizeCurrency(currency)
-          const didChange = nextCurrency !== state.selectedCurrency
-          if (!didChange && state.currencySource === 'manual') return state
+const INITIAL_CURRENCY_STATE: CurrencyState = {
+  selectedCurrency: DEFAULT_CURRENCY,
+  currencySource: 'default',
+  currencyRevision: 0,
+}
 
-          return {
-            selectedCurrency: nextCurrency,
-            currencySource: 'manual',
-            searchRefreshToken: didChange ? state.searchRefreshToken + 1 : state.searchRefreshToken,
-          }
-        }),
-      setCurrencyFromBackend: (currency: string, source: CurrencySource = 'default') =>
-        set(state => {
-          const normalizedSource = normalizeCurrencySource(source)
-          const nextCurrency = normalizeCurrency(currency)
-          const didChange = nextCurrency !== state.selectedCurrency
-          const shouldRefresh = normalizedSource === 'manual' && didChange
-          if (!didChange && state.currencySource === normalizedSource) return state
+function mergeCurrencyState(state: CurrencyStore, nextState: CurrencyState): CurrencyStore {
+  if (
+    nextState.selectedCurrency === state.selectedCurrency &&
+    nextState.currencySource === state.currencySource &&
+    nextState.currencyRevision === state.currencyRevision
+  ) {
+    return state
+  }
 
-          return {
-            selectedCurrency: nextCurrency,
-            currencySource: normalizedSource,
-            searchRefreshToken: shouldRefresh
-              ? state.searchRefreshToken + 1
-              : state.searchRefreshToken,
-          }
-        }),
-    }),
-    {
-      name: 'xvago-selected-currency',
-      storage: createJSONStorage(() => localStorage),
-      partialize: state => ({
-        selectedCurrency: state.selectedCurrency,
-        currencySource: state.currencySource,
-      }),
-    }
-  )
-)
+  return {
+    ...state,
+    selectedCurrency: nextState.selectedCurrency,
+    currencySource: nextState.currencySource,
+    currencyRevision: nextState.currencyRevision,
+  }
+}
+
+export const useCurrencyStore = create<CurrencyStore>()(set => ({
+  ...INITIAL_CURRENCY_STATE,
+  bootstrapFromSnapshot: snapshot =>
+    set(state => mergeCurrencyState(state, applyBootstrapSnapshot(state, snapshot))),
+  adoptBackendResolution: (currency, source = 'default') =>
+    set(state =>
+      mergeCurrencyState(state, applyBackendResolution(state, { currency, source }))
+    ),
+  confirmUserChange: (currency, source = 'manual') =>
+    set(state =>
+      mergeCurrencyState(state, applyUserConfirmedChange(state, { currency, source }))
+    ),
+}))

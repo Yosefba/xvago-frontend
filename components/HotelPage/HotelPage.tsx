@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useRef } from 'react'
+import React, { useRef } from 'react'
 import dynamic from 'next/dynamic'
 import { useRouter } from '@/i18n/routing'
 import type { HotelPageDto } from '@/lib/api/hotels'
@@ -22,7 +22,6 @@ import PopularAmenitiesCard from './PopularAmenitiesCard'
 import HotelPointsOfInterestPanel from './HotelPointsOfInterestPanel'
 import { HotelPageSkeleton } from './HotelPageSkeleton'
 import { useSelectedCurrency } from '@/lib/hooks/use-selected-currency'
-import { useCurrencyStore } from '@/lib/stores/currency-store'
 
 const HotelMapPreview = dynamic(() => import('./HotelMapPreview'), {
   loading: () => <MapPreviewSkeleton variant="panoramic" />,
@@ -58,8 +57,6 @@ export default function HotelPage({
   const router = useRouter()
   const hid = typeof hotelId === 'string' ? Number(hotelId) : hotelId
   const selectedCurrency = useSelectedCurrency()
-  const searchRefreshToken = useCurrencyStore(state => state.searchRefreshToken)
-  const setCurrencyFromBackend = useCurrencyStore(state => state.setCurrencyFromBackend)
 
   const containerRef = useRef<HTMLDivElement>(null)
   const roomsRef = useRef<HTMLDivElement>(null)
@@ -89,16 +86,9 @@ export default function HotelPage({
     checkOut: checkOut ?? '',
     guests,
     searchId,
-    refreshKey: searchRefreshToken,
     initialData: initialRooms ?? undefined,
     enabled: Boolean(checkIn) && Boolean(checkOut) && !initialRooms,
   })
-
-  useEffect(() => {
-    if (roomsData?.effectiveCurrency) {
-      setCurrencyFromBackend(roomsData.effectiveCurrency, roomsData.currencySource)
-    }
-  }, [roomsData?.effectiveCurrency, roomsData?.currencySource, setCurrencyFromBackend])
 
   const scrollToRooms = () => {
     if (roomsRef.current) {

@@ -109,7 +109,6 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
     applyingFilters,
   } = useHotelsDialog({
     chatId,
-    messageId: id,
     id,
     metadata,
     initialData: data,
