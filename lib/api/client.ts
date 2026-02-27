@@ -39,6 +39,25 @@ const defaults = {
   },
 }
 
+function hasHeader(headers: Record<string, string>, headerName: string): boolean {
+  const normalizedHeaderName = headerName.toLowerCase()
+  return Object.keys(headers).some(key => key.toLowerCase() === normalizedHeaderName)
+}
+
+async function getServerRequestCookieHeader(): Promise<string | null> {
+  if (typeof window !== 'undefined') {
+    return null
+  }
+
+  try {
+    const { headers } = await import('next/headers')
+    const requestHeaders = await headers()
+    return requestHeaders.get('cookie')
+  } catch {
+    return null
+  }
+}
+
 const buildUrl = (path: string, params?: RequestConfig['params']) => {
   const base = defaults.baseURL.replace(/\/+$/, '')
   const normalizedPath = path.startsWith('/') ? path : `/${path}`
@@ -63,6 +82,15 @@ async function request<T = unknown>(
   const headers: Record<string, string> = {
     ...defaults.headers.common,
     ...(config?.headers ?? {}),
+  }
+
+  // When executing on the server (SSR/RSC), forward incoming browser cookies to the API.
+  // This keeps backend cookie-based currency resolution consistent with client-side requests.
+  if (!hasHeader(headers, 'cookie')) {
+    const serverCookieHeader = await getServerRequestCookieHeader()
+    if (serverCookieHeader) {
+      headers.cookie = serverCookieHeader
+    }
   }
 
   const init: RequestInit = {
