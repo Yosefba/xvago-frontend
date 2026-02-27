@@ -140,7 +140,7 @@ const MessageList = React.memo(
                     }}
                   >
                     <div
-                      className={`text-foreground rounded-2xl px-4 py-2.5 break-words whitespace-pre-wrap [overflow-wrap:anywhere] ${msg.role === 'user' ? 'bg-primary/8 dark:bg-primary/20 border-primary/18 dark:border-primary/30 border shadow-[0_1px_2px_rgb(0_0_0_/_.06)] backdrop-blur-[1px]' : 'bg-transparent'}`}
+                      className={`text-foreground rounded-2xl px-4 py-2.5 break-words whitespace-pre-wrap [overflow-wrap:anywhere] ${msg.role === 'user' ? 'bg-accent border-border/70 border shadow-[0_1px_2px_rgb(0_0_0_/_.06)] backdrop-blur-[1px]' : 'bg-transparent'}`}
                     >
                       {/* Show status indicator for streaming assistant messages */}
                       <AnimatePresence mode="wait">

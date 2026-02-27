@@ -6,6 +6,7 @@ import { AnimatePresence } from 'framer-motion'
 import { useChatThread } from '../../contexts/ChatThreadContext'
 import { useChatList } from '../../contexts/ChatListContext'
 import MessageList from '../ChatInterface/MessageList'
+import { HotelsDialogHost } from '../DialogButton/HotelsDialogHost'
 import { useChatHistory } from '../../hooks/useChatHistory'
 import type { PopularDestinationsResponse } from '@/lib/api/destinations'
 import { Button } from '../ui/button'
@@ -47,6 +48,7 @@ export const ChatView = memo(({ initialPopularDestinations }: ChatViewProps) => 
           </div>
         )}
       </AnimatePresence>
+      <HotelsDialogHost />
     </div>
   )
 })
