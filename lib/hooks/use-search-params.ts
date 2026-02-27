@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { ParsedSearchCriteria, getFilterKeys, parseSearchParams } from '@/lib/search/params'
 import { HotelFilters } from '@/lib/api/hotels'
@@ -22,6 +22,11 @@ export function useFiltersFromUrl() {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const filterKeys = useMemo(() => getFilterKeys(), [])
+  const searchParamsRef = useRef(searchParams)
+
+  useEffect(() => {
+    searchParamsRef.current = searchParams
+  }, [searchParams])
 
   const filters = useMemo(() => {
     const current = Object.fromEntries(searchParams?.entries() ?? [])
@@ -39,7 +44,7 @@ export function useFiltersFromUrl() {
 
   const updateFilter = useCallback(
     <K extends keyof HotelFilters>(key: K, value: HotelFilters[K]) => {
-      const next = new URLSearchParams(searchParams ?? undefined)
+      const next = new URLSearchParams(searchParamsRef.current ?? undefined)
 
       if (value === undefined || value === null || value === '') {
         next.delete(key as string)
@@ -49,14 +54,14 @@ export function useFiltersFromUrl() {
 
       router.replace(buildUrl(pathname, next), { scroll: false })
     },
-    [pathname, router, searchParams]
+    [pathname, router]
   )
 
   const clearFilters = useCallback(() => {
-    const next = new URLSearchParams(searchParams ?? undefined)
+    const next = new URLSearchParams(searchParamsRef.current ?? undefined)
     filterKeys.forEach(key => next.delete(key))
     router.replace(buildUrl(pathname, next), { scroll: false })
-  }, [filterKeys, pathname, router, searchParams])
+  }, [filterKeys, pathname, router])
 
   const hasFilters = useMemo(() => Object.keys(filters).length > 0, [filters])
 

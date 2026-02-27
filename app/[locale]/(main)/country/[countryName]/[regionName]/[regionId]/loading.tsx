@@ -6,57 +6,74 @@ import { Skeleton } from '@/components/ui/skeleton'
  */
 export default function RegionSearchLoading() {
   return (
-    <div className="flex h-full flex-col overflow-hidden">
-      <div className="relative flex flex-1 flex-col overflow-hidden">
-        <div className="flex-1 overflow-y-auto p-4">
-          {/* Filter bar skeleton */}
-          <div className="mb-4 flex items-center gap-2">
-            <Skeleton className="h-10 w-32" />
-            <Skeleton className="h-10 w-24" />
-            <Skeleton className="h-10 flex-1" />
+    <div className="bg-background relative w-full md:grid md:grid-cols-[auto_1fr]">
+      {/* Desktop Filter Sidebar Skeleton */}
+      <aside className="hidden h-[calc(100vh-var(--header-height))] w-[280px] min-w-[280px] border-r p-6 md:block">
+        <div className="mb-6 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-5 w-5 rounded-full" />
+            <Skeleton className="h-6 w-24" />
           </div>
+          <Skeleton className="h-8 w-16" />
+        </div>
 
-          {/* Hotel cards skeleton */}
-          <div className="space-y-4">
-            {Array.from({ length: 6 }).map((_, index) => (
-              <div
-                key={index}
-                className="bg-card border-border flex gap-4 rounded-lg border p-4 shadow-sm"
-              >
-                {/* Hotel image skeleton */}
-                <Skeleton className="h-32 w-48 shrink-0 rounded-md" />
+        <div className="space-y-6">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <div key={index}>
+              <Skeleton className="mb-3 h-6 w-2/5" />
+              <Skeleton className="mb-2 h-5" />
+              <Skeleton className="mb-2 h-5" />
+              <Skeleton className="h-5" />
+            </div>
+          ))}
+        </div>
+      </aside>
 
-                {/* Hotel details skeleton */}
-                <div className="flex flex-1 flex-col gap-2">
-                  {/* Hotel name */}
-                  <Skeleton className="h-6 w-3/4" />
+      <div className="flex-1 overflow-y-auto p-4">
+        {/* Mobile filter bar skeleton */}
+        <div className="mb-4 flex items-center gap-2 md:hidden">
+          <Skeleton className="h-10 w-32" />
+          <Skeleton className="h-10 w-24" />
+          <Skeleton className="h-10 flex-1" />
+        </div>
 
-                  {/* Location */}
-                  <Skeleton className="h-4 w-1/2" />
+        {/* Hotel cards skeleton */}
+        <div className="space-y-4">
+          {Array.from({ length: 6 }).map((_, index) => (
+            <div key={index} className="bg-card border-border flex gap-4 rounded-lg border p-4 shadow-sm">
+              {/* Hotel image skeleton */}
+              <Skeleton className="h-32 w-48 shrink-0 rounded-md" />
 
-                  {/* Rating */}
-                  <div className="flex items-center gap-2">
-                    <Skeleton className="h-5 w-12" />
-                    <Skeleton className="h-4 w-24" />
-                  </div>
+              {/* Hotel details skeleton */}
+              <div className="flex flex-1 flex-col gap-2">
+                {/* Hotel name */}
+                <Skeleton className="h-6 w-3/4" />
 
-                  {/* Amenities */}
-                  <div className="flex gap-2">
-                    <Skeleton className="h-6 w-16" />
-                    <Skeleton className="h-6 w-20" />
-                    <Skeleton className="h-6 w-14" />
-                  </div>
+                {/* Location */}
+                <Skeleton className="h-4 w-1/2" />
+
+                {/* Rating */}
+                <div className="flex items-center gap-2">
+                  <Skeleton className="h-5 w-12" />
+                  <Skeleton className="h-4 w-24" />
                 </div>
 
-                {/* Price skeleton */}
-                <div className="flex flex-col items-end justify-between">
-                  <Skeleton className="h-4 w-20" />
-                  <Skeleton className="h-8 w-24" />
-                  <Skeleton className="h-10 w-28" />
+                {/* Amenities */}
+                <div className="flex gap-2">
+                  <Skeleton className="h-6 w-16" />
+                  <Skeleton className="h-6 w-20" />
+                  <Skeleton className="h-6 w-14" />
                 </div>
               </div>
-            ))}
-          </div>
+
+              {/* Price skeleton */}
+              <div className="flex flex-col items-end justify-between">
+                <Skeleton className="h-4 w-20" />
+                <Skeleton className="h-8 w-24" />
+                <Skeleton className="h-10 w-28" />
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </div>

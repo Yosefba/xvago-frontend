@@ -21,7 +21,6 @@ interface FilterSidebarProps {
   filters: HotelFilters
   availableFilters: AvailableFilters | null
   loadingFilters: boolean
-  applyingFilters: boolean
   activeFilterCount: number
   hasFilters: boolean
   onFilterChange: <K extends keyof HotelFilters>(key: K, value: HotelFilters[K]) => void

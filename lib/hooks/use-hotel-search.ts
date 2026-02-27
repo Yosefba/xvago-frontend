@@ -142,6 +142,7 @@ export function useInfiniteHotelSearch({
         ? { page: lastPage.pagination.page + 1, searchId: lastPage.searchId }
         : undefined
     },
+    placeholderData: keepPreviousData,
     staleTime: 5 * 60 * 1000,
   })
 
@@ -269,6 +270,7 @@ export function useInfiniteDestinationSearch({
         ? { page: lastPage.pagination.page + 1, searchId: lastPage.searchId }
         : undefined
     },
+    placeholderData: keepPreviousData,
     staleTime: 5 * 60 * 1000,
   })
 

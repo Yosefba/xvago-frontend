@@ -89,7 +89,6 @@ export const HotelList = memo(function HotelList({
         filters={filters}
         availableFilters={availableFilters}
         loadingFilters={loadingFilters}
-        applyingFilters={applyingFilters}
         activeFilterCount={activeFilterCount}
         hasFilters={hasFilters}
         onFilterChange={onFilterChange}

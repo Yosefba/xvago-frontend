@@ -38,6 +38,7 @@ export default function SearchClient({ regionId, regionName, initialData }: Sear
 
   const applyingFilters = isFetching && !isPending && !isFetchingNextPage
   const isLoading = isPending
+  const showFilterSkeleton = loadingFilters || (!searchId && isLoading)
 
   return (
     <HotelList
@@ -50,7 +51,7 @@ export default function SearchClient({ regionId, regionName, initialData }: Sear
       scrollKey={`region-${regionId}`}
       filters={filters}
       availableFilters={availableFilters ?? null}
-      loadingFilters={loadingFilters}
+      loadingFilters={showFilterSkeleton}
       applyingFilters={applyingFilters}
       activeFilterCount={activeFilterCount}
       hasFilters={hasFilters}
