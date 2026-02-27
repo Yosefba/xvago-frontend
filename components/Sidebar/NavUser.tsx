@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar'
+import { prefetchUserSettingsDialog } from '@/components/Profile/userSettingsDialogActions'
 
 interface NavUserProps {
   user: { firstName?: string; email?: string } | null
@@ -70,6 +71,12 @@ interface UserMenuButtonProps {
 function UserMenuButton({ user, isCollapsed, onOpenSettings, onLogout }: UserMenuButtonProps) {
   const t = useTranslations()
 
+  const handleMenuOpenChange = (nextOpen: boolean) => {
+    if (nextOpen) {
+      prefetchUserSettingsDialog()
+    }
+  }
+
   const avatar = (
     <Avatar className="size-8">
       <AvatarFallback className="bg-primary text-primary-foreground text-xs font-semibold">
@@ -79,7 +86,7 @@ function UserMenuButton({ user, isCollapsed, onOpenSettings, onLogout }: UserMen
   )
 
   return (
-    <DropdownMenu>
+    <DropdownMenu onOpenChange={handleMenuOpenChange}>
       <DropdownMenuTrigger asChild className="px-1 group-data-[collapsible=icon]:px-1!">
         <SidebarMenuButton
           tooltip={t('sidebar.account')}

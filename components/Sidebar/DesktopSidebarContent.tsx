@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React from 'react'
 import dynamic from 'next/dynamic'
 import { AnimatePresence, m } from 'framer-motion'
 import { PanelLeftClose, PanelRightClose } from 'lucide-react'
@@ -9,10 +9,10 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useAuth } from '@/contexts/authContext'
 import { SIDEBAR_CONFIG } from '@/lib/animations/sidebar'
 import { getDirection } from '@/i18n/shared'
-import { UserSettingsDialog } from '@/components/Profile/UserSettingsDialog'
 import { NavMain } from '@/components/Sidebar/NavMain'
 import { NavUser } from '@/components/Sidebar/NavUser'
 import { ChatListSkeleton } from '@/components/ChatView/ChatList/ChatListSkeleton'
+import { openUserSettingsDialog } from '@/components/Profile/userSettingsDialogActions'
 import {
   SidebarContent,
   SidebarFooter,
@@ -43,7 +43,6 @@ export function DesktopSidebarContent() {
   const router = useRouter()
   const { user, loading, logout, openAuthModal } = useAuth()
   const { state, toggleSidebar } = useSidebar()
-  const [settingsDialogOpen, setSettingsDialogOpen] = useState(false)
   const isRTL = getDirection(locale) === 'rtl'
 
   const isCollapsed = state === 'collapsed'
@@ -125,13 +124,11 @@ export function DesktopSidebarContent() {
           user={user}
           loading={loading}
           isCollapsed={isCollapsed}
-          onOpenSettings={() => setSettingsDialogOpen(true)}
+          onOpenSettings={openUserSettingsDialog}
           onLogout={logout}
           onOpenAuthModal={openAuthModal}
         />
       </SidebarFooter>
-
-      <UserSettingsDialog open={settingsDialogOpen} onClose={() => setSettingsDialogOpen(false)} />
     </>
   )
 }

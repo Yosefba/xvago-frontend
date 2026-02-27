@@ -2,6 +2,7 @@
 
 import React from 'react'
 import { useSearchParams, useSelectedLayoutSegments } from 'next/navigation'
+import dynamic from 'next/dynamic'
 import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar'
 import { TopBar } from '@/components/Sidebar/TopBar'
 import { AppSidebar } from '@/components/Sidebar/AppSidebar'
@@ -14,9 +15,27 @@ import AuthModalGate from './AuthModalGate'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { ChatListProvider } from '@/contexts/ChatListContext'
 import { ChatThreadProvider } from '@/contexts/ChatThreadContext'
+import { loadUserSettingsDialog } from '@/components/Profile/userSettingsDialogLoader'
+import { useUserSettingsDialogStore } from '@/stores/userSettingsDialogStore'
 
 interface SidebarStateClientProps {
   children: React.ReactNode
+}
+
+const UserSettingsDialog = dynamic(
+  () => loadUserSettingsDialog().then(mod => mod.UserSettingsDialog),
+  { ssr: false }
+)
+
+function UserSettingsDialogHost() {
+  const open = useUserSettingsDialogStore(state => state.open)
+  const closeDialog = useUserSettingsDialogStore(state => state.closeDialog)
+
+  if (!open) {
+    return null
+  }
+
+  return <UserSettingsDialog open={open} onClose={closeDialog} />
 }
 
 function RouteScopedChatProviders({ children }: { children: React.ReactNode }) {
@@ -76,6 +95,8 @@ export default function SidebarStateClient({ children }: SidebarStateClientProps
               <ErrorBoundary>{children}</ErrorBoundary>
             </div>
           </SidebarInset>
+
+          <UserSettingsDialogHost />
         </SidebarProvider>
       </MainLayoutScope>
     </CoreProviders>

@@ -116,7 +116,7 @@ export const DrawerContent: React.FC = () => {
         {loading ? (
           <p className="text-muted-foreground px-2 text-xs">{t('sidebar.loading')}</p>
         ) : user ? (
-          <UserMenu />
+          <UserMenu onBeforeOpenSettings={handleClose} />
         ) : (
           <AuthButtons variant="sidebar" onAuthClick={handleClose} />
         )}
