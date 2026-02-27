@@ -148,11 +148,11 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
         checkOut={metadata.check_out}
       />
 
-      {/* Non-modal so third-party portals (e.g. GLightbox) remain interactive */}
+      {/* Non-modal so third-party overlays remain interactive */}
       <Dialog modal={false} open={open} onOpenChange={isOpen => !isOpen && closeDialog()}>
         <SlideFromRightDialogContent
           fullScreen={isMobile}
-          // Prevent GLightbox (portal outside the dialog) clicks from closing the dialog
+          // Prevent portal-based overlays outside the dialog from closing the dialog
           onInteractOutside={event => event.preventDefault()}
           className="border"
         >

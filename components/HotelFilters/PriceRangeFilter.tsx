@@ -1,11 +1,13 @@
 'use client'
 
 import { memo, useState, useEffect, useMemo, useRef, useCallback } from 'react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { Slider } from '@/components/ui/slider'
 import { Input } from '@/components/ui/input'
 import { HotelFilters } from '@/types/searchResultDto'
 import { debounce } from '@/lib/utils'
+import { useSelectedCurrency } from '@/lib/hooks/use-selected-currency'
+import { formatCurrencyParts } from '@/lib/currency/display'
 
 interface PriceRangeFilterProps {
   filters: HotelFilters
@@ -21,6 +23,12 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({
   onFilterChange,
 }: PriceRangeFilterProps) {
   const t = useTranslations('filters')
+  const locale = useLocale()
+  const selectedCurrency = useSelectedCurrency()
+  const currencyToken = useMemo(
+    () => formatCurrencyParts(0, selectedCurrency, locale)?.currencyToken ?? selectedCurrency,
+    [selectedCurrency, locale]
+  )
   // Local state for smooth slider movement
   const [localRange, setLocalRange] = useState<number[]>([
     Number(filters.minPrice) || minPrice,
@@ -131,7 +139,7 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({
       <div className="flex items-center gap-1">
         <div className="relative flex-1">
           <span className="text-foreground/70 absolute top-1/2 left-3 -translate-y-1/2 text-sm">
-            €
+            {currencyToken}
           </span>
           <Input
             type="number"
@@ -146,7 +154,7 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({
         <span className="text-foreground/70 text-sm">{t('priceRange.to')}</span>
         <div className="relative flex-1">
           <span className="text-foreground/70 absolute top-1/2 left-3 -translate-y-1/2 text-sm">
-            €
+            {currencyToken}
           </span>
           <Input
             type="number"

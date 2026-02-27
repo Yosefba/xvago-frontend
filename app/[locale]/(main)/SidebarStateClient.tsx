@@ -1,10 +1,11 @@
 'use client'
 
 import React from 'react'
-import dynamic from 'next/dynamic'
 import { useSearchParams, useSelectedLayoutSegments } from 'next/navigation'
 import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar'
 import { TopBar } from '@/components/Sidebar/TopBar'
+import { AppSidebar } from '@/components/Sidebar/AppSidebar'
+import { MobileSidebarDrawer } from '@/components/Sidebar/MobileSidebarDrawer'
 import MainLayoutProviders from './MainLayoutProviders'
 import CoreProviders from '../../CoreProviders'
 import AuthProviders from '../../AuthProviders'
@@ -13,14 +14,6 @@ import AuthModalGate from './AuthModalGate'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { ChatListProvider } from '@/contexts/ChatListContext'
 import { ChatThreadProvider } from '@/contexts/ChatThreadContext'
-
-// Lazy load sidebar components
-const AppSidebar = dynamic(() =>
-  import('@/components/Sidebar/AppSidebar').then(mod => mod.AppSidebar)
-)
-const MobileSidebarDrawer = dynamic(() =>
-  import('@/components/Sidebar/MobileSidebarDrawer').then(mod => mod.MobileSidebarDrawer)
-)
 
 interface SidebarStateClientProps {
   children: React.ReactNode

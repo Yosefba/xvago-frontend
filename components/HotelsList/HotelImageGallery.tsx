@@ -114,11 +114,13 @@ const HotelImageGallery = React.memo(
           variant="ghost"
           size="icon"
           onClick={toggleFavorite}
-          className="bg-background/80 hover:bg-background absolute top-3 left-3 z-[2] h-9 w-9 rounded-full shadow-sm backdrop-blur-sm transition-all duration-100 hover:scale-110"
+          aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+          aria-pressed={isFavorite}
+          className="on-image-icon-button absolute top-3 left-3 z-[2] h-9 w-9 rounded-full transition-colors duration-150"
         >
           <Heart
             fill={isFavorite ? 'currentColor' : 'none'}
-            className={`size-5.5 ${isFavorite ? 'text-destructive dark:text-destructive' : 'text-muted-foreground'}`}
+            className={`size-5.5 ${isFavorite ? 'text-red-400' : 'text-white/95'}`}
             strokeWidth={1.5}
           />
         </Button>
@@ -129,7 +131,8 @@ const HotelImageGallery = React.memo(
               variant="ghost"
               size="icon"
               onClick={scrollPrev}
-              className={`bg-background/80 hover:bg-background absolute top-1/2 left-2 z-[2] h-8 w-8 -translate-y-1/2 rounded-full shadow-sm backdrop-blur-sm transition-all duration-100 hover:scale-110 ${
+              aria-label="Previous image"
+              className={`on-image-icon-button absolute top-1/2 left-2 z-[2] h-8 w-8 -translate-y-1/2 rounded-full transition-colors duration-150 ${
                 isHovered ? 'opacity-100' : 'opacity-100 md:opacity-0'
               }`}
             >
@@ -140,7 +143,8 @@ const HotelImageGallery = React.memo(
               variant="ghost"
               size="icon"
               onClick={scrollNext}
-              className={`bg-background/80 hover:bg-background absolute top-1/2 right-2 z-[2] h-8 w-8 -translate-y-1/2 rounded-full shadow-sm backdrop-blur-sm transition-all duration-100 hover:scale-110 ${
+              aria-label="Next image"
+              className={`on-image-icon-button absolute top-1/2 right-2 z-[2] h-8 w-8 -translate-y-1/2 rounded-full transition-colors duration-150 ${
                 isHovered ? 'opacity-100' : 'opacity-100 md:opacity-0'
               }`}
             >

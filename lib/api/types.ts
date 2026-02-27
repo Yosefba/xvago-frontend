@@ -1,5 +1,6 @@
 // lib/api/types.ts
 import { z } from 'zod'
+import type { SupportedCurrency } from '@/lib/currency/constants'
 
 /** ------------------- ZOD SCHEMAS ------------------- */
 export const baseSchema = z.object({
@@ -48,6 +49,7 @@ export interface User {
   firstName: string
   lastName: string
   phone?: string
+  displayCurrency?: SupportedCurrency
 }
 
 /** ------------------- OTP SCHEMAS ------------------- */

@@ -2,7 +2,7 @@
 
 // components/Bookings/CancellationModal.tsx
 import { useState } from 'react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   X,
@@ -24,6 +24,7 @@ import { VisuallyHidden } from '@/components/ui/visually-hidden'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { Booking, cancelBooking, CancelBookingResponse } from '../../lib/api/bookings'
 import { formatDate } from '../../utils/dateHelpers'
+import { formatCurrencyAmount } from '@/lib/currency/display'
 
 interface CancellationModalProps {
   booking: Booking
@@ -39,10 +40,21 @@ type CancellationState =
 
 export function CancellationModal({ booking, onClose, onSuccess }: CancellationModalProps) {
   const t = useTranslations('bookings.cancellationModal')
+  const locale = useLocale()
   const isMobile = useIsMobile()
   const isFree = booking.cancellation.isCancellable
   const cost = booking.cancellation.currentCancellationCost
   const refundAmount = (parseFloat(booking.totalAmount || '0') - parseFloat(cost || '0')).toFixed(2)
+  const costWithCurrency =
+    formatCurrencyAmount(cost, booking.currency, locale, {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    }) ?? `${cost} ${booking.currency}`
+  const refundWithCurrency =
+    formatCurrencyAmount(refundAmount, booking.currency, locale, {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    }) ?? `${refundAmount} ${booking.currency}`
 
   const [state, setState] = useState<CancellationState>({ status: 'confirming' })
 
@@ -151,13 +163,10 @@ export function CancellationModal({ booking, onClose, onSuccess }: CancellationM
                 <AlertTitle className="text-destructive font-semibold">{t('fee.title')}</AlertTitle>
                 <AlertDescription className="text-destructive/90 space-y-1 text-sm">
                   <div className="font-semibold">
-                    {t('fee.cost', { amount: cost, currency: booking.currency })}
+                    {t('fee.cost', { amountWithCurrency: costWithCurrency })}
                   </div>
                   <div>
-                    {t('fee.refund', {
-                      amount: refundAmount,
-                      currency: booking.currency,
-                    })}
+                    {t('fee.refund', { amountWithCurrency: refundWithCurrency })}
                   </div>
                 </AlertDescription>
               </div>
@@ -185,8 +194,11 @@ export function CancellationModal({ booking, onClose, onSuccess }: CancellationM
                       {policy.amountCharge === '0.00'
                         ? t('policy.free')
                         : t('policy.amount', {
-                            amount: policy.amountShow,
-                            currency: booking.currency,
+                            amountWithCurrency:
+                              formatCurrencyAmount(policy.amountShow, booking.currency, locale, {
+                                minimumFractionDigits: 0,
+                                maximumFractionDigits: 2,
+                              }) ?? `${policy.amountShow} ${booking.currency}`,
                           })}
                     </span>
                   </div>
@@ -231,8 +243,16 @@ export function CancellationModal({ booking, onClose, onSuccess }: CancellationM
                   {t('success.refundAmountLabel')}
                 </span>
                 <span className="text-lg font-semibold">
-                  {(state as { response: CancelBookingResponse }).response.refund.amount}{' '}
-                  {(state as { response: CancelBookingResponse }).response.refund.currency}
+                  {formatCurrencyAmount(
+                    (state as { response: CancelBookingResponse }).response.refund.amount,
+                    (state as { response: CancelBookingResponse }).response.refund.currency,
+                    locale,
+                    {
+                      minimumFractionDigits: 0,
+                      maximumFractionDigits: 2,
+                    }
+                  ) ??
+                    `${(state as { response: CancelBookingResponse }).response.refund.amount} ${(state as { response: CancelBookingResponse }).response.refund.currency}`}
                 </span>
               </div>
               <div className="border-border border-t pt-2">

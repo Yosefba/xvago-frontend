@@ -2,7 +2,6 @@
 
 import React from 'react'
 import { useLocale } from 'next-intl'
-import { useIsMobile } from '@/hooks/use-mobile'
 import { useSidebar } from '@/components/ui/sidebar'
 import { getDirection } from '@/i18n/shared'
 import { DrawerContent } from './DrawerContent'
@@ -11,23 +10,32 @@ import { VisuallyHidden } from '@/components/ui/visually-hidden'
 
 /**
  * Mobile-only sidebar drawer using the existing DrawerContent.
- * Only renders on mobile devices (< 768px).
- * Uses shadcn's useSidebar hook for open/close state.
+ * Visibility is controlled via CSS breakpoints to keep hydration stable.
  */
 export function MobileSidebarDrawer() {
-  const isMobile = useIsMobile()
   const locale = useLocale()
   const { openMobile, setOpenMobile } = useSidebar()
   const direction = getDirection(locale) === 'rtl' ? 'right' : 'left'
 
-  // Only render on mobile
-  if (!isMobile) {
-    return null
-  }
+  React.useEffect(() => {
+    const mql = window.matchMedia('(min-width: 768px)')
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        setOpenMobile(false)
+      }
+    }
+
+    mql.addEventListener('change', closeOnDesktop)
+    if (mql.matches) {
+      setOpenMobile(false)
+    }
+
+    return () => mql.removeEventListener('change', closeOnDesktop)
+  }, [setOpenMobile])
 
   return (
     <Drawer open={openMobile} onOpenChange={setOpenMobile} direction={direction}>
-      <DrawerContentUI className="bg-sidebar text-foreground h-full w-[280px] p-0">
+      <DrawerContentUI className="bg-sidebar text-foreground w-[280px] p-0 md:hidden">
         <VisuallyHidden>
           <DrawerTitle>Navigation Menu</DrawerTitle>
         </VisuallyHidden>

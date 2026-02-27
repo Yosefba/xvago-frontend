@@ -7,6 +7,7 @@ import { motion } from 'framer-motion'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
+import { formatCurrencyAmount, formatCurrencyParts } from '@/lib/currency/display'
 
 import { CancellationPolicyDto, TaxNotIncluded } from '@/types/RoomAvailabilityDto'
 
@@ -18,6 +19,7 @@ interface RateOptionProps {
   freeCancellation: boolean
   cancellationPolicy: CancellationPolicyDto
   price: string
+  currencyCode?: string
   taxesNotIncluded?: TaxNotIncluded[]
   onBook: () => void
   isDisabled?: boolean
@@ -56,6 +58,7 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
     freeCancellation,
     cancellationPolicy,
     price,
+    currencyCode = 'EUR',
     taxesNotIncluded = [],
     onBook,
     isDisabled,
@@ -63,6 +66,14 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
   }) => {
     const t = useTranslations('hotel.rooms.rate')
     const locale = useLocale()
+    const formattedPrice = React.useMemo(
+      () =>
+        formatCurrencyParts(price, currencyCode, locale, {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 2,
+        }),
+      [currencyCode, locale, price]
+    )
 
     // Group taxes by currency and sum amounts
     const groupedTaxes = React.useMemo(() => {
@@ -202,9 +213,11 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
                 {t('totalPrice')}
               </span>
               <div className="-mt-1 flex items-baseline gap-1">
-                <span className="text-primary text-xl font-bold md:text-2xl">€</span>
                 <span className="text-primary text-xl font-bold md:text-2xl">
-                  {Number(price) ?? price}
+                  {formattedPrice?.currencyToken ?? currencyCode}
+                </span>
+                <span className="text-primary text-xl font-bold md:text-2xl">
+                  {formattedPrice?.numberPart ?? price}
                 </span>
               </div>
               {!groupedTaxes ? (
@@ -217,7 +230,13 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
                     <span className="text-muted-foreground max-w-[140px] truncate text-xs font-medium md:max-w-[160px]">
                       +{' '}
                       {groupedTaxes
-                        .map(tax => `${tax.amount.toFixed(2)} ${tax.currency}`)
+                        .map(
+                          tax =>
+                            formatCurrencyAmount(tax.amount, tax.currency, locale, {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            }) ?? `${tax.amount.toFixed(2)} ${tax.currency}`
+                        )
                         .join(', ')}
                     </span>
                   </TooltipTrigger>
@@ -226,7 +245,10 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
                       <p className="font-semibold">Taxes not included:</p>
                       {groupedTaxes.map((tax, idx) => (
                         <p key={idx}>
-                          {tax.amount.toFixed(2)} {tax.currency}
+                          {formatCurrencyAmount(tax.amount, tax.currency, locale, {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          }) ?? `${tax.amount.toFixed(2)} ${tax.currency}`}
                         </p>
                       ))}
                     </div>

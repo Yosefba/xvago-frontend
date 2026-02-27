@@ -1,0 +1,705 @@
+{
+  "auth": {
+    "loginSignup": "Se connecter / S'inscrire",
+    "logout": "Déconnexion",
+    "signIn": "Se connecter",
+    "otp": {
+      "accountCreated": "Compte créé avec succès !",
+      "attemptsMaxed": "Trop de tentatives. Veuillez demander un nouveau code.",
+      "attemptsRemaining": "{count, plural, one {{count} tentative restante} other {{count} tentatives restantes}}",
+      "backToEmail": "Retour à la saisie de l'email",
+      "checkEmailTitle": "Entrez le code de vérification",
+      "codeSent": "Code envoyé ! Vérifiez votre email.",
+      "completeProfileDescription": "Entrez votre nom pour terminer l'inscription",
+      "completeProfileTitle": "Créez votre compte",
+      "continue": "Continuer avec l'email",
+      "createAccount": "Créer un compte",
+      "creatingAccount": "Création du compte...",
+      "fields": {
+        "email": "Email",
+        "firstName": "Prénom",
+        "lastName": "Nom"
+      },
+      "googleFailed": "La connexion Google a échoué",
+      "googleMissingToken": "Google n'a pas renvoyé de jeton d'identification",
+      "newCodeSent": "Nouveau code envoyé !",
+      "orDivider": "ou",
+      "placeholders": {
+        "email": "nom@exemple.com"
+      },
+      "resendCode": "Renvoyer le code",
+      "resendIn": "Renvoyer dans {seconds}s",
+      "sending": "Envoi en cours...",
+      "sentCodeTo": "Nous avons envoyé un code à <email>{email}</email>",
+      "spamReminder": "Vérifiez vos spams s'il n'apparaît pas",
+      "termsNotice": "En continuant, vous acceptez nos Conditions d'utilisation et notre Politique de confidentialité",
+      "verifyCode": "Vérifier",
+      "verifying": "Vérification...",
+      "welcomeDescription": "Entrez votre adresse email pour continuer",
+      "progressLabel": "Progression de l'authentification",
+      "stepLabel": "Étape {step} sur {total}"
+    },
+    "settings": "Paramètres",
+    "signUpFree": "S'inscrire gratuitement"
+  },
+  "bookingStatus": {
+    "confirmed": {
+      "subtitle": "Votre réservation a été confirmée avec succès. Vous recevrez un email de confirmation sous peu.",
+      "title": "Réservation confirmée !"
+    },
+    "failed": {
+      "details": "Détails",
+      "help": "Contactez notre équipe d'assistance pour obtenir de l'aide.",
+      "subtitle": "Nous avons rencontré un problème lors du traitement de votre réservation.",
+      "title": "Échec de la réservation"
+    },
+    "paymentFailed": {
+      "subtitle": "Votre paiement n'a pas pu être traité. Veuillez réessayer.",
+      "title": "Échec du paiement"
+    },
+    "pending": {
+      "subtitle": "Veuillez effectuer le paiement pour confirmer votre réservation.",
+      "title": "En attente de paiement..."
+    },
+    "processing": {
+      "subtitle": "Veuillez patienter pendant que nous traitons votre réservation. Cela peut prendre quelques instants.",
+      "title": "Confirmation de votre réservation..."
+    },
+    "processingGeneric": "Traitement en cours..."
+  },
+  "bookings": {
+    "cancellationButton": {
+      "daysLeft": "({count, plural, one {# jour restant} other {# jours restants}})",
+      "freeLabel": "Annulation gratuite",
+      "paidLabel": "Annuler ({amountWithCurrency})"
+    },
+    "cancellationModal": {
+      "close": "Fermer",
+      "confirm": "Confirmer l'annulation",
+      "description": "Examinez les détails de l'annulation et confirmez pour continuer.",
+      "error": {
+        "fallbackMessage": "Impossible d'annuler la réservation. Veuillez réessayer ou contacter le service client."
+      },
+      "fee": {
+        "cost": "Coût : {amountWithCurrency}",
+        "refund": "Remboursement : {amountWithCurrency}",
+        "title": "Des frais d'annulation s'appliquent"
+      },
+      "free": {
+        "endsIn": "L'annulation gratuite se termine dans {count, plural, one {# jour} other {# jours}}",
+        "refund": "Vous recevrez un remboursement intégral.",
+        "title": "Annulation gratuite disponible"
+      },
+      "keepBooking": "Conserver la réservation",
+      "policy": {
+        "amount": "{amountWithCurrency}",
+        "checkIn": "Arrivée",
+        "free": "Gratuit",
+        "now": "Maintenant",
+        "title": "Politique d'annulation"
+      },
+      "processing": "Traitement en cours...",
+      "reference": "Référence de réservation : {ref}",
+      "success": {
+        "refundAmountLabel": "Montant du remboursement",
+        "status": "Statut :",
+        "statusNotApplicable": "Non applicable",
+        "statusPending": "En attente d'examen manuel",
+        "statusProcessed": "Traité",
+        "title": "Réservation annulée avec succès !"
+      },
+      "title": "Annuler la réservation ?",
+      "tryAgain": "Réessayer"
+    },
+    "card": {
+      "bookAgain": "Réserver à nouveau",
+      "dates": "Dates",
+      "details": "Détails",
+      "downloadError": "Échec du téléchargement de la confirmation. Veuillez réessayer.",
+      "guests": "{count, plural, one {# client} other {# clients}}",
+      "nights": "{count, plural, one {# nuit} other {# nuits}}",
+      "reference": {
+        "label": "Référence de réservation"
+      },
+      "seeDetails": "Voir les détails",
+      "total": "Total",
+      "viewVoucher": "Voir le bon",
+      "voucher": "Bon"
+    },
+    "list": {
+      "empty": {
+        "allDescription": "Vos réservations d'hôtel apparaîtront ici une fois que vous aurez effectué une réservation.",
+        "allTitle": "Pas encore de réservations",
+        "cancelledDescription": "Vous n'avez aucune réservation annulée.",
+        "cancelledTitle": "Aucune réservation annulée",
+        "currentDescription": "Vous ne séjournez actuellement dans aucun hôtel.",
+        "currentTitle": "Aucun séjour en cours",
+        "defaultDescription": "Effectuez une réservation et elle apparaîtra ici.",
+        "defaultTitle": "Pas encore de réservations",
+        "explore": "Explorer les hôtels",
+        "pastDescription": "Vous n'avez pas encore de réservations passées.",
+        "pastTitle": "Aucune réservation passée",
+        "searchDescription": "Essayez d'ajuster vos termes de recherche ou vos filtres pour trouver ce que vous cherchez.",
+        "searchTitle": "Aucune réservation trouvée",
+        "upcomingDescription": "Vous n'avez pas encore de réservations à venir.",
+        "upcomingTitle": "Aucune réservation à venir"
+      },
+      "errorTitle": "Erreur lors du chargement des réservations",
+      "tabs": {
+        "all": "Tout",
+        "cancelled": "Annulée",
+        "current": "En cours",
+        "past": "Passée",
+        "upcoming": "À venir"
+      },
+      "tryAgain": "Réessayer"
+    },
+    "pagination": {
+      "aria": {
+        "first": "Première page",
+        "last": "Dernière page",
+        "next": "Page suivante",
+        "pagination": "pagination",
+        "previous": "Page précédente"
+      }
+    },
+    "search": {
+      "clear": "Effacer la recherche",
+      "placeholder": "Rechercher par nom d'hôtel ou référence..."
+    },
+    "status": {
+      "cancelled": "Annulée",
+      "checkInToday": "Arrivée aujourd'hui",
+      "completed": "Terminée",
+      "confirmed": "Confirmée",
+      "daysAway": "{count, plural, one {Dans # jour} other {Dans # jours}}",
+      "stayingNow": "Séjour en cours",
+      "pendingPayment": "En attente de paiement"
+    }
+  },
+  "chat": {
+    "messageList": {
+      "copy": "Copier",
+      "scrollToBottom": "Faire défiler vers le bas"
+    },
+    "welcome": {
+      "domesticTitle": "Explorer : {country}",
+      "internationalTitle": "Destinations internationales",
+      "subtitle": "Bonjour ! Prêt(e) à organiser votre prochaine escapade ?",
+      "title": "Où souhaitez-vous aller ?"
+    }
+  },
+  "chatList": {
+    "allChats": "Toutes les discussions",
+    "contextMenu": {
+      "delete": "Supprimer",
+      "pin": "Épingler",
+      "rename": "Renommer",
+      "unpin": "Désépingler"
+    },
+    "deleteDialog": {
+      "cancel": "Annuler",
+      "confirm": "Supprimer",
+      "description": "Êtes-vous sûr de vouloir supprimer cette discussion ? Cette action est irréversible.",
+      "title": "Supprimer la discussion ?"
+    },
+    "emptyStateDescription": "Lancez une nouvelle conversation pour commencer",
+    "emptyStateTitle": "Pas encore de discussions",
+    "errors": {
+      "deleteFailed": "Échec de la suppression de la discussion.",
+      "pinFailed": "Échec de l'épinglage de la discussion.",
+      "renameFailed": "Échec du renommage de la discussion.",
+      "unpinFailed": "Échec du désépinglage de la discussion."
+    },
+    "moreOptions": "Plus d'options",
+    "newChat": "Nouvelle discussion",
+    "pinned": "Épinglé",
+    "renameDialog": {
+      "cancel": "Annuler",
+      "charactersHelper": "caractères",
+      "confirm": "Renommer",
+      "label": "Titre de la discussion",
+      "title": "Renommer la discussion"
+    },
+    "sections": {
+      "last30Days": "Les 30 derniers jours",
+      "last7Days": "Les 7 derniers jours",
+      "pinned": "Épinglé",
+      "today": "Aujourd'hui",
+      "yesterday": "Hier"
+    },
+    "untitledChat": "Discussion sans titre"
+  },
+  "dialogHotelList": {
+    "clearFilters": "Effacer tous les filtres",
+    "emptyDescription": "Nous n'avons trouvé aucun hôtel correspondant à vos critères. Essayez d'ajuster vos filtres ou de modifier vos dates de recherche.",
+    "emptyTitle": "Aucun hôtel trouvé"
+  },
+  "favorites": {
+    "addedOn": "Ajouté le {date}",
+    "emptyDescription": "Commencez à ajouter des hôtels à vos favoris pour les voir ici",
+    "emptyTitle": "Pas encore de favoris",
+    "loadFailed": "Échec du chargement des favoris",
+    "remove": "Retirer des favoris"
+  },
+  "filters": {
+    "amenities": "Équipements",
+    "applying": "Application...",
+    "ariaLabel": "filtres",
+    "clear": "Effacer",
+    "freeCancellation": "Annulation gratuite",
+    "hotelName": {
+      "placeholder": "Rechercher un nom d'hôtel...",
+      "title": "Nom de l'hôtel"
+    },
+    "mealPlan": "Formule repas",
+    "none": "Aucun filtre disponible",
+    "priceRange": {
+      "title": "Fourchette de prix",
+      "to": "à"
+    },
+    "propertyType": "Type d'établissement",
+    "propertyTypes": {
+      "Apart-hotel": "Appart'hôtel",
+      "Apartment": "Appartement",
+      "BNB": "Chambres d'hôtes",
+      "Boutique_and_Design": "Boutique & Design",
+      "Camping": "Camping",
+      "Castle": "Château",
+      "Cottages_and_Houses": "Gîtes & Maisons",
+      "Farm": "Ferme",
+      "Glamping": "Glamping",
+      "Guesthouse": "Maison d'hôtes",
+      "Hostel": "Auberge de jeunesse",
+      "Hotel": "Hôtel",
+      "Mini-hotel": "Auberge",
+      "Resort": "Complexe hôtelier",
+      "Sanatorium": "Centre de bien-être",
+      "Villas_and_Bungalows": "Villas & Bungalows"
+    },
+    "showAll": "Tout afficher ({count})",
+    "showLess": "Afficher moins",
+    "showResults": "Afficher les résultats",
+    "starRating": "Classement par étoiles",
+    "starRatingWithCount": "{count, plural, one {# étoile} other {# étoiles}}",
+    "title": "Filtres",
+    "Air conditioning": "Climatisation",
+    "Breakfast": "Petit-déjeuner",
+    "Airport transportation": "Navette aéroport",
+    "24-hour reception": "Réception 24h/24",
+    "Bar": "Bar",
+    "Elevator/lift": "Ascenseur",
+    "Flat-screen TV": "Télévision à écran plat",
+    "Concierge services": "Services de conciergerie",
+    "Fitness facilities": "Installations de fitness",
+    "Express check-in/check-out": "Enregistrement/départ express",
+    "Free Wi-Fi": "Wi-Fi gratuit",
+    "Free parking": "Parking gratuit",
+    "Heating": "Chauffage",
+    "Gym": "Salle de sport",
+    "Kitchen/Kitchenette": "Cuisine/Kitchenette",
+    "Parking": "Parking",
+    "Pets allowed": "Animaux acceptés",
+    "Non-smoking rooms": "Chambres non-fumeurs",
+    "Late check-out": "Départ tardif",
+    "Laundry": "Blanchisserie",
+    "Restaurant": "Restaurant",
+    "Pool facilities": "Piscine",
+    "Room service": "Service en chambre",
+    "Sauna": "Sauna",
+    "Private beach": "Plage privée",
+    "Wi-Fi": "Wi-Fi",
+    "Swimming pool": "Piscine",
+    "Spa": "Spa",
+    "Fitness center": "Centre de fitness",
+    "Wheelchair Accessible": "Accessible aux fauteuils roulants",
+    "Terrace": "Terrasse",
+    "Soundproof rooms": "Chambres insonorisées",
+    "Bathtub": "Baignoire",
+    "Public beach": "Plage publique",
+    "Water fun": "Activités aquatiques",
+    "Water park": "Parc aquatique",
+    "Kitchen": "Cuisine",
+    "Outdoor pool": "Piscine extérieure",
+    "Business center": "Centre d'affaires"
+  },
+  "hotel": {
+    "allAmenities": {
+      "title": "Tous les équipements"
+    },
+    "amenities": {
+      "all": "Tous les équipements • {count}",
+      "subtitle": "Les favoris des clients de cet établissement",
+      "title": "Équipements populaires"
+    },
+    "description": {
+      "readLess": "Lire moins",
+      "readMore": "Lire la suite",
+      "title": "À propos de cet hôtel"
+    },
+    "header": {
+      "ecoCertified": "Éco-certifié",
+      "ecoTooltip": "Cet établissement est certifié éco-responsable",
+      "from": "À partir de",
+      "showOnMap": "Voir sur la carte",
+      "totalFor": "Total pour {count, plural, one {# nuit} other {# nuits}}",
+      "viewRooms": "Voir les chambres"
+    },
+    "map": {
+      "allPois": "Tous les points d'intérêt",
+      "close": "Fermer",
+      "drawerDescription": "Lieux à proximité de {hotel}",
+      "expand": "Agrandir",
+      "locationFallback": "Emplacement de l'hôtel",
+      "nearby": "Quelques lieux à proximité de {hotel}",
+      "seeAll": "Voir tous les lieux à proximité ({count})",
+      "title": "Emplacement"
+    },
+    "rooms": {
+      "card": {
+        "amenitiesTitle": "Équipements de la chambre",
+        "fromLabel": "À partir de",
+        "modalDescription": "Détails de la chambre, équipements et tarifs",
+        "openAria": "Voir les détails et tarifs de la chambre",
+        "openCta": "Voir détails & tarifs",
+        "optionsCount": "{count} options",
+        "ratesTitle": "Tarifs",
+        "showAllRooms": "Voir toutes les chambres"
+      },
+      "error": {
+        "actions": {
+          "retry": "Réessayer"
+        },
+        "badRequest": {
+          "message": "Nous n'avons pas pu traiter votre demande. Veuillez vérifier vos critères de recherche et réessayer.",
+          "title": "Recherche impossible"
+        },
+        "noAvailability": {
+          "message": "Il n'y a aucune chambre disponible pour vos dates sélectionnées dans cet hôtel.",
+          "title": "Pas de chambres disponibles"
+        },
+        "serverError": {
+          "message": "Nous rencontrons des difficultés pour charger les chambres actuellement. Veuillez réessayer ou contacter le service client si le problème persiste.",
+          "title": "Une erreur est survenue"
+        },
+        "serviceUnavailable": {
+          "message": "Notre système de réservation est temporairement indisponible. Veuillez réessayer dans quelques instants.",
+          "title": "Temporairement indisponible"
+        },
+        "suggestions": {
+          "changeDates": "Essayez des dates différentes",
+          "changeGuests": "Ajustez le nombre de clients",
+          "similarHotels": "Consultez des hôtels similaires à proximité",
+          "title": "Voici ce que vous pouvez essayer :"
+        },
+        "support": {
+          "message": "Si ce problème persiste, veuillez contacter notre équipe d'assistance."
+        },
+        "unknown": {
+          "message": "Un événement inattendu s'est produit. Veuillez réessayer.",
+          "title": "Impossible de charger les chambres"
+        }
+      },
+      "header": {
+        "count": "{count, plural, one {# chambre} other {# chambres}}",
+        "subtitle": "Comparez les options et sélectionnez la chambre parfaite pour votre séjour",
+        "title": "Chambres disponibles"
+      },
+      "none": {
+        "subtitle": "Veuillez essayer des dates différentes ou revenir plus tard",
+        "title": "Aucune chambre disponible"
+      },
+      "rate": {
+        "beddingUnknown": "Différents types de lits",
+        "childMealsNotIncluded": "Repas enfants non inclus",
+        "confirmationInstant": "Confirmation instantanée",
+        "freeCancellation": "Annulation gratuite",
+        "freeUntil": "Annulation gratuite jusqu'au",
+        "includesTaxes": "Taxes et frais inclus",
+        "reserve": "Réserver",
+        "sleepsDescription": "Héberge l'occupation standard",
+        "taxesNotIncludedShort": "Taxes non incluses",
+        "totalPrice": "Prix total"
+      }
+    }
+  },
+  "manifest": {
+    "description": "Recherchez et réservez des hôtels, rapidement",
+    "name": "Xvago",
+    "shortName": "Xvago"
+  },
+  "messageInput": {
+    "cancelRecording": "Annuler l'enregistrement",
+    "pauseStream": "Mettre en pause",
+    "placeholder": "Envoyer un message à Xvago",
+    "sendMessage": "Envoyer le message",
+    "sendVoiceMessage": "Envoyer un message vocal",
+    "startVoiceRecording": "Démarrer l'enregistrement vocal"
+  },
+  "metadata": {
+    "creator": "Xvago",
+    "description": "Recherchez et réservez des hôtels, rapidement",
+    "keywords": {
+      "accommodation": "hébergement",
+      "aiAssistant": "assistant IA",
+      "booking": "réservation",
+      "hotels": "hôtels",
+      "travel": "voyage"
+    },
+    "openGraph": {
+      "siteName": "Xvago"
+    },
+    "title": {
+      "default": "Xvago - Recherche d'hôtels",
+      "template": "%s | Xvago"
+    }
+  },
+  "occupancyPicker": {
+    "addRoom": "Ajouter une chambre",
+    "adults": "Adultes",
+    "adultsCaption": "18 ans et plus",
+    "childAge": "Âge de l'enfant {index}",
+    "children": "Enfants",
+    "childrenCaption": "0-17 ans",
+    "removeRoom": "Supprimer",
+    "roomLabel": "Chambre {index}",
+    "years": "{count, plural, one {# an} other {# ans}}"
+  },
+  "pages": {
+    "bookingConfirmation": {
+      "backToSearch": "Retour à la recherche",
+      "reference": "Référence de réservation",
+      "returnToHome": "Retour à l'accueil",
+      "title": "Statut de la réservation",
+      "unableToLoadStatus": "Impossible de charger le statut"
+    },
+    "hotelDetail": {
+      "breadcrumb": {
+        "home": "Accueil",
+        "hotelFallback": "Hôtel"
+      },
+      "descriptionTemplate": "Réservez {name} à {address}. Hôtel {stars} étoiles.",
+      "hotelNotFound": "Hôtel introuvable",
+      "openGraphSuffix": "| Réserver sur Xvago"
+    },
+    "myBookings": {
+      "subtitle": "Gérez vos réservations d'hôtel",
+      "title": "Mes réservations"
+    },
+    "payment": {
+      "missingRate": {
+        "description": "Impossible de traiter le paiement. Veuillez retourner à la page de l'hôtel et réessayer.",
+        "title": "Informations tarifaires manquantes"
+      }
+    },
+    "destinationSearch": {
+      "descriptionTemplate": "Recherchez et comparez des hôtels à {destination}. Trouvez les meilleurs prix et réservez instantanément.",
+      "openGraphSuffix": "| Xvago",
+      "titleTemplate": "Hôtels à {destination}"
+    },
+    "regionSearch": {
+      "descriptionTemplate": "Recherchez et comparez des hôtels à {region}, {country}. Trouvez les meilleurs prix et réservez instantanément.",
+      "openGraphSuffix": "| Xvago",
+      "titleTemplate": "Hôtels à {region}, {country}"
+    }
+  },
+  "payment": {
+    "tripOverview": {
+      "rateExpiresIn": "Le tarif expire dans {time}",
+      "dates": "Dates",
+      "details": "Détails",
+      "roomType": "Type de chambre",
+      "total": "Total",
+      "payAtProperty": "Payer à l'établissement"
+    },
+    "customerDetails": {
+      "fields": {
+        "email": "Email",
+        "firstName": "Prénom",
+        "lastName": "Nom",
+        "phone": "Téléphone"
+      },
+      "hints": {
+        "email": "Nous enverrons votre confirmation de réservation à cet email.",
+        "phone": "Incluez l'indicatif pays pour que l'établissement puisse vous joindre si besoin."
+      },
+      "locked": {
+        "confirmed": "Détails confirmés. Vous pouvez passer au paiement.",
+        "changeDetails": "Modifier les détails",
+        "emailLabel": "Email",
+        "nameLabel": "Nom",
+        "phoneLabel": "Téléphone"
+      },
+      "subtitle": "Entrez les coordonnées du client principal exactement comme elles apparaissent sur les documents de voyage.",
+      "validation": {
+        "email": "Entrez une adresse email valide.",
+        "nameLength": "Doit contenir au moins 2 caractères.",
+        "phone": "Entrez un numéro de téléphone valide.",
+        "required": "Ce champ est obligatoire."
+      },
+      "title": "Coordonnées du client principal"
+    },
+    "expressCheckout": {
+      "error": {
+        "generic": "Nous n'avons pas pu traiter votre paiement. Veuillez réessayer."
+      },
+      "orPayWithCard": "Ou payer par carte"
+    },
+    "section": {
+      "cta": {
+        "back": "Retour",
+        "continue": "Continuer vers le paiement",
+        "creating": "Création de la réservation...",
+        "secure": "Paiement sécurisé par Stripe.",
+        "summary": "Montant dû maintenant",
+        "tryAgain": "Réessayer",
+        "validation": {
+          "default": "Remplissez tous les champs obligatoires pour continuer.",
+          "email": "L'email est obligatoire.",
+          "emailFormat": "Entrez une adresse email valide pour continuer.",
+          "firstName": "Le prénom est obligatoire.",
+          "lastName": "Le nom est obligatoire.",
+          "phone": "Le numéro de téléphone est obligatoire.",
+          "phoneFormat": "Entrez un numéro de téléphone valide pour continuer."
+        }
+      },
+      "errors": {
+        "backToHotel": "Retour à l'hôtel",
+        "expired": {
+          "action": "Rechercher à nouveau",
+          "title": "Session expirée"
+        },
+        "generic": {
+          "title": "Une erreur est survenue"
+        },
+        "mismatch": {
+          "title": "Tarif invalide"
+        },
+        "notFound": {
+          "title": "Hôtel introuvable"
+        }
+      },
+      "preparing": "Préparation de votre réservation… Cela peut prendre jusqu'à 20 secondes.",
+      "subtitle": "Effectuez le paiement en toute sécurité pour confirmer votre réservation.",
+      "title": "Paiement"
+    },
+    "stripeForm": {
+      "errors": {
+        "confirmFailed": "Impossible de confirmer le paiement. Veuillez réessayer.",
+        "generic": "Une erreur est survenue lors du paiement.",
+        "processing": "Le paiement est en cours de traitement. Nous vous informerons une fois terminé.",
+        "requiresAction": "Une authentification supplémentaire est requise pour finaliser le paiement.",
+        "unexpected": "Une erreur inattendue est survenue."
+      },
+      "pay": "Payer {total}",
+      "payFallback": "Payer maintenant",
+      "processing": "Traitement en cours..."
+    }
+  },
+  "search": {
+    "datePicker": {
+      "checkIn": "Arrivée",
+      "checkOut": "Départ",
+      "select": "Sélectionner",
+      "tonight": "Ce soir",
+      "weekend": "Week-end",
+      "nextWeekend": "Week-end prochain",
+      "days": {
+        "sunday": "Di",
+        "monday": "Lu",
+        "tuesday": "Ma",
+        "wednesday": "Me",
+        "thursday": "Je",
+        "friday": "Ve",
+        "saturday": "Sa"
+      }
+    },
+    "results": {
+      "destinations": "Destinations",
+      "hotels": "Hôtels",
+      "noRecent": "Aucune recherche récente",
+      "noResults": "Aucun résultat trouvé",
+      "popularIn": "Populaire à {country}",
+      "popularInternational": "Populaire à l'international",
+      "recentSearches": "Recherches récentes",
+      "startTyping": "Commencez à taper pour rechercher des hôtels",
+      "tryDifferentKeywords": "Essayez de rechercher avec des mots-clés différents",
+      "typeMore": "Tapez au moins 2 caractères pour rechercher"
+    }
+  },
+  "searchWidget": {
+    "ariaLabels": {
+      "searchHotels": "Rechercher des hôtels",
+      "searchOptions": "Options de recherche",
+      "searchDestination": "Rechercher une destination"
+    },
+    "tabs": {
+      "whereTo": "Où aller ?",
+      "when": "Quand ?",
+      "roomsGuests": "Chambres & Clients"
+    },
+    "destination": "Destination",
+    "searchDestinations": "Rechercher des destinations...",
+    "addDates": "Ajouter des dates",
+    "selectDates": "Sélectionner des dates",
+    "dates": "Dates",
+    "roomsAbbr": "Ch",
+    "guestsAbbr": "Cl",
+    "room": "{count, plural, one {chambre} other {chambres}}",
+    "guest": "{count, plural, one {client} other {clients}}",
+    "fullscreen": {
+      "continueGuests": "Continuer vers Clients",
+      "destinationPlaceholder": "Rechercher des destinations...",
+      "occupancy": "{rooms, plural, one {# chambre} other {# chambres}}, {guests, plural, one {# client} other {# clients}}",
+      "searchCta": "Rechercher des hôtels",
+      "selectDates": "Sélectionner des dates",
+      "title": "Rechercher des hôtels",
+      "when": "Quand ?",
+      "where": "Où aller ?",
+      "who": "Qui ?"
+    }
+  },
+  "settings": {
+    "cancel": "Annuler",
+    "currency": "Devise",
+    "currencyPopular": "Devises populaires",
+    "currencyOther": "Autres devises",
+    "email": "Email",
+    "firstName": "Prénom",
+    "firstNameRequired": "Le prénom est obligatoire.",
+    "general": "Général",
+    "language": "Langue",
+    "languageArabic": "العربية (Arabe)",
+    "languageCzech": "Čeština (Tchèque)",
+    "languageEnglish": "English",
+    "languageHebrew": "עברית (Hébreu)",
+    "languageSystem": "Défaut système",
+    "languageUkrainian": "Українська (Ukrainien)",
+    "lastName": "Nom",
+    "lastNameRequired": "Le nom est obligatoire.",
+    "phoneNumber": "Numéro de téléphone",
+    "profile": "Profil",
+    "profileUpdated": "Profil mis à jour avec succès !",
+    "saveChanges": "Enregistrer les modifications",
+    "theme": "Thème",
+    "themeDark": "Sombre",
+    "themeLight": "Clair",
+    "themeSystem": "Système",
+    "title": "Paramètres",
+    "updateFailed": "Échec de la mise à jour du profil"
+  },
+  "sidebar": {
+    "account": "Compte",
+    "collapseMenu": "Réduire le menu",
+    "loading": "Chargement...",
+    "menu": "Menu",
+    "myBookings": "Mes réservations",
+    "myFavorites": "Mes favoris",
+    "newChat": "Nouvelle discussion",
+    "openMenu": "Ouvrir le menu"
+  },
+  "virtualHotelList": {
+    "allLoaded": "Tous les hôtels chargés",
+    "loadingMore": "Chargement de plus d'hôtels..."
+  }
+}

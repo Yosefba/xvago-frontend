@@ -15,7 +15,6 @@
       "continue": "המשך עם אימייל",
       "createAccount": "צור חשבון",
       "creatingAccount": "יוצר חשבון...",
-      "creatingAccountFor": "נרשם כ-<email>{email}</email>",
       "fields": {
         "email": "אימייל",
         "firstName": "שם פרטי",
@@ -28,7 +27,6 @@
       "placeholders": {
         "email": "name@example.com"
       },
-      "processing": "מעבד",
       "resendCode": "שלח קוד מחדש",
       "resendIn": "שלח שוב בעוד {seconds} שניות",
       "sending": "שולח...",
@@ -38,7 +36,8 @@
       "verifyCode": "אמת",
       "verifying": "מאמת...",
       "welcomeDescription": "הזן את כתובת האימייל שלך כדי להמשיך",
-      "welcomeTitle": "התחברות או הרשמה"
+      "progressLabel": "התקדמות האימות",
+      "stepLabel": "שלב {step} מתוך {total}"
     },
     "settings": "הגדרות",
     "signUpFree": "הרשמה בחינם"
@@ -71,19 +70,19 @@
   "bookings": {
     "cancellationButton": {
       "daysLeft": "({count, plural, one {נותר יום אחד} other {נותרו # ימים}})",
-      "freeLabel": "בטל בחינם",
-      "paidLabel": "בטל ({amount} {currency})"
+      "freeLabel": "ביטול חינם",
+      "paidLabel": "בטל ({amountWithCurrency})"
     },
     "cancellationModal": {
       "close": "סגור",
       "confirm": "אשר ביטול",
-      "description": "עיין בפרטי הביטול ואשר כדי לבטל את ההזמנה שלך",
+      "description": "עיין בפרטי הביטול ואשר כדי להמשיך.",
       "error": {
         "fallbackMessage": "הביטול נכשל. אנא נסה שוב או צור קשר עם התמיכה."
       },
       "fee": {
-        "cost": "עלות: {amount} {currency}",
-        "refund": "החזר: {amount} {currency}",
+        "cost": "עלות: {amountWithCurrency}",
+        "refund": "החזר: {amountWithCurrency}",
         "title": "חלה עמלת ביטול"
       },
       "free": {
@@ -93,14 +92,14 @@
       },
       "keepBooking": "שמור על ההזמנה",
       "policy": {
-        "amount": "{amount} {currency}",
+        "amount": "{amountWithCurrency}",
         "checkIn": "צ'ק-אין",
         "free": "חינם",
         "now": "עכשיו",
         "title": "מדיניות ביטול"
       },
       "processing": "מעבד...",
-      "reference": "אסמכתא: {ref}",
+      "reference": "אסמכתת הזמנה: {ref}",
       "success": {
         "refundAmountLabel": "סכום החזר",
         "status": "סטטוס:",
@@ -135,7 +134,7 @@
         "cancelledTitle": "אין הזמנות מבוטלות",
         "currentDescription": "אינך שוהה כרגע בשום מלון.",
         "currentTitle": "אין שהיות פעילות",
-        "defaultDescription": "הזמנות המלון שלך יופיעו כאן לאחר שתשלים הזמנה.",
+        "defaultDescription": "השלם הזמנה והיא תופיע כאן.",
         "defaultTitle": "אין עדיין הזמנות",
         "explore": "חקור מלונות",
         "pastDescription": "אין לך עדיין הזמנות עבר.",
@@ -180,7 +179,8 @@
   },
   "chat": {
     "messageList": {
-      "copy": "העתק"
+      "copy": "העתק",
+      "scrollToBottom": "גלול לתחתית"
     },
     "welcome": {
       "domesticTitle": "גלו את {country}",
@@ -274,7 +274,7 @@
       "Hotel": "מלון",
       "Mini-hotel": "מיני-מלון",
       "Resort": "אתר נופש",
-      "Sanatorium": "סנטוריום",
+      "Sanatorium": "אתר נופש בריאות",
       "Villas_and_Bungalows": "וילות ובונגלוס"
     },
     "showAll": "הצג הכל ({count})",
@@ -411,6 +411,7 @@
       },
       "rate": {
         "beddingUnknown": "סוגי מיטות שונים",
+        "cancellationCharges": "דמי ביטול",
         "childMealsNotIncluded": "ארוחות ילדים לא כלולות",
         "confirmationInstant": "אישור מיידי",
         "freeCancellation": "ביטול חינם",
@@ -579,7 +580,7 @@
           "title": "המלון לא נמצא"
         }
       },
-      "preparing": "מכין את ההזמנה שלך... זה עשוי לקחת עד 20 שניות",
+      "preparing": "מכין את ההזמנה שלך... זה עשוי לקחת עד 20 שניות.",
       "subtitle": "השלם את התשלום בצורה מאובטחת כדי לאשר את ההזמנה שלך.",
       "title": "תשלום"
     },
@@ -661,9 +662,12 @@
   },
   "settings": {
     "cancel": "ביטול",
+    "currency": "מטבע",
+    "currencyPopular": "מטבעות פופולריים",
+    "currencyOther": "מטבעות נוספים",
     "email": "אימייל",
     "firstName": "שם פרטי",
-    "firstNameRequired": "שם פרטי הוא שדה חובה",
+    "firstNameRequired": "שם פרטי הוא שדה חובה.",
     "general": "כללי",
     "language": "שפה",
     "languageArabic": "ערבית (Arabic)",
@@ -673,7 +677,7 @@
     "languageSystem": "ברירת מחדל של המערכת",
     "languageUkrainian": "Українська (אוקראינית)",
     "lastName": "שם משפחה",
-    "lastNameRequired": "שם משפחה הוא שדה חובה",
+    "lastNameRequired": "שם משפחה הוא שדה חובה.",
     "phoneNumber": "מספר טלפון",
     "profile": "פרופיל",
     "profileUpdated": "הפרופיל עודכן בהצלחה!",

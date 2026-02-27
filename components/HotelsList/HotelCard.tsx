@@ -25,7 +25,7 @@ export const HotelCard = memo(
     }
 
     return (
-      <Card className="relative mx-1 mb-2 flex h-auto flex-col gap-0 overflow-hidden rounded-4xl border py-0 shadow-xs transition-all duration-300 ease-in-out md:h-80 md:flex-row">
+      <Card className="bg-card border-border/70 relative mx-1 mb-2 flex h-auto flex-col gap-0 overflow-hidden rounded-3xl border py-0 shadow-xs transition-shadow duration-200 ease-out hover:shadow-sm md:h-80 md:flex-row">
         <HotelImageGallery
           hotel={hotel}
           isFavorite={isFavorite(hotel.hid)}
@@ -40,17 +40,12 @@ export const HotelCard = memo(
                 {/* Star rating */}
                 <div className="mb-1 flex items-center gap-0.5">
                   {[...Array(hotel.starRating)].map((_, i) => (
-                    <NotoEmoji
-                      key={i}
-                      emoji="⭐"
-                      size={16}
-                      className="drop-shadow-[0_0_0.5px_rgba(0,0,0,1)]"
-                    />
+                    <NotoEmoji key={i} emoji="⭐" size={16} />
                   ))}
                 </div>
 
                 {/* Hotel name */}
-                <h3 className="text-foreground mb-1 text-xl font-bold tracking-tight">
+                <h3 className="text-foreground mb-1 text-xl font-semibold tracking-tight">
                   {hotel.name}
                 </h3>
 
@@ -83,7 +78,7 @@ export const HotelCard = memo(
               {hotel.features.slice(0, 5).map((feature, index) => (
                 <div
                   key={index}
-                  className="bg-secondary/40 border-border/50 text-muted-foreground hover:bg-secondary/60 flex items-center rounded-full border px-2 py-0.5 text-[11px] font-bold tracking-tight whitespace-nowrap backdrop-blur-xs transition-colors dark:border-white/10 dark:bg-white/5 dark:text-white/50 dark:hover:bg-white/10"
+                  className="bg-muted text-muted-foreground hover:bg-muted/80 flex items-center rounded-full px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors"
                 >
                   {feature}
                 </div>
@@ -92,10 +87,10 @@ export const HotelCard = memo(
           </CardContent>
 
           {/* Room details and pricing section */}
-          <div className="border-border mt-auto flex flex-col border-t lg:flex-row">
+          <div className="border-border/70 mt-auto flex flex-col border-t lg:flex-row">
             {/* Room details */}
-            <div className="border-border flex-1 border-b p-4 lg:border-r lg:border-b-0">
-              <p className="text-foreground mb-1 text-sm font-bold capitalize">
+            <div className="border-border/70 flex-1 border-b p-4 lg:border-r lg:border-b-0">
+              <p className="text-foreground mb-1 text-sm font-semibold capitalize">
                 {hotel.showRoomName}
               </p>
               <p className="text-muted-foreground mb-1 text-sm capitalize">
@@ -115,9 +110,10 @@ export const HotelCard = memo(
             </div>
 
             {/* Pricing and CTA */}
-            <div className="flex w-full flex-row items-center justify-between gap-3 p-4 sm:flex-col sm:items-end sm:gap-2 lg:w-52">
+            <div className="bg-muted/20 flex w-full flex-row items-center justify-between gap-3 p-4 sm:flex-col sm:items-end sm:gap-2 lg:w-52">
               <div className="text-left sm:text-right">
-                <h4 className="text-foreground mb-0.5 text-xl font-bold tracking-tight">
+                <h4 className="text-foreground mb-0.5 text-xl font-semibold tracking-tight">
+                  {/* TODO(currency): switch to numeric amount + ISO code API contract to format via shared client helper. */}
                   {hotel.showCurrency} {hotel.showPrice}
                 </h4>
                 <p className="text-muted-foreground text-xs font-medium">
@@ -126,7 +122,7 @@ export const HotelCard = memo(
               </div>
               <Button
                 onClick={() => onClick(hotel.hid)}
-                className="w-auto rounded-2xl px-5 py-5 text-sm font-semibold transition-all duration-200 sm:w-full sm:px-6 sm:text-base"
+                className="w-auto rounded-xl px-5 py-5 text-sm font-semibold transition-colors duration-150 sm:w-full sm:px-6 sm:text-base"
               >
                 {t('card.showAllRooms')}
               </Button>

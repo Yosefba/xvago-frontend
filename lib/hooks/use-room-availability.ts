@@ -19,6 +19,7 @@ interface UseRoomAvailabilityArgs {
   checkOut: string
   guests?: RoomOccupancyConfig
   searchId?: string
+  refreshKey?: string | number
   initialData?: RoomAvailabilityDto
   enabled?: boolean
 }
@@ -29,6 +30,7 @@ export function useRoomAvailability({
   checkOut,
   guests,
   searchId,
+  refreshKey,
   initialData,
   enabled = true,
 }: UseRoomAvailabilityArgs) {
@@ -36,7 +38,7 @@ export function useRoomAvailability({
   const locale = useLocale()
   const guestsConfig = guests ?? DEFAULT_OCCUPANCY
 
-  const queryKey = ['room-availability', hotelId, checkIn, checkOut, guestsConfig, searchId]
+  const queryKey = ['room-availability', hotelId, checkIn, checkOut, guestsConfig, searchId, refreshKey]
 
   const query = useQuery<RoomAvailabilityDto, RoomAvailabilityError>({
     queryKey,

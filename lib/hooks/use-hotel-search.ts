@@ -1,5 +1,5 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useLocale } from 'next-intl'
 import {
@@ -11,6 +11,7 @@ import {
 import { parseSearchParams, parseDestinationSearchParams } from '@/lib/search/params'
 import { getDestinationSearchPage } from '@/lib/api/destinations'
 import type { AvailableFilters, SearchResultDto } from '@/lib/api/hotels'
+import { useCurrencyStore } from '@/lib/stores/currency-store'
 
 type UseInfiniteHotelSearchArgs = {
   regionId: number
@@ -33,6 +34,7 @@ export function useInfiniteHotelSearch({
 }: UseInfiniteHotelSearchArgs) {
   const locale = useLocale()
   const searchParams = useSearchParams()
+  const searchRefreshToken = useCurrencyStore(state => state.searchRefreshToken)
   const criteria = useMemo(
     () => parseSearchParams(searchParams, regionId, regionName),
     [regionId, regionName, searchParams]
@@ -47,12 +49,35 @@ export function useInfiniteHotelSearch({
       checkIn: criteria.checkIn,
       checkOut: criteria.checkOut,
       guests: criteria.guests,
+      searchRefreshToken,
     }),
-    [criteria.regionId, criteria.regionName, criteria.checkIn, criteria.checkOut, criteria.guests]
+    [
+      criteria.regionId,
+      criteria.regionName,
+      criteria.checkIn,
+      criteria.checkOut,
+      criteria.guests,
+      searchRefreshToken,
+    ]
   )
+
+  const baseSearchSignature = useMemo(() => JSON.stringify(baseSearchKey), [baseSearchKey])
 
   // Track the searchId so we can reuse it when only filters change
   const searchIdRef = useRef<string | undefined>(initialData?.searchId)
+  const prevBaseSearchSignatureRef = useRef(baseSearchSignature)
+
+  // Manual currency changes/date/guest/destination changes must trigger a fresh search context.
+  useEffect(() => {
+    if (prevBaseSearchSignatureRef.current !== baseSearchSignature) {
+      prevBaseSearchSignatureRef.current = baseSearchSignature
+      searchIdRef.current = undefined
+    }
+  }, [baseSearchSignature])
+
+  useEffect(() => {
+    searchIdRef.current = initialData?.searchId
+  }, [initialData?.searchId])
 
   return useInfiniteQuery({
     // Key includes base search params + filters separately
@@ -61,7 +86,7 @@ export function useInfiniteHotelSearch({
     queryKey: ['hotel-search', baseSearchKey, criteria.filters],
     initialPageParam: { page: 1, searchId: initialData?.searchId },
     initialData: buildInitialInfiniteData(initialData),
-    queryFn: async ({ pageParam, queryKey }) => {
+    queryFn: async ({ pageParam, queryKey, signal }) => {
       const filters = queryKey[2] as typeof criteria.filters
 
       // First page logic
@@ -72,13 +97,13 @@ export function useInfiniteHotelSearch({
 
         if (existingSearchId && hasFilters) {
           // Fast path: just apply filters to existing search
-          const result = await getHotelsPage(existingSearchId, 1, filters, locale)
+          const result = await getHotelsPage(existingSearchId, 1, filters, locale, signal)
           // Update pageParams with the existing searchId for subsequent pages
           return { ...result, searchId: existingSearchId }
         }
 
         // No existing searchId or no filters - do full search
-        const result = await searchHotels(criteria, locale)
+        const result = await searchHotels(criteria, locale, signal)
         searchIdRef.current = result.searchId
         return result
       }
@@ -88,7 +113,7 @@ export function useInfiniteHotelSearch({
         throw new Error('Missing search id for pagination')
       }
 
-      return getHotelsPage(pageParam.searchId, pageParam.page, filters, locale)
+      return getHotelsPage(pageParam.searchId, pageParam.page, filters, locale, signal)
     },
     getNextPageParam: lastPage => {
       // Update our ref with the latest searchId
@@ -115,6 +140,7 @@ export function useInfiniteDestinationSearch({
 }: UseInfiniteDestinationSearchArgs) {
   const locale = useLocale()
   const searchParams = useSearchParams()
+  const searchRefreshToken = useCurrencyStore(state => state.searchRefreshToken)
   const criteria = useMemo(
     () => parseDestinationSearchParams(searchParams, destinationId, destinationName),
     [destinationId, destinationName, searchParams]
@@ -128,6 +154,7 @@ export function useInfiniteDestinationSearch({
       checkIn: criteria.checkIn,
       checkOut: criteria.checkOut,
       guests: criteria.guests,
+      searchRefreshToken,
     }),
     [
       criteria.destinationId,
@@ -135,17 +162,33 @@ export function useInfiniteDestinationSearch({
       criteria.checkIn,
       criteria.checkOut,
       criteria.guests,
+      searchRefreshToken,
     ]
   )
 
+  const baseSearchSignature = useMemo(() => JSON.stringify(baseSearchKey), [baseSearchKey])
+
   // Track the searchId so we can reuse it when only filters change
   const searchIdRef = useRef<string | undefined>(initialData?.searchId)
+  const prevBaseSearchSignatureRef = useRef(baseSearchSignature)
+
+  // Manual currency changes/date/guest/destination changes must trigger a fresh search context.
+  useEffect(() => {
+    if (prevBaseSearchSignatureRef.current !== baseSearchSignature) {
+      prevBaseSearchSignatureRef.current = baseSearchSignature
+      searchIdRef.current = undefined
+    }
+  }, [baseSearchSignature])
+
+  useEffect(() => {
+    searchIdRef.current = initialData?.searchId
+  }, [initialData?.searchId])
 
   return useInfiniteQuery({
     queryKey: ['destination-search', baseSearchKey, criteria.filters],
     initialPageParam: { page: 1, searchId: initialData?.searchId },
     initialData: buildInitialInfiniteData(initialData),
-    queryFn: async ({ pageParam, queryKey }) => {
+    queryFn: async ({ pageParam, queryKey, signal }) => {
       const filters = queryKey[2] as typeof criteria.filters
 
       // First page logic
@@ -156,12 +199,12 @@ export function useInfiniteDestinationSearch({
 
         if (existingSearchId && hasFilters) {
           // Fast path: just apply filters to existing search
-          const result = await getDestinationSearchPage(existingSearchId, 1, 20, filters, locale)
+          const result = await getDestinationSearchPage(existingSearchId, 1, 20, filters, locale, signal)
           return { ...result, searchId: existingSearchId }
         }
 
         // No existing searchId or no filters - do full search
-        const result = await searchDestinationHotels(criteria, locale)
+        const result = await searchDestinationHotels(criteria, locale, signal)
         searchIdRef.current = result.searchId
         return result
       }
@@ -171,7 +214,7 @@ export function useInfiniteDestinationSearch({
         throw new Error('Missing search id for pagination')
       }
 
-      return getDestinationSearchPage(pageParam.searchId, pageParam.page, 20, filters, locale)
+      return getDestinationSearchPage(pageParam.searchId, pageParam.page, 20, filters, locale, signal)
     },
     getNextPageParam: lastPage => {
       // Update our ref with the latest searchId
@@ -188,7 +231,7 @@ export function useInfiniteDestinationSearch({
 export function useAvailableFilters(searchId?: string) {
   return useQuery<AvailableFilters | null>({
     queryKey: ['hotel-search', searchId, 'filters'],
-    queryFn: () => fetchAvailableFilters(searchId),
+    queryFn: ({ signal }) => fetchAvailableFilters(searchId, signal),
     enabled: Boolean(searchId),
     staleTime: 5 * 60 * 1000,
     placeholderData: keepPreviousData,

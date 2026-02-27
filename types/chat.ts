@@ -13,7 +13,21 @@ export interface customContent {
     component: string
     [key: string]: unknown
   }
-  data: any
+  data: unknown
+}
+
+export interface MessageToolCall {
+  [key: string]: unknown
+}
+
+export interface MessageContentObject {
+  metadata?: {
+    component?: string
+    [key: string]: unknown
+  }
+  component?: string
+  data?: unknown
+  [key: string]: unknown
 }
 
 export enum MessageStatus {
@@ -28,10 +42,10 @@ export interface Message {
   id: string
   chatId: string
   role: 'user' | 'assistant' | 'tool'
-  content: string | any
+  content: string | MessageContentObject
   createdAt: string
   customContent?: customContent
-  tool_calls?: any[]
+  tool_calls?: MessageToolCall[]
   status: MessageStatus
   streamStatus?: {
     status: 'thinking' | 'searching' | 'analyzing' | 'processing'

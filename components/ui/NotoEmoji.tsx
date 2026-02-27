@@ -20,8 +20,32 @@ interface NotoEmojiProps {
   loop?: boolean
 }
 
-// Global cache for Lottie JSON data to prevent re-fetching
+// Global LRU cache for Lottie JSON data to prevent unbounded memory growth.
+const LOTTIE_CACHE_MAX_ENTRIES = 100
 const lottieCache = new Map<string, Record<string, unknown>>()
+
+function getCachedLottie(url: string) {
+  const cached = lottieCache.get(url)
+  if (!cached) return null
+  // Refresh insertion order for LRU behavior.
+  lottieCache.delete(url)
+  lottieCache.set(url, cached)
+  return cached
+}
+
+function setCachedLottie(url: string, data: Record<string, unknown>) {
+  if (lottieCache.has(url)) {
+    lottieCache.delete(url)
+  }
+  lottieCache.set(url, data)
+
+  if (lottieCache.size > LOTTIE_CACHE_MAX_ENTRIES) {
+    const oldestKey = lottieCache.keys().next().value
+    if (oldestKey) {
+      lottieCache.delete(oldestKey)
+    }
+  }
+}
 
 export const NotoEmoji = React.memo(function NotoEmoji({
   emoji,
@@ -42,9 +66,7 @@ export const NotoEmoji = React.memo(function NotoEmoji({
   // Load Lottie data if animated
   useEffect(() => {
     if (animated && !animationData && !error) {
-      // Check cache first
-      if (lottieCache.has(lottieUrl)) {
-        setAnimationData(lottieCache.get(lottieUrl)!)
+      if (getCachedLottie(lottieUrl)) {
         return
       }
 
@@ -54,7 +76,7 @@ export const NotoEmoji = React.memo(function NotoEmoji({
           const data = await res.json()
 
           // Cache the data
-          lottieCache.set(lottieUrl, data)
+          setCachedLottie(lottieUrl, data)
 
           setAnimationData(data)
         })
@@ -71,8 +93,10 @@ export const NotoEmoji = React.memo(function NotoEmoji({
     )
   }
 
+  const resolvedAnimationData = animationData ?? (animated ? getCachedLottie(lottieUrl) : null)
+
   // Determine if we should show the Lottie animation
-  const showLottie = animationData && animated
+  const showLottie = resolvedAnimationData && animated
 
   if (showLottie) {
     return (
@@ -81,7 +105,7 @@ export const NotoEmoji = React.memo(function NotoEmoji({
         style={{ width: size, height: size }}
       >
         <Lottie
-          animationData={animationData}
+          animationData={resolvedAnimationData}
           loop={loop}
           autoplay={true}
           style={{ width: '100%', height: '100%' }}

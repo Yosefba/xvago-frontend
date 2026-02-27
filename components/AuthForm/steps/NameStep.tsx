@@ -3,7 +3,7 @@
 import { useState } from 'react'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2, UserPlus } from 'lucide-react'
+import { Loader2, Mail } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type SubmitHandler, useForm } from 'react-hook-form'
 
@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
 import { type OTPNamePayload, otpNameSchema } from '../types'
+import { AuthStepFrame } from './AuthStepFrame'
 
 interface NameStepProps {
   email: string
@@ -40,66 +41,69 @@ export function NameStep({ email, onSubmit }: NameStepProps) {
   }
 
   return (
-    <form className="space-y-6" onSubmit={handleSubmit(handleFormSubmit)}>
-      {/* Icon */}
-      <div className="flex justify-center">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
-          <UserPlus className="h-5 w-5" />
+    <AuthStepFrame
+      step={3}
+      title={t('completeProfileTitle')}
+      description={t('completeProfileDescription')}
+      stepLabel={t('stepLabel', { step: 3, total: 3 })}
+      progressLabel={t('progressLabel')}
+      contextBadge={
+        <div className="bg-primary/10 text-primary inline-flex w-full items-center gap-2 rounded-full border border-primary/25 px-4 py-2 font-medium">
+          <Mail className="h-4 w-4 shrink-0" />
+          <span className="min-w-0 truncate text-sm">{email}</span>
         </div>
-      </div>
+      }
+    >
+      <form className="space-y-6" onSubmit={handleSubmit(handleFormSubmit)}>
+        <div className="grid gap-4">
+          <div className="space-y-2.5">
+            <Label htmlFor="firstName" className="text-muted-foreground text-sm font-medium">
+              {t('fields.firstName')}
+            </Label>
+            <Input
+              id="firstName"
+              placeholder="John"
+              autoComplete="given-name"
+              autoFocus
+              disabled={isSubmitting}
+              {...register('firstName')}
+              className="h-14 rounded-xl border-border bg-background text-base shadow-none placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/35"
+            />
+            {errors.firstName && (
+              <p className="text-destructive text-sm leading-none">{errors.firstName.message}</p>
+            )}
+          </div>
 
-      {/* Title & Description */}
-      <div className="space-y-2 text-center">
-        <h2 className="text-foreground text-2xl font-semibold">{t('completeProfileTitle')}</h2>
-        <p className="text-muted-foreground text-sm leading-relaxed">
-          {t('completeProfileDescription')}
-        </p>
-      </div>
+          <div className="space-y-2.5">
+            <Label htmlFor="lastName" className="text-muted-foreground text-sm font-medium">
+              {t('fields.lastName')}
+            </Label>
+            <Input
+              id="lastName"
+              placeholder="Doe"
+              autoComplete="family-name"
+              disabled={isSubmitting}
+              {...register('lastName')}
+              className="h-14 rounded-xl border-border bg-background text-base shadow-none placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/35"
+            />
+            {errors.lastName && (
+              <p className="text-destructive text-sm leading-none">{errors.lastName.message}</p>
+            )}
+          </div>
+        </div>
 
-      {/* Name Inputs */}
-      <div className="grid gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="firstName">{t('fields.firstName')}</Label>
-          <Input
-            id="firstName"
-            placeholder="John"
-            autoComplete="given-name"
-            autoFocus
+        <div className="flex justify-end pt-1">
+          <Button
+            type="submit"
+            size="lg"
+            className="h-11 w-full rounded-lg px-8 text-base font-medium"
             disabled={isSubmitting}
-            {...register('firstName')}
-            className={errors.firstName ? 'border-destructive focus-visible:ring-destructive' : ''}
-          />
-          {errors.firstName && (
-            <p className="text-destructive text-sm">{errors.firstName.message}</p>
-          )}
+          >
+            {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {isSubmitting ? t('creatingAccount') : t('createAccount')}
+          </Button>
         </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="lastName">{t('fields.lastName')}</Label>
-          <Input
-            id="lastName"
-            placeholder="Doe"
-            autoComplete="family-name"
-            disabled={isSubmitting}
-            {...register('lastName')}
-            className={errors.lastName ? 'border-destructive focus-visible:ring-destructive' : ''}
-          />
-          {errors.lastName && <p className="text-destructive text-sm">{errors.lastName.message}</p>}
-        </div>
-      </div>
-
-      {/* Email Confirmation */}
-      <p className="text-muted-foreground text-sm">
-        {t.rich('creatingAccountFor', {
-          email: () => <span className="text-foreground font-semibold">{email}</span>,
-        })}
-      </p>
-
-      {/* Submit Button */}
-      <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
-        {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-        {isSubmitting ? t('creatingAccount') : t('createAccount')}
-      </Button>
-    </form>
+      </form>
+    </AuthStepFrame>
   )
 }

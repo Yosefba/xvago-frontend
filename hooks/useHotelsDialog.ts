@@ -8,6 +8,7 @@ import type { SearchResultDto, HotelDto, AvailableFilters, HotelFilters } from '
 import { useFilters } from './useFilters'
 import { SearchResultChatDto } from '@/types/searchResultDto'
 import { getFilterKeys } from '@/lib/search/params'
+import { useCurrencyStore } from '@/lib/stores/currency-store'
 
 interface UseHotelsDialogParams {
   chatId: string | undefined
@@ -42,6 +43,8 @@ export function useHotelsDialog({
   const pathname = usePathname()
   const router = useRouter()
   const searchParams = useSearchParams()
+  const searchRefreshToken = useCurrencyStore(state => state.searchRefreshToken)
+  const setCurrencyFromBackend = useCurrencyStore(state => state.setCurrencyFromBackend)
 
   // Read state from URL search params
   const dialogType = searchParams.get('dialog')
@@ -66,7 +69,9 @@ export function useHotelsDialog({
   const isPaymentPage = viewState === 'payment'
 
   const [allHotels, setAllHotels] = useState<HotelDto[]>(initialData?.hotels || [])
-  const [pagination, setPagination] = useState(initialData?.pagination)
+  const [pagination, setPagination] = useState<SearchResultDto['pagination'] | undefined>(
+    initialData?.pagination
+  )
   const [searchId, setSearchId] = useState<string>(initialData?.searchId || '')
   const [loading, setLoading] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -115,11 +120,16 @@ export function useHotelsDialog({
 
   // Debounce timer ref for filter changes
   const filterDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const filterRequestAbortRef = useRef<AbortController | null>(null)
   // Track the previous filters to detect actual changes (not just initialization)
   const prevFiltersRef = useRef<HotelFilters>({})
 
   // Sync with initialData when it changes (e.g., different message selected)
   useEffect(() => {
+    if (initialData?.effectiveCurrency) {
+      setCurrencyFromBackend(initialData.effectiveCurrency, initialData.currencySource)
+    }
+
     if (initialData && initialData.hotels?.length > 0) {
       setAllHotels(initialData.hotels)
       setPagination(initialData.pagination)
@@ -128,7 +138,7 @@ export function useHotelsDialog({
       // Reset filter tracking when loading new data
       prevFiltersRef.current = {}
     }
-  }, [initialData])
+  }, [initialData, setCurrencyFromBackend])
 
   // Reset filter tracking when dialog opens/closes
   useEffect(() => {
@@ -142,6 +152,16 @@ export function useHotelsDialog({
     }
   }, [open])
 
+  // Currency change invalidates current search context (searchId/hash/prebook flow).
+  useEffect(() => {
+    if (!open) return
+    setAllHotels([])
+    setPagination(undefined)
+    setSearchId('')
+    setInitialLoadComplete(false)
+    prevFiltersRef.current = {}
+  }, [searchRefreshToken, open])
+
   // Fetch hotels only once when we first open the dialog and don't have data
   useEffect(() => {
     // Only fetch if:
@@ -150,7 +170,7 @@ export function useHotelsDialog({
     // This prevents re-fetching when filters return empty results
     if (!open || initialLoadComplete) return
 
-    let isMounted = true
+    const controller = new AbortController()
     setLoading(true)
 
     // Only send backend-supported fields
@@ -162,61 +182,69 @@ export function useHotelsDialog({
       guests: metadata.guests,
     }
 
-    hotelsSearch(searchRequest, undefined, filters)
+    hotelsSearch(searchRequest, undefined, filters, controller.signal)
       .then(result => {
-        if (isMounted) {
+        if (!controller.signal.aborted) {
           setAllHotels(result.hotels)
           setPagination(result.pagination)
           setSearchId(result.searchId)
           setInitialLoadComplete(true)
+          if (result.effectiveCurrency) {
+            setCurrencyFromBackend(result.effectiveCurrency, result.currencySource)
+          }
           // Update prevFiltersRef to avoid redundant fetch in filter effect
           prevFiltersRef.current = filters
         }
       })
       .catch(error => {
+        if (controller.signal.aborted) return
         console.error('Failed to fetch hotels:', error)
       })
       .finally(() => {
-        if (isMounted) {
+        if (!controller.signal.aborted) {
           setLoading(false)
         }
       })
 
     return () => {
-      isMounted = false
+      controller.abort()
     }
-  }, [open, initialLoadComplete, metadata])
+  }, [open, initialLoadComplete, metadata, filters, setCurrencyFromBackend])
 
   // Fetch available filters when searchId is available
   useEffect(() => {
     if (!searchId || !open) return
 
-    let isMounted = true
+    const controller = new AbortController()
     setLoadingFilters(true)
 
-    getAvailableFilters(searchId)
+    getAvailableFilters(searchId, controller.signal)
       .then(filters => {
-        if (isMounted) {
+        if (!controller.signal.aborted) {
           setAvailableFilters(filters)
         }
       })
       .catch(error => {
+        if (controller.signal.aborted) return
         console.error('Failed to fetch available filters:', error)
       })
       .finally(() => {
-        if (isMounted) {
+        if (!controller.signal.aborted) {
           setLoadingFilters(false)
         }
       })
 
     return () => {
-      isMounted = false
+      controller.abort()
     }
   }, [searchId, open])
 
   // Apply filters with debouncing
   useEffect(() => {
-    if (!searchId || !open) return
+    if (!searchId || !open) {
+      setApplyingFilters(false)
+      return
+    }
 
     // Check if filters actually changed
     const filtersChanged = JSON.stringify(filters) !== JSON.stringify(prevFiltersRef.current)
@@ -238,25 +266,41 @@ export function useHotelsDialog({
     if (filterDebounceRef.current) {
       clearTimeout(filterDebounceRef.current)
     }
+    if (filterRequestAbortRef.current) {
+      filterRequestAbortRef.current.abort()
+      filterRequestAbortRef.current = null
+    }
 
     // Debounce filter changes (300ms for most filters, immediate for checkboxes)
     const shouldDebounce = filters.minPrice || filters.maxPrice
     const debounceTime = shouldDebounce ? 300 : 0
 
     filterDebounceRef.current = setTimeout(async () => {
+      const controller = new AbortController()
+      filterRequestAbortRef.current = controller
       setApplyingFilters(true)
 
       try {
-        const result = await getSearchPage(searchId, 1, 20, filters)
+        const result = await getSearchPage(searchId, 1, 20, filters, undefined, controller.signal)
+        if (controller.signal.aborted) return
         setAllHotels(result.hotels)
         setPagination(result.pagination)
+        if (result.effectiveCurrency) {
+          setCurrencyFromBackend(result.effectiveCurrency, result.currencySource)
+        }
 
         // Update previous filters
         prevFiltersRef.current = filters
       } catch (error) {
+        if (controller.signal.aborted) return
         console.error('Failed to apply filters:', error)
       } finally {
-        setApplyingFilters(false)
+        if (!controller.signal.aborted) {
+          setApplyingFilters(false)
+        }
+        if (filterRequestAbortRef.current === controller) {
+          filterRequestAbortRef.current = null
+        }
       }
     }, debounceTime)
 
@@ -264,8 +308,13 @@ export function useHotelsDialog({
       if (filterDebounceRef.current) {
         clearTimeout(filterDebounceRef.current)
       }
+      if (filterRequestAbortRef.current) {
+        filterRequestAbortRef.current.abort()
+        filterRequestAbortRef.current = null
+      }
+      setApplyingFilters(false)
     }
-  }, [filters, searchId, open])
+  }, [filters, searchId, open, setCurrencyFromBackend])
 
   // Load more hotels for infinite scroll
   const loadMoreHotels = useCallback(async () => {
@@ -303,9 +352,7 @@ export function useHotelsDialog({
 
       return `${pathname}?${newParams.toString()}`
     },
-    // Only depend on pathname - searchParams should be read fresh when called
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [pathname]
+    [pathname, searchParams]
   )
 
   // Navigation functions using search params

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useCallback } from 'react'
+import { useState, useRef, useCallback, useEffect } from 'react'
 
 export type RecordingState = 'idle' | 'recording' | 'processing'
 
@@ -61,7 +61,6 @@ function audioBufferToWav(audioBuffer: AudioBuffer): Blob {
   view.setUint32(40, dataLength, true)
 
   // Write audio data
-  const volume = 0.8
   let offset = 44
   for (let i = 0; i < data.length; i++) {
     const sample = Math.max(-1, Math.min(1, data[i]))
@@ -89,6 +88,38 @@ export const useVoiceRecorder = (): UseVoiceRecorderReturn => {
   const audioContextRef = useRef<AudioContext | null>(null)
   const timerRef = useRef<NodeJS.Timeout | null>(null)
   const startTimeRef = useRef<number>(0)
+
+  const cleanupResources = useCallback(() => {
+    if (timerRef.current) {
+      clearInterval(timerRef.current)
+      timerRef.current = null
+    }
+
+    if (mediaRecorderRef.current) {
+      mediaRecorderRef.current.ondataavailable = null
+      mediaRecorderRef.current.onstop = null
+      if (mediaRecorderRef.current.state !== 'inactive') {
+        try {
+          mediaRecorderRef.current.stop()
+        } catch {
+          // Ignore stop errors during teardown.
+        }
+      }
+      mediaRecorderRef.current = null
+    }
+
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(track => track.stop())
+      streamRef.current = null
+    }
+
+    if (audioContextRef.current) {
+      void audioContextRef.current.close().catch(() => {})
+      audioContextRef.current = null
+    }
+
+    chunksRef.current = []
+  }, [])
 
   /**
    * Start recording audio from the user's microphone
@@ -182,11 +213,20 @@ export const useVoiceRecorder = (): UseVoiceRecorderReturn => {
 
           // Create AudioContext and decode audio
           if (!audioContextRef.current) {
-            audioContextRef.current = new (
-              window.AudioContext || (window as any).webkitAudioContext
-            )()
+            const audioWindow = window as Window & {
+              AudioContext?: typeof AudioContext
+              webkitAudioContext?: typeof AudioContext
+            }
+            const AudioContextClass = audioWindow.AudioContext ?? audioWindow.webkitAudioContext
+            if (!AudioContextClass) {
+              throw new Error('AudioContext is not supported in this browser')
+            }
+            audioContextRef.current = new AudioContextClass()
           }
           const audioContext = audioContextRef.current
+          if (!audioContext) {
+            throw new Error('Failed to initialize audio context')
+          }
           const audioBuffer = await audioContext.decodeAudioData(arrayBuffer)
 
           // Convert AudioBuffer to WAV
@@ -211,6 +251,7 @@ export const useVoiceRecorder = (): UseVoiceRecorderReturn => {
           setRecordingState('idle')
           setRecordingDuration(0)
           chunksRef.current = []
+          mediaRecorderRef.current = null
 
           resolve(wavFile)
         } catch (err) {
@@ -219,7 +260,13 @@ export const useVoiceRecorder = (): UseVoiceRecorderReturn => {
           setRecordingState('idle')
           setRecordingDuration(0)
           chunksRef.current = []
+          mediaRecorderRef.current = null
           resolve(null)
+        } finally {
+          if (audioContextRef.current) {
+            await audioContextRef.current.close().catch(() => {})
+            audioContextRef.current = null
+          }
         }
       }
 
@@ -231,28 +278,18 @@ export const useVoiceRecorder = (): UseVoiceRecorderReturn => {
    * Cancel recording without saving
    */
   const cancelRecording = useCallback(() => {
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
-      mediaRecorderRef.current.stop()
-    }
-
-    // Clear timer
-    if (timerRef.current) {
-      clearInterval(timerRef.current)
-      timerRef.current = null
-    }
-
-    // Stop all tracks
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach(track => track.stop())
-      streamRef.current = null
-      setMediaStream(null)
-    }
-
-    chunksRef.current = []
+    cleanupResources()
+    setMediaStream(null)
     setRecordingState('idle')
     setRecordingDuration(0)
     setError(null)
-  }, [])
+  }, [cleanupResources])
+
+  useEffect(() => {
+    return () => {
+      cleanupResources()
+    }
+  }, [cleanupResources])
 
   return {
     recordingState,

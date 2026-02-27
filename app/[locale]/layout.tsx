@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Manrope, Heebo, Cairo } from 'next/font/google'
+import { Geist, Heebo, Cairo } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server'
 import { locales, getDirection, type Locale } from '@/i18n/shared'
@@ -7,9 +7,9 @@ import { notFound } from 'next/navigation'
 import '../globals.css'
 
 // Latin font (English, Ukrainian)
-const manrope = Manrope({
+const geist = Geist({
   subsets: ['latin', 'cyrillic'],
-  variable: '--font-manrope',
+  variable: '--font-geist',
   display: 'swap',
 })
 
@@ -104,8 +104,7 @@ export default async function LocaleLayout({
 
   // Determine direction and font based on locale
   const dir = getDirection(locale)
-  const fontStyle =
-    locale === 'he' ? heebo.style : locale === 'ar' ? cairo.style : manrope.style
+  const fontStyle = locale === 'he' ? heebo.style : locale === 'ar' ? cairo.style : geist.style
 
   return (
     <html lang={locale} dir={dir} suppressHydrationWarning>

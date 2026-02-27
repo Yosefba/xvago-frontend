@@ -1,9 +1,11 @@
 'use client'
 
-import { useState, useCallback, useRef, memo } from 'react'
-import { AnimatePresence } from 'framer-motion'
+import { useState, useCallback, useRef, useEffect, memo, useMemo, useLayoutEffect } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { v4 as uuidv4 } from 'uuid'
 import { chatApi } from '../../lib/api/chat'
+import { useRouter } from '@/i18n/routing'
+import { useTranslations } from 'next-intl'
 import { useChatList } from '../../contexts/ChatListContext'
 import { useChatThread } from '../../contexts/ChatThreadContext'
 import { useAutocomplete } from '../../hooks/useAutocomplete'
@@ -12,14 +14,53 @@ import { MessageStatus, Message } from '../../types/chat'
 import { RecordingView } from './RecordingView'
 import { TextInputView } from './TextInputView'
 import { AutocompleteSuggestions } from './AutocompleteSuggestions'
+import { buttonVariants } from '../ui/button'
+import { ArrowDown, MessageCirclePlus } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import {
+  getThreadScrollEventTarget,
+  isThreadNearBottom,
+  scrollThreadToBottom,
+  useThreadScrollRootResolver,
+} from '@/hooks/useThreadScrollRoot'
+
+const SCROLL_CTA_THRESHOLD_PX = 120
+const CTA_COLLAPSED_SIZE_PX = 36
+const CTA_EXPANDED_RADIUS_PX = 16
+const CTA_EXPANDED_PADDING_X_PX = 8
+const CTA_EXPANDED_FALLBACK_WIDTH_PX = 108
+const CTA_MORPH_TRANSITION = {
+  type: 'tween' as const,
+  duration: 0.2,
+  ease: [0.32, 0.72, 0, 1] as [number, number, number, number],
+}
+const CTA_CONTENT_TRANSITION = {
+  type: 'tween' as const,
+  duration: 0.16,
+  ease: [0.32, 0.72, 0, 1] as [number, number, number, number],
+}
+const CTA_WRAPPER_TRANSITION = {
+  type: 'tween' as const,
+  duration: 0.18,
+  ease: [0.32, 0.72, 0, 1] as [number, number, number, number],
+}
 
 export const MessageInput: React.FC = memo(() => {
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
+  const [isNearBottom, setIsNearBottom] = useState(true)
+  const [expandedCtaWidth, setExpandedCtaWidth] = useState(CTA_EXPANDED_FALLBACK_WIDTH_PX)
   const abortControllerRef = useRef<AbortController | null>(null)
+  const newChatMeasureRef = useRef<HTMLSpanElement | null>(null)
+  const resolveScrollRoot = useThreadScrollRootResolver()
+  const router = useRouter()
+  const tChatList = useTranslations('chatList')
+  const tMessageList = useTranslations('chat.messageList')
+  const newChatLabel = tChatList('newChat')
 
   const { chatId, setChats, createAndSelectNewChat } = useChatList()
-  const { appendMessages, patchMessage, markChatAsFresh, markChatAsNotFresh } = useChatThread()
+  const { messages, appendMessages, patchMessage, markChatAsFresh, markChatAsNotFresh } =
+    useChatThread()
 
   const { suggestions, clearSuggestions } = useAutocomplete(text)
 
@@ -301,11 +342,134 @@ export const MessageInput: React.FC = memo(() => {
     }
   }, [recordingState, stopRecording, startRecording, handleVoiceSend])
 
+  useEffect(() => {
+    if (messages.length === 0) {
+      setIsNearBottom(true)
+      return
+    }
+
+    const scrollRoot = resolveScrollRoot()
+    if (!scrollRoot) return
+
+    const syncNearBottom = () => {
+      setIsNearBottom(isThreadNearBottom(scrollRoot, SCROLL_CTA_THRESHOLD_PX))
+    }
+
+    syncNearBottom()
+    const scrollEventTarget = getThreadScrollEventTarget(scrollRoot)
+    scrollEventTarget.addEventListener('scroll', syncNearBottom, { passive: true })
+
+    return () => {
+      scrollEventTarget.removeEventListener('scroll', syncNearBottom)
+    }
+  }, [messages.length, resolveScrollRoot])
+
+  useEffect(() => {
+    return () => {
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort()
+        abortControllerRef.current = null
+      }
+    }
+  }, [])
+
+  const showCta = messages.length > 0
+  const ctaLabel = useMemo(
+    () => (isNearBottom ? newChatLabel : tMessageList('scrollToBottom')),
+    [isNearBottom, newChatLabel, tMessageList]
+  )
+  const targetCtaWidth = isNearBottom ? expandedCtaWidth : CTA_COLLAPSED_SIZE_PX
+
+  const handleCtaClick = useCallback(() => {
+    if (isNearBottom) {
+      router.push('/')
+      return
+    }
+
+    const scrollRoot = resolveScrollRoot()
+    if (!scrollRoot) return
+    scrollThreadToBottom(scrollRoot)
+    setIsNearBottom(true)
+  }, [isNearBottom, resolveScrollRoot, router])
+
+  useLayoutEffect(() => {
+    if (!newChatMeasureRef.current) return
+    const measuredWidth = Math.ceil(newChatMeasureRef.current.getBoundingClientRect().width)
+    if (measuredWidth > 0) {
+      setExpandedCtaWidth(measuredWidth + CTA_EXPANDED_PADDING_X_PX * 2)
+    }
+  }, [newChatLabel])
+
   return (
     <div
-      className="flex w-full justify-center px-3 pb-4 sm:px-4 md:px-6"
+      className="flex w-full flex-col items-center px-3 pb-4 sm:px-4 md:px-6"
       style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 16px)' }}
     >
+      <AnimatePresence>
+        {showCta ? (
+          <motion.div
+            initial={{ scale: 0.9 }}
+            animate={{ scale: 1 }}
+            exit={{ scale: 0.9 }}
+            transition={CTA_WRAPPER_TRANSITION}
+            className="mb-2"
+          >
+            <span className="pointer-events-none invisible absolute -z-10">
+              <span
+                ref={newChatMeasureRef}
+                className="inline-flex items-center text-sm font-medium"
+              >
+                <MessageCirclePlus className="mr-1 h-4 w-4" />
+                {newChatLabel}
+              </span>
+            </span>
+            <motion.button
+              type="button"
+              onClick={handleCtaClick}
+              aria-label={ctaLabel}
+              animate={{
+                width: targetCtaWidth,
+                borderRadius: isNearBottom ? CTA_EXPANDED_RADIUS_PX : CTA_COLLAPSED_SIZE_PX,
+                paddingLeft: isNearBottom ? CTA_EXPANDED_PADDING_X_PX : 0,
+                paddingRight: isNearBottom ? CTA_EXPANDED_PADDING_X_PX : 0,
+              }}
+              transition={CTA_MORPH_TRANSITION}
+              className={cn(
+                buttonVariants({ variant: 'secondary', size: 'sm' }),
+                'hover:bg-secondary h-9 overflow-hidden border font-medium shadow-xs'
+              )}
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                {isNearBottom ? (
+                  <motion.span
+                    key="cta-new-chat"
+                    initial={{ opacity: 0, scale: 0.92 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.92 }}
+                    transition={CTA_CONTENT_TRANSITION}
+                    className="flex items-center justify-center whitespace-nowrap"
+                  >
+                    <MessageCirclePlus className="mr-1 h-4 w-4" />
+                    {newChatLabel}
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key="cta-scroll-down"
+                    initial={{ opacity: 0, scale: 0.92 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.92 }}
+                    transition={CTA_CONTENT_TRANSITION}
+                    className="flex items-center justify-center"
+                  >
+                    <ArrowDown className="h-4 w-4" />
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </motion.button>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+
       <div className="bg-card supports-[backdrop-filter]:bg-card/90 relative flex w-full max-w-[760px] flex-col overflow-hidden rounded-4xl border shadow-lg backdrop-blur-sm">
         <TextInputView
           text={text}

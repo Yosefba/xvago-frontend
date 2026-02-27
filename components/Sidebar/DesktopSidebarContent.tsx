@@ -12,6 +12,7 @@ import { getDirection } from '@/i18n/shared'
 import { UserSettingsDialog } from '@/components/Profile/UserSettingsDialog'
 import { NavMain } from '@/components/Sidebar/NavMain'
 import { NavUser } from '@/components/Sidebar/NavUser'
+import { ChatListSkeleton } from '@/components/ChatView/ChatList/ChatListSkeleton'
 import {
   SidebarContent,
   SidebarFooter,
@@ -26,7 +27,7 @@ import Image from 'next/image'
 const ChatList = dynamic(
   () => import('../ChatView/ChatList/ChatList').then(mod => mod.ChatList),
   {
-    loading: () => <div className="bg-sidebar-accent/40 mt-1 h-24 animate-pulse rounded-md" />,
+    loading: () => <ChatListSkeleton />,
   }
 )
 /**

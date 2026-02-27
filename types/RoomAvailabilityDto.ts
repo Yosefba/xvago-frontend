@@ -1,5 +1,9 @@
+import type { CurrencySource, SupportedCurrency } from '@/lib/currency/constants'
+
 export interface RoomAvailabilityDto {
   roomsAvailable: RoomDto[]
+  effectiveCurrency?: SupportedCurrency
+  currencySource?: CurrencySource
 }
 
 export interface RoomDto {

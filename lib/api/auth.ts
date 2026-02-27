@@ -1,6 +1,12 @@
 // lib/api/auth.ts
 import { http } from './client'
 import type { AuthResponse, LoginPayload, SignUpPayload, GooglePayload, User } from './types'
+import {
+  normalizeCurrency,
+  normalizeCurrencySource,
+  type CurrencySource,
+  type SupportedCurrency,
+} from '@/lib/currency/constants'
 
 /** ----------------- EMAIL / PASSWORD ----------------- */
 export const loginOrSignupWithEmail = async (
@@ -26,24 +32,26 @@ export const sendOTP = async (email: string): Promise<{ message: string }> => {
 export const verifyOTP = async (
   email: string,
   code: string
-): Promise<{ isNewUser: boolean; user?: AuthResponse['user'] }> => {
-  const { data } = await http.post<{ isNewUser: boolean; user?: AuthResponse['user'] }>(
-    '/auth/otp/verify',
-    {
-      email,
-      code,
-    }
-  )
+): Promise<{ isNewUser: boolean; signupToken?: string; message?: string; user?: AuthResponse['user'] }> => {
+  const { data } = await http.post<{
+    isNewUser: boolean
+    signupToken?: string
+    message?: string
+    user?: AuthResponse['user']
+  }>('/auth/otp/verify', {
+    email,
+    code,
+  })
   return data
 }
 
 export const completeSignup = async (
-  email: string,
+  signupToken: string,
   firstName: string,
   lastName: string
 ): Promise<AuthResponse> => {
   const { data } = await http.post<AuthResponse>('/auth/otp/complete', {
-    email,
+    signupToken,
     firstName,
     lastName,
   })
@@ -62,6 +70,27 @@ export const updateProfile = async (
 export const getCurrentUser = async (): Promise<User> => {
   const { data } = await http.get<User>('/auth/me')
   return data
+}
+
+/** ----------------- CURRENCY PREFERENCE ----------------- */
+export interface UpdateCurrencyPreferenceResponse {
+  currency: SupportedCurrency
+  source: CurrencySource
+  persistedToProfile: boolean
+}
+
+export const updateCurrencyPreference = async (
+  currency: string
+): Promise<UpdateCurrencyPreferenceResponse> => {
+  const normalizedCurrency = normalizeCurrency(currency)
+  const { data } = await http.put<UpdateCurrencyPreferenceResponse>('/auth/preferences/currency', {
+    currency: normalizedCurrency,
+  })
+  return {
+    ...data,
+    currency: normalizeCurrency(data.currency),
+    source: normalizeCurrencySource(data.source),
+  }
 }
 
 /** ----------------- LOGOUT ----------------- */

@@ -27,6 +27,7 @@ export const useBooking = () => {
     async (hash: string, expectedHid?: number): Promise<PrebookResponse> => {
       setLoading(true)
       setError(null)
+      setPrebookId(null)
 
       try {
         const data = await prebook({ hash, expectedHid })
