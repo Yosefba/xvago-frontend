@@ -95,8 +95,7 @@ export const HotelList = memo(function HotelList({
         onClearFilters={onClearFilters}
         className={cn(
           'hidden md:block',
-          'sticky h-[calc(100vh-var(--header-height))]',
-          isDialogOpen ? 'top-[var(--header-height)]' : 'top-0'
+          'sticky top-0 h-[calc(100vh-var(--header-height))]'
         )}
       />
 

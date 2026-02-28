@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { Filter, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { HotelFilters, AvailableFilters } from '@/types/searchResultDto'
@@ -50,9 +51,11 @@ export const FilterSidebar = memo(function FilterSidebar({
   const t = useTranslations('filters')
 
   return (
-    <div
+    <ScrollArea
       className={cn(
-        'scrollable-thin relative h-full w-[280px] min-w-[280px] overflow-y-auto border-r p-6',
+        'scrollable-thin relative h-full w-[280px] min-w-[280px] border-r',
+        '[&>[data-slot=scroll-area-viewport]>div]:w-full',
+        '[&>[data-slot=scroll-area-viewport]>div]:p-6',
         className
       )}
     >
@@ -157,6 +160,6 @@ export const FilterSidebar = memo(function FilterSidebar({
           <p className="text-muted-foreground text-sm">{t('none')}</p>
         </div>
       )}
-    </div>
+    </ScrollArea>
   )
 })

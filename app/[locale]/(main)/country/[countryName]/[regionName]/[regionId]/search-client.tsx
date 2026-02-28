@@ -4,6 +4,7 @@ import { useMemo, useCallback } from 'react'
 import { HotelList } from '@/components/DialogButton/HotelList'
 import { useFiltersFromUrl } from '@/lib/hooks/use-search-params'
 import { useAvailableFilters, useInfiniteHotelSearch } from '@/lib/hooks/use-hotel-search'
+import { useSelectedCurrency } from '@/lib/hooks/use-selected-currency'
 import { SearchResultDto } from '@/lib/api/hotels'
 
 type SearchClientProps = {
@@ -14,6 +15,7 @@ type SearchClientProps = {
 
 export default function SearchClient({ regionId, regionName, initialData }: SearchClientProps) {
   const { filters, updateFilter, clearFilters, hasFilters, activeFilterCount } = useFiltersFromUrl()
+  const selectedCurrency = useSelectedCurrency()
 
   const { data, isPending, isFetching, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useInfiniteHotelSearch({
@@ -36,8 +38,14 @@ export default function SearchClient({ regionId, regionName, initialData }: Sear
 
   const hasMore = Boolean(hasNextPage)
 
-  const applyingFilters = isFetching && !isPending && !isFetchingNextPage
-  const isLoading = isPending
+  const isRefreshingResults = isFetching && !isPending && !isFetchingNextPage
+  const isCurrencySyncing = Boolean(
+    firstPage?.effectiveCurrency &&
+      firstPage.effectiveCurrency !== selectedCurrency &&
+      isRefreshingResults
+  )
+  const applyingFilters = isRefreshingResults && !isCurrencySyncing
+  const isLoading = isPending || isCurrencySyncing
   const showFilterSkeleton = loadingFilters || (!searchId && isLoading)
 
   return (

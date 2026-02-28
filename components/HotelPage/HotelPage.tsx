@@ -187,7 +187,7 @@ export default function HotelPage({
 
             <div className="mx-2 flex flex-col gap-4 md:mx-0">
               {hasOverview && (
-                <section className="overflow-hidden rounded-[30px] bg-sidebar">
+                <section className="bg-sidebar overflow-hidden rounded-[30px] shadow-[inset_0_3px_16px_rgba(0,0,0,0.055),inset_0_-2px_8px_rgba(255,255,255,0.16)] dark:shadow-[inset_0_3px_16px_rgba(0,0,0,0.16),inset_0_-2px_8px_rgba(255,255,255,0.04)]">
                   <div className="px-4 py-6 sm:px-6 md:px-8 md:py-8">
                     <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-0">
                       {hasDescription && (
