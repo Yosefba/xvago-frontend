@@ -124,7 +124,7 @@ export const ChatListItem = React.memo(ChatListItemComponent, (prevProps, nextPr
     prevProps.chat.id === nextProps.chat.id &&
     prevProps.chat.title === nextProps.chat.title &&
     prevProps.chat.isPinned === nextProps.chat.isPinned &&
-    prevProps.chat.finishedAt === nextProps.chat.finishedAt &&
+    prevProps.chat.lastActivityAt === nextProps.chat.lastActivityAt &&
     prevProps.isSelected === nextProps.isSelected
   )
 })

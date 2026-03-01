@@ -4,7 +4,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import type { Message } from '../../types/chat'
+import { Message, MessageStatus } from '../../types/chat'
 import { CustomAssistantMessage } from './CustomAssistantMessage'
 import { StatusIndicator } from './StatusIndicator'
 import { markdownComponents } from './Markdown'
@@ -12,6 +12,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { Button } from '@/components/ui/button'
 import { Check, Copy } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { useChatRun } from '@/contexts/ChatRunContext'
 import {
   getThreadScrollEventTarget,
   isThreadNearBottom,
@@ -33,6 +34,8 @@ const MessageList = React.memo(
     const pendingInitialSnapChatIdRef = useRef<string | undefined>(chatId)
     const resolveScrollRoot = useThreadScrollRootResolver()
     const t = useTranslations('chat.messageList')
+    const { resumeFromMessage, retryFromMessage, canResumeMessage, canRetryMessage, isBusy } =
+      useChatRun()
 
     const [copiedId, setCopiedId] = useState<string | null>(null)
 
@@ -122,6 +125,10 @@ const MessageList = React.memo(
             const key = msg.id ?? index
             const isUser = msg.role === 'user'
             const isAssistant = msg.role === 'assistant'
+            const showResumeAction = isAssistant && msg.status === MessageStatus.INCOMPLETE
+            const showRetryAction = isAssistant && msg.status === MessageStatus.ERROR
+            const canResume = showResumeAction && canResumeMessage(msg.id) && !isBusy
+            const canRetry = showRetryAction && canRetryMessage(msg.id) && !isBusy
 
             return (
               <motion.div
@@ -160,6 +167,38 @@ const MessageList = React.memo(
                         <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
                           {msg.content}
                         </ReactMarkdown>
+                      )}
+
+                      {(showResumeAction || showRetryAction) && (
+                        <div className="mt-3 flex flex-wrap items-center gap-2">
+                          {showResumeAction && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() => void resumeFromMessage(msg.id)}
+                              disabled={!canResume}
+                            >
+                              {t('resume')}
+                            </Button>
+                          )}
+                          {showRetryAction && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() => void retryFromMessage(msg.id)}
+                              disabled={!canRetry}
+                            >
+                              {t('retry')}
+                            </Button>
+                          )}
+                          {showRetryAction && !canRetryMessage(msg.id) && (
+                            <span className="text-muted-foreground text-xs">
+                              {t('retryUnavailable')}
+                            </span>
+                          )}
+                        </div>
                       )}
                     </div>
 

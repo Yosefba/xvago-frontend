@@ -180,7 +180,10 @@
   "chat": {
     "messageList": {
       "copy": "نسخ",
-      "scrollToBottom": "التمرير إلى الأسفل"
+      "scrollToBottom": "التمرير إلى الأسفل",
+      "resume": "استئناف",
+      "retry": "إعادة المحاولة",
+      "retryUnavailable": "لا يمكن إعادة المحاولة: رسالة المستخدم الأصلية مفقودة."
     },
     "welcome": {
       "domesticTitle": "استكشف {country}",
@@ -435,7 +438,8 @@
     "placeholder": "مراسلة Xvago",
     "sendMessage": "إرسال رسالة",
     "sendVoiceMessage": "إرسال رسالة صوتية",
-    "startVoiceRecording": "بدء تسجيل صوتي"
+    "startVoiceRecording": "بدء تسجيل صوتي",
+    "cancelRun": "إلغاء التنفيذ"
   },
   "metadata": {
     "creator": "Xvago",

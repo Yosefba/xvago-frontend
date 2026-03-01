@@ -15,6 +15,7 @@ import AuthModalGate from './AuthModalGate'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { ChatListProvider } from '@/contexts/ChatListContext'
 import { ChatThreadProvider } from '@/contexts/ChatThreadContext'
+import { ChatRunProvider } from '@/contexts/ChatRunContext'
 import { loadUserSettingsDialog } from '@/components/Profile/userSettingsDialogLoader'
 import { useUserSettingsDialogStore } from '@/stores/userSettingsDialogStore'
 import type { CurrencySnapshot } from '@/lib/currency/model'
@@ -46,7 +47,13 @@ function RouteScopedChatProviders({ children }: { children: React.ReactNode }) {
 
   return (
     <ChatListProvider defer={!isChatThreadScope}>
-      {isChatThreadScope ? <ChatThreadProvider>{children}</ChatThreadProvider> : children}
+      {isChatThreadScope ? (
+        <ChatThreadProvider>
+          <ChatRunProvider>{children}</ChatRunProvider>
+        </ChatThreadProvider>
+      ) : (
+        children
+      )}
     </ChatListProvider>
   )
 }

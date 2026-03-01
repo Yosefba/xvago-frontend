@@ -180,7 +180,10 @@
   "chat": {
     "messageList": {
       "copy": "Копіювати",
-      "scrollToBottom": "Прокрутити вниз"
+      "scrollToBottom": "Прокрутити вниз",
+      "resume": "Продовжити",
+      "retry": "Спробувати ще раз",
+      "retryUnavailable": "Не вдається повторити: відсутнє початкове повідомлення користувача."
     },
     "welcome": {
       "domesticTitle": "Досліджуйте {country}",
@@ -435,7 +438,8 @@
     "placeholder": "Повідомлення Xvago",
     "sendMessage": "Надіслати повідомлення",
     "sendVoiceMessage": "Надіслати голосове повідомлення",
-    "startVoiceRecording": "Почати голосовий запис"
+    "startVoiceRecording": "Почати голосовий запис",
+    "cancelRun": "Скасувати виконання"
   },
   "metadata": {
     "creator": "Xvago",

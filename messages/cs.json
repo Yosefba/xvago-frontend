@@ -180,7 +180,10 @@
   "chat": {
     "messageList": {
       "copy": "Kopírovat",
-      "scrollToBottom": "Posunout dolů"
+      "scrollToBottom": "Posunout dolů",
+      "resume": "Pokračovat",
+      "retry": "Zkusit znovu",
+      "retryUnavailable": "Nelze opakovat: chybí původní zpráva uživatele."
     },
     "welcome": {
       "domesticTitle": "Prozkoumejte {country}",
@@ -435,7 +438,8 @@
     "placeholder": "Zpráva pro Xvago",
     "sendMessage": "Odeslat zprávu",
     "sendVoiceMessage": "Odeslat hlasovou zprávu",
-    "startVoiceRecording": "Spustit hlasové nahrávání"
+    "startVoiceRecording": "Spustit hlasové nahrávání",
+    "cancelRun": "Zrušit běh"
   },
   "metadata": {
     "creator": "Xvago",

@@ -1,120 +1,297 @@
-// ---------- utils ----------
-
 import { Message } from '../../types/chat'
 
+export interface RawSseEvent {
+  event: string
+  data: string
+}
+
+export interface RunStartedPayload {
+  runId: string
+  chatId: string
+  mode: 'new' | 'resume'
+  inputKind?: string
+  assistantMessageId: string
+}
+
+export interface RunResumedPayload {
+  runId: string
+  chatId: string
+  resumedFromMessageId?: string
+  assistantMessageId: string
+}
+
+export interface RunStatusPayload {
+  status: string
+  message?: string
+}
+
+export interface InputTranscribedPayload {
+  text: string
+  messageId: string
+  seq?: number
+}
+
+export interface MessageAssistantDeltaPayload {
+  runId: string
+  messageId: string
+  delta: string
+}
+
+export interface MessageToolResultPayload {
+  runId?: string
+  message: Partial<Message> & Record<string, unknown>
+}
+
+export interface MessageAssistantCheckpointPayload {
+  runId: string
+  messageId: string
+  length: number
+}
+
+export interface RunCompletedPayload {
+  runId: string
+  chatId: string
+  assistantMessageId: string
+}
+
+export interface RunCancelledPayload {
+  runId: string
+  chatId: string
+  assistantMessageId: string
+  resumable?: boolean
+}
+
+export interface RunFailedPayload {
+  runId: string
+  chatId: string
+  message: string
+}
+
+export interface ChatTitleUpdatedPayload {
+  runId: string
+  chatId: string
+  title: string
+}
+
+export type ChatRunSseEvent =
+  | { type: 'run.started'; data: RunStartedPayload }
+  | { type: 'run.resumed'; data: RunResumedPayload }
+  | { type: 'status'; data: RunStatusPayload }
+  | { type: 'input.transcribed'; data: InputTranscribedPayload }
+  | { type: 'message.assistant.delta'; data: MessageAssistantDeltaPayload }
+  | { type: 'message.tool.result'; data: MessageToolResultPayload }
+  | { type: 'message.assistant.checkpoint'; data: MessageAssistantCheckpointPayload }
+  | { type: 'chat.title.updated'; data: ChatTitleUpdatedPayload }
+  | { type: 'run.completed'; data: RunCompletedPayload }
+  | { type: 'run.cancelled'; data: RunCancelledPayload }
+  | { type: 'run.failed'; data: RunFailedPayload }
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null
+
+const readString = (value: unknown): string | undefined =>
+  typeof value === 'string' && value.length > 0 ? value : undefined
+
+const readNumber = (value: unknown): number | undefined =>
+  typeof value === 'number' && Number.isFinite(value) ? value : undefined
+
+const readBoolean = (value: unknown): boolean | undefined =>
+  typeof value === 'boolean' ? value : undefined
+
 /**
- * Parse a raw SSE chunk into an array of complete events.
- * Returns any leftover (incomplete) text that must be prepended to the next chunk.
+ * Parse a raw SSE chunk into complete named event frames.
+ * Returns any leftover partial frame for the next chunk.
  */
 export function parseSseChunk(
   chunk: string,
   leftover: string
-): { events: string[]; leftover: string } {
-  // prepend the previous incomplete line
-  const data = leftover + chunk
-  // SSE frames are terminated by a double‑newline (\n\n or \r\n\r\n)
-  const parts = data.split(/\r?\n\r?\n/)
-  // The last part may be incomplete – keep it for the next read
-  const leftoverNext = parts.pop() ?? ''
-  return { events: parts, leftover: leftoverNext }
+): { events: RawSseEvent[]; leftover: string } {
+  const input = leftover + chunk
+  const frames = input.split(/\r?\n\r?\n/)
+  const nextLeftover = frames.pop() ?? ''
+  const events: RawSseEvent[] = []
+
+  for (const frame of frames) {
+    const lines = frame.split(/\r?\n/)
+    let eventName: string | null = null
+    const dataLines: string[] = []
+
+    for (const line of lines) {
+      if (!line || line.startsWith(':')) {
+        continue
+      }
+
+      if (line.startsWith('event:')) {
+        eventName = line.slice(6).trim()
+        continue
+      }
+
+      if (line.startsWith('data:')) {
+        dataLines.push(line.slice(5).trimStart())
+      }
+    }
+
+    if (!eventName || dataLines.length === 0) {
+      continue
+    }
+
+    events.push({
+      event: eventName,
+      data: dataLines.join('\n'),
+    })
+  }
+
+  return { events, leftover: nextLeftover }
 }
 
 /**
- * Extract the useful payload from a single SSE event.
- * Returns:
- *   - {type:'transcription', transcription:string} for voice message transcription
- *   - {type:'token', token:string} for normal data frames
- *   - {type:'done'} when the server sends event: done
- *   - {type:'error', message:string} for error events
- *   - {type:'status', status:string, statusMessage?:string} for status updates
- *   - null for comment lines (": …") or unknown frames
+ * Decode a named SSE frame from chat run streaming into a strict frontend event.
  */
-export function decodeSseEvent(event: string): {
-  type: string
-  token?: string
-  errorMessage?: string
-  message?: Message
-  title?: string
-  status?: string
-  statusMessage?: string
-  transcription?: string
-} | null {
-  // Remove any trailing newline characters
-  const lines = event.split(/\r?\n/).filter(Boolean)
-
-  // Ignore comment lines that start with ':'
-  if (lines[0]?.startsWith(':')) return null
-
-  // Find optional "event:" line
-  const eventLine = lines.find(l => l.startsWith('event:'))
-  const eventName = eventLine ? eventLine.replace(/^event:\s*/, '').trim() : null
-
-  // Find the "data:" line (there can be several – we join them with \n)
-  const dataLines = lines.filter(l => l.startsWith('data:'))
-  const rawData = dataLines.map(l => l.replace(/^data:\s*/, '')).join('\n')
-
-  // 1️⃣  DONE event – the server signals stream end
-  if (eventName === 'done') {
-    return { type: 'done' }
+export function decodeSseEvent(rawEvent: RawSseEvent): ChatRunSseEvent | null {
+  let parsedData: unknown
+  try {
+    parsedData = JSON.parse(rawEvent.data)
+  } catch {
+    return null
   }
 
-  // 2️⃣  ERROR event – forward the message to the UI
-  if (eventName === 'error') {
-    try {
-      const payload = JSON.parse(rawData)
-      return { type: 'error', message: payload?.message ?? 'Unknown error' }
-    } catch {
-      return { type: 'error', errorMessage: rawData }
+  if (!isRecord(parsedData)) {
+    return null
+  }
+
+  switch (rawEvent.event) {
+    case 'run.started': {
+      const runId = readString(parsedData.runId)
+      const chatId = readString(parsedData.chatId)
+      const mode = parsedData.mode === 'resume' ? 'resume' : 'new'
+      const assistantMessageId = readString(parsedData.assistantMessageId)
+      if (!runId || !chatId || !assistantMessageId) return null
+      return {
+        type: 'run.started',
+        data: {
+          runId,
+          chatId,
+          mode,
+          inputKind: readString(parsedData.inputKind),
+          assistantMessageId,
+        },
+      }
     }
-  }
-
-  // 3️⃣  STATUS event – progress updates (thinking, searching, etc.)
-  if (eventName === 'status') {
-    try {
-      const payload = JSON.parse(rawData)
+    case 'run.resumed': {
+      const runId = readString(parsedData.runId)
+      const chatId = readString(parsedData.chatId)
+      const assistantMessageId = readString(parsedData.assistantMessageId)
+      if (!runId || !chatId || !assistantMessageId) return null
+      return {
+        type: 'run.resumed',
+        data: {
+          runId,
+          chatId,
+          resumedFromMessageId: readString(parsedData.resumedFromMessageId),
+          assistantMessageId,
+        },
+      }
+    }
+    case 'status': {
+      const status = readString(parsedData.status)
+      if (!status) return null
       return {
         type: 'status',
-        status: payload.status,
-        statusMessage: payload.message,
+        data: {
+          status,
+          message: readString(parsedData.message),
+        },
       }
-    } catch {
-      return { type: 'status', status: rawData }
     }
-  }
-
-  // 4️⃣  TRANSCRIPTION event – voice message transcription
-  if (eventName === 'transcription') {
-    try {
-      const payload = JSON.parse(rawData)
+    case 'input.transcribed': {
+      const text = readString(parsedData.text)
+      const messageId = readString(parsedData.messageId)
+      if (!text || !messageId) return null
       return {
-        type: 'transcription',
-        transcription: payload.text || payload.transcription,
+        type: 'input.transcribed',
+        data: {
+          text,
+          messageId,
+          seq: readNumber(parsedData.seq),
+        },
       }
-    } catch {
-      return { type: 'transcription', transcription: rawData }
     }
-  }
-
-  // 5️⃣  DATA event – the normal token payload
-  if (rawData) {
-    try {
-      // The server sends `{ token: "..." }`
-      const payload = JSON.parse(rawData)
-      if (typeof payload?.token === 'string') {
-        return { type: 'token', token: payload.token }
+    case 'message.assistant.delta': {
+      const runId = readString(parsedData.runId)
+      const messageId = readString(parsedData.messageId)
+      const delta = readString(parsedData.delta)
+      if (!runId || !messageId || !delta) return null
+      return {
+        type: 'message.assistant.delta',
+        data: { runId, messageId, delta },
       }
-      if (payload?.message) {
-        return { type: 'message', message: payload.message }
-      }
-      if (payload?.title) {
-        return { type: 'title', title: payload.title }
-      }
-    } catch {
-      // In rare cases the server might send plain text (no JSON)
-      // – treat the whole string as a token.
-      return { type: 'token', token: rawData }
     }
+    case 'message.tool.result': {
+      if (!isRecord(parsedData.message)) return null
+      return {
+        type: 'message.tool.result',
+        data: {
+          runId: readString(parsedData.runId),
+          message: parsedData.message as Partial<Message> & Record<string, unknown>,
+        },
+      }
+    }
+    case 'message.assistant.checkpoint': {
+      const runId = readString(parsedData.runId)
+      const messageId = readString(parsedData.messageId)
+      const length = readNumber(parsedData.length)
+      if (!runId || !messageId || length === undefined) return null
+      return {
+        type: 'message.assistant.checkpoint',
+        data: { runId, messageId, length },
+      }
+    }
+    case 'chat.title.updated': {
+      const runId = readString(parsedData.runId)
+      const chatId = readString(parsedData.chatId)
+      const title = typeof parsedData.title === 'string' ? parsedData.title : undefined
+      if (!runId || !chatId || title === undefined) return null
+      return {
+        type: 'chat.title.updated',
+        data: { runId, chatId, title },
+      }
+    }
+    case 'run.completed': {
+      const runId = readString(parsedData.runId)
+      const chatId = readString(parsedData.chatId)
+      const assistantMessageId = readString(parsedData.assistantMessageId)
+      if (!runId || !chatId || !assistantMessageId) return null
+      return {
+        type: 'run.completed',
+        data: { runId, chatId, assistantMessageId },
+      }
+    }
+    case 'run.cancelled': {
+      const runId = readString(parsedData.runId)
+      const chatId = readString(parsedData.chatId)
+      const assistantMessageId = readString(parsedData.assistantMessageId)
+      if (!runId || !chatId || !assistantMessageId) return null
+      return {
+        type: 'run.cancelled',
+        data: {
+          runId,
+          chatId,
+          assistantMessageId,
+          resumable: readBoolean(parsedData.resumable),
+        },
+      }
+    }
+    case 'run.failed': {
+      const runId = readString(parsedData.runId)
+      const chatId = readString(parsedData.chatId)
+      const message = readString(parsedData.message) ?? 'Run failed'
+      if (!runId || !chatId) return null
+      return {
+        type: 'run.failed',
+        data: { runId, chatId, message },
+      }
+    }
+    default:
+      return null
   }
-
-  return null
 }

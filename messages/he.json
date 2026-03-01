@@ -180,7 +180,10 @@
   "chat": {
     "messageList": {
       "copy": "העתק",
-      "scrollToBottom": "גלול לתחתית"
+      "scrollToBottom": "גלול לתחתית",
+      "resume": "המשך",
+      "retry": "נסה שוב",
+      "retryUnavailable": "לא ניתן לנסות שוב: הודעת המשתמש המקורית חסרה."
     },
     "welcome": {
       "domesticTitle": "גלו את {country}",
@@ -435,7 +438,8 @@
     "placeholder": "הודעה ל-Xvago",
     "sendMessage": "שלח הודעה",
     "sendVoiceMessage": "שלח הודעת קול",
-    "startVoiceRecording": "התחל הקלטת קול"
+    "startVoiceRecording": "התחל הקלטת קול",
+    "cancelRun": "בטל הרצה"
   },
   "metadata": {
     "creator": "Xvago",

@@ -180,6 +180,9 @@
   "chat": {
     "messageList": {
       "copy": "Copy",
+      "resume": "Resume",
+      "retry": "Try again",
+      "retryUnavailable": "Can't retry: missing original user message.",
       "scrollToBottom": "Scroll to bottom"
     },
     "welcome": {
@@ -430,6 +433,7 @@
     "shortName": "Xvago"
   },
   "messageInput": {
+    "cancelRun": "Cancel run",
     "cancelRecording": "Cancel recording",
     "pauseStream": "Pause stream",
     "placeholder": "Message Xvago",

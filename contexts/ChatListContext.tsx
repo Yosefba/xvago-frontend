@@ -60,7 +60,10 @@ export const ChatListProvider: React.FC<{ children: ReactNode; defer?: boolean }
         id: chatId,
         title: '',
         createdAt: new Date().toISOString(),
-        finishedAt: '',
+        finishedAt: null,
+        lastActivityAt: null,
+        isResumable: false,
+        hasIncompleteMessage: false,
         isPinned: false,
       }
     }

@@ -180,7 +180,10 @@
   "chat": {
     "messageList": {
       "copy": "Copier",
-      "scrollToBottom": "Faire défiler vers le bas"
+      "scrollToBottom": "Faire défiler vers le bas",
+      "resume": "Reprendre",
+      "retry": "Réessayer",
+      "retryUnavailable": "Nouvelle tentative impossible : message utilisateur d'origine introuvable."
     },
     "welcome": {
       "domesticTitle": "Explorer : {country}",
@@ -434,7 +437,8 @@
     "placeholder": "Envoyer un message à Xvago",
     "sendMessage": "Envoyer le message",
     "sendVoiceMessage": "Envoyer un message vocal",
-    "startVoiceRecording": "Démarrer l'enregistrement vocal"
+    "startVoiceRecording": "Démarrer l'enregistrement vocal",
+    "cancelRun": "Annuler l'exécution"
   },
   "metadata": {
     "creator": "Xvago",

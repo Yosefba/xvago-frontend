@@ -9,24 +9,26 @@ import { MESSAGE_INPUT_CONFIG } from '../../lib/animations/messageInput'
 interface AutocompleteSuggestionsProps {
   suggestions: string[]
   sending: boolean
+  canCancelRun: boolean
   text: string
   recordingState: 'idle' | 'recording' | 'processing'
   recordingError?: string | null
   onSuggestionClick: (suggestion: string) => void
   onSend: () => void
-  onPause: () => void
+  onCancelRun: () => void
   onVoiceClick: () => void
 }
 
 export const AutocompleteSuggestions: React.FC<AutocompleteSuggestionsProps> = ({
   suggestions,
   sending,
+  canCancelRun,
   text,
   recordingState,
   recordingError,
   onSuggestionClick,
   onSend,
-  onPause,
+  onCancelRun,
   onVoiceClick,
 }) => {
   const t = useTranslations()
@@ -98,11 +100,11 @@ export const AutocompleteSuggestions: React.FC<AutocompleteSuggestionsProps> = (
               >
                 <button
                   type="button"
-                  onClick={sending ? onPause : onSend}
-                  disabled={!sending && !text.trim()}
+                  onClick={sending ? onCancelRun : onSend}
+                  disabled={sending ? !canCancelRun : !text.trim()}
                   className="bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer rounded-full p-2 transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50"
                   aria-label={
-                    sending ? t('messageInput.pauseStream') : t('messageInput.sendMessage')
+                    sending ? t('messageInput.cancelRun') : t('messageInput.sendMessage')
                   }
                 >
                   {sending ? <Pause className="h-5 w-5" /> : <ArrowUp className="h-5 w-5" />}
