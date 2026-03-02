@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 import { ChevronDown, ChevronUp } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 
 interface DescriptionItem {
   title: string
@@ -55,7 +56,7 @@ const HotelDescription: React.FC<HotelDescriptionProps> = ({
   return (
     <section
       className={cn(
-        'text-card-foreground flex h-full flex-col',
+        'flex h-full flex-col',
         variant === 'standalone' && 'bg-card rounded-4xl border p-8'
       )}
     >
@@ -95,10 +96,10 @@ const HotelDescription: React.FC<HotelDescriptionProps> = ({
 
         {isLongContent && (
           <div className="mt-4 flex justify-start">
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              className="text-foreground hover:text-foreground/80 h-auto gap-1.5 px-0 text-sm font-semibold underline hover:bg-transparent"
               onClick={() => setIsExpanded(!isExpanded)}
-              className="text-primary hover:text-primary/90 focus-visible:ring-ring inline-flex cursor-pointer items-center gap-1.5 rounded-sm p-0 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
             >
               {isExpanded ? (
                 <>
@@ -109,7 +110,7 @@ const HotelDescription: React.FC<HotelDescriptionProps> = ({
                   {t('readMore')} <ChevronDown className="h-4 w-4" />
                 </>
               )}
-            </button>
+            </Button>
           </div>
         )}
       </div>

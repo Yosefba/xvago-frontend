@@ -35,12 +35,10 @@ const PopularAmenitiesCard: React.FC<PopularAmenitiesCardProps> = ({
     if (preview.length >= MAX_PREVIEW_AMENITIES) break
   }
 
-  const total = amenities.reduce((acc, group) => acc + group.features.length, 0)
-
   return (
     <div
       className={cn(
-        'text-card-foreground flex h-full flex-col',
+        'flex h-full flex-col',
         variant === 'standalone' && 'bg-card rounded-4xl border p-8'
       )}
     >
@@ -66,18 +64,8 @@ const PopularAmenitiesCard: React.FC<PopularAmenitiesCardProps> = ({
         })}
       </div>
 
-      <Button
-        variant={variant === 'embedded' ? 'ghost' : 'secondary'}
-        size={variant === 'embedded' ? 'default' : 'lg'}
-        className={cn(
-          'mt-2 text-sm font-semibold',
-          variant === 'embedded'
-            ? 'text-primary hover:text-primary/90 h-auto w-fit justify-start px-0 hover:bg-transparent'
-            : 'w-full rounded-lg'
-        )}
-        onClick={onSeeAll}
-      >
-        {t('all', { count: total })}
+      <Button variant="secondary" size="lg" className="mt-2 w-full" onClick={onSeeAll}>
+        {t('all')}
       </Button>
     </div>
   )

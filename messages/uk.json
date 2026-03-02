@@ -331,7 +331,7 @@
       "title": "Всі зручності"
     },
     "amenities": {
-      "all": "Всі зручності • {count}",
+      "all": "Всі зручності",
       "subtitle": "Улюблені зручності гостей у цьому місці",
       "title": "Популярні зручності"
     },
@@ -355,7 +355,7 @@
       "expand": "Розгорнути",
       "locationFallback": "Розташування готелю",
       "nearby": "Декілька місць поблизу {hotel}",
-      "seeAll": "Переглянути всі сусідні місця ({count})",
+      "seeAll": "Переглянути всі сусідні місця",
       "title": "Розташування"
     },
     "rooms": {
@@ -515,7 +515,13 @@
       "details": "Деталі",
       "roomType": "Тип номера",
       "total": "Всього",
-      "payAtProperty": "Оплата на місці"
+      "payAtProperty": "Оплата на місці",
+      "guests": "Гості",
+      "duration": "Тривалість",
+      "nights": "{count, plural, one {# ніч} few {# ночі} many {# ночей} other {# ночей}}",
+      "guest": "{count, plural, one {# гість} few {# гості} many {# гостей} other {# гостей}}",
+      "adult": "{count, plural, one {# дорослий} few {# дорослих} many {# дорослих} other {# дорослих}}",
+      "child": "{count, plural, one {# дитина} few {# дитини} many {# дітей} other {# дітей}}"
     },
     "customerDetails": {
       "fields": {

@@ -331,7 +331,7 @@
       "title": "כל השירותים"
     },
     "amenities": {
-      "all": "כל השירותים • {count}",
+      "all": "כל השירותים",
       "subtitle": "המועדפים על האורחים במקום האירוח",
       "title": "שירותים פופולריים"
     },
@@ -355,7 +355,7 @@
       "expand": "הרחב",
       "locationFallback": "מיקום המלון",
       "nearby": "כמה מקומות קרובים ל-{hotel}",
-      "seeAll": "ראה את כל המקומות הסמוכים ({count})",
+      "seeAll": "ראה את כל המקומות הסמוכים",
       "title": "מיקום"
     },
     "rooms": {
@@ -515,7 +515,13 @@
       "details": "פרטים",
       "roomType": "סוג חדר",
       "total": "סה״כ",
-      "payAtProperty": "תשלום במקום האירוח"
+      "payAtProperty": "תשלום במקום האירוח",
+      "guests": "אורחים",
+      "duration": "משך השהות",
+      "nights": "{count, plural, one {לילה אחד} two {לילותיים} other {# לילות}}",
+      "guest": "{count, plural, one {אורח אחד} other {# אורחים}}",
+      "adult": "{count, plural, one {מבוגר אחד} other {# מבוגרים}}",
+      "child": "{count, plural, one {ילד אחד} other {# ילדים}}"
     },
     "customerDetails": {
       "fields": {

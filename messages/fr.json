@@ -331,7 +331,7 @@
       "title": "Tous les équipements"
     },
     "amenities": {
-      "all": "Tous les équipements • {count}",
+      "all": "Tous les équipements",
       "subtitle": "Les favoris des clients de cet établissement",
       "title": "Équipements populaires"
     },
@@ -355,7 +355,7 @@
       "expand": "Agrandir",
       "locationFallback": "Emplacement de l'hôtel",
       "nearby": "Quelques lieux à proximité de {hotel}",
-      "seeAll": "Voir tous les lieux à proximité ({count})",
+      "seeAll": "Voir tous les lieux à proximité",
       "title": "Emplacement"
     },
     "rooms": {
@@ -514,7 +514,13 @@
       "details": "Détails",
       "roomType": "Type de chambre",
       "total": "Total",
-      "payAtProperty": "Payer à l'établissement"
+      "payAtProperty": "Payer à l'établissement",
+      "guests": "Voyageurs",
+      "duration": "Durée",
+      "nights": "{count, plural, one {# nuit} other {# nuits}}",
+      "guest": "{count, plural, one {# voyageur} other {# voyageurs}}",
+      "adult": "{count, plural, one {# adulte} other {# adultes}}",
+      "child": "{count, plural, one {# enfant} other {# enfants}}"
     },
     "customerDetails": {
       "fields": {

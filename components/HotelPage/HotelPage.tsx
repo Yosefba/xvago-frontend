@@ -22,6 +22,7 @@ import PopularAmenitiesCard from './PopularAmenitiesCard'
 import HotelPointsOfInterestPanel from './HotelPointsOfInterestPanel'
 import { HotelPageSkeleton } from './HotelPageSkeleton'
 import { useSelectedCurrency } from '@/lib/hooks/use-selected-currency'
+import { Separator } from '@/components/ui/separator'
 
 const HotelMapPreview = dynamic(() => import('./HotelMapPreview'), {
   loading: () => <MapPreviewSkeleton variant="panoramic" />,
@@ -187,56 +188,75 @@ export default function HotelPage({
 
             <div className="mx-2 flex flex-col gap-4 md:mx-0">
               {hasOverview && (
-                <section className="bg-sidebar overflow-hidden rounded-[30px] shadow-[inset_0_3px_16px_rgba(0,0,0,0.055),inset_0_-2px_8px_rgba(255,255,255,0.16)] dark:shadow-[inset_0_3px_16px_rgba(0,0,0,0.16),inset_0_-2px_8px_rgba(255,255,255,0.04)]">
-                  <div className="px-4 py-6 sm:px-6 md:px-8 md:py-8">
-                    <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-0">
-                      {hasDescription && (
-                        <div
-                          className={cn(
-                            hasPopularAmenities || hasPointsOfInterest
-                              ? 'lg:col-span-8 lg:pe-8 xl:col-span-9 xl:pe-10'
-                              : 'lg:col-span-12'
-                          )}
-                        >
-                          <HotelDescription description={hotel.description} variant="embedded" />
-                        </div>
-                      )}
-
-                      {(hasPopularAmenities || hasPointsOfInterest) && (
-                        <aside
-                          className={cn(
-                            'space-y-7',
-                            hasDescription
-                              ? 'border-border/60 lg:col-span-4 lg:border-s lg:ps-8 xl:col-span-3 xl:ps-10'
-                              : 'lg:col-span-12'
-                          )}
-                        >
-                          {hasPopularAmenities && (
-                            <PopularAmenitiesCard
-                              amenities={hotel.amenities}
-                              onSeeAll={scrollToAmenities}
-                              variant="embedded"
-                            />
-                          )}
-                          {hasPointsOfInterest && (
-                            <HotelPointsOfInterestPanel
-                              hotelName={hotel.name ?? ''}
-                              pointsOfInterest={hotel.pointsOfInterest}
-                              variant="embedded"
-                            />
-                          )}
-                        </aside>
-                      )}
-                    </div>
+                <>
+                  <div className="sm:px-4">
+                    <Separator />
                   </div>
-                </section>
+                  <section className="overflow-hidden">
+                    <div className="px-5 py-6 sm:px-8 sm:py-8">
+                      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-0">
+                        {hasDescription && (
+                          <div
+                            className={cn(
+                              hasPopularAmenities || hasPointsOfInterest
+                                ? 'lg:col-span-8 lg:pe-8 xl:col-span-9 xl:pe-10'
+                                : 'lg:col-span-12'
+                            )}
+                          >
+                            <HotelDescription description={hotel.description} variant="embedded" />
+                          </div>
+                        )}
+
+                        {hasDescription && (hasPopularAmenities || hasPointsOfInterest) && (
+                          <div className="lg:hidden">
+                            <Separator />
+                          </div>
+                        )}
+
+                        {(hasPopularAmenities || hasPointsOfInterest) && (
+                          <aside
+                            className={cn(
+                              'space-y-7',
+                              hasDescription
+                                ? 'lg:col-span-4 lg:ps-8 xl:col-span-3 xl:ps-10'
+                                : 'lg:col-span-12'
+                            )}
+                          >
+                            {hasPopularAmenities && (
+                              <PopularAmenitiesCard
+                                amenities={hotel.amenities}
+                                onSeeAll={scrollToAmenities}
+                                variant="embedded"
+                              />
+                            )}
+
+                            {hasPopularAmenities && hasPointsOfInterest && (
+                              <Separator className="opacity-50" />
+                            )}
+
+                            {hasPointsOfInterest && (
+                              <HotelPointsOfInterestPanel
+                                hotelName={hotel.name ?? ''}
+                                pointsOfInterest={hotel.pointsOfInterest}
+                                variant="embedded"
+                              />
+                            )}
+                          </aside>
+                        )}
+                      </div>
+                    </div>
+                  </section>
+                  <div className="sm:px-4">
+                    <Separator />
+                  </div>
+                </>
               )}
 
               {/* Full Width Sections */}
               <div className="mt-10 flex flex-col gap-0">
                 {/* Rooms Section */}
                 {checkIn && checkOut && (
-                  <div className="w-full scroll-mt-24 pt-8" ref={roomsRef}>
+                  <div className="w-full scroll-mt-24 pt-4" ref={roomsRef}>
                     <RoomAvailability
                       roomsData={roomsData || null}
                       loading={roomsLoading}
@@ -250,7 +270,10 @@ export default function HotelPage({
 
                 {/* Panoramic Map Section */}
                 {hasMap && (
-                  <div className="border-border/60 w-full scroll-mt-24 pt-8" ref={mapRef}>
+                  <div className="w-full scroll-mt-24 pt-4" ref={mapRef}>
+                    <div className="mb-8 sm:px-4">
+                      <Separator />
+                    </div>
                     <HotelMapPreview
                       hotelName={hotel.name ?? ''}
                       coordinates={[hotel.longitude, hotel.latitude]}
@@ -261,14 +284,20 @@ export default function HotelPage({
 
                 {/* Amenities Section */}
                 {hotel?.amenities && hotel.amenities.length > 0 && (
-                  <div className="border-border/60 w-full scroll-mt-24 pt-8" ref={amenitiesRef}>
+                  <div className="w-full scroll-mt-24 pt-2" ref={amenitiesRef}>
+                    <div className="sm:px-4">
+                      <Separator />
+                    </div>
                     <HotelAmenities amenities={hotel.amenities} />
                   </div>
                 )}
 
                 {/* Policies Section */}
                 {hotel?.metapolicies?.hasAnyPolicies && (
-                  <div className="border-border/60 w-full pt-8">
+                  <div className="w-full pt-2">
+                    <div className="px-5 sm:px-8">
+                      <Separator className="opacity-50" />
+                    </div>
                     <HotelMetapolicies
                       metapolicies={hotel.metapolicies}
                       extraInfo={hotel.extraInfo}

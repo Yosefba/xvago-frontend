@@ -39,14 +39,14 @@ main {
   --popover-foreground: oklch(0.145 0 0);
   --primary: #405de6;
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
+  --secondary: #f2f2f2;
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(94.007% 0.00011 271.152);
   --muted-foreground: oklch(0.4 0.004 271);
   --accent: oklch(0.92 0.0075 269);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: theme('colors.slate.200/0.9');
+  --border: #dddddd;
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
   --sidebar: #f8fafd;

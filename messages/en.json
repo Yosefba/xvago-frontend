@@ -331,7 +331,7 @@
       "title": "All Amenities"
     },
     "amenities": {
-      "all": "All amenities • {count}",
+      "all": "All amenities",
       "subtitle": "Guest favorites at this property",
       "title": "Popular amenities"
     },
@@ -355,7 +355,7 @@
       "expand": "Expand",
       "locationFallback": "Hotel location",
       "nearby": "A few places close to {hotel}",
-      "seeAll": "See all nearby places ({count})",
+      "seeAll": "See all nearby places",
       "title": "Location"
     },
     "rooms": {
@@ -515,7 +515,13 @@
       "details": "Details",
       "roomType": "Room Type",
       "total": "Total",
-      "payAtProperty": "Pay at property"
+      "payAtProperty": "Pay at property",
+      "guests": "Guests",
+      "duration": "Duration",
+      "nights": "{count, plural, one {# night} other {# nights}}",
+      "guest": "{count, plural, one {# guest} other {# guests}}",
+      "adult": "{count, plural, one {# adult} other {# adults}}",
+      "child": "{count, plural, one {# child} other {# children}}"
     },
     "customerDetails": {
       "fields": {

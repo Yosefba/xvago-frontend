@@ -331,7 +331,7 @@
       "title": "كل المرافق"
     },
     "amenities": {
-      "all": "كل المرافق • {count}",
+      "all": "كل المرافق",
       "subtitle": "المرافق المفضلة للضيوف في هذه الإقامة",
       "title": "المرافق المفضلة"
     },
@@ -355,7 +355,7 @@
       "expand": "توسيع",
       "locationFallback": "موقع الفندق",
       "nearby": "بعض الأماكن القريبة من {hotel}",
-      "seeAll": "مشاهدة كل الأماكن القريبة ({count})",
+      "seeAll": "مشاهدة كل الأماكن القريبة",
       "title": "الموقع"
     },
     "rooms": {
@@ -515,7 +515,13 @@
       "details": "التفاصيل",
       "roomType": "نوع الغرفة",
       "total": "الإجمالي",
-      "payAtProperty": "الدفع في العقار"
+      "payAtProperty": "الدفع في العقار",
+      "guests": "الضيوف",
+      "duration": "المدة",
+      "nights": "{count, plural, zero {# ليلة} one {ليلة واحدة} two {ليلتان} few {# ليالٍ} many {# ليلة} other {# ليلة}}",
+      "guest": "{count, plural, zero {# ضيف} one {ضيف واحد} two {ضيفان} few {# ضيوف} many {# ضيفاً} other {# ضيفاً}}",
+      "adult": "{count, plural, zero {# بالغ} one {بالغ واحد} two {بالغان} few {# بالغين} many {# بالغاً} other {# بالغاً}}",
+      "child": "{count, plural, zero {# طفل} one {طفل واحد} two {طفلان} few {# أطفال} many {# طفلاً} other {# طفلاً}}"
     },
     "customerDetails": {
       "fields": {

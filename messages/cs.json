@@ -331,7 +331,7 @@
       "title": "Všechno vybavení"
     },
     "amenities": {
-      "all": "Všechno vybavení • {count}",
+      "all": "Všechno vybavení",
       "subtitle": "Oblíbené vybavení tohoto ubytování",
       "title": "Populární vybavení"
     },
@@ -355,7 +355,7 @@
       "expand": "Rozbalit",
       "locationFallback": "Umístění hotelu",
       "nearby": "Několik míst v blízkosti {hotel}",
-      "seeAll": "Zobrazit všechna blízká místa ({count})",
+      "seeAll": "Zobrazit všechna blízká místa",
       "title": "Umístění"
     },
     "rooms": {
@@ -515,7 +515,13 @@
       "details": "Podrobnosti",
       "roomType": "Typ pokoje",
       "total": "Celkem",
-      "payAtProperty": "Platba na místě"
+      "payAtProperty": "Platba na místě",
+      "guests": "Hosté",
+      "duration": "Délka pobytu",
+      "nights": "{count, plural, one {# noc} few {# noci} other {# nocí}}",
+      "guest": "{count, plural, one {# host} few {# hosté} other {# hostů}}",
+      "adult": "{count, plural, one {# dospělý} few {# dospělí} other {# dospělých}}",
+      "child": "{count, plural, one {# dítě} few {# děti} other {# dětí}}"
     },
     "customerDetails": {
       "fields": {

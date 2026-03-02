@@ -232,8 +232,8 @@ export const MessageInput: React.FC = memo(() => {
               }}
               transition={CTA_MORPH_TRANSITION}
               className={cn(
-                buttonVariants({ variant: 'secondary', size: 'sm' }),
-                'hover:bg-secondary h-9 overflow-hidden border font-medium shadow-xs'
+                buttonVariants({ variant: 'outline', size: 'sm' }),
+                'hover:bg-card bg-card h-9 overflow-hidden border border-none font-medium shadow-xs'
               )}
             >
               <AnimatePresence mode="wait" initial={false}>
