@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
+import { cookies } from 'next/headers'
 import { getTranslations } from 'next-intl/server'
 import HotelPage from '@/components/HotelPage/HotelPage'
 import { HotelJsonLd, BreadcrumbJsonLd } from '@/components/SEO'
@@ -8,6 +9,7 @@ import { parseHotelSlug, buildHotelSlug } from '@/lib/search/hotel-slug'
 import { parseDate, ensureValidDateRange, formatDate } from '@/lib/search/dates'
 import { parseOccupancy, serializeOccupancy, DEFAULT_OCCUPANCY } from '@/lib/search/occupancy'
 import { buildLocaleAlternates, buildLocalePath } from '@/lib/seo/locale-paths'
+import { resolveCurrencySnapshotFromCookieStore } from '@/lib/currency/cookies'
 
 type PageProps = {
   params: Promise<{ locale: string; hotelId: string }>
@@ -111,6 +113,9 @@ export default async function HotelPageRoute({ params, searchParams }: PageProps
   // Get translations for breadcrumbs
   const tBreadcrumb = await getTranslations({ locale, namespace: 'pages.hotelDetail.breadcrumb' })
 
+  const cookieStore = await cookies()
+  const { selectedCurrency } = resolveCurrencySnapshotFromCookieStore(cookieStore)
+
   // Fetch hotel data on server
   const hotelData = await getHotelPage({
     hid: numericHotelId,
@@ -118,6 +123,7 @@ export default async function HotelPageRoute({ params, searchParams }: PageProps
     checkout: checkOut,
     guests,
     locale,
+    currency: selectedCurrency ?? undefined,
   })
 
   if (!hotelData) {

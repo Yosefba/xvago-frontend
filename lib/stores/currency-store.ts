@@ -11,6 +11,7 @@ import {
   applyUserConfirmedChange,
 } from '@/lib/currency/reducer'
 import type { CurrencySnapshot, CurrencyState } from '@/lib/currency/model'
+import { setCurrencyOverrideCookie } from '@/lib/currency/cookies'
 
 interface CurrencyStore extends CurrencyState {
   bootstrapFromSnapshot: (snapshot: CurrencySnapshot) => void
@@ -31,6 +32,13 @@ function mergeCurrencyState(state: CurrencyStore, nextState: CurrencyState): Cur
     nextState.currencyRevision === state.currencyRevision
   ) {
     return state
+  }
+
+  // Write the currency to a frontend-domain cookie so Next.js SSR can read it
+  // on subsequent requests. This is necessary because the backend sets its own
+  // cookie on api.xvago.com, which the Next.js server (dev.xvago.com) never sees.
+  if (nextState.selectedCurrency !== state.selectedCurrency) {
+    setCurrencyOverrideCookie(nextState.selectedCurrency)
   }
 
   return {
