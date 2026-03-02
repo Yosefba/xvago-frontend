@@ -2,12 +2,6 @@ import { normalizeCurrency } from '@/lib/currency/constants'
 import type { CurrencySnapshot } from '@/lib/currency/model'
 
 export const CURRENCY_OVERRIDE_COOKIE_NAME = 'xvago_currency_override'
-export const CURRENCY_AUTO_COOKIE_NAME = 'xvago_currency_auto'
-
-interface CurrencyCookieValues {
-  overrideCookie?: string | null
-  autoCookie?: string | null
-}
 
 function decodeCookieValue(value: string): string {
   try {
@@ -17,21 +11,11 @@ function decodeCookieValue(value: string): string {
   }
 }
 
-export function resolveCurrencySnapshotFromCookies({
-  overrideCookie,
-  autoCookie,
-}: CurrencyCookieValues): CurrencySnapshot {
+export function resolveCurrencySnapshotFromCookies(overrideCookie?: string | null): CurrencySnapshot {
   if (overrideCookie && overrideCookie.length > 0) {
     return {
       selectedCurrency: normalizeCurrency(decodeCookieValue(overrideCookie)),
       currencySource: 'override_cookie',
-    }
-  }
-
-  if (autoCookie && autoCookie.length > 0) {
-    return {
-      selectedCurrency: normalizeCurrency(decodeCookieValue(autoCookie)),
-      currencySource: 'auto_cookie',
     }
   }
 
@@ -46,8 +30,5 @@ interface CookieStoreLike {
 }
 
 export function resolveCurrencySnapshotFromCookieStore(cookieStore: CookieStoreLike): CurrencySnapshot {
-  return resolveCurrencySnapshotFromCookies({
-    overrideCookie: cookieStore.get(CURRENCY_OVERRIDE_COOKIE_NAME)?.value,
-    autoCookie: cookieStore.get(CURRENCY_AUTO_COOKIE_NAME)?.value,
-  })
+  return resolveCurrencySnapshotFromCookies(cookieStore.get(CURRENCY_OVERRIDE_COOKIE_NAME)?.value)
 }

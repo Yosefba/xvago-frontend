@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
+import { cookies } from 'next/headers'
 import { getTranslations } from 'next-intl/server'
 import {
   parseDestinationSearchParams,
@@ -8,6 +9,7 @@ import {
 import { parseDestinationSlug } from '@/lib/search/destination-slug'
 import { searchDestinationHotels } from '@/lib/search/api'
 import { buildLocalePath } from '@/lib/seo/locale-paths'
+import { resolveCurrencySnapshotFromCookieStore } from '@/lib/currency/cookies'
 import SearchClient from './search-client'
 import DestinationSearchLoading from './loading'
 
@@ -91,7 +93,9 @@ async function DestinationSearchResults({
   locale: string
   searchCriteria: ParsedDestinationSearchCriteria
 }) {
-  const initialData = await searchDestinationHotels(searchCriteria, locale)
+  const cookieStore = await cookies()
+  const { selectedCurrency } = resolveCurrencySnapshotFromCookieStore(cookieStore)
+  const initialData = await searchDestinationHotels(searchCriteria, locale, selectedCurrency ?? undefined)
 
   return (
     <SearchClient

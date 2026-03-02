@@ -6,6 +6,7 @@ import type { ParsedSearchCriteria, ParsedDestinationSearchCriteria } from '@/li
 export async function searchHotels(
   criteria: ParsedSearchCriteria,
   locale?: string,
+  currency?: string,
   signal?: AbortSignal
 ): Promise<SearchResultDto> {
   const baseResult = await hotelsSearch(
@@ -17,6 +18,7 @@ export async function searchHotels(
       guests: criteria.guests,
     },
     locale,
+    currency,
     undefined,
     signal
   )
@@ -26,7 +28,7 @@ export async function searchHotels(
     return baseResult
   }
 
-  const filtered = await getSearchPage(baseResult.searchId, 1, 20, criteria.filters, locale, signal)
+  const filtered = await getSearchPage(baseResult.searchId, 1, 20, criteria.filters, locale, currency, signal)
   return {
     ...filtered,
     searchId: baseResult.searchId,
@@ -38,6 +40,7 @@ export async function searchHotels(
 export async function searchDestinationHotels(
   criteria: ParsedDestinationSearchCriteria,
   locale?: string,
+  currency?: string,
   signal?: AbortSignal
 ): Promise<SearchResultDto> {
   const baseResult = await destinationSearch(
@@ -49,6 +52,7 @@ export async function searchDestinationHotels(
       guests: criteria.guests,
     },
     locale,
+    currency,
     signal
   )
 
@@ -63,6 +67,7 @@ export async function searchDestinationHotels(
     20,
     criteria.filters,
     locale,
+    currency,
     signal
   )
   return {
@@ -78,9 +83,10 @@ export async function getHotelsPage(
   page: number,
   filters?: HotelFilters,
   locale?: string,
+  currency?: string,
   signal?: AbortSignal
 ) {
-  return getSearchPage(searchId, page, 20, filters, locale, signal)
+  return getSearchPage(searchId, page, 20, filters, locale, currency, signal)
 }
 
 export async function fetchAvailableFilters(searchId?: string, signal?: AbortSignal) {

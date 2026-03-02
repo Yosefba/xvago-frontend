@@ -33,6 +33,7 @@ export interface DestinationSearchRequest {
   check_in: string
   check_out: string
   guests: RoomOccupancyConfig
+  currency?: string
 }
 
 /** Response from starting a destination search */
@@ -105,6 +106,7 @@ export async function getPopularDestinations(locale?: string): Promise<PopularDe
 export async function startDestinationSearch(
   request: DestinationSearchRequest,
   locale?: string,
+  currency?: string,
   signal?: AbortSignal
 ): Promise<DestinationSearchResponse> {
   const config = {
@@ -113,7 +115,7 @@ export async function startDestinationSearch(
   }
   const { data } = await http.post<DestinationSearchResponse>(
     '/hotels/destination-search',
-    request,
+    { ...request, ...(currency ? { currency } : {}) },
     config
   )
   return data
@@ -174,6 +176,7 @@ export async function getDestinationSearchPage(
   pageSize: number = 20,
   filters?: HotelFilters,
   locale?: string,
+  currency?: string,
   signal?: AbortSignal
 ): Promise<SearchResultDto> {
   const config = {
@@ -182,7 +185,7 @@ export async function getDestinationSearchPage(
   }
   const { data } = await http.post<SearchResultDto>(
     '/hotels/chat-search/results',
-    { searchId, page, pageSize, filters },
+    { searchId, page, pageSize, filters, ...(currency ? { currency } : {}) },
     config
   )
   return data
@@ -195,9 +198,10 @@ export async function getDestinationSearchPage(
 export async function destinationSearch(
   request: DestinationSearchRequest,
   locale?: string,
+  currency?: string,
   signal?: AbortSignal
 ): Promise<SearchResultDto> {
-  const startResult = await startDestinationSearch(request, locale, signal)
+  const startResult = await startDestinationSearch(request, locale, currency, signal)
   await waitForDestinationSearchCompletion(startResult.searchId, signal)
 
   const firstPage = await getDestinationSearchPage(
@@ -206,6 +210,7 @@ export async function destinationSearch(
     20,
     undefined,
     locale,
+    currency,
     signal
   )
   return {

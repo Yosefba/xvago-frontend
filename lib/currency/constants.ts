@@ -22,7 +22,6 @@ export const CURRENCY_SOURCES = [
   'profile',
   'manual',
   'override_cookie',
-  'auto_cookie',
   'geo',
   'language',
   'default',

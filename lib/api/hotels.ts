@@ -149,6 +149,7 @@ export interface ChatSearchRequest {
   check_out: string
   hotel_name?: string
   guests: RoomOccupancyConfig
+  currency?: string
 }
 
 export interface DescriptionItem {
@@ -251,6 +252,7 @@ function abortableDelay(ms: number, signal?: AbortSignal) {
 export async function startHotelsSearch(
   request: ChatSearchRequest,
   locale?: string,
+  currency?: string,
   signal?: AbortSignal
 ): Promise<SearchStatus> {
   const config = {
@@ -259,7 +261,7 @@ export async function startHotelsSearch(
   }
   const { data } = await http.post<SearchStatus>(
     '/hotels/chat-search',
-    request,
+    { ...request, ...(currency ? { currency } : {}) },
     config
   )
   return data
@@ -314,6 +316,7 @@ export async function getSearchPage(
   pageSize: number = 20,
   filters?: HotelFilters,
   locale?: string,
+  currency?: string,
   signal?: AbortSignal
 ): Promise<SearchResultDto> {
   const config = {
@@ -327,6 +330,7 @@ export async function getSearchPage(
       page,
       pageSize,
       filters,
+      ...(currency ? { currency } : {}),
     },
     config
   )
@@ -355,13 +359,14 @@ export async function getAvailableFilters(
 export async function hotelsSearch(
   request: ChatSearchRequest,
   locale?: string,
+  currency?: string,
   filters?: HotelFilters,
   signal?: AbortSignal
 ): Promise<SearchResultDto> {
-  const startResult = await startHotelsSearch(request, locale, signal)
+  const startResult = await startHotelsSearch(request, locale, currency, signal)
   await waitForSearchCompletion(startResult.searchId, signal)
 
-  const firstPage = await getSearchPage(startResult.searchId, 1, 20, filters, locale, signal)
+  const firstPage = await getSearchPage(startResult.searchId, 1, 20, filters, locale, currency, signal)
   return {
     ...firstPage,
     effectiveCurrency: firstPage.effectiveCurrency ?? startResult.effectiveCurrency,
@@ -378,11 +383,12 @@ export async function getHotelPage(args: {
   checkout?: string
   guests: RoomOccupancyConfig
   locale?: string
+  currency?: string
 }): Promise<HotelPageDto> {
-  const { locale, ...body } = args
+  const { locale, currency, ...body } = args
   const { data } = await http.post<HotelPageDto>(
     '/hotels/hotel-page',
-    body,
+    { ...body, ...(currency ? { currency } : {}) },
     locale ? { headers: { 'Accept-Language': locale } } : undefined
   )
   return data
@@ -457,11 +463,12 @@ export async function getRoomAvailability(args: {
   guests: RoomOccupancyConfig
   searchId?: string
   locale?: string
+  currency?: string
 }): Promise<RoomAvailabilityDto> {
-  const { locale, ...body } = args
+  const { locale, currency, ...body } = args
   const { data } = await http.post<RoomAvailabilityDto>(
     '/hotels/hotel-rooms',
-    body,
+    { ...body, ...(currency ? { currency } : {}) },
     locale ? { headers: { 'Accept-Language': locale } } : undefined
   )
   return data

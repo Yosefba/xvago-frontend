@@ -51,12 +51,17 @@ export const FilterSidebar = memo(function FilterSidebar({
   const t = useTranslations('filters')
 
   return (
+    <div
+      className={cn(
+        'sticky top-[var(--header-height,0px)] h-[calc(100vh-var(--header-height,0px))] w-[280px] min-w-[280px] border-r',
+        className
+      )}
+    >
     <ScrollArea
       className={cn(
-        'scrollable-thin relative h-full w-[280px] min-w-[280px] border-r',
+        'scrollable-thin h-full',
         '[&>[data-slot=scroll-area-viewport]>div]:w-full',
         '[&>[data-slot=scroll-area-viewport]>div]:p-6',
-        className
       )}
     >
       {/* Header */}
@@ -161,5 +166,6 @@ export const FilterSidebar = memo(function FilterSidebar({
         </div>
       )}
     </ScrollArea>
+    </div>
   )
 })

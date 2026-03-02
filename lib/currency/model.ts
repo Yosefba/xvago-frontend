@@ -23,10 +23,9 @@ const CURRENCY_SOURCE_PRIORITY: Record<CurrencySource, number> = {
   default: 1,
   language: 2,
   geo: 3,
-  auto_cookie: 4,
-  override_cookie: 5,
-  profile: 6,
-  manual: 7,
+  override_cookie: 4,
+  profile: 5,
+  manual: 6,
 }
 
 export function getCurrencySourcePriority(source: CurrencySource): number {

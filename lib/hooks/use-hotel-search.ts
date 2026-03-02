@@ -36,6 +36,7 @@ export function useInfiniteHotelSearch({
   const locale = useLocale()
   const searchParams = useSearchParams()
   const currencyRevision = useCurrencyStore(state => state.currencyRevision)
+  const selectedCurrency = useCurrencyStore(state => state.selectedCurrency)
   const criteria = useMemo(
     () => parseSearchParams(searchParams, regionId, regionName),
     [regionId, regionName, searchParams]
@@ -114,13 +115,13 @@ export function useInfiniteHotelSearch({
 
         if (existingSearchId && hasFilters && canReuseExistingSearch) {
           // Fast path: just apply filters to existing search
-          const result = await getHotelsPage(existingSearchId, 1, filters, locale, signal)
+          const result = await getHotelsPage(existingSearchId, 1, filters, locale, selectedCurrency, signal)
           // Update pageParams with the existing searchId for subsequent pages
           return { ...result, searchId: existingSearchId }
         }
 
         // No existing searchId or no filters - do full search
-        const result = await searchHotels(criteria, locale, signal)
+        const result = await searchHotels(criteria, locale, selectedCurrency, signal)
         searchIdRef.current = result.searchId
         searchIdContextRef.current = baseSearchSignature
         return result
@@ -131,7 +132,7 @@ export function useInfiniteHotelSearch({
         throw new Error('Missing search id for pagination')
       }
 
-      return getHotelsPage(pageParam.searchId, pageParam.page, filters, locale, signal)
+      return getHotelsPage(pageParam.searchId, pageParam.page, filters, locale, selectedCurrency, signal)
     },
     getNextPageParam: lastPage => {
       // Update our ref with the latest searchId
@@ -169,6 +170,7 @@ export function useInfiniteDestinationSearch({
   const locale = useLocale()
   const searchParams = useSearchParams()
   const currencyRevision = useCurrencyStore(state => state.currencyRevision)
+  const selectedCurrency = useCurrencyStore(state => state.selectedCurrency)
   const criteria = useMemo(
     () => parseDestinationSearchParams(searchParams, destinationId, destinationName),
     [destinationId, destinationName, searchParams]
@@ -243,12 +245,12 @@ export function useInfiniteDestinationSearch({
 
         if (existingSearchId && hasFilters && canReuseExistingSearch) {
           // Fast path: just apply filters to existing search
-          const result = await getDestinationSearchPage(existingSearchId, 1, 20, filters, locale, signal)
+          const result = await getDestinationSearchPage(existingSearchId, 1, 20, filters, locale, selectedCurrency, signal)
           return { ...result, searchId: existingSearchId }
         }
 
         // No existing searchId or no filters - do full search
-        const result = await searchDestinationHotels(criteria, locale, signal)
+        const result = await searchDestinationHotels(criteria, locale, selectedCurrency, signal)
         searchIdRef.current = result.searchId
         searchIdContextRef.current = baseSearchSignature
         return result
@@ -259,7 +261,7 @@ export function useInfiniteDestinationSearch({
         throw new Error('Missing search id for pagination')
       }
 
-      return getDestinationSearchPage(pageParam.searchId, pageParam.page, 20, filters, locale, signal)
+      return getDestinationSearchPage(pageParam.searchId, pageParam.page, 20, filters, locale, selectedCurrency, signal)
     },
     getNextPageParam: lastPage => {
       // Update our ref with the latest searchId

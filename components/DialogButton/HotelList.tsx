@@ -93,10 +93,7 @@ export const HotelList = memo(function HotelList({
         hasFilters={hasFilters}
         onFilterChange={onFilterChange}
         onClearFilters={onClearFilters}
-        className={cn(
-          'hidden md:block',
-          'sticky top-0 h-[calc(100vh-var(--header-height))]'
-        )}
+        className="hidden md:block"
       />
 
       {/* Mobile Filter Drawer - Mobile only (hidden on desktop via CSS) */}
