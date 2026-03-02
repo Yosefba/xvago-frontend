@@ -77,8 +77,6 @@ function createSession(payload: OpenHotelsDialogPayload): HotelsDialogSessionSta
     availableFiltersSearchId: undefined,
     loadingFilters: false,
     applyingFilters: false,
-    effectiveCurrency: payload.data.effectiveCurrency,
-    effectiveCurrencySource: payload.data.currencySource,
     lastAppliedFiltersKey: serializeFilters(initialFilters),
   }
 }
@@ -171,13 +169,9 @@ export const useHotelsDialogStore = create<HotelsDialogStore>((set, get) => {
                   pagination: payload.data.pagination,
                   searchId: payload.data.searchId || existing.searchId,
                   initialLoadComplete: true,
-                  effectiveCurrency: payload.data.effectiveCurrency ?? existing.effectiveCurrency,
-                  effectiveCurrencySource: payload.data.currencySource ?? existing.effectiveCurrencySource,
                 }
               : {
                   searchId: existing.searchId || payload.data.searchId || '',
-                  effectiveCurrency: payload.data.effectiveCurrency ?? existing.effectiveCurrency,
-                  effectiveCurrencySource: payload.data.currencySource ?? existing.effectiveCurrencySource,
                 }),
           }
 
@@ -357,8 +351,6 @@ export const useHotelsDialogStore = create<HotelsDialogStore>((set, get) => {
         pagination: result.pagination,
         searchId: result.searchId,
         initialLoadComplete: true,
-        effectiveCurrency: result.effectiveCurrency,
-        effectiveCurrencySource: result.currencySource,
         lastAppliedFiltersKey: serializeFilters(session.filters),
       }))
     },
@@ -369,8 +361,6 @@ export const useHotelsDialogStore = create<HotelsDialogStore>((set, get) => {
         allHotels: result.hotels,
         pagination: result.pagination,
         searchId: result.searchId,
-        effectiveCurrency: result.effectiveCurrency,
-        effectiveCurrencySource: result.currencySource,
         lastAppliedFiltersKey: filtersKey,
       }))
     },
@@ -445,8 +435,6 @@ export const useHotelsDialogStore = create<HotelsDialogStore>((set, get) => {
           ...current,
           allHotels: [...current.allHotels, ...result.hotels],
           pagination: result.pagination,
-          effectiveCurrency: result.effectiveCurrency,
-          effectiveCurrencySource: result.currencySource,
           loadingMore: false,
         }))
       } catch (error) {

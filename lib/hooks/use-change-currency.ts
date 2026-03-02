@@ -19,12 +19,12 @@ export function useChangeCurrency() {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const queryClient = useQueryClient()
-  const confirmUserChange = useCurrencyStore(state => state.confirmUserChange)
+  const setSelectedCurrency = useCurrencyStore(state => state.setSelectedCurrency)
 
   const mutation = useMutation({
     mutationFn: (currency: string) => updateCurrencyPreference(normalizeCurrency(currency)),
     onSuccess: async result => {
-      confirmUserChange(result.currency, result.source)
+      setSelectedCurrency(result.currency)
 
       const next = clearTransientSearchParams(searchParams)
       const query = next.toString()

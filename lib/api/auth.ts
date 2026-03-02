@@ -1,10 +1,7 @@
-// lib/api/auth.ts
 import { http } from './client'
 import type { AuthResponse, LoginPayload, SignUpPayload, GooglePayload, User } from './types'
 import {
   normalizeCurrency,
-  normalizeCurrencySource,
-  type CurrencySource,
   type SupportedCurrency,
 } from '@/lib/currency/constants'
 
@@ -75,8 +72,7 @@ export const getCurrentUser = async (): Promise<User> => {
 /** ----------------- CURRENCY PREFERENCE ----------------- */
 export interface UpdateCurrencyPreferenceResponse {
   currency: SupportedCurrency
-  source: CurrencySource
-  persistedToProfile: boolean
+  persistedToProfile?: boolean
 }
 
 export const updateCurrencyPreference = async (
@@ -86,10 +82,10 @@ export const updateCurrencyPreference = async (
   const { data } = await http.put<UpdateCurrencyPreferenceResponse>('/auth/preferences/currency', {
     currency: normalizedCurrency,
   })
+
   return {
     ...data,
     currency: normalizeCurrency(data.currency),
-    source: normalizeCurrencySource(data.source),
   }
 }
 

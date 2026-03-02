@@ -13,7 +13,6 @@ import {
 import type { RoomAvailabilityDto } from '@/types/RoomAvailabilityDto'
 import type { RoomOccupancyConfig } from '@/types/general'
 import { DEFAULT_OCCUPANCY } from '@/lib/search/occupancy'
-import { useAdoptCurrencyResolution } from '@/lib/hooks/use-adopt-currency-resolution'
 import { useCurrencyStore } from '@/lib/stores/currency-store'
 
 interface UseRoomAvailabilityArgs {
@@ -43,7 +42,6 @@ export function useRoomAvailability({
     () => JSON.stringify({ hotelId, checkIn, checkOut, guestsConfig, searchId }),
     [checkIn, checkOut, guestsConfig, hotelId, searchId]
   )
-  // Prevent stale SSR room data from being reused after a currency-triggered refresh.
   const [hydrationSnapshot] = useState(() => ({
     requestSignature,
     currencyRevision,
@@ -75,17 +73,11 @@ export function useRoomAvailability({
     initialData: shouldUseInitialData ? initialData : undefined,
     enabled:
       enabled && Boolean(checkIn) && Boolean(checkOut) && !Number.isNaN(hotelId) && hotelId > 0,
-    staleTime: 2 * 60 * 1000, // 2 minutes (rooms change frequently)
-    gcTime: 5 * 60 * 1000, // 5 minutes
+    staleTime: 2 * 60 * 1000,
+    gcTime: 5 * 60 * 1000,
     retry: (failureCount, error) => {
-      // Only retry for retriable errors
       return error.canRetry && failureCount < 2
     },
-  })
-
-  useAdoptCurrencyResolution({
-    effectiveCurrency: query.data?.effectiveCurrency,
-    currencySource: query.data?.currencySource,
   })
 
   const retry = () => {
@@ -98,9 +90,6 @@ export function useRoomAvailability({
   }
 }
 
-/**
- * Get the lowest price from room availability data
- */
 export function getLowestPrice(roomsData?: RoomAvailabilityDto | null): number | null {
   if (!roomsData?.roomsAvailable?.length) return null
 

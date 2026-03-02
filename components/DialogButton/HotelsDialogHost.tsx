@@ -10,7 +10,6 @@ import { hotelsSearch, getAvailableFilters, getSearchPage } from '@/lib/api/hote
 import type { HotelFilters } from '@/lib/api/hotels'
 import { useHotelsDialogStore, EMPTY_FILTERS_KEY } from '@/stores/hotelsDialogStore'
 import { useBooking } from '@/hooks/useBooking'
-import { useAdoptCurrencyResolution } from '@/lib/hooks/use-adopt-currency-resolution'
 import { useCurrencyStore } from '@/lib/stores/currency-store'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { Dialog, DialogOverlay, DialogPortal } from '@/components/ui/dialog'
@@ -129,11 +128,6 @@ export function HotelsDialogHost() {
   const hasFilters = React.useMemo(() => Object.keys(filters).length > 0, [filters])
   const activeFilterCount = React.useMemo(() => getActiveFilterCount(filters), [filters])
 
-  useAdoptCurrencyResolution({
-    effectiveCurrency: activeSession?.effectiveCurrency,
-    currencySource: activeSession?.effectiveCurrencySource,
-  })
-
   React.useEffect(() => {
     hydrateFromUrl()
 
@@ -186,7 +180,7 @@ export function HotelsDialogHost() {
       guests: sessionMetadata.guests,
     }
 
-    hotelsSearch(searchRequest, undefined, undefined, filters, controller.signal)
+    hotelsSearch(searchRequest, undefined, filters, controller.signal)
       .then(result => {
         if (controller.signal.aborted) {
           return
@@ -293,7 +287,6 @@ export function HotelsDialogHost() {
           1,
           20,
           filters,
-          undefined,
           undefined,
           controller.signal
         )

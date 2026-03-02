@@ -109,17 +109,6 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} dir={dir} suppressHydrationWarning>
       <head>
-        {/* Preconnect for API server (with credentials for cookie-based auth) */}
-        {process.env.NEXT_PUBLIC_API_URL && (
-          <>
-            <link
-              rel="preconnect"
-              href={process.env.NEXT_PUBLIC_API_URL}
-              crossOrigin="use-credentials"
-            />
-            <link rel="dns-prefetch" href={process.env.NEXT_PUBLIC_API_URL} />
-          </>
-        )}
       </head>
       <body style={fontStyle}>
         <NextIntlClientProvider messages={messages} locale={locale}>

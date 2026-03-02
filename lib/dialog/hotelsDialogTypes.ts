@@ -1,4 +1,3 @@
-import type { CurrencySource, SupportedCurrency } from '@/lib/currency/constants'
 import type { AvailableFilters, HotelDto, HotelFilters, SearchResultDto } from '@/lib/api/hotels'
 import type { SearchResultChatDto } from '@/types/searchResultDto'
 
@@ -27,8 +26,6 @@ export interface HotelsDialogSessionState {
   availableFiltersSearchId?: string
   loadingFilters: boolean
   applyingFilters: boolean
-  effectiveCurrency?: SupportedCurrency
-  effectiveCurrencySource?: CurrencySource
   lastAppliedFiltersKey: string
 }
 

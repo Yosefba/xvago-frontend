@@ -7,6 +7,7 @@ import { motion } from 'framer-motion'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
+import { DEFAULT_CURRENCY } from '@/lib/currency/constants'
 import { formatCurrencyAmount, formatCurrencyParts } from '@/lib/currency/display'
 
 import { CancellationPolicyDto, TaxNotIncluded } from '@/types/RoomAvailabilityDto'
@@ -58,7 +59,7 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
     freeCancellation,
     cancellationPolicy,
     price,
-    currencyCode = 'EUR',
+    currencyCode = DEFAULT_CURRENCY,
     taxesNotIncluded = [],
     onBook,
     isDisabled,

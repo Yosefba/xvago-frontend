@@ -1,8 +1,9 @@
-// lib/api/client.ts
 /**
  * Lightweight fetch-based client that works in Cloudflare Workers and browsers.
  * Mimics the small subset of axios used across the app (defaults + get/post/delete).
  */
+
+import { CURRENCY_HEADER_NAME, CURRENCY_SOURCE_HEADER_NAME } from '@/lib/currency/constants'
 
 type ResponseType = 'json' | 'blob'
 
@@ -11,6 +12,7 @@ type RequestConfig = {
   headers?: Record<string, string>
   responseType?: ResponseType
   signal?: AbortSignal
+  cache?: RequestCache
 }
 
 /**
@@ -28,12 +30,8 @@ export class HttpError extends Error {
   }
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL
-  ? `${process.env.NEXT_PUBLIC_API_URL}/api`
-  : 'http://localhost/api'
-
 const defaults = {
-  baseURL: API_BASE,
+  baseURL: '/api',
   headers: {
     common: {} as Record<string, string>,
   },
@@ -44,7 +42,7 @@ function hasHeader(headers: Record<string, string>, headerName: string): boolean
   return Object.keys(headers).some(key => key.toLowerCase() === normalizedHeaderName)
 }
 
-async function getServerRequestCookieHeader(): Promise<string | null> {
+async function getServerRequestHeader(headerName: string): Promise<string | null> {
   if (typeof window !== 'undefined') {
     return null
   }
@@ -52,16 +50,58 @@ async function getServerRequestCookieHeader(): Promise<string | null> {
   try {
     const { headers } = await import('next/headers')
     const requestHeaders = await headers()
-    return requestHeaders.get('cookie')
+    return requestHeaders.get(headerName)
   } catch {
     return null
   }
 }
 
-const buildUrl = (path: string, params?: RequestConfig['params']) => {
+async function resolveServerOrigin(): Promise<string | null> {
+  const forwardedProto = await getServerRequestHeader('x-forwarded-proto')
+  const forwardedHost = await getServerRequestHeader('x-forwarded-host')
+  const host = forwardedHost ?? (await getServerRequestHeader('host'))
+
+  if (host) {
+    const proto = forwardedProto ?? (host.includes('localhost') ? 'http' : 'https')
+    return `${proto}://${host}`
+  }
+
+  return process.env.NEXT_PUBLIC_SITE_URL ?? null
+}
+
+async function buildUrl(path: string, params?: RequestConfig['params']): Promise<string> {
   const base = defaults.baseURL.replace(/\/+$/, '')
   const normalizedPath = path.startsWith('/') ? path : `/${path}`
-  const url = new URL(`${base}${normalizedPath}`)
+
+  const url = (() => {
+    if (/^https?:\/\//i.test(base)) {
+      return new URL(`${base}${normalizedPath}`)
+    }
+
+    if (typeof window !== 'undefined') {
+      return new URL(`${base}${normalizedPath}`, window.location.origin)
+    }
+
+    return null
+  })()
+
+  if (!url) {
+    const origin = await resolveServerOrigin()
+    if (!origin) {
+      throw new Error('Unable to resolve API origin for server request')
+    }
+
+    const serverUrl = new URL(`${base}${normalizedPath}`, origin)
+
+    if (params) {
+      Object.entries(params).forEach(([key, value]) => {
+        if (value === undefined || value === null) return
+        serverUrl.searchParams.append(key, String(value))
+      })
+    }
+
+    return serverUrl.toString()
+  }
 
   if (params) {
     Object.entries(params).forEach(([key, value]) => {
@@ -84,12 +124,24 @@ async function request<T = unknown>(
     ...(config?.headers ?? {}),
   }
 
-  // When executing on the server (SSR/RSC), forward incoming browser cookies to the API.
-  // This keeps backend cookie-based currency resolution consistent with client-side requests.
   if (!hasHeader(headers, 'cookie')) {
-    const serverCookieHeader = await getServerRequestCookieHeader()
+    const serverCookieHeader = await getServerRequestHeader('cookie')
     if (serverCookieHeader) {
       headers.cookie = serverCookieHeader
+    }
+  }
+
+  if (!hasHeader(headers, CURRENCY_HEADER_NAME)) {
+    const currencyHeader = await getServerRequestHeader(CURRENCY_HEADER_NAME)
+    if (currencyHeader) {
+      headers[CURRENCY_HEADER_NAME] = currencyHeader
+    }
+  }
+
+  if (!hasHeader(headers, CURRENCY_SOURCE_HEADER_NAME)) {
+    const sourceHeader = await getServerRequestHeader(CURRENCY_SOURCE_HEADER_NAME)
+    if (sourceHeader) {
+      headers[CURRENCY_SOURCE_HEADER_NAME] = sourceHeader
     }
   }
 
@@ -101,6 +153,10 @@ async function request<T = unknown>(
 
   if (config?.signal) {
     init.signal = config.signal
+  }
+
+  if (config?.cache) {
+    init.cache = config.cache
   }
 
   if (body !== undefined && body !== null) {
@@ -115,11 +171,10 @@ async function request<T = unknown>(
     }
   }
 
-  const target = buildUrl(url, config?.params)
+  const target = await buildUrl(url, config?.params)
   const res = await fetch(target, init)
 
   if (!res.ok) {
-    // Parse error response to provide detailed error information
     let errorData: unknown
     let errorMessage: string
 
@@ -127,7 +182,6 @@ async function request<T = unknown>(
       const isJson = res.headers.get('content-type')?.includes('application/json')
       if (isJson) {
         errorData = await res.json()
-        // Extract message from common error response formats
         errorMessage =
           (errorData && typeof errorData === 'object' && 'message' in errorData
             ? String((errorData as Record<string, unknown>).message)
@@ -164,8 +218,7 @@ async function request<T = unknown>(
 }
 
 /**
- * Set the Accept-Language header for all API requests
- * This should be called when the locale changes
+ * Set the Accept-Language header for all API requests.
  */
 export function setAcceptLanguage(locale: string) {
   defaults.headers.common['Accept-Language'] = locale

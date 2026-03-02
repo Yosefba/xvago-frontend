@@ -6,7 +6,6 @@ import type { ParsedSearchCriteria, ParsedDestinationSearchCriteria } from '@/li
 export async function searchHotels(
   criteria: ParsedSearchCriteria,
   locale?: string,
-  currency?: string,
   signal?: AbortSignal
 ): Promise<SearchResultDto> {
   const baseResult = await hotelsSearch(
@@ -18,7 +17,6 @@ export async function searchHotels(
       guests: criteria.guests,
     },
     locale,
-    currency,
     undefined,
     signal
   )
@@ -28,19 +26,12 @@ export async function searchHotels(
     return baseResult
   }
 
-  const filtered = await getSearchPage(baseResult.searchId, 1, 20, criteria.filters, locale, currency, signal)
-  return {
-    ...filtered,
-    searchId: baseResult.searchId,
-    effectiveCurrency: filtered.effectiveCurrency ?? baseResult.effectiveCurrency,
-    currencySource: filtered.currencySource ?? baseResult.currencySource,
-  }
+  return getSearchPage(baseResult.searchId, 1, 20, criteria.filters, locale, signal)
 }
 
 export async function searchDestinationHotels(
   criteria: ParsedDestinationSearchCriteria,
   locale?: string,
-  currency?: string,
   signal?: AbortSignal
 ): Promise<SearchResultDto> {
   const baseResult = await destinationSearch(
@@ -52,7 +43,6 @@ export async function searchDestinationHotels(
       guests: criteria.guests,
     },
     locale,
-    currency,
     signal
   )
 
@@ -61,21 +51,7 @@ export async function searchDestinationHotels(
     return baseResult
   }
 
-  const filtered = await getDestinationSearchPage(
-    baseResult.searchId,
-    1,
-    20,
-    criteria.filters,
-    locale,
-    currency,
-    signal
-  )
-  return {
-    ...filtered,
-    searchId: baseResult.searchId,
-    effectiveCurrency: filtered.effectiveCurrency ?? baseResult.effectiveCurrency,
-    currencySource: filtered.currencySource ?? baseResult.currencySource,
-  }
+  return getDestinationSearchPage(baseResult.searchId, 1, 20, criteria.filters, locale, signal)
 }
 
 export async function getHotelsPage(
@@ -83,10 +59,9 @@ export async function getHotelsPage(
   page: number,
   filters?: HotelFilters,
   locale?: string,
-  currency?: string,
   signal?: AbortSignal
 ) {
-  return getSearchPage(searchId, page, 20, filters, locale, currency, signal)
+  return getSearchPage(searchId, page, 20, filters, locale, signal)
 }
 
 export async function fetchAvailableFilters(searchId?: string, signal?: AbortSignal) {

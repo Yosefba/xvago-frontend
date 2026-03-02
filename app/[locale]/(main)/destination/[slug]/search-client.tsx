@@ -4,7 +4,6 @@ import { useMemo, useCallback } from 'react'
 import { HotelList } from '@/components/DialogButton/HotelList'
 import { useFiltersFromUrl } from '@/lib/hooks/use-search-params'
 import { useAvailableFilters, useInfiniteDestinationSearch } from '@/lib/hooks/use-hotel-search'
-import { useSelectedCurrency } from '@/lib/hooks/use-selected-currency'
 import type { SearchResultDto } from '@/lib/api/hotels'
 
 type SearchClientProps = {
@@ -19,7 +18,6 @@ export default function SearchClient({
   initialData,
 }: SearchClientProps) {
   const { filters, updateFilter, clearFilters, hasFilters, activeFilterCount } = useFiltersFromUrl()
-  const selectedCurrency = useSelectedCurrency()
 
   const { data, isPending, isFetching, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useInfiniteDestinationSearch({
@@ -43,13 +41,8 @@ export default function SearchClient({
   const hasMore = Boolean(hasNextPage)
 
   const isRefreshingResults = isFetching && !isPending && !isFetchingNextPage
-  const isCurrencySyncing = Boolean(
-    firstPage?.effectiveCurrency &&
-      firstPage.effectiveCurrency !== selectedCurrency &&
-      isRefreshingResults
-  )
-  const applyingFilters = isRefreshingResults && !isCurrencySyncing
-  const isLoading = isPending || isCurrencySyncing
+  const applyingFilters = false
+  const isLoading = isPending || isRefreshingResults
   const showFilterSkeleton = loadingFilters || (!searchId && isLoading)
 
   return (

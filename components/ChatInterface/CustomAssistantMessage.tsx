@@ -3,11 +3,6 @@
 import { Message } from '../../types/chat'
 import { SearchResultChatDto, SearchResultDto } from '../../types/searchResultDto'
 import { DialogButton } from '../DialogButton/DialogButton'
-import {
-  isSupportedCurrency,
-  isKnownCurrencySource,
-  normalizeCurrencySource,
-} from '@/lib/currency/constants'
 
 const HOTEL_COMPONENTS = new Set([
   'hotel_search_results',
@@ -31,15 +26,6 @@ const toSearchResultDto = (value: unknown): SearchResultDto => {
       totalPages: typeof pagination.totalPages === 'number' ? pagination.totalPages : 1,
     },
     searchId: typeof record.searchId === 'string' ? record.searchId : '',
-    effectiveCurrency: typeof record.effectiveCurrency === 'string' && isSupportedCurrency(record.effectiveCurrency)
-      ? record.effectiveCurrency
-      : undefined,
-    currencySource:
-      typeof record.currencySource === 'string'
-        ? isKnownCurrencySource(record.currencySource)
-          ? record.currencySource
-          : normalizeCurrencySource(record.currencySource)
-        : undefined,
     appliedFilters: isRecord(record.appliedFilters)
       ? (record.appliedFilters as SearchResultDto['appliedFilters'])
       : undefined,

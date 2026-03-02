@@ -1,33 +1,10 @@
-import type { CurrencySource, SupportedCurrency } from '@/lib/currency/constants'
-
-export type CurrencyUpdateOrigin = 'bootstrap' | 'user_action' | 'backend_response'
+import type { SupportedCurrency } from '@/lib/currency/constants'
 
 export interface CurrencyState {
   selectedCurrency: SupportedCurrency
-  currencySource: CurrencySource
   currencyRevision: number
 }
 
 export interface CurrencySnapshot {
   selectedCurrency: string | null | undefined
-  currencySource?: CurrencySource
-}
-
-export interface CurrencyUpdatePayload {
-  currency: string | null | undefined
-  source?: CurrencySource
-}
-
-const CURRENCY_SOURCE_PRIORITY: Record<CurrencySource, number> = {
-  unknown: 0,
-  default: 1,
-  language: 2,
-  geo: 3,
-  override_cookie: 4,
-  profile: 5,
-  manual: 6,
-}
-
-export function getCurrencySourcePriority(source: CurrencySource): number {
-  return CURRENCY_SOURCE_PRIORITY[source] ?? CURRENCY_SOURCE_PRIORITY.unknown
 }

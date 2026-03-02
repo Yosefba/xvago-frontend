@@ -1,9 +1,9 @@
-import { normalizeCurrency } from '@/lib/currency/constants'
+import {
+  CURRENCY_COOKIE_MAX_AGE_SECONDS,
+  CURRENCY_COOKIE_NAME,
+  isSupportedCurrency,
+} from '@/lib/currency/constants'
 import type { CurrencySnapshot } from '@/lib/currency/model'
-
-export const CURRENCY_OVERRIDE_COOKIE_NAME = 'xvago_currency_override'
-
-const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365
 
 function decodeCookieValue(value: string): string {
   try {
@@ -13,17 +13,19 @@ function decodeCookieValue(value: string): string {
   }
 }
 
-export function resolveCurrencySnapshotFromCookies(overrideCookie?: string | null): CurrencySnapshot {
-  if (overrideCookie && overrideCookie.length > 0) {
-    return {
-      selectedCurrency: normalizeCurrency(decodeCookieValue(overrideCookie)),
-      currencySource: 'override_cookie',
+export function resolveCurrencySnapshotFromCookies(currencyCookie?: string | null): CurrencySnapshot {
+  if (currencyCookie && currencyCookie.length > 0) {
+    const decoded = decodeCookieValue(currencyCookie).toUpperCase()
+
+    if (isSupportedCurrency(decoded)) {
+      return {
+        selectedCurrency: decoded,
+      }
     }
   }
 
   return {
     selectedCurrency: undefined,
-    currencySource: 'default',
   }
 }
 
@@ -32,15 +34,11 @@ interface CookieStoreLike {
 }
 
 export function resolveCurrencySnapshotFromCookieStore(cookieStore: CookieStoreLike): CurrencySnapshot {
-  return resolveCurrencySnapshotFromCookies(cookieStore.get(CURRENCY_OVERRIDE_COOKIE_NAME)?.value)
+  return resolveCurrencySnapshotFromCookies(cookieStore.get(CURRENCY_COOKIE_NAME)?.value)
 }
 
-/**
- * Sets the currency override cookie on the frontend domain.
- * This ensures Next.js SSR can read the currency on subsequent requests,
- * regardless of what the backend API domain sets via Set-Cookie.
- */
-export function setCurrencyOverrideCookie(currency: string): void {
+export function setCurrencyCookie(currency: string): void {
   if (typeof document === 'undefined') return
-  document.cookie = `${CURRENCY_OVERRIDE_COOKIE_NAME}=${encodeURIComponent(currency)}; path=/; max-age=${ONE_YEAR_SECONDS}; SameSite=Lax`
+
+  document.cookie = `${CURRENCY_COOKIE_NAME}=${encodeURIComponent(currency)}; path=/; max-age=${CURRENCY_COOKIE_MAX_AGE_SECONDS}; SameSite=Lax`
 }

@@ -24,14 +24,12 @@ function LocaleSync() {
 function CurrencyBootstrap({ snapshot }: { snapshot: CurrencySnapshot }) {
   const bootstrapFromSnapshot = useCurrencyStore(state => state.bootstrapFromSnapshot)
   const snapshotCurrency = snapshot.selectedCurrency
-  const snapshotSource = snapshot.currencySource
 
   useEffect(() => {
     bootstrapFromSnapshot({
       selectedCurrency: snapshotCurrency,
-      currencySource: snapshotSource,
     })
-  }, [bootstrapFromSnapshot, snapshotCurrency, snapshotSource])
+  }, [bootstrapFromSnapshot, snapshotCurrency])
 
   return null
 }

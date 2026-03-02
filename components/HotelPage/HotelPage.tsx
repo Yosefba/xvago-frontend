@@ -146,7 +146,7 @@ export default function HotelPage({
     : 0
   const hasPointsOfInterest = totalPois > 0
   const hasOverview = hasPopularAmenities || hasDescription || hasPointsOfInterest
-  const displayCurrency = roomsData?.effectiveCurrency ?? selectedCurrency
+  const displayCurrency = selectedCurrency
 
   return (
     <div className="text-foreground bg-background flex min-h-full flex-1 flex-col text-base leading-relaxed">
