@@ -186,7 +186,7 @@ export function HotelsDialogHost() {
       guests: sessionMetadata.guests,
     }
 
-    hotelsSearch(searchRequest, undefined, filters, controller.signal)
+    hotelsSearch(searchRequest, undefined, undefined, filters, controller.signal)
       .then(result => {
         if (controller.signal.aborted) {
           return
@@ -293,6 +293,7 @@ export function HotelsDialogHost() {
           1,
           20,
           filters,
+          undefined,
           undefined,
           controller.signal
         )
