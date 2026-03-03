@@ -3,6 +3,7 @@
 import React from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { TbAlignJustified, TbMessageCirclePlus } from 'react-icons/tb'
+import { Globe } from 'lucide-react'
 import { useRouter } from '@/i18n/routing'
 import { useAuth } from '../../contexts/authContext'
 import { useOptionalChat } from '../../hooks/use-optional-chat'
@@ -17,6 +18,7 @@ import { useIsMobile } from '@/hooks/use-mobile'
 import { useTopBarStore } from '@/stores/topBarStore'
 import { cn } from '@/lib/utils'
 import { getDirection } from '@/i18n/shared'
+import { openUserSettingsDialog } from '@/components/Profile/userSettingsDialogActions'
 
 interface TopBarProps {
   /** Title to display in the center */
@@ -115,6 +117,21 @@ export const TopBar: React.FC<TopBarProps> = ({ title, className }) => {
           <div className="ms-auto flex items-center md:hidden">
             {customAction ? (
               customAction
+            ) : !loading && !user ? (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="secondary"
+                    size="icon"
+                    onClick={openUserSettingsDialog}
+                    aria-label={t('auth.settings')}
+                    className="rounded-full bg-transparent"
+                  >
+                    <Globe className="size-5.25" strokeWidth={1.5} />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side={tooltipSide}>{t('auth.settings')}</TooltipContent>
+              </Tooltip>
             ) : (
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -144,7 +161,11 @@ export const TopBar: React.FC<TopBarProps> = ({ title, className }) => {
             aria-busy={loading}
             aria-live="polite"
           >
-            {user ? <UserMenu isExpanded={false} size="medium" /> : <AuthButtons variant="topbar" />}
+            {user ? (
+              <UserMenu isExpanded={false} size="medium" />
+            ) : (
+              <AuthButtons variant="topbar" />
+            )}
           </div>
         </div>
       </header>

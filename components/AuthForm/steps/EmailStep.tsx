@@ -4,9 +4,10 @@ import { useState } from 'react'
 
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Loader2 } from 'lucide-react'
+import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { type SubmitHandler, useForm } from 'react-hook-form'
-import { GoogleLogin } from '@react-oauth/google'
+import { useGoogleLogin } from '@react-oauth/google'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -14,13 +15,15 @@ import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 
 import { type OTPEmailPayload, otpEmailSchema } from '../types'
-import { useTheme } from 'next-themes'
 import { AuthStepFrame } from './AuthStepFrame'
+
+type GoogleAuthErrorType = 'popup_failed_to_open' | 'popup_closed' | 'oauth_error' | 'unknown'
+type GoogleCodeResponse = { code?: string }
 
 interface EmailStepProps {
   onSubmit: (email: string) => Promise<void>
-  onGoogleSuccess: (credentialResponse: { credential?: string }) => Promise<void>
-  onGoogleError: () => void
+  onGoogleSuccess: (codeResponse: GoogleCodeResponse) => Promise<void>
+  onGoogleError: (errorType?: GoogleAuthErrorType) => void
   enableGoogleAuth?: boolean
 }
 
@@ -33,7 +36,7 @@ export function EmailStep({
   const t = useTranslations('auth.otp')
   const tAuth = useTranslations('auth')
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const { resolvedTheme } = useTheme()
+  const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false)
 
   const {
     register,
@@ -49,6 +52,39 @@ export function EmailStep({
       await onSubmit(data.email)
     } finally {
       setIsSubmitting(false)
+    }
+  }
+
+  const loginWithGoogle = useGoogleLogin({
+    flow: 'auth-code',
+    select_account: true,
+    scope: 'openid email profile',
+    onSuccess: codeResponse => {
+      void onGoogleSuccess(codeResponse).finally(() => {
+        setIsGoogleSubmitting(false)
+      })
+    },
+    onError: () => {
+      setIsGoogleSubmitting(false)
+      onGoogleError('oauth_error')
+    },
+    onNonOAuthError: nonOAuthError => {
+      setIsGoogleSubmitting(false)
+      onGoogleError(nonOAuthError.type)
+    },
+  })
+
+  const handleGoogleLogin = () => {
+    if (isGoogleSubmitting) {
+      return
+    }
+
+    setIsGoogleSubmitting(true)
+    try {
+      loginWithGoogle()
+    } catch {
+      setIsGoogleSubmitting(false)
+      onGoogleError('unknown')
     }
   }
 
@@ -73,9 +109,11 @@ export function EmailStep({
             autoFocus
             disabled={isSubmitting}
             {...register('email')}
-            className="h-14 rounded-xl border-border bg-background text-base shadow-none placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/35"
+            className="border-border bg-background placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/35 h-14 rounded-xl text-base shadow-none"
           />
-          {errors.email && <p className="text-destructive text-sm leading-none">{errors.email.message}</p>}
+          {errors.email && (
+            <p className="text-destructive text-sm leading-none">{errors.email.message}</p>
+          )}
         </div>
 
         <div className="flex justify-end pt-1">
@@ -100,15 +138,27 @@ export function EmailStep({
               <Separator className="flex-1" />
             </div>
 
-            <div className="flex justify-center">
-              <GoogleLogin
-                onSuccess={onGoogleSuccess}
-                onError={onGoogleError}
-                shape="rectangular"
-                size="large"
-                width="100%"
-                theme={resolvedTheme === 'dark' ? 'filled_black' : 'outline'}
-              />
+            <div className="relative">
+              <button
+                type="button"
+                onClick={handleGoogleLogin}
+                disabled={isGoogleSubmitting || isSubmitting}
+                className="border-border/90 bg-background hover:bg-muted/35 focus-visible:ring-ring/60 relative flex h-[52px] w-full items-center justify-center gap-2.5 rounded-full border px-6 transition-colors outline-none focus-visible:ring-2"
+              >
+                <Image
+                  src="/google_buttn.svg"
+                  alt="Google"
+                  width={18}
+                  height={18}
+                  className="h-[18px] w-[18px] shrink-0"
+                />
+                <span className="text-foreground text-[15px] font-medium">
+                  {t('continueWithGoogle')}
+                </span>
+                {isGoogleSubmitting && (
+                  <Loader2 className="text-muted-foreground h-4 w-4 animate-spin" />
+                )}
+              </button>
             </div>
           </>
         )}

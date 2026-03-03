@@ -13,6 +13,7 @@
       "completeProfileDescription": "הזן את שמך להשלמת ההרשמה",
       "completeProfileTitle": "צור את החשבון שלך",
       "continue": "המשך עם אימייל",
+      "continueWithGoogle": "המשך עם Google",
       "createAccount": "צור חשבון",
       "creatingAccount": "יוצר חשבון...",
       "fields": {
@@ -21,7 +22,7 @@
         "lastName": "שם משפחה"
       },
       "googleFailed": "ההתחברות עם גוגל נכשלה",
-      "googleMissingToken": "גוגל לא החזיר טוקן מזהה",
+      "googleMissingToken": "גוגל לא החזיר קוד הרשאה",
       "newCodeSent": "קוד חדש נשלח!",
       "orDivider": "או",
       "placeholders": {
@@ -689,6 +690,7 @@
     "lastName": "שם משפחה",
     "lastNameRequired": "שם משפחה הוא שדה חובה.",
     "phoneNumber": "מספר טלפון",
+    "privacyPolicy": "מדיניות פרטיות",
     "profile": "פרופיל",
     "profileUpdated": "הפרופיל עודכן בהצלחה!",
     "saveChanges": "שמור שינויים",
@@ -697,6 +699,7 @@
     "themeLight": "בהיר",
     "themeSystem": "מערכת",
     "title": "הגדרות",
+    "guestSignInPrompt": "צרו חשבון או התחברו כדי לשמור את כל השיחות שלכם ולראות את ההזמנות שלכם.",
     "updateFailed": "עדכון הפרופיל נכשל"
   },
   "sidebar": {

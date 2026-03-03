@@ -13,6 +13,7 @@
       "completeProfileDescription": "Enter your name to complete registration",
       "completeProfileTitle": "Create your account",
       "continue": "Continue with email",
+      "continueWithGoogle": "Continue with Google",
       "createAccount": "Create account",
       "creatingAccount": "Creating account...",
       "fields": {
@@ -21,7 +22,7 @@
         "lastName": "Last Name"
       },
       "googleFailed": "Google sign-in failed",
-      "googleMissingToken": "Google did not return an ID token",
+      "googleMissingToken": "Google did not return an authorization code",
       "newCodeSent": "New code sent!",
       "orDivider": "or",
       "placeholders": {
@@ -689,6 +690,7 @@
     "lastName": "Last Name",
     "lastNameRequired": "Last name is required.",
     "phoneNumber": "Phone Number",
+    "privacyPolicy": "Privacy Policy",
     "profile": "Profile",
     "profileUpdated": "Profile updated successfully!",
     "saveChanges": "Save Changes",
@@ -697,6 +699,7 @@
     "themeLight": "Light",
     "themeSystem": "System",
     "title": "Settings",
+    "guestSignInPrompt": "Create an account or sign in to keep all your conversations and see your bookings.",
     "updateFailed": "Failed to update profile"
   },
   "sidebar": {

@@ -13,6 +13,7 @@
       "completeProfileDescription": "Ingresa tu nombre para completar el registro",
       "completeProfileTitle": "Crea tu cuenta",
       "continue": "Continuar con correo electrónico",
+      "continueWithGoogle": "Continuar con Google",
       "createAccount": "Crear cuenta",
       "creatingAccount": "Creando cuenta...",
       "fields": {
@@ -21,7 +22,7 @@
         "lastName": "Apellido"
       },
       "googleFailed": "Error al iniciar sesión con Google",
-      "googleMissingToken": "Google no devolvió un token de ID",
+      "googleMissingToken": "Google no devolvió un código de autorización",
       "newCodeSent": "¡Nuevo código enviado!",
       "orDivider": "o",
       "placeholders": {
@@ -688,6 +689,7 @@
     "lastName": "Apellidos",
     "lastNameRequired": "Los apellidos son obligatorios.",
     "phoneNumber": "Número de teléfono",
+    "privacyPolicy": "Política de privacidad",
     "profile": "Perfil",
     "profileUpdated": "¡Perfil actualizado con éxito!",
     "saveChanges": "Guardar cambios",
@@ -696,6 +698,7 @@
     "themeLight": "Claro",
     "themeSystem": "Sistema",
     "title": "Configuración",
+    "guestSignInPrompt": "Crea una cuenta o inicia sesión para guardar todas tus conversaciones y ver tus reservas.",
     "updateFailed": "Error al actualizar el perfil"
   },
   "sidebar": {

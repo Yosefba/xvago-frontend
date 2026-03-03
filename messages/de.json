@@ -13,6 +13,7 @@
       "completeProfileDescription": "Geben Sie Ihren Namen ein, um die Registrierung abzuschließen",
       "completeProfileTitle": "Erstellen Sie Ihr Konto",
       "continue": "Mit E-Mail fortfahren",
+      "continueWithGoogle": "Mit Google fortfahren",
       "createAccount": "Konto erstellen",
       "creatingAccount": "Konto wird erstellt...",
       "fields": {
@@ -21,7 +22,7 @@
         "lastName": "Nachname"
       },
       "googleFailed": "Google-Anmeldung fehlgeschlagen",
-      "googleMissingToken": "Google hat kein ID-Token zurückgegeben",
+      "googleMissingToken": "Google hat keinen Autorisierungscode zurückgegeben",
       "newCodeSent": "Neuer Code gesendet!",
       "orDivider": "oder",
       "placeholders": {
@@ -688,6 +689,7 @@
     "lastName": "Nachname",
     "lastNameRequired": "Nachname ist erforderlich.",
     "phoneNumber": "Telefonnummer",
+    "privacyPolicy": "Datenschutzrichtlinie",
     "profile": "Profil",
     "profileUpdated": "Profil erfolgreich aktualisiert!",
     "saveChanges": "Änderungen speichern",
@@ -696,6 +698,7 @@
     "themeLight": "Hell",
     "themeSystem": "System",
     "title": "Einstellungen",
+    "guestSignInPrompt": "Erstelle ein Konto oder melde dich an, um alle deine Unterhaltungen zu behalten und deine Buchungen zu sehen.",
     "updateFailed": "Profilaktualisierung fehlgeschlagen"
   },
   "sidebar": {

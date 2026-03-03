@@ -13,6 +13,7 @@
       "completeProfileDescription": "أدخل اسمك لإكمال التسجيل",
       "completeProfileTitle": "أنشئ حسابك",
       "continue": "المتابعة بالبريد الإلكتروني",
+      "continueWithGoogle": "المتابعة باستخدام Google",
       "createAccount": "إنشاء حساب",
       "creatingAccount": "جاري إنشاء الحساب...",
       "fields": {
@@ -21,7 +22,7 @@
         "lastName": "اسم العائلة"
       },
       "googleFailed": "فشل تسجيل الدخول باستخدام Google",
-      "googleMissingToken": "لم يرجع Google رمز تعريف",
+      "googleMissingToken": "لم يرجع Google رمز تفويض",
       "newCodeSent": "تم إرسال رمز جديد!",
       "orDivider": "أو",
       "placeholders": {
@@ -689,6 +690,7 @@
     "lastName": "اسم العائلة",
     "lastNameRequired": "اسم العائلة مطلوب.",
     "phoneNumber": "رقم الهاتف",
+    "privacyPolicy": "سياسة الخصوصية",
     "profile": "الملف الشخصي",
     "profileUpdated": "تم تحديث الملف الشخصي بنجاح!",
     "saveChanges": "حفظ التغييرات",
@@ -697,6 +699,7 @@
     "themeLight": "فاتح",
     "themeSystem": "النظام",
     "title": "الإعدادات",
+    "guestSignInPrompt": "أنشئ حسابًا أو سجّل الدخول للاحتفاظ بجميع محادثاتك ومشاهدة حجوزاتك.",
     "updateFailed": "فشل تحديث الملف الشخصي"
   },
   "sidebar": {

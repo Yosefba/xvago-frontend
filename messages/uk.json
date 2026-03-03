@@ -13,6 +13,7 @@
       "completeProfileDescription": "Введіть своє ім'я для завершення реєстрації",
       "completeProfileTitle": "Створіть свій обліковий запис",
       "continue": "Продовжити з електронною поштою",
+      "continueWithGoogle": "Продовжити через Google",
       "createAccount": "Створити обліковий запис",
       "creatingAccount": "Створення облікового запису...",
       "fields": {
@@ -21,7 +22,7 @@
         "lastName": "Прізвище"
       },
       "googleFailed": "Не вдалося увійти через Google",
-      "googleMissingToken": "Google не повернув ID-токен",
+      "googleMissingToken": "Google не повернув код авторизації",
       "newCodeSent": "Новий код відправлено!",
       "orDivider": "або",
       "placeholders": {
@@ -689,6 +690,7 @@
     "lastName": "Прізвище",
     "lastNameRequired": "Прізвище обов'язкове.",
     "phoneNumber": "Номер телефону",
+    "privacyPolicy": "Політика конфіденційності",
     "profile": "Профіль",
     "profileUpdated": "Профіль успішно оновлено!",
     "saveChanges": "Зберегти зміни",
@@ -697,6 +699,7 @@
     "themeLight": "Світла",
     "themeSystem": "Системна",
     "title": "Налаштування",
+    "guestSignInPrompt": "Створіть обліковий запис або увійдіть, щоб зберегти всі ваші розмови та бачити ваші бронювання.",
     "updateFailed": "Не вдалося оновити профіль"
   },
   "sidebar": {

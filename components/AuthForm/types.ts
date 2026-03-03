@@ -43,7 +43,7 @@ export type OTPNamePayload = z.infer<typeof otpNameSchema>
 
 /** ------------------- AUTH TYPES ------------------- */
 export interface GooglePayload {
-  idToken: string
+  code: string
 }
 
 export interface AuthResponse {

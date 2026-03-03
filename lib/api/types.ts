@@ -30,7 +30,7 @@ export type SignUpPayload = LoginPayload & {
 }
 
 export type GooglePayload = {
-  idToken: string
+  code: string
 }
 
 export interface AuthResponse {

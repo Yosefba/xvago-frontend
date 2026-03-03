@@ -25,7 +25,11 @@ import { useSelectedCurrency } from '@/lib/hooks/use-selected-currency'
 import { useChangeCurrency } from '@/lib/hooks/use-change-currency'
 import { formatCurrencyParts } from '@/lib/currency/display'
 
-type GeneralTabProps = Record<string, never>
+interface GeneralTabProps {
+  showGuestSignIn?: boolean
+  onGuestSignIn?: () => void
+  guestSignInMessage?: string
+}
 
 interface ThemeBadgeProps {
   value: string
@@ -56,7 +60,11 @@ const ThemeBadge: React.FC<ThemeBadgeProps> = ({ value, label, icon: Icon, theme
   )
 }
 
-export const GeneralTab: React.FC<GeneralTabProps> = () => {
+export const GeneralTab: React.FC<GeneralTabProps> = ({
+  showGuestSignIn = false,
+  onGuestSignIn,
+  guestSignInMessage,
+}) => {
   const t = useTranslations()
   const locale = useLocale()
   const router = useRouter()
@@ -210,6 +218,21 @@ export const GeneralTab: React.FC<GeneralTabProps> = () => {
           <div className="bg-muted/20 h-[104px] w-full animate-pulse rounded-2xl" />
         )}
       </div>
+
+      {showGuestSignIn && onGuestSignIn && (
+        <div className="border-border mt-2 rounded-2xl border p-4">
+          {guestSignInMessage && (
+            <p className="text-muted-foreground mb-3 text-sm leading-5">{guestSignInMessage}</p>
+          )}
+          <button
+            type="button"
+            onClick={onGuestSignIn}
+            className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-9 items-center justify-center rounded-md px-4 text-sm font-medium transition-colors"
+          >
+            {t('auth.signIn')}
+          </button>
+        </div>
+      )}
     </div>
   )
 }

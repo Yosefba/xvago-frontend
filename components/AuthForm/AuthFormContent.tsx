@@ -19,6 +19,8 @@ interface AuthFormContentProps {
 }
 
 type AuthStep = 'email' | 'code' | 'name'
+type GoogleAuthErrorType = 'popup_failed_to_open' | 'popup_closed' | 'oauth_error' | 'unknown'
+type GoogleCodeResponse = { code?: string }
 
 const DEFAULT_AUTH_ERROR = 'Something went wrong. Please try again.'
 
@@ -168,14 +170,14 @@ export function AuthFormContent({ onSuccess, enableGoogleAuth = true }: AuthForm
   }
 
   /** Google Sign-in */
-  const handleGoogleSuccess = async (credentialResponse: { credential?: string }) => {
-    const idToken = credentialResponse?.credential
-    if (!idToken) {
+  const handleGoogleSuccess = async (codeResponse: GoogleCodeResponse) => {
+    const code = codeResponse?.code
+    if (!code) {
       enqueueSnackbar(t('googleMissingToken'), { variant: 'error' })
       return
     }
 
-    const payload: GooglePayload = { idToken }
+    const payload: GooglePayload = { code }
     try {
       const resp = await loginWithGoogle(payload)
       setUser(resp.user)
@@ -186,7 +188,23 @@ export function AuthFormContent({ onSuccess, enableGoogleAuth = true }: AuthForm
     }
   }
 
-  const handleGoogleError = () => {
+  const handleGoogleError = (errorType?: GoogleAuthErrorType) => {
+    if (process.env.NODE_ENV !== 'production') {
+      console.info('google_auth_error', errorType ?? 'unknown')
+    }
+
+    if (errorType === 'popup_closed') {
+      enqueueSnackbar('Google sign-in popup was closed before completion.', { variant: 'error' })
+      return
+    }
+
+    if (errorType === 'popup_failed_to_open') {
+      enqueueSnackbar('Google sign-in popup failed to open. Please allow popups and try again.', {
+        variant: 'error',
+      })
+      return
+    }
+
     enqueueSnackbar(t('googleFailed'), { variant: 'error' })
   }
 

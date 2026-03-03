@@ -17,6 +17,7 @@ import { useSidebar } from '@/components/ui/sidebar'
 import Image from 'next/image'
 import { getDirection } from '@/i18n/shared'
 import { ChatListSkeleton } from '@/components/ChatView/ChatList/ChatListSkeleton'
+import { openUserSettingsDialog } from '@/components/Profile/userSettingsDialogActions'
 
 const ChatList = dynamic(() => import('../ChatView/ChatList/ChatList').then(mod => mod.ChatList), {
   loading: () => <ChatListSkeleton />,
@@ -44,6 +45,13 @@ export const DrawerContent: React.FC = () => {
   const handleNewChat = () => {
     router.push('/')
     handleClose()
+  }
+
+  const handleGuestSettingsOpen = () => {
+    handleClose()
+    setTimeout(() => {
+      openUserSettingsDialog()
+    }, 0)
   }
 
   return (
@@ -118,7 +126,11 @@ export const DrawerContent: React.FC = () => {
         ) : user ? (
           <UserMenu onBeforeOpenSettings={handleClose} />
         ) : (
-          <AuthButtons variant="sidebar" onAuthClick={handleClose} />
+          <AuthButtons
+            variant="sidebar"
+            guestAction="settings"
+            onSettingsClick={handleGuestSettingsOpen}
+          />
         )}
       </div>
     </div>
