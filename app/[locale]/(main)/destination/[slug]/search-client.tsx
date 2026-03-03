@@ -62,6 +62,7 @@ export default function SearchClient({
       hasFilters={hasFilters}
       onFilterChange={updateFilter}
       onClearFilters={clearFilters}
+      filterSidebarClassName="md:top-0"
     />
   )
 }

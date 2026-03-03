@@ -32,6 +32,7 @@ export interface HotelListProps {
   onFilterChange?: <K extends keyof HotelFilters>(key: K, value: HotelFilters[K]) => void
   onClearFilters?: () => void
   className?: string
+  filterSidebarClassName?: string
   /** Optional: Scroll container ref for dialog context. If not provided, window scroll is used. */
   scrollContainerRef?: React.RefObject<HTMLElement | null>
 }
@@ -66,6 +67,7 @@ export const HotelList = memo(function HotelList({
   onFilterChange = () => {},
   onClearFilters = () => {},
   className,
+  filterSidebarClassName,
   scrollContainerRef,
 }: HotelListProps) {
   const t = useTranslations('dialogHotelList')
@@ -93,7 +95,7 @@ export const HotelList = memo(function HotelList({
         hasFilters={hasFilters}
         onFilterChange={onFilterChange}
         onClearFilters={onClearFilters}
-        className="hidden md:block"
+        className={cn('hidden md:block', filterSidebarClassName)}
       />
 
       {/* Mobile Filter Drawer - Mobile only (hidden on desktop via CSS) */}

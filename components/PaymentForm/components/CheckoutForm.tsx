@@ -62,14 +62,48 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
         options={{
           clientSecret,
           appearance: {
-            theme: isDark ? 'night' : 'stripe',
+            theme: 'flat',
+            labels: 'floating',
+            inputs: 'spaced',
             variables: {
               colorPrimary: '#2563eb',
-              colorBackground: isDark ? '#1a1f2e' : '#ffffff',
+              colorBackground: isDark ? '#272d3d' : '#f1f1f1',
               colorText: isDark ? '#f3f4f6' : '#1f2937',
+              colorTextSecondary: isDark ? '#c9ceda' : '#667085',
+              colorTextPlaceholder: isDark ? '#9aa3b8' : '#7c8598',
               colorDanger: '#dc2626',
               fontFamily: 'system-ui, -apple-system, sans-serif',
-              borderRadius: '8px',
+              borderRadius: '16px',
+              spacingUnit: '4px',
+              focusBoxShadow: isDark
+                ? '0 0 0 3px rgba(107, 114, 128, 0.35)'
+                : '0 0 0 3px rgba(59, 130, 246, 0.22)',
+            },
+            rules: {
+              '.Input': {
+                backgroundColor: isDark ? '#272d3d' : '#f1f1f1',
+                border: isDark
+                  ? '1px solid rgba(107, 114, 128, 0.5)'
+                  : '1px solid rgba(209, 213, 219, 0.45)',
+                boxShadow: 'none',
+                minHeight: '64px',
+                padding: '20px 14px 10px',
+              },
+              '.Input:focus': {
+                border: isDark
+                  ? '1px solid rgba(148, 163, 184, 0.7)'
+                  : '1px solid rgba(59, 130, 246, 0.35)',
+                boxShadow: isDark
+                  ? '0 0 0 3px rgba(107, 114, 128, 0.35)'
+                  : '0 0 0 3px rgba(59, 130, 246, 0.22)',
+              },
+              '.Label': {
+                fontSize: '12px',
+                color: isDark ? '#c9ceda' : '#667085',
+              },
+              '.Tab': {
+                borderRadius: '12px',
+              },
             },
           },
         }}

@@ -30,6 +30,7 @@ export const HotelCard = memo(
           hotel={hotel}
           isFavorite={isFavorite(hotel.hid)}
           onToggleFavorite={handleToggleFavorite}
+          onHotelClick={onClick}
         />
 
         <div className="flex min-w-0 flex-1 flex-col">
@@ -40,13 +41,25 @@ export const HotelCard = memo(
                 {/* Star rating */}
                 <div className="mb-1 flex items-center gap-0.5">
                   {[...Array(hotel.starRating)].map((_, i) => (
-                    <NotoEmoji key={i} emoji="⭐" size={16} />
+                    <NotoEmoji
+                      key={i}
+                      emoji="⭐"
+                      size={16}
+                      className="drop-shadow-[0_0_0.5px_rgba(0,0,0,1)]"
+                    />
                   ))}
                 </div>
 
                 {/* Hotel name */}
                 <h3 className="text-foreground mb-1 text-xl font-semibold tracking-tight">
-                  {hotel.name}
+                  <button
+                    type="button"
+                    onClick={() => onClick(hotel.hid)}
+                    aria-label={`Open ${hotel.name} hotel page`}
+                    className="hover:text-primary focus-visible:outline-primary cursor-pointer rounded-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+                  >
+                    {hotel.name}
+                  </button>
                 </h3>
 
                 {/* Address */}

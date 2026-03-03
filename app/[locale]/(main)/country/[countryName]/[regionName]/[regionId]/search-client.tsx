@@ -58,6 +58,7 @@ export default function SearchClient({ regionId, regionName, initialData }: Sear
       hasFilters={hasFilters}
       onFilterChange={updateFilter}
       onClearFilters={clearFilters}
+      filterSidebarClassName="md:top-0"
     />
   )
 }

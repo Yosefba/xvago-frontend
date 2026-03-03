@@ -2,7 +2,6 @@
 
 import React from 'react'
 import { CheckCircle2, Mail, Phone, User } from 'lucide-react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -47,6 +46,10 @@ export const CustomerDetailsForm: React.FC<CustomerDetailsFormProps> = ({
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
   const phoneRegex = /^[+]?[\d\s\-()]{7,20}$/
+  const inputBoxClass =
+    'peer h-16 rounded-2xl border-border/35 bg-input/55 px-4 pt-6 pb-2 text-base shadow-none transition-colors placeholder:text-transparent focus-visible:border-ring/60 focus-visible:ring-ring/30 dark:border-border/70 dark:bg-input/80 dark:focus-visible:border-ring/80 dark:focus-visible:ring-ring/40'
+  const floatingLabelClass =
+    'pointer-events-none absolute left-4 top-2 text-xs text-muted-foreground transition-all duration-150 peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:translate-y-0 peer-focus:text-xs'
 
   const getFieldError = (field: EditableField) => {
     if (!touched[field]) return null
@@ -73,15 +76,15 @@ export const CustomerDetailsForm: React.FC<CustomerDetailsFormProps> = ({
 
   if (locked) {
     return (
-      <Card className="bg-card mb-4 rounded-3xl border border-border/70 shadow-sm sm:rounded-4xl">
-        <CardHeader className="pb-4">
+      <section className="mb-4 border-b border-border/60 pb-6">
+        <div className="pb-4">
           <div className="flex items-center gap-2">
-            <CardTitle className="text-foreground text-lg font-semibold">{t('title')}</CardTitle>
+            <h2 className="text-foreground text-lg font-semibold">{t('title')}</h2>
             <CheckCircle2 className="text-primary h-5 w-5" />
           </div>
           <p className="text-muted-foreground text-sm">{t('locked.confirmed')}</p>
-        </CardHeader>
-        <CardContent className="space-y-4 pt-0">
+        </div>
+        <div className="space-y-4">
           <div className="flex items-center gap-3">
             <User className="text-muted-foreground h-4 w-4" />
             <div>
@@ -119,88 +122,110 @@ export const CustomerDetailsForm: React.FC<CustomerDetailsFormProps> = ({
               {t('locked.changeDetails')}
             </Button>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
     )
   }
 
   return (
-    <Card className="bg-card mb-4 rounded-3xl border border-border/70 shadow-sm sm:rounded-4xl">
-      <CardHeader className="pb-4">
-        <CardTitle className="text-foreground text-lg font-semibold">{t('title')}</CardTitle>
+    <section className="mb-4 border-b border-border/60 pb-6">
+      <div className="pb-4">
+        <h2 className="text-foreground text-lg font-semibold">{t('title')}</h2>
         <p className="text-muted-foreground text-sm">{t('subtitle')}</p>
-      </CardHeader>
-      <CardContent className="space-y-4 pt-0">
-        <div className="grid gap-3 sm:grid-cols-2">
+      </div>
+      <div className="space-y-4">
+        <div className="space-y-3">
           <div className="space-y-1.5">
-            <Label htmlFor="firstName">{t('fields.firstName')}</Label>
-            <Input
-              id="firstName"
-              value={customerDetails.firstName}
-              onChange={onInputChange('firstName')}
-              onBlur={markTouched('firstName')}
-              required
-              autoComplete="given-name"
-              aria-invalid={!!getFieldError('firstName')}
-            />
-            {getFieldError('firstName') && (
-              <p className="text-sm text-red-600">{getFieldError('firstName')}</p>
-            )}
+            <div className="relative">
+              <Input
+                id="firstName"
+                value={customerDetails.firstName}
+                onChange={onInputChange('firstName')}
+                onBlur={markTouched('firstName')}
+                required
+                autoComplete="given-name"
+                aria-invalid={!!getFieldError('firstName')}
+                placeholder=" "
+                className={inputBoxClass}
+              />
+              <Label htmlFor="firstName" className={floatingLabelClass}>
+                {t('fields.firstName')}
+              </Label>
+            </div>
+            {getFieldError('firstName') && <p className="text-destructive text-sm">{getFieldError('firstName')}</p>}
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="lastName">{t('fields.lastName')}</Label>
-            <Input
-              id="lastName"
-              value={customerDetails.lastName}
-              onChange={onInputChange('lastName')}
-              onBlur={markTouched('lastName')}
-              required
-              autoComplete="family-name"
-              aria-invalid={!!getFieldError('lastName')}
-            />
-            {getFieldError('lastName') && <p className="text-sm text-red-600">{getFieldError('lastName')}</p>}
+            <div className="relative">
+              <Input
+                id="lastName"
+                value={customerDetails.lastName}
+                onChange={onInputChange('lastName')}
+                onBlur={markTouched('lastName')}
+                required
+                autoComplete="family-name"
+                aria-invalid={!!getFieldError('lastName')}
+                placeholder=" "
+                className={inputBoxClass}
+              />
+              <Label htmlFor="lastName" className={floatingLabelClass}>
+                {t('fields.lastName')}
+              </Label>
+            </div>
+            {getFieldError('lastName') && <p className="text-destructive text-sm">{getFieldError('lastName')}</p>}
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="email">{t('fields.email')}</Label>
-          <Input
-            id="email"
-            type="email"
-            value={customerDetails.email}
-            onChange={onInputChange('email')}
-            onBlur={markTouched('email')}
-            required
-            autoComplete="email"
-            aria-invalid={!!getFieldError('email')}
-          />
+          <div className="relative">
+            <Input
+              id="email"
+              type="email"
+              value={customerDetails.email}
+              onChange={onInputChange('email')}
+              onBlur={markTouched('email')}
+              required
+              autoComplete="email"
+              aria-invalid={!!getFieldError('email')}
+              placeholder=" "
+              className={inputBoxClass}
+            />
+            <Label htmlFor="email" className={floatingLabelClass}>
+              {t('fields.email')}
+            </Label>
+          </div>
           {getFieldError('email') ? (
-            <p className="text-sm text-red-600">{getFieldError('email')}</p>
+            <p className="text-destructive text-sm">{getFieldError('email')}</p>
           ) : (
             <p className="text-muted-foreground text-xs">{t('hints.email')}</p>
           )}
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="phone">{t('fields.phone')}</Label>
-          <Input
-            id="phone"
-            type="tel"
-            value={customerDetails.phone}
-            onChange={onInputChange('phone')}
-            onBlur={markTouched('phone')}
-            required
-            autoComplete="tel"
-            inputMode="tel"
-            aria-invalid={!!getFieldError('phone')}
-          />
+          <div className="relative">
+            <Input
+              id="phone"
+              type="tel"
+              value={customerDetails.phone}
+              onChange={onInputChange('phone')}
+              onBlur={markTouched('phone')}
+              required
+              autoComplete="tel"
+              inputMode="tel"
+              aria-invalid={!!getFieldError('phone')}
+              placeholder=" "
+              className={inputBoxClass}
+            />
+            <Label htmlFor="phone" className={floatingLabelClass}>
+              {t('fields.phone')}
+            </Label>
+          </div>
           {getFieldError('phone') ? (
-            <p className="text-sm text-red-600">{getFieldError('phone')}</p>
+            <p className="text-destructive text-sm">{getFieldError('phone')}</p>
           ) : (
             <p className="text-muted-foreground text-xs">{t('hints.phone')}</p>
           )}
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   )
 }

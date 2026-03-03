@@ -12,10 +12,11 @@ interface HotelImageGalleryProps {
   hotel: HotelDto
   isFavorite: boolean
   onToggleFavorite: () => void
+  onHotelClick: (hotelId: number) => void
 }
 
 const HotelImageGallery = React.memo(
-  ({ hotel, isFavorite, onToggleFavorite }: HotelImageGalleryProps) => {
+  ({ hotel, isFavorite, onToggleFavorite, onHotelClick }: HotelImageGalleryProps) => {
     const [emblaRef, emblaApi] = useEmblaCarousel({
       loop: true,
       skipSnaps: false,
@@ -96,15 +97,22 @@ const HotelImageGallery = React.memo(
           <div className="flex h-full">
             {images.map((image, index) => (
               <div key={index} className="relative min-w-0 flex-[0_0_100%] overflow-hidden">
-                <Image
-                  src={image.replace('{size}', 'x500')}
-                  alt={`${hotel.name} - Image ${index + 1}`}
-                  loading="lazy"
-                  fill
-                  sizes="(max-width: 768px) 100vw, 320px"
-                  unoptimized
-                  className="object-cover"
-                />
+                <button
+                  type="button"
+                  onClick={() => onHotelClick(hotel.hid)}
+                  aria-label={`Open ${hotel.name} hotel page`}
+                  className="block h-full w-full cursor-pointer"
+                >
+                  <Image
+                    src={image.replace('{size}', 'x500')}
+                    alt={`${hotel.name} - Image ${index + 1}`}
+                    loading="lazy"
+                    fill
+                    sizes="(max-width: 768px) 100vw, 320px"
+                    unoptimized
+                    className="object-cover"
+                  />
+                </button>
               </div>
             ))}
           </div>

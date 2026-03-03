@@ -82,7 +82,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
         </div>
 
         {/* Left Column: Main Guest Details & Payment */}
-        <div className="order-2 w-full px-4 sm:px-0 md:order-1 md:basis-[58%]">
+        <div className="order-2 w-full px-4 sm:px-0 md:order-1 md:basis-[50%] md:max-w-lg">
           <CustomerDetailsForm
             customerDetails={customerDetails}
             onInputChange={handleInputChange}
