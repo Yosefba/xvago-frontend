@@ -41,11 +41,6 @@ export type OTPEmailPayload = z.infer<typeof otpEmailSchema>
 export type OTPCodePayload = z.infer<typeof otpCodeSchema>
 export type OTPNamePayload = z.infer<typeof otpNameSchema>
 
-/** ------------------- AUTH TYPES ------------------- */
-export interface GooglePayload {
-  code: string
-}
-
 export interface AuthResponse {
   token: string
   user: {

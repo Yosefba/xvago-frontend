@@ -7,7 +7,6 @@ import { Loader2 } from 'lucide-react'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { type SubmitHandler, useForm } from 'react-hook-form'
-import { useGoogleLogin } from '@react-oauth/google'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -17,19 +16,18 @@ import { Separator } from '@/components/ui/separator'
 import { type OTPEmailPayload, otpEmailSchema } from '../types'
 import { AuthStepFrame } from './AuthStepFrame'
 
-type GoogleAuthErrorType = 'popup_failed_to_open' | 'popup_closed' | 'oauth_error' | 'unknown'
-type GoogleCodeResponse = { code?: string }
+type GoogleAuthErrorType = 'unknown'
 
 interface EmailStepProps {
   onSubmit: (email: string) => Promise<void>
-  onGoogleSuccess: (codeResponse: GoogleCodeResponse) => Promise<void>
+  onGoogleLogin: () => void
   onGoogleError: (errorType?: GoogleAuthErrorType) => void
   enableGoogleAuth?: boolean
 }
 
 export function EmailStep({
   onSubmit,
-  onGoogleSuccess,
+  onGoogleLogin,
   onGoogleError,
   enableGoogleAuth = true,
 }: EmailStepProps) {
@@ -55,33 +53,15 @@ export function EmailStep({
     }
   }
 
-  const loginWithGoogle = useGoogleLogin({
-    flow: 'auth-code',
-    select_account: true,
-    scope: 'openid email profile',
-    onSuccess: codeResponse => {
-      void onGoogleSuccess(codeResponse).finally(() => {
-        setIsGoogleSubmitting(false)
-      })
-    },
-    onError: () => {
-      setIsGoogleSubmitting(false)
-      onGoogleError('oauth_error')
-    },
-    onNonOAuthError: nonOAuthError => {
-      setIsGoogleSubmitting(false)
-      onGoogleError(nonOAuthError.type)
-    },
-  })
-
   const handleGoogleLogin = () => {
-    if (isGoogleSubmitting) {
+    if (isSubmitting || isGoogleSubmitting) {
       return
     }
 
     setIsGoogleSubmitting(true)
+
     try {
-      loginWithGoogle()
+      onGoogleLogin()
     } catch {
       setIsGoogleSubmitting(false)
       onGoogleError('unknown')

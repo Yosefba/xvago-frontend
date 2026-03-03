@@ -1,5 +1,5 @@
 import { http } from './client'
-import type { AuthResponse, LoginPayload, SignUpPayload, GooglePayload, User } from './types'
+import type { AuthResponse, LoginPayload, SignUpPayload, User } from './types'
 import {
   normalizeCurrency,
   type SupportedCurrency,
@@ -14,10 +14,34 @@ export const loginOrSignupWithEmail = async (
   return data
 }
 
-/** ----------------- GOOGLE ----------------- */
-export const loginWithGoogle = async (payload: GooglePayload): Promise<AuthResponse> => {
-  const { data } = await http.post<AuthResponse>('/auth/google', payload)
-  return data
+/** ----------------- GOOGLE OAUTH REDIRECT ----------------- */
+const DEFAULT_GOOGLE_AUTH_START_PATH = '/api/auth/google/start'
+
+function sanitizeReturnPath(returnTo: string): string | undefined {
+  if (!returnTo.startsWith('/') || returnTo.startsWith('//')) {
+    return undefined
+  }
+
+  return returnTo
+}
+
+/**
+ * Start classic Google OAuth redirect flow via backend.
+ * Backend should handle state + PKCE + code exchange and then return to `returnTo`.
+ */
+export const startGoogleOAuthLogin = (returnTo?: string): void => {
+  if (typeof window === 'undefined') {
+    return
+  }
+
+  const fallbackReturnTo = `${window.location.pathname}${window.location.search}${window.location.hash}`
+  const safeReturnTo = sanitizeReturnPath(returnTo ?? '') ?? fallbackReturnTo
+  const startPath = process.env.NEXT_PUBLIC_GOOGLE_AUTH_START_PATH?.trim() || DEFAULT_GOOGLE_AUTH_START_PATH
+
+  const startUrl = new URL(startPath, window.location.origin)
+  startUrl.searchParams.set('returnTo', safeReturnTo)
+
+  window.location.assign(startUrl.toString())
 }
 
 /** ----------------- OTP PASSWORDLESS ----------------- */

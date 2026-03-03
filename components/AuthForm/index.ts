@@ -18,6 +18,5 @@ export type {
   OTPEmailPayload,
   OTPCodePayload,
   OTPNamePayload,
-  GooglePayload,
   AuthResponse,
 } from './types'
