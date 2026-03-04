@@ -3,11 +3,12 @@
 import React from 'react'
 import dynamic from 'next/dynamic'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, X } from 'lucide-react'
+import { ArrowLeft, Filter, X } from 'lucide-react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { useRouter } from '@/i18n/routing'
 import { hotelsSearch, getAvailableFilters, getSearchPage } from '@/lib/api/hotels'
-import type { HotelFilters } from '@/lib/api/hotels'
+import type { AvailableFilters, HotelFilters, SearchResultDto } from '@/lib/api/hotels'
+import type { HotelsDialogSessionState } from '@/lib/dialog/hotelsDialogTypes'
 import { useHotelsDialogStore, EMPTY_FILTERS_KEY } from '@/stores/hotelsDialogStore'
 import { useBooking } from '@/hooks/useBooking'
 import { useCurrencyStore } from '@/lib/stores/currency-store'
@@ -15,6 +16,7 @@ import { useIsMobile } from '@/hooks/use-mobile'
 import { Dialog, DialogOverlay, DialogPortal } from '@/components/ui/dialog'
 import { VisuallyHidden } from '@/components/ui/visually-hidden'
 import { Button } from '@/components/ui/button'
+import { MobileFilterDrawer } from '@/components/HotelFilters/MobileFilterDrawer'
 import { cn } from '@/lib/utils'
 
 const HotelList = dynamic(
@@ -83,51 +85,7 @@ function getActiveFilterCount(filters: HotelFilters) {
   return count
 }
 
-export function HotelsDialogHost() {
-  const router = useRouter()
-  const isMobile = useIsMobile()
-  const scrollContainerRef = React.useRef<HTMLDivElement>(null)
-  const filterDebounceRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
-  const filterAbortRef = React.useRef<AbortController | null>(null)
-  const previousCurrencyRevisionRef = React.useRef<number | null>(null)
-
-  const currencyRevision = useCurrencyStore(state => state.currencyRevision)
-  const { prebook, createBooking } = useBooking()
-
-  const activeRouteState = useHotelsDialogStore(state => state.activeRouteState)
-  const sessionsByMessageId = useHotelsDialogStore(state => state.sessionsByMessageId)
-  const close = useHotelsDialogStore(state => state.close)
-  const toDetail = useHotelsDialogStore(state => state.toDetail)
-  const toPayment = useHotelsDialogStore(state => state.toPayment)
-  const backToList = useHotelsDialogStore(state => state.backToList)
-  const backToDetail = useHotelsDialogStore(state => state.backToDetail)
-  const hydrateFromUrl = useHotelsDialogStore(state => state.hydrateFromUrl)
-  const updateFilters = useHotelsDialogStore(state => state.updateFilters)
-  const clearFilters = useHotelsDialogStore(state => state.clearFilters)
-  const loadMore = useHotelsDialogStore(state => state.loadMore)
-  const setSessionLoading = useHotelsDialogStore(state => state.setSessionLoading)
-  const setSessionInitialSearchResult = useHotelsDialogStore(state => state.setSessionInitialSearchResult)
-  const setSessionFilteredSearchResult = useHotelsDialogStore(state => state.setSessionFilteredSearchResult)
-  const setSessionAvailableFilters = useHotelsDialogStore(state => state.setSessionAvailableFilters)
-  const setSessionLoadingFilters = useHotelsDialogStore(state => state.setSessionLoadingFilters)
-  const setSessionApplyingFilters = useHotelsDialogStore(state => state.setSessionApplyingFilters)
-  const resetSessionSearchContext = useHotelsDialogStore(state => state.resetSessionSearchContext)
-
-  const activeMessageId = activeRouteState.messageId
-  const activeSession = activeMessageId ? sessionsByMessageId[activeMessageId] : undefined
-  const dialogOpen = activeRouteState.open && Boolean(activeSession)
-  const hasSession = Boolean(activeSession)
-  const sessionMetadata = activeSession?.metadata
-  const sessionSearchId = activeSession?.searchId ?? ''
-  const sessionInitialLoadComplete = activeSession?.initialLoadComplete ?? false
-  const sessionAvailableFiltersSearchId = activeSession?.availableFiltersSearchId
-  const sessionLastAppliedFiltersKey = activeSession?.lastAppliedFiltersKey ?? EMPTY_FILTERS_KEY
-
-  const filters = React.useMemo<HotelFilters>(() => activeSession?.filters ?? {}, [activeSession?.filters])
-  const filtersKey = React.useMemo(() => JSON.stringify(filters), [filters])
-  const hasFilters = React.useMemo(() => Object.keys(filters).length > 0, [filters])
-  const activeFilterCount = React.useMemo(() => getActiveFilterCount(filters), [filters])
-
+function useHydrateHotelsDialogRoute(hydrateFromUrl: () => void) {
   React.useEffect(() => {
     hydrateFromUrl()
 
@@ -136,11 +94,24 @@ export function HotelsDialogHost() {
     }
 
     window.addEventListener('popstate', handlePopState)
-
     return () => {
       window.removeEventListener('popstate', handlePopState)
     }
   }, [hydrateFromUrl])
+}
+
+function useResetSearchContextOnCurrencyChange({
+  currencyRevision,
+  dialogOpen,
+  activeMessageId,
+  resetSessionSearchContext,
+}: {
+  currencyRevision: number
+  dialogOpen: boolean
+  activeMessageId?: string
+  resetSessionSearchContext: (messageId: string) => void
+}) {
+  const previousCurrencyRevisionRef = React.useRef<number | null>(null)
 
   React.useEffect(() => {
     if (previousCurrencyRevisionRef.current === null) {
@@ -158,7 +129,25 @@ export function HotelsDialogHost() {
       resetSessionSearchContext(activeMessageId)
     }
   }, [currencyRevision, dialogOpen, activeMessageId, resetSessionSearchContext])
+}
 
+function useInitialSearchEffect({
+  dialogOpen,
+  activeMessageId,
+  filters,
+  sessionMetadata,
+  sessionInitialLoadComplete,
+  setSessionLoading,
+  setSessionInitialSearchResult,
+}: {
+  dialogOpen: boolean
+  activeMessageId?: string
+  filters: HotelFilters
+  sessionMetadata?: HotelsDialogSessionState['metadata']
+  sessionInitialLoadComplete: boolean
+  setSessionLoading: (messageId: string, loading: boolean) => void
+  setSessionInitialSearchResult: (messageId: string, result: SearchResultDto) => void
+}) {
   React.useEffect(() => {
     if (!dialogOpen || !sessionMetadata || !activeMessageId) {
       return
@@ -169,7 +158,6 @@ export function HotelsDialogHost() {
     }
 
     const controller = new AbortController()
-
     setSessionLoading(activeMessageId, true)
 
     const searchRequest = {
@@ -211,7 +199,23 @@ export function HotelsDialogHost() {
     setSessionInitialSearchResult,
     setSessionLoading,
   ])
+}
 
+function useAvailableFiltersEffect({
+  dialogOpen,
+  activeMessageId,
+  sessionSearchId,
+  sessionAvailableFiltersSearchId,
+  setSessionLoadingFilters,
+  setSessionAvailableFilters,
+}: {
+  dialogOpen: boolean
+  activeMessageId?: string
+  sessionSearchId: string
+  sessionAvailableFiltersSearchId?: string
+  setSessionLoadingFilters: (messageId: string, loadingFilters: boolean) => void
+  setSessionAvailableFilters: (messageId: string, filters: AvailableFilters, searchId: string) => void
+}) {
   React.useEffect(() => {
     if (!dialogOpen || !activeMessageId || !sessionSearchId) {
       return
@@ -254,6 +258,29 @@ export function HotelsDialogHost() {
     setSessionAvailableFilters,
     setSessionLoadingFilters,
   ])
+}
+
+function useApplyFiltersEffect({
+  dialogOpen,
+  activeMessageId,
+  sessionSearchId,
+  filters,
+  filtersKey,
+  sessionLastAppliedFiltersKey,
+  setSessionApplyingFilters,
+  setSessionFilteredSearchResult,
+}: {
+  dialogOpen: boolean
+  activeMessageId?: string
+  sessionSearchId: string
+  filters: HotelFilters
+  filtersKey: string
+  sessionLastAppliedFiltersKey: string
+  setSessionApplyingFilters: (messageId: string, applyingFilters: boolean) => void
+  setSessionFilteredSearchResult: (messageId: string, result: SearchResultDto, filtersKey: string) => void
+}) {
+  const filterDebounceRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+  const filterAbortRef = React.useRef<AbortController | null>(null)
 
   React.useEffect(() => {
     if (!dialogOpen || !activeMessageId || !sessionSearchId) {
@@ -334,12 +361,100 @@ export function HotelsDialogHost() {
     setSessionApplyingFilters,
     setSessionFilteredSearchResult,
   ])
+}
+
+export function HotelsDialogHost() {
+  const router = useRouter()
+  const isMobile = useIsMobile()
+  const scrollContainerRef = React.useRef<HTMLDivElement>(null)
+  const [isMobileFilterDrawerOpen, setIsMobileFilterDrawerOpen] = React.useState(false)
+
+  const currencyRevision = useCurrencyStore(state => state.currencyRevision)
+  const { prebook, createBooking } = useBooking()
+
+  const route = useHotelsDialogStore(state => state.route)
+  const hotelSessionsByMessageId = useHotelsDialogStore(state => state.sessionsByType.hotels)
+  const close = useHotelsDialogStore(state => state.close)
+  const goBack = useHotelsDialogStore(state => state.goBack)
+  const goToDetail = useHotelsDialogStore(state => state.goToDetail)
+  const goToPayment = useHotelsDialogStore(state => state.goToPayment)
+  const hydrateFromUrl = useHotelsDialogStore(state => state.hydrateFromUrl)
+  const updateFilters = useHotelsDialogStore(state => state.updateFilters)
+  const clearFilters = useHotelsDialogStore(state => state.clearFilters)
+  const loadMore = useHotelsDialogStore(state => state.loadMore)
+  const setSessionLoading = useHotelsDialogStore(state => state.setSessionLoading)
+  const setSessionInitialSearchResult = useHotelsDialogStore(state => state.setSessionInitialSearchResult)
+  const setSessionFilteredSearchResult = useHotelsDialogStore(state => state.setSessionFilteredSearchResult)
+  const setSessionAvailableFilters = useHotelsDialogStore(state => state.setSessionAvailableFilters)
+  const setSessionLoadingFilters = useHotelsDialogStore(state => state.setSessionLoadingFilters)
+  const setSessionApplyingFilters = useHotelsDialogStore(state => state.setSessionApplyingFilters)
+  const resetSessionSearchContext = useHotelsDialogStore(state => state.resetSessionSearchContext)
+
+  const activeMessageId = route.messageId
+  const activeSession = activeMessageId ? hotelSessionsByMessageId[activeMessageId] : undefined
+  const dialogOpen = route.kind !== 'closed' && Boolean(activeSession)
+  const hasSession = Boolean(activeSession)
+  const sessionMetadata = activeSession?.metadata
+  const sessionSearchId = activeSession?.searchId ?? ''
+  const sessionInitialLoadComplete = activeSession?.initialLoadComplete ?? false
+  const sessionAvailableFiltersSearchId = activeSession?.availableFiltersSearchId
+  const sessionLastAppliedFiltersKey = activeSession?.lastAppliedFiltersKey ?? EMPTY_FILTERS_KEY
+
+  const filters = React.useMemo<HotelFilters>(() => activeSession?.filters ?? {}, [activeSession?.filters])
+  const filtersKey = React.useMemo(() => JSON.stringify(filters), [filters])
+  const hasFilters = React.useMemo(() => Object.keys(filters).length > 0, [filters])
+  const activeFilterCount = React.useMemo(() => getActiveFilterCount(filters), [filters])
+
+  useHydrateHotelsDialogRoute(hydrateFromUrl)
+
+  useResetSearchContextOnCurrencyChange({
+    currencyRevision,
+    dialogOpen,
+    activeMessageId,
+    resetSessionSearchContext,
+  })
+
+  useInitialSearchEffect({
+    dialogOpen,
+    activeMessageId,
+    filters,
+    sessionMetadata,
+    sessionInitialLoadComplete,
+    setSessionLoading,
+    setSessionInitialSearchResult,
+  })
+
+  useAvailableFiltersEffect({
+    dialogOpen,
+    activeMessageId,
+    sessionSearchId,
+    sessionAvailableFiltersSearchId,
+    setSessionLoadingFilters,
+    setSessionAvailableFilters,
+  })
+
+  useApplyFiltersEffect({
+    dialogOpen,
+    activeMessageId,
+    sessionSearchId,
+    filters,
+    filtersKey,
+    sessionLastAppliedFiltersKey,
+    setSessionApplyingFilters,
+    setSessionFilteredSearchResult,
+  })
+
+  React.useEffect(() => {
+    if (!dialogOpen || !isMobile || route.kind !== 'list') {
+      setIsMobileFilterDrawerOpen(false)
+    }
+  }, [dialogOpen, isMobile, route.kind])
 
   const handleHotelClick = React.useCallback(
     (hotelId: number) => {
-      toDetail(String(hotelId))
+      goToDetail(String(hotelId))
     },
-    [toDetail]
+    [goToDetail]
   )
 
   const handleLoadMore = React.useCallback(() => {
@@ -354,28 +469,31 @@ export function HotelsDialogHost() {
   )
 
   const handleBack = React.useCallback(() => {
-    if (activeRouteState.view === 'payment') {
-      backToDetail()
-      return
-    }
-
-    backToList()
-  }, [activeRouteState.view, backToDetail, backToList])
+    goBack()
+  }, [goBack])
 
   const handleClose = React.useCallback(() => {
     close()
   }, [close])
 
-  if (!hasSession && !activeRouteState.open) {
+  if (!hasSession && route.kind === 'closed') {
     return null
   }
 
-  const hotelId = activeRouteState.hotelId
-  const rateHash = activeRouteState.rateHash
+  const hotelId = route.kind === 'detail' || route.kind === 'payment' ? route.hotelId : undefined
+  const rateHash = route.kind === 'payment' ? route.rateHash : undefined
   const title = activeSession?.metadata.destination ?? ''
 
   const pagination = activeSession?.pagination
   const hasMore = pagination ? pagination.page < pagination.totalPages : false
+  const isListRoute = route.kind === 'list'
+  const isDetailRoute = route.kind === 'detail'
+  const isPaymentRoute = route.kind === 'payment'
+  const showMobileListBackButton = isMobile && isListRoute
+  const showBackButton = !isListRoute || showMobileListBackButton
+  const showMobileFilterButton = isMobile && isListRoute
+  const showCloseButton =
+    isPaymentRoute || (isDetailRoute && !isMobile) || (isListRoute && !isMobile)
 
   return (
     <Dialog modal={false} open={dialogOpen} onOpenChange={isOpen => !isOpen && handleClose()}>
@@ -400,18 +518,19 @@ export function HotelsDialogHost() {
               'bg-background/80 border-b backdrop-blur-md'
             )}
           >
-            {activeRouteState.view !== 'list' && (
+            {showBackButton && (
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={handleBack}
                 className="h-10 w-10 rounded-full"
+                aria-label="Back"
               >
                 <ArrowLeft size={20} />
               </Button>
             )}
 
-            {activeRouteState.view === 'list' && <div className="h-10 w-10" />}
+            {!showBackButton && <div className="h-10 w-10" />}
 
             <div className="absolute left-1/2 max-w-[50%] -translate-x-1/2">
               <span className="block overflow-hidden text-center text-sm font-medium text-ellipsis whitespace-nowrap sm:text-[0.9375rem]">
@@ -419,14 +538,30 @@ export function HotelsDialogHost() {
               </span>
             </div>
 
-            {activeRouteState.view === 'payment' ||
-            (activeRouteState.view === 'detail' && !isMobile) ||
-            activeRouteState.view === 'list' ? (
+            {showMobileFilterButton ? (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setIsMobileFilterDrawerOpen(true)}
+                className="h-10 w-10 rounded-full"
+                aria-label="Open filters"
+              >
+                <div className="relative">
+                  <Filter size={20} />
+                  {activeFilterCount > 0 && (
+                    <span className="bg-primary text-primary-foreground absolute -top-1 -right-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-none font-semibold">
+                      {activeFilterCount}
+                    </span>
+                  )}
+                </div>
+              </Button>
+            ) : showCloseButton ? (
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={handleClose}
                 className="h-10 w-10 rounded-full"
+                aria-label="Close"
               >
                 <X size={20} />
               </Button>
@@ -436,8 +571,22 @@ export function HotelsDialogHost() {
           </div>
 
           <AnimatePresence mode="wait" initial={false}>
-            {activeRouteState.view === 'list' && activeSession && (
+            {isListRoute && activeSession && (
               <motion.div key="dialog-hotels-list" {...VIEW_TRANSITION} className="flex flex-1 flex-col">
+                <MobileFilterDrawer
+                  filters={activeSession.filters}
+                  availableFilters={activeSession.availableFilters}
+                  loadingFilters={activeSession.loadingFilters}
+                  applyingFilters={activeSession.applyingFilters}
+                  activeFilterCount={activeFilterCount}
+                  hasFilters={hasFilters}
+                  onFilterChange={handleFilterChange}
+                  onClearFilters={clearFilters}
+                  open={isMobileFilterDrawerOpen}
+                  onOpenChange={setIsMobileFilterDrawerOpen}
+                  showTopBarAction={false}
+                  className="block md:hidden"
+                />
                 <HotelList
                   hotels={activeSession.allHotels}
                   onLoadMore={handleLoadMore}
@@ -455,30 +604,31 @@ export function HotelsDialogHost() {
                   hasFilters={hasFilters}
                   onFilterChange={handleFilterChange}
                   onClearFilters={clearFilters}
+                  showMobileFilterDrawer={false}
                   scrollContainerRef={scrollContainerRef}
                 />
               </motion.div>
             )}
 
-            {activeRouteState.view === 'detail' && hotelId && activeSession && (
+            {isDetailRoute && hotelId && activeSession && (
               <motion.div key="dialog-hotels-detail" {...VIEW_TRANSITION} className="flex flex-1 flex-col">
                 <HotelPage
                   hotelId={hotelId}
                   checkIn={activeSession.metadata.check_in}
                   checkOut={activeSession.metadata.check_out}
                   guests={activeSession.metadata.guests}
-                  onBook={toPayment}
+                  onBook={goToPayment}
                 />
               </motion.div>
             )}
 
-            {activeRouteState.view === 'payment' && rateHash && hotelId && activeSession && (
+            {isPaymentRoute && rateHash && hotelId && activeSession && (
               <motion.div key="dialog-hotels-payment" {...VIEW_TRANSITION} className="flex flex-1">
                 <div className="flex flex-1 overflow-auto sm:p-6">
                   <PaymentForm
                     rateHash={rateHash}
                     expectedHid={parseInt(hotelId, 10)}
-                    onBack={backToDetail}
+                    onBack={handleBack}
                     onSuccess={bookingReference => {
                       handleClose()
                       router.push(`/booking/${bookingReference}`)

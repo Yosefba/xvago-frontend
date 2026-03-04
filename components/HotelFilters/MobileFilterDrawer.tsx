@@ -1,9 +1,9 @@
 'use client'
 
-import { memo, useState, useEffect } from 'react'
+import { memo, useCallback, useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Drawer } from 'vaul'
-import { X, Filter, Trash2 } from 'lucide-react'
+import { ArrowLeft, Filter } from 'lucide-react'
 import { HotelFilters, AvailableFilters } from '@/types/searchResultDto'
 import { HotelNameFilter } from './HotelNameFilter'
 import { PriceRangeFilter } from './PriceRangeFilter'
@@ -27,6 +27,9 @@ interface MobileFilterDrawerProps {
   hasFilters: boolean
   onFilterChange: <K extends keyof HotelFilters>(key: K, value: HotelFilters[K]) => void
   onClearFilters: () => void
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  showTopBarAction?: boolean
   className?: string
 }
 
@@ -38,14 +41,34 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
   onFilterChange,
   onClearFilters,
   applyingFilters,
+  open,
+  onOpenChange,
+  showTopBarAction = true,
   className,
 }: MobileFilterDrawerProps) {
   const t = useTranslations('filters')
-  const [isOpen, setIsOpen] = useState(false)
+  const [internalOpen, setInternalOpen] = useState(false)
   const setCustomAction = useTopBarStore(state => state.setCustomAction)
+  const isOpen = open ?? internalOpen
+
+  const setIsOpen = useCallback(
+    (nextOpen: boolean) => {
+      if (open === undefined) {
+        setInternalOpen(nextOpen)
+      }
+
+      onOpenChange?.(nextOpen)
+    },
+    [onOpenChange, open]
+  )
 
   // Sync button to TopBar
   useEffect(() => {
+    if (!showTopBarAction) {
+      setCustomAction(null)
+      return
+    }
+
     setCustomAction(
       <Button
         aria-label={t('ariaLabel')}
@@ -76,7 +99,7 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
     )
 
     return () => setCustomAction(null)
-  }, [activeFilterCount, setIsOpen, setCustomAction, t])
+  }, [activeFilterCount, setIsOpen, setCustomAction, showTopBarAction, t])
 
   return (
     <div className={cn(className)}>
@@ -120,20 +143,20 @@ export const MobileFilterDrawer = memo(function MobileFilterDrawer({
           >
             {/* Header */}
             <div className="grid grid-cols-[40px_1fr_40px] items-center border-b px-4 py-2">
-              <div /> {/* Spacer for centering */}
-              <Drawer.Title asChild>
-                <h2 className="text-md text-center font-semibold">{t('title')}</h2>
-              </Drawer.Title>
-              <div className="flex justify-end">
+              <div className="flex justify-start">
                 <Button
                   size="icon"
                   variant="ghost"
                   onClick={() => setIsOpen(false)}
                   className="text-foreground hover:bg-accent hover:text-foreground size-8 rounded-full"
                 >
-                  <X className="size-5" />
+                  <ArrowLeft className="size-5" />
                 </Button>
               </div>
+              <Drawer.Title asChild>
+                <h2 className="text-md text-center font-semibold">{t('title')}</h2>
+              </Drawer.Title>
+              <div />
             </div>
 
             {/* Scrollable Filter Content */}

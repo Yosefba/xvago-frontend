@@ -9,24 +9,29 @@ import {
   pushHotelsDialogState,
   replaceHotelsDialogState,
 } from '@/lib/dialog/hotelsDialogUrlState'
+import {
+  CLOSED_HOTELS_DIALOG_ROUTE,
+  getClosedRoute,
+  getDetailRoute,
+  getFallbackBackRoute,
+  getPaymentRoute,
+  getRouteMessageId,
+  isRouteOpen,
+  isSameRoute,
+  openFromMessage as openRouteFromMessage,
+} from '@/lib/dialog/hotelsDialogTransitions'
 import type {
-  HotelsDialogRouteState,
+  DialogSessionsByType,
+  HotelsDialogRoute,
   HotelsDialogSessionState,
   OpenHotelsDialogPayload,
 } from '@/lib/dialog/hotelsDialogTypes'
 
 const EMPTY_FILTERS_KEY = '{}'
 
-const CLOSED_ROUTE_STATE: HotelsDialogRouteState = {
-  open: false,
-  view: 'list',
-}
-
 const serializeFilters = (filters: HotelFilters) => JSON.stringify(filters)
 
-const buildInitialFilters = (
-  metadata: SearchResultChatDto['metadata']
-): HotelFilters => {
+const buildInitialFilters = (metadata: SearchResultChatDto['metadata']): HotelFilters => {
   const applied = metadata.appliedFilters || {}
   const filters: HotelFilters = {}
 
@@ -82,15 +87,14 @@ function createSession(payload: OpenHotelsDialogPayload): HotelsDialogSessionSta
 }
 
 interface HotelsDialogStore {
-  activeRouteState: HotelsDialogRouteState
-  sessionsByMessageId: Record<string, HotelsDialogSessionState>
+  route: HotelsDialogRoute
+  sessionsByType: DialogSessionsByType
   registerMessagePayload: (payload: OpenHotelsDialogPayload) => void
   openFromMessage: (payload: OpenHotelsDialogPayload) => void
+  goBack: () => void
   close: () => void
-  toDetail: (hotelId: string) => void
-  toPayment: (rateHash?: string) => void
-  backToList: () => void
-  backToDetail: () => void
+  goToDetail: (hotelId: string) => void
+  goToPayment: (rateHash?: string) => void
   hydrateFromUrl: () => void
   updateFilters: <K extends keyof HotelFilters>(key: K, value: HotelFilters[K]) => void
   clearFilters: () => void
@@ -113,44 +117,55 @@ interface HotelsDialogStore {
 }
 
 export const useHotelsDialogStore = create<HotelsDialogStore>((set, get) => {
-  const syncRouteState = (nextState: HotelsDialogRouteState, mode: 'push' | 'replace' | 'none') => {
+  const applyRoute = (nextRoute: HotelsDialogRoute, mode: 'push' | 'replace' | 'none') => {
+    const { route } = get()
+
+    if (isSameRoute(route, nextRoute)) {
+      return
+    }
+
     if (typeof window !== 'undefined') {
       if (mode === 'push') {
-        pushHotelsDialogState(nextState)
+        pushHotelsDialogState(nextRoute)
       } else if (mode === 'replace') {
-        replaceHotelsDialogState(nextState)
+        replaceHotelsDialogState(nextRoute)
       }
     }
 
-    set({ activeRouteState: nextState })
+    set({ route: nextRoute })
   }
 
-  const withSession = (
+  const withHotelsSession = (
     messageId: string,
     updater: (session: HotelsDialogSessionState) => HotelsDialogSessionState
   ) => {
     set(state => {
-      const current = state.sessionsByMessageId[messageId]
+      const current = state.sessionsByType.hotels[messageId]
       if (!current) {
         return state
       }
 
       return {
-        sessionsByMessageId: {
-          ...state.sessionsByMessageId,
-          [messageId]: updater(current),
+        sessionsByType: {
+          ...state.sessionsByType,
+          hotels: {
+            ...state.sessionsByType.hotels,
+            [messageId]: updater(current),
+          },
         },
       }
     })
   }
 
   return {
-    activeRouteState: CLOSED_ROUTE_STATE,
-    sessionsByMessageId: {},
+    route: CLOSED_HOTELS_DIALOG_ROUTE,
+    sessionsByType: {
+      hotels: {},
+    },
 
     registerMessagePayload: payload => {
       set(state => {
-        const existing = state.sessionsByMessageId[payload.messageId]
+        const existing = state.sessionsByType.hotels[payload.messageId]
 
         if (existing) {
           const incomingHasHotels = payload.data.hotels.length > 0
@@ -176,17 +191,23 @@ export const useHotelsDialogStore = create<HotelsDialogStore>((set, get) => {
           }
 
           return {
-            sessionsByMessageId: {
-              ...state.sessionsByMessageId,
-              [payload.messageId]: updatedSession,
+            sessionsByType: {
+              ...state.sessionsByType,
+              hotels: {
+                ...state.sessionsByType.hotels,
+                [payload.messageId]: updatedSession,
+              },
             },
           }
         }
 
         return {
-          sessionsByMessageId: {
-            ...state.sessionsByMessageId,
-            [payload.messageId]: createSession(payload),
+          sessionsByType: {
+            ...state.sessionsByType,
+            hotels: {
+              ...state.sessionsByType.hotels,
+              [payload.messageId]: createSession(payload),
+            },
           },
         }
       })
@@ -194,96 +215,38 @@ export const useHotelsDialogStore = create<HotelsDialogStore>((set, get) => {
 
     openFromMessage: payload => {
       get().registerMessagePayload(payload)
+      applyRoute(openRouteFromMessage(payload.messageId), 'push')
+    },
 
-      syncRouteState(
-        {
-          open: true,
-          view: 'list',
-          messageId: payload.messageId,
-        },
-        'push'
-      )
+    goBack: () => {
+      if (typeof window !== 'undefined' && window.history.length > 1) {
+        window.history.back()
+        return
+      }
+
+      applyRoute(getFallbackBackRoute(get().route), 'replace')
     },
 
     close: () => {
-      const { activeRouteState } = get()
-      syncRouteState(
-        {
-          ...CLOSED_ROUTE_STATE,
-          messageId: activeRouteState.messageId,
-        },
-        'push'
-      )
+      applyRoute(getClosedRoute(get().route), 'push')
     },
 
-    toDetail: hotelId => {
-      const { activeRouteState } = get()
-
-      if (!activeRouteState.open || !activeRouteState.messageId) {
+    goToDetail: hotelId => {
+      const nextRoute = getDetailRoute(get().route, hotelId)
+      if (!nextRoute) {
         return
       }
 
-      syncRouteState(
-        {
-          open: true,
-          view: 'detail',
-          messageId: activeRouteState.messageId,
-          hotelId,
-        },
-        'push'
-      )
+      applyRoute(nextRoute, 'push')
     },
 
-    toPayment: rateHash => {
-      const { activeRouteState } = get()
-
-      if (!activeRouteState.open || !activeRouteState.messageId || !activeRouteState.hotelId) {
+    goToPayment: rateHash => {
+      const nextRoute = getPaymentRoute(get().route, rateHash)
+      if (!nextRoute) {
         return
       }
 
-      syncRouteState(
-        {
-          open: true,
-          view: 'payment',
-          messageId: activeRouteState.messageId,
-          hotelId: activeRouteState.hotelId,
-          rateHash,
-        },
-        'push'
-      )
-    },
-
-    backToList: () => {
-      const { activeRouteState } = get()
-      if (!activeRouteState.open || !activeRouteState.messageId) {
-        return
-      }
-
-      syncRouteState(
-        {
-          open: true,
-          view: 'list',
-          messageId: activeRouteState.messageId,
-        },
-        'push'
-      )
-    },
-
-    backToDetail: () => {
-      const { activeRouteState } = get()
-      if (!activeRouteState.open || !activeRouteState.messageId || !activeRouteState.hotelId) {
-        return
-      }
-
-      syncRouteState(
-        {
-          open: true,
-          view: 'detail',
-          messageId: activeRouteState.messageId,
-          hotelId: activeRouteState.hotelId,
-        },
-        'push'
-      )
+      applyRoute(nextRoute, 'push')
     },
 
     hydrateFromUrl: () => {
@@ -291,24 +254,34 @@ export const useHotelsDialogStore = create<HotelsDialogStore>((set, get) => {
         return
       }
 
-      const { activeRouteState } = get()
-      const parsedState = readHotelsDialogRouteState(window.location.search)
-      const nextState =
-        !parsedState.open && activeRouteState.messageId
-          ? { ...parsedState, messageId: activeRouteState.messageId }
-          : parsedState
+      const { route: currentRoute } = get()
+      const { route: parsedRoute, wasNormalized } = readHotelsDialogRouteState(window.location.search)
 
-      syncRouteState(nextState, 'none')
+      const currentMessageId = getRouteMessageId(currentRoute)
+      const nextRoute =
+        parsedRoute.kind === 'closed' && currentMessageId
+          ? {
+              kind: 'closed' as const,
+              dialogType: currentRoute.dialogType,
+              messageId: currentMessageId,
+            }
+          : parsedRoute
+
+      if (wasNormalized) {
+        replaceHotelsDialogState(nextRoute)
+      }
+
+      applyRoute(nextRoute, 'none')
     },
 
     updateFilters: (key, value) => {
-      const { activeRouteState } = get()
+      const messageId = getRouteMessageId(get().route)
 
-      if (!activeRouteState.messageId) {
+      if (!messageId) {
         return
       }
 
-      withSession(activeRouteState.messageId, session => {
+      withHotelsSession(messageId, session => {
         const nextFilters = { ...session.filters }
 
         if (value === undefined || value === null || value === '') {
@@ -325,27 +298,27 @@ export const useHotelsDialogStore = create<HotelsDialogStore>((set, get) => {
     },
 
     clearFilters: () => {
-      const { activeRouteState } = get()
+      const messageId = getRouteMessageId(get().route)
 
-      if (!activeRouteState.messageId) {
+      if (!messageId) {
         return
       }
 
-      withSession(activeRouteState.messageId, session => ({
+      withHotelsSession(messageId, session => ({
         ...session,
         filters: {},
       }))
     },
 
     setSessionLoading: (messageId, loading) => {
-      withSession(messageId, session => ({
+      withHotelsSession(messageId, session => ({
         ...session,
         loading,
       }))
     },
 
     setSessionInitialSearchResult: (messageId, result) => {
-      withSession(messageId, session => ({
+      withHotelsSession(messageId, session => ({
         ...session,
         allHotels: result.hotels,
         pagination: result.pagination,
@@ -356,7 +329,7 @@ export const useHotelsDialogStore = create<HotelsDialogStore>((set, get) => {
     },
 
     setSessionFilteredSearchResult: (messageId, result, filtersKey) => {
-      withSession(messageId, session => ({
+      withHotelsSession(messageId, session => ({
         ...session,
         allHotels: result.hotels,
         pagination: result.pagination,
@@ -366,7 +339,7 @@ export const useHotelsDialogStore = create<HotelsDialogStore>((set, get) => {
     },
 
     setSessionAvailableFilters: (messageId, filters, searchId) => {
-      withSession(messageId, session => ({
+      withHotelsSession(messageId, session => ({
         ...session,
         availableFilters: filters,
         availableFiltersSearchId: searchId,
@@ -374,21 +347,21 @@ export const useHotelsDialogStore = create<HotelsDialogStore>((set, get) => {
     },
 
     setSessionLoadingFilters: (messageId, loadingFilters) => {
-      withSession(messageId, session => ({
+      withHotelsSession(messageId, session => ({
         ...session,
         loadingFilters,
       }))
     },
 
     setSessionApplyingFilters: (messageId, applyingFilters) => {
-      withSession(messageId, session => ({
+      withHotelsSession(messageId, session => ({
         ...session,
         applyingFilters,
       }))
     },
 
     resetSessionSearchContext: messageId => {
-      withSession(messageId, session => ({
+      withHotelsSession(messageId, session => ({
         ...session,
         allHotels: [],
         pagination: undefined,
@@ -405,14 +378,14 @@ export const useHotelsDialogStore = create<HotelsDialogStore>((set, get) => {
     },
 
     loadMore: async () => {
-      const { activeRouteState, sessionsByMessageId } = get()
+      const { route, sessionsByType } = get()
 
-      if (!activeRouteState.open || !activeRouteState.messageId) {
+      if (!isRouteOpen(route)) {
         return
       }
 
-      const messageId = activeRouteState.messageId
-      const session = sessionsByMessageId[messageId]
+      const messageId = route.messageId
+      const session = sessionsByType.hotels[messageId]
 
       if (!session?.searchId || !session.pagination || session.loadingMore) {
         return
@@ -422,7 +395,7 @@ export const useHotelsDialogStore = create<HotelsDialogStore>((set, get) => {
         return
       }
 
-      withSession(messageId, current => ({
+      withHotelsSession(messageId, current => ({
         ...current,
         loadingMore: true,
       }))
@@ -431,7 +404,7 @@ export const useHotelsDialogStore = create<HotelsDialogStore>((set, get) => {
         const nextPage = session.pagination.page + 1
         const result = await getSearchPage(session.searchId, nextPage, 20, session.filters)
 
-        withSession(messageId, current => ({
+        withHotelsSession(messageId, current => ({
           ...current,
           allHotels: [...current.allHotels, ...result.hotels],
           pagination: result.pagination,
@@ -440,7 +413,7 @@ export const useHotelsDialogStore = create<HotelsDialogStore>((set, get) => {
       } catch (error) {
         console.error('Failed to load more hotels:', error)
 
-        withSession(messageId, current => ({
+        withHotelsSession(messageId, current => ({
           ...current,
           loadingMore: false,
         }))
@@ -450,4 +423,4 @@ export const useHotelsDialogStore = create<HotelsDialogStore>((set, get) => {
 })
 
 export { EMPTY_FILTERS_KEY }
-export type { HotelsDialogRouteState, HotelsDialogSessionState } from '@/lib/dialog/hotelsDialogTypes'
+export type { HotelsDialogRoute, HotelsDialogSessionState } from '@/lib/dialog/hotelsDialogTypes'
