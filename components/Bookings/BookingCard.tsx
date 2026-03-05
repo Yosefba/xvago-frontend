@@ -85,7 +85,7 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
     }) ?? `${booking.totalAmount} ${booking.currency}`
 
   const cardContent = (
-    <div className="group bg-card border-border/50 relative overflow-hidden rounded-3xl border shadow-[0_4px_20px_rgba(0,0,0,0.05)] transition-all duration-300 md:hover:-translate-y-1 md:hover:shadow-xl">
+    <div className="group bg-card border-border/50 relative overflow-hidden rounded-3xl border shadow-[0_4px_20px_rgba(0,0,0,0.05)] transition-all duration-300">
       <div className={cn('bg-card flex flex-col sm:flex-row', isMobile ? '' : 'h-full')}>
         {/* Image Section - Large Thumbnail */}
         <div className="relative shrink-0 overflow-hidden sm:w-72">

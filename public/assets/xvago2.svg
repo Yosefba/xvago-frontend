@@ -1,0 +1,30 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_25_31)">
+<rect width="512" height="512" fill="white"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M247.423 368.764C261.469 384.181 279.136 395.977 298.266 403.561C317.883 409.871 339.306 412.607 359.936 409.95C325.181 433.411 283.836 442.935 242.997 439.188C201.583 435.032 162.819 416.933 133.11 387.224C107.968 362.082 117.282 310.342 153.288 274.336C170.899 256.136 194.06 244.269 219.147 240.591L217.975 242.942C201.423 276.779 214.326 335.667 247.423 368.764Z" fill="url(#paint0_linear_25_31)"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M143.023 249.235C127.851 263.545 116.361 281.412 109.108 300.67C103.136 320.392 100.77 341.86 103.782 362.441C79.7256 328.095 69.4902 286.921 72.5334 246.023C75.9744 204.543 93.4033 165.473 122.595 135.257C147.3 109.686 199.193 118.106 235.815 153.486C254.315 170.781 266.58 193.734 270.689 218.754L268.319 217.623C234.202 201.657 175.544 215.572 143.023 249.235Z" fill="url(#paint1_linear_25_31)"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M260.735 142.79C246.166 127.867 228.103 116.686 208.723 109.766C188.901 104.136 167.395 102.14 146.87 105.506C180.796 80.8614 221.787 69.9179 262.732 72.2558C304.264 74.9814 343.629 91.7343 374.344 120.401C400.337 144.662 392.812 196.692 358.069 233.918C341.096 252.714 318.357 265.372 293.411 269.912L294.501 267.523C309.878 233.136 294.953 174.726 260.735 142.79Z" fill="url(#paint2_linear_25_31)"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M369.193 258.651C383.863 243.826 394.73 225.573 401.315 206.078C406.603 186.161 408.228 164.624 404.508 144.16C429.734 177.656 441.383 218.453 439.751 259.432C437.741 301.005 421.67 340.653 393.536 371.857C369.727 398.264 317.575 391.637 279.756 357.54C260.67 340.894 247.622 318.377 242.652 293.513L245.06 294.562C279.708 309.343 337.851 293.414 369.193 258.651Z" fill="url(#paint3_linear_25_31)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_25_31" x1="267.119" y1="172.522" x2="204.133" y2="433.644" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFB347"/>
+<stop offset="1" stop-color="#0984E3"/>
+</linearGradient>
+<linearGradient id="paint1_linear_25_31" x1="331.583" y1="292.174" x2="125.158" y2="145.691" gradientUnits="userSpaceOnUse">
+<stop stop-color="#E070D4"/>
+<stop offset="0.8" stop-color="#405DE6"/>
+</linearGradient>
+<linearGradient id="paint2_linear_25_31" x1="312.568" y1="142.84" x2="277.388" y2="341.345" gradientUnits="userSpaceOnUse">
+<stop stop-color="#405DE6"/>
+<stop offset="1" stop-color="#E070D4"/>
+</linearGradient>
+<linearGradient id="paint3_linear_25_31" x1="369.148" y1="349.217" x2="196.13" y2="250.492" gradientUnits="userSpaceOnUse">
+<stop stop-color="#0984E3"/>
+<stop offset="1" stop-color="#FFB347"/>
+</linearGradient>
+<clipPath id="clip0_25_31">
+<rect width="512" height="512" fill="white"/>
+</clipPath>
+</defs>
+</svg>
