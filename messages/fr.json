@@ -13,6 +13,7 @@
       "completeProfileDescription": "Entrez votre nom pour terminer l'inscription",
       "completeProfileTitle": "Créez votre compte",
       "continue": "Continuer avec l'email",
+      "continueWithGoogle": "Continuer avec Google",
       "createAccount": "Créer un compte",
       "creatingAccount": "Création du compte...",
       "fields": {
@@ -21,7 +22,7 @@
         "lastName": "Nom"
       },
       "googleFailed": "La connexion Google a échoué",
-      "googleMissingToken": "Google n'a pas renvoyé de jeton d'identification",
+      "googleMissingToken": "Google n'a pas renvoyé de code d'autorisation",
       "newCodeSent": "Nouveau code envoyé !",
       "orDivider": "ou",
       "placeholders": {
@@ -180,7 +181,10 @@
   "chat": {
     "messageList": {
       "copy": "Copier",
-      "scrollToBottom": "Faire défiler vers le bas"
+      "scrollToBottom": "Faire défiler vers le bas",
+      "resume": "Reprendre",
+      "retry": "Réessayer",
+      "retryUnavailable": "Nouvelle tentative impossible : message utilisateur d'origine introuvable."
     },
     "welcome": {
       "domesticTitle": "Explorer : {country}",
@@ -328,7 +332,7 @@
       "title": "Tous les équipements"
     },
     "amenities": {
-      "all": "Tous les équipements • {count}",
+      "all": "Tous les équipements",
       "subtitle": "Les favoris des clients de cet établissement",
       "title": "Équipements populaires"
     },
@@ -352,7 +356,7 @@
       "expand": "Agrandir",
       "locationFallback": "Emplacement de l'hôtel",
       "nearby": "Quelques lieux à proximité de {hotel}",
-      "seeAll": "Voir tous les lieux à proximité ({count})",
+      "seeAll": "Voir tous les lieux à proximité",
       "title": "Emplacement"
     },
     "rooms": {
@@ -434,7 +438,8 @@
     "placeholder": "Envoyer un message à Xvago",
     "sendMessage": "Envoyer le message",
     "sendVoiceMessage": "Envoyer un message vocal",
-    "startVoiceRecording": "Démarrer l'enregistrement vocal"
+    "startVoiceRecording": "Démarrer l'enregistrement vocal",
+    "cancelRun": "Annuler l'exécution"
   },
   "metadata": {
     "creator": "Xvago",
@@ -510,7 +515,13 @@
       "details": "Détails",
       "roomType": "Type de chambre",
       "total": "Total",
-      "payAtProperty": "Payer à l'établissement"
+      "payAtProperty": "Payer à l'établissement",
+      "guests": "Voyageurs",
+      "duration": "Durée",
+      "nights": "{count, plural, one {# nuit} other {# nuits}}",
+      "guest": "{count, plural, one {# voyageur} other {# voyageurs}}",
+      "adult": "{count, plural, one {# adulte} other {# adultes}}",
+      "child": "{count, plural, one {# enfant} other {# enfants}}"
     },
     "customerDetails": {
       "fields": {
@@ -678,6 +689,7 @@
     "lastName": "Nom",
     "lastNameRequired": "Le nom est obligatoire.",
     "phoneNumber": "Numéro de téléphone",
+    "privacyPolicy": "Politique de confidentialité",
     "profile": "Profil",
     "profileUpdated": "Profil mis à jour avec succès !",
     "saveChanges": "Enregistrer les modifications",
@@ -686,6 +698,7 @@
     "themeLight": "Clair",
     "themeSystem": "Système",
     "title": "Paramètres",
+    "guestSignInPrompt": "Créez un compte ou connectez-vous pour conserver toutes vos conversations et voir vos réservations.",
     "updateFailed": "Échec de la mise à jour du profil"
   },
   "sidebar": {

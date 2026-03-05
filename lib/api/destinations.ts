@@ -1,21 +1,12 @@
-// lib/api/destinations.ts
 import { http } from './client'
 import type { RoomOccupancyConfig } from '@/types/general'
 import type { HotelFilters, SearchResultDto, SearchStatus } from './hotels'
-import type { CurrencySource, SupportedCurrency } from '@/lib/currency/constants'
-
-// ============== TYPES ==============
 
 export interface Destination {
-  /** UUID for destination-based search */
   id: string
-  /** Canonical destination name (English) */
   destination: string
-  /** Localized destination name */
   destinationLocalized: string
-  /** Image URL for the destination */
   imageUrl?: string
-  /** Source of the image */
   imageSource?: 'r2' | 'pixabay'
 }
 
@@ -26,7 +17,6 @@ export interface PopularDestinationsResponse {
   internationalDestinations: Destination[]
 }
 
-/** Request body for destination-based hotel search */
 export interface DestinationSearchRequest {
   destination_id: string
   destination_name_localized?: string
@@ -35,11 +25,8 @@ export interface DestinationSearchRequest {
   guests: RoomOccupancyConfig
 }
 
-/** Response from starting a destination search */
 export interface DestinationSearchResponse {
   searchId: string
-  effectiveCurrency?: SupportedCurrency
-  currencySource?: CurrencySource
   destination: {
     id: string
     name: string
@@ -47,8 +34,6 @@ export interface DestinationSearchResponse {
   }
   message: string
 }
-
-// ============== API FUNCTIONS ==============
 
 function getAbortError() {
   const error = new Error('Request aborted')
@@ -86,11 +71,6 @@ function abortableDelay(ms: number, signal?: AbortSignal) {
   })
 }
 
-/**
- * Get popular destinations for the user's country
- * Country is auto-detected from CF-IPCountry header on backend
- * Locale can be sent via Accept-Language header
- */
 export async function getPopularDestinations(locale?: string): Promise<PopularDestinationsResponse> {
   const { data } = await http.get<PopularDestinationsResponse>(
     '/destinations/popular',
@@ -99,9 +79,6 @@ export async function getPopularDestinations(locale?: string): Promise<PopularDe
   return data
 }
 
-/**
- * Start a destination-based hotel search and return the search ID
- */
 export async function startDestinationSearch(
   request: DestinationSearchRequest,
   locale?: string,
@@ -119,9 +96,6 @@ export async function startDestinationSearch(
   return data
 }
 
-/**
- * Check the status of a destination search (reuses hotel search status endpoint)
- */
 export async function getDestinationSearchStatus(
   searchId: string,
   signal?: AbortSignal
@@ -134,22 +108,17 @@ export async function getDestinationSearchStatus(
   return data
 }
 
-/**
- * Wait for destination search completion with polling
- */
 export async function waitForDestinationSearchCompletion(
   searchId: string,
   signal?: AbortSignal
 ): Promise<void> {
   const checkStatus = async () => getDestinationSearchStatus(searchId, signal)
 
-  // Check immediately
   throwIfAborted(signal)
   let status = await checkStatus()
   if (status.status === 'completed') return
   if (status.status === 'failed') throw new Error(status.message ?? 'Search failed')
 
-  // Poll with exponential backoff
   let delay = 500
   while (true) {
     throwIfAborted(signal)
@@ -160,14 +129,10 @@ export async function waitForDestinationSearchCompletion(
     if (status.status === 'completed') return
     if (status.status === 'failed') throw new Error(status.message ?? 'Search failed')
 
-    // Exponential backoff up to 5 seconds
     delay = Math.min(delay * 1.2, 5000)
   }
 }
 
-/**
- * Get a page of destination search results (reuses hotel search results endpoint)
- */
 export async function getDestinationSearchPage(
   searchId: string,
   page: number = 1,
@@ -188,10 +153,6 @@ export async function getDestinationSearchPage(
   return data
 }
 
-/**
- * Main destination search function that handles the full flow
- * Starts search, waits for completion, and returns first page of results
- */
 export async function destinationSearch(
   request: DestinationSearchRequest,
   locale?: string,
@@ -200,17 +161,5 @@ export async function destinationSearch(
   const startResult = await startDestinationSearch(request, locale, signal)
   await waitForDestinationSearchCompletion(startResult.searchId, signal)
 
-  const firstPage = await getDestinationSearchPage(
-    startResult.searchId,
-    1,
-    20,
-    undefined,
-    locale,
-    signal
-  )
-  return {
-    ...firstPage,
-    effectiveCurrency: firstPage.effectiveCurrency ?? startResult.effectiveCurrency,
-    currencySource: firstPage.currencySource ?? startResult.currencySource,
-  }
+  return getDestinationSearchPage(startResult.searchId, 1, 20, undefined, locale, signal)
 }

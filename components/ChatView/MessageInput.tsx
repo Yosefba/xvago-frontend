@@ -1,20 +1,18 @@
 'use client'
 
-import { useState, useCallback, useRef, useEffect, memo, useMemo, useLayoutEffect } from 'react'
+import { useState, useCallback, memo, useMemo, useLayoutEffect, useRef, useEffect } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { v4 as uuidv4 } from 'uuid'
-import { chatApi } from '../../lib/api/chat'
 import { useRouter } from '@/i18n/routing'
 import { useTranslations } from 'next-intl'
-import { useChatList } from '../../contexts/ChatListContext'
-import { useChatThread } from '../../contexts/ChatThreadContext'
-import { useAutocomplete } from '../../hooks/useAutocomplete'
-import { useVoiceRecorder } from '../../hooks/useVoiceRecorder'
-import { MessageStatus, Message } from '../../types/chat'
+import { useChatList } from '@/contexts/ChatListContext'
+import { useChatThread } from '@/contexts/ChatThreadContext'
+import { useChatRun } from '@/contexts/ChatRunContext'
+import { useAutocomplete } from '@/hooks/useAutocomplete'
+import { useVoiceRecorder } from '@/hooks/useVoiceRecorder'
 import { RecordingView } from './RecordingView'
 import { TextInputView } from './TextInputView'
 import { AutocompleteSuggestions } from './AutocompleteSuggestions'
-import { buttonVariants } from '../ui/button'
+import { buttonVariants } from '@/components/ui/button'
 import { ArrowDown, MessageCirclePlus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
@@ -47,10 +45,8 @@ const CTA_WRAPPER_TRANSITION = {
 
 export const MessageInput: React.FC = memo(() => {
   const [text, setText] = useState('')
-  const [sending, setSending] = useState(false)
   const [isNearBottom, setIsNearBottom] = useState(true)
   const [expandedCtaWidth, setExpandedCtaWidth] = useState(CTA_EXPANDED_FALLBACK_WIDTH_PX)
-  const abortControllerRef = useRef<AbortController | null>(null)
   const newChatMeasureRef = useRef<HTMLSpanElement | null>(null)
   const resolveScrollRoot = useThreadScrollRootResolver()
   const router = useRouter()
@@ -58,9 +54,10 @@ export const MessageInput: React.FC = memo(() => {
   const tMessageList = useTranslations('chat.messageList')
   const newChatLabel = tChatList('newChat')
 
-  const { chatId, setChats, createAndSelectNewChat } = useChatList()
-  const { messages, appendMessages, patchMessage, markChatAsFresh, markChatAsNotFresh } =
-    useChatThread()
+  const { chatId, createAndSelectNewChat } = useChatList()
+  const { messages } = useChatThread()
+  const { isBusy, canCancel, cancelActiveRun, sendText, sendVoice } = useChatRun()
+  const sending = isBusy
 
   const { suggestions, clearSuggestions } = useAutocomplete(text)
 
@@ -74,18 +71,10 @@ export const MessageInput: React.FC = memo(() => {
     mediaStream,
   } = useVoiceRecorder()
 
-  const handlePause = useCallback(async () => {
-    if (!chatId || !abortControllerRef.current) return
-    abortControllerRef.current.abort()
-    try {
-      await chatApi.cancelStream(chatId)
-    } catch (_e) {
-      // Silent catch; pausing is best-effort.
-    } finally {
-      setSending(false)
-      abortControllerRef.current = null
-    }
-  }, [chatId])
+  const handleCancelRun = useCallback(async () => {
+    if (!canCancel) return
+    await cancelActiveRun()
+  }, [canCancel, cancelActiveRun])
 
   const handleSuggestionClick = useCallback(
     (suggestion: string) => {
@@ -95,112 +84,31 @@ export const MessageInput: React.FC = memo(() => {
     [clearSuggestions]
   )
 
+  const ensureTargetChatId = useCallback(async (): Promise<string | null> => {
+    if (chatId) {
+      return chatId
+    }
+
+    try {
+      return await createAndSelectNewChat()
+    } catch {
+      return null
+    }
+  }, [chatId, createAndSelectNewChat])
+
   const handleSend = useCallback(async () => {
-    if (!text.trim()) return
-    setSending(true)
+    const trimmed = text.trim()
+    if (!trimmed || sending) return
     clearSuggestions()
 
-    const abortController = new AbortController()
-    abortControllerRef.current = abortController
-
-    let targetChatId
-    let isNewChat = false
-    if (!chatId) {
-      try {
-        targetChatId = await createAndSelectNewChat()
-        isNewChat = true
-      } catch (_e) {
-        setSending(false)
-        abortControllerRef.current = null
-        return
-      }
+    const targetChatId = await ensureTargetChatId()
+    if (!targetChatId) {
+      return
     }
-    targetChatId = targetChatId || chatId!
-    markChatAsFresh(targetChatId)
 
-    const userMessage = {
-      id: uuidv4(),
-      chatId: targetChatId,
-      role: 'user' as const,
-      content: text,
-      createdAt: new Date().toISOString(),
-      status: MessageStatus.COMPLETED,
-    }
-    appendMessages([userMessage])
     setText('')
-
-    const assistantId = uuidv4()
-    const placeholder = {
-      id: assistantId,
-      chatId: targetChatId,
-      role: 'assistant' as const,
-      content: '',
-      createdAt: new Date().toISOString(),
-      status: MessageStatus.STREAMING,
-    }
-    appendMessages([placeholder])
-
-    let buffer = ''
-    let hasReceivedContent = false
-    try {
-      await chatApi.postMessageStream(
-        targetChatId,
-        userMessage.content,
-        (chunk: string) => {
-          buffer += chunk
-          if (!hasReceivedContent) {
-            hasReceivedContent = true
-            patchMessage(assistantId, { content: buffer, streamStatus: undefined })
-          } else {
-            patchMessage(assistantId, { content: buffer })
-          }
-        },
-        customData => {
-          const message: Message = {
-            ...(customData as unknown as Message),
-            chatId: targetChatId,
-            status: (customData as unknown as Message).status || MessageStatus.COMPLETED,
-          }
-          appendMessages([message])
-        },
-        title => setChats(prev => prev.map(c => (c.id === targetChatId ? { ...c, title } : c))),
-        (status: string, message?: string) => {
-          if (!hasReceivedContent) {
-            patchMessage(assistantId, {
-              streamStatus: {
-                status: status as 'thinking' | 'searching' | 'analyzing' | 'processing',
-                message,
-              },
-            })
-          }
-        },
-        abortController.signal
-      )
-    } catch (_e) {
-      // Intentionally silent; aborts and network errors are handled via UI state.
-    } finally {
-      if (!isNewChat) {
-        setChats(prev =>
-          prev.map(c =>
-            c.id === targetChatId ? { ...c, finishedAt: new Date().toISOString() } : c
-          )
-        )
-      }
-      setSending(false)
-      abortControllerRef.current = null
-      markChatAsNotFresh(targetChatId)
-    }
-  }, [
-    text,
-    chatId,
-    createAndSelectNewChat,
-    appendMessages,
-    patchMessage,
-    setChats,
-    markChatAsFresh,
-    markChatAsNotFresh,
-    clearSuggestions,
-  ])
+    await sendText(targetChatId, trimmed)
+  }, [clearSuggestions, ensureTargetChatId, sendText, sending, text])
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -214,139 +122,37 @@ export const MessageInput: React.FC = memo(() => {
 
   const handleVoiceSend = useCallback(
     async (audioFile: File) => {
-      setSending(true)
+      if (sending) return
       clearSuggestions()
 
-      const abortController = new AbortController()
-      abortControllerRef.current = abortController
-
-      let targetChatId
-      let isNewChat = false
-      if (!chatId) {
-        try {
-          targetChatId = await createAndSelectNewChat()
-          isNewChat = true
-        } catch (_e) {
-          setSending(false)
-          abortControllerRef.current = null
-          return
-        }
+      const targetChatId = await ensureTargetChatId()
+      if (!targetChatId) {
+        return
       }
-      targetChatId = targetChatId || chatId!
-      markChatAsFresh(targetChatId)
 
-      const userId = uuidv4()
-      const userPlaceholder = {
-        id: userId,
-        chatId: targetChatId,
-        role: 'user' as const,
-        content: '',
-        createdAt: new Date().toISOString(),
-        status: MessageStatus.STREAMING,
-        streamStatus: {
-          status: 'processing' as const,
-          message: 'Transcribing audio...',
-        },
-      }
-      appendMessages([userPlaceholder])
-
-      const assistantId = uuidv4()
-      const assistantPlaceholder = {
-        id: assistantId,
-        chatId: targetChatId,
-        role: 'assistant' as const,
-        content: '',
-        createdAt: new Date().toISOString(),
-        status: MessageStatus.STREAMING,
-      }
-      appendMessages([assistantPlaceholder])
-
-      let buffer = ''
-      let hasReceivedContent = false
-      try {
-        await chatApi.postVoiceMessageStream(
-          targetChatId,
-          audioFile,
-          transcription => {
-            patchMessage(userId, {
-              content: transcription,
-              status: MessageStatus.COMPLETED,
-              streamStatus: undefined,
-            })
-          },
-          chunk => {
-            buffer += chunk
-            if (!hasReceivedContent) {
-              hasReceivedContent = true
-              patchMessage(assistantId, { content: buffer, streamStatus: undefined })
-            } else {
-              patchMessage(assistantId, { content: buffer })
-            }
-          },
-          customData => {
-            const message: Message = {
-              ...(customData as unknown as Message),
-              chatId: targetChatId,
-              status: (customData as unknown as Message).status || MessageStatus.COMPLETED,
-            }
-            appendMessages([message])
-          },
-          title => setChats(prev => prev.map(c => (c.id === targetChatId ? { ...c, title } : c))),
-          (status: string, message?: string) => {
-            if (!hasReceivedContent) {
-              patchMessage(assistantId, {
-                streamStatus: {
-                  status: status as 'thinking' | 'searching' | 'analyzing' | 'processing',
-                  message,
-                },
-              })
-            }
-          },
-          abortController.signal
-        )
-      } catch (_e) {
-        // Intentionally silent; aborts and network errors are handled via UI state.
-      } finally {
-        if (!isNewChat) {
-          setChats(prev =>
-            prev.map(c =>
-              c.id === targetChatId ? { ...c, finishedAt: new Date().toISOString() } : c
-            )
-          )
-        }
-        setSending(false)
-        abortControllerRef.current = null
-        markChatAsNotFresh(targetChatId)
-      }
+      await sendVoice(targetChatId, audioFile)
     },
-    [
-      chatId,
-      createAndSelectNewChat,
-      appendMessages,
-      patchMessage,
-      setChats,
-      markChatAsFresh,
-      markChatAsNotFresh,
-      clearSuggestions,
-    ]
+    [clearSuggestions, ensureTargetChatId, sendVoice, sending]
   )
 
   const handleVoiceClick = useCallback(async () => {
+    if (sending && recordingState !== 'recording') return
+
     if (recordingState === 'recording') {
       const audioFile = await stopRecording()
       if (audioFile) {
         await handleVoiceSend(audioFile)
       }
-    } else if (recordingState === 'idle') {
-      await startRecording()
-    }
-  }, [recordingState, stopRecording, startRecording, handleVoiceSend])
-
-  useEffect(() => {
-    if (messages.length === 0) {
-      setIsNearBottom(true)
       return
     }
+
+    if (recordingState === 'idle') {
+      await startRecording()
+    }
+  }, [handleVoiceSend, recordingState, sending, startRecording, stopRecording])
+
+  useEffect(() => {
+    if (messages.length === 0) return
 
     const scrollRoot = resolveScrollRoot()
     if (!scrollRoot) return
@@ -363,15 +169,6 @@ export const MessageInput: React.FC = memo(() => {
       scrollEventTarget.removeEventListener('scroll', syncNearBottom)
     }
   }, [messages.length, resolveScrollRoot])
-
-  useEffect(() => {
-    return () => {
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort()
-        abortControllerRef.current = null
-      }
-    }
-  }, [])
 
   const showCta = messages.length > 0
   const ctaLabel = useMemo(
@@ -436,7 +233,7 @@ export const MessageInput: React.FC = memo(() => {
               transition={CTA_MORPH_TRANSITION}
               className={cn(
                 buttonVariants({ variant: 'secondary', size: 'sm' }),
-                'hover:bg-secondary h-9 overflow-hidden border font-medium shadow-xs'
+                'hover:bg-muted h-9 overflow-hidden border border-none font-medium shadow-xs'
               )}
             >
               <AnimatePresence mode="wait" initial={false}>
@@ -490,12 +287,13 @@ export const MessageInput: React.FC = memo(() => {
             <AutocompleteSuggestions
               suggestions={suggestions}
               sending={sending}
+              canCancelRun={canCancel}
               text={text}
               recordingState={recordingState}
               recordingError={recordingError}
               onSuggestionClick={handleSuggestionClick}
               onSend={handleSend}
-              onPause={handlePause}
+              onCancelRun={handleCancelRun}
               onVoiceClick={handleVoiceClick}
             />
           )}

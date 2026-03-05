@@ -29,10 +29,6 @@ export type SignUpPayload = LoginPayload & {
   lastName: string
 }
 
-export type GooglePayload = {
-  idToken: string
-}
-
 export interface AuthResponse {
   token: string
   user: {

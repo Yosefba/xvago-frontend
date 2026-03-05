@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useRef } from 'react'
+import React, { useRef } from 'react'
 import dynamic from 'next/dynamic'
 import { useRouter } from '@/i18n/routing'
 import type { HotelPageDto } from '@/lib/api/hotels'
@@ -22,7 +22,7 @@ import PopularAmenitiesCard from './PopularAmenitiesCard'
 import HotelPointsOfInterestPanel from './HotelPointsOfInterestPanel'
 import { HotelPageSkeleton } from './HotelPageSkeleton'
 import { useSelectedCurrency } from '@/lib/hooks/use-selected-currency'
-import { useCurrencyStore } from '@/lib/stores/currency-store'
+import { Separator } from '@/components/ui/separator'
 
 const HotelMapPreview = dynamic(() => import('./HotelMapPreview'), {
   loading: () => <MapPreviewSkeleton variant="panoramic" />,
@@ -58,8 +58,6 @@ export default function HotelPage({
   const router = useRouter()
   const hid = typeof hotelId === 'string' ? Number(hotelId) : hotelId
   const selectedCurrency = useSelectedCurrency()
-  const searchRefreshToken = useCurrencyStore(state => state.searchRefreshToken)
-  const setCurrencyFromBackend = useCurrencyStore(state => state.setCurrencyFromBackend)
 
   const containerRef = useRef<HTMLDivElement>(null)
   const roomsRef = useRef<HTMLDivElement>(null)
@@ -89,16 +87,9 @@ export default function HotelPage({
     checkOut: checkOut ?? '',
     guests,
     searchId,
-    refreshKey: searchRefreshToken,
     initialData: initialRooms ?? undefined,
     enabled: Boolean(checkIn) && Boolean(checkOut) && !initialRooms,
   })
-
-  useEffect(() => {
-    if (roomsData?.effectiveCurrency) {
-      setCurrencyFromBackend(roomsData.effectiveCurrency, roomsData.currencySource)
-    }
-  }, [roomsData?.effectiveCurrency, roomsData?.currencySource, setCurrencyFromBackend])
 
   const scrollToRooms = () => {
     if (roomsRef.current) {
@@ -155,7 +146,7 @@ export default function HotelPage({
     : 0
   const hasPointsOfInterest = totalPois > 0
   const hasOverview = hasPopularAmenities || hasDescription || hasPointsOfInterest
-  const displayCurrency = roomsData?.effectiveCurrency ?? selectedCurrency
+  const displayCurrency = selectedCurrency
 
   return (
     <div className="text-foreground bg-background flex min-h-full flex-1 flex-col text-base leading-relaxed">
@@ -197,56 +188,75 @@ export default function HotelPage({
 
             <div className="mx-2 flex flex-col gap-4 md:mx-0">
               {hasOverview && (
-                <section className="overflow-hidden rounded-[30px] bg-zinc-50/85 dark:bg-white/[0.04]">
-                  <div className="px-4 py-6 sm:px-6 md:px-8 md:py-8">
-                    <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-0">
-                      {hasDescription && (
-                        <div
-                          className={cn(
-                            hasPopularAmenities || hasPointsOfInterest
-                              ? 'lg:col-span-8 lg:pe-8 xl:col-span-9 xl:pe-10'
-                              : 'lg:col-span-12'
-                          )}
-                        >
-                          <HotelDescription description={hotel.description} variant="embedded" />
-                        </div>
-                      )}
-
-                      {(hasPopularAmenities || hasPointsOfInterest) && (
-                        <aside
-                          className={cn(
-                            'space-y-7',
-                            hasDescription
-                              ? 'border-border/60 lg:col-span-4 lg:border-s lg:ps-8 xl:col-span-3 xl:ps-10'
-                              : 'lg:col-span-12'
-                          )}
-                        >
-                          {hasPopularAmenities && (
-                            <PopularAmenitiesCard
-                              amenities={hotel.amenities}
-                              onSeeAll={scrollToAmenities}
-                              variant="embedded"
-                            />
-                          )}
-                          {hasPointsOfInterest && (
-                            <HotelPointsOfInterestPanel
-                              hotelName={hotel.name ?? ''}
-                              pointsOfInterest={hotel.pointsOfInterest}
-                              variant="embedded"
-                            />
-                          )}
-                        </aside>
-                      )}
-                    </div>
+                <>
+                  <div className="sm:px-4">
+                    <Separator />
                   </div>
-                </section>
+                  <section className="overflow-hidden">
+                    <div className="px-5 py-6 sm:px-8 sm:py-8">
+                      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-0">
+                        {hasDescription && (
+                          <div
+                            className={cn(
+                              hasPopularAmenities || hasPointsOfInterest
+                                ? 'lg:col-span-8 lg:pe-8 xl:col-span-9 xl:pe-10'
+                                : 'lg:col-span-12'
+                            )}
+                          >
+                            <HotelDescription description={hotel.description} variant="embedded" />
+                          </div>
+                        )}
+
+                        {hasDescription && (hasPopularAmenities || hasPointsOfInterest) && (
+                          <div className="lg:hidden">
+                            <Separator />
+                          </div>
+                        )}
+
+                        {(hasPopularAmenities || hasPointsOfInterest) && (
+                          <aside
+                            className={cn(
+                              'space-y-7',
+                              hasDescription
+                                ? 'lg:col-span-4 lg:ps-8 xl:col-span-3 xl:ps-10'
+                                : 'lg:col-span-12'
+                            )}
+                          >
+                            {hasPopularAmenities && (
+                              <PopularAmenitiesCard
+                                amenities={hotel.amenities}
+                                onSeeAll={scrollToAmenities}
+                                variant="embedded"
+                              />
+                            )}
+
+                            {hasPopularAmenities && hasPointsOfInterest && (
+                              <Separator className="opacity-50" />
+                            )}
+
+                            {hasPointsOfInterest && (
+                              <HotelPointsOfInterestPanel
+                                hotelName={hotel.name ?? ''}
+                                pointsOfInterest={hotel.pointsOfInterest}
+                                variant="embedded"
+                              />
+                            )}
+                          </aside>
+                        )}
+                      </div>
+                    </div>
+                  </section>
+                  <div className="sm:px-4">
+                    <Separator />
+                  </div>
+                </>
               )}
 
               {/* Full Width Sections */}
               <div className="mt-10 flex flex-col gap-0">
                 {/* Rooms Section */}
                 {checkIn && checkOut && (
-                  <div className="w-full scroll-mt-24 pt-8" ref={roomsRef}>
+                  <div className="w-full scroll-mt-24 pt-4" ref={roomsRef}>
                     <RoomAvailability
                       roomsData={roomsData || null}
                       loading={roomsLoading}
@@ -260,7 +270,10 @@ export default function HotelPage({
 
                 {/* Panoramic Map Section */}
                 {hasMap && (
-                  <div className="border-border/60 w-full scroll-mt-24 pt-8" ref={mapRef}>
+                  <div className="w-full scroll-mt-24 pt-4" ref={mapRef}>
+                    <div className="mb-8 sm:px-4">
+                      <Separator />
+                    </div>
                     <HotelMapPreview
                       hotelName={hotel.name ?? ''}
                       coordinates={[hotel.longitude, hotel.latitude]}
@@ -271,14 +284,20 @@ export default function HotelPage({
 
                 {/* Amenities Section */}
                 {hotel?.amenities && hotel.amenities.length > 0 && (
-                  <div className="border-border/60 w-full scroll-mt-24 pt-8" ref={amenitiesRef}>
+                  <div className="w-full scroll-mt-24 pt-2" ref={amenitiesRef}>
+                    <div className="sm:px-4">
+                      <Separator />
+                    </div>
                     <HotelAmenities amenities={hotel.amenities} />
                   </div>
                 )}
 
                 {/* Policies Section */}
                 {hotel?.metapolicies?.hasAnyPolicies && (
-                  <div className="border-border/60 w-full pt-8">
+                  <div className="w-full pt-2">
+                    <div className="px-5 sm:px-8">
+                      <Separator className="opacity-50" />
+                    </div>
                     <HotelMetapolicies
                       metapolicies={hotel.metapolicies}
                       extraInfo={hotel.extraInfo}

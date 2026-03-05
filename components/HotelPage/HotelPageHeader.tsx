@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import { NotoEmoji } from '../ui/NotoEmoji'
+import { DEFAULT_CURRENCY } from '@/lib/currency/constants'
 import { formatCurrencyParts } from '@/lib/currency/display'
 
 interface HotelCardProps {
@@ -35,7 +36,7 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   distanceFromLandmark,
   priceFrom,
-  currency = 'EUR',
+  currency = DEFAULT_CURRENCY,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   loyaltyPoints,
   onShowMap,

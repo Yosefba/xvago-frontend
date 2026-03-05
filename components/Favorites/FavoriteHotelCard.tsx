@@ -63,7 +63,7 @@ export function FavoriteHotelCard({ favorite, onRemove }: FavoriteHotelCardProps
 
   return (
     <Card
-      className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-4xl p-3 shadow-none transition-all duration-300 ease-in-out hover:shadow-lg"
+      className="group bg-background flex h-full cursor-pointer flex-col gap-1 overflow-hidden rounded-4xl border-none p-3 shadow-none transition-all duration-300 ease-in-out"
       onClick={handleCardClick}
     >
       <div className="relative aspect-5/4 w-full shrink-0 overflow-hidden">

@@ -13,6 +13,7 @@
       "completeProfileDescription": "Zadejte své jméno pro dokončení registrace",
       "completeProfileTitle": "Vytvořte si účet",
       "continue": "Pokračovat s e-mailem",
+      "continueWithGoogle": "Pokračovat přes Google",
       "createAccount": "Vytvořit účet",
       "creatingAccount": "Vytváření účtu...",
       "fields": {
@@ -21,7 +22,7 @@
         "lastName": "Příjmení"
       },
       "googleFailed": "Přihlášení přes Google selhalo",
-      "googleMissingToken": "Google nevrátil ID token",
+      "googleMissingToken": "Google nevrátil autorizační kód",
       "newCodeSent": "Nový kód odeslán!",
       "orDivider": "nebo",
       "placeholders": {
@@ -180,7 +181,10 @@
   "chat": {
     "messageList": {
       "copy": "Kopírovat",
-      "scrollToBottom": "Posunout dolů"
+      "scrollToBottom": "Posunout dolů",
+      "resume": "Pokračovat",
+      "retry": "Zkusit znovu",
+      "retryUnavailable": "Nelze opakovat: chybí původní zpráva uživatele."
     },
     "welcome": {
       "domesticTitle": "Prozkoumejte {country}",
@@ -328,7 +332,7 @@
       "title": "Všechno vybavení"
     },
     "amenities": {
-      "all": "Všechno vybavení • {count}",
+      "all": "Všechno vybavení",
       "subtitle": "Oblíbené vybavení tohoto ubytování",
       "title": "Populární vybavení"
     },
@@ -352,7 +356,7 @@
       "expand": "Rozbalit",
       "locationFallback": "Umístění hotelu",
       "nearby": "Několik míst v blízkosti {hotel}",
-      "seeAll": "Zobrazit všechna blízká místa ({count})",
+      "seeAll": "Zobrazit všechna blízká místa",
       "title": "Umístění"
     },
     "rooms": {
@@ -435,7 +439,8 @@
     "placeholder": "Zpráva pro Xvago",
     "sendMessage": "Odeslat zprávu",
     "sendVoiceMessage": "Odeslat hlasovou zprávu",
-    "startVoiceRecording": "Spustit hlasové nahrávání"
+    "startVoiceRecording": "Spustit hlasové nahrávání",
+    "cancelRun": "Zrušit běh"
   },
   "metadata": {
     "creator": "Xvago",
@@ -511,7 +516,13 @@
       "details": "Podrobnosti",
       "roomType": "Typ pokoje",
       "total": "Celkem",
-      "payAtProperty": "Platba na místě"
+      "payAtProperty": "Platba na místě",
+      "guests": "Hosté",
+      "duration": "Délka pobytu",
+      "nights": "{count, plural, one {# noc} few {# noci} other {# nocí}}",
+      "guest": "{count, plural, one {# host} few {# hosté} other {# hostů}}",
+      "adult": "{count, plural, one {# dospělý} few {# dospělí} other {# dospělých}}",
+      "child": "{count, plural, one {# dítě} few {# děti} other {# dětí}}"
     },
     "customerDetails": {
       "fields": {
@@ -679,6 +690,7 @@
     "lastName": "Příjmení",
     "lastNameRequired": "Příjmení je povinné.",
     "phoneNumber": "Telefonní číslo",
+    "privacyPolicy": "Zásady ochrany osobních údajů",
     "profile": "Profil",
     "profileUpdated": "Profil byl úspěšně aktualizován!",
     "saveChanges": "Uložit změny",
@@ -687,6 +699,7 @@
     "themeLight": "Světlý",
     "themeSystem": "Systém",
     "title": "Nastavení",
+    "guestSignInPrompt": "Vytvořte si účet nebo se přihlaste, abyste si zachovali všechny konverzace a viděli své rezervace.",
     "updateFailed": "Aktualizace profilu se nezdařila"
   },
   "sidebar": {

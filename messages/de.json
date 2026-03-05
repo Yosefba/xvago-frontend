@@ -13,6 +13,7 @@
       "completeProfileDescription": "Geben Sie Ihren Namen ein, um die Registrierung abzuschließen",
       "completeProfileTitle": "Erstellen Sie Ihr Konto",
       "continue": "Mit E-Mail fortfahren",
+      "continueWithGoogle": "Mit Google fortfahren",
       "createAccount": "Konto erstellen",
       "creatingAccount": "Konto wird erstellt...",
       "fields": {
@@ -21,7 +22,7 @@
         "lastName": "Nachname"
       },
       "googleFailed": "Google-Anmeldung fehlgeschlagen",
-      "googleMissingToken": "Google hat kein ID-Token zurückgegeben",
+      "googleMissingToken": "Google hat keinen Autorisierungscode zurückgegeben",
       "newCodeSent": "Neuer Code gesendet!",
       "orDivider": "oder",
       "placeholders": {
@@ -180,7 +181,10 @@
   "chat": {
     "messageList": {
       "copy": "Kopieren",
-      "scrollToBottom": "Nach unten scrollen"
+      "scrollToBottom": "Nach unten scrollen",
+      "resume": "Fortsetzen",
+      "retry": "Erneut versuchen",
+      "retryUnavailable": "Erneuter Versuch nicht möglich: ursprüngliche Nutzernachricht fehlt."
     },
     "welcome": {
       "domesticTitle": "Entdecken Sie {country}",
@@ -328,7 +332,7 @@
       "title": "Alle Ausstattungsmerkmale"
     },
     "amenities": {
-      "all": "Alle Ausstattungsmerkmale • {count}",
+      "all": "Alle Ausstattungsmerkmale",
       "subtitle": "Beliebt bei Gästen dieser Unterkunft",
       "title": "Beliebte Ausstattung"
     },
@@ -352,7 +356,7 @@
       "expand": "Erweitern",
       "locationFallback": "Hotelstandort",
       "nearby": "Einige Orte in der Nähe von {hotel}",
-      "seeAll": "Alle Orte in der Nähe anzeigen ({count})",
+      "seeAll": "Alle Orte in der Nähe anzeigen",
       "title": "Standort"
     },
     "rooms": {
@@ -434,7 +438,8 @@
     "placeholder": "Nachricht an Xvago",
     "sendMessage": "Nachricht senden",
     "sendVoiceMessage": "Sprachnachricht senden",
-    "startVoiceRecording": "Sprachaufnahme starten"
+    "startVoiceRecording": "Sprachaufnahme starten",
+    "cancelRun": "Ausführung abbrechen"
   },
   "metadata": {
     "creator": "Xvago",
@@ -510,7 +515,13 @@
       "details": "Details",
       "roomType": "Zimmertyp",
       "total": "Gesamt",
-      "payAtProperty": "Zahlung in der Unterkunft"
+      "payAtProperty": "Zahlung in der Unterkunft",
+      "guests": "Gäste",
+      "duration": "Aufenthaltsdauer",
+      "nights": "{count, plural, one {# Nacht} other {# Nächte}}",
+      "guest": "{count, plural, one {# Gast} other {# Gäste}}",
+      "adult": "{count, plural, one {# Erwachsener} other {# Erwachsene}}",
+      "child": "{count, plural, one {# Kind} other {# Kinder}}"
     },
     "customerDetails": {
       "fields": {
@@ -678,6 +689,7 @@
     "lastName": "Nachname",
     "lastNameRequired": "Nachname ist erforderlich.",
     "phoneNumber": "Telefonnummer",
+    "privacyPolicy": "Datenschutzrichtlinie",
     "profile": "Profil",
     "profileUpdated": "Profil erfolgreich aktualisiert!",
     "saveChanges": "Änderungen speichern",
@@ -686,6 +698,7 @@
     "themeLight": "Hell",
     "themeSystem": "System",
     "title": "Einstellungen",
+    "guestSignInPrompt": "Erstelle ein Konto oder melde dich an, um alle deine Unterhaltungen zu behalten und deine Buchungen zu sehen.",
     "updateFailed": "Profilaktualisierung fehlgeschlagen"
   },
   "sidebar": {

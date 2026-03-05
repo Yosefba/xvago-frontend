@@ -57,10 +57,9 @@ export default async function RegionSearchPage({ params, searchParams }: PagePro
 
   // Parse search params using shared helper (DRY - same logic as client)
   const searchCriteria = parseSearchParams(awaitedSearchParams, regionId, regionName)
-  const searchKey = buildSearchParamsKey(awaitedSearchParams)
 
   return (
-    <Suspense key={`${regionId}:${searchKey}`} fallback={<RegionSearchLoading />}>
+    <Suspense fallback={<RegionSearchLoading />}>
       <RegionSearchResults locale={locale} searchCriteria={searchCriteria} />
     </Suspense>
   )
@@ -82,16 +81,4 @@ async function RegionSearchResults({
       initialData={initialData}
     />
   )
-}
-
-function buildSearchParamsKey(params: Record<string, string | undefined>): string {
-  const query = new URLSearchParams()
-
-  for (const [key, value] of Object.entries(params)) {
-    if (typeof value === 'string' && value.length > 0) {
-      query.set(key, value)
-    }
-  }
-
-  return query.toString()
 }

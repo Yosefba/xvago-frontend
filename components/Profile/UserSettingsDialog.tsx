@@ -14,6 +14,8 @@ import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Drawer, DrawerContent, DrawerTitle, DrawerClose } from '@/components/ui/drawer'
+import { Separator } from '@/components/ui/separator'
+import { Link } from '@/i18n/routing'
 
 interface UserSettingsDialogProps {
   open: boolean
@@ -46,6 +48,8 @@ interface MobileViewProps {
   onTabChange: (value: TabValue) => void
   profileProps: ProfileTabProps
   tabs: TabConfig[]
+  showGuestSignIn: boolean
+  onGuestSignIn: () => void
 }
 
 const MobileView: React.FC<MobileViewProps> = ({
@@ -56,6 +60,8 @@ const MobileView: React.FC<MobileViewProps> = ({
   onTabChange,
   profileProps,
   tabs,
+  showGuestSignIn,
+  onGuestSignIn,
 }) => {
   const t = useTranslations()
 
@@ -75,7 +81,6 @@ const MobileView: React.FC<MobileViewProps> = ({
       modal={true}
     >
       <DrawerContent className="text-foreground bg-background z-50 flex h-[80dvh] max-h-[90dvh] flex-col rounded-t-3xl! text-base leading-relaxed outline-none">
-        {/* Header */}
         <div className="flex shrink-0 items-center justify-between px-4 py-3">
           <DrawerTitle className="text-foreground text-lg font-semibold">
             {t('settings.title')}
@@ -92,39 +97,63 @@ const MobileView: React.FC<MobileViewProps> = ({
           </DrawerClose>
         </div>
 
-        {/* Tabs */}
-        <div className="mb-4 shrink-0 px-4">
-          <Tabs
-            value={currentTab}
-            onValueChange={value => onTabChange(value as TabValue)}
-            className="w-full"
-          >
-            <TabsList className="bg-muted/50 flex h-11 w-full rounded-xl p-1">
-              {tabs.map(tab => (
-                <TabsTrigger
-                  key={tab.value}
-                  value={tab.value}
-                  className="data-[state=active]:bg-background dark:data-[state=active]:bg-muted data-[state=active]:text-primary h-full flex-1 gap-2 rounded-lg transition-all"
-                >
-                  {tab.icon}
-                  {tab.label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-        </div>
+        {showGuestSignIn && (
+          <div className="bg-muted/50 mx-4 mb-4 rounded-2xl p-4">
+            <p className="text-foreground mb-3 text-sm leading-5">
+              {t('settings.guestSignInPrompt')}
+            </p>
+            <Button type="button" onClick={onGuestSignIn} className="h-9 w-full text-sm">
+              {t('auth.signIn')}
+            </Button>
+          </div>
+        )}
 
-        {/* Content */}
+        {!showGuestSignIn && (
+          <div className="mb-4 shrink-0 px-4">
+            <Tabs
+              value={currentTab}
+              onValueChange={value => onTabChange(value as TabValue)}
+              className="w-full"
+            >
+              <TabsList className="bg-muted/50 flex h-11 w-full rounded-xl p-1">
+                {tabs.map(tab => (
+                  <TabsTrigger
+                    key={tab.value}
+                    value={tab.value}
+                    className="data-[state=active]:bg-background dark:data-[state=active]:bg-muted data-[state=active]:text-primary h-full flex-1 gap-2 rounded-lg transition-all"
+                  >
+                    {tab.icon}
+                    {tab.label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+          </div>
+        )}
+
         <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col overflow-hidden">
           <div className="flex-1 overflow-y-auto overscroll-contain">
             <div className="px-4 pb-4">
               <h2 className="mb-4 text-lg font-semibold">{currentTabLabel}</h2>
-              {currentTab === 'general' && <GeneralTab />}
+              {currentTab === 'general' && (
+                <GeneralTab showGuestSignIn={false} onGuestSignIn={onGuestSignIn} />
+              )}
               {currentTab === 'profile' && <ProfileTab {...profileProps} />}
+              {currentTab === 'general' && (
+                <div className="mt-6 text-center">
+                  <Separator className="mb-3" />
+                  <Link
+                    href="/legal/privacy-policy"
+                    className="text-muted-foreground hover:text-foreground text-sm underline underline-offset-4"
+                    onClick={onClose}
+                  >
+                    {t('settings.privacyPolicy')}
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
 
-          {/* Sticky footer - outside scroll container */}
           {currentTab === 'profile' && (
             <div className="border-border bg-background shrink-0 border-t p-4 pb-[max(env(safe-area-inset-bottom),16px)]">
               <div className="flex w-full gap-2">
@@ -155,6 +184,7 @@ const MobileView: React.FC<MobileViewProps> = ({
             </div>
           )}
         </form>
+
       </DrawerContent>
     </Drawer>
   )
@@ -168,6 +198,8 @@ interface DesktopViewProps {
   onTabChange: (value: TabValue) => void
   profileProps: ProfileTabProps
   tabs: TabConfig[]
+  showGuestSignIn: boolean
+  onGuestSignIn: () => void
 }
 
 const DesktopView: React.FC<DesktopViewProps> = ({
@@ -178,12 +210,14 @@ const DesktopView: React.FC<DesktopViewProps> = ({
   onTabChange,
   profileProps,
   tabs,
+  showGuestSignIn,
+  onGuestSignIn,
 }) => {
   const t = useTranslations()
   const currentTabLabel = tabs.find(tab => tab.value === currentTab)?.label || ''
 
   return (
-    <Dialog open={open} onOpenChange={open => !open && !profileProps.loading && onClose()}>
+    <Dialog open={open} onOpenChange={nextOpen => !nextOpen && !profileProps.loading && onClose()}>
       <DialogContent
         className="bg-dialog text-foreground flex h-[500px] max-h-[90vh] w-[750px] flex-col rounded-3xl p-3 text-base leading-relaxed sm:max-w-[750px]"
         showCloseButton={false}
@@ -206,7 +240,6 @@ const DesktopView: React.FC<DesktopViewProps> = ({
         </DialogHeader>
 
         <div className="flex min-h-0 flex-1 gap-4">
-          {/* Vertical Tabs */}
           <div className="flex w-40 shrink-0 flex-col">
             <Tabs
               value={currentTab}
@@ -228,18 +261,18 @@ const DesktopView: React.FC<DesktopViewProps> = ({
             </Tabs>
           </div>
 
-          {/* Content Area */}
           <div className="bg-background flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border">
             <form onSubmit={onSubmit} className="flex flex-1 flex-col overflow-hidden">
               <ScrollArea className="flex-1">
                 <div className="px-4 pb-4">
                   <h2 className="mb-4 pt-4 text-lg font-semibold">{currentTabLabel}</h2>
-                  {currentTab === 'general' && <GeneralTab />}
+                  {currentTab === 'general' && (
+                    <GeneralTab showGuestSignIn={showGuestSignIn} onGuestSignIn={onGuestSignIn} />
+                  )}
                   {currentTab === 'profile' && <ProfileTab {...profileProps} />}
                 </div>
               </ScrollArea>
 
-              {/* Sticky footer */}
               {currentTab === 'profile' && (
                 <div className="border-border bg-background shrink-0 px-4 py-4">
                   <div className="flex justify-end gap-2">
@@ -280,7 +313,7 @@ const DesktopView: React.FC<DesktopViewProps> = ({
 }
 
 export const UserSettingsDialog: React.FC<UserSettingsDialogProps> = ({ open, onClose }) => {
-  const { user, updateProfile } = useAuth()
+  const { user, updateProfile, openAuthModal } = useAuth()
   const t = useTranslations()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -303,10 +336,26 @@ export const UserSettingsDialog: React.FC<UserSettingsDialogProps> = ({ open, on
     phone: z.string().optional(),
   })
 
-  const tabs: TabConfig[] = [
-    { value: 'general', label: t('settings.general'), icon: <Settings className="h-4 w-4" /> },
-    { value: 'profile', label: t('settings.profile'), icon: <User className="h-4 w-4" /> },
-  ]
+  const tabs: TabConfig[] = React.useMemo(
+    () =>
+      user
+        ? [
+            {
+              value: 'general',
+              label: t('settings.general'),
+              icon: <Settings className="h-4 w-4" />,
+            },
+            { value: 'profile', label: t('settings.profile'), icon: <User className="h-4 w-4" /> },
+          ]
+        : [
+            {
+              value: 'general',
+              label: t('settings.general'),
+              icon: <Settings className="h-4 w-4" />,
+            },
+          ],
+    [t, user]
+  )
 
   const {
     register,
@@ -323,19 +372,26 @@ export const UserSettingsDialog: React.FC<UserSettingsDialogProps> = ({ open, on
   })
 
   useEffect(() => {
-    if (open && user) {
+    if (!open) return
+
+    if (user) {
       reset({
         firstName: user.firstName,
         lastName: user.lastName,
         phone: user.phone || '',
       })
-      setError(null)
-      setSuccess(false)
-      setCurrentTab('general')
     }
+
+    setError(null)
+    setSuccess(false)
+    setCurrentTab('general')
   }, [open, user, reset])
 
   const onSubmit = async (data: ProfileFormData) => {
+    if (!user) {
+      return
+    }
+
     setLoading(true)
     setError(null)
     setSuccess(false)
@@ -376,6 +432,13 @@ export const UserSettingsDialog: React.FC<UserSettingsDialogProps> = ({ open, on
     }
   }
 
+  const handleGuestSignIn = () => {
+    handleClose()
+    setTimeout(() => {
+      openAuthModal()
+    }, 0)
+  }
+
   const profileProps: ProfileTabProps = {
     register,
     errors,
@@ -394,6 +457,8 @@ export const UserSettingsDialog: React.FC<UserSettingsDialogProps> = ({ open, on
     onTabChange: setCurrentTab,
     profileProps,
     tabs,
+    showGuestSignIn: isMobile && !user,
+    onGuestSignIn: handleGuestSignIn,
   }
 
   return isMobile ? <MobileView {...commonProps} /> : <DesktopView {...commonProps} />

@@ -13,6 +13,7 @@
       "completeProfileDescription": "הזן את שמך להשלמת ההרשמה",
       "completeProfileTitle": "צור את החשבון שלך",
       "continue": "המשך עם אימייל",
+      "continueWithGoogle": "המשך עם Google",
       "createAccount": "צור חשבון",
       "creatingAccount": "יוצר חשבון...",
       "fields": {
@@ -21,7 +22,7 @@
         "lastName": "שם משפחה"
       },
       "googleFailed": "ההתחברות עם גוגל נכשלה",
-      "googleMissingToken": "גוגל לא החזיר טוקן מזהה",
+      "googleMissingToken": "גוגל לא החזיר קוד הרשאה",
       "newCodeSent": "קוד חדש נשלח!",
       "orDivider": "או",
       "placeholders": {
@@ -180,7 +181,10 @@
   "chat": {
     "messageList": {
       "copy": "העתק",
-      "scrollToBottom": "גלול לתחתית"
+      "scrollToBottom": "גלול לתחתית",
+      "resume": "המשך",
+      "retry": "נסה שוב",
+      "retryUnavailable": "לא ניתן לנסות שוב: הודעת המשתמש המקורית חסרה."
     },
     "welcome": {
       "domesticTitle": "גלו את {country}",
@@ -328,7 +332,7 @@
       "title": "כל השירותים"
     },
     "amenities": {
-      "all": "כל השירותים • {count}",
+      "all": "כל השירותים",
       "subtitle": "המועדפים על האורחים במקום האירוח",
       "title": "שירותים פופולריים"
     },
@@ -352,7 +356,7 @@
       "expand": "הרחב",
       "locationFallback": "מיקום המלון",
       "nearby": "כמה מקומות קרובים ל-{hotel}",
-      "seeAll": "ראה את כל המקומות הסמוכים ({count})",
+      "seeAll": "ראה את כל המקומות הסמוכים",
       "title": "מיקום"
     },
     "rooms": {
@@ -435,7 +439,8 @@
     "placeholder": "הודעה ל-Xvago",
     "sendMessage": "שלח הודעה",
     "sendVoiceMessage": "שלח הודעת קול",
-    "startVoiceRecording": "התחל הקלטת קול"
+    "startVoiceRecording": "התחל הקלטת קול",
+    "cancelRun": "בטל הרצה"
   },
   "metadata": {
     "creator": "Xvago",
@@ -511,7 +516,13 @@
       "details": "פרטים",
       "roomType": "סוג חדר",
       "total": "סה״כ",
-      "payAtProperty": "תשלום במקום האירוח"
+      "payAtProperty": "תשלום במקום האירוח",
+      "guests": "אורחים",
+      "duration": "משך השהות",
+      "nights": "{count, plural, one {לילה אחד} two {לילותיים} other {# לילות}}",
+      "guest": "{count, plural, one {אורח אחד} other {# אורחים}}",
+      "adult": "{count, plural, one {מבוגר אחד} other {# מבוגרים}}",
+      "child": "{count, plural, one {ילד אחד} other {# ילדים}}"
     },
     "customerDetails": {
       "fields": {
@@ -679,6 +690,7 @@
     "lastName": "שם משפחה",
     "lastNameRequired": "שם משפחה הוא שדה חובה.",
     "phoneNumber": "מספר טלפון",
+    "privacyPolicy": "מדיניות פרטיות",
     "profile": "פרופיל",
     "profileUpdated": "הפרופיל עודכן בהצלחה!",
     "saveChanges": "שמור שינויים",
@@ -687,6 +699,7 @@
     "themeLight": "בהיר",
     "themeSystem": "מערכת",
     "title": "הגדרות",
+    "guestSignInPrompt": "צרו חשבון או התחברו כדי לשמור את כל השיחות שלכם ולראות את ההזמנות שלכם.",
     "updateFailed": "עדכון הפרופיל נכשל"
   },
   "sidebar": {

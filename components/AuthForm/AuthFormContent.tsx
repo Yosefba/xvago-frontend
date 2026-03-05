@@ -5,13 +5,12 @@ import { useState } from 'react'
 import { useSnackbar } from 'notistack'
 import { useTranslations } from 'next-intl'
 
-import { sendOTP, verifyOTP, completeSignup, loginWithGoogle } from '@/lib/api/auth'
+import { sendOTP, verifyOTP, completeSignup, startGoogleOAuthLogin } from '@/lib/api/auth'
 import { useAuth } from '@/contexts/authContext'
 import { parseApiError } from '@/utils/errorHandler'
 import { EmailStep } from './steps/EmailStep'
 import { CodeStep } from './steps/CodeStep'
 import { NameStep } from './steps/NameStep'
-import type { GooglePayload } from './types'
 
 interface AuthFormContentProps {
   onSuccess?: () => void
@@ -19,6 +18,7 @@ interface AuthFormContentProps {
 }
 
 type AuthStep = 'email' | 'code' | 'name'
+type GoogleAuthErrorType = 'unknown'
 
 const DEFAULT_AUTH_ERROR = 'Something went wrong. Please try again.'
 
@@ -27,7 +27,7 @@ export function AuthFormContent({ onSuccess, enableGoogleAuth = true }: AuthForm
   const [email, setEmail] = useState('')
   const [signupToken, setSignupToken] = useState('')
   const [attemptsLeft, setAttemptsLeft] = useState(3)
-  const { setUser } = useAuth()
+  const { setUser, redirectAfterLogin } = useAuth()
   const { enqueueSnackbar } = useSnackbar()
   const t = useTranslations('auth.otp')
 
@@ -168,25 +168,19 @@ export function AuthFormContent({ onSuccess, enableGoogleAuth = true }: AuthForm
   }
 
   /** Google Sign-in */
-  const handleGoogleSuccess = async (credentialResponse: { credential?: string }) => {
-    const idToken = credentialResponse?.credential
-    if (!idToken) {
-      enqueueSnackbar(t('googleMissingToken'), { variant: 'error' })
-      return
-    }
-
-    const payload: GooglePayload = { idToken }
+  const handleGoogleLogin = () => {
     try {
-      const resp = await loginWithGoogle(payload)
-      setUser(resp.user)
-      handleSuccess()
-    } catch (err) {
-      const { message } = parseApiError(err)
-      enqueueSnackbar(message, { variant: 'error' })
+      startGoogleOAuthLogin(redirectAfterLogin ?? undefined)
+    } catch {
+      handleGoogleError('unknown')
     }
   }
 
-  const handleGoogleError = () => {
+  const handleGoogleError = (errorType?: GoogleAuthErrorType) => {
+    if (process.env.NODE_ENV !== 'production') {
+      console.info('google_auth_error', errorType ?? 'unknown')
+    }
+
     enqueueSnackbar(t('googleFailed'), { variant: 'error' })
   }
 
@@ -196,7 +190,7 @@ export function AuthFormContent({ onSuccess, enableGoogleAuth = true }: AuthForm
         <EmailStep
           enableGoogleAuth={enableGoogleAuth}
           onSubmit={handleSendOTP}
-          onGoogleSuccess={handleGoogleSuccess}
+          onGoogleLogin={handleGoogleLogin}
           onGoogleError={handleGoogleError}
         />
       )}

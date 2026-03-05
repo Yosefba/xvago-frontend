@@ -5,6 +5,8 @@ import { useLocale } from 'next-intl'
 import { ThemeProvider as NextThemesProvider } from 'next-themes'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { setAcceptLanguage } from '@/lib/api/client'
+import type { CurrencySnapshot } from '@/lib/currency/model'
+import { useCurrencyStore } from '@/lib/stores/currency-store'
 
 /**
  * Component that syncs the current locale with the API client Accept-Language header
@@ -19,6 +21,19 @@ function LocaleSync() {
   return null
 }
 
+function CurrencyBootstrap({ snapshot }: { snapshot: CurrencySnapshot }) {
+  const bootstrapFromSnapshot = useCurrencyStore(state => state.bootstrapFromSnapshot)
+  const snapshotCurrency = snapshot.selectedCurrency
+
+  useEffect(() => {
+    bootstrapFromSnapshot({
+      selectedCurrency: snapshotCurrency,
+    })
+  }, [bootstrapFromSnapshot, snapshotCurrency])
+
+  return null
+}
+
 /**
  * Core client-side providers for the Next.js app
  * This component wraps the app with essential providers:
@@ -26,7 +41,13 @@ function LocaleSync() {
  * - Next Themes for theme management
  * Feature-specific providers (Auth, Search, Favorites, Chat) are scoped to routes that need them.
  */
-export default function CoreProviders({ children }: { children: React.ReactNode }) {
+export default function CoreProviders({
+  children,
+  currencySnapshot,
+}: {
+  children: React.ReactNode
+  currencySnapshot: CurrencySnapshot
+}) {
   // Create a stable QueryClient instance per component instance
   // This ensures proper SSR hydration
   const [queryClient] = useState(
@@ -48,6 +69,7 @@ export default function CoreProviders({ children }: { children: React.ReactNode 
     <QueryClientProvider client={queryClient}>
       <NextThemesProvider attribute="class" defaultTheme="system" enableSystem>
         <LocaleSync />
+        <CurrencyBootstrap snapshot={currencySnapshot} />
         {children}
       </NextThemesProvider>
     </QueryClientProvider>

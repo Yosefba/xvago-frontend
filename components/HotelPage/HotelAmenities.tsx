@@ -22,10 +22,7 @@ const HotelAmenities: React.FC<HotelAmenitiesProps> = ({ amenities, amenitiesRef
   }
 
   return (
-    <section
-      ref={amenitiesRef}
-      className="bg-card text-card-foreground border-border/70 rounded-4xl border px-5 py-6 sm:px-8 sm:py-8"
-    >
+    <section ref={amenitiesRef} className="px-5 py-6 sm:px-8 sm:py-8">
       <div className="flex items-center justify-between gap-3 pb-2 sm:pb-3">
         <h2 className="text-foreground text-xl font-semibold tracking-tight sm:text-2xl">
           {t('title')}

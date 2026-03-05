@@ -106,7 +106,7 @@ export const StripePaymentForm: React.FC<StripePaymentFormProps> = ({
         />
       )}
 
-      <div className="border-border/60 bg-background/50 mb-4 rounded-lg border p-3">
+      <div className="mb-4">
         <PaymentElement
           options={{
             layout: 'tabs',

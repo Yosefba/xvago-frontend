@@ -2,6 +2,7 @@
 
 import React from 'react'
 import { useSearchParams, useSelectedLayoutSegments } from 'next/navigation'
+import dynamic from 'next/dynamic'
 import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar'
 import { TopBar } from '@/components/Sidebar/TopBar'
 import { AppSidebar } from '@/components/Sidebar/AppSidebar'
@@ -14,9 +15,30 @@ import AuthModalGate from './AuthModalGate'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { ChatListProvider } from '@/contexts/ChatListContext'
 import { ChatThreadProvider } from '@/contexts/ChatThreadContext'
+import { ChatRunProvider } from '@/contexts/ChatRunContext'
+import { loadUserSettingsDialog } from '@/components/Profile/userSettingsDialogLoader'
+import { useUserSettingsDialogStore } from '@/stores/userSettingsDialogStore'
+import type { CurrencySnapshot } from '@/lib/currency/model'
 
 interface SidebarStateClientProps {
   children: React.ReactNode
+  currencySnapshot: CurrencySnapshot
+}
+
+const UserSettingsDialog = dynamic(
+  () => loadUserSettingsDialog().then(mod => mod.UserSettingsDialog),
+  { ssr: false }
+)
+
+function UserSettingsDialogHost() {
+  const open = useUserSettingsDialogStore(state => state.open)
+  const closeDialog = useUserSettingsDialogStore(state => state.closeDialog)
+
+  if (!open) {
+    return null
+  }
+
+  return <UserSettingsDialog open={open} onClose={closeDialog} />
 }
 
 function RouteScopedChatProviders({ children }: { children: React.ReactNode }) {
@@ -25,7 +47,13 @@ function RouteScopedChatProviders({ children }: { children: React.ReactNode }) {
 
   return (
     <ChatListProvider defer={!isChatThreadScope}>
-      {isChatThreadScope ? <ChatThreadProvider>{children}</ChatThreadProvider> : children}
+      {isChatThreadScope ? (
+        <ChatThreadProvider>
+          <ChatRunProvider>{children}</ChatRunProvider>
+        </ChatThreadProvider>
+      ) : (
+        children
+      )}
     </ChatListProvider>
   )
 }
@@ -52,9 +80,9 @@ function MainLayoutScope({ children }: { children: React.ReactNode }) {
  * Uses SidebarProvider with built-in grid animations
  * Renders desktop sidebar and mobile drawer separately
  */
-export default function SidebarStateClient({ children }: SidebarStateClientProps) {
+export default function SidebarStateClient({ children, currencySnapshot }: SidebarStateClientProps) {
   return (
-    <CoreProviders>
+    <CoreProviders currencySnapshot={currencySnapshot}>
       <MainLayoutScope>
         <SidebarProvider>
           {/* Desktop Sidebar - hidden on mobile via shadcn internals */}
@@ -76,6 +104,8 @@ export default function SidebarStateClient({ children }: SidebarStateClientProps
               <ErrorBoundary>{children}</ErrorBoundary>
             </div>
           </SidebarInset>
+
+          <UserSettingsDialogHost />
         </SidebarProvider>
       </MainLayoutScope>
     </CoreProviders>

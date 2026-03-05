@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { Filter, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { HotelFilters, AvailableFilters } from '@/types/searchResultDto'
@@ -21,7 +22,6 @@ interface FilterSidebarProps {
   filters: HotelFilters
   availableFilters: AvailableFilters | null
   loadingFilters: boolean
-  applyingFilters: boolean
   activeFilterCount: number
   hasFilters: boolean
   onFilterChange: <K extends keyof HotelFilters>(key: K, value: HotelFilters[K]) => void
@@ -53,8 +53,15 @@ export const FilterSidebar = memo(function FilterSidebar({
   return (
     <div
       className={cn(
-        'scrollable-thin relative h-full w-[280px] min-w-[280px] overflow-y-auto border-r p-6',
+        'sticky top-[var(--header-height,0px)] h-[calc(100vh-var(--header-height,0px))] w-[280px] min-w-[280px] border-r',
         className
+      )}
+    >
+    <ScrollArea
+      className={cn(
+        'scrollable-thin h-full',
+        '[&>[data-slot=scroll-area-viewport]>div]:w-full',
+        '[&>[data-slot=scroll-area-viewport]>div]:p-6',
       )}
     >
       {/* Header */}
@@ -158,6 +165,7 @@ export const FilterSidebar = memo(function FilterSidebar({
           <p className="text-muted-foreground text-sm">{t('none')}</p>
         </div>
       )}
+    </ScrollArea>
     </div>
   )
 })

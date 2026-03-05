@@ -78,6 +78,10 @@ const nextConfig: NextConfig = {
         protocol: 'https',
         hostname: 'cdn.pixabay.com',
       },
+      {
+        protocol: 'https',
+        hostname: 'assets.xvago.com',
+      },
     ],
   },
   // Remove or comment out for Cloudflare deployment

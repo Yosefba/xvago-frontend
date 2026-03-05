@@ -3,6 +3,7 @@
  */
 
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMemo, useState } from 'react'
 import { useLocale } from 'next-intl'
 import {
   getRoomAvailability,
@@ -12,6 +13,7 @@ import {
 import type { RoomAvailabilityDto } from '@/types/RoomAvailabilityDto'
 import type { RoomOccupancyConfig } from '@/types/general'
 import { DEFAULT_OCCUPANCY } from '@/lib/search/occupancy'
+import { useCurrencyStore } from '@/lib/stores/currency-store'
 
 interface UseRoomAvailabilityArgs {
   hotelId: number
@@ -19,7 +21,6 @@ interface UseRoomAvailabilityArgs {
   checkOut: string
   guests?: RoomOccupancyConfig
   searchId?: string
-  refreshKey?: string | number
   initialData?: RoomAvailabilityDto
   enabled?: boolean
 }
@@ -30,15 +31,28 @@ export function useRoomAvailability({
   checkOut,
   guests,
   searchId,
-  refreshKey,
   initialData,
   enabled = true,
 }: UseRoomAvailabilityArgs) {
   const queryClient = useQueryClient()
   const locale = useLocale()
   const guestsConfig = guests ?? DEFAULT_OCCUPANCY
+  const currencyRevision = useCurrencyStore(state => state.currencyRevision)
+  const requestSignature = useMemo(
+    () => JSON.stringify({ hotelId, checkIn, checkOut, guestsConfig, searchId }),
+    [checkIn, checkOut, guestsConfig, hotelId, searchId]
+  )
+  const [hydrationSnapshot] = useState(() => ({
+    requestSignature,
+    currencyRevision,
+  }))
+  const shouldUseInitialData = Boolean(
+    initialData &&
+      hydrationSnapshot.requestSignature === requestSignature &&
+      hydrationSnapshot.currencyRevision === currencyRevision
+  )
 
-  const queryKey = ['room-availability', hotelId, checkIn, checkOut, guestsConfig, searchId, refreshKey]
+  const queryKey = ['room-availability', hotelId, checkIn, checkOut, guestsConfig, searchId, currencyRevision]
 
   const query = useQuery<RoomAvailabilityDto, RoomAvailabilityError>({
     queryKey,
@@ -56,13 +70,12 @@ export function useRoomAvailability({
         throw parseRoomAvailabilityError(error)
       }
     },
-    initialData,
+    initialData: shouldUseInitialData ? initialData : undefined,
     enabled:
       enabled && Boolean(checkIn) && Boolean(checkOut) && !Number.isNaN(hotelId) && hotelId > 0,
-    staleTime: 2 * 60 * 1000, // 2 minutes (rooms change frequently)
-    gcTime: 5 * 60 * 1000, // 5 minutes
+    staleTime: 2 * 60 * 1000,
+    gcTime: 5 * 60 * 1000,
     retry: (failureCount, error) => {
-      // Only retry for retriable errors
       return error.canRetry && failureCount < 2
     },
   })
@@ -77,9 +90,6 @@ export function useRoomAvailability({
   }
 }
 
-/**
- * Get the lowest price from room availability data
- */
 export function getLowestPrice(roomsData?: RoomAvailabilityDto | null): number | null {
   if (!roomsData?.roomsAvailable?.length) return null
 

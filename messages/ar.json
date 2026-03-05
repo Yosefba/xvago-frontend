@@ -13,6 +13,7 @@
       "completeProfileDescription": "أدخل اسمك لإكمال التسجيل",
       "completeProfileTitle": "أنشئ حسابك",
       "continue": "المتابعة بالبريد الإلكتروني",
+      "continueWithGoogle": "المتابعة باستخدام Google",
       "createAccount": "إنشاء حساب",
       "creatingAccount": "جاري إنشاء الحساب...",
       "fields": {
@@ -21,7 +22,7 @@
         "lastName": "اسم العائلة"
       },
       "googleFailed": "فشل تسجيل الدخول باستخدام Google",
-      "googleMissingToken": "لم يرجع Google رمز تعريف",
+      "googleMissingToken": "لم يرجع Google رمز تفويض",
       "newCodeSent": "تم إرسال رمز جديد!",
       "orDivider": "أو",
       "placeholders": {
@@ -180,7 +181,10 @@
   "chat": {
     "messageList": {
       "copy": "نسخ",
-      "scrollToBottom": "التمرير إلى الأسفل"
+      "scrollToBottom": "التمرير إلى الأسفل",
+      "resume": "استئناف",
+      "retry": "إعادة المحاولة",
+      "retryUnavailable": "لا يمكن إعادة المحاولة: رسالة المستخدم الأصلية مفقودة."
     },
     "welcome": {
       "domesticTitle": "استكشف {country}",
@@ -328,7 +332,7 @@
       "title": "كل المرافق"
     },
     "amenities": {
-      "all": "كل المرافق • {count}",
+      "all": "كل المرافق",
       "subtitle": "المرافق المفضلة للضيوف في هذه الإقامة",
       "title": "المرافق المفضلة"
     },
@@ -352,7 +356,7 @@
       "expand": "توسيع",
       "locationFallback": "موقع الفندق",
       "nearby": "بعض الأماكن القريبة من {hotel}",
-      "seeAll": "مشاهدة كل الأماكن القريبة ({count})",
+      "seeAll": "مشاهدة كل الأماكن القريبة",
       "title": "الموقع"
     },
     "rooms": {
@@ -435,7 +439,8 @@
     "placeholder": "مراسلة Xvago",
     "sendMessage": "إرسال رسالة",
     "sendVoiceMessage": "إرسال رسالة صوتية",
-    "startVoiceRecording": "بدء تسجيل صوتي"
+    "startVoiceRecording": "بدء تسجيل صوتي",
+    "cancelRun": "إلغاء التنفيذ"
   },
   "metadata": {
     "creator": "Xvago",
@@ -511,7 +516,13 @@
       "details": "التفاصيل",
       "roomType": "نوع الغرفة",
       "total": "الإجمالي",
-      "payAtProperty": "الدفع في العقار"
+      "payAtProperty": "الدفع في العقار",
+      "guests": "الضيوف",
+      "duration": "المدة",
+      "nights": "{count, plural, zero {# ليلة} one {ليلة واحدة} two {ليلتان} few {# ليالٍ} many {# ليلة} other {# ليلة}}",
+      "guest": "{count, plural, zero {# ضيف} one {ضيف واحد} two {ضيفان} few {# ضيوف} many {# ضيفاً} other {# ضيفاً}}",
+      "adult": "{count, plural, zero {# بالغ} one {بالغ واحد} two {بالغان} few {# بالغين} many {# بالغاً} other {# بالغاً}}",
+      "child": "{count, plural, zero {# طفل} one {طفل واحد} two {طفلان} few {# أطفال} many {# طفلاً} other {# طفلاً}}"
     },
     "customerDetails": {
       "fields": {
@@ -679,6 +690,7 @@
     "lastName": "اسم العائلة",
     "lastNameRequired": "اسم العائلة مطلوب.",
     "phoneNumber": "رقم الهاتف",
+    "privacyPolicy": "سياسة الخصوصية",
     "profile": "الملف الشخصي",
     "profileUpdated": "تم تحديث الملف الشخصي بنجاح!",
     "saveChanges": "حفظ التغييرات",
@@ -687,6 +699,7 @@
     "themeLight": "فاتح",
     "themeSystem": "النظام",
     "title": "الإعدادات",
+    "guestSignInPrompt": "أنشئ حسابًا أو سجّل الدخول للاحتفاظ بجميع محادثاتك ومشاهدة حجوزاتك.",
     "updateFailed": "فشل تحديث الملف الشخصي"
   },
   "sidebar": {

@@ -23,10 +23,12 @@ interface UseChatGroupsReturn {
  */
 export const useChatGroups = (chats: Chat[]): UseChatGroupsReturn => {
   return useMemo(() => {
+    const getChatDate = (chat: Chat) => chat.lastActivityAt ?? chat.createdAt
+
     // Separate pinned chats
     const pinned = chats
       .filter(c => c.isPinned)
-      .toSorted((c1, c2) => new Date(c2.finishedAt).getTime() - new Date(c1.finishedAt).getTime())
+      .toSorted((c1, c2) => new Date(getChatDate(c2)).getTime() - new Date(getChatDate(c1)).getTime())
 
     // Categorize unpinned chats by date
     const unpinned = chats.filter(c => !c.isPinned)
@@ -39,7 +41,7 @@ export const useChatGroups = (chats: Chat[]): UseChatGroupsReturn => {
     const monthlyMap = new Map<string, Chat[]>()
 
     for (const chat of unpinned) {
-      const category = getDateCategory(chat.finishedAt)
+      const category = getDateCategory(getChatDate(chat))
 
       // Fixed categories (today, yesterday, last7Days, last30Days)
       if (category in categorized) {
@@ -53,9 +55,9 @@ export const useChatGroups = (chats: Chat[]): UseChatGroupsReturn => {
       }
     }
 
-    // Sort each category by finishedAt (most recent first)
+    // Sort each category by recency (most recent first)
     const sortByDate = (a: Chat, b: Chat) =>
-      new Date(b.finishedAt).getTime() - new Date(a.finishedAt).getTime()
+      new Date(getChatDate(b)).getTime() - new Date(getChatDate(a)).getTime()
 
     // Convert monthly map to sorted array
     const monthlyGroups: MonthlyGroup[] = Array.from(monthlyMap.entries())

@@ -26,13 +26,7 @@ export async function searchHotels(
     return baseResult
   }
 
-  const filtered = await getSearchPage(baseResult.searchId, 1, 20, criteria.filters, locale, signal)
-  return {
-    ...filtered,
-    searchId: baseResult.searchId,
-    effectiveCurrency: filtered.effectiveCurrency ?? baseResult.effectiveCurrency,
-    currencySource: filtered.currencySource ?? baseResult.currencySource,
-  }
+  return getSearchPage(baseResult.searchId, 1, 20, criteria.filters, locale, signal)
 }
 
 export async function searchDestinationHotels(
@@ -57,20 +51,7 @@ export async function searchDestinationHotels(
     return baseResult
   }
 
-  const filtered = await getDestinationSearchPage(
-    baseResult.searchId,
-    1,
-    20,
-    criteria.filters,
-    locale,
-    signal
-  )
-  return {
-    ...filtered,
-    searchId: baseResult.searchId,
-    effectiveCurrency: filtered.effectiveCurrency ?? baseResult.effectiveCurrency,
-    currencySource: filtered.currencySource ?? baseResult.currencySource,
-  }
+  return getDestinationSearchPage(baseResult.searchId, 1, 20, criteria.filters, locale, signal)
 }
 
 export async function getHotelsPage(

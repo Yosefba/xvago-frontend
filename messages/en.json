@@ -13,6 +13,7 @@
       "completeProfileDescription": "Enter your name to complete registration",
       "completeProfileTitle": "Create your account",
       "continue": "Continue with email",
+      "continueWithGoogle": "Continue with Google",
       "createAccount": "Create account",
       "creatingAccount": "Creating account...",
       "fields": {
@@ -21,7 +22,7 @@
         "lastName": "Last Name"
       },
       "googleFailed": "Google sign-in failed",
-      "googleMissingToken": "Google did not return an ID token",
+      "googleMissingToken": "Google did not return an authorization code",
       "newCodeSent": "New code sent!",
       "orDivider": "or",
       "placeholders": {
@@ -180,6 +181,9 @@
   "chat": {
     "messageList": {
       "copy": "Copy",
+      "resume": "Resume",
+      "retry": "Try again",
+      "retryUnavailable": "Can't retry: missing original user message.",
       "scrollToBottom": "Scroll to bottom"
     },
     "welcome": {
@@ -328,7 +332,7 @@
       "title": "All Amenities"
     },
     "amenities": {
-      "all": "All amenities • {count}",
+      "all": "All amenities",
       "subtitle": "Guest favorites at this property",
       "title": "Popular amenities"
     },
@@ -352,7 +356,7 @@
       "expand": "Expand",
       "locationFallback": "Hotel location",
       "nearby": "A few places close to {hotel}",
-      "seeAll": "See all nearby places ({count})",
+      "seeAll": "See all nearby places",
       "title": "Location"
     },
     "rooms": {
@@ -430,6 +434,7 @@
     "shortName": "Xvago"
   },
   "messageInput": {
+    "cancelRun": "Cancel run",
     "cancelRecording": "Cancel recording",
     "pauseStream": "Pause stream",
     "placeholder": "Message Xvago",
@@ -511,7 +516,13 @@
       "details": "Details",
       "roomType": "Room Type",
       "total": "Total",
-      "payAtProperty": "Pay at property"
+      "payAtProperty": "Pay at property",
+      "guests": "Guests",
+      "duration": "Duration",
+      "nights": "{count, plural, one {# night} other {# nights}}",
+      "guest": "{count, plural, one {# guest} other {# guests}}",
+      "adult": "{count, plural, one {# adult} other {# adults}}",
+      "child": "{count, plural, one {# child} other {# children}}"
     },
     "customerDetails": {
       "fields": {
@@ -679,6 +690,7 @@
     "lastName": "Last Name",
     "lastNameRequired": "Last name is required.",
     "phoneNumber": "Phone Number",
+    "privacyPolicy": "Privacy Policy",
     "profile": "Profile",
     "profileUpdated": "Profile updated successfully!",
     "saveChanges": "Save Changes",
@@ -687,6 +699,7 @@
     "themeLight": "Light",
     "themeSystem": "System",
     "title": "Settings",
+    "guestSignInPrompt": "Create an account or sign in to keep all your conversations and see your bookings.",
     "updateFailed": "Failed to update profile"
   },
   "sidebar": {

@@ -13,6 +13,7 @@
       "completeProfileDescription": "Введіть своє ім'я для завершення реєстрації",
       "completeProfileTitle": "Створіть свій обліковий запис",
       "continue": "Продовжити з електронною поштою",
+      "continueWithGoogle": "Продовжити через Google",
       "createAccount": "Створити обліковий запис",
       "creatingAccount": "Створення облікового запису...",
       "fields": {
@@ -21,7 +22,7 @@
         "lastName": "Прізвище"
       },
       "googleFailed": "Не вдалося увійти через Google",
-      "googleMissingToken": "Google не повернув ID-токен",
+      "googleMissingToken": "Google не повернув код авторизації",
       "newCodeSent": "Новий код відправлено!",
       "orDivider": "або",
       "placeholders": {
@@ -180,7 +181,10 @@
   "chat": {
     "messageList": {
       "copy": "Копіювати",
-      "scrollToBottom": "Прокрутити вниз"
+      "scrollToBottom": "Прокрутити вниз",
+      "resume": "Продовжити",
+      "retry": "Спробувати ще раз",
+      "retryUnavailable": "Не вдається повторити: відсутнє початкове повідомлення користувача."
     },
     "welcome": {
       "domesticTitle": "Досліджуйте {country}",
@@ -328,7 +332,7 @@
       "title": "Всі зручності"
     },
     "amenities": {
-      "all": "Всі зручності • {count}",
+      "all": "Всі зручності",
       "subtitle": "Улюблені зручності гостей у цьому місці",
       "title": "Популярні зручності"
     },
@@ -352,7 +356,7 @@
       "expand": "Розгорнути",
       "locationFallback": "Розташування готелю",
       "nearby": "Декілька місць поблизу {hotel}",
-      "seeAll": "Переглянути всі сусідні місця ({count})",
+      "seeAll": "Переглянути всі сусідні місця",
       "title": "Розташування"
     },
     "rooms": {
@@ -435,7 +439,8 @@
     "placeholder": "Повідомлення Xvago",
     "sendMessage": "Надіслати повідомлення",
     "sendVoiceMessage": "Надіслати голосове повідомлення",
-    "startVoiceRecording": "Почати голосовий запис"
+    "startVoiceRecording": "Почати голосовий запис",
+    "cancelRun": "Скасувати виконання"
   },
   "metadata": {
     "creator": "Xvago",
@@ -511,7 +516,13 @@
       "details": "Деталі",
       "roomType": "Тип номера",
       "total": "Всього",
-      "payAtProperty": "Оплата на місці"
+      "payAtProperty": "Оплата на місці",
+      "guests": "Гості",
+      "duration": "Тривалість",
+      "nights": "{count, plural, one {# ніч} few {# ночі} many {# ночей} other {# ночей}}",
+      "guest": "{count, plural, one {# гість} few {# гості} many {# гостей} other {# гостей}}",
+      "adult": "{count, plural, one {# дорослий} few {# дорослих} many {# дорослих} other {# дорослих}}",
+      "child": "{count, plural, one {# дитина} few {# дитини} many {# дітей} other {# дітей}}"
     },
     "customerDetails": {
       "fields": {
@@ -679,6 +690,7 @@
     "lastName": "Прізвище",
     "lastNameRequired": "Прізвище обов'язкове.",
     "phoneNumber": "Номер телефону",
+    "privacyPolicy": "Політика конфіденційності",
     "profile": "Профіль",
     "profileUpdated": "Профіль успішно оновлено!",
     "saveChanges": "Зберегти зміни",
@@ -687,6 +699,7 @@
     "themeLight": "Світла",
     "themeSystem": "Системна",
     "title": "Налаштування",
+    "guestSignInPrompt": "Створіть обліковий запис або увійдіть, щоб зберегти всі ваші розмови та бачити ваші бронювання.",
     "updateFailed": "Не вдалося оновити профіль"
   },
   "sidebar": {

@@ -117,7 +117,7 @@ const HotelPointsOfInterestPanel: React.FC<HotelPointsOfInterestPanelProps> = ({
     <>
       <div
         className={cn(
-          'text-card-foreground flex h-full flex-col',
+          'flex h-full flex-col',
           variant === 'standalone' && 'bg-card rounded-4xl border p-8'
         )}
       >
@@ -130,11 +130,12 @@ const HotelPointsOfInterestPanel: React.FC<HotelPointsOfInterestPanelProps> = ({
           <PoiList pois={limitedPois} />
           {needsSeeAll && (
             <Button
-              variant="ghost"
-              className="text-primary hover:text-primary/90 mt-2 h-auto w-fit justify-start px-0 text-sm font-semibold hover:bg-transparent"
+              variant="secondary"
+              size="lg"
+              className="mt-2 w-full"
               onClick={handleSeeAllClick}
             >
-              {t('seeAll', { count: totalPois })}
+              {t('seeAll')}
             </Button>
           )}
         </div>

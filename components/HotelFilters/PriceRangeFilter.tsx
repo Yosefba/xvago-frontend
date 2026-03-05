@@ -8,6 +8,7 @@ import { HotelFilters } from '@/types/searchResultDto'
 import { debounce } from '@/lib/utils'
 import { useSelectedCurrency } from '@/lib/hooks/use-selected-currency'
 import { formatCurrencyParts } from '@/lib/currency/display'
+import { Badge } from '@/components/ui/badge'
 
 interface PriceRangeFilterProps {
   filters: HotelFilters
@@ -138,9 +139,9 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({
       </div>
       <div className="flex items-center gap-1">
         <div className="relative flex-1">
-          <span className="text-foreground/70 absolute top-1/2 left-3 -translate-y-1/2 text-sm">
+          <Badge variant="secondary" className="absolute top-1/2 start-2 -translate-y-1/2 pointer-events-none py-0">
             {currencyToken}
-          </span>
+          </Badge>
           <Input
             type="number"
             inputMode="numeric"
@@ -148,14 +149,14 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({
             onChange={handleMinInputChange}
             min={minPrice}
             max={localRange[1]}
-            className="text-foreground/70 [appearance:textfield] rounded-full pl-7 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+            className="text-foreground/70 [appearance:textfield] rounded-full ps-12 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           />
         </div>
         <span className="text-foreground/70 text-sm">{t('priceRange.to')}</span>
         <div className="relative flex-1">
-          <span className="text-foreground/70 absolute top-1/2 left-3 -translate-y-1/2 text-sm">
+          <Badge variant="secondary" className="absolute top-1/2 start-2 -translate-y-1/2 pointer-events-none py-0">
             {currencyToken}
-          </span>
+          </Badge>
           <Input
             type="number"
             inputMode="numeric"
@@ -163,7 +164,7 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({
             onChange={handleMaxInputChange}
             min={localRange[0]}
             max={maxPrice}
-            className="text-foreground/70 [appearance:textfield] rounded-full pl-7 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+            className="text-foreground/70 [appearance:textfield] rounded-full ps-12 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           />
         </div>
       </div>

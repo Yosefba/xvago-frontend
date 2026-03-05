@@ -1,65 +1,45 @@
 'use client'
 
 import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
-import {
-  DEFAULT_CURRENCY,
-  normalizeCurrency,
-  normalizeCurrencySource,
-  type CurrencySource,
-  type SupportedCurrency,
-} from '@/lib/currency/constants'
+import { DEFAULT_CURRENCY, normalizeCurrency } from '@/lib/currency/constants'
+import type { CurrencySnapshot, CurrencyState } from '@/lib/currency/model'
+import { setCurrencyCookie } from '@/lib/currency/cookies'
 
-interface CurrencyState {
-  selectedCurrency: SupportedCurrency
-  currencySource: CurrencySource
-  searchRefreshToken: number
-  setSelectedCurrency: (currency: string) => void
-  setCurrencyFromBackend: (currency: string, source?: CurrencySource) => void
+interface CurrencyStore extends CurrencyState {
+  bootstrapFromSnapshot: (snapshot: CurrencySnapshot) => void
+  setSelectedCurrency: (currency: string | null | undefined) => void
 }
 
-export const useCurrencyStore = create<CurrencyState>()(
-  persist(
-    set => ({
-      selectedCurrency: DEFAULT_CURRENCY,
-      currencySource: 'default',
-      searchRefreshToken: 0,
-      setSelectedCurrency: (currency: string) =>
-        set(state => {
-          const nextCurrency = normalizeCurrency(currency)
-          const didChange = nextCurrency !== state.selectedCurrency
-          if (!didChange && state.currencySource === 'manual') return state
+const INITIAL_CURRENCY_STATE: CurrencyState = {
+  selectedCurrency: DEFAULT_CURRENCY,
+  currencyRevision: 0,
+}
 
-          return {
-            selectedCurrency: nextCurrency,
-            currencySource: 'manual',
-            searchRefreshToken: didChange ? state.searchRefreshToken + 1 : state.searchRefreshToken,
-          }
-        }),
-      setCurrencyFromBackend: (currency: string, source: CurrencySource = 'default') =>
-        set(state => {
-          const normalizedSource = normalizeCurrencySource(source)
-          const nextCurrency = normalizeCurrency(currency)
-          const didChange = nextCurrency !== state.selectedCurrency
-          const shouldRefresh = normalizedSource === 'manual' && didChange
-          if (!didChange && state.currencySource === normalizedSource) return state
+export const useCurrencyStore = create<CurrencyStore>()((set, get) => ({
+  ...INITIAL_CURRENCY_STATE,
+  bootstrapFromSnapshot: snapshot => {
+    const incomingCurrency = snapshot.selectedCurrency
+    if (!incomingCurrency) return
 
-          return {
-            selectedCurrency: nextCurrency,
-            currencySource: normalizedSource,
-            searchRefreshToken: shouldRefresh
-              ? state.searchRefreshToken + 1
-              : state.searchRefreshToken,
-          }
-        }),
-    }),
-    {
-      name: 'xvago-selected-currency',
-      storage: createJSONStorage(() => localStorage),
-      partialize: state => ({
-        selectedCurrency: state.selectedCurrency,
-        currencySource: state.currencySource,
-      }),
+    const normalizedCurrency = normalizeCurrency(incomingCurrency)
+    if (normalizedCurrency === get().selectedCurrency) {
+      return
     }
-  )
-)
+
+    set({ selectedCurrency: normalizedCurrency })
+  },
+  setSelectedCurrency: currency => {
+    const normalizedCurrency = normalizeCurrency(currency)
+    const current = get()
+
+    if (normalizedCurrency === current.selectedCurrency) {
+      return
+    }
+
+    setCurrencyCookie(normalizedCurrency)
+    set({
+      selectedCurrency: normalizedCurrency,
+      currencyRevision: current.currencyRevision + 1,
+    })
+  },
+}))

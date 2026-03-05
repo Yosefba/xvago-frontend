@@ -31,7 +31,9 @@ export interface HotelListProps {
   hasFilters?: boolean
   onFilterChange?: <K extends keyof HotelFilters>(key: K, value: HotelFilters[K]) => void
   onClearFilters?: () => void
+  showMobileFilterDrawer?: boolean
   className?: string
+  filterSidebarClassName?: string
   /** Optional: Scroll container ref for dialog context. If not provided, window scroll is used. */
   scrollContainerRef?: React.RefObject<HTMLElement | null>
 }
@@ -65,7 +67,9 @@ export const HotelList = memo(function HotelList({
   hasFilters = false,
   onFilterChange = () => {},
   onClearFilters = () => {},
+  showMobileFilterDrawer = true,
   className,
+  filterSidebarClassName,
   scrollContainerRef,
 }: HotelListProps) {
   const t = useTranslations('dialogHotelList')
@@ -89,30 +93,27 @@ export const HotelList = memo(function HotelList({
         filters={filters}
         availableFilters={availableFilters}
         loadingFilters={loadingFilters}
-        applyingFilters={applyingFilters}
         activeFilterCount={activeFilterCount}
         hasFilters={hasFilters}
         onFilterChange={onFilterChange}
         onClearFilters={onClearFilters}
-        className={cn(
-          'hidden md:block',
-          'sticky h-[calc(100vh-var(--header-height))]',
-          isDialogOpen ? 'top-[var(--header-height)]' : 'top-0'
-        )}
+        className={cn('hidden md:block', filterSidebarClassName)}
       />
 
       {/* Mobile Filter Drawer - Mobile only (hidden on desktop via CSS) */}
-      <MobileFilterDrawer
-        filters={filters}
-        availableFilters={availableFilters}
-        loadingFilters={loadingFilters}
-        applyingFilters={applyingFilters}
-        activeFilterCount={activeFilterCount}
-        hasFilters={hasFilters}
-        onFilterChange={onFilterChange}
-        onClearFilters={onClearFilters}
-        className="block md:hidden"
-      />
+      {showMobileFilterDrawer && (
+        <MobileFilterDrawer
+          filters={filters}
+          availableFilters={availableFilters}
+          loadingFilters={loadingFilters}
+          applyingFilters={applyingFilters}
+          activeFilterCount={activeFilterCount}
+          hasFilters={hasFilters}
+          onFilterChange={onFilterChange}
+          onClearFilters={onClearFilters}
+          className="block md:hidden"
+        />
+      )}
 
       {/* Hotel List, Loading Skeleton, or Empty State */}
       <div>

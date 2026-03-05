@@ -1,11 +1,9 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useTheme } from 'next-themes'
 import { Moon, Sun, Monitor } from 'lucide-react'
-import { useLocale } from 'next-intl'
-import { usePathname as useNextPathname, useRouter as useNextRouter, useSearchParams } from 'next/navigation'
 import { usePathname, useRouter } from '@/i18n/routing'
 import { cn } from '@/lib/utils'
 import {
@@ -23,12 +21,15 @@ import {
   normalizeCurrency,
   type SupportedCurrency,
 } from '@/lib/currency/constants'
-import { useCurrencyStore } from '@/lib/stores/currency-store'
 import { useSelectedCurrency } from '@/lib/hooks/use-selected-currency'
-import { updateCurrencyPreference } from '@/lib/api/auth'
+import { useChangeCurrency } from '@/lib/hooks/use-change-currency'
 import { formatCurrencyParts } from '@/lib/currency/display'
 
-type GeneralTabProps = Record<string, never>
+interface GeneralTabProps {
+  showGuestSignIn?: boolean
+  onGuestSignIn?: () => void
+  guestSignInMessage?: string
+}
 
 interface ThemeBadgeProps {
   value: string
@@ -59,22 +60,20 @@ const ThemeBadge: React.FC<ThemeBadgeProps> = ({ value, label, icon: Icon, theme
   )
 }
 
-export const GeneralTab: React.FC<GeneralTabProps> = () => {
+export const GeneralTab: React.FC<GeneralTabProps> = ({
+  showGuestSignIn = false,
+  onGuestSignIn,
+  guestSignInMessage,
+}) => {
   const t = useTranslations()
   const locale = useLocale()
   const router = useRouter()
   const pathname = usePathname()
-  const nextPathname = useNextPathname()
-  const nextRouter = useNextRouter()
-  const searchParams = useSearchParams()
   const [isPending, startTransition] = React.useTransition()
   const { theme, setTheme } = useTheme()
   const selectedCurrency = useSelectedCurrency()
-  const setCurrencyFromBackend = useCurrencyStore(state => state.setCurrencyFromBackend)
+  const { changeCurrency, isPending: isChangingCurrency } = useChangeCurrency()
   const [mounted, setMounted] = useState(false)
-  const [isUpdatingCurrency, setIsUpdatingCurrency] = useState(false)
-  const [optimisticCurrency, setOptimisticCurrency] = useState<SupportedCurrency | null>(null)
-  const displayedCurrency = optimisticCurrency ?? selectedCurrency
   const popularCurrencies = React.useMemo<SupportedCurrency[]>(() => ['EUR', 'USD', 'GBP'], [])
   const popularCurrencySet = React.useMemo(() => new Set(popularCurrencies), [popularCurrencies])
   const otherCurrencies = React.useMemo(
@@ -94,31 +93,15 @@ export const GeneralTab: React.FC<GeneralTabProps> = () => {
   }
 
   const handleCurrencyChange = async (value: string) => {
-    if (isUpdatingCurrency) return
+    if (isChangingCurrency) return
 
     const currency = normalizeCurrency(value)
-    if (currency === displayedCurrency) return
-
-    setOptimisticCurrency(currency)
-    setIsUpdatingCurrency(true)
+    if (currency === selectedCurrency) return
 
     try {
-      const result = await updateCurrencyPreference(currency)
-      setCurrencyFromBackend(result.currency, result.source)
-
-      const next = new URLSearchParams(searchParams?.toString() ?? '')
-      next.delete('searchId')
-      next.delete('rateHash')
-      next.delete('prebookId')
-
-      const query = next.toString()
-      const targetPath = nextPathname || pathname
-      nextRouter.replace(query ? `${targetPath}?${query}` : targetPath, { scroll: false })
+      await changeCurrency(currency)
     } catch (error) {
       console.error('Failed to update currency preference', error)
-    } finally {
-      setIsUpdatingCurrency(false)
-      setOptimisticCurrency(null)
     }
   }
 
@@ -169,9 +152,9 @@ export const GeneralTab: React.FC<GeneralTabProps> = () => {
           {t('settings.currency')}
         </span>
         <Select
-          value={displayedCurrency}
+          value={selectedCurrency}
           onValueChange={handleCurrencyChange}
-          disabled={isPending || isUpdatingCurrency}
+          disabled={isPending || isChangingCurrency}
         >
           <SelectTrigger
             className="notranslate dark:bg-muted dark:hover:bg-muted/80 bg-muted hover:bg-muted/80 w-auto min-w-[120px] cursor-pointer rounded-xl border-none px-4 py-2 font-medium transition-colors"
@@ -235,6 +218,21 @@ export const GeneralTab: React.FC<GeneralTabProps> = () => {
           <div className="bg-muted/20 h-[104px] w-full animate-pulse rounded-2xl" />
         )}
       </div>
+
+      {showGuestSignIn && onGuestSignIn && (
+        <div className="border-border mt-2 rounded-2xl border p-4">
+          {guestSignInMessage && (
+            <p className="text-muted-foreground mb-3 text-sm leading-5">{guestSignInMessage}</p>
+          )}
+          <button
+            type="button"
+            onClick={onGuestSignIn}
+            className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-9 items-center justify-center rounded-md px-4 text-sm font-medium transition-colors"
+          >
+            {t('auth.signIn')}
+          </button>
+        </div>
+      )}
     </div>
   )
 }
