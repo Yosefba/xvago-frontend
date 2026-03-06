@@ -1,7 +1,8 @@
 'use client'
 
-import { memo } from 'react'
+import { memo, useCallback, useEffect, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
+import useEmblaCarousel from 'embla-carousel-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Utensils } from 'lucide-react'
@@ -10,6 +11,8 @@ import HotelImageGallery from './HotelImageGallery'
 import { useFavorites } from '@/contexts/FavoritesContext'
 import { NotoEmoji } from '../ui/NotoEmoji'
 import { formatCurrency } from '@/lib/currency/display'
+import { cn } from '@/lib/utils'
+import { getDirection } from '@/i18n/shared'
 
 interface HotelCardProps {
   hotel: HotelDto
@@ -20,15 +23,50 @@ export const HotelCard = memo(
   function HotelCard({ hotel, onClick }: HotelCardProps) {
     const t = useTranslations('hotel.rooms')
     const locale = useLocale()
+    const isRTL = getDirection(locale) === 'rtl'
     const { isFavorite, toggleFavorite } = useFavorites()
+    const [amenitiesEmblaRef, amenitiesEmblaApi] = useEmblaCarousel({
+      loop: false,
+      align: 'start',
+      dragFree: true,
+      containScroll: 'trimSnaps',
+      direction: isRTL ? 'rtl' : 'ltr',
+    })
+    const [canScrollAmenitiesPrev, setCanScrollAmenitiesPrev] = useState(false)
+    const [canScrollAmenitiesNext, setCanScrollAmenitiesNext] = useState(false)
+
     const formattedPrice = formatCurrency(hotel.showPrice, hotel.showCurrency, locale, {
       minimumFractionDigits: 0,
       maximumFractionDigits: 2,
     })
+    const displayedFeatures = hotel.features.slice(0, 5)
+    const showLeftShadow = isRTL ? canScrollAmenitiesNext : canScrollAmenitiesPrev
+    const showRightShadow = isRTL ? canScrollAmenitiesPrev : canScrollAmenitiesNext
 
     const handleToggleFavorite = async () => {
       await toggleFavorite(hotel.hid)
     }
+
+    const updateAmenitiesShadows = useCallback(() => {
+      if (!amenitiesEmblaApi) return
+      setCanScrollAmenitiesPrev(amenitiesEmblaApi.canScrollPrev())
+      setCanScrollAmenitiesNext(amenitiesEmblaApi.canScrollNext())
+    }, [amenitiesEmblaApi])
+
+    useEffect(() => {
+      if (!amenitiesEmblaApi) return
+
+      requestAnimationFrame(() => {
+        updateAmenitiesShadows()
+      })
+      amenitiesEmblaApi.on('select', updateAmenitiesShadows)
+      amenitiesEmblaApi.on('reInit', updateAmenitiesShadows)
+
+      return () => {
+        amenitiesEmblaApi.off('select', updateAmenitiesShadows)
+        amenitiesEmblaApi.off('reInit', updateAmenitiesShadows)
+      }
+    }, [amenitiesEmblaApi, updateAmenitiesShadows])
 
     return (
       <Card className="bg-card border-border/70 relative mx-1 mb-2 flex h-auto flex-col gap-0 overflow-hidden rounded-3xl border py-0 shadow-xs transition-shadow duration-200 ease-out hover:shadow-sm md:h-80 md:flex-row">
@@ -42,7 +80,7 @@ export const HotelCard = memo(
         <div className="flex min-w-0 flex-1 flex-col">
           <CardContent className="flex-1 p-4 pb-0">
             {/* Header section with stars, name, and address */}
-            <div className="mb-3 flex flex-col items-start justify-between gap-2 sm:flex-row sm:gap-0">
+            <div className="mb-1 flex flex-col items-start justify-between sm:mb-3 sm:flex-row">
               <div className="min-w-0 flex-1">
                 {/* Star rating */}
                 <div className="mb-1 flex items-center gap-0.5">
@@ -93,8 +131,38 @@ export const HotelCard = memo(
             </div>
 
             {/* Amenities/Features */}
-            <div className="mb-3 flex flex-wrap gap-1">
-              {hotel.features.slice(0, 5).map((feature, index) => (
+            <div className="relative mb-3 md:hidden">
+              <div ref={amenitiesEmblaRef} className="touch-pan-y overflow-hidden">
+                <div className="flex gap-1 pe-1">
+                  {displayedFeatures.map((feature, index) => (
+                    <div
+                      key={index}
+                      className="bg-muted text-muted-foreground hover:bg-muted/80 flex shrink-0 items-center rounded-full px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors"
+                    >
+                      {feature}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div
+                aria-hidden
+                className={cn(
+                  'from-card pointer-events-none absolute top-0 bottom-0 left-0 w-7 bg-gradient-to-r to-transparent transition-opacity duration-150',
+                  showLeftShadow ? 'opacity-100' : 'opacity-0'
+                )}
+              />
+              <div
+                aria-hidden
+                className={cn(
+                  'from-card pointer-events-none absolute top-0 right-0 bottom-0 w-7 bg-gradient-to-l to-transparent transition-opacity duration-150',
+                  showRightShadow ? 'opacity-100' : 'opacity-0'
+                )}
+              />
+            </div>
+
+            <div className="mb-3 hidden flex-wrap gap-1 md:flex">
+              {displayedFeatures.map((feature, index) => (
                 <div
                   key={index}
                   className="bg-muted text-muted-foreground hover:bg-muted/80 flex items-center rounded-full px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors"
@@ -131,7 +199,7 @@ export const HotelCard = memo(
             {/* Pricing and CTA */}
             <div className="bg-muted/20 flex w-full flex-row items-center justify-between gap-3 p-4 sm:flex-col sm:items-end sm:gap-2 lg:w-52">
               <div className="text-left sm:text-right">
-                <h4 className="text-foreground mb-0.5 text-lg font-semibold tracking-tight md:text-xl tabular-nums">
+                <h4 className="text-foreground mb-0.5 text-lg font-semibold tracking-tight tabular-nums md:text-xl">
                   {formattedPrice}
                 </h4>
                 <p className="text-muted-foreground text-xs font-medium">
