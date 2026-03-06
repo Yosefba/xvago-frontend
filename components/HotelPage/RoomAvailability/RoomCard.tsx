@@ -14,7 +14,7 @@ import { RoomAmenitiesStrip } from './RoomAmenitiesStrip'
 import { RoomRateCard } from './RoomRateCard'
 import { RoomGallery } from './RoomGallery'
 import type { SupportedCurrency } from '@/lib/currency/constants'
-import { formatCurrencyParts } from '@/lib/currency/display'
+import { formatCurrency } from '@/lib/currency/display'
 
 interface RoomCardProps {
   roomName: string
@@ -50,11 +50,6 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
     const locale = useLocale()
 
     const primaryImage = images?.[0]
-    const currencyToken = React.useMemo(
-      () => formatCurrencyParts(0, currencyCode, locale)?.currencyToken ?? currencyCode,
-      [currencyCode, locale]
-    )
-
     const cheapestRate = React.useMemo(() => {
       if (rates.length === 0) return null
       let best = rates[0]
@@ -72,7 +67,7 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
 
     const formattedCheapestRate = React.useMemo(() => {
       if (!cheapestRate) return null
-      return formatCurrencyParts(cheapestRate.net, currencyCode, locale, {
+      return formatCurrency(cheapestRate.net, currencyCode, locale, {
         minimumFractionDigits: 0,
         maximumFractionDigits: 2,
       })
@@ -164,9 +159,8 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
                     <div className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
                       {t('fromLabel', { defaultValue: 'From' })}
                     </div>
-                    <div className="text-primary flex items-baseline gap-1 text-2xl font-bold">
-                      <span aria-hidden="true">{currencyToken}</span>
-                      <span>{formattedCheapestRate?.numberPart ?? (cheapestRate ? cheapestRate.net : '-')}</span>
+                    <div className="text-foreground flex items-baseline gap-1 text-xl font-bold tracking-tight tabular-nums md:text-2xl">
+                      <span>{formattedCheapestRate ?? '-'}</span>
                     </div>
                   </div>
 

@@ -142,7 +142,9 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
                 </div>
               </div>
               <div className="shrink-0 text-right">
-                <div className="text-foreground text-lg font-bold">{formattedTotal}</div>
+                <div className="text-foreground text-base font-bold leading-none tracking-tight tabular-nums md:text-lg">
+                  {formattedTotal}
+                </div>
               </div>
             </div>
           )}
@@ -204,7 +206,9 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
             {isMobile && (
               <div className="border-border/40 flex items-center justify-between border-b pb-2 sm:border-none sm:pb-0">
                 <div className="text-muted-foreground text-sm">{t('total')}</div>
-                <div className="text-foreground text-lg font-bold">{formattedTotal}</div>
+                <div className="text-foreground text-base font-bold leading-none tracking-tight tabular-nums md:text-lg">
+                  {formattedTotal}
+                </div>
               </div>
             )}
 

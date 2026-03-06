@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils'
 import type { CancellationPolicyDto, TaxNotIncluded } from '@/types/RoomAvailabilityDto'
 import { getDirection } from '@/i18n/shared'
 import type { SupportedCurrency } from '@/lib/currency/constants'
-import { formatCurrency, formatCurrencyParts } from '@/lib/currency/display'
+import { formatCurrency } from '@/lib/currency/display'
 
 export interface RoomRateCardProps {
   bedding?: string
@@ -68,7 +68,7 @@ export function RoomRateCard({
   const isRTL = getDirection(locale) === 'rtl'
   const formattedPrice = React.useMemo(
     () =>
-      formatCurrencyParts(price, currencyCode, locale, {
+      formatCurrency(price, currencyCode, locale, {
         minimumFractionDigits: 0,
         maximumFractionDigits: 2,
       }),
@@ -207,11 +207,8 @@ export function RoomRateCard({
                 {t('totalPrice')}
               </span>
               <div className="flex items-baseline justify-end gap-1">
-                <span className="text-foreground text-base font-semibold">
-                  {formattedPrice?.currencyToken ?? currencyCode}
-                </span>
-                <span className="text-foreground text-3xl font-bold tracking-tight">
-                  {formattedPrice?.numberPart ?? price}
+                <span className="text-foreground text-xl font-bold tracking-tight tabular-nums md:text-2xl">
+                  {formattedPrice ?? price}
                 </span>
               </div>
             </div>
@@ -238,11 +235,10 @@ export function RoomRateCard({
                     {groupedTaxes.map((tax, idx) => (
                       <div key={idx} className="flex justify-between gap-4 text-xs">
                         <span>Tax</span>
-                        <span className="font-mono">
+                        <span className="font-mono tabular-nums">
                           {formatCurrency(tax.amount, tax.currency, locale, {
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2,
-                            currencyDisplay: 'code',
                           })}
                         </span>
                       </div>

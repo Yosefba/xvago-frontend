@@ -56,7 +56,7 @@ export function CancellationButton({ booking, onSuccess }: CancellationButtonPro
         size="default"
         onClick={() => setShowModal(true)}
         className={cn(
-          'h-10 gap-2 px-4 text-sm leading-none font-semibold',
+          'h-10 gap-2 px-4 text-sm leading-none font-semibold tracking-tight tabular-nums',
           'shadow-none transition-colors duration-200 hover:shadow-sm',
           'focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
           'text-primary-foreground rounded-xl',

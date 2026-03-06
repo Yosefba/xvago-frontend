@@ -24,7 +24,6 @@ export const HotelCard = memo(
     const formattedPrice = formatCurrency(hotel.showPrice, hotel.showCurrency, locale, {
       minimumFractionDigits: 0,
       maximumFractionDigits: 2,
-      currencyDisplay: 'code',
     })
 
     const handleToggleFavorite = async () => {
@@ -132,7 +131,7 @@ export const HotelCard = memo(
             {/* Pricing and CTA */}
             <div className="bg-muted/20 flex w-full flex-row items-center justify-between gap-3 p-4 sm:flex-col sm:items-end sm:gap-2 lg:w-52">
               <div className="text-left sm:text-right">
-                <h4 className="text-foreground mb-0.5 text-xl font-semibold tracking-tight">
+                <h4 className="text-foreground mb-0.5 text-lg font-semibold tracking-tight md:text-xl tabular-nums">
                   {formattedPrice}
                 </h4>
                 <p className="text-muted-foreground text-xs font-medium">

@@ -136,13 +136,11 @@ export function CancellationModal({ booking, onClose, onSuccess }: CancellationM
 
           {/* Cancellation Cost Info */}
           {isFree ? (
-            <Alert className="border-green-500/20 bg-green-500/10 dark:border-green-500/30 dark:bg-green-500/15">
-              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-green-600 dark:text-green-400" />
+            <Alert className="border-border bg-muted/30">
+              <CheckCircle2 className="text-foreground mt-0.5 h-5 w-5 shrink-0" />
               <div className="flex flex-col gap-1">
-                <AlertTitle className="font-semibold text-green-800 dark:text-green-200">
-                  {t('free.title')}
-                </AlertTitle>
-                <AlertDescription className="text-sm text-green-700/90 dark:text-green-300/90">
+                <AlertTitle className="text-foreground font-semibold">{t('free.title')}</AlertTitle>
+                <AlertDescription className="text-muted-foreground text-sm">
                   {t('free.refund')}
                   {booking.cancellation.daysUntilDeadline && (
                     <span className="mt-1.5 block font-medium">
@@ -155,15 +153,15 @@ export function CancellationModal({ booking, onClose, onSuccess }: CancellationM
               </div>
             </Alert>
           ) : (
-            <Alert className="border-destructive/20 bg-destructive/10 dark:border-destructive/30 dark:bg-destructive/15">
-              <AlertTriangle className="text-destructive mt-0.5 h-5 w-5 shrink-0" />
+            <Alert className="border-border bg-muted/30">
+              <AlertTriangle className="text-foreground mt-0.5 h-5 w-5 shrink-0" />
               <div className="flex flex-col gap-1">
-                <AlertTitle className="text-destructive font-semibold">{t('fee.title')}</AlertTitle>
-                <AlertDescription className="text-destructive/90 space-y-1 text-sm">
-                  <div className="font-semibold">
+                <AlertTitle className="text-foreground font-semibold">{t('fee.title')}</AlertTitle>
+                <AlertDescription className="text-muted-foreground space-y-1 text-sm">
+                  <div className="font-semibold tracking-tight tabular-nums">
                     {t('fee.cost', { amountWithCurrency: costWithCurrency })}
                   </div>
-                  <div>
+                  <div className="tracking-tight tabular-nums">
                     {t('fee.refund', { amountWithCurrency: refundWithCurrency })}
                   </div>
                 </AlertDescription>
@@ -230,21 +228,21 @@ export function CancellationModal({ booking, onClose, onSuccess }: CancellationM
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ delay: 0.1, type: 'spring', stiffness: 200 }}
-              className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-green-500/10"
+              className="bg-muted/30 mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full"
             >
-              <CheckCircle2 className="h-10 w-10 text-green-600 dark:text-green-400" />
+              <CheckCircle2 className="text-foreground h-10 w-10" />
             </motion.div>
             <div className="text-foreground mb-2 text-xl font-semibold">{t('success.title')}</div>
             <p className="text-muted-foreground mb-4 text-sm">
               {(state as { response: CancelBookingResponse }).response.message}
             </p>
 
-            <div className="border-primary/10 bg-primary/5 text-foreground rounded-2xl border p-4 text-left shadow-sm">
+            <div className="border-border bg-muted/30 text-foreground rounded-2xl border p-4 text-left shadow-sm">
               <div className="mb-2 flex items-center justify-between">
                 <span className="text-muted-foreground text-sm">
                   {t('success.refundAmountLabel')}
                 </span>
-                <span className="text-lg font-semibold">
+                <span className="text-base font-semibold tracking-tight tabular-nums md:text-lg">
                   {formatCurrency(
                     (state as { response: CancelBookingResponse }).response.refund.amount,
                     (state as { response: CancelBookingResponse }).response.refund.currency,

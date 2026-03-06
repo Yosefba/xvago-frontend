@@ -197,19 +197,19 @@ export const TripOverview: React.FC<TripOverviewProps> = ({
                     )}
                   </div>
 
-                  <div className="bg-primary/5 space-y-2 rounded-lg p-3">
+                  <div className="bg-muted/30 space-y-2 rounded-lg p-3">
                     <div className="flex items-baseline justify-between">
                       <span className="text-foreground text-sm font-semibold">{t('total')}</span>
                       <div className="text-right">
-                        <span className="text-primary text-xl font-bold tracking-tight">
+                        <span className="text-foreground text-lg font-bold tracking-tight tabular-nums md:text-xl">
                           {formattedTotal}
                         </span>
                       </div>
                     </div>
 
                     {prebookData.rate.taxesNotIncluded?.length > 0 && (
-                      <div className="border-primary/10 space-y-1 border-t pt-2">
-                        <div className="flex items-center gap-1.5 text-[10px] font-medium tracking-wide text-amber-600 uppercase dark:text-amber-500">
+                      <div className="border-border/60 space-y-1 border-t pt-2">
+                        <div className="text-muted-foreground flex items-center gap-1.5 text-[10px] font-medium tracking-wide uppercase">
                           <CreditCard className="h-3 w-3" />
                           {t('payAtProperty')}
                         </div>
@@ -219,11 +219,10 @@ export const TripOverview: React.FC<TripOverviewProps> = ({
                             className="text-muted-foreground flex justify-between pl-4.5 text-xs"
                           >
                             <span>{tax.name}</span>
-                            <span>
+                            <span className="font-mono tabular-nums">
                               {formatCurrency(tax.amount, tax.currency, locale, {
                                 minimumFractionDigits: 0,
                                 maximumFractionDigits: 2,
-                                currencyDisplay: 'code',
                               })}
                             </span>
                           </div>

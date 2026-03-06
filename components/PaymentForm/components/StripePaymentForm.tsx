@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Loader2 } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
-import { formatCurrencyAmount } from '@/lib/currency/display'
+import { formatCurrency } from '@/lib/currency/display'
 
 interface StripePaymentFormProps {
   customerDetails: CustomerDetails
@@ -43,7 +43,7 @@ export const StripePaymentForm: React.FC<StripePaymentFormProps> = ({
   const hasValidAmount = typeof parsedAmount === 'number' && Number.isFinite(parsedAmount)
   const formattedTotal =
     hasValidAmount && prebookData?.rate.currency
-      ? formatCurrencyAmount(parsedAmount, prebookData.rate.currency, locale)
+      ? formatCurrency(parsedAmount, prebookData.rate.currency, locale)
       : null
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -120,7 +120,12 @@ export const StripePaymentForm: React.FC<StripePaymentFormProps> = ({
         </Alert>
       )}
 
-      <Button type="submit" size="lg" className="w-full" disabled={!stripe || isProcessing}>
+      <Button
+        type="submit"
+        size="lg"
+        className="w-full tracking-tight tabular-nums"
+        disabled={!stripe || isProcessing}
+      >
         {isProcessing ? (
           <>
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />

@@ -7,7 +7,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { cn } from '@/lib/utils'
 import { NotoEmoji } from '../ui/NotoEmoji'
 import { DEFAULT_CURRENCY } from '@/lib/currency/constants'
-import { formatCurrencyParts } from '@/lib/currency/display'
+import { formatCurrency } from '@/lib/currency/display'
 
 interface HotelCardProps {
   name: string
@@ -50,7 +50,7 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
   const locale = useLocale()
   const formattedPrice =
     priceFrom !== null
-      ? formatCurrencyParts(priceFrom, currency, locale, {
+      ? formatCurrency(priceFrom, currency, locale, {
           minimumFractionDigits: 0,
           maximumFractionDigits: 2,
         })
@@ -129,14 +129,11 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
         {priceFrom && !isPriceLoading && (
           <div className="flex flex-col items-start md:items-end">
             <span className="text-muted-foreground text-xs font-medium tracking-wide capitalize">
-              {t('from')}
+                {t('from')}
             </span>
             <div className="-mt-1 flex items-baseline gap-1">
-              <span className="text-foreground text-3xl font-bold">
-                {formattedPrice?.currencyToken ?? currency}
-              </span>
-              <span className="text-foreground text-3xl font-bold">
-                {formattedPrice?.numberPart ?? priceFrom}
+              <span className="text-foreground text-3xl font-bold tracking-tight tabular-nums">
+                {formattedPrice ?? `${currency} ${priceFrom}`}
               </span>
             </div>
             <span className="text-muted-foreground text-xs font-medium">
