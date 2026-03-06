@@ -8,7 +8,7 @@ import { CancellationModal } from './CancellationModal'
 import { cn } from '@/lib/utils'
 
 import { useLocale, useTranslations } from 'next-intl'
-import { formatCurrencyAmount } from '@/lib/currency/display'
+import { formatCurrency } from '@/lib/currency/display'
 
 interface CancellationButtonProps {
   booking: Booking
@@ -35,14 +35,11 @@ export function CancellationButton({ booking, onSuccess }: CancellationButtonPro
   }
 
   const buttonState = getButtonState()
-  const amountWithCurrency =
-    formatCurrencyAmount(cost, booking.currency, locale, {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2,
-    }) ?? `${cost} ${booking.currency}`
-  const buttonLabel = isFree 
-    ? t('freeLabel') 
-    : t('paidLabel', { amountWithCurrency })
+  const amountWithCurrency = formatCurrency(cost, booking.currency, locale, {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  })
+  const buttonLabel = isFree ? t('freeLabel') : t('paidLabel', { amountWithCurrency })
 
   const tone = {
     success:

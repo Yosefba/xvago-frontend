@@ -6,23 +6,13 @@ type AmountInput = number | string | null | undefined
 export interface FormatCurrencyOptions {
   minimumFractionDigits?: number
   maximumFractionDigits?: number
+  currencyDisplay?: 'symbol' | 'code'
 }
 
 export interface CurrencyParts {
   currencyToken: string
   numberPart: string
   full: string
-}
-
-const AMBIGUOUS_CURRENCY_TOKENS: Record<string, string> = {
-  USD: 'US$',
-  CAD: 'CA$',
-  AUD: 'A$',
-}
-
-export function isAmbiguousCurrencySymbol(currency: CurrencyInput): boolean {
-  if (!currency) return false
-  return Object.hasOwn(AMBIGUOUS_CURRENCY_TOKENS, currency.toUpperCase())
 }
 
 export function formatCurrencyParts(
@@ -56,6 +46,7 @@ export function formatCurrencyParts(
   const formatterOptions: Intl.NumberFormatOptions = {
     style: 'currency',
     currency: normalizedCurrency,
+    currencyDisplay: options?.currencyDisplay ?? 'symbol',
     ...(typeof options?.minimumFractionDigits === 'number'
       ? { minimumFractionDigits: options.minimumFractionDigits }
       : {}),
@@ -67,11 +58,8 @@ export function formatCurrencyParts(
   try {
     const formatter = new Intl.NumberFormat(locale, formatterOptions)
     const parts = formatter.formatToParts(parsedAmount)
-    const ambiguousToken = AMBIGUOUS_CURRENCY_TOKENS[normalizedCurrency]
     const rawCurrencyToken = parts.find(part => part.type === 'currency')?.value
-    const currencyToken =
-      ambiguousToken ??
-      resolvePreferredCurrencyToken(rawCurrencyToken, normalizedCurrency, locale, options)
+    const currencyToken = rawCurrencyToken || normalizedCurrency
 
     if (!currencyToken) {
       const numberPart = numberFormatter.format(parsedAmount)
@@ -97,6 +85,10 @@ export function formatCurrencyParts(
   }
 }
 
+/**
+ * Low-level formatter that may return null.
+ * Prefer `formatCurrency` in UI code when a guaranteed string is required.
+ */
 export function formatCurrencyAmount(
   amount: AmountInput,
   currency: CurrencyInput,
@@ -105,6 +97,25 @@ export function formatCurrencyAmount(
 ): string | null {
   const parts = formatCurrencyParts(amount, currency, locale, options)
   return parts?.full ?? null
+}
+
+/**
+ * UI-safe currency formatter that always returns a string.
+ * Falls back to ISO + localized number when Intl currency formatting is unavailable.
+ */
+export function formatCurrency(
+  amount: AmountInput,
+  currency: CurrencyInput,
+  locale: string,
+  options?: FormatCurrencyOptions
+): string {
+  const formatted = formatCurrencyAmount(amount, currency, locale, options)
+  if (formatted) return formatted
+
+  const fallbackCurrency = normalizeCurrencyForFallback(currency)
+  const fallbackAmount = toFiniteNumber(amount) ?? 0
+  const numberPart = formatFallbackNumber(fallbackAmount, locale, options)
+  return `${fallbackCurrency} ${numberPart}`
 }
 
 function toFiniteNumber(value: AmountInput): number | null {
@@ -120,38 +131,18 @@ function toFiniteNumber(value: AmountInput): number | null {
   return null
 }
 
-function resolvePreferredCurrencyToken(
-  token: string | undefined,
-  currency: string,
+function normalizeCurrencyForFallback(currency: CurrencyInput): string {
+  const normalized = currency?.trim().toUpperCase()
+  return normalized && normalized.length > 0 ? normalized : 'XXX'
+}
+
+function formatFallbackNumber(
+  amount: number,
   locale: string,
   options?: FormatCurrencyOptions
 ): string {
-  if (!token) return currency
-  if (!looksLikeIsoCode(token)) return token
-
-  try {
-    const narrowFormatter = new Intl.NumberFormat(locale, {
-      style: 'currency',
-      currency,
-      currencyDisplay: 'narrowSymbol',
-      ...(typeof options?.minimumFractionDigits === 'number'
-        ? { minimumFractionDigits: options.minimumFractionDigits }
-        : {}),
-      ...(typeof options?.maximumFractionDigits === 'number'
-        ? { maximumFractionDigits: options.maximumFractionDigits }
-        : {}),
-    })
-    const narrowToken = narrowFormatter.formatToParts(0).find(part => part.type === 'currency')?.value
-    if (narrowToken && !looksLikeIsoCode(narrowToken)) {
-      return narrowToken
-    }
-  } catch {
-    // Ignore and fall back to the original token.
-  }
-
-  return token
-}
-
-function looksLikeIsoCode(token: string): boolean {
-  return /^[A-Z]{3}$/.test(token)
+  return new Intl.NumberFormat(locale, {
+    minimumFractionDigits: options?.minimumFractionDigits ?? 0,
+    maximumFractionDigits: options?.maximumFractionDigits ?? 2,
+  }).format(amount)
 }

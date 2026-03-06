@@ -1,7 +1,7 @@
 'use client'
 
 import { memo } from 'react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Utensils } from 'lucide-react'
@@ -9,6 +9,7 @@ import { HotelDto } from '@/lib/api/hotels'
 import HotelImageGallery from './HotelImageGallery'
 import { useFavorites } from '@/contexts/FavoritesContext'
 import { NotoEmoji } from '../ui/NotoEmoji'
+import { formatCurrency } from '@/lib/currency/display'
 
 interface HotelCardProps {
   hotel: HotelDto
@@ -18,7 +19,13 @@ interface HotelCardProps {
 export const HotelCard = memo(
   function HotelCard({ hotel, onClick }: HotelCardProps) {
     const t = useTranslations('hotel.rooms')
+    const locale = useLocale()
     const { isFavorite, toggleFavorite } = useFavorites()
+    const formattedPrice = formatCurrency(hotel.showPrice, hotel.showCurrency, locale, {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+      currencyDisplay: 'code',
+    })
 
     const handleToggleFavorite = async () => {
       await toggleFavorite(hotel.hid)
@@ -126,8 +133,7 @@ export const HotelCard = memo(
             <div className="bg-muted/20 flex w-full flex-row items-center justify-between gap-3 p-4 sm:flex-col sm:items-end sm:gap-2 lg:w-52">
               <div className="text-left sm:text-right">
                 <h4 className="text-foreground mb-0.5 text-xl font-semibold tracking-tight">
-                  {/* TODO(currency): switch to numeric amount + ISO code API contract to format via shared client helper. */}
-                  {hotel.showCurrency} {hotel.showPrice}
+                  {formattedPrice}
                 </h4>
                 <p className="text-muted-foreground text-xs font-medium">
                   {/* Price details placeholder */}

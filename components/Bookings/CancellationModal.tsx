@@ -24,7 +24,7 @@ import { VisuallyHidden } from '@/components/ui/visually-hidden'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { Booking, cancelBooking, CancelBookingResponse } from '../../lib/api/bookings'
 import { formatDate } from '../../utils/dateHelpers'
-import { formatCurrencyAmount } from '@/lib/currency/display'
+import { formatCurrency } from '@/lib/currency/display'
 
 interface CancellationModalProps {
   booking: Booking
@@ -45,16 +45,14 @@ export function CancellationModal({ booking, onClose, onSuccess }: CancellationM
   const isFree = booking.cancellation.isCancellable
   const cost = booking.cancellation.currentCancellationCost
   const refundAmount = (parseFloat(booking.totalAmount || '0') - parseFloat(cost || '0')).toFixed(2)
-  const costWithCurrency =
-    formatCurrencyAmount(cost, booking.currency, locale, {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2,
-    }) ?? `${cost} ${booking.currency}`
-  const refundWithCurrency =
-    formatCurrencyAmount(refundAmount, booking.currency, locale, {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2,
-    }) ?? `${refundAmount} ${booking.currency}`
+  const costWithCurrency = formatCurrency(cost, booking.currency, locale, {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  })
+  const refundWithCurrency = formatCurrency(refundAmount, booking.currency, locale, {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  })
 
   const [state, setState] = useState<CancellationState>({ status: 'confirming' })
 
@@ -194,11 +192,15 @@ export function CancellationModal({ booking, onClose, onSuccess }: CancellationM
                       {policy.amountCharge === '0.00'
                         ? t('policy.free')
                         : t('policy.amount', {
-                            amountWithCurrency:
-                              formatCurrencyAmount(policy.amountShow, booking.currency, locale, {
+                            amountWithCurrency: formatCurrency(
+                              policy.amountShow,
+                              booking.currency,
+                              locale,
+                              {
                                 minimumFractionDigits: 0,
                                 maximumFractionDigits: 2,
-                              }) ?? `${policy.amountShow} ${booking.currency}`,
+                              }
+                            ),
                           })}
                     </span>
                   </div>
@@ -243,7 +245,7 @@ export function CancellationModal({ booking, onClose, onSuccess }: CancellationM
                   {t('success.refundAmountLabel')}
                 </span>
                 <span className="text-lg font-semibold">
-                  {formatCurrencyAmount(
+                  {formatCurrency(
                     (state as { response: CancelBookingResponse }).response.refund.amount,
                     (state as { response: CancelBookingResponse }).response.refund.currency,
                     locale,
@@ -251,8 +253,7 @@ export function CancellationModal({ booking, onClose, onSuccess }: CancellationM
                       minimumFractionDigits: 0,
                       maximumFractionDigits: 2,
                     }
-                  ) ??
-                    `${(state as { response: CancelBookingResponse }).response.refund.amount} ${(state as { response: CancelBookingResponse }).response.refund.currency}`}
+                  )}
                 </span>
               </div>
               <div className="border-border border-t pt-2">

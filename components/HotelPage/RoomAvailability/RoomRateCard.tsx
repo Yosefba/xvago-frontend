@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils'
 import type { CancellationPolicyDto, TaxNotIncluded } from '@/types/RoomAvailabilityDto'
 import { getDirection } from '@/i18n/shared'
 import type { SupportedCurrency } from '@/lib/currency/constants'
-import { formatCurrencyAmount, formatCurrencyParts } from '@/lib/currency/display'
+import { formatCurrency, formatCurrencyParts } from '@/lib/currency/display'
 
 export interface RoomRateCardProps {
   bedding?: string
@@ -239,10 +239,11 @@ export function RoomRateCard({
                       <div key={idx} className="flex justify-between gap-4 text-xs">
                         <span>Tax</span>
                         <span className="font-mono">
-                          {formatCurrencyAmount(tax.amount, tax.currency, locale, {
+                          {formatCurrency(tax.amount, tax.currency, locale, {
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2,
-                          }) ?? `${tax.amount.toFixed(2)} ${tax.currency}`}
+                            currencyDisplay: 'code',
+                          })}
                         </span>
                       </div>
                     ))}

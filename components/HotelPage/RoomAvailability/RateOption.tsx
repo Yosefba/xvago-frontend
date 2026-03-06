@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import { DEFAULT_CURRENCY } from '@/lib/currency/constants'
-import { formatCurrencyAmount, formatCurrencyParts } from '@/lib/currency/display'
+import { formatCurrency, formatCurrencyParts } from '@/lib/currency/display'
 
 import { CancellationPolicyDto, TaxNotIncluded } from '@/types/RoomAvailabilityDto'
 
@@ -233,10 +233,11 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
                       {groupedTaxes
                         .map(
                           tax =>
-                            formatCurrencyAmount(tax.amount, tax.currency, locale, {
+                            formatCurrency(tax.amount, tax.currency, locale, {
                               minimumFractionDigits: 2,
                               maximumFractionDigits: 2,
-                            }) ?? `${tax.amount.toFixed(2)} ${tax.currency}`
+                              currencyDisplay: 'code',
+                            })
                         )
                         .join(', ')}
                     </span>
@@ -246,10 +247,11 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
                       <p className="font-semibold">Taxes not included:</p>
                       {groupedTaxes.map((tax, idx) => (
                         <p key={idx}>
-                          {formatCurrencyAmount(tax.amount, tax.currency, locale, {
+                          {formatCurrency(tax.amount, tax.currency, locale, {
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2,
-                          }) ?? `${tax.amount.toFixed(2)} ${tax.currency}`}
+                            currencyDisplay: 'code',
+                          })}
                         </p>
                       ))}
                     </div>

@@ -8,7 +8,7 @@ import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PrebookResponse, PrebookInfoResponse } from '@/lib/api/bookings'
 import { useTranslations, useLocale } from 'next-intl'
-import { formatCurrencyAmount } from '@/lib/currency/display'
+import { formatCurrency } from '@/lib/currency/display'
 
 interface TripOverviewProps {
   hotelInfo: PrebookInfoResponse | null
@@ -23,13 +23,12 @@ export const TripOverview: React.FC<TripOverviewProps> = ({
 }) => {
   const t = useTranslations('payment.tripOverview')
   const locale = useLocale()
-  const formattedTotal =
-    prebookData?.rate.currency && prebookData?.rate.amount
-      ? formatCurrencyAmount(prebookData.rate.amount, prebookData.rate.currency, locale, {
-          minimumFractionDigits: 0,
-          maximumFractionDigits: 2,
-        })
-      : null
+  const formattedTotal = prebookData
+    ? formatCurrency(prebookData.rate.amount, prebookData.rate.currency, locale, {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
+      })
+    : null
 
   // Format dates
   const dates = useMemo(() => {
@@ -203,8 +202,7 @@ export const TripOverview: React.FC<TripOverviewProps> = ({
                       <span className="text-foreground text-sm font-semibold">{t('total')}</span>
                       <div className="text-right">
                         <span className="text-primary text-xl font-bold tracking-tight">
-                          {formattedTotal ??
-                            `${prebookData.rate.currency} ${prebookData.rate.amount}`}
+                          {formattedTotal}
                         </span>
                       </div>
                     </div>
@@ -222,10 +220,11 @@ export const TripOverview: React.FC<TripOverviewProps> = ({
                           >
                             <span>{tax.name}</span>
                             <span>
-                              {formatCurrencyAmount(tax.amount, tax.currency, locale, {
+                              {formatCurrency(tax.amount, tax.currency, locale, {
                                 minimumFractionDigits: 0,
                                 maximumFractionDigits: 2,
-                              }) ?? `${tax.currency} ${tax.amount}`}
+                                currencyDisplay: 'code',
+                              })}
                             </span>
                           </div>
                         ))}
