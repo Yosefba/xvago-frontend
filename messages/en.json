@@ -421,9 +421,10 @@
         "freeCancellation": "Free Cancellation",
         "freeUntil": "Free Cancellation until",
         "includesTaxes": "Includes taxes and fees",
+        "includesTaxesShort": "Incl. taxes & fees",
         "reserve": "Reserve",
         "sleepsDescription": "Accommodates standard occupancy",
-        "taxesNotIncludedShort": "Taxes not included",
+        "taxesNotIncludedShort": "Excl. taxes & fees",
         "totalPrice": "Total Price"
       }
     }

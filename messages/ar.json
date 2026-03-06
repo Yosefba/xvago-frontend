@@ -421,9 +421,10 @@
         "freeCancellation": "إلغاء مجاني",
         "freeUntil": "إلغاء مجاني حتى",
         "includesTaxes": "شامل الضرائب والرسوم",
+        "includesTaxesShort": "شامل الضرائب والرسوم",
         "reserve": "حجز",
         "sleepsDescription": "تتسع لما يصل إلى السعة القياسية",
-        "taxesNotIncludedShort": "الضرائب غير مشمولة",
+        "taxesNotIncludedShort": "غير شامل الضرائب والرسوم",
         "totalPrice": "السعر الإجمالي"
       }
     }

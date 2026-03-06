@@ -421,9 +421,10 @@
         "freeCancellation": "Cancelación gratuita",
         "freeUntil": "Cancelación gratuita hasta",
         "includesTaxes": "Incluye impuestos y cargos",
+        "includesTaxesShort": "Incl. impuestos y cargos",
         "reserve": "Reservar",
         "sleepsDescription": "Acomoda ocupación estándar",
-        "taxesNotIncludedShort": "Impuestos no incluidos",
+        "taxesNotIncludedShort": "Excl. impuestos y cargos",
         "totalPrice": "Precio total"
       }
     }

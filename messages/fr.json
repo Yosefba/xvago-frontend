@@ -420,9 +420,10 @@
         "freeCancellation": "Annulation gratuite",
         "freeUntil": "Annulation gratuite jusqu'au",
         "includesTaxes": "Taxes et frais inclus",
+        "includesTaxesShort": "Taxes et frais incl.",
         "reserve": "Réserver",
         "sleepsDescription": "Héberge l'occupation standard",
-        "taxesNotIncludedShort": "Taxes non incluses",
+        "taxesNotIncludedShort": "Taxes et frais excl.",
         "totalPrice": "Prix total"
       }
     }

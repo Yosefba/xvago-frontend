@@ -421,9 +421,10 @@
         "freeCancellation": "Bezplatné zrušení",
         "freeUntil": "Bezplatné zrušení do",
         "includesTaxes": "Včetně daní a poplatků",
+        "includesTaxesShort": "Vč. daní a poplatků",
         "reserve": "Rezervovat",
         "sleepsDescription": "Kapacita pro standardní počet osob",
-        "taxesNotIncludedShort": "Daně nejsou zahrnuty",
+        "taxesNotIncludedShort": "Bez daní a poplatků",
         "totalPrice": "Celková cena"
       }
     }

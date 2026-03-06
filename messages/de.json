@@ -419,9 +419,10 @@
           "freeCancellation": "Kostenlose Stornierung",
           "freeUntil": "Kostenlose Stornierung bis",
           "includesTaxes": "Inklusive Steuern und Gebühren",
+          "includesTaxesShort": "Inkl. Steuern & Gebühren",
           "reserve": "Reservieren",
           "sleepsDescription": "Geeignet für Standardbelegung",
-          "taxesNotIncludedShort": "Steuern nicht inbegriffen",
+          "taxesNotIncludedShort": "Exkl. Steuern & Gebühren",
           "totalPrice": "Gesamtpreis"
         }
       }

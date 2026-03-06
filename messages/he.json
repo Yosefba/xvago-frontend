@@ -421,9 +421,10 @@
         "freeCancellation": "ביטול חינם",
         "freeUntil": "ביטול חינם עד",
         "includesTaxes": "כולל מיסים ועמלות",
+        "includesTaxesShort": "כולל מיסים ועמלות",
         "reserve": "להזמין",
         "sleepsDescription": "מתאים לתפוסה הרגילה",
-        "taxesNotIncludedShort": "מיסים לא כלולים",
+        "taxesNotIncludedShort": "לא כולל מיסים ועמלות",
         "totalPrice": "מחיר כולל"
       }
     }

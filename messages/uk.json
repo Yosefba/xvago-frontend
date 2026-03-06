@@ -421,9 +421,10 @@
         "freeCancellation": "Безкоштовне скасування",
         "freeUntil": "Безкоштовне скасування до",
         "includesTaxes": "Включаючи податки та збори",
+        "includesTaxesShort": "Вкл. податки та збори",
         "reserve": "Забронювати",
         "sleepsDescription": "Розраховано на стандартну місткість",
-        "taxesNotIncludedShort": "Податки не включені",
+        "taxesNotIncludedShort": "Без податків та зборів",
         "totalPrice": "Загальна ціна"
       }
     }
