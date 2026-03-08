@@ -112,6 +112,7 @@ export function DesktopSidebarContent() {
               >
                 <SidebarMenuButton
                   onClick={toggleSidebar}
+                  aria-label={t('sidebar.collapseMenu')}
                   tooltip={t('sidebar.collapseMenu')}
                   className="size-10 justify-center gap-0 p-0"
                 >

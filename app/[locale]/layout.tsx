@@ -30,8 +30,6 @@ const cairo = Cairo({
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: 'cover' as const,
   // Tell browsers to resize layout viewport when keyboard appears (progressive enhancement)
   interactiveWidget: 'resizes-content',
