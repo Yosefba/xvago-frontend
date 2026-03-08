@@ -19,10 +19,12 @@ import { ChatRunProvider } from '@/contexts/ChatRunContext'
 import { loadUserSettingsDialog } from '@/components/Profile/userSettingsDialogLoader'
 import { useUserSettingsDialogStore } from '@/stores/userSettingsDialogStore'
 import type { CurrencySnapshot } from '@/lib/currency/model'
+import type { AuthBootstrap } from '@/lib/auth/bootstrap'
 
 interface SidebarStateClientProps {
   children: React.ReactNode
   currencySnapshot: CurrencySnapshot
+  authBootstrap?: AuthBootstrap
 }
 
 const UserSettingsDialog = dynamic(
@@ -58,14 +60,20 @@ function RouteScopedChatProviders({ children }: { children: React.ReactNode }) {
   )
 }
 
-function MainLayoutScope({ children }: { children: React.ReactNode }) {
+function MainLayoutScope({
+  children,
+  authBootstrap,
+}: {
+  children: React.ReactNode
+  authBootstrap?: AuthBootstrap
+}) {
   const segments = useSelectedLayoutSegments()
   const searchParams = useSearchParams()
   const isHome = segments.length === 0
   const hasAuthIntent = searchParams.get('auth') === '1'
 
   return (
-    <AuthProviders deferAuth={isHome && !hasAuthIntent}>
+    <AuthProviders authBootstrap={authBootstrap} deferAuth={isHome && !hasAuthIntent}>
       <AuthIntentListener />
       <MainLayoutProviders>
         <RouteScopedChatProviders>{children}</RouteScopedChatProviders>
@@ -80,10 +88,14 @@ function MainLayoutScope({ children }: { children: React.ReactNode }) {
  * Uses SidebarProvider with built-in grid animations
  * Renders desktop sidebar and mobile drawer separately
  */
-export default function SidebarStateClient({ children, currencySnapshot }: SidebarStateClientProps) {
+export default function SidebarStateClient({
+  children,
+  currencySnapshot,
+  authBootstrap,
+}: SidebarStateClientProps) {
   return (
     <CoreProviders currencySnapshot={currencySnapshot}>
-      <MainLayoutScope>
+      <MainLayoutScope authBootstrap={authBootstrap}>
         <SidebarProvider>
           {/* Desktop Sidebar - hidden on mobile via shadcn internals */}
           <AppSidebar />

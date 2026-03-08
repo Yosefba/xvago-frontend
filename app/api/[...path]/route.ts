@@ -7,6 +7,7 @@ import {
   isSupportedCurrency,
   normalizeCurrencySource,
 } from '@/lib/currency/constants'
+import { AUTH_COOKIE_NAME } from '@/lib/auth/constants'
 import { readCountryCodeFromHeaders, resolveCurrencyContext } from '@/lib/currency/resolution'
 
 const HOP_BY_HOP_HEADERS = new Set([
@@ -59,7 +60,7 @@ function resolveCurrencyHeaders(request: NextRequest): { currency: string; sourc
   }
 
   const resolved = resolveCurrencyContext({
-    authToken: request.cookies.get('auth_token')?.value,
+    authToken: request.cookies.get(AUTH_COOKIE_NAME)?.value,
     currencyCookie: request.cookies.get(CURRENCY_COOKIE_NAME)?.value,
     countryCode: readCountryCodeFromHeaders(request.headers),
   })

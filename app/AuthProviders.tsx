@@ -1,7 +1,8 @@
- 'use client'
+'use client'
 
 import { SnackbarProvider } from 'notistack'
 import { AuthProvider } from '@/contexts/authContext'
+import type { AuthBootstrap } from '@/lib/auth/bootstrap'
 
 /**
  * Auth-scoped providers for routes that need user state + snackbars.
@@ -9,9 +10,11 @@ import { AuthProvider } from '@/contexts/authContext'
 export default function AuthProviders({
   children,
   deferAuth = false,
+  authBootstrap,
 }: {
   children: React.ReactNode
   deferAuth?: boolean
+  authBootstrap?: AuthBootstrap
 }) {
   return (
     <SnackbarProvider
@@ -22,7 +25,9 @@ export default function AuthProviders({
       }}
       autoHideDuration={4000}
     >
-      <AuthProvider defer={deferAuth}>{children}</AuthProvider>
+      <AuthProvider defer={deferAuth} authBootstrap={authBootstrap}>
+        {children}
+      </AuthProvider>
     </SnackbarProvider>
   )
 }

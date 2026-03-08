@@ -5,9 +5,12 @@ import type { User } from './types'
 
 /**
  * Resolve the authenticated user during server rendering.
- * Returns null when no authenticated session is available.
+ * Returns:
+ * - User when an authenticated session exists
+ * - null when no authenticated session exists (401)
+ * - undefined when the request failed for a non-auth reason (caller may retry on client)
  */
-export async function getServerCurrentUser(locale?: string): Promise<User | null> {
+export async function getServerCurrentUser(locale?: string): Promise<User | null | undefined> {
   try {
     const { data } = await http.get<User>('/auth/me', {
       headers: locale ? { 'Accept-Language': locale } : undefined,
@@ -20,6 +23,7 @@ export async function getServerCurrentUser(locale?: string): Promise<User | null
       return null
     }
 
-    return null
+    console.error('Failed to resolve current user on server', error)
+    return undefined
   }
 }
