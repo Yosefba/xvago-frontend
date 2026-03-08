@@ -108,8 +108,7 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale} dir={dir} suppressHydrationWarning>
-      <head>
-      </head>
+      <head></head>
       <body style={fontStyle}>
         <NextIntlClientProvider messages={messages} locale={locale}>
           {children}
