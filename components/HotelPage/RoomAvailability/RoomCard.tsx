@@ -100,7 +100,7 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
         transition={{ duration: 0.5, delay: index * 0.08, ease: [0.22, 0.61, 0.36, 1] }}
       >
         <motion.div layoutId={cardLayoutId}>
-          <Card className="border-border overflow-hidden rounded-4xl p-0 shadow-none md:h-75">
+          <Card className="overflow-hidden rounded-none border-none p-0 shadow-none md:h-75">
             <div className="grid h-full grid-cols-1 gap-0 md:grid-cols-[20rem_1fr]">
               <motion.div
                 layoutId={imageLayoutId}

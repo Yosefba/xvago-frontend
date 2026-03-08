@@ -64,25 +64,27 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({
     <div className="w-full">
       <RoomHeader />
       <LayoutGroup>
-        <div className="flex flex-col gap-4 md:gap-6">
-          {roomsData.roomsAvailable.map((room, roomIndex) => (
-            <RoomCard
-              // Room names are not guaranteed unique; use index for stability.
-              key={roomIndex}
-              roomName={room.roomName}
-              bathroom={room.bathroom}
-              images={room.images}
-              rates={room.rates}
-              showRoomAmenities={room.showRoomAmenities}
-              onBook={onBook}
-              index={roomIndex}
-              isActive={activeRoomIndex === roomIndex}
-              onOpen={() => setActiveRoomIndex(roomIndex)}
-              onClose={() => setActiveRoomIndex(null)}
-              ariaLabelOpen={t('card.openAria', { defaultValue: 'View room details and rates' })}
-              currencyCode={currencyCode}
-            />
-          ))}
+        <div className="mx-auto w-full md:max-w-[1100px]">
+          <div className="border-border/80 divide-border/60 overflow-hidden rounded-4xl border divide-y">
+            {roomsData.roomsAvailable.map((room, roomIndex) => (
+              <RoomCard
+                // Room names are not guaranteed unique; use index for stability.
+                key={roomIndex}
+                roomName={room.roomName}
+                bathroom={room.bathroom}
+                images={room.images}
+                rates={room.rates}
+                showRoomAmenities={room.showRoomAmenities}
+                onBook={onBook}
+                index={roomIndex}
+                isActive={activeRoomIndex === roomIndex}
+                onOpen={() => setActiveRoomIndex(roomIndex)}
+                onClose={() => setActiveRoomIndex(null)}
+                ariaLabelOpen={t('card.openAria', { defaultValue: 'View room details and rates' })}
+                currencyCode={currencyCode}
+              />
+            ))}
+          </div>
         </div>
       </LayoutGroup>
     </div>
@@ -200,21 +202,22 @@ export const RoomAvailabilitySkeleton: React.FC = () => {
         <Skeleton className="h-6 w-[350px] rounded-lg" />
       </div>
 
-      {[1, 2, 3].map(i => (
-        <Card
-          key={i}
-          className="border-border mb-6 overflow-hidden rounded-none border-[1.5px] shadow-sm md:mb-8 md:rounded-2xl"
-        >
-          <div className="grid grid-cols-1 gap-0 md:grid-cols-[300px_1fr]">
-            <Skeleton className="h-60 w-full shrink-0 rounded-none md:h-[260px]" />
-            <div className="p-6 md:p-8">
-              <Skeleton className="mb-5 h-9 w-[70%] rounded-xl" />
-              <Skeleton className="mb-6 h-7 w-[45%] rounded-xl" />
-              <Skeleton className="h-30 w-full rounded-[10px]" />
-            </div>
-          </div>
-        </Card>
-      ))}
+      <div className="mx-auto w-full md:max-w-[1100px]">
+        <div className="border-border/80 divide-border/60 overflow-hidden rounded-4xl border divide-y">
+          {[1, 2, 3].map(i => (
+            <Card key={i} className="overflow-hidden rounded-none border-none p-0 shadow-none">
+              <div className="grid grid-cols-1 gap-0 md:grid-cols-[300px_1fr]">
+                <Skeleton className="h-60 w-full shrink-0 rounded-none md:h-[260px]" />
+                <div className="p-6 md:p-8">
+                  <Skeleton className="mb-5 h-9 w-[70%] rounded-xl" />
+                  <Skeleton className="mb-6 h-7 w-[45%] rounded-xl" />
+                  <Skeleton className="h-30 w-full rounded-[10px]" />
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      </div>
     </div>
   )
 }

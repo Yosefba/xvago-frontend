@@ -186,10 +186,10 @@ export default function HotelPage({
               />
             </div>
 
-            <div className="mx-2 flex flex-col gap-4 md:mx-0">
+            <div className="flex flex-col gap-4">
               {hasOverview && (
                 <>
-                  <div className="sm:px-4">
+                  <div className="px-0 sm:px-4">
                     <Separator />
                   </div>
                   <section className="overflow-hidden">
@@ -208,7 +208,7 @@ export default function HotelPage({
                         )}
 
                         {hasDescription && (hasPopularAmenities || hasPointsOfInterest) && (
-                          <div className="lg:hidden">
+                          <div className="-mx-5 sm:-mx-8 lg:hidden">
                             <Separator />
                           </div>
                         )}
@@ -246,7 +246,7 @@ export default function HotelPage({
                       </div>
                     </div>
                   </section>
-                  <div className="sm:px-4">
+                  <div className="px-0 sm:px-4">
                     <Separator />
                   </div>
                 </>
@@ -256,7 +256,10 @@ export default function HotelPage({
               <div className="mt-10 flex flex-col gap-0">
                 {/* Rooms Section */}
                 {checkIn && checkOut && (
-                  <div className="w-full scroll-mt-24 pt-4" ref={roomsRef}>
+                  <div
+                    className="w-full scroll-mt-24 px-2 pt-4 [background:radial-gradient(ellipse_60%_60%_at_center,_#f0f0f0_0%,_#ffffff_100%)]"
+                    ref={roomsRef}
+                  >
                     <RoomAvailability
                       roomsData={roomsData || null}
                       loading={roomsLoading}
@@ -271,21 +274,23 @@ export default function HotelPage({
                 {/* Panoramic Map Section */}
                 {hasMap && (
                   <div className="w-full scroll-mt-24 pt-4" ref={mapRef}>
-                    <div className="mb-8 sm:px-4">
+                    <div className="mb-8 px-0 sm:px-4">
                       <Separator />
                     </div>
-                    <HotelMapPreview
-                      hotelName={hotel.name ?? ''}
-                      coordinates={[hotel.longitude, hotel.latitude]}
-                      variant="panoramic"
-                    />
+                    <div className="mx-auto w-full md:max-w-[1100px]">
+                      <HotelMapPreview
+                        hotelName={hotel.name ?? ''}
+                        coordinates={[hotel.longitude, hotel.latitude]}
+                        variant="panoramic"
+                      />
+                    </div>
                   </div>
                 )}
 
                 {/* Amenities Section */}
                 {hotel?.amenities && hotel.amenities.length > 0 && (
                   <div className="w-full scroll-mt-24 pt-2" ref={amenitiesRef}>
-                    <div className="sm:px-4">
+                    <div className="px-0 sm:px-4">
                       <Separator />
                     </div>
                     <HotelAmenities amenities={hotel.amenities} />
@@ -295,8 +300,8 @@ export default function HotelPage({
                 {/* Policies Section */}
                 {hotel?.metapolicies?.hasAnyPolicies && (
                   <div className="w-full pt-2">
-                    <div className="px-5 sm:px-8">
-                      <Separator className="opacity-50" />
+                    <div className="px-0 sm:px-8">
+                      <Separator />
                     </div>
                     <HotelMetapolicies
                       metapolicies={hotel.metapolicies}

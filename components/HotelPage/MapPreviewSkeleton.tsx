@@ -12,7 +12,7 @@ export function MapPreviewSkeleton({ variant = 'panoramic' }: MapPreviewSkeleton
       <Skeleton
         className={cn(
           'w-full rounded-3xl',
-          variant === 'panoramic' ? 'h-[260px] md:h-[360px] xl:h-[420px]' : 'h-[240px] md:h-[320px]'
+          variant === 'panoramic' ? 'h-[280px] md:h-[420px] xl:h-[500px]' : 'h-[240px] md:h-[320px]'
         )}
       />
     </div>
