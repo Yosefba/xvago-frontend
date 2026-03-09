@@ -429,6 +429,55 @@
       }
     }
   },
+  "homepage": {
+    "metadata": {
+      "description": "Book hotels by chat or search. Check real-time availability, book instantly, and manage your trips in-app.",
+      "imageAlt": "Xvago homepage preview",
+      "title": "Book hotels by chat or search"
+    },
+    "hero": {
+      "intro": "Xvago is a hotel booking app with two ways to start: standard search when you know the basics, or chat when you want to describe the trip in your own words.",
+      "title": "Book hotels by chat or search"
+    },
+    "cards": {
+      "chatOrSearch": {
+        "description": "Use the search flow when you know the destination, or start with chat when the plan is still taking shape.",
+        "title": "Book by chat or search"
+      },
+      "availability": {
+        "description": "Availability and rates come from current hotel inventory and can be booked in the same flow.",
+        "title": "Real-time availability, instant booking"
+      },
+      "manageTrips": {
+        "description": "See booked stays, check status, and review cancellation details from your account.",
+        "title": "Manage your trips in-app"
+      },
+      "aiTrip": {
+        "description": "Type or speak naturally, and let chat narrow broad travel ideas into bookable hotel options.",
+        "title": "Just describe your trip — AI does the rest"
+      }
+    },
+    "destinations": {
+      "title": "Popular destinations"
+    },
+    "faq": {
+      "title": "Common questions",
+      "items": {
+        "booking": {
+          "answer": "Yes. You can use the standard search flow or describe the trip in chat and book from there.",
+          "question": "Can I book hotels by chat or standard search?"
+        },
+        "availability": {
+          "answer": "Xvago checks current hotel availability and pricing during search and booking. Rates can still change until the booking is confirmed.",
+          "question": "Is availability shown in real time?"
+        },
+        "trips": {
+          "answer": "You can review booked trips, track booking status, and access cancellation details where they are available.",
+          "question": "What can I manage in the app after booking?"
+        }
+      }
+    }
+  },
   "manifest": {
     "description": "Search and book hotels, fast",
     "name": "Xvago",

@@ -16,19 +16,26 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     theme_color: '#6366f1',
     icons: [
       {
-        src: '/assets/xvago.svg',
-        sizes: 'any',
-        type: 'image/svg+xml',
-      },
-      {
-        src: '/assets/Xvago-X.png',
+        src: '/icon-192.png',
         sizes: '192x192',
         type: 'image/png',
       },
       {
-        src: '/assets/Xvago.png',
+        src: '/icon-512.png',
         sizes: '512x512',
         type: 'image/png',
+      },
+      {
+        src: '/maskable-192.png',
+        sizes: '192x192',
+        type: 'image/png',
+        purpose: 'maskable',
+      },
+      {
+        src: '/maskable-512.png',
+        sizes: '512x512',
+        type: 'image/png',
+        purpose: 'maskable',
       },
     ],
   }

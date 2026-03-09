@@ -1,6 +1,6 @@
 import type { HotelPageDto } from '@/lib/api/hotels'
 
-const DEFAULT_HOTEL_IMAGE = '/assets/cover.png'
+const DEFAULT_HOTEL_IMAGE = '/og-homepage.png'
 const DEFAULT_HOTEL_IMAGE_SIZE = '1200x616'
 
 function normalizeWhitespace(value?: string | null): string {

@@ -106,7 +106,6 @@ async function proxyVersionedSitemap(
     'Cache-Control': upstream.headers.get('cache-control') || PROXY_CACHE_CONTROL,
   })
 
-  copyIfPresent(upstream.headers, headers, 'etag')
   copyIfPresent(upstream.headers, headers, 'last-modified')
 
   return new Response(upstream.body, {
