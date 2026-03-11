@@ -1,5 +1,5 @@
 import { getAvailableFilters, getSearchPage, hotelsSearch } from '@/lib/api/hotels'
-import { destinationSearch, getDestinationSearchPage } from '@/lib/api/destinations'
+import { destinationSearch } from '@/lib/api/destinations'
 import type { HotelFilters, SearchResultDto } from '@/lib/api/hotels'
 import type { ParsedSearchCriteria, ParsedDestinationSearchCriteria } from '@/lib/search/params'
 
@@ -8,7 +8,7 @@ export async function searchHotels(
   locale?: string,
   signal?: AbortSignal
 ): Promise<SearchResultDto> {
-  const baseResult = await hotelsSearch(
+  return hotelsSearch(
     {
       region_id: criteria.regionId,
       region_name: criteria.regionName,
@@ -17,16 +17,9 @@ export async function searchHotels(
       guests: criteria.guests,
     },
     locale,
-    undefined,
+    Object.keys(criteria.filters).length > 0 ? criteria.filters : undefined,
     signal
   )
-
-  const hasFilters = Object.keys(criteria.filters).length > 0
-  if (!hasFilters) {
-    return baseResult
-  }
-
-  return getSearchPage(baseResult.searchId, 1, 20, criteria.filters, locale, signal)
 }
 
 export async function searchDestinationHotels(
@@ -34,7 +27,7 @@ export async function searchDestinationHotels(
   locale?: string,
   signal?: AbortSignal
 ): Promise<SearchResultDto> {
-  const baseResult = await destinationSearch(
+  return destinationSearch(
     {
       destination_id: criteria.destinationId,
       destination_name_localized: criteria.destinationName,
@@ -43,15 +36,9 @@ export async function searchDestinationHotels(
       guests: criteria.guests,
     },
     locale,
+    Object.keys(criteria.filters).length > 0 ? criteria.filters : undefined,
     signal
   )
-
-  const hasFilters = Object.keys(criteria.filters).length > 0
-  if (!hasFilters) {
-    return baseResult
-  }
-
-  return getDestinationSearchPage(baseResult.searchId, 1, 20, criteria.filters, locale, signal)
 }
 
 export async function getHotelsPage(

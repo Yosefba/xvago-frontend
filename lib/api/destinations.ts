@@ -156,10 +156,11 @@ export async function getDestinationSearchPage(
 export async function destinationSearch(
   request: DestinationSearchRequest,
   locale?: string,
+  filters?: HotelFilters,
   signal?: AbortSignal
 ): Promise<SearchResultDto> {
   const startResult = await startDestinationSearch(request, locale, signal)
   await waitForDestinationSearchCompletion(startResult.searchId, signal)
 
-  return getDestinationSearchPage(startResult.searchId, 1, 20, undefined, locale, signal)
+  return getDestinationSearchPage(startResult.searchId, 1, 20, filters, locale, signal)
 }
