@@ -64,8 +64,8 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({
     <div className="w-full">
       <RoomHeader />
       <LayoutGroup>
-        <div className="mx-auto w-full md:max-w-[1100px]">
-          <div className="border-border/80 divide-border/60 overflow-hidden rounded-4xl border divide-y">
+        <div className="mx-auto w-full">
+          <div className="border-border/80 divide-border/60 divide-y overflow-hidden rounded-4xl border shadow-[0_0_32px_rgba(15,23,42,0.08)]">
             {roomsData.roomsAvailable.map((room, roomIndex) => (
               <RoomCard
                 // Room names are not guaranteed unique; use index for stability.
@@ -202,8 +202,8 @@ export const RoomAvailabilitySkeleton: React.FC = () => {
         <Skeleton className="h-6 w-[350px] rounded-lg" />
       </div>
 
-      <div className="mx-auto w-full md:max-w-[1100px]">
-        <div className="border-border/80 divide-border/60 overflow-hidden rounded-4xl border divide-y">
+      <div className="mx-auto w-full">
+        <div className="border-border/80 divide-border/60 divide-y overflow-hidden rounded-4xl border">
           {[1, 2, 3].map(i => (
             <Card key={i} className="overflow-hidden rounded-none border-none p-0 shadow-none">
               <div className="grid grid-cols-1 gap-0 md:grid-cols-[300px_1fr]">

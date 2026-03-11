@@ -139,7 +139,7 @@ const GalleryPreview = memo(
                   className="block h-full w-full cursor-pointer"
                   aria-label={`View ${hotelName} image 1 of ${totalImages}`}
                 >
-                  <div className="h-full w-full transform-gpu transition-transform duration-200 ease-in-out md:group-hover:scale-105">
+                  <div className="h-full w-full transform-gpu transition-transform duration-200 ease-in-out md:group-hover:brightness-90">
                     <ImageWithLoading
                       src={mainImage}
                       alt={`${hotelName} - Main view`}
@@ -176,10 +176,7 @@ const GalleryPreview = memo(
                         )}
                       >
                         {isFavorited ? (
-                          <Heart
-                            className="size-5.5 fill-red-400 text-red-400"
-                            strokeWidth={2}
-                          />
+                          <Heart className="size-5.5 fill-red-400 text-red-400" strokeWidth={2} />
                         ) : (
                           <Heart className="size-5.5 text-white/95" fill="none" strokeWidth={2} />
                         )}
@@ -221,7 +218,7 @@ const GalleryPreview = memo(
                             : `View ${hotelName} image ${imageIndex + 1} of ${totalImages}`
                         }
                       >
-                        <div className="h-full w-full transform-gpu transition-transform duration-300 ease-out group-hover:scale-105">
+                        <div className="h-full w-full transform-gpu transition-transform duration-300 ease-out group-hover:brightness-90">
                           <ImageWithLoading
                             src={image}
                             alt={`${hotelName} - Image ${imageIndex + 1}`}
@@ -280,7 +277,10 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGa
     }
   }, [])
 
-  const previewImages = useMemo(() => rawImages.map(img => getImageUrl(img, '640x400')), [rawImages])
+  const previewImages = useMemo(
+    () => rawImages.map(img => getImageUrl(img, '640x400')),
+    [rawImages]
+  )
   const totalImages = previewImages.length
 
   const getWrappedIndex = useCallback(

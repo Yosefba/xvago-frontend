@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
+import { MapPin } from 'lucide-react'
 import { NotoEmoji } from '../ui/NotoEmoji'
 import { DEFAULT_CURRENCY } from '@/lib/currency/constants'
 import { formatCurrency } from '@/lib/currency/display'
@@ -82,7 +83,7 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
 
         {/* Title & Eco Badge */}
         <div className="mb-3 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
-          <h2 className="text-foreground text-[22px] leading-[1.2] font-semibold tracking-tight sm:text-[26px] md:text-[30px]">
+          <h2 className="text-foreground text-[22px] leading-[1.2] font-semibold tracking-tight sm:text-[24px] md:text-[26px]">
             {name}
           </h2>
           {isEcoCertified && (
@@ -107,8 +108,11 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
 
         {/* Address */}
         <div className="mb-2 flex flex-wrap items-center gap-2">
-          <span className="text-foreground text-[14px] font-medium sm:text-[15px]">{address}</span>
-          <span className="text-muted-foreground hidden text-[14px] sm:block sm:text-[15px]">
+          <div className="text-muted-foreground flex min-w-0 items-start gap-1.5 text-[13px] leading-snug font-normal sm:text-[14px]">
+            <MapPin className="text-muted-foreground mt-0.5 h-4 w-4 shrink-0" />
+            <span className="line-clamp-2 text-wrap">{address}</span>
+          </div>
+          <span className="text-muted-foreground hidden text-[13px] sm:block sm:text-[14px]">
             •
           </span>
           <button
@@ -116,7 +120,7 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
               e.stopPropagation()
               onShowMap?.()
             }}
-            className="group text-primary hover:text-primary/90 focus-visible:outline-primary relative cursor-pointer text-[14px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-[15px]"
+            className="group text-primary hover:text-primary/90 focus-visible:outline-primary relative cursor-pointer text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-[14px]"
           >
             {t('showOnMap')}
             <span className="bg-primary absolute bottom-[-2px] left-0 h-[2px] w-0 transition-all duration-200 group-hover:w-full" />
@@ -129,7 +133,7 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
         {priceFrom && !isPriceLoading && (
           <div className="flex flex-col items-start md:items-end">
             <span className="text-muted-foreground text-xs font-medium tracking-wide capitalize">
-                {t('from')}
+              {t('from')}
             </span>
             <div className="-mt-1 flex items-baseline gap-1">
               <span className="text-foreground text-3xl font-bold tracking-tight tabular-nums">

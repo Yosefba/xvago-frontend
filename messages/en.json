@@ -366,6 +366,7 @@
         "modalDescription": "Room details, amenities, and rates",
         "openAria": "View room details and rates",
         "openCta": "View details & rates",
+        "noImageLabel": "No image available for this room",
         "optionsCount": "{count} options",
         "ratesTitle": "Rates",
         "showAllRooms": "Show All Rooms"

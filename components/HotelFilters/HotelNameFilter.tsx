@@ -41,13 +41,13 @@ export const HotelNameFilter = memo(function HotelNameFilter({
       <h3 className="text-foreground text-md mb-2 font-semibold">{t('hotelName.title')}</h3>
 
       <div className="relative">
-        <Search className="text-foreground/60 absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2" />
+        <Search className="text-foreground/60 absolute top-1/2 start-3 h-5 w-5 -translate-y-1/2" />
         <Input
           type="text"
           placeholder={t('hotelName.placeholder')}
           value={localValue}
           onChange={handleChange}
-          className="rounded-full pl-10"
+          className="rounded-full ps-10"
         />
       </div>
     </div>

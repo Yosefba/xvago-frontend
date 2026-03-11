@@ -254,30 +254,33 @@ export default function HotelPage({
 
               {/* Full Width Sections */}
               <div className="mt-10 flex flex-col gap-0">
+                {/* Rooms & map share the same content width as the main sections */}
                 {/* Rooms Section */}
                 {checkIn && checkOut && (
                   <div
-                    className="w-full scroll-mt-24 px-2 pt-4 [background:radial-gradient(ellipse_60%_60%_at_center,_#f0f0f0_0%,_#ffffff_100%)]"
+                    className="mx-auto w-full max-w-[1400px] scroll-mt-24 px-3 pt-4 md:px-4 lg:px-6 xl:max-w-[1400px] [background:radial-gradient(ellipse_60%_60%_at_center,_#f0f0f0_0%,_#ffffff_100%)]"
                     ref={roomsRef}
                   >
-                    <RoomAvailability
-                      roomsData={roomsData || null}
-                      loading={roomsLoading}
-                      error={roomsError}
-                      onRetry={retryRooms}
-                      onBook={handleBookRoom}
-                      currencyCode={displayCurrency}
-                    />
+                    <div className="w-full">
+                      <RoomAvailability
+                        roomsData={roomsData || null}
+                        loading={roomsLoading}
+                        error={roomsError}
+                        onRetry={retryRooms}
+                        onBook={handleBookRoom}
+                        currencyCode={displayCurrency}
+                      />
+                    </div>
                   </div>
                 )}
 
                 {/* Panoramic Map Section */}
                 {hasMap && (
-                  <div className="w-full scroll-mt-24 pt-4" ref={mapRef}>
+                  <div className="mx-auto w-full max-w-[1400px] scroll-mt-24 px-3 pt-4 md:px-4 lg:px-6" ref={mapRef}>
                     <div className="mb-8 px-0 sm:px-4">
                       <Separator />
                     </div>
-                    <div className="mx-auto w-full md:max-w-[1100px]">
+                    <div className="w-full">
                       <HotelMapPreview
                         hotelName={hotel.name ?? ''}
                         coordinates={[hotel.longitude, hotel.latitude]}

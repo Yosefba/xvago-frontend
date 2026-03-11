@@ -366,6 +366,7 @@
         "modalDescription": "تفاصيل الغرفة والمرافق والأسعار",
         "openAria": "عرض تفاصيل الغرفة والأسعار",
         "openCta": "عرض التفاصيل والأسعار",
+        "noImageLabel": "لا توجد صورة متاحة لهذه الغرفة",
         "optionsCount": "{count} خيارات",
         "ratesTitle": "الأسعار",
         "showAllRooms": "عرض جميع الغرف"

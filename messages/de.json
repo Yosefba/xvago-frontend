@@ -366,6 +366,7 @@
         "modalDescription": "Zimmerdetails, Ausstattung und Preise",
         "openAria": "Zimmerdetails und Preise anzeigen",
         "openCta": "Details & Preise anzeigen",
+        "noImageLabel": "Für dieses Zimmer ist kein Bild verfügbar",
         "optionsCount": "{count} Optionen",
         "ratesTitle": "Preise",
         "showAllRooms": "Alle Zimmer anzeigen"

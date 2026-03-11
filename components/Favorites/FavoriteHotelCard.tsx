@@ -125,7 +125,7 @@ export function FavoriteHotelCard({ favorite, onRemove }: FavoriteHotelCardProps
 
             {hotel.region && (
               <p className="text-muted-foreground line-clamp-1 pl-5 text-sm">
-                {hotel.region.name}, {hotel.region.countryCode}
+                {hotel.region.name}, {hotel.region.country}
               </p>
             )}
           </div>

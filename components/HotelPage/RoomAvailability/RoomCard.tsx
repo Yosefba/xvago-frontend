@@ -4,7 +4,7 @@ import * as React from 'react'
 import Image from 'next/image'
 import { useLocale, useTranslations } from 'next-intl'
 import { motion } from 'framer-motion'
-import { ChevronRight } from 'lucide-react'
+import { Bed, ChevronRight } from 'lucide-react'
 
 import type { RateDto } from '@/types/RoomAvailabilityDto'
 import { Card } from '@/components/ui/card'
@@ -101,7 +101,7 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
       >
         <motion.div layoutId={cardLayoutId}>
           <Card className="overflow-hidden rounded-none border-none p-0 shadow-none md:h-75">
-            <div className="grid h-full grid-cols-1 gap-0 md:grid-cols-[20rem_1fr]">
+            <div className="grid h-full grid-cols-1 gap-0 md:grid-cols-[24rem_1fr]">
               <motion.div
                 layoutId={imageLayoutId}
                 className="bg-muted relative aspect-16/10 w-full md:aspect-auto md:h-full"
@@ -120,7 +120,14 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
                     unoptimized
                   />
                 ) : (
-                  <div className="bg-muted h-full w-full" />
+                  <div className="from-background via-muted to-muted/30 flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br p-6 text-center">
+                    <Bed className="text-muted-foreground/70 h-10 w-10" aria-hidden="true" />
+                    <span className="text-muted-foreground max-w-[85%] text-xs font-medium">
+                      {t('noImageLabel', {
+                        defaultValue: 'No image available for this room',
+                      })}
+                    </span>
+                  </div>
                 )}
               </motion.div>
 
@@ -154,8 +161,8 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
                   </div>
                 ) : null}
 
-                <div className="mt-auto flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                  <div>
+                <div className="mt-auto flex flex-col items-end gap-3 sm:items-end">
+                  <div className="text-right">
                     <div className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
                       {t('fromLabel', { defaultValue: 'From' })}
                     </div>

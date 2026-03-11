@@ -1,8 +1,12 @@
 'use client'
 
 import { memo, useState } from 'react'
-import { useTranslations } from 'next-intl'
+import { useMessages, useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
+import {
+  buildCaseInsensitiveLookup,
+  resolveCaseInsensitiveValue,
+} from '@/lib/i18n/caseInsensitive'
 import { Button } from '@/components/ui/button'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { HotelFilters, FilterItem } from '@/types/searchResultDto'
@@ -18,22 +22,38 @@ export const AmenitiesFilter = memo(function AmenitiesFilter({
   availableFeatures,
   onFilterChange,
 }: AmenitiesFilterProps) {
+  const messages = useMessages() as { filters?: Record<string, unknown> }
   const t = useTranslations('filters')
   const [showAll, setShowAll] = useState(false)
-  const selectedFeatures = filters.features ? filters.features.split(',').filter(f => f) : []
+  const filterTranslationKeyMap = buildCaseInsensitiveLookup(Object.keys(messages.filters ?? {}))
+  const featureKeyMap = buildCaseInsensitiveLookup(availableFeatures.map(item => item.key))
+  const normalizeFeatureKey = (feature: string) =>
+    resolveCaseInsensitiveValue(featureKeyMap, feature) ?? feature
+  const selectedFeatures = filters.features
+    ? Array.from(
+        new Set(
+          filters.features
+            .split(',')
+            .filter(f => f)
+            .map(normalizeFeatureKey)
+        )
+      )
+    : []
+  const selectedFeatureSet = new Set(selectedFeatures)
 
   const displayLimit = 8
   const displayedFeatures = showAll ? availableFeatures : availableFeatures.slice(0, displayLimit)
   const hasMore = availableFeatures.length > displayLimit
 
   const handleFeatureChange = (feature: string) => {
-    const isSelected = selectedFeatures.includes(feature)
+    const normalizedFeature = normalizeFeatureKey(feature)
+    const isSelected = selectedFeatureSet.has(normalizedFeature)
     let newFeatures: string[]
 
     if (!isSelected) {
-      newFeatures = [...selectedFeatures, feature]
+      newFeatures = [...selectedFeatures, normalizedFeature]
     } else {
-      newFeatures = selectedFeatures.filter(f => f !== feature)
+      newFeatures = selectedFeatures.filter(f => f !== normalizedFeature)
     }
 
     onFilterChange('features', newFeatures.join(','))
@@ -45,7 +65,12 @@ export const AmenitiesFilter = memo(function AmenitiesFilter({
 
       <div className="flex flex-wrap gap-2">
         {displayedFeatures.map(item => {
-          const isSelected = selectedFeatures.includes(item.key)
+          const isSelected = selectedFeatureSet.has(item.key)
+          const translationKey = resolveCaseInsensitiveValue(
+            filterTranslationKeyMap,
+            item.label,
+            item.key
+          )
           return (
             <button
               key={item.key}
@@ -57,7 +82,7 @@ export const AmenitiesFilter = memo(function AmenitiesFilter({
                   : 'border-input bg-background text-muted-foreground hover:bg-accent/50 hover:text-foreground'
               )}
             >
-              {t.has(item.label) ? t(item.label) : item.label}
+              {translationKey ? t(translationKey) : item.label}
             </button>
           )
         })}
@@ -73,12 +98,12 @@ export const AmenitiesFilter = memo(function AmenitiesFilter({
           {showAll ? (
             <>
               {t('showLess')}
-              <ChevronUp className="ml-1 h-4 w-4" />
+              <ChevronUp className="ms-1 h-4 w-4" />
             </>
           ) : (
             <>
               {t('showAll', { count: availableFeatures.length })}
-              <ChevronDown className="ml-1 h-4 w-4" />
+              <ChevronDown className="ms-1 h-4 w-4" />
             </>
           )}
         </Button>

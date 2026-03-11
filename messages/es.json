@@ -366,6 +366,7 @@
         "modalDescription": "Detalles de la habitación, servicios y tarifas",
         "openAria": "Ver detalles de la habitación y tarifas",
         "openCta": "Ver detalles y tarifas",
+        "noImageLabel": "No hay imagen disponible para esta habitación",
         "optionsCount": "{count} opciones",
         "ratesTitle": "Tarifas",
         "showAllRooms": "Mostrar todas las habitaciones"

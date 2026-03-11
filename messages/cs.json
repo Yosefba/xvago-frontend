@@ -366,6 +366,7 @@
         "modalDescription": "Podrobnosti o pokoji, vybavení a cenách",
         "openAria": "Zobrazit podrobnosti o pokoji a cenách",
         "openCta": "Zobrazit podrobnosti a ceny",
+        "noImageLabel": "Pro tento pokoj není k dispozici obrázek",
         "optionsCount": "{count} možností",
         "ratesTitle": "Ceny",
         "showAllRooms": "Zobrazit všechny pokoje"
