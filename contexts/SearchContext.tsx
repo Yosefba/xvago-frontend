@@ -23,6 +23,12 @@ import {
 } from '@/lib/search/occupancy'
 import { parseHotelSlug } from '@/lib/search/hotel-slug'
 import { buildDestinationSlug } from '@/lib/search/destination-slug'
+import {
+  buildRegionDestination,
+  hasSameRegionIdentity,
+  pickPreferredSegment,
+  safeDecodeURIComponent,
+} from '@/lib/search/region-destination'
 import type { SupportedCurrency } from '@/lib/currency/constants'
 import { useSelectedCurrency } from '@/lib/hooks/use-selected-currency'
 
@@ -173,14 +179,30 @@ export const useSearch = (): SearchContextProps => {
 
   // Sync destination from URL params
   useEffect(() => {
+    const currentSelectedDestination = useSearchStore.getState().selectedDestination
+
     if (regionId && regionName) {
-      setSelectedDestination({
-        id: regionId,
-        name: decodeURIComponent(regionName),
-        type: 'destination',
-        country_name: countryName ? decodeURIComponent(countryName) : '',
-        country_code: '',
-      })
+      const decodedRegionSegment = safeDecodeURIComponent(regionName) || regionName
+      const decodedCountrySegment = safeDecodeURIComponent(countryName) || countryName || ''
+
+      if (
+        !hasSameRegionIdentity(currentSelectedDestination, {
+          id: regionId,
+          countrySegment: decodedCountrySegment,
+          regionSegment: decodedRegionSegment,
+        })
+      ) {
+        setSelectedDestination(
+          buildRegionDestination({
+            id: regionId,
+            name: decodedRegionSegment,
+            countryName: decodedCountrySegment,
+            canonicalCountrySegment: decodedCountrySegment,
+            canonicalRegionSegment: decodedRegionSegment,
+          })
+        )
+      }
+
       return
     }
 
@@ -188,20 +210,35 @@ export const useSearch = (): SearchContextProps => {
     const hotelNameParam = searchParams?.get('hotelName')
 
     if (parsedHotelId) {
-      setSelectedDestination({
-        id: parsedHotelId,
-        hid: parsedHotelId,
-        name: hotelNameParam
-          ? decodeURIComponent(hotelNameParam)
-          : nameFromSlug
-            ? decodeURIComponent(nameFromSlug)
-            : decodeURIComponent(parsedHotelId),
-        region_id: '',
-        regionName: '',
-        type: 'hotel',
-      })
+      const currentSelectedHotelId =
+        currentSelectedDestination?.type === 'hotel'
+          ? String(currentSelectedDestination.hid ?? currentSelectedDestination.id)
+          : null
+      const isSameHotelSelected = currentSelectedHotelId === String(parsedHotelId)
+
+      if (!isSameHotelSelected) {
+        setSelectedDestination({
+          id: parsedHotelId,
+          hid: parsedHotelId,
+          name: hotelNameParam
+            ? safeDecodeURIComponent(hotelNameParam)
+            : nameFromSlug
+              ? safeDecodeURIComponent(nameFromSlug)
+              : safeDecodeURIComponent(parsedHotelId),
+          region_id: '',
+          regionName: '',
+          type: 'hotel',
+        })
+      }
     }
-  }, [countryName, hotelId, regionId, regionName, searchParams, setSelectedDestination])
+  }, [
+    countryName,
+    hotelId,
+    regionId,
+    regionName,
+    searchParams,
+    setSelectedDestination,
+  ])
 
   /**
    * Navigate to search results page
@@ -229,9 +266,22 @@ export const useSearch = (): SearchContextProps => {
           )
           router.push(`/destination/${slug}${suffix}`)
         } else {
-          // Region search: /country/{countryName}/{regionName}/{regionId}
+          // Region search: /country/{countrySegment}/{regionSegment}/{regionId}
+          const countrySegment = pickPreferredSegment(
+            selectedDestination.canonicalCountrySegment,
+            selectedDestination.countryNameLocalized,
+            selectedDestination.country_name,
+            selectedDestination.name,
+            selectedDestination.id
+          )
+          const regionSegment = pickPreferredSegment(
+            selectedDestination.canonicalRegionSegment,
+            selectedDestination.regionNameLocalized,
+            selectedDestination.name,
+            selectedDestination.id
+          )
           router.push(
-            `/country/${selectedDestination.country_name}/${encodeURI(selectedDestination.name)}/${selectedDestination.id}${suffix}`
+            `/country/${encodeURIComponent(countrySegment)}/${encodeURIComponent(regionSegment)}/${selectedDestination.id}${suffix}`
           )
         }
       })

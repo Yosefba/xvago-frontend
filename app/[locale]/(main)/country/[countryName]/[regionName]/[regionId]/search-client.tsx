@@ -8,17 +8,21 @@ import { SearchResultDto } from '@/lib/api/hotels'
 
 type SearchClientProps = {
   regionId: number
-  regionName: string
+  regionNameLocalized: string
   initialData: SearchResultDto
 }
 
-export default function SearchClient({ regionId, regionName, initialData }: SearchClientProps) {
+export default function SearchClient({
+  regionId,
+  regionNameLocalized,
+  initialData,
+}: SearchClientProps) {
   const { filters, updateFilter, clearFilters, hasFilters, activeFilterCount } = useFiltersFromUrl()
 
   const { data, isPending, isFetching, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useInfiniteHotelSearch({
       regionId,
-      regionName,
+      regionName: regionNameLocalized,
       initialData,
     })
 

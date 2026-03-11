@@ -7,6 +7,10 @@ export interface Destination {
   type: string
   country_code: string
   country_name: string
+  regionNameLocalized?: string
+  countryNameLocalized?: string
+  canonicalCountrySegment?: string
+  canonicalRegionSegment?: string
 }
 
 /** Hotel from autocomplete API */
