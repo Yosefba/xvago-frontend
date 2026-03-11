@@ -1,6 +1,6 @@
 'use client'
 
-import { memo, useState, useEffect } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Search } from 'lucide-react'
 import { Input } from '@/components/ui/input'
@@ -16,21 +16,36 @@ export const HotelNameFilter = memo(function HotelNameFilter({
   onFilterChange,
 }: HotelNameFilterProps) {
   const t = useTranslations('filters')
-  const [localValue, setLocalValue] = useState(filters.hotelName || '')
+  const currentFilterValue = filters.hotelName || ''
+  const [localValue, setLocalValue] = useState(currentFilterValue)
+  const previousFilterValueRef = useRef(currentFilterValue)
+
+  useEffect(() => {
+    if (previousFilterValueRef.current === currentFilterValue) {
+      return
+    }
+
+    previousFilterValueRef.current = currentFilterValue
+
+    const frameId = requestAnimationFrame(() => {
+      setLocalValue(currentFilterValue)
+    })
+
+    return () => cancelAnimationFrame(frameId)
+  }, [currentFilterValue])
 
   // Debounce filter changes
   useEffect(() => {
-    const timer = setTimeout(() => {
-      // Normalize values for comparison to avoid infinite loops with undefined vs ''
-      const currentFilterValue = filters.hotelName || ''
+    if (localValue === currentFilterValue) {
+      return
+    }
 
-      if (localValue !== currentFilterValue) {
-        onFilterChange('hotelName', localValue)
-      }
+    const timer = setTimeout(() => {
+      onFilterChange('hotelName', localValue)
     }, 500)
 
     return () => clearTimeout(timer)
-  }, [localValue, filters.hotelName, onFilterChange])
+  }, [currentFilterValue, localValue, onFilterChange])
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setLocalValue(event.target.value)

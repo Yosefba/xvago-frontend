@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic'
 import { MapPin, Maximize2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { HOTEL_PAGE_EMBEDDED_TITLE, HOTEL_PAGE_SECTION_TITLE } from './sectionStyles'
 
 // Dynamically import map component to reduce initial bundle (~200KB gzip)
 const MapSection = dynamic(() => import('./MapSection'), {
@@ -37,23 +38,26 @@ const HotelMapPreview: React.FC<HotelMapPreviewProps> = ({
     variant === 'embedded' && 'h-[240px] md:h-[320px]',
     variant === 'standalone' && 'h-[240px] md:h-[320px]'
   )
+  const TitleTag = variant === 'embedded' ? 'h3' : 'h2'
 
   return (
     <>
-      <div
+      <section
         className={cn(
           'text-card-foreground flex h-full flex-col',
-          variant === 'standalone' && 'bg-card rounded-4xl border p-8'
+          variant === 'standalone' && 'bg-card rounded-4xl border p-6 sm:p-7 lg:p-8'
         )}
       >
-        <div
+        <header
           className={cn(
-            'mb-3 flex items-center justify-between gap-3 md:mb-4',
+            'mb-4 flex items-center justify-between gap-3 sm:mb-5',
             variant === 'panoramic' && 'px-1'
           )}
         >
-          <p className="text-foreground text-lg font-semibold tracking-tight">{t('title')}</p>
-        </div>
+          <TitleTag className={variant === 'embedded' ? HOTEL_PAGE_EMBEDDED_TITLE : HOTEL_PAGE_SECTION_TITLE}>
+            {t('title')}
+          </TitleTag>
+        </header>
 
         <div
           className={cn(
@@ -76,7 +80,7 @@ const HotelMapPreview: React.FC<HotelMapPreviewProps> = ({
             <MapSection lng={lng} lat={lat} zoom={15} interactive={false} />
           </div>
         </div>
-      </div>
+      </section>
 
       <Dialog open={mapDialogOpen} onOpenChange={setMapDialogOpen}>
         <DialogContent className="max-w-5xl">

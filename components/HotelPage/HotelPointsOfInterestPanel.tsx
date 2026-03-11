@@ -12,11 +12,15 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerDescription,
-  DrawerOverlay,
-  DrawerPortal,
   DrawerClose,
 } from '@/components/ui/drawer'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import {
+  HOTEL_PAGE_BODY_TEXT,
+  HOTEL_PAGE_EMBEDDED_TITLE,
+  HOTEL_PAGE_META_TEXT,
+  HOTEL_PAGE_SECTION_TITLE,
+} from './sectionStyles'
 
 const MAX_VISIBLE_POIS = 5
 
@@ -38,24 +42,24 @@ const formatDistance = (distance: number) => {
 const PoiList: React.FC<{ pois: Record<string, PoiItem[]> }> = ({ pois }) => (
   <div className="flex flex-col gap-3">
     {Object.entries(pois).map(([category, items]) => (
-      <div key={category} className="space-y-1.5">
-        <p className="text-muted-foreground text-xs font-semibold tracking-wide capitalize">
+      <section key={category} className="space-y-1.5">
+        <h4 className={cn(HOTEL_PAGE_META_TEXT, 'font-semibold tracking-wide capitalize')}>
           {category}
-        </p>
+        </h4>
         <div className="flex flex-col gap-2">
           {items.map((poi, index) => (
             <div key={`${category}-${index}`} className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
                 <MapPin className="text-muted-foreground h-4 w-4" />
-                <span className="text-foreground truncate text-sm">{poi.name}</span>
+                <span className={cn(HOTEL_PAGE_BODY_TEXT, 'truncate')}>{poi.name}</span>
               </div>
-              <span className="text-muted-foreground text-xs font-medium">
+              <span className={cn(HOTEL_PAGE_META_TEXT, 'font-medium')}>
                 {formatDistance(poi.distance)}
               </span>
             </div>
           ))}
         </div>
-      </div>
+      </section>
     ))}
   </div>
 )
@@ -113,20 +117,24 @@ const HotelPointsOfInterestPanel: React.FC<HotelPointsOfInterestPanelProps> = ({
     }
   }
 
+  const TitleTag = variant === 'embedded' ? 'h3' : 'h2'
+
   return (
     <>
-      <div
+      <section
         className={cn(
           'flex h-full flex-col',
-          variant === 'standalone' && 'bg-card rounded-4xl border p-8'
+          variant === 'standalone' && 'bg-card rounded-4xl border p-6 sm:p-7 lg:p-8'
         )}
       >
-        <div className="mb-2 space-y-1">
-          <p className="text-foreground text-base font-semibold tracking-tight">{t('allPois')}</p>
-          <p className="text-muted-foreground text-sm">{t('nearby', { hotel: hotelName })}</p>
-        </div>
+        <header className="mb-4 space-y-1">
+          <TitleTag className={variant === 'embedded' ? HOTEL_PAGE_EMBEDDED_TITLE : HOTEL_PAGE_SECTION_TITLE}>
+            {t('allPois')}
+          </TitleTag>
+          <p className={HOTEL_PAGE_META_TEXT}>{t('nearby', { hotel: hotelName })}</p>
+        </header>
 
-        <div className="flex flex-1 flex-col gap-2.5 pt-2">
+        <div className="flex flex-1 flex-col gap-2.5">
           <PoiList pois={limitedPois} />
           {needsSeeAll && (
             <Button
@@ -139,7 +147,7 @@ const HotelPointsOfInterestPanel: React.FC<HotelPointsOfInterestPanelProps> = ({
             </Button>
           )}
         </div>
-      </div>
+      </section>
 
       <Dialog open={poiDialogOpen} onOpenChange={setPoiDialogOpen}>
         <DialogContent className="max-h-[80vh] max-w-xl overflow-hidden">
@@ -153,25 +161,26 @@ const HotelPointsOfInterestPanel: React.FC<HotelPointsOfInterestPanelProps> = ({
       </Dialog>
 
       <Drawer open={poiDrawerOpen} onOpenChange={setPoiDrawerOpen}>
-        <DrawerPortal>
-          <DrawerOverlay />
-          <DrawerContent>
-            <DrawerHeader>
-              <DrawerTitle>{t('allPois')}</DrawerTitle>
-              <DrawerDescription>{t('drawerDescription', { hotel: hotelName })}</DrawerDescription>
-            </DrawerHeader>
-            <div className="px-4 pb-6">
-              <ScrollArea className="max-h-[60vh]">
+        <DrawerContent className="bg-card h-[90dvh] max-h-[90dvh] overflow-hidden rounded-t-3xl! border-x-0 border-t p-0">
+          <DrawerHeader className="shrink-0 px-5 pt-5 pb-3 text-left">
+            <DrawerTitle>{t('allPois')}</DrawerTitle>
+            <DrawerDescription>{t('drawerDescription', { hotel: hotelName })}</DrawerDescription>
+          </DrawerHeader>
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            <ScrollArea className="min-h-0 flex-1">
+              <div className="px-5 pb-4 pr-7">
                 {pointsOfInterest && <PoiList pois={pointsOfInterest} />}
-              </ScrollArea>
+              </div>
+            </ScrollArea>
+            <div className="shrink-0 px-5 pt-4 pb-[max(env(safe-area-inset-bottom),1.5rem)]">
               <DrawerClose asChild>
-                <Button variant="secondary" className="mt-4 w-full">
+                <Button variant="secondary" className="w-full">
                   {t('close')}
                 </Button>
               </DrawerClose>
             </div>
-          </DrawerContent>
-        </DrawerPortal>
+          </div>
+        </DrawerContent>
       </Drawer>
     </>
   )

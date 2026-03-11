@@ -9,6 +9,7 @@ import { MobileFilterDrawer } from '../HotelFilters/MobileFilterDrawer'
 import { SearchX } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useIsMobile } from '@/hooks/use-mobile'
 import { cn } from '@/lib/utils'
 
 export interface HotelListProps {
@@ -45,7 +46,7 @@ export interface HotelListProps {
  *
  * On desktop, it displays a FilterSidebar alongside the hotel list.
  * On mobile, it displays a MobileFilterDrawer (floating button + drawer).
- * Responsive behavior is handled via CSS classes (no JavaScript detection).
+ * Only one filter surface is mounted at a time to avoid duplicated local filter state.
  */
 export const HotelList = memo(function HotelList({
   hotels,
@@ -73,6 +74,7 @@ export const HotelList = memo(function HotelList({
   scrollContainerRef,
 }: HotelListProps) {
   const t = useTranslations('dialogHotelList')
+  const isMobile = useIsMobile()
 
   const hasNoHotels = !hotels || hotels.length === 0
   const showEmptyState = hasNoHotels && !initialLoading && !applyingFilters
@@ -88,20 +90,22 @@ export const HotelList = memo(function HotelList({
         className
       )}
     >
-      {/* Filter Sidebar - Desktop only (hidden on mobile via CSS) */}
-      <FilterSidebar
-        filters={filters}
-        availableFilters={availableFilters}
-        loadingFilters={loadingFilters}
-        activeFilterCount={activeFilterCount}
-        hasFilters={hasFilters}
-        onFilterChange={onFilterChange}
-        onClearFilters={onClearFilters}
-        className={cn('hidden md:block', filterSidebarClassName)}
-      />
+      {/* Filter Sidebar - Desktop only */}
+      {!isMobile && (
+        <FilterSidebar
+          filters={filters}
+          availableFilters={availableFilters}
+          loadingFilters={loadingFilters}
+          activeFilterCount={activeFilterCount}
+          hasFilters={hasFilters}
+          onFilterChange={onFilterChange}
+          onClearFilters={onClearFilters}
+          className={cn('hidden md:block', filterSidebarClassName)}
+        />
+      )}
 
-      {/* Mobile Filter Drawer - Mobile only (hidden on desktop via CSS) */}
-      {showMobileFilterDrawer && (
+      {/* Mobile Filter Drawer - Mobile only */}
+      {isMobile && showMobileFilterDrawer && (
         <MobileFilterDrawer
           filters={filters}
           availableFilters={availableFilters}
@@ -111,7 +115,6 @@ export const HotelList = memo(function HotelList({
           hasFilters={hasFilters}
           onFilterChange={onFilterChange}
           onClearFilters={onClearFilters}
-          className="block md:hidden"
         />
       )}
 

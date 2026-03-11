@@ -5,6 +5,11 @@ import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import {
+  HOTEL_PAGE_BODY_TEXT,
+  HOTEL_PAGE_EMBEDDED_TITLE,
+  HOTEL_PAGE_SECTION_TITLE,
+} from './sectionStyles'
 
 interface DescriptionItem {
   title: string
@@ -57,18 +62,14 @@ const HotelDescription: React.FC<HotelDescriptionProps> = ({
     <section
       className={cn(
         'flex h-full flex-col',
-        variant === 'standalone' && 'bg-card rounded-4xl border p-8'
+        variant === 'standalone' && 'bg-card rounded-4xl border p-6 sm:p-7 lg:p-8'
       )}
     >
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <div className="space-y-1">
-          <p className="text-foreground text-2xl leading-tight font-semibold tracking-tight">
-            {t('title')}
-          </p>
-        </div>
-      </div>
+      <header className="mb-4 sm:mb-5">
+        <h2 className={HOTEL_PAGE_SECTION_TITLE}>{t('title')}</h2>
+      </header>
 
-      <div className="relative flex-1 pt-2">
+      <div className="relative flex-1">
         <div
           className={cn(
             'relative space-y-8 overflow-hidden transition-all duration-500 ease-in-out',
@@ -79,13 +80,13 @@ const HotelDescription: React.FC<HotelDescriptionProps> = ({
           {description.map((item, index) => (
             <div key={index} className="space-y-3">
               {item.title && (
-                <h3 className="text-foreground text-base font-semibold tracking-tight">
+                <h3 className={HOTEL_PAGE_EMBEDDED_TITLE}>
                   {stripFormatting(item.title)}
                 </h3>
               )}
-              <div className="text-foreground/90 space-y-4 leading-8">
+              <div className="space-y-4">
                 {item.paragraphs.map((p, pIndex) => (
-                  <p key={pIndex} className="text-[15px] sm:text-base md:text-[1.03rem]">
+                  <p key={pIndex} className={cn(HOTEL_PAGE_BODY_TEXT, 'text-pretty')}>
                     {stripFormatting(p)}
                   </p>
                 ))}
