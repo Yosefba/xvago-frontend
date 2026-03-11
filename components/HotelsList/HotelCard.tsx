@@ -21,7 +21,8 @@ interface HotelCardProps {
 
 export const HotelCard = memo(
   function HotelCard({ hotel, onClick }: HotelCardProps) {
-    const t = useTranslations('hotel.rooms')
+    const cardT = useTranslations('hotel.rooms.card')
+    const rateT = useTranslations('hotel.rooms.rate')
     const locale = useLocale()
     const isRTL = getDirection(locale) === 'rtl'
     const { isFavorite, toggleFavorite } = useFavorites()
@@ -39,9 +40,25 @@ export const HotelCard = memo(
       minimumFractionDigits: 0,
       maximumFractionDigits: 2,
     })
+    const hotelDisplayName = hotel.name?.trim() || String(hotel.hid)
     const displayedFeatures = hotel.features.slice(0, 5)
-    const showLeftShadow = isRTL ? canScrollAmenitiesNext : canScrollAmenitiesPrev
-    const showRightShadow = isRTL ? canScrollAmenitiesPrev : canScrollAmenitiesNext
+    const showStartShadow = isRTL ? canScrollAmenitiesNext : canScrollAmenitiesPrev
+    const showEndShadow = isRTL ? canScrollAmenitiesPrev : canScrollAmenitiesNext
+    const formattedDistance =
+      hotel.distanceToCenter != null
+        ? hotel.distanceToCenter < 1000
+          ? cardT('distanceMetersFromCenter', {
+              distance: new Intl.NumberFormat(locale, {
+                maximumFractionDigits: 0,
+              }).format(hotel.distanceToCenter),
+            })
+          : cardT('distanceKmFromCenter', {
+              distance: new Intl.NumberFormat(locale, {
+                minimumFractionDigits: 1,
+                maximumFractionDigits: 1,
+              }).format(hotel.distanceToCenter / 1000),
+            })
+        : null
 
     const handleToggleFavorite = async () => {
       await toggleFavorite(hotel.hid)
@@ -69,7 +86,10 @@ export const HotelCard = memo(
     }, [amenitiesEmblaApi, updateAmenitiesShadows])
 
     return (
-      <Card className="bg-card border-border/70 relative mx-1 mb-2 flex h-auto flex-col gap-0 overflow-hidden rounded-3xl border py-0 shadow-xs transition-shadow duration-200 ease-out hover:shadow-sm md:h-80 md:flex-row">
+      <Card
+        dir={isRTL ? 'rtl' : 'ltr'}
+        className="bg-card border-border/70 relative mx-1 mb-2 flex h-auto flex-col gap-0 overflow-hidden rounded-3xl border py-0 shadow-xs transition-shadow duration-200 ease-out hover:shadow-sm md:h-80 md:flex-row"
+      >
         <HotelImageGallery
           hotel={hotel}
           isFavorite={isFavorite(hotel.hid)}
@@ -99,10 +119,10 @@ export const HotelCard = memo(
                   <button
                     type="button"
                     onClick={() => onClick(hotel.hid)}
-                    aria-label={`Open ${hotel.name} hotel page`}
+                    aria-label={cardT('openHotelAria', { hotel: hotelDisplayName })}
                     className="hover:text-primary focus-visible:outline-primary cursor-pointer rounded-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
                   >
-                    {hotel.name}
+                    {hotelDisplayName}
                   </button>
                 </h3>
 
@@ -110,17 +130,13 @@ export const HotelCard = memo(
                 <p className="text-muted-foreground mb-0.5 text-sm">{hotel.address}</p>
 
                 {/* Distance */}
-                {hotel.distanceToCenter && (
-                  <p className="text-muted-foreground text-sm">
-                    {hotel.distanceToCenter < 1000
-                      ? `${hotel.distanceToCenter}m from city center`
-                      : `${(hotel.distanceToCenter / 1000).toFixed(1)}km from city center`}
-                  </p>
+                {formattedDistance && (
+                  <p className="text-muted-foreground text-sm">{formattedDistance}</p>
                 )}
               </div>
 
               {/* Review section (placeholder) */}
-              <div className="flex w-full flex-row items-center justify-between gap-1 sm:ml-2 sm:w-auto sm:flex-col sm:items-end sm:justify-start sm:gap-0.5">
+              <div className="flex w-full flex-row items-center justify-between gap-1 sm:ms-2 sm:w-auto sm:flex-col sm:items-end sm:justify-start sm:gap-0.5">
                 <div className="mb-0.5 flex items-center gap-0.5">
                   <div className="flex gap-0.5">{/* Review scores placeholder */}</div>
                 </div>
@@ -148,15 +164,17 @@ export const HotelCard = memo(
               <div
                 aria-hidden
                 className={cn(
-                  'from-card pointer-events-none absolute top-0 bottom-0 left-0 w-7 bg-gradient-to-r to-transparent transition-opacity duration-150',
-                  showLeftShadow ? 'opacity-100' : 'opacity-0'
+                  'from-card pointer-events-none absolute inset-y-0 start-0 w-7 to-transparent transition-opacity duration-150',
+                  isRTL ? 'bg-linear-to-l' : 'bg-linear-to-r',
+                  showStartShadow ? 'opacity-100' : 'opacity-0'
                 )}
               />
               <div
                 aria-hidden
                 className={cn(
-                  'from-card pointer-events-none absolute top-0 right-0 bottom-0 w-7 bg-gradient-to-l to-transparent transition-opacity duration-150',
-                  showRightShadow ? 'opacity-100' : 'opacity-0'
+                  'from-card pointer-events-none absolute inset-y-0 end-0 w-7 to-transparent transition-opacity duration-150',
+                  isRTL ? 'bg-linear-to-r' : 'bg-linear-to-l',
+                  showEndShadow ? 'opacity-100' : 'opacity-0'
                 )}
               />
             </div>
@@ -176,7 +194,7 @@ export const HotelCard = memo(
           {/* Room details and pricing section */}
           <div className="border-border/70 mt-auto flex flex-col border-t lg:flex-row">
             {/* Room details */}
-            <div className="border-border/70 flex-1 border-b p-4 lg:border-r lg:border-b-0">
+            <div className="border-border/70 flex-1 border-b p-4 lg:border-e lg:border-b-0">
               <p className="text-foreground mb-1 text-sm font-semibold capitalize">
                 {hotel.showRoomName}
               </p>
@@ -191,14 +209,14 @@ export const HotelCard = memo(
               )}
               {hotel.freeCancellation && (
                 <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
-                  ✓ {t('rate.freeCancellation')}
+                  ✓ {rateT('freeCancellation')}
                 </p>
               )}
             </div>
 
             {/* Pricing and CTA */}
             <div className="bg-muted/20 flex w-full flex-row items-center justify-between gap-3 p-4 sm:flex-col sm:items-end sm:gap-2 lg:w-52">
-              <div className="text-left sm:text-right">
+              <div className="text-start sm:text-end">
                 <h4 className="text-foreground mb-0.5 text-lg font-semibold tracking-tight tabular-nums md:text-xl">
                   {formattedPrice}
                 </h4>
@@ -210,7 +228,7 @@ export const HotelCard = memo(
                 onClick={() => onClick(hotel.hid)}
                 className="w-auto rounded-xl px-5 py-5 text-sm font-semibold transition-colors duration-150 sm:w-full sm:px-6 sm:text-base"
               >
-                {t('card.showAllRooms')}
+                {cardT('showAllRooms')}
               </Button>
             </div>
           </div>

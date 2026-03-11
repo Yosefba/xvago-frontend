@@ -210,21 +210,41 @@ export const useSearch = (): SearchContextProps => {
     const hotelNameParam = searchParams?.get('hotelName')
 
     if (parsedHotelId) {
+      const decodedHotelNameParam = hotelNameParam
+        ? safeDecodeURIComponent(hotelNameParam)
+        : undefined
+      const decodedHotelNameFromSlug = nameFromSlug
+        ? safeDecodeURIComponent(nameFromSlug)
+        : undefined
+      const normalizedSlugHotelName =
+        decodedHotelNameFromSlug && decodedHotelNameFromSlug !== String(parsedHotelId)
+          ? decodedHotelNameFromSlug
+          : undefined
       const currentSelectedHotelId =
         currentSelectedDestination?.type === 'hotel'
           ? String(currentSelectedDestination.hid ?? currentSelectedDestination.id)
           : null
+      const currentSelectedHotelName =
+        currentSelectedDestination?.type === 'hotel'
+          ? safeDecodeURIComponent(currentSelectedDestination.name)
+          : ''
       const isSameHotelSelected = currentSelectedHotelId === String(parsedHotelId)
+      const canReuseCurrentHotelName =
+        isSameHotelSelected &&
+        Boolean(currentSelectedHotelName) &&
+        currentSelectedHotelName !== String(parsedHotelId)
+      const nextHotelName =
+        decodedHotelNameParam ||
+        (canReuseCurrentHotelName ? currentSelectedHotelName : normalizedSlugHotelName || '')
+      const shouldRefreshHotelSelection =
+        !isSameHotelSelected ||
+        (Boolean(nextHotelName) && currentSelectedHotelName !== nextHotelName)
 
-      if (!isSameHotelSelected) {
+      if (shouldRefreshHotelSelection) {
         setSelectedDestination({
           id: parsedHotelId,
           hid: parsedHotelId,
-          name: hotelNameParam
-            ? safeDecodeURIComponent(hotelNameParam)
-            : nameFromSlug
-              ? safeDecodeURIComponent(nameFromSlug)
-              : safeDecodeURIComponent(parsedHotelId),
+          name: nextHotelName,
           region_id: '',
           regionName: '',
           type: 'hotel',

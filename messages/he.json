@@ -362,14 +362,22 @@
     "rooms": {
       "card": {
         "amenitiesTitle": "מתקני החדר",
+        "openHotelAria": "פתחו את דף המלון של {hotel}",
         "fromLabel": "החל מ-",
         "modalDescription": "פרטי חדר, מתקנים ותעריפים",
         "openAria": "הצג פרטי חדר ותעריפים",
         "openCta": "צפו בפרטים ובתעריפים",
+        "distanceMetersFromCenter": "{distance} מ' ממרכז העיר",
+        "distanceKmFromCenter": "{distance} ק\"מ ממרכז העיר",
         "noImageLabel": "אין תמונה זמינה לחדר זה",
         "optionsCount": "{count} אפשרויות",
         "ratesTitle": "תעריפים",
-        "showAllRooms": "הצג את כל החדרים"
+        "showAllRooms": "הצג את כל החדרים",
+        "addToFavorites": "הוסיפו למועדפים",
+        "removeFromFavorites": "הסירו מהמועדפים",
+        "previousImage": "תמונה קודמת",
+        "nextImage": "התמונה הבאה",
+        "goToImage": "עברו לתמונה {index} מתוך {total}"
       },
       "error": {
         "actions": {

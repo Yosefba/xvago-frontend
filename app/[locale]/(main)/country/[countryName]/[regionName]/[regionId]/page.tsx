@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import type { ReactNode } from 'react'
 import { Suspense } from 'react'
 import { permanentRedirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
@@ -154,6 +155,11 @@ export default async function RegionSearchPage({ params, searchParams }: PagePro
     region: headingRegionName,
     country: headingCountryName,
   })
+  const resultsHeading = (
+    <section aria-label="region-seo-heading" className="px-4 pt-3 pb-1 md:px-6">
+      <h1 className="text-muted-foreground text-sm font-medium md:text-base">{headingText}</h1>
+    </section>
+  )
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://xvago.com'
   const homeUrl = `${baseUrl}${buildLocalePath('/', locale)}`
   const regionCanonicalPath =
@@ -175,9 +181,6 @@ export default async function RegionSearchPage({ params, searchParams }: PagePro
           { name: headingText, url: regionCanonicalUrl },
         ]}
       />
-      <section aria-label="region-seo-heading" className="px-4 pt-3 pb-1 md:px-6">
-        <h1 className="text-muted-foreground text-sm font-medium md:text-base">{headingText}</h1>
-      </section>
       <RegionSearchHydrator
         regionId={searchCriteria.regionId}
         regionNameLocalized={resolved.regionName}
@@ -185,13 +188,14 @@ export default async function RegionSearchPage({ params, searchParams }: PagePro
         canonicalCountrySegment={canonicalCountrySegment}
         canonicalRegionSegment={canonicalRegionSegment}
       />
-      <Suspense fallback={<RegionSearchLoading />}>
+      <Suspense fallback={<RegionSearchLoading resultsHeader={resultsHeading} />}>
         <RegionSearchResults
           initialDataPromise={initialDataPromise}
           locale={locale}
           regionCanonicalUrl={regionCanonicalUrl}
           searchCriteria={searchCriteria}
           localizedRegionName={resolved.regionName}
+          resultsHeader={resultsHeading}
         />
       </Suspense>
     </>
@@ -204,12 +208,14 @@ async function RegionSearchResults({
   regionCanonicalUrl,
   searchCriteria,
   localizedRegionName,
+  resultsHeader,
 }: {
   initialDataPromise: ReturnType<typeof searchHotels>
   locale: string
   regionCanonicalUrl: string
   searchCriteria: ParsedSearchCriteria
   localizedRegionName: string
+  resultsHeader: ReactNode
 }) {
   const initialData = await initialDataPromise
 
@@ -220,6 +226,7 @@ async function RegionSearchResults({
         regionId={searchCriteria.regionId}
         regionNameLocalized={localizedRegionName}
         initialData={initialData}
+        resultsHeader={resultsHeader}
       />
     </>
   )

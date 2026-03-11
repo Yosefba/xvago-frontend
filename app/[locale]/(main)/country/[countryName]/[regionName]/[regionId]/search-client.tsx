@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useCallback } from 'react'
+import { useMemo, useCallback, type ReactNode } from 'react'
 import { HotelList } from '@/components/DialogButton/HotelList'
 import { useFiltersFromUrl } from '@/lib/hooks/use-search-params'
 import { useAvailableFilters, useInfiniteHotelSearch } from '@/lib/hooks/use-hotel-search'
@@ -10,12 +10,14 @@ type SearchClientProps = {
   regionId: number
   regionNameLocalized: string
   initialData: SearchResultDto
+  resultsHeader?: ReactNode
 }
 
 export default function SearchClient({
   regionId,
   regionNameLocalized,
   initialData,
+  resultsHeader,
 }: SearchClientProps) {
   const { filters, updateFilter, clearFilters, hasFilters, activeFilterCount } = useFiltersFromUrl()
 
@@ -63,6 +65,7 @@ export default function SearchClient({
       onFilterChange={updateFilter}
       onClearFilters={clearFilters}
       filterSidebarClassName="md:top-0"
+      resultsHeader={resultsHeader}
     />
   )
 }

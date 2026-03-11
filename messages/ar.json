@@ -362,14 +362,22 @@
     "rooms": {
       "card": {
         "amenitiesTitle": "مرافق الغرفة",
+        "openHotelAria": "افتح صفحة فندق {hotel}",
         "fromLabel": "من",
         "modalDescription": "تفاصيل الغرفة والمرافق والأسعار",
         "openAria": "عرض تفاصيل الغرفة والأسعار",
         "openCta": "عرض التفاصيل والأسعار",
+        "distanceMetersFromCenter": "يبعد {distance} متر عن وسط المدينة",
+        "distanceKmFromCenter": "يبعد {distance} كم عن وسط المدينة",
         "noImageLabel": "لا توجد صورة متاحة لهذه الغرفة",
         "optionsCount": "{count} خيارات",
         "ratesTitle": "الأسعار",
-        "showAllRooms": "عرض جميع الغرف"
+        "showAllRooms": "عرض جميع الغرف",
+        "addToFavorites": "أضف إلى المفضلة",
+        "removeFromFavorites": "إزالة من المفضلة",
+        "previousImage": "الصورة السابقة",
+        "nextImage": "الصورة التالية",
+        "goToImage": "انتقل إلى الصورة {index} من {total}"
       },
       "error": {
         "actions": {

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useRef } from 'react'
+import React, { useEffect, useRef } from 'react'
 import dynamic from 'next/dynamic'
 import { useRouter } from '@/i18n/routing'
 import type { HotelPageDto } from '@/lib/api/hotels'
@@ -23,6 +23,7 @@ import HotelPointsOfInterestPanel from './HotelPointsOfInterestPanel'
 import { HotelPageSkeleton } from './HotelPageSkeleton'
 import { useSelectedCurrency } from '@/lib/hooks/use-selected-currency'
 import { Separator } from '@/components/ui/separator'
+import { useSearch } from '@/contexts/SearchContext'
 import {
   HOTEL_PAGE_CONTENT_GUTTER,
   HOTEL_PAGE_DIVIDER,
@@ -64,6 +65,7 @@ export default function HotelPage({
   const router = useRouter()
   const hid = typeof hotelId === 'string' ? Number(hotelId) : hotelId
   const selectedCurrency = useSelectedCurrency()
+  const { setSelectedDestination } = useSearch()
 
   const roomsRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<HTMLDivElement>(null)
@@ -136,6 +138,21 @@ export default function HotelPage({
     query.set('rateHash', rateHash)
     router.push(`/hotels/${hotelSlug}/payment?${query.toString()}`)
   }
+
+  useEffect(() => {
+    const hotelName = hotel?.name?.trim()
+    if (!hotelName) return
+
+    const hotelKey = String(hid)
+    setSelectedDestination({
+      id: hotelKey,
+      hid: hotelKey,
+      name: hotelName,
+      region_id: '',
+      regionName: '',
+      type: 'hotel',
+    })
+  }, [hid, hotel?.name, setSelectedDestination])
 
   if (hotelLoading || !hotel) {
     return <HotelPageSkeleton />

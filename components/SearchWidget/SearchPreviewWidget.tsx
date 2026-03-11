@@ -84,6 +84,11 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
     country,
     isLoading: isLoadingPopularDestinations,
   } = usePopularDestinations()
+  const selectedDestinationDisplayName = selectedDestination
+    ? selectedDestination.type === 'popular_destination'
+      ? selectedDestination.destinationLocalized
+      : selectedDestination.name
+    : ''
 
   // Handle search
   const handleSearch = useCallback(() => {
@@ -104,14 +109,9 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
   // Sync input value with selected destination
   useEffect(() => {
     if (selectedDestination) {
-      // Use destinationLocalized for popular destinations, name for others
-      const displayName =
-        selectedDestination.type === 'popular_destination'
-          ? selectedDestination.destinationLocalized
-          : selectedDestination.name
-      setInputValue(displayName)
+      setInputValue(selectedDestinationDisplayName)
     }
-  }, [selectedDestination, setInputValue])
+  }, [selectedDestination, selectedDestinationDisplayName, setInputValue])
 
   // Click away handler for desktop
   useEffect(() => {
@@ -138,9 +138,7 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
     (option: SearchOption) => {
       saveToRecentSearches(option)
       setSelectedDestination(option)
-      // Use destinationLocalized for popular destinations, name for others
-      const displayName =
-        option.type === 'popular_destination' ? option.destinationLocalized : option.name
+      const displayName = option.type === 'popular_destination' ? option.destinationLocalized : option.name
       setInputValue(displayName)
       setActiveTab(null)
     },

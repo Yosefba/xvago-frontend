@@ -362,14 +362,22 @@
     "rooms": {
       "card": {
         "amenitiesTitle": "Vybavení pokoje",
+        "openHotelAria": "Otevřít stránku hotelu {hotel}",
         "fromLabel": "Od",
         "modalDescription": "Podrobnosti o pokoji, vybavení a cenách",
         "openAria": "Zobrazit podrobnosti o pokoji a cenách",
         "openCta": "Zobrazit podrobnosti a ceny",
+        "distanceMetersFromCenter": "{distance} m od centra města",
+        "distanceKmFromCenter": "{distance} km od centra města",
         "noImageLabel": "Pro tento pokoj není k dispozici obrázek",
         "optionsCount": "{count} možností",
         "ratesTitle": "Ceny",
-        "showAllRooms": "Zobrazit všechny pokoje"
+        "showAllRooms": "Zobrazit všechny pokoje",
+        "addToFavorites": "Přidat do oblíbených",
+        "removeFromFavorites": "Odebrat z oblíbených",
+        "previousImage": "Předchozí obrázek",
+        "nextImage": "Další obrázek",
+        "goToImage": "Přejít na obrázek {index} z {total}"
       },
       "error": {
         "actions": {

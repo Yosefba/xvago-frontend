@@ -362,14 +362,22 @@
     "rooms": {
       "card": {
         "amenitiesTitle": "Room amenities",
+        "openHotelAria": "Open {hotel} hotel page",
         "fromLabel": "From",
         "modalDescription": "Room details, amenities, and rates",
         "openAria": "View room details and rates",
         "openCta": "View details & rates",
+        "distanceMetersFromCenter": "{distance}m from city center",
+        "distanceKmFromCenter": "{distance}km from city center",
         "noImageLabel": "No image available for this room",
         "optionsCount": "{count} options",
         "ratesTitle": "Rates",
-        "showAllRooms": "Show All Rooms"
+        "showAllRooms": "Show All Rooms",
+        "addToFavorites": "Add to favorites",
+        "removeFromFavorites": "Remove from favorites",
+        "previousImage": "Previous image",
+        "nextImage": "Next image",
+        "goToImage": "Go to image {index} of {total}"
       },
       "error": {
         "actions": {

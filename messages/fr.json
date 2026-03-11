@@ -362,14 +362,22 @@
     "rooms": {
       "card": {
         "amenitiesTitle": "Équipements de la chambre",
+        "openHotelAria": "Ouvrir la page de l'hôtel {hotel}",
         "fromLabel": "À partir de",
         "modalDescription": "Détails de la chambre, équipements et tarifs",
         "openAria": "Voir les détails et tarifs de la chambre",
         "openCta": "Voir détails & tarifs",
+        "distanceMetersFromCenter": "À {distance} m du centre-ville",
+        "distanceKmFromCenter": "À {distance} km du centre-ville",
         "noImageLabel": "Aucune image disponible pour cette chambre",
         "optionsCount": "{count} options",
         "ratesTitle": "Tarifs",
-        "showAllRooms": "Voir toutes les chambres"
+        "showAllRooms": "Voir toutes les chambres",
+        "addToFavorites": "Ajouter aux favoris",
+        "removeFromFavorites": "Retirer des favoris",
+        "previousImage": "Image précédente",
+        "nextImage": "Image suivante",
+        "goToImage": "Aller à l'image {index} sur {total}"
       },
       "error": {
         "actions": {

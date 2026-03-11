@@ -1,6 +1,6 @@
 'use client'
 
-import { memo } from 'react'
+import { memo, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { HotelDto, HotelFilters, AvailableFilters } from '@/types/searchResultDto'
 import { VirtualHotelList } from '../HotelsList/VirtualHotelList'
@@ -35,6 +35,7 @@ export interface HotelListProps {
   showMobileFilterDrawer?: boolean
   className?: string
   filterSidebarClassName?: string
+  resultsHeader?: ReactNode
   /** Optional: Scroll container ref for dialog context. If not provided, window scroll is used. */
   scrollContainerRef?: React.RefObject<HTMLElement | null>
 }
@@ -71,6 +72,7 @@ export const HotelList = memo(function HotelList({
   showMobileFilterDrawer = true,
   className,
   filterSidebarClassName,
+  resultsHeader,
   scrollContainerRef,
 }: HotelListProps) {
   const t = useTranslations('dialogHotelList')
@@ -120,6 +122,7 @@ export const HotelList = memo(function HotelList({
 
       {/* Hotel List, Loading Skeleton, or Empty State */}
       <div>
+        {resultsHeader}
         {showLoadingSkeleton ? (
           <div className="flex flex-col gap-2 p-2 pt-16 md:pt-16">
             {Array.from({ length: 5 }).map((_, index) => (

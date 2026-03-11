@@ -289,7 +289,9 @@ export const VirtualHotelList = memo(function VirtualHotelList({
       if (onHotelClick) {
         onHotelClick(hotelId)
       } else {
-        const hotel = hotels.find(h => String(h.id) === String(hotelId))
+        const hotel = hotels.find(
+          h => String(h.hid ?? h.id) === String(hotelId) || String(h.id) === String(hotelId)
+        )
         const slug = slugify(hotel?.name || `${hotelId}`)
         const sluggedId = `${slug}-${hotelId}`
         const url = searchId
