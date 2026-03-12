@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://xvago.com'
+
 const AI_BOT_USER_AGENTS = [
   'Amazonbot',
   'Applebot-Extended',
@@ -17,12 +18,12 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: 'Googlebot',
-        allow: '/',
+        allow: ['/_next/static/', '/_next/image', '/'],
       },
       {
         userAgent: '*',
-        allow: '/',
-        disallow: ['/api/', '/booking/', '/_next/'],
+        allow: ['/_next/static/', '/_next/image'],
+        disallow: ['/_next/data/', '/_next/', '/api/', '/booking/'],
       },
       ...AI_BOT_USER_AGENTS.map(userAgent => ({
         userAgent,
