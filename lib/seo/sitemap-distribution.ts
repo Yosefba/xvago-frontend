@@ -2,7 +2,6 @@ const PROXY_CACHE_CONTROL = 'public, max-age=0, s-maxage=3600, stale-while-reval
 const DEFAULT_MANIFEST_PATH = '/active-version.json'
 const MANIFEST_REVALIDATE_SECONDS = 60
 const SITEMAP_PROXY_REVALIDATE_SECONDS = 3600
-const CANONICAL_SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://xvago.com'
 
 type ActiveVersionManifest = {
   versionPrefix: string
@@ -121,10 +120,6 @@ async function proxyVersionedSitemap(
     throw new Error(`upstream sitemap fetch failed (${upstream.status})`)
   }
 
-  const canonicalOrigin = new URL(CANONICAL_SITE_URL).origin
-  const upstreamBody = await upstream.text()
-  const normalizedBody = rewriteSitemapUrls(upstreamBody, canonicalOrigin)
-
   const headers = new Headers({
     'Content-Type': upstream.headers.get('content-type') || 'application/xml; charset=utf-8',
     'Cache-Control': upstream.headers.get('cache-control') || PROXY_CACHE_CONTROL,
@@ -132,7 +127,7 @@ async function proxyVersionedSitemap(
 
   copyIfPresent(upstream.headers, headers, 'last-modified')
 
-  return new Response(normalizedBody, {
+  return new Response(upstream.body, {
     status: 200,
     headers,
   })
@@ -164,51 +159,4 @@ function copyIfPresent(source: Headers, target: Headers, headerName: string): vo
   if (value) {
     target.set(headerName, value)
   }
-}
-
-function rewriteSitemapUrls(xml: string, canonicalOrigin: string): string {
-  if (!xml) {
-    return xml
-  }
-
-  return xml
-    .replace(/(<loc>\s*)([^<]+?)(\s*<\/loc>)/g, (_, prefix: string, url: string, suffix: string) => {
-      return `${prefix}${rewriteAbsoluteUrl(url, canonicalOrigin)}${suffix}`
-    })
-    .replace(/(href=\")([^\"]+)(\")/g, (_, prefix: string, url: string, suffix: string) => {
-      return `${prefix}${rewriteAbsoluteUrl(url, canonicalOrigin)}${suffix}`
-    })
-}
-
-function rewriteAbsoluteUrl(rawUrl: string, canonicalOrigin: string): string {
-  const trimmed = rawUrl.trim()
-  if (!trimmed) {
-    return rawUrl
-  }
-
-  try {
-    const parsed = new URL(trimmed)
-    const normalizedPath = normalizeSitemapPath(parsed.pathname)
-    return new URL(`${normalizedPath}${parsed.search}${parsed.hash}`, canonicalOrigin).toString()
-  } catch {
-    try {
-      const parsedRelative = new URL(trimmed, canonicalOrigin)
-      const normalizedPath = normalizeSitemapPath(parsedRelative.pathname)
-      return new URL(
-        `${normalizedPath}${parsedRelative.search}${parsedRelative.hash}`,
-        canonicalOrigin
-      ).toString()
-    } catch {
-      return rawUrl
-    }
-  }
-}
-
-function normalizeSitemapPath(pathname: string): string {
-  const versionedPathMatch = pathname.match(/^\/versions\/[^/]+(\/.*)?$/)
-  if (versionedPathMatch) {
-    return versionedPathMatch[1] || '/'
-  }
-
-  return pathname
 }
