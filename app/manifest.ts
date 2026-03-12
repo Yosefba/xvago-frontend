@@ -35,6 +35,12 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
         src: '/maskable-512.png',
         sizes: '512x512',
         type: 'image/png',
+        purpose: 'any',
+      },
+      {
+        src: '/maskable-512.png',
+        sizes: '512x512',
+        type: 'image/png',
         purpose: 'maskable',
       },
     ],
