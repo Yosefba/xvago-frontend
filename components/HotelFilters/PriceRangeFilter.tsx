@@ -6,6 +6,7 @@ import { Slider } from '@/components/ui/slider'
 import { Input } from '@/components/ui/input'
 import { HotelFilters } from '@/types/searchResultDto'
 import { debounce } from '@/lib/utils'
+import { getDirection } from '@/i18n/shared'
 import { useSelectedCurrency } from '@/lib/hooks/use-selected-currency'
 import { formatCurrencyParts } from '@/lib/currency/display'
 import { Badge } from '@/components/ui/badge'
@@ -25,6 +26,7 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({
 }: PriceRangeFilterProps) {
   const t = useTranslations('filters')
   const locale = useLocale()
+  const dir = getDirection(locale)
   const selectedCurrency = useSelectedCurrency()
   const currencyToken = useMemo(
     () => formatCurrencyParts(0, selectedCurrency, locale)?.currencyToken ?? selectedCurrency,
@@ -124,10 +126,11 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({
   }
 
   return (
-    <div>
+    <div dir={dir}>
       <h3 className="text-foreground text-md mb-2 font-semibold">{t('priceRange.title')}</h3>
       <div className="mb-4 px-1">
         <Slider
+          dir={dir}
           value={localRange}
           onValueChange={handleSliderChange}
           onValueCommit={handleSliderCommit}

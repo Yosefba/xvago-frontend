@@ -362,13 +362,22 @@
     "rooms": {
       "card": {
         "amenitiesTitle": "Zimmerausstattung",
+        "openHotelAria": "Hotelseite von {hotel} öffnen",
         "fromLabel": "Ab",
         "modalDescription": "Zimmerdetails, Ausstattung und Preise",
         "openAria": "Zimmerdetails und Preise anzeigen",
         "openCta": "Details & Preise anzeigen",
+        "distanceMetersFromCenter": "{distance} m vom Stadtzentrum",
+        "distanceKmFromCenter": "{distance} km vom Stadtzentrum",
+        "noImageLabel": "Für dieses Zimmer ist kein Bild verfügbar",
         "optionsCount": "{count} Optionen",
         "ratesTitle": "Preise",
-        "showAllRooms": "Alle Zimmer anzeigen"
+        "showAllRooms": "Alle Zimmer anzeigen",
+        "addToFavorites": "Zu Favoriten hinzufügen",
+        "removeFromFavorites": "Aus Favoriten entfernen",
+        "previousImage": "Vorheriges Bild",
+        "nextImage": "Nächstes Bild",
+        "goToImage": "Zu Bild {index} von {total} wechseln"
       },
       "error": {
         "actions": {
@@ -419,12 +428,20 @@
           "freeCancellation": "Kostenlose Stornierung",
           "freeUntil": "Kostenlose Stornierung bis",
           "includesTaxes": "Inklusive Steuern und Gebühren",
+          "includesTaxesShort": "Inkl. Steuern & Gebühren",
           "reserve": "Reservieren",
           "sleepsDescription": "Geeignet für Standardbelegung",
-          "taxesNotIncludedShort": "Steuern nicht inbegriffen",
+          "taxesNotIncludedShort": "Exkl. Steuern & Gebühren",
           "totalPrice": "Gesamtpreis"
         }
       }
+    }
+  },
+  "homepage": {
+    "metadata": {
+      "description": "Buchen Sie Hotels per Chat oder Suche. Prüfen Sie Verfügbarkeiten in Echtzeit, buchen Sie sofort und verwalten Sie Ihre Reisen in der App.",
+      "imageAlt": "Vorschau der Xvago-Startseite",
+      "title": "Hotels per Chat oder Suche buchen"
     }
   },
   "manifest": {
@@ -485,6 +502,7 @@
       },
       "descriptionTemplate": "Buchen Sie {name} in {address}. {stars}-Sterne-Hotel.",
       "hotelNotFound": "Hotel nicht gefunden",
+      "hotelNotFoundDescription": "Dieses Hotel konnte nicht gefunden werden. Entdecken Sie weitere Hotels und Reiseziele auf Xvago.",
       "openGraphSuffix": "| Buchen auf Xvago"
     },
     "myBookings": {
@@ -683,7 +701,10 @@
     "languageArabic": "العربية (Arabisch)",
     "languageCzech": "Čeština (Tschechisch)",
     "languageEnglish": "English (Englisch)",
+    "languageFrench": "Français (Französisch)",
+    "languageGerman": "Deutsch",
     "languageHebrew": "עברית (Hebräisch)",
+    "languageSpanish": "Español (Spanisch)",
     "languageSystem": "Systemstandard",
     "languageUkrainian": "Українська (Ukrainisch)",
     "lastName": "Nachname",

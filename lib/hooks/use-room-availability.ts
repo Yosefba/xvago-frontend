@@ -97,6 +97,10 @@ export function getLowestPrice(roomsData?: RoomAvailabilityDto | null): number |
   for (const room of roomsData.roomsAvailable) {
     for (const rate of room.rates) {
       const price = Number.parseFloat(rate.net)
+      if (!Number.isFinite(price)) {
+        continue
+      }
+
       if (lowestPrice === null || price < lowestPrice) {
         lowestPrice = price
       }

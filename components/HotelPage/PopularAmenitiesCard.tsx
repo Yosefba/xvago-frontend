@@ -6,6 +6,12 @@ import { Button } from '@/components/ui/button'
 import { getAmenityIcon } from '@/utils/amenityIconMapping'
 import { HotelPageDto } from '@/lib/api/hotels'
 import { cn } from '@/lib/utils'
+import {
+  HOTEL_PAGE_BODY_TEXT,
+  HOTEL_PAGE_EMBEDDED_TITLE,
+  HOTEL_PAGE_META_TEXT,
+  HOTEL_PAGE_SECTION_TITLE,
+} from './sectionStyles'
 
 const MAX_PREVIEW_AMENITIES = 5
 
@@ -35,21 +41,23 @@ const PopularAmenitiesCard: React.FC<PopularAmenitiesCardProps> = ({
     if (preview.length >= MAX_PREVIEW_AMENITIES) break
   }
 
+  const TitleTag = variant === 'embedded' ? 'h3' : 'h2'
+
   return (
-    <div
+    <section
       className={cn(
         'flex h-full flex-col',
-        variant === 'standalone' && 'bg-card rounded-4xl border p-8'
+        variant === 'standalone' && 'bg-card rounded-4xl border p-6 sm:p-7 lg:p-8'
       )}
     >
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <div className="space-y-1">
-          <p className="text-foreground text-base font-semibold tracking-tight">{t('title')}</p>
-          <p className="text-muted-foreground text-xs leading-relaxed">{t('subtitle')}</p>
-        </div>
-      </div>
+      <header className="mb-4 space-y-1">
+        <TitleTag className={variant === 'embedded' ? HOTEL_PAGE_EMBEDDED_TITLE : HOTEL_PAGE_SECTION_TITLE}>
+          {t('title')}
+        </TitleTag>
+        <p className={HOTEL_PAGE_META_TEXT}>{t('subtitle')}</p>
+      </header>
 
-      <div className="flex flex-1 flex-col gap-1.5 py-2">
+      <div className="flex flex-1 flex-col gap-1.5">
         {preview.map((amenity, index) => {
           const Icon = getAmenityIcon(amenity)
           return (
@@ -58,7 +66,7 @@ const PopularAmenitiesCard: React.FC<PopularAmenitiesCardProps> = ({
               className="text-foreground/90 hover:text-foreground flex items-center gap-3 py-1.5 transition-colors"
             >
               <Icon className="text-primary h-4 w-4 shrink-0" />
-              <span className="text-sm font-medium">{amenity}</span>
+              <span className={cn(HOTEL_PAGE_BODY_TEXT, 'font-medium')}>{amenity}</span>
             </div>
           )
         })}
@@ -67,7 +75,7 @@ const PopularAmenitiesCard: React.FC<PopularAmenitiesCardProps> = ({
       <Button variant="secondary" size="lg" className="mt-2 w-full" onClick={onSeeAll}>
         {t('all')}
       </Button>
-    </div>
+    </section>
   )
 }
 

@@ -50,7 +50,7 @@ export const StarRatingFilter = memo(function StarRatingFilter({
     <div>
       <h3 className="text-foreground text-md mb-3 font-semibold">{t('starRating')}</h3>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col items-start gap-2">
         {availableRatings
           .sort((a, b) => b - a)
           .map(rating => {

@@ -362,13 +362,22 @@
     "rooms": {
       "card": {
         "amenitiesTitle": "מתקני החדר",
+        "openHotelAria": "פתחו את דף המלון של {hotel}",
         "fromLabel": "החל מ-",
         "modalDescription": "פרטי חדר, מתקנים ותעריפים",
         "openAria": "הצג פרטי חדר ותעריפים",
         "openCta": "צפו בפרטים ובתעריפים",
+        "distanceMetersFromCenter": "{distance} מ' ממרכז העיר",
+        "distanceKmFromCenter": "{distance} ק\"מ ממרכז העיר",
+        "noImageLabel": "אין תמונה זמינה לחדר זה",
         "optionsCount": "{count} אפשרויות",
         "ratesTitle": "תעריפים",
-        "showAllRooms": "הצג את כל החדרים"
+        "showAllRooms": "הצג את כל החדרים",
+        "addToFavorites": "הוסיפו למועדפים",
+        "removeFromFavorites": "הסירו מהמועדפים",
+        "previousImage": "תמונה קודמת",
+        "nextImage": "התמונה הבאה",
+        "goToImage": "עברו לתמונה {index} מתוך {total}"
       },
       "error": {
         "actions": {
@@ -421,10 +430,60 @@
         "freeCancellation": "ביטול חינם",
         "freeUntil": "ביטול חינם עד",
         "includesTaxes": "כולל מיסים ועמלות",
+        "includesTaxesShort": "כולל מיסים ועמלות",
         "reserve": "להזמין",
         "sleepsDescription": "מתאים לתפוסה הרגילה",
-        "taxesNotIncludedShort": "מיסים לא כלולים",
+        "taxesNotIncludedShort": "לא כולל מיסים ועמלות",
         "totalPrice": "מחיר כולל"
+      }
+    }
+  },
+  "homepage": {
+    "metadata": {
+      "description": "הזמינו מלונות בצ'אט או בחיפוש. בדקו זמינות בזמן אמת, הזמינו מיד, ונהלו את הנסיעות שלכם באפליקציה.",
+      "imageAlt": "תצוגה מקדימה של דף הבית של Xvago",
+      "title": "הזמינו מלונות בצ'אט או בחיפוש"
+    },
+    "hero": {
+      "intro": "Xvago היא אפליקציה להזמנת מלונות עם שתי דרכים להתחיל: חיפוש רגיל כשכבר יודעים את הבסיס, או צ'אט כשאתם רוצים לתאר את הטיול במילים שלכם.",
+      "title": "הזמינו מלונות בצ'אט או בחיפוש"
+    },
+    "cards": {
+      "chatOrSearch": {
+        "description": "השתמשו בחיפוש כשכבר יודעים את היעד, או התחילו בצ'אט כשהתוכנית עדיין מתגבשת.",
+        "title": "הזמינו בצ'אט או בחיפוש"
+      },
+      "availability": {
+        "description": "הזמינות והמחירים מגיעים ממלאי המלונות הנוכחי וניתן להזמין אותם באותו תהליך.",
+        "title": "זמינות בזמן אמת, הזמנה מיידית"
+      },
+      "manageTrips": {
+        "description": "ראו את השהיות שהוזמנו, בדקו סטטוס, ועיינו בפרטי הביטול מתוך החשבון שלכם.",
+        "title": "נהלו את הנסיעות שלכם באפליקציה"
+      },
+      "aiTrip": {
+        "description": "הקלידו או דברו באופן טבעי, ותנו לצ'אט לצמצם רעיונות כלליים לאפשרויות מלון שאפשר להזמין.",
+        "title": "פשוט תארו את הנסיעה — ה-AI עושה את השאר"
+      }
+    },
+    "destinations": {
+      "title": "יעדים פופולריים"
+    },
+    "faq": {
+      "title": "שאלות נפוצות",
+      "items": {
+        "booking": {
+          "answer": "כן. אפשר להשתמש בחיפוש הרגיל או לתאר את הטיול בצ'אט ולהזמין משם.",
+          "question": "אפשר להזמין מלונות בצ'אט או בחיפוש רגיל?"
+        },
+        "availability": {
+          "answer": "Xvago בודקת זמינות ומחירים עדכניים של מלונות במהלך החיפוש וההזמנה. המחירים עדיין יכולים להשתנות עד שההזמנה מאושרת.",
+          "question": "האם הזמינות מוצגת בזמן אמת?"
+        },
+        "trips": {
+          "answer": "אפשר לעיין בנסיעות שהוזמנו, לעקוב אחרי סטטוס ההזמנה, ולגשת לפרטי ביטול כשהם זמינים.",
+          "question": "מה אפשר לנהל באפליקציה אחרי ההזמנה?"
+        }
       }
     }
   },
@@ -486,6 +545,7 @@
       },
       "descriptionTemplate": "הזמינו את {name} ב-{address}. מלון {stars} כוכבים.",
       "hotelNotFound": "המלון לא נמצא",
+      "hotelNotFoundDescription": "לא הצלחנו למצוא את המלון הזה. חפשו מלונות ויעדים נוספים ב-Xvago.",
       "openGraphSuffix": "| הזמינו ב-Xvago"
     },
     "myBookings": {
@@ -684,7 +744,10 @@
     "languageArabic": "ערבית (Arabic)",
     "languageCzech": "Čeština (צ'כית)",
     "languageEnglish": "English (אנגלית)",
+    "languageFrench": "Français (צרפתית)",
+    "languageGerman": "Deutsch (גרמנית)",
     "languageHebrew": "עברית",
+    "languageSpanish": "Español (ספרדית)",
     "languageSystem": "ברירת מחדל של המערכת",
     "languageUkrainian": "Українська (אוקראינית)",
     "lastName": "שם משפחה",

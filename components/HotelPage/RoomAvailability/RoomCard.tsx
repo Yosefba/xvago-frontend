@@ -4,7 +4,7 @@ import * as React from 'react'
 import Image from 'next/image'
 import { useLocale, useTranslations } from 'next-intl'
 import { motion } from 'framer-motion'
-import { ChevronRight } from 'lucide-react'
+import { Bed, ChevronRight } from 'lucide-react'
 
 import type { RateDto } from '@/types/RoomAvailabilityDto'
 import { Card } from '@/components/ui/card'
@@ -14,7 +14,7 @@ import { RoomAmenitiesStrip } from './RoomAmenitiesStrip'
 import { RoomRateCard } from './RoomRateCard'
 import { RoomGallery } from './RoomGallery'
 import type { SupportedCurrency } from '@/lib/currency/constants'
-import { formatCurrencyParts } from '@/lib/currency/display'
+import { formatCurrency } from '@/lib/currency/display'
 
 interface RoomCardProps {
   roomName: string
@@ -50,11 +50,6 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
     const locale = useLocale()
 
     const primaryImage = images?.[0]
-    const currencyToken = React.useMemo(
-      () => formatCurrencyParts(0, currencyCode, locale)?.currencyToken ?? currencyCode,
-      [currencyCode, locale]
-    )
-
     const cheapestRate = React.useMemo(() => {
       if (rates.length === 0) return null
       let best = rates[0]
@@ -72,7 +67,7 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
 
     const formattedCheapestRate = React.useMemo(() => {
       if (!cheapestRate) return null
-      return formatCurrencyParts(cheapestRate.net, currencyCode, locale, {
+      return formatCurrency(cheapestRate.net, currencyCode, locale, {
         minimumFractionDigits: 0,
         maximumFractionDigits: 2,
       })
@@ -105,8 +100,8 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
         transition={{ duration: 0.5, delay: index * 0.08, ease: [0.22, 0.61, 0.36, 1] }}
       >
         <motion.div layoutId={cardLayoutId}>
-          <Card className="border-border overflow-hidden rounded-4xl p-0 shadow-none md:h-75">
-            <div className="grid h-full grid-cols-1 gap-0 md:grid-cols-[20rem_1fr]">
+          <Card className="overflow-hidden rounded-none border-none p-0 shadow-none md:h-75">
+            <div className="grid h-full grid-cols-1 gap-0 md:grid-cols-[24rem_1fr]">
               <motion.div
                 layoutId={imageLayoutId}
                 className="bg-muted relative aspect-16/10 w-full md:aspect-auto md:h-full"
@@ -125,7 +120,14 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
                     unoptimized
                   />
                 ) : (
-                  <div className="bg-muted h-full w-full" />
+                  <div className="from-background via-muted to-muted/30 flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br p-6 text-center">
+                    <Bed className="text-muted-foreground/70 h-10 w-10" aria-hidden="true" />
+                    <span className="text-muted-foreground max-w-[85%] text-xs font-medium">
+                      {t('noImageLabel', {
+                        defaultValue: 'No image available for this room',
+                      })}
+                    </span>
+                  </div>
                 )}
               </motion.div>
 
@@ -159,14 +161,13 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
                   </div>
                 ) : null}
 
-                <div className="mt-auto flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                  <div>
+                <div className="mt-auto flex flex-col items-end gap-3 sm:items-end">
+                  <div className="text-right">
                     <div className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
                       {t('fromLabel', { defaultValue: 'From' })}
                     </div>
-                    <div className="text-primary flex items-baseline gap-1 text-2xl font-bold">
-                      <span aria-hidden="true">{currencyToken}</span>
-                      <span>{formattedCheapestRate?.numberPart ?? (cheapestRate ? cheapestRate.net : '-')}</span>
+                    <div className="text-foreground flex items-baseline gap-1 text-xl font-bold tracking-tight tabular-nums md:text-2xl">
+                      <span>{formattedCheapestRate ?? '-'}</span>
                     </div>
                   </div>
 

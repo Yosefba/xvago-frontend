@@ -67,6 +67,7 @@ export function NavMain({ isCollapsed, user, onNewChat, onToggleSidebar }: NavMa
                 <SidebarMenuButton
                   type="button"
                   onClick={onToggleSidebar}
+                  aria-label={t('sidebar.openMenu')}
                   tooltip={t('sidebar.openMenu')}
                 >
                   {isRTL ? <PanelRight /> : <PanelLeft />}

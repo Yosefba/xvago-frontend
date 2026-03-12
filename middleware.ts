@@ -7,6 +7,7 @@ import {
   CURRENCY_HEADER_NAME,
   CURRENCY_SOURCE_HEADER_NAME,
 } from '@/lib/currency/constants'
+import { AUTH_COOKIE_NAME } from '@/lib/auth/constants'
 import { readCountryCodeFromHeaders, resolveCurrencyContext } from '@/lib/currency/resolution'
 
 const intlMiddleware = createIntlMiddleware(routing)
@@ -35,7 +36,7 @@ function applyCurrencyContext(
 
 export default function middleware(request: NextRequest) {
   const currencyContext = resolveCurrencyContext({
-    authToken: request.cookies.get('auth_token')?.value,
+    authToken: request.cookies.get(AUTH_COOKIE_NAME)?.value,
     currencyCookie: request.cookies.get(CURRENCY_COOKIE_NAME)?.value,
     countryCode: readCountryCodeFromHeaders(request.headers),
   })

@@ -362,13 +362,22 @@
     "rooms": {
       "card": {
         "amenitiesTitle": "Vybavení pokoje",
+        "openHotelAria": "Otevřít stránku hotelu {hotel}",
         "fromLabel": "Od",
         "modalDescription": "Podrobnosti o pokoji, vybavení a cenách",
         "openAria": "Zobrazit podrobnosti o pokoji a cenách",
         "openCta": "Zobrazit podrobnosti a ceny",
+        "distanceMetersFromCenter": "{distance} m od centra města",
+        "distanceKmFromCenter": "{distance} km od centra města",
+        "noImageLabel": "Pro tento pokoj není k dispozici obrázek",
         "optionsCount": "{count} možností",
         "ratesTitle": "Ceny",
-        "showAllRooms": "Zobrazit všechny pokoje"
+        "showAllRooms": "Zobrazit všechny pokoje",
+        "addToFavorites": "Přidat do oblíbených",
+        "removeFromFavorites": "Odebrat z oblíbených",
+        "previousImage": "Předchozí obrázek",
+        "nextImage": "Další obrázek",
+        "goToImage": "Přejít na obrázek {index} z {total}"
       },
       "error": {
         "actions": {
@@ -421,10 +430,60 @@
         "freeCancellation": "Bezplatné zrušení",
         "freeUntil": "Bezplatné zrušení do",
         "includesTaxes": "Včetně daní a poplatků",
+        "includesTaxesShort": "Vč. daní a poplatků",
         "reserve": "Rezervovat",
         "sleepsDescription": "Kapacita pro standardní počet osob",
-        "taxesNotIncludedShort": "Daně nejsou zahrnuty",
+        "taxesNotIncludedShort": "Bez daní a poplatků",
         "totalPrice": "Celková cena"
+      }
+    }
+  },
+  "homepage": {
+    "metadata": {
+      "description": "Rezervujte hotely přes chat nebo vyhledávání. Zkontrolujte dostupnost v reálném čase, rezervujte hned a spravujte své cesty v aplikaci.",
+      "imageAlt": "Náhled domovské stránky Xvago",
+      "title": "Rezervujte hotely přes chat nebo vyhledávání"
+    },
+    "hero": {
+      "intro": "Xvago je aplikace pro rezervaci hotelů se dvěma způsoby, jak začít: běžné vyhledávání, když už znáte základy, nebo chat, když chcete popsat cestu vlastními slovy.",
+      "title": "Rezervujte hotely přes chat nebo vyhledávání"
+    },
+    "cards": {
+      "chatOrSearch": {
+        "description": "Použijte vyhledávání, když znáte destinaci, nebo začněte chatem, když se plán teprve formuje.",
+        "title": "Rezervujte přes chat nebo vyhledávání"
+      },
+      "availability": {
+        "description": "Dostupnost a ceny vycházejí z aktuální hotelové nabídky a lze je rezervovat ve stejném procesu.",
+        "title": "Dostupnost v reálném čase, okamžitá rezervace"
+      },
+      "manageTrips": {
+        "description": "Zobrazte si rezervované pobyty, zkontrolujte stav a projděte si detaily zrušení ve svém účtu.",
+        "title": "Spravujte své cesty v aplikaci"
+      },
+      "aiTrip": {
+        "description": "Pište nebo mluvte přirozeně a nechte chat zúžit obecné cestovní nápady na hotely, které lze rezervovat.",
+        "title": "Stačí popsat cestu — AI udělá zbytek"
+      }
+    },
+    "destinations": {
+      "title": "Oblíbené destinace"
+    },
+    "faq": {
+      "title": "Časté otázky",
+      "items": {
+        "booking": {
+          "answer": "Ano. Můžete použít běžné vyhledávání nebo popsat cestu v chatu a rezervovat odtud.",
+          "question": "Mohu rezervovat hotely přes chat nebo běžné vyhledávání?"
+        },
+        "availability": {
+          "answer": "Xvago kontroluje aktuální dostupnost a ceny hotelů během vyhledávání i rezervace. Ceny se mohou změnit až do potvrzení rezervace.",
+          "question": "Zobrazuje se dostupnost v reálném čase?"
+        },
+        "trips": {
+          "answer": "Můžete si prohlížet rezervované cesty, sledovat stav rezervace a zobrazit detaily zrušení tam, kde jsou dostupné.",
+          "question": "Co mohu v aplikaci po rezervaci spravovat?"
+        }
       }
     }
   },
@@ -486,6 +545,7 @@
       },
       "descriptionTemplate": "Zarezervujte {name} v {address}. Hotel s {stars} hvězdami.",
       "hotelNotFound": "Hotel nenalezen",
+      "hotelNotFoundDescription": "Tento hotel se nepodařilo najít. Prozkoumejte další hotely a destinace na Xvago.",
       "openGraphSuffix": "| Rezervujte na Xvago"
     },
     "myBookings": {
@@ -684,7 +744,10 @@
     "languageArabic": "Arabština (Arabic)",
     "languageCzech": "Čeština (Czech)",
     "languageEnglish": "English (Anglicky)",
+    "languageFrench": "Français (Francouzština)",
+    "languageGerman": "Deutsch (Němčina)",
     "languageHebrew": "עברית (Hebrejsky)",
+    "languageSpanish": "Español (Španělština)",
     "languageSystem": "Výchozí nastavení systému",
     "languageUkrainian": "Українська (Ukrajinsky)",
     "lastName": "Příjmení",

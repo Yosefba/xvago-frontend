@@ -1,25 +1,27 @@
 import React from 'react'
 import { useTranslations } from 'next-intl'
 import { motion } from 'framer-motion'
-import { Sparkles } from 'lucide-react'
-import { NotoEmoji } from '@/components/ui/NotoEmoji'
+import { HOTEL_PAGE_BODY_TEXT, HOTEL_PAGE_SECTION_TITLE } from '../sectionStyles'
 
 export const RoomHeader: React.FC = React.memo(() => {
   const t = useTranslations('hotel.rooms.header')
+
   return (
     <motion.div
       initial={{ opacity: 0, y: -8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: [0.22, 0.61, 0.36, 1] }}
-      className="mb-3 flex flex-col items-center gap-2 px-4 pb-4 md:mb-9 md:px-0"
+      className="mb-6 sm:mb-7"
     >
-      <div className="bg-popover-foreground text-background border-foreground inline-flex items-center gap-2 rounded-full border-2 px-4 py-2">
-        <NotoEmoji emoji="🛋️️" size={24} className="drop-shadow-[0px_0px_2px_rgba(0,0,0,0.75)]" />
-        <h2 className="text-base font-bold tracking-tight md:text-lg">{t('title')}</h2>
-      </div>
-      <p className="text-secondary-foreground text-center text-[0.9375rem] leading-relaxed font-bold">
+      <h2 className={HOTEL_PAGE_SECTION_TITLE}>
+        {t('title')}
+      </h2>
+
+      <p className={`${HOTEL_PAGE_BODY_TEXT} mt-2 max-w-2xl text-pretty`}>
         {t('subtitle')}
       </p>
+
+      <div className="border-border/70 mt-4 h-px w-full" aria-hidden="true" />
     </motion.div>
   )
 })

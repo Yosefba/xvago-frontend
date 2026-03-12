@@ -1,6 +1,6 @@
 'use client'
 
-import { memo, useState, useEffect } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Search } from 'lucide-react'
 import { Input } from '@/components/ui/input'
@@ -16,21 +16,36 @@ export const HotelNameFilter = memo(function HotelNameFilter({
   onFilterChange,
 }: HotelNameFilterProps) {
   const t = useTranslations('filters')
-  const [localValue, setLocalValue] = useState(filters.hotelName || '')
+  const currentFilterValue = filters.hotelName || ''
+  const [localValue, setLocalValue] = useState(currentFilterValue)
+  const previousFilterValueRef = useRef(currentFilterValue)
+
+  useEffect(() => {
+    if (previousFilterValueRef.current === currentFilterValue) {
+      return
+    }
+
+    previousFilterValueRef.current = currentFilterValue
+
+    const frameId = requestAnimationFrame(() => {
+      setLocalValue(currentFilterValue)
+    })
+
+    return () => cancelAnimationFrame(frameId)
+  }, [currentFilterValue])
 
   // Debounce filter changes
   useEffect(() => {
-    const timer = setTimeout(() => {
-      // Normalize values for comparison to avoid infinite loops with undefined vs ''
-      const currentFilterValue = filters.hotelName || ''
+    if (localValue === currentFilterValue) {
+      return
+    }
 
-      if (localValue !== currentFilterValue) {
-        onFilterChange('hotelName', localValue)
-      }
+    const timer = setTimeout(() => {
+      onFilterChange('hotelName', localValue)
     }, 500)
 
     return () => clearTimeout(timer)
-  }, [localValue, filters.hotelName, onFilterChange])
+  }, [currentFilterValue, localValue, onFilterChange])
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setLocalValue(event.target.value)
@@ -41,13 +56,13 @@ export const HotelNameFilter = memo(function HotelNameFilter({
       <h3 className="text-foreground text-md mb-2 font-semibold">{t('hotelName.title')}</h3>
 
       <div className="relative">
-        <Search className="text-foreground/60 absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2" />
+        <Search className="text-foreground/60 absolute top-1/2 start-3 h-5 w-5 -translate-y-1/2" />
         <Input
           type="text"
           placeholder={t('hotelName.placeholder')}
           value={localValue}
           onChange={handleChange}
-          className="rounded-full pl-10"
+          className="rounded-full ps-10"
         />
       </div>
     </div>

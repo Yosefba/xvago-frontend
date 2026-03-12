@@ -3,7 +3,9 @@
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react'
 import { useRouter } from '@/i18n/routing'
 import * as authApi from '@/lib/api/auth'
+import { HttpError } from '@/lib/api/client'
 import type { User } from '@/lib/api/types'
+import type { AuthBootstrap } from '@/lib/auth/bootstrap'
 
 /** Context value */
 interface AuthContextValue {
@@ -27,43 +29,90 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 
+function getBootstrapState(authBootstrap?: AuthBootstrap): { user: User | null; loading: boolean } {
+  if (!authBootstrap) {
+    return {
+      user: null,
+      loading: true,
+    }
+  }
+
+  return {
+    user: authBootstrap.user,
+    loading: false,
+  }
+}
+
+async function resolveCurrentUser(): Promise<User | null> {
+  try {
+    return await authApi.getCurrentUser()
+  } catch (error) {
+    if (error instanceof HttpError && error.status === 401) {
+      return null
+    }
+
+    throw error
+  }
+}
+
 export const AuthProvider = ({
   children,
   defer = false,
+  authBootstrap,
 }: {
   children: ReactNode
   defer?: boolean
+  authBootstrap?: AuthBootstrap
 }) => {
-  const [user, setUser] = useState<User | null>(null)
-  const [loading, setLoading] = useState(true)
+  const hasAuthBootstrap = authBootstrap !== undefined
+  const [user, setUser] = useState<User | null>(() => getBootstrapState(authBootstrap).user)
+  const [loading, setLoading] = useState(() => getBootstrapState(authBootstrap).loading)
   const [showAuthModal, setShowAuthModal] = useState(false)
   const [redirectAfterLogin, setRedirectAfterLogin] = useState<string | null>(null)
   const router = useRouter()
 
+  useEffect(() => {
+    if (!hasAuthBootstrap) {
+      return
+    }
+
+    setUser(authBootstrap.user)
+    setLoading(false)
+  }, [authBootstrap, hasAuthBootstrap])
+
   /** On mount we ask the backend for the current session (if any) */
   useEffect(() => {
+    if (hasAuthBootstrap) {
+      return
+    }
+
+    let cancelled = false
+
     const fetchUser = async () => {
       try {
-        const userData = await authApi.getCurrentUser()
-        setUser(userData)
+        const userData = await resolveCurrentUser()
+        if (!cancelled) {
+          setUser(userData)
+        }
       } catch (error) {
-        setUser(null)
-        // HttpError has .status property, not .response.status
-        const isUnauthorized = error instanceof Error && 'status' in error && error.status === 401
-        if (!isUnauthorized) {
-          // Non-401 errors are unexpected and should be logged
+        if (!cancelled) {
+          setUser(null)
+          console.error('Failed to resolve current user', error)
         }
       } finally {
-        setLoading(false)
+        if (!cancelled) {
+          setLoading(false)
+        }
       }
     }
 
     if (!defer) {
       fetchUser()
-      return
+      return () => {
+        cancelled = true
+      }
     }
 
-    let cancelled = false
     const run = () => {
       if (!cancelled) {
         fetchUser()
@@ -83,7 +132,7 @@ export const AuthProvider = ({
       cancelled = true
       clearTimeout(timeout)
     }
-  }, [defer])
+  }, [defer, hasAuthBootstrap])
 
   /** Logout – uses backend route that clears the HttpOnly JWT cookie */
   const logout = async () => {

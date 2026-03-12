@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { Languages, Check } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useRouter, usePathname } from '@/i18n/routing'
+import { getLocaleOptions, type Locale } from '@/i18n/shared'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,7 +15,7 @@ import { Button } from '@/components/ui/button'
 
 /**
  * Language switcher component
- * Allows users to switch between English and Hebrew using URL-based locale routing
+ * Allows users to switch between all supported locales using URL-based locale routing
  */
 export default function LanguageSwitcher() {
   const router = useRouter()
@@ -23,20 +24,13 @@ export default function LanguageSwitcher() {
   const t = useTranslations('settings')
   const [isPending, startTransition] = useTransition()
   const [open, setOpen] = useState(false)
+  const localeOptions = getLocaleOptions(t)
 
-  const handleLocaleChange = (newLocale: string) => {
+  const handleLocaleChange = (newLocale: Locale) => {
     startTransition(() => {
       router.replace(pathname, { locale: newLocale })
     })
     setOpen(false)
-  }
-
-  const localeNames: Record<string, string> = {
-    en: t('languageEnglish'),
-    he: t('languageHebrew'),
-    uk: t('languageUkrainian'),
-    cs: t('languageCzech'),
-    ar: t('languageArabic'),
   }
 
   return (
@@ -50,20 +44,22 @@ export default function LanguageSwitcher() {
           aria-label="Select language"
         >
           <Languages className="h-4 w-4" />
-          <span className="font-medium">{localeNames[locale] || locale}</span>
+          <span className="font-medium">
+            {localeOptions.find(option => option.code === locale)?.label || locale}
+          </span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-44">
-        {Object.entries(localeNames).map(([key, name]) => (
+        {localeOptions.map(({ code, label }) => (
           <DropdownMenuItem
-            key={key}
-            onClick={() => handleLocaleChange(key)}
+            key={code}
+            onClick={() => handleLocaleChange(code)}
             className="flex items-center justify-between gap-2 text-sm"
           >
-            <span>{name}</span>
+            <span>{label}</span>
             <Check
-              className={`text-primary h-4 w-4 ${locale === key ? 'opacity-100' : 'opacity-0'}`}
-              aria-hidden={locale !== key}
+              className={`text-primary h-4 w-4 ${locale === code ? 'opacity-100' : 'opacity-0'}`}
+              aria-hidden={locale !== code}
             />
           </DropdownMenuItem>
         ))}

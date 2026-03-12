@@ -362,13 +362,22 @@
     "rooms": {
       "card": {
         "amenitiesTitle": "مرافق الغرفة",
+        "openHotelAria": "افتح صفحة فندق {hotel}",
         "fromLabel": "من",
         "modalDescription": "تفاصيل الغرفة والمرافق والأسعار",
         "openAria": "عرض تفاصيل الغرفة والأسعار",
         "openCta": "عرض التفاصيل والأسعار",
+        "distanceMetersFromCenter": "يبعد {distance} متر عن وسط المدينة",
+        "distanceKmFromCenter": "يبعد {distance} كم عن وسط المدينة",
+        "noImageLabel": "لا توجد صورة متاحة لهذه الغرفة",
         "optionsCount": "{count} خيارات",
         "ratesTitle": "الأسعار",
-        "showAllRooms": "عرض جميع الغرف"
+        "showAllRooms": "عرض جميع الغرف",
+        "addToFavorites": "أضف إلى المفضلة",
+        "removeFromFavorites": "إزالة من المفضلة",
+        "previousImage": "الصورة السابقة",
+        "nextImage": "الصورة التالية",
+        "goToImage": "انتقل إلى الصورة {index} من {total}"
       },
       "error": {
         "actions": {
@@ -421,10 +430,60 @@
         "freeCancellation": "إلغاء مجاني",
         "freeUntil": "إلغاء مجاني حتى",
         "includesTaxes": "شامل الضرائب والرسوم",
+        "includesTaxesShort": "شامل الضرائب والرسوم",
         "reserve": "حجز",
         "sleepsDescription": "تتسع لما يصل إلى السعة القياسية",
-        "taxesNotIncludedShort": "الضرائب غير مشمولة",
+        "taxesNotIncludedShort": "غير شامل الضرائب والرسوم",
         "totalPrice": "السعر الإجمالي"
+      }
+    }
+  },
+  "homepage": {
+    "metadata": {
+      "description": "احجز الفنادق عبر الدردشة أو البحث. تحقّق من التوفر في الوقت الفعلي، واحجز فوراً، وأدر رحلاتك داخل التطبيق.",
+      "imageAlt": "معاينة الصفحة الرئيسية لـ Xvago",
+      "title": "احجز الفنادق عبر الدردشة أو البحث"
+    },
+    "hero": {
+      "intro": "Xvago هو تطبيق لحجز الفنادق يقدّم طريقتين للبدء: البحث المعتاد عندما تعرف الأساسيات، أو الدردشة عندما تريد وصف الرحلة بكلماتك الخاصة.",
+      "title": "احجز الفنادق عبر الدردشة أو البحث"
+    },
+    "cards": {
+      "chatOrSearch": {
+        "description": "استخدم مسار البحث عندما تعرف الوجهة، أو ابدأ بالدردشة عندما تكون الخطة ما زالت تتشكل.",
+        "title": "احجز عبر الدردشة أو البحث"
+      },
+      "availability": {
+        "description": "يأتي التوفر والأسعار من مخزون الفنادق الحالي ويمكن إكمال الحجز ضمن المسار نفسه.",
+        "title": "توفر في الوقت الفعلي، وحجز فوري"
+      },
+      "manageTrips": {
+        "description": "اطّلع على الإقامات المحجوزة، وتابع الحالة، وراجع تفاصيل الإلغاء من حسابك.",
+        "title": "أدر رحلاتك داخل التطبيق"
+      },
+      "aiTrip": {
+        "description": "اكتب أو تحدّث بشكل طبيعي، ودع الدردشة تحوّل أفكار السفر العامة إلى خيارات فنادق قابلة للحجز.",
+        "title": "فقط صف رحلتك — والذكاء الاصطناعي يتولى الباقي"
+      }
+    },
+    "destinations": {
+      "title": "وجهات شائعة"
+    },
+    "faq": {
+      "title": "أسئلة شائعة",
+      "items": {
+        "booking": {
+          "answer": "نعم. يمكنك استخدام مسار البحث المعتاد أو وصف الرحلة في الدردشة والحجز من هناك.",
+          "question": "هل يمكنني حجز الفنادق عبر الدردشة أو البحث المعتاد؟"
+        },
+        "availability": {
+          "answer": "يتحقق Xvago من توفر الفنادق وأسعارها الحالية أثناء البحث والحجز. وقد تتغير الأسعار حتى يتم تأكيد الحجز.",
+          "question": "هل يتم عرض التوفر في الوقت الفعلي؟"
+        },
+        "trips": {
+          "answer": "يمكنك مراجعة الرحلات المحجوزة، ومتابعة حالة الحجز، والوصول إلى تفاصيل الإلغاء عندما تكون متاحة.",
+          "question": "ما الذي يمكنني إدارته داخل التطبيق بعد الحجز؟"
+        }
       }
     }
   },
@@ -486,6 +545,7 @@
       },
       "descriptionTemplate": "احجز {name} في {address}. فندق {stars} نجوم.",
       "hotelNotFound": "الفندق غير موجود",
+      "hotelNotFoundDescription": "تعذر العثور على هذا الفندق. استكشف فنادق ووجهات أخرى على Xvago.",
       "openGraphSuffix": "| احجز على Xvago"
     },
     "myBookings": {
@@ -684,7 +744,10 @@
     "languageArabic": "العربية (Arabic)",
     "languageCzech": "Čeština (التشيكية)",
     "languageEnglish": "English",
+    "languageFrench": "Français (الفرنسية)",
+    "languageGerman": "Deutsch (الألمانية)",
     "languageHebrew": "עברית (العبرية)",
+    "languageSpanish": "Español (الإسبانية)",
     "languageSystem": "افتراضي النظام",
     "languageUkrainian": "Українська (الأوكرانية)",
     "lastName": "اسم العائلة",

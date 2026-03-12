@@ -362,13 +362,22 @@
     "rooms": {
       "card": {
         "amenitiesTitle": "Room amenities",
+        "openHotelAria": "Open {hotel} hotel page",
         "fromLabel": "From",
         "modalDescription": "Room details, amenities, and rates",
         "openAria": "View room details and rates",
         "openCta": "View details & rates",
+        "distanceMetersFromCenter": "{distance}m from city center",
+        "distanceKmFromCenter": "{distance}km from city center",
+        "noImageLabel": "No image available for this room",
         "optionsCount": "{count} options",
         "ratesTitle": "Rates",
-        "showAllRooms": "Show All Rooms"
+        "showAllRooms": "Show All Rooms",
+        "addToFavorites": "Add to favorites",
+        "removeFromFavorites": "Remove from favorites",
+        "previousImage": "Previous image",
+        "nextImage": "Next image",
+        "goToImage": "Go to image {index} of {total}"
       },
       "error": {
         "actions": {
@@ -421,10 +430,60 @@
         "freeCancellation": "Free Cancellation",
         "freeUntil": "Free Cancellation until",
         "includesTaxes": "Includes taxes and fees",
+        "includesTaxesShort": "Incl. taxes & fees",
         "reserve": "Reserve",
         "sleepsDescription": "Accommodates standard occupancy",
-        "taxesNotIncludedShort": "Taxes not included",
+        "taxesNotIncludedShort": "Excl. taxes & fees",
         "totalPrice": "Total Price"
+      }
+    }
+  },
+  "homepage": {
+    "metadata": {
+      "description": "Book hotels by chat or search. Check real-time availability, book instantly, and manage your trips in-app.",
+      "imageAlt": "Xvago homepage preview",
+      "title": "Book hotels by chat or search"
+    },
+    "hero": {
+      "intro": "Xvago is a hotel booking app with two ways to start: standard search when you know the basics, or chat when you want to describe the trip in your own words.",
+      "title": "Book hotels by chat or search"
+    },
+    "cards": {
+      "chatOrSearch": {
+        "description": "Use the search flow when you know the destination, or start with chat when the plan is still taking shape.",
+        "title": "Book by chat or search"
+      },
+      "availability": {
+        "description": "Availability and rates come from current hotel inventory and can be booked in the same flow.",
+        "title": "Real-time availability, instant booking"
+      },
+      "manageTrips": {
+        "description": "See booked stays, check status, and review cancellation details from your account.",
+        "title": "Manage your trips in-app"
+      },
+      "aiTrip": {
+        "description": "Type or speak naturally, and let chat narrow broad travel ideas into bookable hotel options.",
+        "title": "Just describe your trip — AI does the rest"
+      }
+    },
+    "destinations": {
+      "title": "Popular destinations"
+    },
+    "faq": {
+      "title": "Common questions",
+      "items": {
+        "booking": {
+          "answer": "Yes. You can use the standard search flow or describe the trip in chat and book from there.",
+          "question": "Can I book hotels by chat or standard search?"
+        },
+        "availability": {
+          "answer": "Xvago checks current hotel availability and pricing during search and booking. Rates can still change until the booking is confirmed.",
+          "question": "Is availability shown in real time?"
+        },
+        "trips": {
+          "answer": "You can review booked trips, track booking status, and access cancellation details where they are available.",
+          "question": "What can I manage in the app after booking?"
+        }
       }
     }
   },
@@ -486,6 +545,7 @@
       },
       "descriptionTemplate": "Book {name} in {address}. {stars}-star hotel.",
       "hotelNotFound": "Hotel Not Found",
+      "hotelNotFoundDescription": "This hotel could not be found. Explore other hotels and destinations on Xvago.",
       "openGraphSuffix": "| Book on Xvago"
     },
     "myBookings": {
@@ -684,7 +744,10 @@
     "languageArabic": "العربية (Arabic)",
     "languageCzech": "Čeština (Czech)",
     "languageEnglish": "English",
+    "languageFrench": "Français (French)",
+    "languageGerman": "Deutsch (German)",
     "languageHebrew": "עברית (Hebrew)",
+    "languageSpanish": "Español (Spanish)",
     "languageSystem": "System Default",
     "languageUkrainian": "Українська (Ukrainian)",
     "lastName": "Last Name",

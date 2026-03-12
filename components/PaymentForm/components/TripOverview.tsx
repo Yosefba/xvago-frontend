@@ -8,7 +8,7 @@ import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PrebookResponse, PrebookInfoResponse } from '@/lib/api/bookings'
 import { useTranslations, useLocale } from 'next-intl'
-import { formatCurrencyAmount } from '@/lib/currency/display'
+import { formatCurrency } from '@/lib/currency/display'
 
 interface TripOverviewProps {
   hotelInfo: PrebookInfoResponse | null
@@ -23,13 +23,12 @@ export const TripOverview: React.FC<TripOverviewProps> = ({
 }) => {
   const t = useTranslations('payment.tripOverview')
   const locale = useLocale()
-  const formattedTotal =
-    prebookData?.rate.currency && prebookData?.rate.amount
-      ? formatCurrencyAmount(prebookData.rate.amount, prebookData.rate.currency, locale, {
-          minimumFractionDigits: 0,
-          maximumFractionDigits: 2,
-        })
-      : null
+  const formattedTotal = prebookData
+    ? formatCurrency(prebookData.rate.amount, prebookData.rate.currency, locale, {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
+      })
+    : null
 
   // Format dates
   const dates = useMemo(() => {
@@ -198,20 +197,19 @@ export const TripOverview: React.FC<TripOverviewProps> = ({
                     )}
                   </div>
 
-                  <div className="bg-primary/5 space-y-2 rounded-lg p-3">
+                  <div className="bg-muted/30 space-y-2 rounded-lg p-3">
                     <div className="flex items-baseline justify-between">
                       <span className="text-foreground text-sm font-semibold">{t('total')}</span>
                       <div className="text-right">
-                        <span className="text-primary text-xl font-bold tracking-tight">
-                          {formattedTotal ??
-                            `${prebookData.rate.currency} ${prebookData.rate.amount}`}
+                        <span className="text-foreground text-lg font-bold tracking-tight tabular-nums md:text-xl">
+                          {formattedTotal}
                         </span>
                       </div>
                     </div>
 
                     {prebookData.rate.taxesNotIncluded?.length > 0 && (
-                      <div className="border-primary/10 space-y-1 border-t pt-2">
-                        <div className="flex items-center gap-1.5 text-[10px] font-medium tracking-wide text-amber-600 uppercase dark:text-amber-500">
+                      <div className="border-border/60 space-y-1 border-t pt-2">
+                        <div className="text-muted-foreground flex items-center gap-1.5 text-[10px] font-medium tracking-wide uppercase">
                           <CreditCard className="h-3 w-3" />
                           {t('payAtProperty')}
                         </div>
@@ -221,11 +219,11 @@ export const TripOverview: React.FC<TripOverviewProps> = ({
                             className="text-muted-foreground flex justify-between pl-4.5 text-xs"
                           >
                             <span>{tax.name}</span>
-                            <span>
-                              {formatCurrencyAmount(tax.amount, tax.currency, locale, {
+                            <span className="font-mono tabular-nums">
+                              {formatCurrency(tax.amount, tax.currency, locale, {
                                 minimumFractionDigits: 0,
                                 maximumFractionDigits: 2,
-                              }) ?? `${tax.currency} ${tax.amount}`}
+                              })}
                             </span>
                           </div>
                         ))}

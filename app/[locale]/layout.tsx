@@ -6,7 +6,7 @@ import { locales, getDirection, type Locale } from '@/i18n/shared'
 import { notFound } from 'next/navigation'
 import '../globals.css'
 
-// Latin font (English, Ukrainian)
+// Default font for LTR locales using Latin/Cyrillic scripts
 const geist = Geist({
   subsets: ['latin', 'cyrillic'],
   variable: '--font-geist',
@@ -30,14 +30,13 @@ const cairo = Cairo({
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: 'cover' as const,
   // Tell browsers to resize layout viewport when keyboard appears (progressive enhancement)
   interactiveWidget: 'resizes-content',
 }
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://xvago.com'
+const DEFAULT_OG_IMAGE = '/og-homepage.png'
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('metadata')
@@ -59,17 +58,18 @@ export async function generateMetadata(): Promise<Metadata> {
     creator: t('creator'),
     metadataBase: new URL(BASE_URL),
     icons: {
-      icon: '/assets/xvago.svg',
-      shortcut: '/assets/xvago.svg',
+      icon: '/favicon.svg',
+      shortcut: '/favicon.ico',
+      apple: '/apple-touch-icon.png',
     },
     openGraph: {
       type: 'website',
       siteName: t('openGraph.siteName'),
-      images: ['/assets/cover.png'],
+      images: [DEFAULT_OG_IMAGE],
     },
     twitter: {
       card: 'summary_large_image',
-      images: ['/assets/cover.png'],
+      images: [DEFAULT_OG_IMAGE],
     },
     robots: {
       index: true,
@@ -108,8 +108,7 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale} dir={dir} suppressHydrationWarning>
-      <head>
-      </head>
+      <head></head>
       <body style={fontStyle}>
         <NextIntlClientProvider messages={messages} locale={locale}>
           {children}

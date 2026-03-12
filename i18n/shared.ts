@@ -1,7 +1,7 @@
 // Shared i18n helpers safe for both client and server modules.
 
 // Supported locales
-export const locales = ['en', 'he', 'uk', 'cs', 'ar'] as const
+export const locales = ['en', 'he', 'uk', 'cs', 'ar', 'de', 'es', 'fr'] as const
 export type Locale = (typeof locales)[number]
 
 // Default locale
@@ -9,6 +9,33 @@ export const defaultLocale: Locale = 'en'
 
 // RTL languages
 export const rtlLocales: Locale[] = ['he', 'ar']
+
+export const localeTranslationKeys: Record<Locale, string> = {
+  en: 'languageEnglish',
+  he: 'languageHebrew',
+  uk: 'languageUkrainian',
+  cs: 'languageCzech',
+  ar: 'languageArabic',
+  de: 'languageGerman',
+  es: 'languageSpanish',
+  fr: 'languageFrench',
+}
+
+export function getLocaleDisplayName(
+  locale: Locale,
+  translate: (key: string) => string
+): string {
+  return translate(localeTranslationKeys[locale])
+}
+
+export function getLocaleOptions(
+  translate: (key: string) => string
+): Array<{ code: Locale; label: string }> {
+  return locales.map(locale => ({
+    code: locale,
+    label: getLocaleDisplayName(locale, translate),
+  }))
+}
 
 // Helper to check if a locale is RTL
 export function isRtlLocale(locale: string): boolean {

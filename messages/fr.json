@@ -362,13 +362,22 @@
     "rooms": {
       "card": {
         "amenitiesTitle": "Équipements de la chambre",
+        "openHotelAria": "Ouvrir la page de l'hôtel {hotel}",
         "fromLabel": "À partir de",
         "modalDescription": "Détails de la chambre, équipements et tarifs",
         "openAria": "Voir les détails et tarifs de la chambre",
         "openCta": "Voir détails & tarifs",
+        "distanceMetersFromCenter": "À {distance} m du centre-ville",
+        "distanceKmFromCenter": "À {distance} km du centre-ville",
+        "noImageLabel": "Aucune image disponible pour cette chambre",
         "optionsCount": "{count} options",
         "ratesTitle": "Tarifs",
-        "showAllRooms": "Voir toutes les chambres"
+        "showAllRooms": "Voir toutes les chambres",
+        "addToFavorites": "Ajouter aux favoris",
+        "removeFromFavorites": "Retirer des favoris",
+        "previousImage": "Image précédente",
+        "nextImage": "Image suivante",
+        "goToImage": "Aller à l'image {index} sur {total}"
       },
       "error": {
         "actions": {
@@ -420,11 +429,19 @@
         "freeCancellation": "Annulation gratuite",
         "freeUntil": "Annulation gratuite jusqu'au",
         "includesTaxes": "Taxes et frais inclus",
+        "includesTaxesShort": "Taxes et frais incl.",
         "reserve": "Réserver",
         "sleepsDescription": "Héberge l'occupation standard",
-        "taxesNotIncludedShort": "Taxes non incluses",
+        "taxesNotIncludedShort": "Taxes et frais excl.",
         "totalPrice": "Prix total"
       }
+    }
+  },
+  "homepage": {
+    "metadata": {
+      "description": "Réservez des hôtels par chat ou recherche. Vérifiez les disponibilités en temps réel, réservez instantanément et gérez vos voyages dans l'app.",
+      "imageAlt": "Aperçu de la page d'accueil Xvago",
+      "title": "Réservez des hôtels par chat ou recherche"
     }
   },
   "manifest": {
@@ -485,6 +502,7 @@
       },
       "descriptionTemplate": "Réservez {name} à {address}. Hôtel {stars} étoiles.",
       "hotelNotFound": "Hôtel introuvable",
+      "hotelNotFoundDescription": "Cet hôtel est introuvable. Découvrez d'autres hôtels et destinations sur Xvago.",
       "openGraphSuffix": "| Réserver sur Xvago"
     },
     "myBookings": {
@@ -683,7 +701,10 @@
     "languageArabic": "العربية (Arabe)",
     "languageCzech": "Čeština (Tchèque)",
     "languageEnglish": "English",
+    "languageFrench": "Français",
+    "languageGerman": "Deutsch (Allemand)",
     "languageHebrew": "עברית (Hébreu)",
+    "languageSpanish": "Español (Espagnol)",
     "languageSystem": "Défaut système",
     "languageUkrainian": "Українська (Ukrainien)",
     "lastName": "Nom",

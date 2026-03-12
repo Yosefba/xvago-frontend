@@ -30,7 +30,7 @@ main {
 
 :root {
   --header-height: 68px;
-  --drawer-overlap-mobile: 18px;
+  --drawer-overlap-mobile: 20px;
   --radius: 0.825rem;
   --message-input-height: 7.5rem;
   --card: oklch(1 0 0);

@@ -89,10 +89,67 @@ interface RecentSearch {
   // Destination-specific fields
   country_code?: string
   country_name?: string
+  regionNameLocalized?: string
+  countryNameLocalized?: string
+  canonicalCountrySegment?: string
+  canonicalRegionSegment?: string
   // Hotel-specific fields
   hid?: string
   region_id?: string
   regionName?: string
+}
+
+const cleanString = (value?: string): string | undefined => {
+  if (typeof value !== 'string') return undefined
+  const trimmed = value.trim()
+  return trimmed.length > 0 ? trimmed : undefined
+}
+
+const mapRecentToSearchOption = (item: RecentSearch): SearchOption => {
+  if (item.type === 'hotel') {
+    return {
+      id: item.id,
+      name: item.name,
+      type: 'hotel',
+      hid: item.hid || item.id,
+      region_id: item.region_id || '',
+      regionName: item.regionName || '',
+    }
+  }
+
+  const regionNameLocalized = cleanString(item.regionNameLocalized) || cleanString(item.name)
+  const countryNameLocalized = cleanString(item.countryNameLocalized) || cleanString(item.country_name)
+
+  return {
+    id: item.id,
+    name: regionNameLocalized || item.name,
+    type: 'destination',
+    country_code: item.country_code || '',
+    country_name: countryNameLocalized || item.country_name || '',
+    regionNameLocalized,
+    countryNameLocalized,
+    canonicalCountrySegment: cleanString(item.canonicalCountrySegment),
+    canonicalRegionSegment: cleanString(item.canonicalRegionSegment),
+  }
+}
+
+const mapSuggestDestinationToSearchOption = (
+  destination: SuggestResponse['data']['destinations'][number]
+): SearchOption => {
+  const regionNameLocalized = cleanString(destination.regionNameLocalized) || cleanString(destination.name)
+  const countryNameLocalized =
+    cleanString(destination.countryNameLocalized) || cleanString(destination.country_name)
+
+  return {
+    ...destination,
+    type: 'destination',
+    name: regionNameLocalized || destination.name,
+    country_name: countryNameLocalized || destination.country_name,
+    regionNameLocalized,
+    countryNameLocalized,
+    canonicalCountrySegment: cleanString(destination.canonicalCountrySegment),
+    canonicalRegionSegment: cleanString(destination.canonicalRegionSegment),
+  }
 }
 
 export const useHotelSearch = () => {
@@ -111,21 +168,7 @@ export const useHotelSearch = () => {
       const stored = localStorage.getItem(RECENT_SEARCHES_KEY)
       if (stored) {
         const parsed: RecentSearch[] = JSON.parse(stored)
-        const searches: SearchOption[] = parsed.map(item => ({
-          id: item.id,
-          name: item.name,
-          type: item.type,
-          ...(item.type === 'hotel'
-            ? {
-                hid: item.hid || item.id,
-                region_id: item.region_id || '',
-                regionName: item.regionName || '',
-              }
-            : {
-                country_code: item.country_code || '',
-                country_name: item.country_name || '',
-              }),
-        })) as SearchOption[]
+        const searches: SearchOption[] = parsed.map(mapRecentToSearchOption)
         setRecentSearches(searches)
       }
     } catch (err) {
@@ -150,7 +193,10 @@ export const useHotelSearch = () => {
       // Add to beginning
       const recentSearch: RecentSearch = {
         id: option.type === 'hotel' ? option.hid : option.id,
-        name: option.name,
+        name:
+          option.type === 'destination'
+            ? option.regionNameLocalized || option.name
+            : option.name,
         type: option.type,
         timestamp: Date.now(),
       }
@@ -163,6 +209,10 @@ export const useHotelSearch = () => {
       } else {
         recentSearch.country_code = option.country_code
         recentSearch.country_name = option.country_name
+        recentSearch.regionNameLocalized = option.regionNameLocalized
+        recentSearch.countryNameLocalized = option.countryNameLocalized
+        recentSearch.canonicalCountrySegment = option.canonicalCountrySegment
+        recentSearch.canonicalRegionSegment = option.canonicalRegionSegment
       }
 
       searches.unshift(recentSearch)
@@ -173,21 +223,7 @@ export const useHotelSearch = () => {
       localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(searches))
 
       // Update state
-      const updatedSearches: SearchOption[] = searches.map(item => ({
-        id: item.id,
-        name: item.name,
-        type: item.type,
-        ...(item.type === 'hotel'
-          ? {
-              hid: item.hid || item.id,
-              region_id: item.region_id || '',
-              regionName: item.regionName || '',
-            }
-          : {
-              country_code: item.country_code || '',
-              country_name: item.country_name || '',
-            }),
-      })) as SearchOption[]
+      const updatedSearches: SearchOption[] = searches.map(mapRecentToSearchOption)
 
       setRecentSearches(updatedSearches)
     } catch (err) {
@@ -251,7 +287,7 @@ export const useHotelSearch = () => {
           const { destinations, hotels } = response.data.data
 
           const mappedOptions: SearchOption[] = [
-            ...destinations.map(dest => ({ ...dest, type: 'destination' as const })),
+            ...destinations.map(mapSuggestDestinationToSearchOption),
             ...hotels.map(hotel => ({ ...hotel, type: 'hotel' as const })),
           ]
 

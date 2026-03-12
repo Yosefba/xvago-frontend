@@ -135,6 +135,8 @@ export function PopularDestinationsCarousel({
   if (items.length === 0) return null
 
   const title = activeGroup === 'domestic' ? domesticTitle : internationalTitle
+  const showLeftShadow = isRtl ? canScrollNext : canScrollPrev
+  const showRightShadow = isRtl ? canScrollPrev : canScrollNext
 
   return (
     <motion.div
@@ -246,13 +248,23 @@ export function PopularDestinationsCarousel({
         </div>
 
         {/* Hover affordance on desktop (kept subtle) */}
-        {isHovered && (canScrollPrev || canScrollNext) ? (
-          <div
-            className={cn(
-              'from-background/35 pointer-events-none absolute inset-y-0 hidden w-10 to-transparent md:block',
-              isRtl ? 'start-0 bg-gradient-to-r' : 'end-0 bg-gradient-to-l'
-            )}
-          />
+        {isHovered && (showLeftShadow || showRightShadow) ? (
+          <>
+            <div
+              aria-hidden
+              className={cn(
+                'from-background/35 pointer-events-none absolute inset-y-0 left-0 hidden w-10 bg-gradient-to-r to-transparent transition-opacity duration-150 md:block',
+                showLeftShadow ? 'opacity-100' : 'opacity-0'
+              )}
+            />
+            <div
+              aria-hidden
+              className={cn(
+                'from-background/35 pointer-events-none absolute inset-y-0 right-0 hidden w-10 bg-gradient-to-l to-transparent transition-opacity duration-150 md:block',
+                showRightShadow ? 'opacity-100' : 'opacity-0'
+              )}
+            />
+          </>
         ) : null}
       </div>
     </motion.div>

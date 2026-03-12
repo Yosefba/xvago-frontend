@@ -15,6 +15,7 @@ export interface FavoriteHotel {
     region: {
       name: string
       countryCode: string
+      country: string
     }
   }
 }
