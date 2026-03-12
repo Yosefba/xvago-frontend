@@ -1,6 +1,6 @@
 'use client'
 
-import { memo, useCallback, useEffect, useState } from 'react'
+import { memo, useCallback, useEffect, useState, type MouseEvent } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import useEmblaCarousel from 'embla-carousel-react'
 import { Card, CardContent } from '@/components/ui/card'
@@ -17,10 +17,11 @@ import { getDirection } from '@/i18n/shared'
 interface HotelCardProps {
   hotel: HotelDto
   onClick: (hid: number) => void
+  hotelHref?: string
 }
 
 export const HotelCard = memo(
-  function HotelCard({ hotel, onClick }: HotelCardProps) {
+  function HotelCard({ hotel, onClick, hotelHref }: HotelCardProps) {
     const cardT = useTranslations('hotel.rooms.card')
     const rateT = useTranslations('hotel.rooms.rate')
     const locale = useLocale()
@@ -62,6 +63,18 @@ export const HotelCard = memo(
 
     const handleToggleFavorite = async () => {
       await toggleFavorite(hotel.hid)
+    }
+
+    const handleTitleLinkClick = (event: MouseEvent<HTMLAnchorElement>) => {
+      const isModifiedClick =
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0
+
+      if (isModifiedClick) {
+        return
+      }
+
+      event.preventDefault()
+      onClick(hotel.hid)
     }
 
     const updateAmenitiesShadows = useCallback(() => {
@@ -116,14 +129,25 @@ export const HotelCard = memo(
 
                 {/* Hotel name */}
                 <h3 className="text-foreground mb-1 text-xl font-semibold tracking-tight">
-                  <button
-                    type="button"
-                    onClick={() => onClick(hotel.hid)}
-                    aria-label={cardT('openHotelAria', { hotel: hotelDisplayName })}
-                    className="hover:text-primary focus-visible:outline-primary cursor-pointer rounded-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
-                  >
-                    {hotelDisplayName}
-                  </button>
+                  {hotelHref ? (
+                    <a
+                      href={hotelHref}
+                      onClick={handleTitleLinkClick}
+                      aria-label={cardT('openHotelAria', { hotel: hotelDisplayName })}
+                      className="hover:text-primary focus-visible:outline-primary cursor-pointer rounded-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+                    >
+                      {hotelDisplayName}
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => onClick(hotel.hid)}
+                      aria-label={cardT('openHotelAria', { hotel: hotelDisplayName })}
+                      className="hover:text-primary focus-visible:outline-primary cursor-pointer rounded-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+                    >
+                      {hotelDisplayName}
+                    </button>
+                  )}
                 </h3>
 
                 {/* Address */}

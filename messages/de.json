@@ -437,6 +437,13 @@
       }
     }
   },
+  "homepage": {
+    "metadata": {
+      "description": "Buchen Sie Hotels per Chat oder Suche. Prüfen Sie Verfügbarkeiten in Echtzeit, buchen Sie sofort und verwalten Sie Ihre Reisen in der App.",
+      "imageAlt": "Vorschau der Xvago-Startseite",
+      "title": "Hotels per Chat oder Suche buchen"
+    }
+  },
   "manifest": {
     "description": "Suchen und buchen Sie Hotels, schnell",
     "name": "Xvago",

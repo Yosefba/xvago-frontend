@@ -437,6 +437,13 @@
       }
     }
   },
+  "homepage": {
+    "metadata": {
+      "description": "Réservez des hôtels par chat ou recherche. Vérifiez les disponibilités en temps réel, réservez instantanément et gérez vos voyages dans l'app.",
+      "imageAlt": "Aperçu de la page d'accueil Xvago",
+      "title": "Réservez des hôtels par chat ou recherche"
+    }
+  },
   "manifest": {
     "description": "Recherchez et réservez des hôtels, rapidement",
     "name": "Xvago",

@@ -282,6 +282,23 @@ export const VirtualHotelList = memo(function VirtualHotelList({
     [getCheckInString, getCheckOutString, occupancy]
   )
 
+  const buildHotelHref = useCallback(
+    (hotel: HotelDto | undefined, fallbackHotelId?: number) => {
+      const resolvedHotelId = fallbackHotelId ?? hotel?.hid
+      if (!resolvedHotelId) {
+        return '#'
+      }
+
+      const slug = slugify(hotel?.name || `${resolvedHotelId}`)
+      const sluggedId = `${slug}-${resolvedHotelId}`
+
+      return searchId
+        ? `/hotels/${sluggedId}${buildQuerySuffix(searchId, hotel?.name)}`
+        : `./${sluggedId}${buildQuerySuffix(undefined, hotel?.name)}`
+    },
+    [searchId, buildQuerySuffix]
+  )
+
   const handleHotelClick = useCallback(
     (hotelId: number) => {
       saveScrollState(scrollStateRef.current)
@@ -292,15 +309,11 @@ export const VirtualHotelList = memo(function VirtualHotelList({
         const hotel = hotels.find(
           h => String(h.hid ?? h.id) === String(hotelId) || String(h.id) === String(hotelId)
         )
-        const slug = slugify(hotel?.name || `${hotelId}`)
-        const sluggedId = `${slug}-${hotelId}`
-        const url = searchId
-          ? `/hotels/${sluggedId}${buildQuerySuffix(searchId, hotel?.name)}`
-          : `./${sluggedId}${buildQuerySuffix(undefined, hotel?.name)}`
+        const url = buildHotelHref(hotel, hotelId)
         router.push(url)
       }
     },
-    [router, saveScrollState, searchId, onHotelClick, buildQuerySuffix, hotels]
+    [router, saveScrollState, onHotelClick, hotels, buildHotelHref]
   )
 
   // Reset scroll state when dialog closes
@@ -358,7 +371,11 @@ export const VirtualHotelList = memo(function VirtualHotelList({
         <div className="relative w-full space-y-4 px-0 pt-8 md:px-5">
           {hotels.slice(0, 5).map(hotel => (
             <div key={hotel.id}>
-              <HotelCard hotel={hotel} onClick={handleHotelClick} />
+              <HotelCard
+                hotel={hotel}
+                onClick={handleHotelClick}
+                hotelHref={onHotelClick ? undefined : buildHotelHref(hotel)}
+              />
             </div>
           ))}
         </div>
@@ -385,7 +402,11 @@ export const VirtualHotelList = memo(function VirtualHotelList({
               willChange: 'transform',
             }}
           >
-            <HotelCard hotel={hotels[virtualItem.index]} onClick={handleHotelClick} />
+            <HotelCard
+              hotel={hotels[virtualItem.index]}
+              onClick={handleHotelClick}
+              hotelHref={onHotelClick ? undefined : buildHotelHref(hotels[virtualItem.index])}
+            />
           </div>
         ))}
 

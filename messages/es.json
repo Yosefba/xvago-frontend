@@ -438,6 +438,13 @@
       }
     }
   },
+  "homepage": {
+    "metadata": {
+      "description": "Reserva alojamientos por chat o búsqueda. Consulta disponibilidad en tiempo real, reserva al instante y gestiona tus viajes en la app.",
+      "imageAlt": "Vista previa de la página principal de Xvago",
+      "title": "Reserva alojamientos por chat o búsqueda"
+    }
+  },
   "manifest": {
     "description": "Busca y reserva alojamientos, rápido",
     "name": "Xvago",

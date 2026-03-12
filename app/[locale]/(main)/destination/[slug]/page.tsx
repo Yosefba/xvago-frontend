@@ -7,7 +7,7 @@ import {
 } from '@/lib/search/params'
 import { parseDestinationSlug } from '@/lib/search/destination-slug'
 import { searchDestinationHotels } from '@/lib/search/api'
-import { buildLocalePath } from '@/lib/seo/locale-paths'
+import { buildLocaleAlternates, buildLocalePath } from '@/lib/seo/locale-paths'
 import SearchClient from './search-client'
 import DestinationSearchLoading from './loading'
 
@@ -26,6 +26,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const title = t('titleTemplate', { destination: destinationName })
   const description = t('descriptionTemplate', { destination: destinationName })
   const ogSuffix = t('openGraphSuffix')
+  const canonicalPath = buildLocalePath(`/destination/${slug}`, locale)
 
   return {
     title,
@@ -42,7 +43,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description,
     },
     alternates: {
-      canonical: buildLocalePath(`/destination/${slug}`, locale),
+      canonical: canonicalPath,
+      languages: buildLocaleAlternates(`/destination/${slug}`),
     },
   }
 }
