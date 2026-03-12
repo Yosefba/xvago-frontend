@@ -269,7 +269,7 @@ export default function HotelPage({
                   <div
                     className={cn(
                       HOTEL_PAGE_SECTION_SHELL,
-                      'scroll-mt-24 [background:radial-gradient(ellipse_60%_60%_at_center,_#f0f0f0_0%,_#ffffff_100%)]'
+                      'scroll-mt-24 [background:radial-gradient(ellipse_60%_60%_at_center,_hsl(var(--muted))_0%,_hsl(var(--background))_100%)] dark:[background:radial-gradient(ellipse_60%_60%_at_center,_hsl(var(--card))_0%,_hsl(var(--background))_100%)]'
                     )}
                     ref={roomsRef}
                   >
