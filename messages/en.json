@@ -545,6 +545,7 @@
       },
       "descriptionTemplate": "Book {name} in {address}. {stars}-star hotel.",
       "hotelNotFound": "Hotel Not Found",
+      "hotelNotFoundDescription": "This hotel could not be found. Explore other hotels and destinations on Xvago.",
       "openGraphSuffix": "| Book on Xvago"
     },
     "myBookings": {

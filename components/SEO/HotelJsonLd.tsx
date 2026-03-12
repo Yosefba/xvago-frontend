@@ -5,55 +5,77 @@ interface HotelJsonLdProps {
   hotel: HotelPageDto
   locale: string
   url: string
+  fallbackName?: string
 }
 
-export function HotelJsonLd({ hotel, locale, url }: HotelJsonLdProps) {
+export function HotelJsonLd({ hotel, locale, url, fallbackName }: HotelJsonLdProps) {
   const baseUrl = new URL(url).origin
   const imageUrls = hotel.images
     ?.map(image => resolveHotelImageUrl(baseUrl, image))
     .filter((image, index, images) => images.indexOf(image) === index)
     .slice(0, 5)
   const { streetAddress, addressLocality, addressCountry } = extractAddressParts(hotel.address)
+  const hotelName = hotel.name?.trim() || fallbackName?.trim() || `Hotel ${hotel.hid}`
+  const description = trimDescription(hotel.description?.[0]?.paragraphs?.[0], 300)
+  const hasCoordinates =
+    Number.isFinite(hotel.latitude) && Number.isFinite(hotel.longitude)
+  const address =
+    streetAddress || addressLocality || addressCountry
+      ? {
+          '@type': 'PostalAddress',
+          ...(streetAddress ? { streetAddress } : {}),
+          ...(addressLocality ? { addressLocality } : {}),
+          ...(addressCountry ? { addressCountry } : {}),
+        }
+      : undefined
+  const amenityFeature =
+    hotel.amenities?.flatMap(group =>
+      group.features
+        .map(feature => feature.trim())
+        .filter(Boolean)
+        .map(feature => ({
+          '@type': 'LocationFeatureSpecification',
+          name: feature,
+        }))
+    ) ?? []
 
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Hotel',
     '@id': `${url}#hotel`,
-    name: hotel.name,
+    name: hotelName,
     mainEntityOfPage: url,
     identifier: hotel.hid,
-    description: trimDescription(hotel.description?.[0]?.paragraphs?.[0], 300),
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress,
-      addressLocality,
-      addressCountry,
-    },
-    starRating: {
-      '@type': 'Rating',
-      ratingValue: hotel.starRating,
-      bestRating: 5,
-      worstRating: 1,
-    },
+    ...(description ? { description } : {}),
+    ...(address ? { address } : {}),
+    ...(hotel.starRating > 0
+      ? {
+          starRating: {
+            '@type': 'Rating',
+            ratingValue: hotel.starRating,
+            bestRating: 5,
+            worstRating: 1,
+          },
+        }
+      : {}),
     image: imageUrls?.length ? imageUrls : [resolveHotelImageUrl(baseUrl)],
-    geo: {
-      '@type': 'GeoCoordinates',
-      latitude: hotel.latitude,
-      longitude: hotel.longitude,
-    },
+    ...(hasCoordinates
+      ? {
+          geo: {
+            '@type': 'GeoCoordinates',
+            latitude: hotel.latitude,
+            longitude: hotel.longitude,
+          },
+        }
+      : {}),
     url,
-    hasMap:
-      typeof hotel.latitude === 'number' && typeof hotel.longitude === 'number'
-        ? `https://www.google.com/maps/search/?api=1&query=${hotel.latitude},${hotel.longitude}`
-        : undefined,
+    ...(hasCoordinates
+      ? {
+          hasMap: `https://www.google.com/maps/search/?api=1&query=${hotel.latitude},${hotel.longitude}`,
+        }
+      : {}),
     inLanguage: locale,
-    amenityFeature:
-      hotel.amenities?.flatMap(group =>
-        group.features.map(feature => ({
-          '@type': 'LocationFeatureSpecification',
-          name: feature,
-        }))
-      ) ?? [],
+    ...(amenityFeature.length > 0 ? { amenityFeature } : {}),
   }
 
   return (

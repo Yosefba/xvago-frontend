@@ -495,6 +495,7 @@
       },
       "descriptionTemplate": "Réservez {name} à {address}. Hôtel {stars} étoiles.",
       "hotelNotFound": "Hôtel introuvable",
+      "hotelNotFoundDescription": "Cet hôtel est introuvable. Découvrez d'autres hôtels et destinations sur Xvago.",
       "openGraphSuffix": "| Réserver sur Xvago"
     },
     "myBookings": {

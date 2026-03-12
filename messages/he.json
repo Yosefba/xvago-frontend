@@ -545,6 +545,7 @@
       },
       "descriptionTemplate": "הזמינו את {name} ב-{address}. מלון {stars} כוכבים.",
       "hotelNotFound": "המלון לא נמצא",
+      "hotelNotFoundDescription": "לא הצלחנו למצוא את המלון הזה. חפשו מלונות ויעדים נוספים ב-Xvago.",
       "openGraphSuffix": "| הזמינו ב-Xvago"
     },
     "myBookings": {

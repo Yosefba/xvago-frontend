@@ -545,6 +545,7 @@
       },
       "descriptionTemplate": "Забронюйте {name} в {address}. Готель на {stars} зірок.",
       "hotelNotFound": "Готель не знайдено",
+      "hotelNotFoundDescription": "Не вдалося знайти цей готель. Перегляньте інші готелі та напрямки на Xvago.",
       "openGraphSuffix": "| Забронюйте на Xvago"
     },
     "myBookings": {

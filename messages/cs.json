@@ -545,6 +545,7 @@
       },
       "descriptionTemplate": "Zarezervujte {name} v {address}. Hotel s {stars} hvězdami.",
       "hotelNotFound": "Hotel nenalezen",
+      "hotelNotFoundDescription": "Tento hotel se nepodařilo najít. Prozkoumejte další hotely a destinace na Xvago.",
       "openGraphSuffix": "| Rezervujte na Xvago"
     },
     "myBookings": {

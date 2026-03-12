@@ -545,6 +545,7 @@
       },
       "descriptionTemplate": "احجز {name} في {address}. فندق {stars} نجوم.",
       "hotelNotFound": "الفندق غير موجود",
+      "hotelNotFoundDescription": "تعذر العثور على هذا الفندق. استكشف فنادق ووجهات أخرى على Xvago.",
       "openGraphSuffix": "| احجز على Xvago"
     },
     "myBookings": {

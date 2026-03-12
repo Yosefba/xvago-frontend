@@ -7,8 +7,8 @@ import { getHotelPage } from '@/lib/api/hotels'
 import { parseHotelSlug, buildHotelSlug } from '@/lib/search/hotel-slug'
 import { parseDate, ensureValidDateRange, formatDate } from '@/lib/search/dates'
 import { parseOccupancy, serializeOccupancy, DEFAULT_OCCUPANCY } from '@/lib/search/occupancy'
-import { buildLocaleAlternates, buildLocalePath } from '@/lib/seo/locale-paths'
-import { buildHotelSeoTitle, resolveHotelImageUrl, trimDescription } from '@/lib/seo/hotel-seo'
+import { buildLocalePath } from '@/lib/seo/locale-paths'
+import { resolveHotelPageMetadata } from '@/lib/seo/hotel-metadata'
 
 type PageProps = {
   params: Promise<{ locale: string; hotelId: string }>
@@ -21,56 +21,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const t = await getTranslations({ locale, namespace: 'pages.hotelDetail' })
   const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://xvago.com'
 
-  if (!hotelId) {
-    return { title: t('hotelNotFound') }
-  }
-
-  const hotel = await getHotelPage({
-    hid: Number(hotelId),
-    guests: [{ adults: 2, children: [] }],
+  return resolveHotelPageMetadata({
     locale,
+    hotelId: hotelId ? Number(hotelId) : null,
+    baseUrl: BASE_URL,
+    translations: {
+      hotelFallback: t('breadcrumb.hotelFallback'),
+      hotelNotFound: t('hotelNotFound'),
+      hotelNotFoundDescription: t('hotelNotFoundDescription'),
+      openGraphSuffix: t('openGraphSuffix'),
+      descriptionTemplate: values => t('descriptionTemplate', values),
+    },
   })
-
-  if (!hotel) {
-    return { title: t('hotelNotFound') }
-  }
-
-  const fallbackName = t('breadcrumb.hotelFallback')
-  const title = buildHotelSeoTitle(hotel, fallbackName)
-  const description =
-    trimDescription(hotel.description?.[0]?.paragraphs?.[0]) ||
-    t('descriptionTemplate', {
-      name: hotel.name ?? fallbackName,
-      address: hotel.address ?? '',
-      stars: hotel.starRating ?? 0,
-    })
-  const image = resolveHotelImageUrl(BASE_URL, hotel.images?.[0])
-  const canonicalSlug = buildHotelSlug(hotel.name ?? '', hotelId)
-  const ogSuffix = t('openGraphSuffix')
-  const canonicalPath = buildLocalePath(`/hotels/${canonicalSlug}`, locale)
-
-  return {
-    title,
-    description,
-    openGraph: {
-      title: `${title} ${ogSuffix}`,
-      description,
-      type: 'website',
-      locale,
-      url: canonicalPath,
-      images: [{ url: image, width: 1200, height: 630, alt: title }],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: `${title} ${ogSuffix}`,
-      description,
-      images: [image],
-    },
-    alternates: {
-      canonical: canonicalPath,
-      languages: buildLocaleAlternates(`/hotels/${canonicalSlug}`),
-    },
-  }
 }
 
 /**
@@ -154,7 +116,12 @@ export default async function HotelPageRoute({ params, searchParams }: PageProps
 
   return (
     <>
-      <HotelJsonLd hotel={hotelData} locale={locale} url={hotelUrl} />
+      <HotelJsonLd
+        hotel={hotelData}
+        locale={locale}
+        url={hotelUrl}
+        fallbackName={tBreadcrumb('hotelFallback')}
+      />
       <BreadcrumbJsonLd
         items={[
           { name: tBreadcrumb('home'), url: homeUrl },
