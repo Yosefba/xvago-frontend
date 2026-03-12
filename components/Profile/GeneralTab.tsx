@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useTheme } from 'next-themes'
 import { Moon, Sun, Monitor } from 'lucide-react'
 import { usePathname, useRouter } from '@/i18n/routing'
+import { getLocaleOptions, type Locale } from '@/i18n/shared'
 import { cn } from '@/lib/utils'
 import {
   Select,
@@ -76,6 +77,7 @@ export const GeneralTab: React.FC<GeneralTabProps> = ({
   const [mounted, setMounted] = useState(false)
   const popularCurrencies = React.useMemo<SupportedCurrency[]>(() => ['EUR', 'USD', 'GBP'], [])
   const popularCurrencySet = React.useMemo(() => new Set(popularCurrencies), [popularCurrencies])
+  const localeOptions = React.useMemo(() => getLocaleOptions(key => t(`settings.${key}`)), [t])
   const otherCurrencies = React.useMemo(
     () => SUPPORTED_CURRENCIES.filter(currency => !popularCurrencySet.has(currency)),
     [popularCurrencySet]
@@ -86,7 +88,7 @@ export const GeneralTab: React.FC<GeneralTabProps> = ({
     return `${currency} - ${token}`
   }
 
-  const handleLanguageChange = (value: string) => {
+  const handleLanguageChange = (value: Locale) => {
     startTransition(() => {
       router.replace(pathname, { locale: value })
     })
@@ -128,21 +130,11 @@ export const GeneralTab: React.FC<GeneralTabProps> = ({
             <SelectValue />
           </SelectTrigger>
           <SelectContent className="notranslate z-1500" translate="no">
-            <SelectItem value="en">
-              <span>{t('settings.languageEnglish')}</span>
-            </SelectItem>
-            <SelectItem value="he">
-              <span>{t('settings.languageHebrew')}</span>
-            </SelectItem>
-            <SelectItem value="uk">
-              <span>{t('settings.languageUkrainian')}</span>
-            </SelectItem>
-            <SelectItem value="cs">
-              <span>{t('settings.languageCzech')}</span>
-            </SelectItem>
-            <SelectItem value="ar">
-              <span>{t('settings.languageArabic')}</span>
-            </SelectItem>
+            {localeOptions.map(({ code, label }) => (
+              <SelectItem key={code} value={code}>
+                <span>{label}</span>
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>

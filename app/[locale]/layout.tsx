@@ -6,7 +6,7 @@ import { locales, getDirection, type Locale } from '@/i18n/shared'
 import { notFound } from 'next/navigation'
 import '../globals.css'
 
-// Latin font (English, Ukrainian)
+// Default font for LTR locales using Latin/Cyrillic scripts
 const geist = Geist({
   subsets: ['latin', 'cyrillic'],
   variable: '--font-geist',

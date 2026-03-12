@@ -1,12 +1,13 @@
 import { defineRouting } from 'next-intl/routing'
 import { createNavigation } from 'next-intl/navigation'
+import { defaultLocale, locales } from './shared'
 
 export const routing = defineRouting({
   // All supported locales
-  locales: ['en', 'he', 'uk', 'cs', 'ar'],
+  locales,
 
   // Default locale
-  defaultLocale: 'en',
+  defaultLocale,
 
   // Keep default locale unprefixed to avoid extra / -> /en redirect on first load
   localePrefix: 'as-needed',
