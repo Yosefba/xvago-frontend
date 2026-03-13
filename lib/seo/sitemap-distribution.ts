@@ -3,6 +3,7 @@ const DEFAULT_MANIFEST_PATH = '/active-version.json'
 const MANIFEST_REVALIDATE_SECONDS = 60
 const SITEMAP_PROXY_REVALIDATE_SECONDS = 3600
 const CANONICAL_SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://xvago.com'
+const MANIFEST_CACHE_TTL_MS = MANIFEST_REVALIDATE_SECONDS * 1000
 
 type ActiveVersionManifest = {
   versionPrefix: string
@@ -14,6 +15,9 @@ type ActiveVersionManifest = {
   hotelShardCount?: number
   regionShardCount?: number
 }
+
+let manifestCache: ActiveVersionManifest | null = null
+let manifestCacheExpiresAt = 0
 
 export async function createIndexSitemapProxyResponse(): Promise<Response> {
   const manifest = await getActiveVersionManifest()
@@ -61,6 +65,11 @@ export function createSitemapProxyErrorResponse(error: unknown): Response {
 }
 
 async function getActiveVersionManifest(): Promise<ActiveVersionManifest> {
+  const now = Date.now()
+  if (manifestCache && manifestCacheExpiresAt > now) {
+    return manifestCache
+  }
+
   const manifestUrl = buildSitemapStorageUrl(DEFAULT_MANIFEST_PATH)
 
   const response = await fetch(manifestUrl, {
@@ -68,9 +77,7 @@ async function getActiveVersionManifest(): Promise<ActiveVersionManifest> {
     headers: {
       Accept: 'application/json',
     },
-    next: {
-      revalidate: MANIFEST_REVALIDATE_SECONDS,
-    },
+    cache: 'no-store',
   })
 
   if (!response.ok) {
@@ -82,7 +89,7 @@ async function getActiveVersionManifest(): Promise<ActiveVersionManifest> {
     throw new Error('active-version.json is missing "versionPrefix"')
   }
 
-  return {
+  const normalizedManifest = {
     versionPrefix: manifest.versionPrefix,
     indexPath: manifest.indexPath || '/sitemap.xml',
     staticPath: manifest.staticPath || '/sitemaps/static.xml',
@@ -94,12 +101,18 @@ async function getActiveVersionManifest(): Promise<ActiveVersionManifest> {
     regionShardCount:
       typeof manifest.regionShardCount === 'number' ? manifest.regionShardCount : undefined,
   }
+
+  manifestCache = normalizedManifest
+  manifestCacheExpiresAt = now + MANIFEST_CACHE_TTL_MS
+
+  return normalizedManifest
 }
 
 async function proxyVersionedSitemap(
   path: string,
   manifest: ActiveVersionManifest
 ): Promise<Response> {
+  const isIndexSitemap = isIndexSitemapPath(path, manifest)
   const storagePath = joinPaths(manifest.versionPrefix, path)
   const upstreamUrl = buildSitemapStorageUrl(storagePath)
 
@@ -108,9 +121,15 @@ async function proxyVersionedSitemap(
     headers: {
       Accept: 'application/xml,text/xml;q=0.9,*/*;q=0.8',
     },
-    next: {
-      revalidate: SITEMAP_PROXY_REVALIDATE_SECONDS,
-    },
+    ...(isIndexSitemap
+      ? {
+          next: {
+            revalidate: SITEMAP_PROXY_REVALIDATE_SECONDS,
+          },
+        }
+      : {
+          cache: 'no-store',
+        }),
   })
 
   if (upstream.status === 404) {
@@ -126,10 +145,11 @@ async function proxyVersionedSitemap(
     'Cache-Control': upstream.headers.get('cache-control') || PROXY_CACHE_CONTROL,
   })
 
+  copyIfPresent(upstream.headers, headers, 'etag')
   copyIfPresent(upstream.headers, headers, 'last-modified')
 
   // Rewriting only the sitemap index avoids expensive full-text processing on large child files.
-  if (isIndexSitemapPath(path, manifest)) {
+  if (isIndexSitemap) {
     const canonicalOrigin = toOrigin(CANONICAL_SITE_URL)
     const upstreamBody = await upstream.text()
     const normalizedBody = rewriteIndexSitemapUrls(upstreamBody, canonicalOrigin)
