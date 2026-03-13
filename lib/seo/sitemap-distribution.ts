@@ -2,6 +2,7 @@ const PROXY_CACHE_CONTROL = 'public, max-age=0, s-maxage=3600, stale-while-reval
 const DEFAULT_MANIFEST_PATH = '/active-version.json'
 const MANIFEST_REVALIDATE_SECONDS = 60
 const SITEMAP_PROXY_REVALIDATE_SECONDS = 3600
+const CANONICAL_SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://xvago.com'
 
 type ActiveVersionManifest = {
   versionPrefix: string
@@ -127,6 +128,18 @@ async function proxyVersionedSitemap(
 
   copyIfPresent(upstream.headers, headers, 'last-modified')
 
+  // Rewriting only the sitemap index avoids expensive full-text processing on large child files.
+  if (isIndexSitemapPath(path, manifest)) {
+    const canonicalOrigin = toOrigin(CANONICAL_SITE_URL)
+    const upstreamBody = await upstream.text()
+    const normalizedBody = rewriteIndexSitemapUrls(upstreamBody, canonicalOrigin)
+
+    return new Response(normalizedBody, {
+      status: 200,
+      headers,
+    })
+  }
+
   return new Response(upstream.body, {
     status: 200,
     headers,
@@ -159,4 +172,59 @@ function copyIfPresent(source: Headers, target: Headers, headerName: string): vo
   if (value) {
     target.set(headerName, value)
   }
+}
+
+function isIndexSitemapPath(path: string, manifest: ActiveVersionManifest): boolean {
+  const normalizedPath = normalizeLeadingSlash(path)
+  const normalizedIndexPath = normalizeLeadingSlash(manifest.indexPath || '/sitemap.xml')
+  return normalizedPath === normalizedIndexPath
+}
+
+function rewriteIndexSitemapUrls(xml: string, canonicalOrigin: string): string {
+  if (!xml) {
+    return xml
+  }
+
+  return xml.replace(
+    /(<loc>\s*)([^<]+?)(\s*<\/loc>)/g,
+    (_, prefix: string, url: string, suffix: string) => {
+      return `${prefix}${rewriteAbsoluteUrl(url, canonicalOrigin)}${suffix}`
+    }
+  )
+}
+
+function rewriteAbsoluteUrl(rawUrl: string, canonicalOrigin: string): string {
+  const trimmed = rawUrl.trim()
+  if (!trimmed) {
+    return rawUrl
+  }
+
+  try {
+    const parsed = new URL(trimmed)
+    const normalizedPath = normalizeSitemapPath(parsed.pathname)
+    return new URL(`${normalizedPath}${parsed.search}${parsed.hash}`, canonicalOrigin).toString()
+  } catch {
+    return rawUrl
+  }
+}
+
+function normalizeSitemapPath(pathname: string): string {
+  const versionedPathMatch = pathname.match(/^\/versions\/[^/]+(\/.*)?$/)
+  if (versionedPathMatch) {
+    return versionedPathMatch[1] || '/'
+  }
+
+  return pathname
+}
+
+function toOrigin(value: string): string {
+  try {
+    return new URL(value).origin
+  } catch {
+    return 'https://xvago.com'
+  }
+}
+
+function normalizeLeadingSlash(path: string): string {
+  return path.startsWith('/') ? path : `/${path}`
 }
