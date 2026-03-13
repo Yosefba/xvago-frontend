@@ -1,0 +1,15 @@
+name = "xvago-sitemap"
+main = "./src/index.mjs"
+compatibility_date = "2025-11-08"
+keep_names = false
+
+routes = [
+  { pattern = "xvago.com/sitemap.xml", zone_name = "xvago.com" },
+  { pattern = "xvago.com/sitemaps/*", zone_name = "xvago.com" },
+]
+
+[observability]
+enabled = true
+
+[env.dev]
+name = "xvago-sitemap-dev"

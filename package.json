@@ -13,7 +13,11 @@
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
-    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "sitemap:dev": "wrangler dev --config workers/sitemap/wrangler.toml",
+    "sitemap:deploy": "wrangler deploy --config workers/sitemap/wrangler.toml",
+    "sitemap:typegen": "wrangler types --config workers/sitemap/wrangler.toml --env-interface SitemapWorkerEnv workers/sitemap/cloudflare-env.d.ts",
+    "test:sitemap-worker": "node --test workers/sitemap/src/handler.test.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
