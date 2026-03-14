@@ -23,7 +23,7 @@ export const SearchResultItem: React.FC<SearchResultItemProps> = ({ option, onCl
     <div
       onClick={onClick}
       className={cn(
-        'flex cursor-pointer items-start gap-3 rounded-lg p-1',
+        'flex cursor-pointer items-center gap-3 rounded-lg p-1',
         'transition-colors duration-150',
         'hover:bg-accent active:bg-accent/80'
       )}
