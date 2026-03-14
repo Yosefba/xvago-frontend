@@ -184,7 +184,7 @@ export function TabBar({
       <div className="relative flex gap-0">
         {/* Animated Pill Background */}
         <div
-          className="bg-card border-border/60 absolute left-0 border shadow-[0_5px_14px_-12px_rgba(15,23,42,0.32),0_1px_4px_-2px_rgba(15,23,42,0.16),0_-1px_0_rgba(255,255,255,0.7)_inset]"
+          className="bg-card border-border/60 absolute left-0 border shadow-[0_5px_14px_-12px_rgba(15,23,42,0.24),0_1px_4px_-2px_rgba(15,23,42,0.12)] dark:shadow-[0_10px_24px_-16px_rgba(0,0,0,0.58),0_2px_8px_-4px_rgba(0,0,0,0.34)]"
           style={{
             borderRadius: '9999px',
             transitionProperty: 'transform, width, opacity',
