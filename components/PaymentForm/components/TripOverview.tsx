@@ -154,23 +154,23 @@ export const TripOverview: React.FC<TripOverviewProps> = ({
             {/* Trip Details */}
             <div className="space-y-0">
               {/* Dates Section */}
-              <div className="flex items-center justify-between py-3">
-                <div className="space-y-1">
+              <div className="flex items-start justify-between gap-4 py-3">
+                <div className="min-w-0 space-y-1">
                   <p className="text-foreground text-sm font-semibold">{t('dates')}</p>
                   <p className="text-muted-foreground text-sm">
                     {dates ? `${dates.checkIn} – ${dates.checkOut}` : '—'}
                   </p>
                 </div>
                 {dates && (
-                  <div className="bg-muted text-muted-foreground border-border/40 hover:bg-muted/80 rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors">
+                  <div className="bg-muted text-muted-foreground border-border/40 hover:bg-muted/80 shrink-0 self-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors">
                     {t('nights', { count: dates.nights })}
                   </div>
                 )}
               </div>
               <Separator />
               {/* Guests Section */}
-              <div className="py-3">
-                <div className="space-y-1">
+              <div className="flex items-start justify-between gap-4 py-3">
+                <div className="min-w-0 space-y-1">
                   <p className="text-foreground text-sm font-semibold">{t('guests')}</p>
                   <p className="text-muted-foreground text-sm">{guestSummary ?? '—'}</p>
                 </div>
@@ -178,57 +178,53 @@ export const TripOverview: React.FC<TripOverviewProps> = ({
               <Separator />
               {/* Price & Room Info */}
               {prebookData ? (
-                <div className="animate-in fade-in slide-in-from-bottom-2 space-y-4 py-3 duration-500">
-                  <div className="space-y-3">
-                    <div className="space-y-1">
-                      <span className="text-muted-foreground text-xs font-medium">
-                        {t('roomType')}
-                      </span>
-                      <p className="text-foreground text-sm leading-tight font-medium">
+                <div className="animate-in fade-in slide-in-from-bottom-2 duration-500">
+                  <div className="space-y-0">
+                    <div className="space-y-1 py-3">
+                      <p className="text-foreground text-sm font-semibold">{t('roomType')}</p>
+                      <p className="text-muted-foreground text-sm leading-tight">
                         {prebookData.rate.roomName}
                       </p>
-                    </div>
-
-                    {prebookData.rate.meal && (
-                      <div className="bg-muted/50 text-muted-foreground flex items-center gap-2 rounded-md p-2 text-sm">
-                        <Utensils className="h-4 w-4" />
-                        <span>{prebookData.rate.meal}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="bg-muted/30 space-y-2 rounded-lg p-3">
-                    <div className="flex items-baseline justify-between">
-                      <span className="text-foreground text-sm font-semibold">{t('total')}</span>
-                      <div className="text-right">
-                        <span className="text-foreground text-lg font-bold tracking-tight tabular-nums md:text-xl">
-                          {formattedTotal}
-                        </span>
-                      </div>
-                    </div>
-
-                    {prebookData.rate.taxesNotIncluded?.length > 0 && (
-                      <div className="border-border/60 space-y-1 border-t pt-2">
-                        <div className="text-muted-foreground flex items-center gap-1.5 text-[10px] font-medium tracking-wide uppercase">
-                          <CreditCard className="h-3 w-3" />
-                          {t('payAtProperty')}
+                      {prebookData.rate.meal && (
+                        <div className="text-muted-foreground flex items-center gap-2 pt-1 text-sm leading-tight">
+                          <Utensils className="h-4 w-4" />
+                          <span>{prebookData.rate.meal}</span>
                         </div>
-                        {prebookData.rate.taxesNotIncluded.map((tax, i) => (
-                          <div
-                            key={i}
-                            className="text-muted-foreground flex justify-between pl-4.5 text-xs"
-                          >
-                            <span>{tax.name}</span>
-                            <span className="font-mono tabular-nums">
-                              {formatCurrency(tax.amount, tax.currency, locale, {
-                                minimumFractionDigits: 0,
-                                maximumFractionDigits: 2,
-                              })}
-                            </span>
-                          </div>
-                        ))}
+                      )}
+                    </div>
+
+                    <Separator />
+                    <div className="space-y-1.5 py-3">
+                      <div className="flex items-start justify-between gap-4">
+                        <p className="text-foreground text-sm font-semibold">{t('total')}</p>
+                        <p className="text-foreground text-right text-lg leading-none font-bold tracking-tight tabular-nums md:text-xl">
+                          {formattedTotal}
+                        </p>
                       </div>
-                    )}
+
+                      {prebookData.rate.taxesNotIncluded?.length > 0 && (
+                        <div className="space-y-1 pt-1">
+                          <div className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
+                            <CreditCard className="h-3.5 w-3.5" />
+                            {t('payAtProperty')}
+                          </div>
+                          {prebookData.rate.taxesNotIncluded.map((tax, i) => (
+                            <div
+                              key={i}
+                              className="text-muted-foreground flex items-start justify-between gap-4 text-xs"
+                            >
+                              <span>{tax.name}</span>
+                              <span className="font-mono tabular-nums">
+                                {formatCurrency(tax.amount, tax.currency, locale, {
+                                  minimumFractionDigits: 0,
+                                  maximumFractionDigits: 2,
+                                })}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               ) : (
