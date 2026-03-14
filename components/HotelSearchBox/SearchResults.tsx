@@ -42,7 +42,6 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
   showSectionHeaders = true,
   popularDestinations,
   onPopularDestinationClick,
-  country,
 }) => {
   const t = useTranslations('search.results')
   const displayOptions = inputValue ? options : recentSearches

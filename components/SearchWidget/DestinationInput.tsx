@@ -12,6 +12,7 @@ interface DestinationInputProps {
   config: SizeConfig
   placeholder?: string
   ariaLabel?: string
+  inputRef?: React.MutableRefObject<HTMLInputElement | null>
 }
 
 export function DestinationInput({
@@ -23,8 +24,9 @@ export function DestinationInput({
   config,
   placeholder,
   ariaLabel,
+  inputRef,
 }: DestinationInputProps) {
-  const inputRef = useRef<HTMLInputElement>(null)
+  const internalInputRef = useRef<HTMLInputElement>(null)
 
   // Focus input when tab becomes active - fix race condition with cleanup
   useEffect(() => {
@@ -34,8 +36,8 @@ export function DestinationInput({
 
     // Use requestAnimationFrame instead of setTimeout for proper cleanup
     const frameId = requestAnimationFrame(() => {
-      if (!cancelled && inputRef.current) {
-        inputRef.current.focus()
+      if (!cancelled && internalInputRef.current) {
+        internalInputRef.current.focus()
       }
     })
 
@@ -63,24 +65,36 @@ export function DestinationInput({
     e.stopPropagation()
   }, [])
 
+  const setInputRefs = useCallback(
+    (node: HTMLInputElement | null) => {
+      internalInputRef.current = node
+      if (inputRef) {
+        inputRef.current = node
+      }
+    },
+    [inputRef]
+  )
+
   return (
-    <input
-      ref={inputRef}
-      type="text"
-      role="combobox"
-      aria-expanded={isActive}
-      aria-autocomplete="list"
-      aria-controls="search-results-listbox"
-      aria-label={ariaLabel}
-      placeholder={placeholder}
-      value={value}
-      onChange={handleChange}
-      onClick={handleClick}
-      onFocus={onFocus}
-      onBlur={onBlur}
-      onKeyDown={handleKeyDown}
-      className="text-foreground disabled:text-muted-foreground placeholder:text-muted-foreground flex-1 cursor-pointer border-none bg-transparent p-0 font-semibold outline-none"
-      style={{ fontSize: config.fontSize }}
-    />
+    <div className="flex min-w-0 flex-1 items-center">
+      <input
+        ref={setInputRefs}
+        type="text"
+        role="combobox"
+        aria-expanded={isActive}
+        aria-autocomplete="list"
+        aria-controls="search-results-listbox"
+        aria-label={ariaLabel}
+        placeholder={placeholder}
+        value={value}
+        onChange={handleChange}
+        onClick={handleClick}
+        onFocus={onFocus}
+        onBlur={onBlur}
+        onKeyDown={handleKeyDown}
+        className="text-foreground disabled:text-muted-foreground placeholder:text-muted-foreground h-full flex-1 cursor-pointer border-none bg-transparent p-0 font-semibold outline-none"
+        style={{ fontSize: config.fontSize }}
+      />
+    </div>
   )
 }

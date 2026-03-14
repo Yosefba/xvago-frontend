@@ -1,7 +1,8 @@
 'use client'
 
 import React, { useRef, useState, useEffect, type ReactNode } from 'react'
-import { MapPin, Calendar, Users } from 'lucide-react'
+import { MapPin, Calendar, Users, X } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { TabId, SizeConfig } from './types'
 import { TAB_CONFIGS } from './types'
@@ -34,6 +35,9 @@ interface TabBarProps {
   isRTL: boolean
   // Tab content slots
   destinationInput: ReactNode
+  destinationValue: string
+  isDestinationFocused: boolean
+  onDestinationClear: () => void
   dateRangeText: string
   occupancyText: string
   searchButton: ReactNode
@@ -54,6 +58,9 @@ export function TabBar({
   handleKeyDown,
   isRTL,
   destinationInput,
+  destinationValue,
+  isDestinationFocused,
+  onDestinationClear,
   dateRangeText,
   occupancyText,
   searchButton,
@@ -152,6 +159,7 @@ export function TabBar({
             height: `${config.height}px`,
             borderRadius: `${(config.borderRadius - 1) * 4}px`,
             paddingInlineStart: `${config.padding * 8}px`,
+            paddingInlineEnd: `${config.padding * 8}px`,
             transitionDuration: SEARCH_WIDGET_CONFIG.CSS_DURATION_FAST,
           }}
         >
@@ -160,10 +168,34 @@ export function TabBar({
               {tabCaptions[0]}
             </div>
           )}
-          <div className="flex w-full items-center gap-3">
+          <div className="flex w-full items-center gap-3 pe-10">
             {config.showIcons && <MapPin size={config.iconSize} aria-hidden="true" />}
             {destinationInput}
           </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Clear destination"
+            onMouseDown={e => {
+              e.preventDefault()
+              e.stopPropagation()
+            }}
+            onClick={e => {
+              e.stopPropagation()
+              onDestinationClear()
+            }}
+            className="hover:bg-muted/50 absolute end-3 top-1/2 z-20 h-8 w-8 shrink-0 rounded-full transition-all duration-200 ease-out"
+            style={{
+              opacity: isDestinationFocused && destinationValue.length > 0 ? 1 : 0,
+              transform: `translateY(-50%) scale(${
+                isDestinationFocused && destinationValue.length > 0 ? 1 : 0.85
+              })`,
+              pointerEvents: isDestinationFocused && destinationValue.length > 0 ? 'auto' : 'none',
+            }}
+          >
+            <X className="size-3.5" />
+          </Button>
         </div>
 
         {/* Dates and Guests Tabs (index 1, 2) */}

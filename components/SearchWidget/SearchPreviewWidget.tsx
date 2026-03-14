@@ -47,7 +47,9 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
   const isRTL = getDirection(locale) === 'rtl'
   const isMobile = useIsMobile()
   const [dropdownPosition, setDropdownPosition] = React.useState<DropdownPositionInfo | null>(null)
+  const [isDestinationFocused, setIsDestinationFocused] = React.useState(false)
   const anchorRef = useRef<HTMLDivElement>(null)
+  const destinationInputRef = useRef<HTMLInputElement>(null)
 
   const {
     selectedDestination,
@@ -184,6 +186,7 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
 
   // Handle input focus
   const handleInputFocus = useCallback(() => {
+    setIsDestinationFocused(true)
     if (activeTab !== 0) {
       setActiveTab(0)
     }
@@ -192,6 +195,21 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
       triggerSearch(inputValue)
     }
   }, [activeTab, setActiveTab, inputValue, triggerSearch])
+
+  const handleInputBlur = useCallback(() => {
+    setIsDestinationFocused(false)
+  }, [])
+
+  const handleClearDestination = useCallback(() => {
+    setInputValue('')
+    setSelectedDestination(null)
+    if (activeTab !== 0) {
+      setActiveTab(0)
+    }
+    requestAnimationFrame(() => {
+      destinationInputRef.current?.focus()
+    })
+  }, [activeTab, setActiveTab, setInputValue, setSelectedDestination])
 
   // Handle tab click - toggle active tab
   const handleTabClick = useCallback(
@@ -232,15 +250,20 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
           ariaLabel={t('ariaLabels.searchOptions')}
           destinationInput={
             <DestinationInput
+              inputRef={destinationInputRef}
               value={inputValue}
               onChange={handleInputChange}
               onFocus={handleInputFocus}
+              onBlur={handleInputBlur}
               isActive={activeTab === 0}
               config={config}
               placeholder={config.showCaptions ? t('searchDestinations') : t('destination')}
               ariaLabel={t('ariaLabels.searchDestination')}
             />
           }
+          destinationValue={inputValue}
+          isDestinationFocused={isDestinationFocused}
+          onDestinationClear={handleClearDestination}
           dateRangeText={getDateRangeText(dateRange, size, t('selectDates'), t('dates'), locale)}
           occupancyText={getOccupancyText(occupancy, size, {
             room: (count: number) => t('room', { count }),
