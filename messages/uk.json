@@ -711,7 +711,7 @@
       "roomsGuests": "Номери та Гості"
     },
     "destination": "Напрямок",
-    "searchDestinations": "Пошук напрямків...",
+    "searchDestinations": "Пошук напрямків",
     "addDates": "Додати дати",
     "selectDates": "Виберіть дати",
     "dates": "Дати",
@@ -721,7 +721,7 @@
     "guest": "{count, plural, one {гість} few {гості} many {гостів} other {гостів}}",
     "fullscreen": {
       "continueGuests": "Продовжити до гостей",
-      "destinationPlaceholder": "Пошук напрямків...",
+      "destinationPlaceholder": "Пошук напрямків",
       "occupancy": "{rooms, plural, one {# номер} few {# номери} many {# номерів} other {# номерів}}, {guests, plural, one {# гість} few {# гості} many {# гостів} other {# гостів}}",
       "searchCta": "Шукати готелі",
       "selectDates": "Виберіть дати",

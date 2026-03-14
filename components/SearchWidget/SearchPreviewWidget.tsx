@@ -140,7 +140,8 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
     (option: SearchOption) => {
       saveToRecentSearches(option)
       setSelectedDestination(option)
-      const displayName = option.type === 'popular_destination' ? option.destinationLocalized : option.name
+      const displayName =
+        option.type === 'popular_destination' ? option.destinationLocalized : option.name
       setInputValue(displayName)
       setActiveTab(null)
     },

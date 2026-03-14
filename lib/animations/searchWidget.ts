@@ -27,6 +27,8 @@ export const SEARCH_WIDGET_CONFIG = {
 
   // CSS fallbacks for non-motion contexts
   CSS_EASING: 'cubic-bezier(0.32, 0.72, 0, 1)',
+  CSS_EASING_PILL: 'cubic-bezier(0.45, 0, 0.55, 1)',
+  CSS_DURATION_PILL: '300ms',
   CSS_DURATION: '300ms',
   CSS_DURATION_FAST: '200ms',
 

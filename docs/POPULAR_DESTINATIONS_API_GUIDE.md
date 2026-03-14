@@ -16,16 +16,16 @@ The Popular Destinations API provides curated lists of domestic and internationa
 
 ### Query Parameters
 
-| Parameter | Type | Required | Description | Example |
-|-----------|------|----------|-------------|---------|
+| Parameter | Type   | Required | Description                                    | Example                |
+| --------- | ------ | -------- | ---------------------------------------------- | ---------------------- |
 | `country` | string | Optional | ISO 3166-1 alpha-2 country code (2 characters) | `US`, `CZ`, `FR`, `GB` |
 
 ### Headers
 
-| Header | Required | Description | Example |
-|--------|----------|-------------|---------|
-| `Accept-Language` | Optional | Browser language preference, automatically parsed to supported locale | `en-US`, `fr-FR`, `de-DE` |
-| `CF-IPCountry` | Auto | Cloudflare header (automatically set), used as fallback if country param not provided | `US` |
+| Header            | Required | Description                                                                           | Example                   |
+| ----------------- | -------- | ------------------------------------------------------------------------------------- | ------------------------- |
+| `Accept-Language` | Optional | Browser language preference, automatically parsed to supported locale                 | `en-US`, `fr-FR`, `de-DE` |
+| `CF-IPCountry`    | Auto     | Cloudflare header (automatically set), used as fallback if country param not provided | `US`                      |
 
 ### Automatic Parameter Detection
 
@@ -85,21 +85,21 @@ The API uses intelligent fallback logic:
 
 ### Response Fields
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `country` | string | Uppercase ISO country code used for the request |
-| `locale` | string | Lowercase locale code used for the request |
-| `domesticDestinations` | array | Array of 5 destinations within the user's country |
-| `internationalDestinations` | array | Array of 5 popular international destinations |
+| Field                       | Type   | Description                                       |
+| --------------------------- | ------ | ------------------------------------------------- |
+| `country`                   | string | Uppercase ISO country code used for the request   |
+| `locale`                    | string | Lowercase locale code used for the request        |
+| `domesticDestinations`      | array  | Array of 5 destinations within the user's country |
+| `internationalDestinations` | array  | Array of 5 popular international destinations     |
 
 ### Destination Object
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `destination` | string | Yes | English name of the destination |
-| `destinationLocalized` | string | Yes | Localized name of the destination in the requested language |
-| `imageUrl` | string | Optional | URL to the destination image (may be undefined if image not available) |
-| `imageSource` | string | Optional | Source of the image: `r2` (CDN) or `pixabay` (external) |
+| Field                  | Type   | Required | Description                                                            |
+| ---------------------- | ------ | -------- | ---------------------------------------------------------------------- |
+| `destination`          | string | Yes      | English name of the destination                                        |
+| `destinationLocalized` | string | Yes      | Localized name of the destination in the requested language            |
+| `imageUrl`             | string | Optional | URL to the destination image (may be undefined if image not available) |
+| `imageSource`          | string | Optional | Source of the image: `r2` (CDN) or `pixabay` (external)                |
 
 ### Error Responses
 
@@ -143,13 +143,13 @@ Let the API automatically detect country and language from headers.
 // JavaScript/TypeScript
 const response = await fetch('https://api.example.com/api/destinations/popular', {
   headers: {
-    'Accept-Language': navigator.language // Browser automatically sends this
-  }
-});
+    'Accept-Language': navigator.language, // Browser automatically sends this
+  },
+})
 
-const data = await response.json();
-console.log(data.domesticDestinations);
-console.log(data.internationalDestinations);
+const data = await response.json()
+console.log(data.domesticDestinations)
+console.log(data.internationalDestinations)
 ```
 
 ### Example 2: Explicit Country
@@ -160,11 +160,11 @@ Override automatic country detection for specific use cases.
 // Get popular destinations for users in Czech Republic
 const response = await fetch('https://api.example.com/api/destinations/popular?country=CZ', {
   headers: {
-    'Accept-Language': 'cs-CZ'
-  }
-});
+    'Accept-Language': 'cs-CZ',
+  },
+})
 
-const data = await response.json();
+const data = await response.json()
 // Returns Czech domestic destinations and international destinations with Czech names
 ```
 
@@ -176,16 +176,16 @@ Handle different languages for the same country.
 // French user in France
 const responseFR = await fetch('https://api.example.com/api/destinations/popular?country=FR', {
   headers: {
-    'Accept-Language': 'fr-FR'
-  }
-});
+    'Accept-Language': 'fr-FR',
+  },
+})
 
 // English user in France
 const responseEN = await fetch('https://api.example.com/api/destinations/popular?country=FR', {
   headers: {
-    'Accept-Language': 'en-US'
-  }
-});
+    'Accept-Language': 'en-US',
+  },
+})
 
 // Both return the same destinations but with different localized names
 ```
@@ -301,16 +301,16 @@ nl, no, pl, pt, pt_PT, ro, ru, sq, sr, sv, th, tr, uk, vi, zh_CN, zh_TW
 
 The API intelligently maps Accept-Language header values:
 
-| Accept-Language | Resolved Locale | Notes |
-|----------------|-----------------|-------|
-| `en-US` | `en` | Base language extraction |
-| `fr-CA` | `fr` | Base language extraction |
-| `zh-CN` | `zh_CN` | Special handling for Chinese variants |
-| `zh-TW` | `zh_TW` | Special handling for Traditional Chinese |
-| `pt-PT` | `pt_PT` | Special handling for European Portuguese |
-| `pt-BR` | `pt` | Falls back to base Portuguese |
-| `de-DE` | `de` | Base language extraction |
-| `xx-YY` | `en` | Unsupported language defaults to English |
+| Accept-Language | Resolved Locale | Notes                                    |
+| --------------- | --------------- | ---------------------------------------- |
+| `en-US`         | `en`            | Base language extraction                 |
+| `fr-CA`         | `fr`            | Base language extraction                 |
+| `zh-CN`         | `zh_CN`         | Special handling for Chinese variants    |
+| `zh-TW`         | `zh_TW`         | Special handling for Traditional Chinese |
+| `pt-PT`         | `pt_PT`         | Special handling for European Portuguese |
+| `pt-BR`         | `pt`            | Falls back to base Portuguese            |
+| `de-DE`         | `de`            | Base language extraction                 |
+| `xx-YY`         | `en`            | Unsupported language defaults to English |
 
 ## Caching Behavior
 
@@ -331,19 +331,21 @@ The API intelligently maps Accept-Language header values:
 ### Frontend Caching Recommendations
 
 1. **Session Storage:** Cache for the user's session
+
 ```javascript
-const cacheKey = `destinations-${country || 'auto'}`;
-const cached = sessionStorage.getItem(cacheKey);
+const cacheKey = `destinations-${country || 'auto'}`
+const cached = sessionStorage.getItem(cacheKey)
 
 if (cached) {
-  return JSON.parse(cached);
+  return JSON.parse(cached)
 }
 
-const data = await fetchDestinations();
-sessionStorage.setItem(cacheKey, JSON.stringify(data));
+const data = await fetchDestinations()
+sessionStorage.setItem(cacheKey, JSON.stringify(data))
 ```
 
 2. **React Query / SWR:** Use stale-while-revalidate strategy
+
 ```javascript
 import useSWR from 'swr';
 
@@ -367,13 +369,13 @@ function usePopularDestinations(country?: string) {
 Images might be `undefined` for some destinations, especially on first request:
 
 ```javascript
-{dest.imageUrl ? (
-  <img src={dest.imageUrl} alt={dest.destinationLocalized} />
-) : (
-  <div className="placeholder-image">
-    {dest.destinationLocalized}
-  </div>
-)}
+{
+  dest.imageUrl ? (
+    <img src={dest.imageUrl} alt={dest.destinationLocalized} />
+  ) : (
+    <div className="placeholder-image">{dest.destinationLocalized}</div>
+  )
+}
 ```
 
 ### 2. Use imageSource for Optimization
@@ -381,8 +383,8 @@ Images might be `undefined` for some destinations, especially on first request:
 Images from R2 are faster and more reliable than Pixabay:
 
 ```javascript
-const isOptimized = dest.imageSource === 'r2';
-const imgClass = isOptimized ? 'fast-image' : 'external-image';
+const isOptimized = dest.imageSource === 'r2'
+const imgClass = isOptimized ? 'fast-image' : 'external-image'
 ```
 
 ### 3. Respect User Privacy
@@ -391,10 +393,10 @@ Don't manually override country unless necessary. The API automatically detects 
 
 ```javascript
 // Good - Let API detect country
-fetch('/api/destinations/popular');
+fetch('/api/destinations/popular')
 
 // Only override if user explicitly selects a country
-fetch(`/api/destinations/popular?country=${userSelectedCountry}`);
+fetch(`/api/destinations/popular?country=${userSelectedCountry}`)
 ```
 
 ### 4. Handle Errors Gracefully
@@ -408,7 +410,7 @@ if (error) {
       <p>Unable to load destinations right now.</p>
       <button onClick={retry}>Try Again</button>
     </div>
-  );
+  )
 }
 ```
 
@@ -449,13 +451,13 @@ await fetch('/api/destinations/popular/cache', {
   method: 'DELETE',
   headers: {
     'Content-Type': 'application/json',
-    'Authorization': 'Bearer YOUR_ADMIN_TOKEN'
+    Authorization: 'Bearer YOUR_ADMIN_TOKEN',
   },
   body: JSON.stringify({
     country: 'US',
-    locale: 'en'
-  })
-});
+    locale: 'en',
+  }),
+})
 
 // Next request will regenerate destinations using LLM
 ```
@@ -464,31 +466,58 @@ await fetch('/api/destinations/popular/cache', {
 
 ```typescript
 export interface Destination {
-  destination: string;
-  destinationLocalized: string;
-  imageUrl?: string;
-  imageSource?: 'r2' | 'pixabay';
+  destination: string
+  destinationLocalized: string
+  imageUrl?: string
+  imageSource?: 'r2' | 'pixabay'
 }
 
 export interface PopularDestinationsResponse {
-  country: string;
-  locale: string;
-  domesticDestinations: Destination[];
-  internationalDestinations: Destination[];
+  country: string
+  locale: string
+  domesticDestinations: Destination[]
+  internationalDestinations: Destination[]
 }
 
 export interface DestinationsErrorResponse {
-  error: string;
+  error: string
 }
 
 export type SupportedLocale =
-  | 'ar' | 'bg' | 'cs' | 'da' | 'de' | 'el' | 'en' | 'es'
-  | 'fi' | 'fr' | 'he' | 'hu' | 'it' | 'ja' | 'kk' | 'ko'
-  | 'nl' | 'no' | 'pl' | 'pt' | 'pt_PT' | 'ro' | 'ru'
-  | 'sq' | 'sr' | 'sv' | 'th' | 'tr' | 'uk' | 'vi'
-  | 'zh_CN' | 'zh_TW';
+  | 'ar'
+  | 'bg'
+  | 'cs'
+  | 'da'
+  | 'de'
+  | 'el'
+  | 'en'
+  | 'es'
+  | 'fi'
+  | 'fr'
+  | 'he'
+  | 'hu'
+  | 'it'
+  | 'ja'
+  | 'kk'
+  | 'ko'
+  | 'nl'
+  | 'no'
+  | 'pl'
+  | 'pt'
+  | 'pt_PT'
+  | 'ro'
+  | 'ru'
+  | 'sq'
+  | 'sr'
+  | 'sv'
+  | 'th'
+  | 'tr'
+  | 'uk'
+  | 'vi'
+  | 'zh_CN'
+  | 'zh_TW'
 
-export type CountryCode = string; // ISO 3166-1 alpha-2 (2 characters)
+export type CountryCode = string // ISO 3166-1 alpha-2 (2 characters)
 ```
 
 ## Troubleshooting
@@ -520,13 +549,13 @@ export type CountryCode = string; // ISO 3166-1 alpha-2 (2 characters)
 
 ## Performance Metrics
 
-| Metric | Value | Notes |
-|--------|-------|-------|
-| First Request (Cache Miss) | 2-3 seconds | LLM generation |
-| Cached Request | 50-200ms | Database lookup |
-| Response Size | ~2-5 KB | JSON payload |
-| Images from R2 | <100ms | CDN delivery |
-| Images from Pixabay | 200-500ms | External API |
+| Metric                     | Value       | Notes           |
+| -------------------------- | ----------- | --------------- |
+| First Request (Cache Miss) | 2-3 seconds | LLM generation  |
+| Cached Request             | 50-200ms    | Database lookup |
+| Response Size              | ~2-5 KB     | JSON payload    |
+| Images from R2             | <100ms      | CDN delivery    |
+| Images from Pixabay        | 200-500ms   | External API    |
 
 ## Support
 

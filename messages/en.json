@@ -711,7 +711,7 @@
       "roomsGuests": "Rooms & Guests"
     },
     "destination": "Destination",
-    "searchDestinations": "Search destinations...",
+    "searchDestinations": "Search destinations",
     "addDates": "Add dates",
     "selectDates": "Select dates",
     "dates": "Dates",
@@ -721,7 +721,7 @@
     "guest": "{count, plural, one {guest} other {guests}}",
     "fullscreen": {
       "continueGuests": "Continue to Guests",
-      "destinationPlaceholder": "Search destinations...",
+      "destinationPlaceholder": "Search destinations",
       "occupancy": "{rooms, plural, one {# room} other {# rooms}}, {guests, plural, one {# guest} other {# guests}}",
       "searchCta": "Search Hotels",
       "selectDates": "Select dates",

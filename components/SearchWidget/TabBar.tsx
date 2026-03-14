@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useRef, useState, useEffect, type ReactNode } from 'react'
+import React, { useRef, useState, useLayoutEffect, type ReactNode } from 'react'
 import { MapPin, Calendar, Users, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -47,6 +47,11 @@ interface TabBarProps {
 }
 
 const TAB_ICONS = [MapPin, Calendar, Users] as const
+interface PillGeometry {
+  width: number
+  offsetX: number
+  opacity: number
+}
 
 export function TabBar({
   activeTab,
@@ -69,42 +74,87 @@ export function TabBar({
 }: TabBarProps) {
   const tabElementRefs = useRef<(HTMLElement | null)[]>([])
   const containerRef = useRef<HTMLDivElement>(null)
-  const [pillStyle, setPillStyle] = useState<React.CSSProperties>({ opacity: 0 })
+  const valueFontSize = `calc(${config.fontSize} + 0.02rem)`
+  const [pillGeometry, setPillGeometry] = useState<PillGeometry>({
+    width: 0,
+    offsetX: 0,
+    opacity: 0,
+  })
 
   // Calculate pill position and dropdown position when active tab changes
-  useEffect(() => {
-    if (activeTab !== null && tabElementRefs.current[activeTab]) {
-      const tab = tabElementRefs.current[activeTab]
+  useLayoutEffect(() => {
+    const updateGeometry = () => {
       const container = containerRef.current
-      if (tab && container) {
-        // Update pill style - offsetLeft works correctly for both LTR and RTL
-        setPillStyle({
-          width: tab.offsetWidth,
-          transform: `translateX(${tab.offsetLeft}px)`,
-          opacity: 1,
+      const tab = activeTab !== null ? tabElementRefs.current[activeTab] : null
+
+      if (!container || !tab) {
+        setPillGeometry(prev =>
+          prev.opacity === 0 ? prev : { width: prev.width, offsetX: prev.offsetX, opacity: 0 }
+        )
+        onPositionChange?.(null)
+        return
+      }
+
+      const nextGeometry: PillGeometry = {
+        width: tab.offsetWidth,
+        offsetX: tab.offsetLeft,
+        opacity: 1,
+      }
+
+      setPillGeometry(prev =>
+        prev.width === nextGeometry.width &&
+        prev.offsetX === nextGeometry.offsetX &&
+        prev.opacity === nextGeometry.opacity
+          ? prev
+          : nextGeometry
+      )
+
+      if (onPositionChange) {
+        const tabRect = tab.getBoundingClientRect()
+        const containerRect = container.getBoundingClientRect()
+        const dropdownOffset = tabRect.left - containerRect.left + tabRect.width / 2
+
+        onPositionChange({
+          top: containerRect.bottom + 8,
+          left: containerRect.left + containerRect.width / 2,
+          dropdownOffset,
+          anchorWidth: container.offsetWidth,
+          isRTL,
         })
+      }
+    }
 
-        // Calculate and report dropdown position
-        if (onPositionChange) {
-          const tabRect = tab.getBoundingClientRect()
-          const containerRect = container.getBoundingClientRect()
-          // Use getBoundingClientRect which respects RTL automatically
-          const dropdownOffset = tabRect.left - containerRect.left + tabRect.width / 2
+    updateGeometry()
 
-          onPositionChange({
-            top: containerRect.bottom + 8,
-            left: containerRect.left + containerRect.width / 2,
-            dropdownOffset,
-            anchorWidth: container.offsetWidth,
-            isRTL,
+    if (typeof window === 'undefined') {
+      return
+    }
+
+    window.addEventListener('resize', updateGeometry)
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            updateGeometry()
           })
+        : null
+
+    if (resizeObserver) {
+      if (containerRef.current) {
+        resizeObserver.observe(containerRef.current)
+      }
+      for (const tabRef of tabElementRefs.current) {
+        if (tabRef) {
+          resizeObserver.observe(tabRef)
         }
       }
-    } else {
-      setPillStyle(prev => ({ ...prev, opacity: 0 }))
-      onPositionChange?.(null)
     }
-  }, [activeTab, onPositionChange, isRTL])
+
+    return () => {
+      window.removeEventListener('resize', updateGeometry)
+      resizeObserver?.disconnect()
+    }
+  }, [activeTab, onPositionChange, isRTL, config.height])
 
   // Combined ref setter for both internal tracking and external a11y refs
   const createRefSetter = (index: number) => (el: HTMLElement | null) => {
@@ -121,24 +171,31 @@ export function TabBar({
       aria-label={ariaLabel}
       onKeyDown={handleKeyDown}
       className={cn(
-        'overflow-hidden rounded-full border p-0 transition-all',
+        'overflow-visible rounded-full border p-0 transition-all',
         activeTab !== null
-          ? 'bg-sidebar shadow-none'
+          ? 'bg-secondary shadow-none'
           : 'bg-card shadow-[0_0px_15px_rgba(0,0,0,0.1)]'
       )}
-      style={{ transitionDuration: SEARCH_WIDGET_CONFIG.CSS_DURATION }}
+      style={{
+        transitionDuration: SEARCH_WIDGET_CONFIG.CSS_DURATION_PILL,
+        transitionTimingFunction: SEARCH_WIDGET_CONFIG.CSS_EASING_PILL,
+      }}
     >
       <div className="relative flex gap-0">
         {/* Animated Pill Background */}
         <div
-          className="bg-card/90 dark:bg-card/90 absolute start-0 shadow-[0_4px_12px_rgba(0,0,0,0.1),0_2px_4px_rgba(0,0,0,0.08)]"
+          className="bg-card border-border/60 absolute start-0 border shadow-[0_5px_14px_-12px_rgba(15,23,42,0.32),0_1px_4px_-2px_rgba(15,23,42,0.16),0_-1px_0_rgba(255,255,255,0.7)_inset]"
           style={{
-            height: `${config.height}px`,
-            borderRadius: `${config.borderRadius * 4}px`,
+            borderRadius: '9999px',
             transitionProperty: 'transform, width, opacity',
-            transitionDuration: SEARCH_WIDGET_CONFIG.CSS_DURATION,
-            transitionTimingFunction: SEARCH_WIDGET_CONFIG.CSS_EASING,
-            ...pillStyle,
+            transitionDuration: SEARCH_WIDGET_CONFIG.CSS_DURATION_PILL,
+            transitionTimingFunction: SEARCH_WIDGET_CONFIG.CSS_EASING_PILL,
+            width: pillGeometry.width + 2,
+            opacity: pillGeometry.opacity,
+            transform: `translate3d(${pillGeometry.offsetX - 1}px, 0, 0)`,
+            top: '-1px',
+            bottom: '-1px',
+            willChange: 'transform, width',
           }}
         />
 
@@ -160,11 +217,12 @@ export function TabBar({
             borderRadius: `${(config.borderRadius - 1) * 4}px`,
             paddingInlineStart: `${config.padding * 8}px`,
             paddingInlineEnd: `${config.padding * 8}px`,
+            fontSize: valueFontSize,
             transitionDuration: SEARCH_WIDGET_CONFIG.CSS_DURATION_FAST,
           }}
         >
           {config.showCaptions && (
-            <div className="font-semibold" style={{ fontSize: config.captionFontSize }}>
+            <div className="font-medium" style={{ fontSize: config.captionFontSize }}>
               {tabCaptions[0]}
             </div>
           )}
@@ -212,14 +270,14 @@ export function TabBar({
               ref={createRefSetter(index)}
               onClick={() => onTabClick(index as TabId)}
               className={cn(
-                'text-foreground relative z-10 flex cursor-pointer flex-row items-center justify-between gap-4 px-4 font-semibold transition-colors',
+                'text-foreground relative z-10 flex cursor-pointer flex-row items-center justify-between gap-4 px-4 transition-colors',
                 !isActive && 'hover:bg-accent'
               )}
               style={{
                 flex: flexRatio,
                 height: `${config.height}px`,
                 borderRadius: `${(config.borderRadius - 1) * 4}px`,
-                fontSize: config.fontSize,
+                fontSize: valueFontSize,
                 transitionDuration: SEARCH_WIDGET_CONFIG.CSS_DURATION_FAST,
               }}
             >
@@ -233,13 +291,13 @@ export function TabBar({
                 style={{ gap: config.showCaptions ? 0 : '0.75rem' }}
               >
                 {config.showCaptions && (
-                  <div className="font-semibold" style={{ fontSize: config.captionFontSize }}>
+                  <div className="font-medium" style={{ fontSize: config.captionFontSize }}>
                     {tabCaptions[index]}
                   </div>
                 )}
                 <div className="flex items-center gap-3">
                   {config.showIcons && <Icon size={config.iconSize} aria-hidden="true" />}
-                  <span>{displayTexts[index]}</span>
+                  <span className="font-medium">{displayTexts[index]}</span>
                 </div>
               </div>
 

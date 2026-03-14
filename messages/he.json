@@ -711,7 +711,7 @@
       "roomsGuests": "חדרים ואורחים"
     },
     "destination": "יעד",
-    "searchDestinations": "חפש יעדים...",
+    "searchDestinations": "חפש יעדים",
     "addDates": "הוסף תאריכים",
     "selectDates": "בחר תאריכים",
     "dates": "תאריכים",
@@ -721,7 +721,7 @@
     "guest": "{count, plural, one {אורח אחד} other {# אורחים}}",
     "fullscreen": {
       "continueGuests": "המשך לאורחים",
-      "destinationPlaceholder": "חפש יעדים...",
+      "destinationPlaceholder": "חפש יעדים",
       "occupancy": "{rooms, plural, one {חדר אחד} other {# חדרים}}, {guests, plural, one {אורח אחד} other {# אורחים}}",
       "searchCta": "חפש מלונות",
       "selectDates": "בחר תאריכים",

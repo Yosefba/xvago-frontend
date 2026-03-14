@@ -668,7 +668,7 @@
       "roomsGuests": "Zimmer & Gäste"
     },
     "destination": "Reiseziel",
-    "searchDestinations": "Reiseziele suchen...",
+    "searchDestinations": "Reiseziele suchen",
     "addDates": "Daten hinzufügen",
     "selectDates": "Daten auswählen",
     "dates": "Daten",
@@ -678,7 +678,7 @@
     "guest": "{count, plural, one {Gast} other {Gäste}}",
     "fullscreen": {
       "continueGuests": "Weiter zu Gäste",
-      "destinationPlaceholder": "Reiseziele suchen...",
+      "destinationPlaceholder": "Reiseziele suchen",
       "occupancy": "{rooms, plural, one {# Zimmer} other {# Zimmer}}, {guests, plural, one {# Gast} other {# Gäste}}",
       "searchCta": "Hotels suchen",
       "selectDates": "Daten auswählen",

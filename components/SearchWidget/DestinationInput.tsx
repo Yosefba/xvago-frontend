@@ -92,8 +92,8 @@ export function DestinationInput({
         onFocus={onFocus}
         onBlur={onBlur}
         onKeyDown={handleKeyDown}
-        className="text-foreground disabled:text-muted-foreground placeholder:text-muted-foreground h-full flex-1 cursor-pointer border-none bg-transparent p-0 font-semibold outline-none"
-        style={{ fontSize: config.fontSize }}
+        className="text-foreground disabled:text-muted-foreground placeholder:text-muted-foreground h-full flex-1 cursor-pointer border-none bg-transparent p-0 font-medium outline-none"
+        style={{ fontSize: `calc(${config.fontSize} + 0.04rem)` }}
       />
     </div>
   )

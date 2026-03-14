@@ -668,7 +668,7 @@
       "roomsGuests": "Chambres & Clients"
     },
     "destination": "Destination",
-    "searchDestinations": "Rechercher des destinations...",
+    "searchDestinations": "Rechercher des destinations",
     "addDates": "Ajouter des dates",
     "selectDates": "Sélectionner des dates",
     "dates": "Dates",
@@ -678,7 +678,7 @@
     "guest": "{count, plural, one {client} other {clients}}",
     "fullscreen": {
       "continueGuests": "Continuer vers Clients",
-      "destinationPlaceholder": "Rechercher des destinations...",
+      "destinationPlaceholder": "Rechercher des destinations",
       "occupancy": "{rooms, plural, one {# chambre} other {# chambres}}, {guests, plural, one {# client} other {# clients}}",
       "searchCta": "Rechercher des hôtels",
       "selectDates": "Sélectionner des dates",
