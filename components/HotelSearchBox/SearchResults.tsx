@@ -8,6 +8,8 @@ import { SearchOption } from './types'
 import { SearchResultItem } from './SearchResultItem'
 import type { Destination } from '@/lib/api/destinations'
 
+type PopularDestinationOption = Extract<SearchOption, { type: 'popular_destination' }>
+
 interface PopularDestinationsData {
   domestic: Destination[]
   international: Destination[]
@@ -26,7 +28,7 @@ interface SearchResultsProps {
   /** Popular destinations data for empty state */
   popularDestinations?: PopularDestinationsData
   /** Click handler for popular destination cards */
-  onPopularDestinationClick?: (destination: Destination) => void
+  onPopularDestinationClick?: (destination: PopularDestinationOption) => void
   /** Country name for domestic destinations title */
   country?: string
 }
@@ -49,7 +51,7 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
     ...displayOptions.filter(opt => opt.type === 'destination'),
     ...displayOptions.filter(opt => opt.type !== 'destination'),
   ]
-  const popularDestinationOptions: SearchOption[] = [
+  const popularDestinationOptions: PopularDestinationOption[] = [
     ...(popularDestinations?.domestic ?? []),
     ...(popularDestinations?.international ?? []),
   ].map(destination => ({

@@ -3,7 +3,7 @@
 import React from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { TbAlignJustified, TbMessageCirclePlus } from 'react-icons/tb'
-import { Globe } from 'lucide-react'
+import { UserRound } from 'lucide-react'
 import { useRouter } from '@/i18n/routing'
 import { useAuth } from '../../contexts/authContext'
 import { useOptionalChat } from '../../hooks/use-optional-chat'
@@ -127,7 +127,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title, className }) => {
                     aria-label={t('auth.settings')}
                     className="rounded-full bg-transparent"
                   >
-                    <Globe className="size-5.25" strokeWidth={1.5} />
+                    <UserRound className="size-5.25" strokeWidth={1.5} />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent side={tooltipSide}>{t('auth.settings')}</TooltipContent>
