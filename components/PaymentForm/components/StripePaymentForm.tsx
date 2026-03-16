@@ -97,7 +97,7 @@ export const StripePaymentForm: React.FC<StripePaymentFormProps> = ({
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form onSubmit={handleSubmit} className="space-y-4">
       {showExpressCheckout && (
         <ExpressCheckout
           customerDetails={customerDetails}
@@ -106,7 +106,7 @@ export const StripePaymentForm: React.FC<StripePaymentFormProps> = ({
         />
       )}
 
-      <div className="mb-4">
+      <div>
         <PaymentElement
           options={{
             layout: 'tabs',
@@ -115,7 +115,7 @@ export const StripePaymentForm: React.FC<StripePaymentFormProps> = ({
       </div>
 
       {paymentError && (
-        <Alert variant="destructive" className="mb-3">
+        <Alert variant="destructive" className="rounded-2xl">
           <AlertDescription>{paymentError}</AlertDescription>
         </Alert>
       )}

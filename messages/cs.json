@@ -432,7 +432,9 @@
         "includesTaxes": "Včetně daní a poplatků",
         "includesTaxesShort": "Vč. daní a poplatků",
         "reserve": "Rezervovat",
-        "sleepsDescription": "Kapacita pro standardní počet osob",
+        "sleepsDescription": "Vhodné pro standardní obsazenost",
+        "standardRate": "Standardní cena",
+        "taxesNotIncludedTitle": "Daně a poplatky nejsou zahrnuty",
         "taxesNotIncludedShort": "Bez daní a poplatků",
         "totalPrice": "Celková cena"
       }
@@ -711,7 +713,7 @@
       "roomsGuests": "Pokoje a hosté"
     },
     "destination": "Destinace",
-    "searchDestinations": "Hledat destinace...",
+    "searchDestinations": "Hledat destinace",
     "addDates": "Přidat termíny",
     "selectDates": "Vybrat termíny",
     "dates": "Termíny",
@@ -721,7 +723,7 @@
     "guest": "{count, plural, one {host} few {hosté} many {hosta} other {hostů}}",
     "fullscreen": {
       "continueGuests": "Pokračovat k hostům",
-      "destinationPlaceholder": "Hledat destinace...",
+      "destinationPlaceholder": "Hledat destinace",
       "occupancy": "{rooms, plural, one {# pokoj} few {# pokoje} many {# pokoje} other {# pokojů}}, {guests, plural, one {# host} few {# hosté} many {# hosta} other {# hostů}}",
       "searchCta": "Hledat hotely",
       "selectDates": "Vybrat termíny",

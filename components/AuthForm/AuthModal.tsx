@@ -3,7 +3,8 @@
 import type { ReactNode } from 'react'
 
 import { X } from 'lucide-react'
-import { useTranslations } from 'next-intl'
+import Link from 'next/link'
+import { useLocale, useTranslations } from 'next-intl'
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer'
@@ -18,10 +19,19 @@ interface AuthModalProps {
 
 export function AuthModal({ open, onOpenChange, children }: AuthModalProps) {
   const isMobile = useIsMobile()
+  const locale = useLocale()
   const t = useTranslations('auth')
   const closeLabel = 'Close'
   const termsNotice = (
-    <p className="text-muted-foreground text-sm leading-relaxed">{t('otp.termsNotice')}</p>
+    <p className="text-muted-foreground text-sm leading-relaxed">
+      <Link
+        href={`/${locale}/legal/privacy-policy`}
+        className="hover:text-foreground underline underline-offset-4 transition-colors"
+        onClick={() => onOpenChange(false)}
+      >
+        {t('otp.termsNotice')}
+      </Link>
+    </p>
   )
 
   if (isMobile) {

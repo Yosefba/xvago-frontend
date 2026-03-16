@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Geist, Heebo, Cairo } from 'next/font/google'
+import { Geist, Heebo, IBM_Plex_Sans_Arabic } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server'
 import { locales, getDirection, type Locale } from '@/i18n/shared'
@@ -21,9 +21,10 @@ const heebo = Heebo({
 })
 
 // Arabic font
-const cairo = Cairo({
+const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
   subsets: ['arabic', 'latin'],
-  variable: '--font-cairo',
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-ibm-plex-sans-arabic',
   display: 'swap',
 })
 
@@ -104,7 +105,8 @@ export default async function LocaleLayout({
 
   // Determine direction and font based on locale
   const dir = getDirection(locale)
-  const fontStyle = locale === 'he' ? heebo.style : locale === 'ar' ? cairo.style : geist.style
+  const fontStyle =
+    locale === 'he' ? heebo.style : locale === 'ar' ? ibmPlexSansArabic.style : geist.style
 
   return (
     <html lang={locale} dir={dir} suppressHydrationWarning>

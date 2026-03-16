@@ -432,7 +432,9 @@
         "includesTaxes": "شامل الضرائب والرسوم",
         "includesTaxesShort": "شامل الضرائب والرسوم",
         "reserve": "حجز",
-        "sleepsDescription": "تتسع لما يصل إلى السعة القياسية",
+        "sleepsDescription": "مناسبة للإشغال القياسي",
+        "standardRate": "السعر القياسي",
+        "taxesNotIncludedTitle": "الضرائب والرسوم غير مشمولة",
         "taxesNotIncludedShort": "غير شامل الضرائب والرسوم",
         "totalPrice": "السعر الإجمالي"
       }
@@ -711,7 +713,7 @@
       "roomsGuests": "الغرف والضيوف"
     },
     "destination": "الوجهة",
-    "searchDestinations": "البحث عن وجهات...",
+    "searchDestinations": "البحث عن وجهات",
     "addDates": "أضف تواريخ",
     "selectDates": "اختر تواريخ",
     "dates": "التواريخ",
@@ -721,7 +723,7 @@
     "guest": "{count, plural, zero {ضيف} one {ضيف} two {ضيفان} few {ضيوف} many {ضيف} other {ضيف}}",
     "fullscreen": {
       "continueGuests": "المتابعة للضيوف",
-      "destinationPlaceholder": "البحث عن وجهات...",
+      "destinationPlaceholder": "البحث عن وجهات",
       "occupancy": "{rooms, plural, zero {0 غرفة} one {غرفة واحدة} two {غرفتان} few {{count} غرف} many {{count} غرفة} other {{count} غرفة}}، {guests, plural, zero {0 ضيف} one {ضيف واحد} two {ضيفان} few {{count} ضيوف} many {{count} ضيفاً} other {{count} ضيفاً}}",
       "searchCta": "بحث عن فنادق",
       "selectDates": "اختر تواريخ",

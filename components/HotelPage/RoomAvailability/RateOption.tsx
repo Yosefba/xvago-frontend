@@ -115,7 +115,7 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
                 <BedQuestionIcon size="small" />
               )}
               <p className="text-foreground text-[0.9375rem] font-semibold tracking-[-0.01em] capitalize">
-                {bedding || 'Various bed types'}
+                {bedding || t('beddingUnknown')}
               </p>
             </div>
 
@@ -240,7 +240,7 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
                   </TooltipTrigger>
                   <TooltipContent side="top">
                     <div className="space-y-1">
-                      <p className="font-semibold">Taxes not included:</p>
+                      <p className="font-semibold">{t('taxesNotIncludedTitle')}</p>
                       {groupedTaxes.map((tax, idx) => (
                         <p key={idx} className="font-mono tabular-nums">
                           {formatCurrency(tax.amount, tax.currency, locale, {

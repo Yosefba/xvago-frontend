@@ -121,12 +121,12 @@ export const AuthButtons: React.FC<AuthButtonsProps> = ({
     >
       <DropdownMenuTrigger asChild>
         <Button
-          variant="outline"
+          variant="ghost"
           size="icon"
           className={cn('rounded-full', className)}
           aria-label={t('sidebar.menu')}
         >
-          <Menu className="h-4 w-4" />
+          <Menu className="size-5" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[180px]">

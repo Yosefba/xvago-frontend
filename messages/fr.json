@@ -424,6 +424,7 @@
       },
       "rate": {
         "beddingUnknown": "Différents types de lits",
+        "cancellationCharges": "Frais d'annulation",
         "childMealsNotIncluded": "Repas enfants non inclus",
         "confirmationInstant": "Confirmation instantanée",
         "freeCancellation": "Annulation gratuite",
@@ -431,7 +432,9 @@
         "includesTaxes": "Taxes et frais inclus",
         "includesTaxesShort": "Taxes et frais incl.",
         "reserve": "Réserver",
-        "sleepsDescription": "Héberge l'occupation standard",
+        "sleepsDescription": "Convient à l'occupation standard",
+        "standardRate": "Tarif standard",
+        "taxesNotIncludedTitle": "Taxes et frais non inclus",
         "taxesNotIncludedShort": "Taxes et frais excl.",
         "totalPrice": "Prix total"
       }
@@ -668,7 +671,7 @@
       "roomsGuests": "Chambres & Clients"
     },
     "destination": "Destination",
-    "searchDestinations": "Rechercher des destinations...",
+    "searchDestinations": "Rechercher des destinations",
     "addDates": "Ajouter des dates",
     "selectDates": "Sélectionner des dates",
     "dates": "Dates",
@@ -678,7 +681,7 @@
     "guest": "{count, plural, one {client} other {clients}}",
     "fullscreen": {
       "continueGuests": "Continuer vers Clients",
-      "destinationPlaceholder": "Rechercher des destinations...",
+      "destinationPlaceholder": "Rechercher des destinations",
       "occupancy": "{rooms, plural, one {# chambre} other {# chambres}}, {guests, plural, one {# client} other {# clients}}",
       "searchCta": "Rechercher des hôtels",
       "selectDates": "Sélectionner des dates",

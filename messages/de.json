@@ -411,29 +411,32 @@
         "unknown": {
           "message": "Etwas Unerwartetes ist passiert. Bitte versuchen Sie es erneut.",
           "title": "Zimmer konnten nicht geladen werden"
-        },
-        "header": {
-          "count": "{count, plural, one {# Zimmer} other {# Zimmer}}",
-          "subtitle": "Vergleichen Sie Optionen und wählen Sie das perfekte Zimmer für Ihren Aufenthalt",
-          "title": "Verfügbare Zimmer"
-        },
-        "none": {
-          "subtitle": "Bitte versuchen Sie andere Reisedaten oder schauen Sie später wieder vorbei",
-          "title": "Keine Zimmer verfügbar"
-        },
-        "rate": {
-          "beddingUnknown": "Verschiedene Bettenarten",
-          "childMealsNotIncluded": "Mahlzeiten für Kinder nicht inbegriffen",
-          "confirmationInstant": "Sofortige Bestätigung",
-          "freeCancellation": "Kostenlose Stornierung",
-          "freeUntil": "Kostenlose Stornierung bis",
-          "includesTaxes": "Inklusive Steuern und Gebühren",
-          "includesTaxesShort": "Inkl. Steuern & Gebühren",
-          "reserve": "Reservieren",
-          "sleepsDescription": "Geeignet für Standardbelegung",
-          "taxesNotIncludedShort": "Exkl. Steuern & Gebühren",
-          "totalPrice": "Gesamtpreis"
         }
+      },
+      "header": {
+        "count": "{count, plural, one {# Zimmer} other {# Zimmer}}",
+        "subtitle": "Vergleichen Sie die Optionen und finden Sie das passende Zimmer für Ihren Aufenthalt",
+        "title": "Verfügbare Zimmer"
+      },
+      "none": {
+        "subtitle": "Bitte versuchen Sie andere Reisedaten oder schauen Sie später noch einmal vorbei",
+        "title": "Keine Zimmer verfügbar"
+      },
+      "rate": {
+        "beddingUnknown": "Unterschiedliche Bettentypen",
+        "cancellationCharges": "Stornierungsgebühren",
+        "childMealsNotIncluded": "Kindermahlzeiten nicht inbegriffen",
+        "confirmationInstant": "Sofortige Bestätigung",
+        "freeCancellation": "Kostenlose Stornierung",
+        "freeUntil": "Kostenlose Stornierung bis",
+        "includesTaxes": "Inklusive Steuern und Gebühren",
+        "includesTaxesShort": "Inkl. Steuern & Gebühren",
+        "reserve": "Reservieren",
+        "sleepsDescription": "Geeignet für die Standardbelegung",
+        "standardRate": "Standardtarif",
+        "taxesNotIncludedTitle": "Steuern und Gebühren nicht inbegriffen",
+        "taxesNotIncludedShort": "Exkl. Steuern & Gebühren",
+        "totalPrice": "Gesamtpreis"
       }
     }
   },
@@ -668,7 +671,7 @@
       "roomsGuests": "Zimmer & Gäste"
     },
     "destination": "Reiseziel",
-    "searchDestinations": "Reiseziele suchen...",
+    "searchDestinations": "Reiseziele suchen",
     "addDates": "Daten hinzufügen",
     "selectDates": "Daten auswählen",
     "dates": "Daten",
@@ -678,7 +681,7 @@
     "guest": "{count, plural, one {Gast} other {Gäste}}",
     "fullscreen": {
       "continueGuests": "Weiter zu Gäste",
-      "destinationPlaceholder": "Reiseziele suchen...",
+      "destinationPlaceholder": "Reiseziele suchen",
       "occupancy": "{rooms, plural, one {# Zimmer} other {# Zimmer}}, {guests, plural, one {# Gast} other {# Gäste}}",
       "searchCta": "Hotels suchen",
       "selectDates": "Daten auswählen",

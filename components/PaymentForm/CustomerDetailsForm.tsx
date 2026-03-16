@@ -50,7 +50,6 @@ export const CustomerDetailsForm: React.FC<CustomerDetailsFormProps> = ({
     'peer h-16 rounded-2xl border-border/35 bg-input/55 px-4 pt-6 pb-2 text-base shadow-none transition-colors placeholder:text-transparent focus-visible:border-ring/60 focus-visible:ring-ring/30 dark:border-border/70 dark:bg-input/80 dark:focus-visible:border-ring/80 dark:focus-visible:ring-ring/40'
   const floatingLabelClass =
     'pointer-events-none absolute left-4 top-2 text-xs text-muted-foreground transition-all duration-150 peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:translate-y-0 peer-focus:text-xs'
-
   const getFieldError = (field: EditableField) => {
     if (!touched[field]) return null
     const value = customerDetails[field].trim()
@@ -152,7 +151,9 @@ export const CustomerDetailsForm: React.FC<CustomerDetailsFormProps> = ({
                 {t('fields.firstName')}
               </Label>
             </div>
-            {getFieldError('firstName') && <p className="text-destructive text-sm">{getFieldError('firstName')}</p>}
+            {getFieldError('firstName') && (
+              <p className="text-destructive text-sm">{getFieldError('firstName')}</p>
+            )}
           </div>
           <div className="space-y-1.5">
             <div className="relative">
@@ -171,7 +172,9 @@ export const CustomerDetailsForm: React.FC<CustomerDetailsFormProps> = ({
                 {t('fields.lastName')}
               </Label>
             </div>
-            {getFieldError('lastName') && <p className="text-destructive text-sm">{getFieldError('lastName')}</p>}
+            {getFieldError('lastName') && (
+              <p className="text-destructive text-sm">{getFieldError('lastName')}</p>
+            )}
           </div>
         </div>
 

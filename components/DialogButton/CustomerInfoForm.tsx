@@ -54,12 +54,12 @@ export function CustomerInfoForm({
   }
 
   return (
-    <div className="bg-card text-card-foreground rounded-xl border shadow-sm">
-      <div className="px-4 pt-4 pb-2 sm:px-6">
+    <div className="bg-card text-card-foreground rounded-2xl border shadow-sm">
+      <div className="px-5 pt-5 pb-3 sm:px-6">
         <h2 className="text-lg leading-tight font-semibold">Customer Information</h2>
       </div>
 
-      <div className="grid gap-4 px-4 pb-5 sm:px-6">
+      <div className="grid gap-4 px-5 pb-5 sm:px-6">
         {/* First Name */}
         <div className="space-y-1.5">
           <Label htmlFor="firstName" className="text-sm font-medium">

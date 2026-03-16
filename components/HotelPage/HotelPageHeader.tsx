@@ -5,9 +5,9 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { HotelRatingStars } from '@/components/shared/HotelRatingStars'
 import { cn } from '@/lib/utils'
 import { MapPinned } from 'lucide-react'
-import { NotoEmoji } from '../ui/NotoEmoji'
 import { DEFAULT_CURRENCY } from '@/lib/currency/constants'
 import { formatCurrency } from '@/lib/currency/display'
 import { HOTEL_PAGE_META_TEXT } from './sectionStyles'
@@ -72,20 +72,7 @@ const HotelPageHeader: React.FC<HotelCardProps> = ({
     >
       <div className="min-w-0 flex-1">
         {/* Rating */}
-        <div
-          className="mb-3 flex items-center gap-0.5"
-          role="img"
-          aria-label={`${rating} star rating`}
-        >
-          {[...Array(rating)].map((_, i) => (
-            <NotoEmoji
-              key={i}
-              emoji="⭐"
-              size={20}
-              className="drop-shadow-[0px_0px_1px_rgba(0,0,0,1)]"
-            />
-          ))}
-        </div>
+        <HotelRatingStars rating={rating} size="lg" className="mb-3" ariaLabel={`${rating} star rating`} />
 
         {/* Title & Eco Badge */}
         <div className="mb-3 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">

@@ -180,6 +180,15 @@ main {
   .on-image-icon-button {
     @apply bg-black/35 text-white shadow-[0_1px_2px_rgba(0,0,0,0.35)] ring-1 ring-white/25 backdrop-blur-[1px] hover:bg-black/45 hover:text-white;
   }
+
+  .hotel-rating-star {
+    color: #febb02;
+    fill: currentColor;
+  }
+
+  .dark .hotel-rating-star {
+    color: #ffd257;
+  }
 }
 
 /* Chat input fade gradient - adapts to theme */

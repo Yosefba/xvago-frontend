@@ -432,7 +432,9 @@
         "includesTaxes": "Incluye impuestos y cargos",
         "includesTaxesShort": "Incl. impuestos y cargos",
         "reserve": "Reservar",
-        "sleepsDescription": "Acomoda ocupación estándar",
+        "sleepsDescription": "Para la ocupación estándar",
+        "standardRate": "Tarifa estándar",
+        "taxesNotIncludedTitle": "Impuestos no incluidos",
         "taxesNotIncludedShort": "Excl. impuestos y cargos",
         "totalPrice": "Precio total"
       }
@@ -668,7 +670,7 @@
       "roomsGuests": "Habitaciones y huéspedes"
     },
     "destination": "Destino",
-    "searchDestinations": "Buscar destinos...",
+    "searchDestinations": "Buscar destinos",
     "addDates": "Añadir fechas",
     "selectDates": "Seleccionar fechas",
     "dates": "Fechas",
@@ -678,7 +680,7 @@
     "guest": "{count, plural, one {huésped} other {huéspedes}}",
     "fullscreen": {
       "continueGuests": "Continuar a Huéspedes",
-      "destinationPlaceholder": "Buscar destinos...",
+      "destinationPlaceholder": "Buscar destinos",
       "occupancy": "{rooms, plural, one {# habitación} other {# habitaciones}}, {guests, plural, one {# huésped} other {# huéspedes}}",
       "searchCta": "Buscar alojamientos",
       "selectDates": "Seleccionar fechas",
