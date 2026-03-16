@@ -54,6 +54,7 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
   const {
     selectedDestination,
     performSearch,
+    isNavigationPending,
     dateRange,
     setDateRange,
     occupancy,
@@ -94,10 +95,10 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
 
   // Handle search
   const handleSearch = useCallback(() => {
-    if (selectedDestination) {
+    if (selectedDestination && !isNavigationPending) {
       performSearch()
     }
-  }, [selectedDestination, performSearch])
+  }, [isNavigationPending, selectedDestination, performSearch])
 
   // Accessibility hook for keyboard navigation
   const { handleKeyDown, getTabProps, getPanelProps, setTabRef } = useSearchWidgetA11y({
@@ -278,7 +279,8 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
                 e.stopPropagation()
                 handleSearch()
               }}
-              disabled={!selectedDestination}
+              disabled={!selectedDestination || isNavigationPending}
+              aria-busy={isNavigationPending}
               size="icon"
               aria-label={t('ariaLabels.searchHotels')}
               className={cn(

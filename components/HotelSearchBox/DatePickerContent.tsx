@@ -4,6 +4,11 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { getDirection } from '@/i18n/shared'
+import {
+  formatDate as serializeDate,
+  getCalendarAnchorMonth,
+  parseDate as parseSearchDate,
+} from '@/lib/search/dates'
 
 interface DatePickerContentProps {
   checkIn?: Date | null
@@ -12,6 +17,11 @@ interface DatePickerContentProps {
   showTabs?: boolean
   enableTouchGestures?: boolean
   compact?: boolean
+}
+
+interface HoveredDateState {
+  date: Date
+  selectionKey: string
 }
 
 // WEEK_DAYS is now handled within the component to support localization
@@ -24,10 +34,17 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
   const t = useTranslations('search.datePicker')
   const locale = useLocale()
   const isRTL = getDirection(locale) === 'rtl'
-  const [checkIn, setCheckIn] = useState<Date | null>(controlledCheckIn)
-  const [checkOut, setCheckOut] = useState<Date | null>(controlledCheckOut)
-  const [hoveredDate, setHoveredDate] = useState<Date | null>(null)
-  const [currentMonth, setCurrentMonth] = useState<Date>(new Date())
+  const checkIn = controlledCheckIn ?? null
+  const checkOut = controlledCheckOut ?? null
+  const [hoveredDate, setHoveredDate] = useState<HoveredDateState | null>(null)
+  const checkInKey = serializeDate(checkIn)
+  const checkOutKey = serializeDate(checkOut)
+  const selectionKey = `${checkInKey}:${checkOutKey}`
+  const anchorMonth = useMemo(
+    () => getCalendarAnchorMonth(parseSearchDate(checkInKey), parseSearchDate(checkOutKey)),
+    [checkInKey, checkOutKey]
+  )
+  const [currentMonth, setCurrentMonth] = useState<Date>(() => anchorMonth)
   const [isMobile, setIsMobile] = useState<boolean>(false)
 
   const WEEK_DAYS = useMemo(
@@ -55,23 +72,13 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
     return () => window.removeEventListener('resize', checkMobile)
   }, [])
 
-  useEffect(() => {
-    // Only update if value actually changed to avoid unnecessary updates
-    if (checkIn !== controlledCheckIn) {
-      requestAnimationFrame(() => {
-        setCheckIn(controlledCheckIn ?? null)
-      })
+  const effectiveHoveredDate = useMemo(() => {
+    if (!hoveredDate || hoveredDate.selectionKey !== selectionKey) {
+      return null
     }
-  }, [controlledCheckIn, checkIn])
 
-  useEffect(() => {
-    // Only update if value actually changed to avoid unnecessary updates
-    if (checkOut !== controlledCheckOut) {
-      requestAnimationFrame(() => {
-        setCheckOut(controlledCheckOut ?? null)
-      })
-    }
-  }, [controlledCheckOut, checkOut])
+    return hoveredDate.date
+  }, [hoveredDate, selectionKey])
 
   const emitChange = useCallback(
     (nextCheckIn: Date | null, nextCheckOut: Date | null) => {
@@ -95,8 +102,8 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
   }
 
   const isHoverPreview = (date: Date | null) => {
-    if (!date || !checkIn || checkOut || !hoveredDate) return false
-    return date > checkIn && date <= hoveredDate
+    if (!date || !checkIn || checkOut || !effectiveHoveredDate) return false
+    return date > checkIn && date <= effectiveHoveredDate
   }
 
   const getDaysInMonth = (date: Date) => {
@@ -133,13 +140,11 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
       nextCheckOut = null
     }
 
-    setCheckIn(nextCheckIn)
-    setCheckOut(nextCheckOut)
     setHoveredDate(null)
     emitChange(nextCheckIn, nextCheckOut)
   }
 
-  const formatDate = (date: Date | null) => {
+  const formatSelectedDate = (date: Date | null) => {
     if (!date) return t('select')
     return date.toLocaleDateString(locale, { month: 'short', day: 'numeric' })
   }
@@ -163,6 +168,15 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
     [today]
   )
 
+  const isMonthVisibleInDesktopViewport = useCallback(
+    (date: Date) => {
+      const currentMonthIndex = currentMonth.getFullYear() * 12 + currentMonth.getMonth()
+      const targetMonthIndex = date.getFullYear() * 12 + date.getMonth()
+      return targetMonthIndex >= currentMonthIndex && targetMonthIndex <= currentMonthIndex + 1
+    },
+    [currentMonth]
+  )
+
   const nextMonth = () => {
     setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1))
   }
@@ -173,11 +187,6 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
       setCurrentMonth(prev)
     }
   }
-
-  const nights = useMemo(() => {
-    if (!checkIn || !checkOut) return 0
-    return Math.ceil((checkOut.getTime() - checkIn.getTime()) / (1000 * 60 * 60 * 24))
-  }, [checkIn, checkOut])
 
   const getRangeEdgeClasses = useCallback(
     (isStart: boolean, isEnd: boolean, hasRange: boolean) => {
@@ -230,7 +239,7 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
                 onClick={() => handleDateClick(date)}
                 onMouseEnter={() => {
                   if (checkIn && !checkOut && date >= checkIn) {
-                    setHoveredDate(date)
+                    setHoveredDate({ date, selectionKey })
                   }
                 }}
                 onMouseLeave={() => setHoveredDate(null)}
@@ -329,7 +338,9 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
               <span className="text-muted-foreground text-[10px] font-semibold tracking-wide uppercase">
                 {t('checkIn')}
               </span>
-              <span className="text-foreground text-sm font-semibold">{formatDate(checkIn)}</span>
+              <span className="text-foreground text-sm font-semibold">
+                {formatSelectedDate(checkIn)}
+              </span>
             </div>
 
             <div className="text-muted-foreground/70 text-base font-semibold">
@@ -340,7 +351,9 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
               <span className="text-muted-foreground text-[10px] font-semibold tracking-wide uppercase">
                 {t('checkOut')}
               </span>
-              <span className="text-foreground text-sm font-semibold">{formatDate(checkOut)}</span>
+              <span className="text-foreground text-sm font-semibold">
+                {formatSelectedDate(checkOut)}
+              </span>
             </div>
           </div>
         </div>
@@ -429,8 +442,13 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
                 key={preset.label}
                 onClick={() => {
                   const { start, end } = preset.getRange()
-                  setCheckIn(start)
-                  setCheckOut(end)
+                  if (!isMobile) {
+                    const presetAnchorMonth = getCalendarAnchorMonth(start, end, start)
+                    if (!isMonthVisibleInDesktopViewport(presetAnchorMonth)) {
+                      setCurrentMonth(presetAnchorMonth)
+                    }
+                  }
+                  setHoveredDate(null)
                   emitChange(start, end)
                 }}
                 className="border-border hover:border-foreground text-foreground/90 cursor-pointer rounded-full border px-3 py-2 text-[11px] font-semibold tracking-[0.06em] transition-all active:scale-95"

@@ -65,7 +65,7 @@ export default function HotelPage({
   const router = useRouter()
   const hid = typeof hotelId === 'string' ? Number(hotelId) : hotelId
   const selectedCurrency = useSelectedCurrency()
-  const { setSelectedDestination } = useSearch()
+  const { setSelectedDestination, isNavigationPending } = useSearch()
 
   const roomsRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<HTMLDivElement>(null)
@@ -160,6 +160,7 @@ export default function HotelPage({
 
   const nights = checkIn && checkOut ? calculateNights(checkIn, checkOut) : 0
   const lowestPrice = getLowestPrice(roomsData)
+  const roomsPending = roomsLoading || isNavigationPending
   const hasMap = typeof hotel.latitude === 'number' && typeof hotel.longitude === 'number'
   const hasPopularAmenities = Boolean(hotel?.amenities && hotel.amenities.length > 0)
   const hasDescription = Boolean(hotel?.description && hotel.description.length > 0)
@@ -200,7 +201,7 @@ export default function HotelPage({
                 distanceFromLandmark=""
                 priceFrom={lowestPrice}
                 currency={displayCurrency}
-                isPriceLoading={roomsLoading}
+                isPriceLoading={roomsPending}
                 onShowRooms={scrollToRooms}
                 onShowMap={hasMap ? scrollToMap : undefined}
                 totalNights={nights}
@@ -275,7 +276,7 @@ export default function HotelPage({
                   >
                     <RoomAvailability
                       roomsData={roomsData || null}
-                      loading={roomsLoading}
+                      loading={roomsPending}
                       error={roomsError}
                       onRetry={retryRooms}
                       onBook={handleBookRoom}

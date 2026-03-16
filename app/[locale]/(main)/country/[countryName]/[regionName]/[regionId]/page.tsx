@@ -139,6 +139,7 @@ export default async function RegionSearchPage({ params, searchParams }: PagePro
 
   // Parse search params using shared helper (DRY - same logic as client)
   const searchCriteria = parseSearchParams(awaitedSearchParams, regionId, resolved.regionName)
+  const searchKey = buildSearchParamsKey(awaitedSearchParams)
   // Start search only after localized region data has been resolved.
   const initialDataPromise = searchHotels(searchCriteria, locale)
   const [tRegion, tBreadcrumb] = await Promise.all([
@@ -188,7 +189,10 @@ export default async function RegionSearchPage({ params, searchParams }: PagePro
         canonicalCountrySegment={canonicalCountrySegment}
         canonicalRegionSegment={canonicalRegionSegment}
       />
-      <Suspense fallback={<RegionSearchLoading resultsHeader={resultsHeading} />}>
+      <Suspense
+        key={`${regionId}:${searchKey}`}
+        fallback={<RegionSearchLoading resultsHeader={resultsHeading} />}
+      >
         <RegionSearchResults
           initialDataPromise={initialDataPromise}
           locale={locale}
@@ -200,6 +204,18 @@ export default async function RegionSearchPage({ params, searchParams }: PagePro
       </Suspense>
     </>
   )
+}
+
+function buildSearchParamsKey(params: Record<string, string | undefined>): string {
+  const query = new URLSearchParams()
+
+  for (const [key, value] of Object.entries(params)) {
+    if (typeof value === 'string' && value.length > 0) {
+      query.set(key, value)
+    }
+  }
+
+  return query.toString()
 }
 
 async function RegionSearchResults({

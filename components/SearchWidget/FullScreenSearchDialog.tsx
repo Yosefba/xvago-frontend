@@ -68,6 +68,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
     setOccupancy,
     setSelectedDestination,
     performSearch,
+    isNavigationPending,
     searchWidgetTab,
     setSearchWidgetTab,
   } = useSearch()
@@ -219,7 +220,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
   )
 
   const handleSearch = () => {
-    if (selectedDestination && dateRange.checkIn && dateRange.checkOut) {
+    if (selectedDestination && dateRange.checkIn && dateRange.checkOut && !isNavigationPending) {
       performSearch()
       onSearch?.()
       onClose()
@@ -607,8 +608,9 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
           <Button
             variant="default"
             size="lg"
-            disabled={!canSearch}
+            disabled={!canSearch || isNavigationPending}
             onClick={handleSearch}
+            aria-busy={isNavigationPending}
             className="w-full cursor-pointer rounded-2xl py-7 text-base font-semibold shadow-none transition-colors"
             type="button"
           >
