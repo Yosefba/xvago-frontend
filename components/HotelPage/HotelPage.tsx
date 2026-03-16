@@ -297,6 +297,7 @@ export default function HotelPage({
                     <Separator className="mb-6 sm:mb-7 lg:mb-8" />
                     <HotelMapPreview
                       hotelName={hotel.name ?? ''}
+                      address={hotel.address}
                       coordinates={[hotel.longitude, hotel.latitude]}
                       variant="panoramic"
                     />

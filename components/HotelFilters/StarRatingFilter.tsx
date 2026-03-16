@@ -3,9 +3,8 @@
 import { memo } from 'react'
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
-import { Star } from 'lucide-react'
 import { HotelFilters } from '@/types/searchResultDto'
-import { NotoEmoji } from '../ui/NotoEmoji'
+import { HotelRatingStars } from '@/components/shared/HotelRatingStars'
 
 interface StarRatingFilterProps {
   filters: HotelFilters
@@ -67,16 +66,7 @@ export const StarRatingFilter = memo(function StarRatingFilter({
                 )}
                 aria-label={t('starRatingWithCount', { count: rating })}
               >
-                <div className="flex items-center gap-0.5">
-                  {Array.from({ length: rating }).map((_, i) => (
-                    <NotoEmoji
-                      key={i}
-                      emoji="⭐"
-                      size={20}
-                      className="drop-shadow-[0_0_0.5px_rgba(0,0,0,1)]"
-                    />
-                  ))}
-                </div>
+                <HotelRatingStars rating={rating} size={20} />
               </button>
             )
           })}

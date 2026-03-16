@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useCallback } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
-import { Moon, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { getDirection } from '@/i18n/shared'
 
 interface DatePickerContentProps {
@@ -323,7 +323,7 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
     <div className="bg-card w-full">
       {/* Horizontal Date Selection Bar (desktop only) */}
       {!isMobile && (
-        <div className="border-border bg-card/60 border-b p-4">
+        <div className="bg-card p-5">
           <div className="flex items-center gap-3">
             <div className="border-border bg-card hover:border-primary flex min-w-[120px] flex-1 flex-col items-start rounded-lg border p-2 transition-all hover:shadow-sm">
               <span className="text-muted-foreground text-[10px] font-semibold tracking-wide uppercase">
@@ -342,13 +342,6 @@ export const DatePickerContent: React.FC<DatePickerContentProps> = ({
               </span>
               <span className="text-foreground text-sm font-semibold">{formatDate(checkOut)}</span>
             </div>
-
-            {nights > 0 && (
-              <div className="border-primary/25 bg-primary/10 text-primary flex items-center gap-1 rounded-lg border px-3 py-2">
-                <Moon className="text-primary h-4 w-4" />
-                <span className="text-sm font-semibold">{nights}</span>
-              </div>
-            )}
           </div>
         </div>
       )}

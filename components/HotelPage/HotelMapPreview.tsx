@@ -21,12 +21,14 @@ const MapSection = dynamic(() => import('./MapSection'), {
 interface HotelMapPreviewProps {
   coordinates: [number, number] // [lng, lat]
   hotelName: string
+  address?: string
   variant?: 'embedded' | 'panoramic' | 'standalone'
 }
 
 const HotelMapPreview: React.FC<HotelMapPreviewProps> = ({
   coordinates,
   hotelName,
+  address,
   variant = 'panoramic',
 }) => {
   const t = useTranslations('hotel.map')
@@ -54,9 +56,21 @@ const HotelMapPreview: React.FC<HotelMapPreviewProps> = ({
             variant === 'panoramic' && 'px-1'
           )}
         >
-          <TitleTag className={variant === 'embedded' ? HOTEL_PAGE_EMBEDDED_TITLE : HOTEL_PAGE_SECTION_TITLE}>
-            {t('title')}
-          </TitleTag>
+          <div className="min-w-0">
+            <TitleTag
+              className={variant === 'embedded' ? HOTEL_PAGE_EMBEDDED_TITLE : HOTEL_PAGE_SECTION_TITLE}
+            >
+              {t('title')}
+            </TitleTag>
+            <div className="mt-2 space-y-0.5 sm:mt-2.5">
+              <p className="text-foreground text-sm leading-5 font-medium sm:text-[0.9375rem]">
+                {hotelName}
+              </p>
+              {address && (
+                <p className="text-muted-foreground text-sm leading-5">{address}</p>
+              )}
+            </div>
+          </div>
         </header>
 
         <div

@@ -3,7 +3,7 @@
 import React, { useMemo, useState, useEffect } from 'react'
 import { Building2, Clock, Utensils, CreditCard } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
-import { NotoEmoji } from '@/components/ui/NotoEmoji'
+import { HotelRatingStars } from '@/components/shared/HotelRatingStars'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PrebookResponse, PrebookInfoResponse } from '@/lib/api/bookings'
@@ -136,15 +136,11 @@ export const TripOverview: React.FC<TripOverviewProps> = ({
                 {hotelInfo.hotel.name}
               </h2>
               <div className="flex items-center gap-2">
-                <div
-                  className="flex items-center gap-0.5"
-                  role="img"
-                  aria-label={`${hotelInfo.hotel.starRating} stars`}
-                >
-                  {Array.from({ length: Math.round(hotelInfo.hotel.starRating) }).map((_, i) => (
-                    <NotoEmoji key={i} emoji="⭐" size={14} />
-                  ))}
-                </div>
+                <HotelRatingStars
+                  rating={hotelInfo.hotel.starRating}
+                  size="sm"
+                  ariaLabel={`${hotelInfo.hotel.starRating} stars`}
+                />
                 <span className="text-muted-foreground line-clamp-1 text-xs">
                   {hotelInfo.hotel.address}
                 </span>

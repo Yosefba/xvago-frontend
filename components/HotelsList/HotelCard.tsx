@@ -6,10 +6,10 @@ import useEmblaCarousel from 'embla-carousel-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Utensils } from 'lucide-react'
+import { HotelRatingStars } from '@/components/shared/HotelRatingStars'
 import { HotelDto } from '@/lib/api/hotels'
 import HotelImageGallery from './HotelImageGallery'
 import { useFavorites } from '@/contexts/FavoritesContext'
-import { NotoEmoji } from '../ui/NotoEmoji'
 import { formatCurrency } from '@/lib/currency/display'
 import { cn } from '@/lib/utils'
 import { getDirection } from '@/i18n/shared'
@@ -116,16 +116,7 @@ export const HotelCard = memo(
             <div className="mb-1 flex flex-col items-start justify-between sm:mb-3 sm:flex-row">
               <div className="min-w-0 flex-1">
                 {/* Star rating */}
-                <div className="mb-1 flex items-center gap-0.5">
-                  {[...Array(hotel.starRating)].map((_, i) => (
-                    <NotoEmoji
-                      key={i}
-                      emoji="⭐"
-                      size={16}
-                      className="drop-shadow-[0_0_0.5px_rgba(0,0,0,1)]"
-                    />
-                  ))}
-                </div>
+                <HotelRatingStars rating={hotel.starRating} size="md" className="mb-1" />
 
                 {/* Hotel name */}
                 <h3 className="text-foreground mb-1 text-xl font-semibold tracking-tight">
