@@ -433,6 +433,8 @@
         "includesTaxesShort": "Incl. taxes & fees",
         "reserve": "Reserve",
         "sleepsDescription": "Accommodates standard occupancy",
+        "standardRate": "Standard rate",
+        "taxesNotIncludedTitle": "Taxes not included",
         "taxesNotIncludedShort": "Excl. taxes & fees",
         "totalPrice": "Total Price"
       }

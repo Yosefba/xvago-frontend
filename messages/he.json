@@ -432,7 +432,9 @@
         "includesTaxes": "כולל מיסים ועמלות",
         "includesTaxesShort": "כולל מיסים ועמלות",
         "reserve": "להזמין",
-        "sleepsDescription": "מתאים לתפוסה הרגילה",
+        "sleepsDescription": "מתאים לתפוסה סטנדרטית",
+        "standardRate": "תעריף סטנדרטי",
+        "taxesNotIncludedTitle": "מיסים ועמלות אינם כלולים",
         "taxesNotIncludedShort": "לא כולל מיסים ועמלות",
         "totalPrice": "מחיר כולל"
       }

@@ -120,7 +120,7 @@ export function RoomRateCard({
             )}
             <div>
               <h4 className="text-foreground text-base leading-tight font-semibold capitalize">
-                {bedding || 'Various bed types'}
+                {bedding || t('beddingUnknown')}
               </h4>
               {/* <p className="text-muted-foreground mt-0.5 text-xs font-medium">
                 {t('sleepsDescription', { defaultValue: 'Sleeps up to standard capacity' })}
@@ -196,7 +196,9 @@ export function RoomRateCard({
                 <div className="mt-0.5">
                   <Shield size={16} className="text-muted-foreground" />
                 </div>
-                <span className="text-muted-foreground text-sm font-medium">Standard Rate</span>
+                <span className="text-muted-foreground text-sm font-medium">
+                  {t('standardRate')}
+                </span>
               </div>
             )}
           </div>
@@ -294,7 +296,9 @@ export function RoomRateCard({
                   <div className="mt-0.5">
                     <Shield size={16} className="text-muted-foreground" />
                   </div>
-                  <span className="text-muted-foreground text-sm font-medium">Standard Rate</span>
+                  <span className="text-muted-foreground text-sm font-medium">
+                    {t('standardRate')}
+                  </span>
                 </div>
               )}
             </div>

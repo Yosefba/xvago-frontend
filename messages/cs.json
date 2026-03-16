@@ -432,7 +432,9 @@
         "includesTaxes": "Včetně daní a poplatků",
         "includesTaxesShort": "Vč. daní a poplatků",
         "reserve": "Rezervovat",
-        "sleepsDescription": "Kapacita pro standardní počet osob",
+        "sleepsDescription": "Vhodné pro standardní obsazenost",
+        "standardRate": "Standardní cena",
+        "taxesNotIncludedTitle": "Daně a poplatky nejsou zahrnuty",
         "taxesNotIncludedShort": "Bez daní a poplatků",
         "totalPrice": "Celková cena"
       }

@@ -432,7 +432,9 @@
         "includesTaxes": "Incluye impuestos y cargos",
         "includesTaxesShort": "Incl. impuestos y cargos",
         "reserve": "Reservar",
-        "sleepsDescription": "Acomoda ocupación estándar",
+        "sleepsDescription": "Para la ocupación estándar",
+        "standardRate": "Tarifa estándar",
+        "taxesNotIncludedTitle": "Impuestos no incluidos",
         "taxesNotIncludedShort": "Excl. impuestos y cargos",
         "totalPrice": "Precio total"
       }

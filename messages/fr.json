@@ -424,6 +424,7 @@
       },
       "rate": {
         "beddingUnknown": "Différents types de lits",
+        "cancellationCharges": "Frais d'annulation",
         "childMealsNotIncluded": "Repas enfants non inclus",
         "confirmationInstant": "Confirmation instantanée",
         "freeCancellation": "Annulation gratuite",
@@ -431,7 +432,9 @@
         "includesTaxes": "Taxes et frais inclus",
         "includesTaxesShort": "Taxes et frais incl.",
         "reserve": "Réserver",
-        "sleepsDescription": "Héberge l'occupation standard",
+        "sleepsDescription": "Convient à l'occupation standard",
+        "standardRate": "Tarif standard",
+        "taxesNotIncludedTitle": "Taxes et frais non inclus",
         "taxesNotIncludedShort": "Taxes et frais excl.",
         "totalPrice": "Prix total"
       }

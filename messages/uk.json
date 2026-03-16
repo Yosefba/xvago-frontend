@@ -432,7 +432,9 @@
         "includesTaxes": "Включаючи податки та збори",
         "includesTaxesShort": "Вкл. податки та збори",
         "reserve": "Забронювати",
-        "sleepsDescription": "Розраховано на стандартну місткість",
+        "sleepsDescription": "Підходить для стандартного розміщення",
+        "standardRate": "Стандартний тариф",
+        "taxesNotIncludedTitle": "Податки та збори не включено",
         "taxesNotIncludedShort": "Без податків та зборів",
         "totalPrice": "Загальна ціна"
       }

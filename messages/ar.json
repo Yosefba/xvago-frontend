@@ -432,7 +432,9 @@
         "includesTaxes": "شامل الضرائب والرسوم",
         "includesTaxesShort": "شامل الضرائب والرسوم",
         "reserve": "حجز",
-        "sleepsDescription": "تتسع لما يصل إلى السعة القياسية",
+        "sleepsDescription": "مناسبة للإشغال القياسي",
+        "standardRate": "السعر القياسي",
+        "taxesNotIncludedTitle": "الضرائب والرسوم غير مشمولة",
         "taxesNotIncludedShort": "غير شامل الضرائب والرسوم",
         "totalPrice": "السعر الإجمالي"
       }
