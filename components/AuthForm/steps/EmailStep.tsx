@@ -123,7 +123,7 @@ export function EmailStep({
                 type="button"
                 onClick={handleGoogleLogin}
                 disabled={isGoogleSubmitting || isSubmitting}
-                className="border-border/90 bg-background hover:bg-muted/35 focus-visible:ring-ring/60 relative flex h-[52px] w-full items-center justify-center gap-2.5 rounded-full border px-6 transition-colors outline-none focus-visible:ring-2"
+                className="border-border/90 bg-background hover:bg-muted/35 focus-visible:ring-ring/60 relative flex h-[52px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border px-6 transition-colors outline-none focus-visible:ring-2"
               >
                 <Image
                   src="/google_buttn.svg"
