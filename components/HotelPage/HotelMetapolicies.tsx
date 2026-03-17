@@ -21,6 +21,13 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeRaw from 'rehype-raw'
 import { Button } from '@/components/ui/button'
+import {
+  HOTEL_PAGE_BODY_TEXT,
+  HOTEL_PAGE_CONTENT_GUTTER,
+  HOTEL_PAGE_EMBEDDED_TITLE,
+  HOTEL_PAGE_SECTION_PADDING_Y,
+  HOTEL_PAGE_SECTION_TITLE,
+} from './sectionStyles'
 
 // Icon mapping for policy types
 const iconMap = {
@@ -123,37 +130,37 @@ const HotelMetapolicies: React.FC<HotelMetapoliciesProps> = ({ metapolicies, ext
   // Simple markdown components for extraInfo
   const markdownComponents = {
     p: ({ children }: { children?: React.ReactNode }) => (
-      <p className="text-foreground/90 mb-3 text-[15px] leading-7 last:mb-0 sm:mb-3.5">
+      <p className={`${HOTEL_PAGE_BODY_TEXT} mb-3 last:mb-0 sm:mb-3.5 text-pretty`}>
         {children}
       </p>
     ),
     h1: ({ children }: { children?: React.ReactNode }) => (
-      <h1 className="text-foreground mt-8 mb-4 text-2xl font-semibold sm:mt-10 sm:mb-5">
-        {children}
-      </h1>
-    ),
-    h2: ({ children }: { children?: React.ReactNode }) => (
-      <h2 className="text-foreground mt-7 mb-3 text-xl font-semibold sm:mt-8 sm:mb-4">
-        {children}
-      </h2>
-    ),
-    h3: ({ children }: { children?: React.ReactNode }) => (
-      <h3 className="text-foreground mt-6 mb-3 text-lg font-semibold sm:mt-7 sm:mb-3.5">
+      <h3 className={`${HOTEL_PAGE_SECTION_TITLE} mt-8 mb-4 sm:mt-10 sm:mb-5`}>
         {children}
       </h3>
     ),
+    h2: ({ children }: { children?: React.ReactNode }) => (
+      <h4 className={`${HOTEL_PAGE_EMBEDDED_TITLE} mt-7 mb-3 sm:mt-8 sm:mb-4`}>
+        {children}
+      </h4>
+    ),
+    h3: ({ children }: { children?: React.ReactNode }) => (
+      <h5 className={`${HOTEL_PAGE_EMBEDDED_TITLE} mt-6 mb-3 text-[1rem] sm:mt-7 sm:mb-3.5 sm:text-[1.0625rem] lg:text-[1.125rem]`}>
+        {children}
+      </h5>
+    ),
     ul: ({ children }: { children?: React.ReactNode }) => (
-      <ul className="text-foreground/90 my-3 list-inside list-disc space-y-2 text-[15px] leading-7 sm:my-3.5 sm:space-y-2.5">
+      <ul className={`${HOTEL_PAGE_BODY_TEXT} my-3 list-inside list-disc space-y-2 sm:my-3.5 sm:space-y-2.5`}>
         {children}
       </ul>
     ),
     ol: ({ children }: { children?: React.ReactNode }) => (
-      <ol className="text-foreground/90 my-3 list-inside list-decimal space-y-2 text-[15px] leading-7 sm:my-3.5 sm:space-y-2.5">
+      <ol className={`${HOTEL_PAGE_BODY_TEXT} my-3 list-inside list-decimal space-y-2 sm:my-3.5 sm:space-y-2.5`}>
         {children}
       </ol>
     ),
     li: ({ children }: { children?: React.ReactNode }) => (
-      <li className="text-foreground/90 text-[15px] leading-7">{children}</li>
+      <li className={HOTEL_PAGE_BODY_TEXT}>{children}</li>
     ),
     strong: ({ children }: { children?: React.ReactNode }) => (
       <strong className="text-foreground font-semibold">{children}</strong>
@@ -187,26 +194,24 @@ const HotelMetapolicies: React.FC<HotelMetapoliciesProps> = ({ metapolicies, ext
   }
 
   return (
-    <section className="bg-card text-card-foreground border-border/70 rounded-4xl border px-5 py-6 sm:px-8 sm:py-8">
-      <div className="flex items-center justify-between gap-3 pb-2 sm:pb-3">
-        <h2 className="text-foreground text-xl font-semibold tracking-tight sm:text-2xl">
-          Hotel Policies
-        </h2>
-      </div>
+    <section className={`${HOTEL_PAGE_CONTENT_GUTTER} ${HOTEL_PAGE_SECTION_PADDING_Y}`}>
+      <header className="mb-4 sm:mb-5">
+        <h2 className={HOTEL_PAGE_SECTION_TITLE}>Hotel Policies</h2>
+      </header>
 
       <div className="mt-6 grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 sm:gap-y-10 lg:grid-cols-3">
         {displayedGroups.map(group => (
           <article key={group.type} className="space-y-4">
             <div className="flex items-center gap-2.5">
               <span className="text-foreground/80 inline-flex shrink-0">{getIcon(group.type)}</span>
-              <h3 className="text-foreground text-[15px] leading-tight font-semibold sm:text-base">
+              <h3 className={HOTEL_PAGE_EMBEDDED_TITLE}>
                 {formatType(group.type)}
               </h3>
             </div>
 
             <div className="space-y-2">
               {group.descriptions.map((description, descIndex) => (
-                <p key={descIndex} className="text-foreground/90 text-[15px] leading-7">
+                <p key={descIndex} className={HOTEL_PAGE_BODY_TEXT}>
                   {formatDescription(description.charAt(0).toUpperCase() + description.slice(1))}
                 </p>
               ))}
@@ -220,7 +225,7 @@ const HotelMetapolicies: React.FC<HotelMetapoliciesProps> = ({ metapolicies, ext
               <span className="text-foreground/80 inline-flex shrink-0">
                 {getIcon('additional_info')}
               </span>
-              <h3 className="text-foreground text-[15px] leading-tight font-semibold sm:text-base">
+              <h3 className={HOTEL_PAGE_EMBEDDED_TITLE}>
                 Additional Information
               </h3>
             </div>

@@ -1,84 +1,88 @@
 'use client'
 
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { useRouter } from '@/i18n/routing'
-import type { Message } from '../../types/chat'
+import { Message, MessageStatus } from '../../types/chat'
 import { CustomAssistantMessage } from './CustomAssistantMessage'
 import { StatusIndicator } from './StatusIndicator'
 import { markdownComponents } from './Markdown'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Button } from '@/components/ui/button'
-import { Check, Copy, MessageCirclePlus } from 'lucide-react'
+import { Check, Copy } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { useChatRun } from '@/contexts/ChatRunContext'
+import {
+  getThreadScrollEventTarget,
+  isThreadNearBottom,
+  scrollThreadToBottom,
+  useThreadScrollRootResolver,
+} from '@/hooks/useThreadScrollRoot'
 
 const SCROLL_SNAP_THRESHOLD_PX = 120
 
-function getScrollParent(node: HTMLElement | null): HTMLElement | null {
-  let current = node?.parentElement ?? null
-
-  while (current) {
-    const { overflowY } = window.getComputedStyle(current)
-    if (overflowY === 'auto' || overflowY === 'scroll') {
-      return current
-    }
-    current = current.parentElement
-  }
-
-  return null
-}
-
-function isNearBottom(container: HTMLElement, threshold = SCROLL_SNAP_THRESHOLD_PX): boolean {
-  const distanceToBottom = container.scrollHeight - container.scrollTop - container.clientHeight
-  return distanceToBottom <= threshold
+interface MessageListProps {
+  messages: Message[]
+  loading: boolean
+  chatId: string | undefined
 }
 
 const MessageList = React.memo(
-  ({ messages, loading }: { messages: Message[]; loading: boolean }) => {
-    const endRef = useRef<HTMLDivElement>(null)
-    const hasInitialScrollRef = useRef(false)
+  ({ messages, loading, chatId }: MessageListProps) => {
     const shouldAutoScrollRef = useRef(true)
-    const router = useRouter()
+    const pendingInitialSnapChatIdRef = useRef<string | undefined>(chatId)
+    const resolveScrollRoot = useThreadScrollRootResolver()
     const t = useTranslations('chat.messageList')
-    const tChatList = useTranslations('chatList')
+    const { resumeFromMessage, retryFromMessage, canResumeMessage, canRetryMessage, isBusy } =
+      useChatRun()
 
     const [copiedId, setCopiedId] = useState<string | null>(null)
 
     useEffect(() => {
-      const endElement = endRef.current
-      if (!endElement) return
-
-      const scrollContainer = getScrollParent(endElement)
-      if (!scrollContainer) return
-
-      const handleScroll = () => {
-        shouldAutoScrollRef.current = isNearBottom(scrollContainer)
-      }
-
-      handleScroll()
-      scrollContainer.addEventListener('scroll', handleScroll, { passive: true })
-
-      return () => {
-        scrollContainer.removeEventListener('scroll', handleScroll)
-      }
-    }, [])
+      shouldAutoScrollRef.current = true
+      pendingInitialSnapChatIdRef.current = chatId
+    }, [chatId])
 
     useEffect(() => {
-      const endElement = endRef.current
-      if (!endElement) return
+      const scrollRoot = resolveScrollRoot()
+      if (!scrollRoot) return
 
-      if (!hasInitialScrollRef.current) {
-        hasInitialScrollRef.current = true
-        endElement.scrollIntoView({ block: 'end' })
-        return
+      const handleScroll = () => {
+        shouldAutoScrollRef.current = isThreadNearBottom(scrollRoot, SCROLL_SNAP_THRESHOLD_PX)
       }
+      const scrollEventTarget = getThreadScrollEventTarget(scrollRoot)
+
+      handleScroll()
+      scrollEventTarget.addEventListener('scroll', handleScroll, { passive: true })
+
+      return () => {
+        scrollEventTarget.removeEventListener('scroll', handleScroll)
+      }
+    }, [resolveScrollRoot])
+
+    // Perform the initial per-chat snap after layout commit when history is ready.
+    useLayoutEffect(() => {
+      const scrollRoot = resolveScrollRoot()
+      if (!scrollRoot) return
+      if (pendingInitialSnapChatIdRef.current !== chatId) return
+      if (loading) return
+
+      scrollThreadToBottom(scrollRoot)
+      shouldAutoScrollRef.current = true
+      pendingInitialSnapChatIdRef.current = undefined
+    }, [chatId, loading, messages.length, resolveScrollRoot])
+
+    // Continue auto-scroll only while user remains near bottom (or during loading updates).
+    useLayoutEffect(() => {
+      const scrollRoot = resolveScrollRoot()
+      if (!scrollRoot) return
+      if (pendingInitialSnapChatIdRef.current === chatId) return
 
       if (shouldAutoScrollRef.current || loading) {
-        endElement.scrollIntoView({ block: 'end' })
+        scrollThreadToBottom(scrollRoot)
       }
-    }, [messages, loading])
+    }, [messages, loading, chatId, resolveScrollRoot])
 
     const handleCopy = async (message: Message) => {
       const textToCopy =
@@ -121,6 +125,10 @@ const MessageList = React.memo(
             const key = msg.id ?? index
             const isUser = msg.role === 'user'
             const isAssistant = msg.role === 'assistant'
+            const showResumeAction = isAssistant && msg.status === MessageStatus.INCOMPLETE
+            const showRetryAction = isAssistant && msg.status === MessageStatus.ERROR
+            const canResume = showResumeAction && canResumeMessage(msg.id) && !isBusy
+            const canRetry = showRetryAction && canRetryMessage(msg.id) && !isBusy
 
             return (
               <motion.div
@@ -139,7 +147,7 @@ const MessageList = React.memo(
                     }}
                   >
                     <div
-                      className={`text-foreground rounded-2xl px-4 py-2.5 break-words whitespace-pre-wrap [overflow-wrap:anywhere] ${msg.role === 'user' ? 'bg-primary/8 dark:bg-primary/20 border-primary/18 dark:border-primary/30 border shadow-[0_1px_2px_rgb(0_0_0_/_.06)] backdrop-blur-[1px]' : 'bg-transparent'}`}
+                      className={`text-foreground rounded-2xl px-4 py-2.5 break-words whitespace-pre-wrap [overflow-wrap:anywhere] ${msg.role === 'user' ? 'bg-accent border-border/70 border shadow-[0_1px_2px_rgb(0_0_0_/_.06)] backdrop-blur-[1px]' : 'bg-transparent'}`}
                     >
                       {/* Show status indicator for streaming assistant messages */}
                       <AnimatePresence mode="wait">
@@ -159,6 +167,38 @@ const MessageList = React.memo(
                         <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
                           {msg.content}
                         </ReactMarkdown>
+                      )}
+
+                      {(showResumeAction || showRetryAction) && (
+                        <div className="mt-3 flex flex-wrap items-center gap-2">
+                          {showResumeAction && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() => void resumeFromMessage(msg.id)}
+                              disabled={!canResume}
+                            >
+                              {t('resume')}
+                            </Button>
+                          )}
+                          {showRetryAction && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() => void retryFromMessage(msg.id)}
+                              disabled={!canRetry}
+                            >
+                              {t('retry')}
+                            </Button>
+                          )}
+                          {showRetryAction && !canRetryMessage(msg.id) && (
+                            <span className="text-muted-foreground text-xs">
+                              {t('retryUnavailable')}
+                            </span>
+                          )}
+                        </div>
                       )}
                     </div>
 
@@ -192,30 +232,8 @@ const MessageList = React.memo(
             )
           })}
 
-          <div ref={endRef} />
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{
-            opacity: messages?.length > 0 ? 1 : 0,
-            scale: messages?.length > 0 ? 1 : 0.95,
-          }}
-          transition={{
-            duration: messages?.length > 0 ? 0.6 : 0.1,
-            ease: 'easeOut',
-          }}
-        >
-          <Button
-            onClick={() => router.push('/')}
-            variant="secondary"
-            size="sm"
-            className="mb-4 h-9 rounded-xl border px-2 font-medium shadow-sm"
-          >
-            <MessageCirclePlus className="mr-1 h-4 w-4" />
-            {tChatList('newChat')}
-          </Button>
-        </motion.div>
       </div>
     )
   }

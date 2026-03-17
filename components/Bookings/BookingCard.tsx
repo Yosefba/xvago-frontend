@@ -13,16 +13,14 @@ import {
   Users,
   UtensilsCrossed,
   BedDouble,
-  FileText,
   Repeat,
-  ArrowRight,
 } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useTranslations, useLocale } from 'next-intl'
 import { useRouter } from '@/i18n/routing'
+import { formatCurrency } from '@/lib/currency/display'
 
 interface BookingCardProps {
   booking: Booking
@@ -80,9 +78,13 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
   )
 
   const dateRange = formatDateRange(booking.checkIn, booking.checkOut, locale)
+  const formattedTotal = formatCurrency(booking.totalAmount, booking.currency, locale, {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  })
 
   const cardContent = (
-    <div className="group bg-card border-border/50 relative overflow-hidden rounded-3xl border shadow-[0_4px_20px_rgba(0,0,0,0.05)] transition-all duration-300 md:hover:-translate-y-1 md:hover:shadow-xl">
+    <div className="group bg-card border-border/50 relative overflow-hidden rounded-3xl border shadow-[0_4px_20px_rgba(0,0,0,0.05)] transition-all duration-300">
       <div className={cn('bg-card flex flex-col sm:flex-row', isMobile ? '' : 'h-full')}>
         {/* Image Section - Large Thumbnail */}
         <div className="relative shrink-0 overflow-hidden sm:w-72">
@@ -140,11 +142,8 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
                 </div>
               </div>
               <div className="shrink-0 text-right">
-                <div className="text-foreground text-lg font-bold">
-                  {booking.totalAmount}
-                  <span className="text-muted-foreground ml-1 text-sm font-medium">
-                    {booking.currency}
-                  </span>
+                <div className="text-foreground text-base font-bold leading-none tracking-tight tabular-nums md:text-lg">
+                  {formattedTotal}
                 </div>
               </div>
             </div>
@@ -207,11 +206,8 @@ export function BookingCard({ booking, onUpdate }: BookingCardProps) {
             {isMobile && (
               <div className="border-border/40 flex items-center justify-between border-b pb-2 sm:border-none sm:pb-0">
                 <div className="text-muted-foreground text-sm">{t('total')}</div>
-                <div className="text-foreground text-lg font-bold">
-                  {booking.totalAmount}
-                  <span className="text-muted-foreground ml-1 text-sm font-medium">
-                    {booking.currency}
-                  </span>
+                <div className="text-foreground text-base font-bold leading-none tracking-tight tabular-nums md:text-lg">
+                  {formattedTotal}
                 </div>
               </div>
             )}

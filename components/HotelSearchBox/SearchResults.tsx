@@ -4,12 +4,11 @@ import React from 'react'
 import { useTranslations } from 'next-intl'
 import { History, Search, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Separator } from '@/components/ui/separator'
 import { SearchOption } from './types'
 import { SearchResultItem } from './SearchResultItem'
-import { PopularDestinationsCarousel } from '@/components/ChatView/PopularDestinationsCarousel'
-import { DestinationsCarouselSkeleton } from '@/components/ChatView/DestinationsCarouselSkeleton'
 import type { Destination } from '@/lib/api/destinations'
+
+type PopularDestinationOption = Extract<SearchOption, { type: 'popular_destination' }>
 
 interface PopularDestinationsData {
   domestic: Destination[]
@@ -29,7 +28,7 @@ interface SearchResultsProps {
   /** Popular destinations data for empty state */
   popularDestinations?: PopularDestinationsData
   /** Click handler for popular destination cards */
-  onPopularDestinationClick?: (destination: Destination) => void
+  onPopularDestinationClick?: (destination: PopularDestinationOption) => void
   /** Country name for domestic destinations title */
   country?: string
 }
@@ -45,38 +44,49 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
   showSectionHeaders = true,
   popularDestinations,
   onPopularDestinationClick,
-  country,
 }) => {
   const t = useTranslations('search.results')
   const displayOptions = inputValue ? options : recentSearches
-  const destinations = displayOptions.filter(opt => opt.type === 'destination')
-  const hotels = displayOptions.filter(opt => opt.type === 'hotel')
+  const orderedOptions = [
+    ...displayOptions.filter(opt => opt.type === 'destination'),
+    ...displayOptions.filter(opt => opt.type !== 'destination'),
+  ]
+  const popularDestinationOptions: PopularDestinationOption[] = [
+    ...(popularDestinations?.domestic ?? []),
+    ...(popularDestinations?.international ?? []),
+  ].map(destination => ({
+    ...destination,
+    type: 'popular_destination' as const,
+  }))
 
   // Empty state - no input and no recent searches: show popular destinations
   if (!inputValue && recentSearches.length === 0) {
     // Show loading skeleton while fetching popular destinations
     if (popularDestinations?.isLoading) {
       return (
-        <div className="py-2">
-          <DestinationsCarouselSkeleton />
+        <div className="space-y-4 py-2">
+          {Array.from({ length: 5 }).map((_, index) => (
+            <div
+              key={index}
+              className="bg-muted/50 h-16 animate-pulse rounded-2xl"
+              aria-hidden="true"
+            />
+          ))}
         </div>
       )
     }
 
     // Show popular destinations if available
-    const hasDomestic = (popularDestinations?.domestic.length ?? 0) > 0
-    const hasInternational = (popularDestinations?.international.length ?? 0) > 0
-
-    if (hasDomestic || hasInternational) {
+    if (popularDestinationOptions.length > 0) {
       return (
         <div className="py-2">
-          <PopularDestinationsCarousel
-            domesticDestinations={popularDestinations?.domestic ?? []}
-            internationalDestinations={popularDestinations?.international ?? []}
-            domesticTitle={t('popularIn', { country: country ?? '' })}
-            internationalTitle={t('popularInternational')}
-            onDestinationClick={onPopularDestinationClick}
-          />
+          {popularDestinationOptions.map(option => (
+            <SearchResultItem
+              key={`${option.type}-${option.id}`}
+              option={option}
+              onClick={() => onPopularDestinationClick?.(option)}
+            />
+          ))}
         </div>
       )
     }
@@ -138,46 +148,14 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
         </div>
       )}
 
-      {/* Hotels Section */}
-      {hotels.length > 0 && (
-        <div className="mb-3">
-          {inputValue && showSectionHeaders && (
-            <span className="text-muted-foreground block pb-2 text-xs font-bold tracking-wider uppercase">
-              {t('hotels')}
-            </span>
-          )}
-          {hotels.map(hotel => (
-            <SearchResultItem
-              key={`hotel-${hotel.id}`}
-              option={hotel}
-              onClick={() => onOptionClick(hotel)}
-              isRecent={!inputValue}
-            />
-          ))}
-        </div>
-      )}
-
-      {/* Divider between sections */}
-      {hotels.length > 0 && destinations.length > 0 && <Separator className="my-2" />}
-
-      {/* Destinations Section */}
-      {destinations.length > 0 && (
-        <div>
-          {inputValue && showSectionHeaders && (
-            <span className="text-muted-foreground block pb-2 text-xs font-bold tracking-wider uppercase">
-              {t('destinations')}
-            </span>
-          )}
-          {destinations.map(dest => (
-            <SearchResultItem
-              key={`dest-${dest.id}`}
-              option={dest}
-              onClick={() => onOptionClick(dest)}
-              isRecent={!inputValue}
-            />
-          ))}
-        </div>
-      )}
+      {orderedOptions.map(option => (
+        <SearchResultItem
+          key={`${option.type}-${option.id}`}
+          option={option}
+          onClick={() => onOptionClick(option)}
+          isRecent={!inputValue}
+        />
+      ))}
     </>
   )
 }

@@ -10,6 +10,7 @@ import { getDirection } from '@/i18n/shared'
 
 // Local components
 import EmptyStateComponent from './EmptyStateComponent'
+import { ChatListSkeleton } from './ChatListSkeleton'
 import { ChatSection, DeleteChatDialog, RenameChatDialog, ErrorSnackbar } from './components'
 
 // Custom hooks
@@ -31,7 +32,7 @@ export const ChatList: React.FC<ChatListProps> = ({ onChatSelect }) => {
   const t = useTranslations()
   const locale = useLocale()
   const dir = getDirection(locale)
-  const { chats, selectedChat, selectChat } = useChatList()
+  const { chats, loadingChats, selectedChat, selectChat } = useChatList()
 
   // Custom hooks for chat management
   const {
@@ -113,7 +114,10 @@ export const ChatList: React.FC<ChatListProps> = ({ onChatSelect }) => {
 
   return (
     <>
-      <div className="relative flex min-h-0 w-full flex-1 flex-col overflow-visible rounded-none bg-inherit shadow-none">
+      <div
+        className="relative flex min-h-0 w-full flex-1 flex-col overflow-visible rounded-none bg-inherit shadow-none"
+        aria-busy={loadingChats}
+      >
         {/* Top Scroll Shadow */}
         <div
           className={cn(
@@ -127,7 +131,9 @@ export const ChatList: React.FC<ChatListProps> = ({ onChatSelect }) => {
           {/* Top Sentinel - Detects when we are at the top */}
           <div ref={topSentinelRef} className="h-px w-full flex-none opacity-0" />
 
-          {chats.length > 0 ? (
+          {loadingChats ? (
+            <ChatListSkeleton />
+          ) : chats.length > 0 ? (
             <div className="min-h-0 flex-1 py-1">
               {/* Pinned Section */}
               {pinnedChats.length > 0 && (

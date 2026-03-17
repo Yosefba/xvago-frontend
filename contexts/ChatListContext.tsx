@@ -19,6 +19,7 @@ import { chatApi } from '../lib/api/chat'
 
 interface ChatListContextProps {
   chats: Chat[]
+  loadingChats: boolean
   setChats: Dispatch<SetStateAction<Chat[]>>
   selectedChat?: Chat
   chatId: string | undefined
@@ -41,33 +42,38 @@ export const ChatListProvider: React.FC<{ children: ReactNode; defer?: boolean }
   const chatId = params?.chatId as string | undefined
 
   const [chats, setChats] = useState<Chat[]>([])
-
+  const [loadingChats, setLoadingChats] = useState(true)
   const router = useRouter()
-  const { user } = useAuth()
+  const { user, loading: authLoading } = useAuth()
+  const userId = user?.id
+  const chatById = useMemo(() => new Map(chats.map(chat => [chat.id, chat])), [chats])
 
   // Derive selectedChat from chatId and chats - URL is the single source of truth
   const selectedChat = useMemo(() => {
     if (!chatId) return undefined
 
-    const chat = chats.find(c => c.id === chatId)
+    const chat = chatById.get(chatId)
 
-    // If chat is not in user's chats, it might be a public/shared chat (only for non-logged-in users)
-    if (!chat && !user?.id) {
+    // Keep URL as source of truth even if chats list hasn't hydrated yet.
+    if (!chat) {
       return {
         id: chatId,
         title: '',
         createdAt: new Date().toISOString(),
-        finishedAt: '',
+        finishedAt: null,
+        lastActivityAt: null,
+        isResumable: false,
+        hasIncompleteMessage: false,
         isPinned: false,
       }
     }
 
     return chat
-  }, [chatId, chats, user?.id])
+  }, [chatById, chatId])
 
   const selectChat = useCallback(
     (chat: Chat) => {
-      router.push(`/chats/${chat.id}`)
+      router.push(`/chats/${chat.id}`, { scroll: false })
     },
     [router]
   )
@@ -75,31 +81,53 @@ export const ChatListProvider: React.FC<{ children: ReactNode; defer?: boolean }
   const createAndSelectNewChat = useCallback(async (): Promise<string> => {
     const newChat = await chatApi.createChat()
     setChats(prev => [...prev, newChat])
-    router.push(`/chats/${newChat.id}`)
+    router.push(`/chats/${newChat.id}`, { scroll: false })
     return newChat.id
   }, [router])
 
-  // Load chats when user logs in, clear when user logs out
+  // Load chats when user logs in.
   useEffect(() => {
-    if (!user) {
-      setChats([])
-      return
+    let cancelled = false
+
+    if (authLoading) {
+      setLoadingChats(true)
+      return () => {
+        cancelled = true
+      }
     }
+
+    if (!userId) {
+      setChats([])
+      setLoadingChats(false)
+      return () => {
+        cancelled = true
+      }
+    }
+
+    // Keep skeleton visible while deferred fetch is pending.
+    setLoadingChats(true)
 
     const loadChats = async () => {
       try {
         const userChats = await chatApi.listUserChats()
-        setChats(userChats)
+        if (!cancelled) {
+          setChats(userChats)
+        }
       } catch (err) {
         console.error('Failed to load chats', err)
+      } finally {
+        if (!cancelled) {
+          setLoadingChats(false)
+        }
       }
     }
     if (!defer) {
       loadChats()
-      return
+      return () => {
+        cancelled = true
+      }
     }
 
-    let cancelled = false
     const run = () => {
       if (!cancelled) {
         loadChats()
@@ -119,10 +147,10 @@ export const ChatListProvider: React.FC<{ children: ReactNode; defer?: boolean }
       cancelled = true
       clearTimeout(timeout)
     }
-  }, [user?.id, defer])
+  }, [authLoading, defer, userId])
 
   const deselectChat = useCallback(() => {
-    router.push('/')
+    router.push('/', { scroll: false })
   }, [router])
 
   const pinChat = useCallback(async (chatId: string, isPinned: boolean) => {
@@ -164,6 +192,7 @@ export const ChatListProvider: React.FC<{ children: ReactNode; defer?: boolean }
   const value = useMemo(
     () => ({
       chats,
+      loadingChats,
       setChats,
       selectedChat,
       chatId,
@@ -177,6 +206,7 @@ export const ChatListProvider: React.FC<{ children: ReactNode; defer?: boolean }
     }),
     [
       chats,
+      loadingChats,
       selectedChat,
       chatId,
       selectChat,

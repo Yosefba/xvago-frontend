@@ -40,8 +40,10 @@ export default function SearchClient({
 
   const hasMore = Boolean(hasNextPage)
 
-  const applyingFilters = isFetching && !isPending && !isFetchingNextPage
-  const isLoading = isPending
+  const isRefreshingResults = isFetching && !isPending && !isFetchingNextPage
+  const applyingFilters = false
+  const isLoading = isPending || isRefreshingResults
+  const showFilterSkeleton = loadingFilters || (!searchId && isLoading)
 
   return (
     <HotelList
@@ -54,12 +56,13 @@ export default function SearchClient({
       scrollKey={`destination-${destinationId}`}
       filters={filters}
       availableFilters={availableFilters ?? null}
-      loadingFilters={loadingFilters}
+      loadingFilters={showFilterSkeleton}
       applyingFilters={applyingFilters}
       activeFilterCount={activeFilterCount}
       hasFilters={hasFilters}
       onFilterChange={updateFilter}
       onClearFilters={clearFilters}
+      filterSidebarClassName="md:top-0"
     />
   )
 }

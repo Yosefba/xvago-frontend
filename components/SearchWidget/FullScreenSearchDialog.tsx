@@ -36,7 +36,7 @@ const SlideUpDialogContent = ({
   ...props
 }: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>) => (
   <DialogPortal>
-    <DialogOverlay className="bg-black/50" />
+    <DialogOverlay className="bg-black/38" />
     <DialogPrimitive.Content
       className={cn(
         'bg-dialog fixed inset-0 z-50 flex flex-col',
@@ -68,6 +68,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
     setOccupancy,
     setSelectedDestination,
     performSearch,
+    isNavigationPending,
     searchWidgetTab,
     setSearchWidgetTab,
   } = useSearch()
@@ -219,7 +220,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
   )
 
   const handleSearch = () => {
-    if (selectedDestination && dateRange.checkIn && dateRange.checkOut) {
+    if (selectedDestination && dateRange.checkIn && dateRange.checkOut && !isNavigationPending) {
       performSearch()
       onSearch?.()
       onClose()
@@ -270,10 +271,13 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
     destinationInputRef.current?.blur()
   }, [])
 
+  const summaryCardBaseClass =
+    'rounded-3xl border text-start transition-colors duration-200 bg-card border-border/70'
+
   const getCardActiveClass = (step: SearchStep) =>
     activeStep === step
-      ? 'border-primary shadow-primary/10 ring-primary/20 shadow-lg ring-1'
-      : 'border-border md:hover:border-primary/50'
+      ? 'border-primary/60 ring-primary/20 bg-card ring-1'
+      : 'border-border/70 bg-card hover:bg-muted/25'
 
   return (
     <Dialog open={open} onOpenChange={isOpen => !isOpen && handleClose()}>
@@ -284,10 +288,10 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
         {/* Header */}
         <div className="sticky top-0 z-1100 flex justify-end px-3 pt-3">
           <Button
-            variant="outline"
+            variant="ghost"
             size="icon"
             onClick={handleClose}
-            className="cursor-pointer rounded-full border shadow-md"
+            className="bg-muted/60 hover:bg-muted cursor-pointer rounded-full border border-transparent"
             type="button"
             aria-label="Close"
           >
@@ -297,14 +301,14 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
 
         {/* Content */}
         <div className="min-h-0 flex-1 overflow-hidden">
-          <div className="relative flex h-full min-h-0 flex-col gap-2 px-4 pt-4 pb-3">
+          <div className="relative flex h-full min-h-0 flex-col gap-3 px-4 pt-3 pb-3">
             {/* Summary cards (always visible) */}
             <div className="flex flex-col gap-2">
               {/* WHERE */}
               <motion.div
                 layoutId={`destination-card-${sharedId}`}
                 className={cn(
-                  'bg-card/60 rounded-3xl border shadow-[0_0_10px_rgba(0,0,0,0.1)] backdrop-blur-sm transition-all duration-200',
+                  summaryCardBaseClass,
                   destinationOverlayOpen ? 'border-border' : getCardActiveClass('destination')
                 )}
                 transition={{
@@ -367,7 +371,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                 type="button"
                 onClick={() => setActiveStep('dates')}
                 className={cn(
-                  'bg-card/60 rounded-3xl border text-start shadow-[0_0_10px_rgba(0,0,0,0.1)] backdrop-blur-sm transition-all duration-200',
+                  summaryCardBaseClass,
                   getCardActiveClass('dates')
                 )}
               >
@@ -399,7 +403,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                 type="button"
                 onClick={() => setActiveStep('occupancy')}
                 className={cn(
-                  'bg-card/60 rounded-3xl border text-start shadow-[0_0_10px_rgba(0,0,0,0.1)] backdrop-blur-sm transition-all duration-200',
+                  summaryCardBaseClass,
                   getCardActiveClass('occupancy')
                 )}
               >
@@ -425,7 +429,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
             </div>
 
             {/* Active panel (only area that can scroll) */}
-            <div className="bg-card/60 flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border shadow-[0_0_10px_rgba(0,0,0,0.1)] backdrop-blur-sm">
+            <div className="bg-card flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-border/70">
               <AnimatePresence mode="wait" initial={false}>
                 {activeStep === 'dates' && (
                   <motion.div
@@ -505,11 +509,11 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                         duration: 0.25,
                       },
                     }}
-                  >
-                    <div className="bg-background/80 sticky top-0 z-10 border-b px-4 pt-4 pb-3 backdrop-blur-sm">
+                    >
+                    <div className="bg-background sticky top-0 z-10 border-b border-border/70 px-4 pt-4 pb-3">
                       <motion.div
                         layoutId={`destination-searchbox-${sharedId}`}
-                        className="border-border bg-card relative flex h-14 items-center rounded-2xl border"
+                        className="bg-muted/45 border-border/70 relative flex h-14 items-center rounded-2xl border"
                         transition={{
                           layout: {
                             type: 'tween',
@@ -554,7 +558,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                             }
                           }}
                           autoComplete="off"
-                          className="h-full w-full rounded-2xl border-0 bg-transparent ps-14 pe-14 text-base font-semibold focus-visible:ring-0 focus-visible:ring-offset-0"
+                          className="h-full w-full rounded-2xl border-0 bg-transparent ps-14 pe-14 text-base font-medium focus-visible:ring-0 focus-visible:ring-offset-0"
                         />
 
                         {/* Clear button - absolutely positioned, conditional */}
@@ -600,13 +604,14 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
         </div>
 
         {/* Footer with Search Button */}
-        <div className="bg-background sticky bottom-0 z-1100 border-t p-4 pt-3">
+        <div className="bg-background sticky bottom-0 z-1100 border-t border-border/70 p-4 pt-3">
           <Button
             variant="default"
             size="lg"
-            disabled={!canSearch}
+            disabled={!canSearch || isNavigationPending}
             onClick={handleSearch}
-            className="w-full cursor-pointer py-7 text-base font-semibold shadow-none transition-shadow"
+            aria-busy={isNavigationPending}
+            className="w-full cursor-pointer rounded-2xl py-7 text-base font-semibold shadow-none transition-colors"
             type="button"
           >
             <Search size={20} className="me-2" />

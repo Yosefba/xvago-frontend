@@ -155,13 +155,10 @@ const SidebarProvider = React.forwardRef<
 
     const prefersReducedMotion = useReducedMotion()
 
-    // Grid layout for smooth sidebar animations
-    // Mobile: single column, Desktop: two columns with animated sidebar width
-    const gridTemplateColumns = isMobile
-      ? '1fr'
-      : state === 'expanded'
-        ? `${SIDEBAR_CONFIG.EXPANDED_WIDTH} 1fr`
-        : `${SIDEBAR_CONFIG.COLLAPSED_WIDTH} 1fr`
+    // Keep mobile first-paint stable: always single-column below md via CSS.
+    // Desktop width is animated through a CSS variable that only applies at md+.
+    const desktopSidebarWidth =
+      state === 'expanded' ? SIDEBAR_CONFIG.EXPANDED_WIDTH : SIDEBAR_CONFIG.COLLAPSED_WIDTH
 
     return (
       <SidebarContext.Provider value={contextValue}>
@@ -170,17 +167,18 @@ const SidebarProvider = React.forwardRef<
             <m.div
               initial={false}
               animate={{
-                gridTemplateColumns,
+                '--desktop-sidebar-width': desktopSidebarWidth,
               }}
               style={
                 {
                   '--sidebar-width': SIDEBAR_WIDTH,
                   '--sidebar-width-icon': SIDEBAR_WIDTH_ICON,
+                  '--desktop-sidebar-width': desktopSidebarWidth,
                   ...style,
                 } as React.CSSProperties
               }
               className={cn(
-                'group/sidebar-wrapper has-[[data-variant=inset]]:bg-sidebar grid min-h-svh w-full',
+                'group/sidebar-wrapper has-[[data-variant=inset]]:bg-sidebar grid min-h-svh w-full [grid-template-columns:1fr] md:[grid-template-columns:var(--desktop-sidebar-width)_1fr]',
                 className
               )}
               transition={
@@ -544,7 +542,7 @@ const SidebarMenuItem = React.forwardRef<HTMLLIElement, React.ComponentProps<'li
 SidebarMenuItem.displayName = 'SidebarMenuItem'
 
 const sidebarMenuButtonVariants = cva(
-  'peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start cursor-pointer text-sm outline-none ring-sidebar-ring transition-[width,height,padding] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-[[data-sidebar=menu-action]]/menu-item:pe-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:!size-10 group-data-[collapsible=icon]:!px-2 group-data-[collapsible=icon]:!py-1.5 group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:[&>span:last-child]:hidden [&>span:last-child]:truncate [&>svg]:size-6 [&>svg]:shrink-0',
+  'peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start cursor-pointer text-sm outline-none ring-sidebar-ring transition-[width,height,padding,gap] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-[[data-sidebar=menu-action]]/menu-item:pe-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:!size-10 group-data-[collapsible=icon]:!px-2 group-data-[collapsible=icon]:!py-1.5 group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:[&>span:last-child]:hidden [&>span:last-child]:truncate [&>svg]:size-6 [&>svg]:shrink-0',
   {
     variants: {
       variant: {

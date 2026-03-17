@@ -5,7 +5,8 @@ import Image from 'next/image'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
-import { Star, Heart, MapPin } from 'lucide-react'
+import { Heart, MapPin } from 'lucide-react'
+import { HotelRatingStars } from '@/components/shared/HotelRatingStars'
 import { FavoriteHotel } from '../../lib/api/favorites'
 import { useFavorites } from '../../contexts/FavoritesContext'
 import { useRouter } from '@/i18n/routing'
@@ -63,7 +64,7 @@ export function FavoriteHotelCard({ favorite, onRemove }: FavoriteHotelCardProps
 
   return (
     <Card
-      className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-4xl p-3 shadow-none transition-all duration-300 ease-in-out hover:shadow-lg"
+      className="group bg-background flex h-full cursor-pointer flex-col gap-1 overflow-hidden rounded-4xl border-none p-3 shadow-none transition-all duration-300 ease-in-out"
       onClick={handleCardClick}
     >
       <div className="relative aspect-5/4 w-full shrink-0 overflow-hidden">
@@ -103,14 +104,7 @@ export function FavoriteHotelCard({ favorite, onRemove }: FavoriteHotelCardProps
       <CardContent className="my-0 flex min-h-0 flex-1 flex-col justify-between p-2">
         <div className="min-h-0 flex-1 space-y-2">
           {hotel.starRating > 0 && (
-            <div className="flex items-center gap-0.5">
-              {[...Array(hotel.starRating)].map((_, i) => (
-                <Star
-                  key={i}
-                  className="h-4 w-4 fill-amber-500 text-amber-500 dark:fill-amber-400 dark:text-amber-400"
-                />
-              ))}
-            </div>
+            <HotelRatingStars rating={hotel.starRating} size="md" />
           )}
 
           <h3 className="text-foreground line-clamp-2 text-lg leading-snug font-semibold">
@@ -125,7 +119,7 @@ export function FavoriteHotelCard({ favorite, onRemove }: FavoriteHotelCardProps
 
             {hotel.region && (
               <p className="text-muted-foreground line-clamp-1 pl-5 text-sm">
-                {hotel.region.name}, {hotel.region.countryCode}
+                {hotel.region.name}, {hotel.region.country}
               </p>
             )}
           </div>

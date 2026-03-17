@@ -1,81 +1,221 @@
-import { Chat, Message } from '../../types/chat'
-import { http } from './client'
-import { decodeSseEvent, parseSseChunk } from './utils'
+import { Chat, Message, MessageStatus } from '../../types/chat'
+import { HttpError, http } from './client'
+import { ChatRunSseEvent, decodeSseEvent, parseSseChunk } from './utils'
 
-export interface BaseMessage {
-  seq?: number
-  role: 'user' | 'assistant'
-  createdAt?: string
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null
+
+const readString = (value: unknown): string | undefined => {
+  if (typeof value !== 'string') return undefined
+  return value.length > 0 ? value : undefined
 }
 
-export interface CustomMessage extends BaseMessage {
-  content: unknown
-  type: 'custom'
+const readBoolean = (value: unknown): boolean | undefined =>
+  typeof value === 'boolean' ? value : undefined
+
+const createFallbackId = (prefix: string, index = 0) =>
+  `${prefix}-${Date.now()}-${index}-${Math.random().toString(36).slice(2, 8)}`
+
+const normalizeRole = (value: unknown): Message['role'] => {
+  if (typeof value !== 'string') return 'assistant'
+
+  const normalized = value.toLowerCase()
+  if (normalized === 'user' || normalized === 'assistant' || normalized === 'tool') {
+    return normalized
+  }
+
+  return 'assistant'
 }
 
-export interface TextMessage extends BaseMessage {
-  content: string
-  type: 'text'
+export const normalizeMessageStatus = (value: unknown): MessageStatus => {
+  if (typeof value !== 'string') return MessageStatus.COMPLETED
+
+  switch (value.toUpperCase()) {
+    case MessageStatus.PENDING:
+      return MessageStatus.PENDING
+    case MessageStatus.STREAMING:
+      return MessageStatus.STREAMING
+    case MessageStatus.INCOMPLETE:
+      return MessageStatus.INCOMPLETE
+    case MessageStatus.ERROR:
+      return MessageStatus.ERROR
+    default:
+      return MessageStatus.COMPLETED
+  }
 }
 
-export interface PlaceholderMessage extends BaseMessage {
-  type: 'placeholder'
-  content: ''
-  status: 'pending'
+const normalizeContent = (value: unknown): Message['content'] => {
+  if (typeof value === 'string') return value
+  if (isRecord(value)) return value
+  if (value === null || value === undefined) return ''
+  return String(value)
 }
 
-export interface AssistantMessage extends BaseMessage {
-  type: 'assistant'
-  content: string | unknown
+const normalizeMessage = (raw: unknown, fallbackChatId: string, index: number): Message | null => {
+  if (!isRecord(raw)) return null
+
+  const id =
+    readString(raw.id) ??
+    readString(raw.messageId) ??
+    readString(raw.message_id) ??
+    createFallbackId(`msg-${fallbackChatId}`, index)
+
+  const chatId = readString(raw.chatId) ?? readString(raw.chat_id) ?? fallbackChatId
+  const createdAt =
+    readString(raw.createdAt) ?? readString(raw.created_at) ?? new Date().toISOString()
+
+  const toolCalls = Array.isArray(raw.tool_calls)
+    ? raw.tool_calls.filter(isRecord)
+    : Array.isArray(raw.toolCalls)
+      ? raw.toolCalls.filter(isRecord)
+      : undefined
+
+  const customContent =
+    isRecord(raw.customContent) &&
+    isRecord(raw.customContent.metadata) &&
+    typeof raw.customContent.metadata.text === 'string' &&
+    typeof raw.customContent.metadata.component === 'string'
+      ? {
+          metadata: {
+            ...raw.customContent.metadata,
+            text: raw.customContent.metadata.text,
+            component: raw.customContent.metadata.component,
+          },
+          data: raw.customContent.data,
+        }
+      : undefined
+
+  const streamStatus = isRecord(raw.streamStatus) ? raw.streamStatus : undefined
+
+  return {
+    id,
+    chatId,
+    role: normalizeRole(raw.role),
+    content: normalizeContent(raw.content),
+    createdAt,
+    customContent,
+    tool_calls: toolCalls,
+    status: normalizeMessageStatus(raw.status),
+    streamStatus: streamStatus as Message['streamStatus'],
+  }
 }
 
-export type ChatMessage = TextMessage | CustomMessage | PlaceholderMessage | AssistantMessage
-
-/* ---------- guards (optional) ---------- */
-export const isPlaceholder = (msg: ChatMessage): msg is PlaceholderMessage =>
-  msg.type === 'placeholder'
-
-export const isText = (msg: ChatMessage): msg is TextMessage => msg.type === 'text'
-
-export const isCustom = (msg: ChatMessage): msg is CustomMessage => msg.type === 'custom'
-
-/** Return type matches whatever your backend sends back (usually the created chat). */
-export interface Chats {
-  id: string
-  title: string
-  startedAt: string
-  messages: ChatMessage[]
+const readMessagesPayload = (payload: unknown): unknown[] => {
+  if (Array.isArray(payload)) return payload
+  if (!isRecord(payload)) return []
+  if (Array.isArray(payload.history)) return payload.history
+  if (Array.isArray(payload.messages)) return payload.messages
+  if (Array.isArray(payload.data)) return payload.data
+  return []
 }
 
-export interface ChatHistory {
-  seq?: number
-  id: string
-  history: ChatMessage[]
+const normalizeMessages = (payload: unknown, fallbackChatId: string): Message[] =>
+  readMessagesPayload(payload)
+    .map((item, index) => normalizeMessage(item, fallbackChatId, index))
+    .filter((msg): msg is Message => Boolean(msg))
+
+const normalizeChat = (raw: unknown, fallbackIndex = 0): Chat | null => {
+  if (!isRecord(raw)) {
+    if (typeof raw === 'string' && raw.length > 0) {
+      const now = new Date().toISOString()
+      return {
+        id: raw,
+        title: '',
+        createdAt: now,
+        finishedAt: null,
+        lastActivityAt: now,
+        isResumable: false,
+        hasIncompleteMessage: false,
+        messages: [],
+      }
+    }
+    return null
+  }
+
+  const id =
+    readString(raw.id) ??
+    readString(raw.chatId) ??
+    readString(raw.chat_id) ??
+    createFallbackId('chat', fallbackIndex)
+
+  const createdAt =
+    readString(raw.createdAt) ??
+    readString(raw.created_at) ??
+    readString(raw.startedAt) ??
+    readString(raw.started_at) ??
+    new Date().toISOString()
+
+  const finishedAt =
+    readString(raw.finishedAt) ??
+    readString(raw.finished_at) ??
+    null
+
+  const lastActivityAt =
+    readString(raw.lastActivityAt) ??
+    readString(raw.last_activity_at) ??
+    finishedAt ??
+    createdAt
+
+  return {
+    id,
+    title: readString(raw.title) ?? '',
+    createdAt,
+    finishedAt,
+    lastActivityAt,
+    isResumable: readBoolean(raw.isResumable) ?? readBoolean(raw.is_resumable) ?? false,
+    hasIncompleteMessage:
+      readBoolean(raw.hasIncompleteMessage) ?? readBoolean(raw.has_incomplete_message) ?? false,
+    isPinned:
+      typeof raw.isPinned === 'boolean'
+        ? raw.isPinned
+        : typeof raw.is_pinned === 'boolean'
+          ? raw.is_pinned
+          : false,
+    messages: [],
+  }
 }
 
-export interface UserChats {
-  page: number
-  limit: number
-  totalChats: number
-  chats: Chat[]
+const readChatsPayload = (payload: unknown): unknown[] => {
+  if (Array.isArray(payload)) return payload
+  if (!isRecord(payload)) return []
+  if (Array.isArray(payload.chats)) return payload.chats
+  if (Array.isArray(payload.data)) return payload.data
+  return []
 }
 
-// ============== Streaming Helper ==============
+export class StreamStartError extends Error {
+  status: number
+  data: unknown
 
-interface StreamCallbacks {
-  onChunk: (delta: string) => void
-  onCustomData: (customData: Record<string, unknown>) => void
-  onTitle: (title: string) => void
-  onStatus?: (status: string, message?: string) => void
-  onTranscription?: (text: string) => void
+  constructor(status: number, message: string, data?: unknown) {
+    super(message)
+    this.name = 'StreamStartError'
+    this.status = status
+    this.data = data
+  }
 }
 
-/**
- * Shared SSE stream processing logic used by all streaming endpoints
- */
+const readErrorPayload = async (
+  response: Response
+): Promise<{ message: string; data: unknown }> => {
+  const isJson = response.headers.get('content-type')?.includes('application/json')
+  if (!isJson) {
+    const text = await response.text().catch(() => response.statusText)
+    return { message: text || response.statusText, data: text }
+  }
+
+  const data = await response.json().catch(() => null)
+  const message =
+    (isRecord(data) && readString(data.message)) ||
+    (isRecord(data) && readString(data.error)) ||
+    response.statusText
+
+  return { message, data }
+}
+
 async function processStream(
   response: Response,
-  callbacks: StreamCallbacks,
+  onEvent: (event: ChatRunSseEvent) => void,
   signal?: AbortSignal
 ): Promise<void> {
   const reader = response.body?.getReader()
@@ -88,173 +228,186 @@ async function processStream(
     while (true) {
       const { done, value } = await reader.read()
       if (done) break
-      const chunk = decoder.decode(value, { stream: true })
 
+      const chunk = decoder.decode(value, { stream: true })
       const { events, leftover: nextLeftover } = parseSseChunk(chunk, leftover)
       leftover = nextLeftover
 
       for (const rawEvent of events) {
         const parsed = decodeSseEvent(rawEvent)
-        if (!parsed) continue
-
-        switch (parsed.type) {
-          case 'transcription':
-            if (parsed.transcription && callbacks.onTranscription) {
-              callbacks.onTranscription(parsed.transcription)
-            }
-            break
-          case 'token':
-            if (parsed.token) {
-              callbacks.onChunk(parsed.token)
-            }
-            break
-          case 'done':
-            if (callbacks.onStatus) {
-              callbacks.onStatus('', undefined)
-            }
-            return
-          case 'error':
-            if (callbacks.onStatus) {
-              callbacks.onStatus('', undefined)
-            }
-            throw new Error(parsed.errorMessage ?? 'Streaming error')
-          case 'message':
-            if (parsed.message) {
-              // Message type from decodeSseEvent is compatible with Record<string, unknown>
-              callbacks.onCustomData(parsed.message as unknown as Record<string, unknown>)
-            }
-            break
-          case 'title':
-            if (parsed.title) {
-              callbacks.onTitle(parsed.title)
-            }
-            break
-          case 'status':
-            if (parsed.status && callbacks.onStatus) {
-              callbacks.onStatus(parsed.status, parsed.statusMessage)
-            }
-            break
+        if (parsed) {
+          onEvent(parsed)
         }
       }
     }
-  } catch (err) {
+  } catch (error) {
     if (signal?.aborted) {
       await reader.cancel().catch(() => {})
       return
     }
-    throw err
+    throw error
   } finally {
-    reader?.releaseLock()
+    reader.releaseLock()
   }
 }
 
-// ============== Chat API ==============
+const resolveBaseHeaders = (): Record<string, string> => ({
+  ...(http.defaults.headers.common as Record<string, string>),
+  Accept: 'text/event-stream',
+})
+
+export interface StreamTextRunBody {
+  mode: 'new' | 'resume'
+  content?: string
+  resumeFromMessageId?: string
+}
+
+export interface StreamVoiceRunBody {
+  mode: 'new' | 'resume'
+  audioFile?: File
+  resumeFromMessageId?: string
+}
+
+export interface RunStatusResponse {
+  runId: string
+  chatId: string
+  status: string
+  assistantMessageId: string | null
+  resumable: boolean
+  startedAt: string | null
+  completedAt: string | null
+}
+
+const normalizeRunStatus = (payload: unknown): RunStatusResponse => {
+  const now = new Date().toISOString()
+  if (!isRecord(payload)) {
+    return {
+      runId: '',
+      chatId: '',
+      status: 'FAILED',
+      assistantMessageId: null,
+      resumable: false,
+      startedAt: now,
+      completedAt: now,
+    }
+  }
+
+  return {
+    runId: readString(payload.runId) ?? '',
+    chatId: readString(payload.chatId) ?? '',
+    status: readString(payload.status) ?? 'FAILED',
+    assistantMessageId: readString(payload.assistantMessageId) ?? null,
+    resumable: readBoolean(payload.resumable) ?? false,
+    startedAt: readString(payload.startedAt) ?? null,
+    completedAt: readString(payload.completedAt) ?? null,
+  }
+}
 
 export const chatApi = {
-  // 1️⃣ Create a new chat → returns the new chat id
   async createChat(): Promise<Chat> {
-    const { data } = await http.post<Chat>('/chats')
-    return { ...data, messages: [] }
+    const { data } = await http.post<unknown>('/chats')
+    const chat = normalizeChat(data)
+
+    if (chat) {
+      return chat
+    }
+
+    const now = new Date().toISOString()
+    return {
+      id: createFallbackId('chat'),
+      title: '',
+      createdAt: now,
+      finishedAt: null,
+      lastActivityAt: now,
+      isResumable: false,
+      hasIncompleteMessage: false,
+      messages: [],
+    }
   },
 
-  // 2️⃣ Post a message (streaming response)
-  async postMessageStream(
+  async streamTextRun(
     chatId: string,
-    content: string,
-    onChunk: (delta: string) => void,
-    onCustomData: (customData: Record<string, unknown>) => void,
-    onTitle: (title: string) => void,
-    onStatus?: (status: string, message?: string) => void,
+    body: StreamTextRunBody,
+    onEvent: (event: ChatRunSseEvent) => void,
     signal?: AbortSignal
   ): Promise<void> {
-    const response = await fetch(`${http.defaults.baseURL}/chats/${chatId}/message/stream`, {
+    const response = await fetch(`${http.defaults.baseURL}/chats/${chatId}/messages/stream`, {
       method: 'POST',
       headers: {
-        ...(http.defaults.headers.common as Record<string, string>),
+        ...resolveBaseHeaders(),
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ content }),
+      body: JSON.stringify(body),
       credentials: 'include',
       signal,
     })
-    if (!response.ok) {
-      const err = await response.text()
-      throw new Error(`Message stream failed: ${err}`)
+
+    if (!response.ok || !response.body) {
+      const { message, data } = await readErrorPayload(response)
+      throw new StreamStartError(response.status, message, data)
     }
 
-    await processStream(response, { onChunk, onCustomData, onTitle, onStatus }, signal)
+    await processStream(response, onEvent, signal)
   },
 
-  // 3️⃣ Get whole history (JSON array)
-  async getHistory(chatId: string): Promise<Message[]> {
-    const { data } = await http.get<{ history: Message[] }>(`/chats/${chatId}/history`)
-    return data.history
-  },
+  async streamVoiceRun(
+    chatId: string,
+    body: StreamVoiceRunBody,
+    onEvent: (event: ChatRunSseEvent) => void,
+    signal?: AbortSignal
+  ): Promise<void> {
+    const formData = new FormData()
+    formData.append('mode', body.mode)
 
-  // 4️⃣ Paginated messages (page starts at 1)
-  async getMessagesPage(chatId: string, offset: number, limit: number): Promise<Message[]> {
-    const { data } = await http.get<Message[]>(`/chats/${chatId}/messages`, {
-      params: { offset, limit },
+    if (body.mode === 'new' && body.audioFile) {
+      formData.append('audio', body.audioFile)
+    }
+
+    if (body.mode === 'resume' && body.resumeFromMessageId) {
+      formData.append('resumeFromMessageId', body.resumeFromMessageId)
+    }
+
+    const response = await fetch(`${http.defaults.baseURL}/chats/${chatId}/messages/voice/stream`, {
+      method: 'POST',
+      headers: resolveBaseHeaders(),
+      body: formData,
+      credentials: 'include',
+      signal,
     })
+
+    if (!response.ok || !response.body) {
+      const { message, data } = await readErrorPayload(response)
+      throw new StreamStartError(response.status, message, data)
+    }
+
+    await processStream(response, onEvent, signal)
+  },
+
+  async cancelRun(runId: string): Promise<{ runId: string; status: string }> {
+    const { data } = await http.post<{ runId: string; status: string }>(`/chat-runs/${runId}/cancel`)
     return data
   },
 
-  // 5️⃣ List all chats for a user (no messages)
-  async listUserChats(
-    /** page & limit are optional; defaults are set backend‑side */
-    page = 1,
-    limit = 30
-  ): Promise<Chat[]> {
-    const { data } = await http.get<{ chats: Chat[] }>('/users/chats', {
+  async getRunStatus(runId: string): Promise<RunStatusResponse> {
+    const { data } = await http.get<unknown>(`/chat-runs/${runId}`)
+    return normalizeRunStatus(data)
+  },
+
+  async getHistory(chatId: string, signal?: AbortSignal): Promise<Message[]> {
+    const { data } = await http.get<unknown>(`/chats/${chatId}/history`, { signal })
+    return normalizeMessages(data, chatId)
+  },
+
+  async listUserChats(page = 1, limit = 30): Promise<Chat[]> {
+    const { data } = await http.get<unknown>('/users/chats', {
       params: { page, limit },
     })
-    return data.chats
+
+    return readChatsPayload(data)
+      .map((chat, index) => normalizeChat(chat, index))
+      .filter((chat): chat is Chat => Boolean(chat))
   },
 
-  // 6️⃣ Cancel an ongoing stream
-  async cancelStream(chatId: string): Promise<void> {
-    const response = await fetch(`${http.defaults.baseURL}/chats/${chatId}/stream/cancel`, {
-      method: 'POST',
-      headers: {
-        ...(http.defaults.headers.common as Record<string, string>),
-        'Content-Type': 'application/json',
-      },
-      credentials: 'include',
-    })
-    if (!response.ok) {
-      const err = await response.text()
-      throw new Error(`Cancel stream failed: ${err}`)
-    }
-  },
-
-  // 7️⃣ Resume a cancelled/incomplete stream
-  async resumeStream(
-    chatId: string,
-    onChunk: (delta: string) => void,
-    onCustomData: (customData: Record<string, unknown>) => void,
-    onTitle: (title: string) => void,
-    onStatus?: (status: string, message?: string) => void,
-    signal?: AbortSignal
-  ): Promise<void> {
-    const response = await fetch(`${http.defaults.baseURL}/chats/${chatId}/message/stream`, {
-      method: 'POST',
-      headers: {
-        ...(http.defaults.headers.common as Record<string, string>),
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ content: '', resume: true }),
-      credentials: 'include',
-      signal,
-    })
-    if (!response.ok) {
-      const err = await response.text()
-      throw new Error(`Resume stream failed: ${err}`)
-    }
-
-    await processStream(response, { onChunk, onCustomData, onTitle, onStatus }, signal)
-  },
-
-  // 8️⃣ Pin/Unpin a chat
   async togglePinChat(
     chatId: string,
     isPinned: boolean
@@ -265,12 +418,10 @@ export const chatApi = {
     return data
   },
 
-  // 9️⃣ Delete a chat
   async deleteChat(chatId: string): Promise<void> {
     await http.delete(`/chats/${chatId}`)
   },
 
-  // 🔟 Rename a chat
   async renameChat(chatId: string, title: string): Promise<{ id: string; title: string }> {
     const { data } = await http.patch<{ id: string; title: string }>(`/chats/${chatId}/rename`, {
       title,
@@ -278,7 +429,6 @@ export const chatApi = {
     return data
   },
 
-  // 🔀 Autocomplete suggestions
   async getAutocompleteSuggestions(
     query: string
   ): Promise<{ query: string; suggestions: string[] }> {
@@ -287,37 +437,7 @@ export const chatApi = {
     })
     return data
   },
-
-  // 🎤 Voice message streaming
-  async postVoiceMessageStream(
-    chatId: string,
-    audioFile: File,
-    onTranscription: (text: string) => void,
-    onChunk: (delta: string) => void,
-    onCustomData: (customData: Record<string, unknown>) => void,
-    onTitle: (title: string) => void,
-    onStatus?: (status: string, message?: string) => void,
-    signal?: AbortSignal
-  ): Promise<void> {
-    const formData = new FormData()
-    formData.append('audio', audioFile)
-
-    const response = await fetch(`${http.defaults.baseURL}/chats/${chatId}/message/voice/stream`, {
-      method: 'POST',
-      body: formData,
-      credentials: 'include',
-      signal,
-    })
-
-    if (!response.ok) {
-      const err = await response.text()
-      throw new Error(`Voice message stream failed: ${err}`)
-    }
-
-    await processStream(
-      response,
-      { onChunk, onCustomData, onTitle, onStatus, onTranscription },
-      signal
-    )
-  },
 }
+
+export const isHttpConflictError = (error: unknown): error is HttpError =>
+  error instanceof HttpError && error.status === 409

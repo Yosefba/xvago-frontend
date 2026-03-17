@@ -13,32 +13,32 @@
       "completeProfileDescription": "Enter your name to complete registration",
       "completeProfileTitle": "Create your account",
       "continue": "Continue with email",
+      "continueWithGoogle": "Continue with Google",
       "createAccount": "Create account",
       "creatingAccount": "Creating account...",
-      "creatingAccountFor": "Signing up as <email>{email}</email>",
       "fields": {
         "email": "Email",
-        "firstName": "First name",
-        "lastName": "Last name"
+        "firstName": "First Name",
+        "lastName": "Last Name"
       },
       "googleFailed": "Google sign-in failed",
-      "googleMissingToken": "Google did not return an ID token",
+      "googleMissingToken": "Google did not return an authorization code",
       "newCodeSent": "New code sent!",
       "orDivider": "or",
       "placeholders": {
         "email": "name@example.com"
       },
-      "processing": "Processing",
       "resendCode": "Resend code",
       "resendIn": "Resend in {seconds}s",
       "sending": "Sending...",
       "sentCodeTo": "We sent a code to <email>{email}</email>",
-      "spamReminder": "Check your spam folder if you don't see it",
+      "spamReminder": "Check your spam folder if it doesn't appear",
       "termsNotice": "By continuing, you agree to our Terms of Service and Privacy Policy",
       "verifyCode": "Verify",
       "verifying": "Verifying...",
       "welcomeDescription": "Enter your email address to continue",
-      "welcomeTitle": "Sign in or create account"
+      "progressLabel": "Authentication progress",
+      "stepLabel": "Step {step} of {total}"
     },
     "settings": "Settings",
     "signUpFree": "Sign Up for free"
@@ -50,7 +50,7 @@
     },
     "failed": {
       "details": "Details",
-      "help": "Please contact support for assistance.",
+      "help": "Contact our support team for assistance.",
       "subtitle": "We encountered an issue while processing your booking.",
       "title": "Booking Failed"
     },
@@ -63,7 +63,7 @@
       "title": "Waiting for payment..."
     },
     "processing": {
-      "subtitle": "Please wait while we process your reservation. This may take a few moments.",
+      "subtitle": "Please wait while we process your booking. This may take a few moments.",
       "title": "Confirming your booking..."
     },
     "processingGeneric": "Processing..."
@@ -71,36 +71,36 @@
   "bookings": {
     "cancellationButton": {
       "daysLeft": "({count, plural, one {# day left} other {# days left}})",
-      "freeLabel": "Cancel for Free",
-      "paidLabel": "Cancel ({amount} {currency})"
+      "freeLabel": "Free Cancellation",
+      "paidLabel": "Cancel ({amountWithCurrency})"
     },
     "cancellationModal": {
       "close": "Close",
       "confirm": "Confirm Cancellation",
-      "description": "Review cancellation details and confirm to cancel your booking",
+      "description": "Review the cancellation details and confirm to proceed.",
       "error": {
         "fallbackMessage": "Failed to cancel booking. Please try again or contact support."
       },
       "fee": {
-        "cost": "Cost: {amount} {currency}",
-        "refund": "Refund: {amount} {currency}",
+        "cost": "Cost: {amountWithCurrency}",
+        "refund": "Refund: {amountWithCurrency}",
         "title": "Cancellation fee applies"
       },
       "free": {
         "endsIn": "Free cancellation ends in {count, plural, one {# day} other {# days}}",
         "refund": "You will receive a full refund.",
-        "title": "Free cancellation available"
+        "title": "Free Cancellation Available"
       },
       "keepBooking": "Keep Booking",
       "policy": {
-        "amount": "{amount} {currency}",
+        "amount": "{amountWithCurrency}",
         "checkIn": "Check-in",
         "free": "Free",
         "now": "Now",
         "title": "Cancellation Policy"
       },
       "processing": "Processing...",
-      "reference": "Ref: {ref}",
+      "reference": "Booking Reference: {ref}",
       "success": {
         "refundAmountLabel": "Refund Amount",
         "status": "Status:",
@@ -135,7 +135,7 @@
         "cancelledTitle": "No cancelled bookings",
         "currentDescription": "You're not currently staying at any hotel.",
         "currentTitle": "No current stays",
-        "defaultDescription": "Your hotel reservations will appear here once you complete a booking.",
+        "defaultDescription": "Complete a booking and it will appear here.",
         "defaultTitle": "No bookings yet",
         "explore": "Explore Hotels",
         "pastDescription": "You don't have any past bookings yet.",
@@ -160,7 +160,7 @@
         "first": "First page",
         "last": "Last page",
         "next": "Next page",
-        "pagination": "Pagination",
+        "pagination": "pagination",
         "previous": "Previous page"
       }
     },
@@ -180,7 +180,11 @@
   },
   "chat": {
     "messageList": {
-      "copy": "Copy"
+      "copy": "Copy",
+      "resume": "Resume",
+      "retry": "Try again",
+      "retryUnavailable": "Can't retry: missing original user message.",
+      "scrollToBottom": "Scroll to bottom"
     },
     "welcome": {
       "domesticTitle": "Explore {country}",
@@ -260,22 +264,22 @@
     },
     "propertyType": "Property Type",
     "propertyTypes": {
-      "Apart-hotel": "Apart-hotel",
+      "Apart-hotel": "Aparthotel",
       "Apartment": "Apartment",
       "BNB": "B&B",
-      "Boutique_and_Design": "Boutique and Design",
+      "Boutique_and_Design": "Boutique & Design",
       "Camping": "Camping",
       "Castle": "Castle",
-      "Cottages_and_Houses": "Cottages and Houses",
+      "Cottages_and_Houses": "Cottages & Houses",
       "Farm": "Farm",
       "Glamping": "Glamping",
       "Guesthouse": "Guesthouse",
       "Hostel": "Hostel",
       "Hotel": "Hotel",
-      "Mini-hotel": "Mini-hotel",
+      "Mini-hotel": "Inn",
       "Resort": "Resort",
-      "Sanatorium": "Sanatorium",
-      "Villas_and_Bungalows": "Villas and Bungalows"
+      "Sanatorium": "Wellness Resort",
+      "Villas_and_Bungalows": "Villas & Bungalows"
     },
     "showAll": "Show All ({count})",
     "showLess": "Show Less",
@@ -285,7 +289,7 @@
     "title": "Filters",
     "Air conditioning": "Air conditioning",
     "Breakfast": "Breakfast",
-    "Airport transportation": "Airport transportation",
+    "Airport transportation": "Airport transfer",
     "24-hour reception": "24-hour reception",
     "Bar": "Bar",
     "Elevator/lift": "Elevator/lift",
@@ -312,7 +316,7 @@
     "Swimming pool": "Swimming pool",
     "Spa": "Spa",
     "Fitness center": "Fitness center",
-    "Wheelchair Accessible": "Wheelchair Accessible",
+    "Wheelchair Accessible": "Wheelchair accessible",
     "Terrace": "Terrace",
     "Soundproof rooms": "Soundproof rooms",
     "Bathtub": "Bathtub",
@@ -328,8 +332,8 @@
       "title": "All Amenities"
     },
     "amenities": {
-      "all": "All amenities • {count}",
-      "subtitle": "Guest favorites at this stay",
+      "all": "All amenities",
+      "subtitle": "Guest favorites at this property",
       "title": "Popular amenities"
     },
     "description": {
@@ -342,7 +346,7 @@
       "ecoTooltip": "This property is certified eco-friendly",
       "from": "From",
       "showOnMap": "Show on the map",
-      "totalFor": "total for {count, plural, one {# night} other {# nights}}",
+      "totalFor": "Total for {count, plural, one {# night} other {# nights}}",
       "viewRooms": "View Rooms"
     },
     "map": {
@@ -352,19 +356,28 @@
       "expand": "Expand",
       "locationFallback": "Hotel location",
       "nearby": "A few places close to {hotel}",
-      "seeAll": "See all nearby places ({count})",
+      "seeAll": "See all nearby places",
       "title": "Location"
     },
     "rooms": {
       "card": {
         "amenitiesTitle": "Room amenities",
+        "openHotelAria": "Open {hotel} hotel page",
         "fromLabel": "From",
         "modalDescription": "Room details, amenities, and rates",
         "openAria": "View room details and rates",
         "openCta": "View details & rates",
+        "distanceMetersFromCenter": "{distance}m from city center",
+        "distanceKmFromCenter": "{distance}km from city center",
+        "noImageLabel": "No image available for this room",
         "optionsCount": "{count} options",
         "ratesTitle": "Rates",
-        "showAllRooms": "Show all rooms"
+        "showAllRooms": "Show All Rooms",
+        "addToFavorites": "Add to favorites",
+        "removeFromFavorites": "Remove from favorites",
+        "previousImage": "Previous image",
+        "nextImage": "Next image",
+        "goToImage": "Go to image {index} of {total}"
       },
       "error": {
         "actions": {
@@ -390,7 +403,7 @@
           "changeDates": "Try different dates",
           "changeGuests": "Adjust the number of guests",
           "similarHotels": "Check similar hotels nearby",
-          "title": "You could try:"
+          "title": "Here's what you can try:"
         },
         "support": {
           "message": "If this problem continues, please contact our support team."
@@ -411,15 +424,68 @@
       },
       "rate": {
         "beddingUnknown": "Various bed types",
+        "cancellationCharges": "Cancellation charges",
         "childMealsNotIncluded": "Child meals not included",
         "confirmationInstant": "Instant confirmation",
-        "freeCancellation": "Free cancellation",
-        "freeUntil": "Free cancellation until",
-        "includesTaxes": "Including taxes and fees",
+        "freeCancellation": "Free Cancellation",
+        "freeUntil": "Free Cancellation until",
+        "includesTaxes": "Includes taxes and fees",
+        "includesTaxesShort": "Incl. taxes & fees",
         "reserve": "Reserve",
-        "sleepsDescription": "Sleeps up to standard capacity",
-        "taxesNotIncludedShort": "Taxes not included",
+        "sleepsDescription": "Accommodates standard occupancy",
+        "standardRate": "Standard rate",
+        "taxesNotIncludedTitle": "Taxes not included",
+        "taxesNotIncludedShort": "Excl. taxes & fees",
         "totalPrice": "Total Price"
+      }
+    }
+  },
+  "homepage": {
+    "metadata": {
+      "description": "Book hotels by chat or search. Check real-time availability, book instantly, and manage your trips in-app.",
+      "imageAlt": "Xvago homepage preview",
+      "title": "Book hotels by chat or search"
+    },
+    "hero": {
+      "intro": "Xvago is a hotel booking app with two ways to start: standard search when you know the basics, or chat when you want to describe the trip in your own words.",
+      "title": "Book hotels by chat or search"
+    },
+    "cards": {
+      "chatOrSearch": {
+        "description": "Use the search flow when you know the destination, or start with chat when the plan is still taking shape.",
+        "title": "Book by chat or search"
+      },
+      "availability": {
+        "description": "Availability and rates come from current hotel inventory and can be booked in the same flow.",
+        "title": "Real-time availability, instant booking"
+      },
+      "manageTrips": {
+        "description": "See booked stays, check status, and review cancellation details from your account.",
+        "title": "Manage your trips in-app"
+      },
+      "aiTrip": {
+        "description": "Type or speak naturally, and let chat narrow broad travel ideas into bookable hotel options.",
+        "title": "Just describe your trip — AI does the rest"
+      }
+    },
+    "destinations": {
+      "title": "Popular destinations"
+    },
+    "faq": {
+      "title": "Common questions",
+      "items": {
+        "booking": {
+          "answer": "Yes. You can use the standard search flow or describe the trip in chat and book from there.",
+          "question": "Can I book hotels by chat or standard search?"
+        },
+        "availability": {
+          "answer": "Xvago checks current hotel availability and pricing during search and booking. Rates can still change until the booking is confirmed.",
+          "question": "Is availability shown in real time?"
+        },
+        "trips": {
+          "answer": "You can review booked trips, track booking status, and access cancellation details where they are available.",
+          "question": "What can I manage in the app after booking?"
+        }
       }
     }
   },
@@ -429,6 +495,7 @@
     "shortName": "Xvago"
   },
   "messageInput": {
+    "cancelRun": "Cancel run",
     "cancelRecording": "Cancel recording",
     "pauseStream": "Pause stream",
     "placeholder": "Message Xvago",
@@ -468,7 +535,7 @@
   "pages": {
     "bookingConfirmation": {
       "backToSearch": "Back to Search",
-      "reference": "Reference",
+      "reference": "Booking Reference",
       "returnToHome": "Return to Home",
       "title": "Booking Status",
       "unableToLoadStatus": "Unable to Load Status"
@@ -480,10 +547,11 @@
       },
       "descriptionTemplate": "Book {name} in {address}. {stars}-star hotel.",
       "hotelNotFound": "Hotel Not Found",
+      "hotelNotFoundDescription": "This hotel could not be found. Explore other hotels and destinations on Xvago.",
       "openGraphSuffix": "| Book on Xvago"
     },
     "myBookings": {
-      "subtitle": "Manage your hotel reservations",
+      "subtitle": "Manage your hotel bookings",
       "title": "My Bookings"
     },
     "payment": {
@@ -510,7 +578,13 @@
       "details": "Details",
       "roomType": "Room Type",
       "total": "Total",
-      "payAtProperty": "Pay at property"
+      "payAtProperty": "Pay at property",
+      "guests": "Guests",
+      "duration": "Duration",
+      "nights": "{count, plural, one {# night} other {# nights}}",
+      "guest": "{count, plural, one {# guest} other {# guests}}",
+      "adult": "{count, plural, one {# adult} other {# adults}}",
+      "child": "{count, plural, one {# child} other {# children}}"
     },
     "customerDetails": {
       "fields": {
@@ -537,7 +611,7 @@
         "phone": "Enter a valid phone number.",
         "required": "This field is required."
       },
-      "title": "Main Guest Details"
+      "title": "Lead Guest Details"
     },
     "expressCheckout": {
       "error": {
@@ -579,8 +653,8 @@
           "title": "Hotel Not Found"
         }
       },
-      "preparing": "Preparing your booking... This may take up to 20 seconds",
-      "subtitle": "Complete payment securely to confirm your reservation.",
+      "preparing": "Preparing your booking… This may take up to 20 seconds.",
+      "subtitle": "Complete payment securely to confirm your booking.",
       "title": "Payment"
     },
     "stripeForm": {
@@ -621,7 +695,7 @@
       "noResults": "No results found",
       "popularIn": "Popular in {country}",
       "popularInternational": "Popular International",
-      "recentSearches": "Recent Searches",
+      "recentSearches": "Recent searches",
       "startTyping": "Start typing to search for hotels",
       "tryDifferentKeywords": "Try searching with different keywords",
       "typeMore": "Type at least 2 characters to search"
@@ -639,7 +713,7 @@
       "roomsGuests": "Rooms & Guests"
     },
     "destination": "Destination",
-    "searchDestinations": "Search destinations...",
+    "searchDestinations": "Search destinations",
     "addDates": "Add dates",
     "selectDates": "Select dates",
     "dates": "Dates",
@@ -649,7 +723,7 @@
     "guest": "{count, plural, one {guest} other {guests}}",
     "fullscreen": {
       "continueGuests": "Continue to Guests",
-      "destinationPlaceholder": "Search destinations...",
+      "destinationPlaceholder": "Search destinations",
       "occupancy": "{rooms, plural, one {# room} other {# rooms}}, {guests, plural, one {# guest} other {# guests}}",
       "searchCta": "Search Hotels",
       "selectDates": "Select dates",
@@ -661,20 +735,27 @@
   },
   "settings": {
     "cancel": "Cancel",
+    "currency": "Currency",
+    "currencyPopular": "Popular currencies",
+    "currencyOther": "Other currencies",
     "email": "Email",
     "firstName": "First Name",
-    "firstNameRequired": "First name is required",
+    "firstNameRequired": "First name is required.",
     "general": "General",
     "language": "Language",
     "languageArabic": "العربية (Arabic)",
     "languageCzech": "Čeština (Czech)",
     "languageEnglish": "English",
+    "languageFrench": "Français (French)",
+    "languageGerman": "Deutsch (German)",
     "languageHebrew": "עברית (Hebrew)",
+    "languageSpanish": "Español (Spanish)",
     "languageSystem": "System Default",
     "languageUkrainian": "Українська (Ukrainian)",
     "lastName": "Last Name",
-    "lastNameRequired": "Last name is required",
+    "lastNameRequired": "Last name is required.",
     "phoneNumber": "Phone Number",
+    "privacyPolicy": "Privacy Policy",
     "profile": "Profile",
     "profileUpdated": "Profile updated successfully!",
     "saveChanges": "Save Changes",
@@ -683,6 +764,7 @@
     "themeLight": "Light",
     "themeSystem": "System",
     "title": "Settings",
+    "guestSignInPrompt": "Create an account or sign in to keep all your conversations and see your bookings.",
     "updateFailed": "Failed to update profile"
   },
   "sidebar": {
@@ -696,7 +778,7 @@
     "openMenu": "Open menu"
   },
   "virtualHotelList": {
-    "allLoaded": "All hotels loaded",
+    "allLoaded": "All Hotels Loaded",
     "loadingMore": "Loading more hotels..."
   }
 }

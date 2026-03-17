@@ -7,6 +7,8 @@ import { motion } from 'framer-motion'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
+import { DEFAULT_CURRENCY } from '@/lib/currency/constants'
+import { formatCurrency } from '@/lib/currency/display'
 
 import { CancellationPolicyDto, TaxNotIncluded } from '@/types/RoomAvailabilityDto'
 
@@ -18,6 +20,7 @@ interface RateOptionProps {
   freeCancellation: boolean
   cancellationPolicy: CancellationPolicyDto
   price: string
+  currencyCode?: string
   taxesNotIncluded?: TaxNotIncluded[]
   onBook: () => void
   isDisabled?: boolean
@@ -56,6 +59,7 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
     freeCancellation,
     cancellationPolicy,
     price,
+    currencyCode = DEFAULT_CURRENCY,
     taxesNotIncluded = [],
     onBook,
     isDisabled,
@@ -63,6 +67,14 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
   }) => {
     const t = useTranslations('hotel.rooms.rate')
     const locale = useLocale()
+  const formattedPrice = React.useMemo(
+    () =>
+      formatCurrency(price, currencyCode, locale, {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
+      }),
+    [currencyCode, locale, price]
+  )
 
     // Group taxes by currency and sum amounts
     const groupedTaxes = React.useMemo(() => {
@@ -103,7 +115,7 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
                 <BedQuestionIcon size="small" />
               )}
               <p className="text-foreground text-[0.9375rem] font-semibold tracking-[-0.01em] capitalize">
-                {bedding || 'Various bed types'}
+                {bedding || t('beddingUnknown')}
               </p>
             </div>
 
@@ -202,9 +214,8 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
                 {t('totalPrice')}
               </span>
               <div className="-mt-1 flex items-baseline gap-1">
-                <span className="text-primary text-xl font-bold md:text-2xl">€</span>
-                <span className="text-primary text-xl font-bold md:text-2xl">
-                  {Number(price) ?? price}
+                <span className="text-foreground text-base font-semibold leading-none tracking-tight md:text-lg tabular-nums">
+                  {formattedPrice ?? price}
                 </span>
               </div>
               {!groupedTaxes ? (
@@ -214,19 +225,28 @@ export const RateOption: React.FC<RateOptionProps> = React.memo(
               ) : (
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <span className="text-muted-foreground max-w-[140px] truncate text-xs font-medium md:max-w-[160px]">
+                    <span className="text-muted-foreground max-w-[140px] truncate text-xs font-medium font-mono tabular-nums md:max-w-[160px]">
                       +{' '}
                       {groupedTaxes
-                        .map(tax => `${tax.amount.toFixed(2)} ${tax.currency}`)
+                        .map(
+                          tax =>
+                            formatCurrency(tax.amount, tax.currency, locale, {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            })
+                        )
                         .join(', ')}
                     </span>
                   </TooltipTrigger>
                   <TooltipContent side="top">
                     <div className="space-y-1">
-                      <p className="font-semibold">Taxes not included:</p>
+                      <p className="font-semibold">{t('taxesNotIncludedTitle')}</p>
                       {groupedTaxes.map((tax, idx) => (
-                        <p key={idx}>
-                          {tax.amount.toFixed(2)} {tax.currency}
+                        <p key={idx} className="font-mono tabular-nums">
+                          {formatCurrency(tax.amount, tax.currency, locale, {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })}
                         </p>
                       ))}
                     </div>

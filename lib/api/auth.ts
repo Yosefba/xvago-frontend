@@ -1,6 +1,9 @@
-// lib/api/auth.ts
 import { http } from './client'
-import type { AuthResponse, LoginPayload, SignUpPayload, GooglePayload, User } from './types'
+import type { AuthResponse, LoginPayload, SignUpPayload, User } from './types'
+import {
+  normalizeCurrency,
+  type SupportedCurrency,
+} from '@/lib/currency/constants'
 
 /** ----------------- EMAIL / PASSWORD ----------------- */
 export const loginOrSignupWithEmail = async (
@@ -11,10 +14,34 @@ export const loginOrSignupWithEmail = async (
   return data
 }
 
-/** ----------------- GOOGLE ----------------- */
-export const loginWithGoogle = async (payload: GooglePayload): Promise<AuthResponse> => {
-  const { data } = await http.post<AuthResponse>('/auth/google', payload)
-  return data
+/** ----------------- GOOGLE OAUTH REDIRECT ----------------- */
+const DEFAULT_GOOGLE_AUTH_START_PATH = '/api/auth/google/start'
+
+function sanitizeReturnPath(returnTo: string): string | undefined {
+  if (!returnTo.startsWith('/') || returnTo.startsWith('//')) {
+    return undefined
+  }
+
+  return returnTo
+}
+
+/**
+ * Start classic Google OAuth redirect flow via backend.
+ * Backend should handle state + PKCE + code exchange and then return to `returnTo`.
+ */
+export const startGoogleOAuthLogin = (returnTo?: string): void => {
+  if (typeof window === 'undefined') {
+    return
+  }
+
+  const fallbackReturnTo = `${window.location.pathname}${window.location.search}${window.location.hash}`
+  const safeReturnTo = sanitizeReturnPath(returnTo ?? '') ?? fallbackReturnTo
+  const startPath = process.env.NEXT_PUBLIC_GOOGLE_AUTH_START_PATH?.trim() || DEFAULT_GOOGLE_AUTH_START_PATH
+
+  const startUrl = new URL(startPath, window.location.origin)
+  startUrl.searchParams.set('returnTo', safeReturnTo)
+
+  window.location.assign(startUrl.toString())
 }
 
 /** ----------------- OTP PASSWORDLESS ----------------- */
@@ -26,24 +53,26 @@ export const sendOTP = async (email: string): Promise<{ message: string }> => {
 export const verifyOTP = async (
   email: string,
   code: string
-): Promise<{ isNewUser: boolean; user?: AuthResponse['user'] }> => {
-  const { data } = await http.post<{ isNewUser: boolean; user?: AuthResponse['user'] }>(
-    '/auth/otp/verify',
-    {
-      email,
-      code,
-    }
-  )
+): Promise<{ isNewUser: boolean; signupToken?: string; message?: string; user?: AuthResponse['user'] }> => {
+  const { data } = await http.post<{
+    isNewUser: boolean
+    signupToken?: string
+    message?: string
+    user?: AuthResponse['user']
+  }>('/auth/otp/verify', {
+    email,
+    code,
+  })
   return data
 }
 
 export const completeSignup = async (
-  email: string,
+  signupToken: string,
   firstName: string,
   lastName: string
 ): Promise<AuthResponse> => {
   const { data } = await http.post<AuthResponse>('/auth/otp/complete', {
-    email,
+    signupToken,
     firstName,
     lastName,
   })
@@ -62,6 +91,26 @@ export const updateProfile = async (
 export const getCurrentUser = async (): Promise<User> => {
   const { data } = await http.get<User>('/auth/me')
   return data
+}
+
+/** ----------------- CURRENCY PREFERENCE ----------------- */
+export interface UpdateCurrencyPreferenceResponse {
+  currency: SupportedCurrency
+  persistedToProfile?: boolean
+}
+
+export const updateCurrencyPreference = async (
+  currency: string
+): Promise<UpdateCurrencyPreferenceResponse> => {
+  const normalizedCurrency = normalizeCurrency(currency)
+  const { data } = await http.put<UpdateCurrencyPreferenceResponse>('/auth/preferences/currency', {
+    currency: normalizedCurrency,
+  })
+
+  return {
+    ...data,
+    currency: normalizeCurrency(data.currency),
+  }
 }
 
 /** ----------------- LOGOUT ----------------- */

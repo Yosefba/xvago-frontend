@@ -1,7 +1,7 @@
 'use client'
 
-import { useCallback, useEffect, useTransition } from 'react'
-import { useRouter } from '@/i18n/routing'
+import { useCallback, useEffect, useMemo, useTransition } from 'react'
+import { usePathname, useRouter } from '@/i18n/routing'
 import { useParams, useSearchParams } from 'next/navigation'
 import { create } from 'zustand'
 import { slugify } from '@/lib/slugify'
@@ -22,7 +22,15 @@ import {
   cloneOccupancy,
 } from '@/lib/search/occupancy'
 import { parseHotelSlug } from '@/lib/search/hotel-slug'
-import { buildDestinationSlug } from '@/lib/search/destination-slug'
+import { buildDestinationSlug, parseDestinationSlug } from '@/lib/search/destination-slug'
+import {
+  buildRegionDestination,
+  hasSameRegionIdentity,
+  pickPreferredSegment,
+  safeDecodeURIComponent,
+} from '@/lib/search/region-destination'
+import type { SupportedCurrency } from '@/lib/currency/constants'
+import { useSelectedCurrency } from '@/lib/hooks/use-selected-currency'
 
 // Search widget tab: 0=destination, 1=dates, 2=guests, null=closed
 type SearchWidgetTab = 0 | 1 | 2 | null
@@ -35,6 +43,7 @@ interface SearchContextProps {
   setOccupancy: (config: RoomOccupancyConfig) => void
   selectedDestination: SearchOption | null
   setSelectedDestination: (destination: SearchOption | null) => void
+  selectedCurrency: SupportedCurrency
   // Widget UI state (shared between desktop/mobile)
   searchWidgetTab: SearchWidgetTab
   setSearchWidgetTab: (tab: SearchWidgetTab) => void
@@ -58,13 +67,121 @@ type SearchState = {
   // Widget UI state
   searchWidgetTab: SearchWidgetTab
   searchDialogOpen: boolean
+  pendingSearchHref: string | null
   // Setters
   setDateRange: (range: DateRange) => void
   setOccupancy: (config: RoomOccupancyConfig) => void
   setSelectedDestination: (destination: SearchOption | null) => void
   setSearchWidgetTab: (tab: SearchWidgetTab) => void
   setSearchDialogOpen: (open: boolean) => void
+  setPendingSearchHref: (href: string | null) => void
   reset: () => void
+}
+
+type SearchRouteIdentity =
+  | { type: 'hotel'; id: string }
+  | { type: 'destination'; id: string }
+  | { type: 'region'; id: string }
+  | null
+
+const buildComparableHref = (
+  pathname: string,
+  query?: string | URLSearchParams | null
+): string => {
+  const normalizedPath = pathname || '/'
+  const params =
+    typeof query === 'string'
+      ? new URLSearchParams(query.startsWith('?') ? query.slice(1) : query)
+      : new URLSearchParams(query?.toString() ?? '')
+
+  const sortedEntries = Array.from(params.entries()).sort(([leftKey, leftValue], [rightKey, rightValue]) => {
+    if (leftKey === rightKey) {
+      return leftValue.localeCompare(rightValue)
+    }
+
+    return leftKey.localeCompare(rightKey)
+  })
+
+  const normalizedQuery = new URLSearchParams()
+  sortedEntries.forEach(([key, value]) => normalizedQuery.append(key, value))
+
+  const queryString = normalizedQuery.toString()
+  return queryString ? `${normalizedPath}?${queryString}` : normalizedPath
+}
+
+const splitComparableHref = (href: string): { pathname: string; searchParams: URLSearchParams } => {
+  const [rawPathname, rawQuery = ''] = href.split('?')
+
+  return {
+    pathname: rawPathname || '/',
+    searchParams: new URLSearchParams(rawQuery),
+  }
+}
+
+const getRouteIdentity = (pathname: string): SearchRouteIdentity => {
+  if (pathname.startsWith('/hotels/')) {
+    const hotelSegment = pathname.slice('/hotels/'.length)
+    const { id } = parseHotelSlug(hotelSegment)
+
+    return id ? { type: 'hotel', id: String(id) } : null
+  }
+
+  if (pathname.startsWith('/destination/')) {
+    const destinationSegment = pathname.slice('/destination/'.length)
+    const { id } = parseDestinationSlug(destinationSegment)
+
+    return id ? { type: 'destination', id: String(id) } : null
+  }
+
+  const regionMatch = pathname.match(/^\/country\/[^/]+\/[^/]+\/([^/?#]+)$/)
+  if (regionMatch?.[1]) {
+    return { type: 'region', id: regionMatch[1] }
+  }
+
+  return null
+}
+
+const REQUESTED_SEARCH_PARAM_KEYS = ['checkIn', 'checkOut', 'guests'] as const
+
+const hasMatchingRequestedSearchParams = (
+  currentSearchParams: URLSearchParams,
+  requestedSearchParams: URLSearchParams
+): boolean =>
+  REQUESTED_SEARCH_PARAM_KEYS.every(key => {
+    const requestedValue = requestedSearchParams.get(key)
+
+    if (requestedValue === null) {
+      return currentSearchParams.get(key) === null
+    }
+
+    return currentSearchParams.get(key) === requestedValue
+  })
+
+const matchesPendingSearchTarget = (
+  currentHref: string,
+  pendingSearchHref: string
+): boolean => {
+  if (currentHref === pendingSearchHref) {
+    return true
+  }
+
+  const current = splitComparableHref(currentHref)
+  const pending = splitComparableHref(pendingSearchHref)
+  const currentIdentity = getRouteIdentity(current.pathname)
+  const pendingIdentity = getRouteIdentity(pending.pathname)
+
+  if (!currentIdentity || !pendingIdentity) {
+    return false
+  }
+
+  if (
+    currentIdentity.type !== pendingIdentity.type ||
+    currentIdentity.id !== pendingIdentity.id
+  ) {
+    return false
+  }
+
+  return hasMatchingRequestedSearchParams(current.searchParams, pending.searchParams)
 }
 
 const useSearchStore = create<SearchState>(set => ({
@@ -77,12 +194,14 @@ const useSearchStore = create<SearchState>(set => ({
   selectedDestination: null,
   searchWidgetTab: null,
   searchDialogOpen: false,
+  pendingSearchHref: null,
   // Setters
   setDateRange: range => set({ dateRange: range }),
   setOccupancy: config => set({ occupancy: config }),
   setSelectedDestination: destination => set({ selectedDestination: destination }),
   setSearchWidgetTab: tab => set({ searchWidgetTab: tab }),
   setSearchDialogOpen: open => set({ searchDialogOpen: open }),
+  setPendingSearchHref: href => set({ pendingSearchHref: href }),
   reset: () =>
     set({
       dateRange: { checkIn: getDefaultCheckIn(), checkOut: getDefaultCheckOut() },
@@ -90,6 +209,7 @@ const useSearchStore = create<SearchState>(set => ({
       selectedDestination: null,
       searchWidgetTab: null,
       searchDialogOpen: false,
+      pendingSearchHref: null,
     }),
 }))
 
@@ -119,13 +239,14 @@ const useSyncFromUrl = () => {
 
 export const useSearch = (): SearchContextProps => {
   const router = useRouter()
+  const pathname = usePathname()
   const params = useParams()
   const searchParams = useSearchParams()
-  const [isNavigationPending, startTransition] = useTransition()
+  const [, startTransition] = useTransition()
+  const selectedCurrency = useSelectedCurrency()
 
   useSyncFromUrl()
 
-  const locale = (params?.locale as string) || 'en'
   const countryName = params?.countryName as string | undefined
   const regionName = params?.regionName as string | undefined
   const regionId = params?.regionId as string | undefined
@@ -142,8 +263,16 @@ export const useSearch = (): SearchContextProps => {
     setSearchWidgetTab,
     searchDialogOpen,
     setSearchDialogOpen,
+    pendingSearchHref,
+    setPendingSearchHref,
     reset,
   } = useSearchStore()
+
+  const currentHref = useMemo(
+    () => buildComparableHref(pathname || '/', searchParams),
+    [pathname, searchParams]
+  )
+  const isNavigationPending = pendingSearchHref !== null
 
   const getCheckInString = useCallback(
     (): string => formatDate(dateRange.checkIn),
@@ -168,16 +297,40 @@ export const useSearch = (): SearchContextProps => {
     return query.toString()
   }, [getCheckInString, getCheckOutString, occupancy])
 
+  useEffect(() => {
+    if (!pendingSearchHref) return
+
+    if (matchesPendingSearchTarget(currentHref, pendingSearchHref)) {
+      setPendingSearchHref(null)
+    }
+  }, [currentHref, pendingSearchHref, setPendingSearchHref])
+
   // Sync destination from URL params
   useEffect(() => {
+    const currentSelectedDestination = useSearchStore.getState().selectedDestination
+
     if (regionId && regionName) {
-      setSelectedDestination({
-        id: regionId,
-        name: decodeURIComponent(regionName),
-        type: 'destination',
-        country_name: countryName ? decodeURIComponent(countryName) : '',
-        country_code: '',
-      })
+      const decodedRegionSegment = safeDecodeURIComponent(regionName) || regionName
+      const decodedCountrySegment = safeDecodeURIComponent(countryName) || countryName || ''
+
+      if (
+        !hasSameRegionIdentity(currentSelectedDestination, {
+          id: regionId,
+          countrySegment: decodedCountrySegment,
+          regionSegment: decodedRegionSegment,
+        })
+      ) {
+        setSelectedDestination(
+          buildRegionDestination({
+            id: regionId,
+            name: decodedRegionSegment,
+            countryName: decodedCountrySegment,
+            canonicalCountrySegment: decodedCountrySegment,
+            canonicalRegionSegment: decodedRegionSegment,
+          })
+        )
+      }
+
       return
     }
 
@@ -185,20 +338,55 @@ export const useSearch = (): SearchContextProps => {
     const hotelNameParam = searchParams?.get('hotelName')
 
     if (parsedHotelId) {
-      setSelectedDestination({
-        id: parsedHotelId,
-        hid: parsedHotelId,
-        name: hotelNameParam
-          ? decodeURIComponent(hotelNameParam)
-          : nameFromSlug
-            ? decodeURIComponent(nameFromSlug)
-            : decodeURIComponent(parsedHotelId),
-        region_id: '',
-        regionName: '',
-        type: 'hotel',
-      })
+      const decodedHotelNameParam = hotelNameParam
+        ? safeDecodeURIComponent(hotelNameParam)
+        : undefined
+      const decodedHotelNameFromSlug = nameFromSlug
+        ? safeDecodeURIComponent(nameFromSlug)
+        : undefined
+      const normalizedSlugHotelName =
+        decodedHotelNameFromSlug && decodedHotelNameFromSlug !== String(parsedHotelId)
+          ? decodedHotelNameFromSlug
+          : undefined
+      const currentSelectedHotelId =
+        currentSelectedDestination?.type === 'hotel'
+          ? String(currentSelectedDestination.hid ?? currentSelectedDestination.id)
+          : null
+      const currentSelectedHotelName =
+        currentSelectedDestination?.type === 'hotel'
+          ? safeDecodeURIComponent(currentSelectedDestination.name)
+          : ''
+      const isSameHotelSelected = currentSelectedHotelId === String(parsedHotelId)
+      const canReuseCurrentHotelName =
+        isSameHotelSelected &&
+        Boolean(currentSelectedHotelName) &&
+        currentSelectedHotelName !== String(parsedHotelId)
+      const nextHotelName =
+        decodedHotelNameParam ||
+        (canReuseCurrentHotelName ? currentSelectedHotelName : normalizedSlugHotelName || '')
+      const shouldRefreshHotelSelection =
+        !isSameHotelSelected ||
+        (Boolean(nextHotelName) && currentSelectedHotelName !== nextHotelName)
+
+      if (shouldRefreshHotelSelection) {
+        setSelectedDestination({
+          id: parsedHotelId,
+          hid: parsedHotelId,
+          name: nextHotelName,
+          region_id: '',
+          regionName: '',
+          type: 'hotel',
+        })
+      }
     }
-  }, [countryName, hotelId, regionId, regionName, searchParams, setSelectedDestination])
+  }, [
+    countryName,
+    hotelId,
+    regionId,
+    regionName,
+    searchParams,
+    setSelectedDestination,
+  ])
 
   /**
    * Navigate to search results page
@@ -209,31 +397,50 @@ export const useSearch = (): SearchContextProps => {
 
       const query = buildQueryString()
       const suffix = query ? `?${query}` : ''
+      let nextHref = ''
 
+      if (selectedDestination.type === 'hotel') {
+        // Hotel search: /hotels/{slug}-{id}
+        const slug = slugify(selectedDestination.name || selectedDestination.hid || selectedDestination.id)
+        const slugWithId = `${slug}-${selectedDestination.hid}`
+        nextHref = `/hotels/${slugWithId}${suffix}`
+      } else if (selectedDestination.type === 'popular_destination') {
+        // Popular destination search: /destination/{slug}-{uuid}
+        const slug = buildDestinationSlug(
+          selectedDestination.destinationLocalized,
+          selectedDestination.id
+        )
+        nextHref = `/destination/${slug}${suffix}`
+      } else {
+        // Region search: /country/{countrySegment}/{regionSegment}/{regionId}
+        const countrySegment = pickPreferredSegment(
+          selectedDestination.canonicalCountrySegment,
+          selectedDestination.countryNameLocalized,
+          selectedDestination.country_name,
+          selectedDestination.name,
+          selectedDestination.id
+        )
+        const regionSegment = pickPreferredSegment(
+          selectedDestination.canonicalRegionSegment,
+          selectedDestination.regionNameLocalized,
+          selectedDestination.name,
+          selectedDestination.id
+        )
+        nextHref = `/country/${encodeURIComponent(countrySegment)}/${encodeURIComponent(regionSegment)}/${selectedDestination.id}${suffix}`
+      }
+
+      const comparableNextHref = buildComparableHref(nextHref.split('?')[0] || '/', nextHref.split('?')[1])
+      if (comparableNextHref === currentHref) {
+        setPendingSearchHref(null)
+        return
+      }
+
+      setPendingSearchHref(comparableNextHref)
       startTransition(() => {
-        if (selectedDestination.type === 'hotel') {
-          // Hotel search: /hotels/{slug}-{id}
-          const slug = slugify(
-            selectedDestination.name || selectedDestination.hid || selectedDestination.id
-          )
-          const slugWithId = `${slug}-${selectedDestination.hid}`
-          router.push(`/hotels/${slugWithId}${suffix}`)
-        } else if (selectedDestination.type === 'popular_destination') {
-          // Popular destination search: /destination/{slug}-{uuid}
-          const slug = buildDestinationSlug(
-            selectedDestination.destinationLocalized,
-            selectedDestination.id
-          )
-          router.push(`/destination/${slug}${suffix}`)
-        } else {
-          // Region search: /country/{countryName}/{regionName}/{regionId}
-          router.push(
-            `/country/${selectedDestination.country_name}/${encodeURI(selectedDestination.name)}/${selectedDestination.id}${suffix}`
-          )
-        }
+        router.push(nextHref)
       })
     },
-    [buildQueryString, router, selectedDestination, startTransition]
+    [buildQueryString, currentHref, router, selectedDestination, setPendingSearchHref, startTransition]
   )
 
   /**
@@ -247,12 +454,20 @@ export const useSearch = (): SearchContextProps => {
       const suffix = query ? `?${query}` : ''
       const slug = slugify(hotelName || `${hotelId}`)
       const slugWithId = `${slug}-${hotelId}`
+      const nextHref = `/hotels/${slugWithId}${suffix}`
+      const comparableNextHref = buildComparableHref(nextHref.split('?')[0] || '/', nextHref.split('?')[1])
 
+      if (comparableNextHref === currentHref) {
+        setPendingSearchHref(null)
+        return
+      }
+
+      setPendingSearchHref(comparableNextHref)
       startTransition(() => {
-        router.push(`/hotels/${slugWithId}${suffix}`)
+        router.push(nextHref)
       })
     },
-    [buildQueryString, router, startTransition]
+    [buildQueryString, currentHref, router, setPendingSearchHref, startTransition]
   )
 
   const updateSearchParams = useCallback(
@@ -275,6 +490,7 @@ export const useSearch = (): SearchContextProps => {
     setOccupancy,
     selectedDestination,
     setSelectedDestination,
+    selectedCurrency,
     // Widget UI state
     searchWidgetTab,
     setSearchWidgetTab,

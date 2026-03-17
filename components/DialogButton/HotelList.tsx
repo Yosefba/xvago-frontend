@@ -1,6 +1,6 @@
 'use client'
 
-import { memo } from 'react'
+import { memo, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { HotelDto, HotelFilters, AvailableFilters } from '@/types/searchResultDto'
 import { VirtualHotelList } from '../HotelsList/VirtualHotelList'
@@ -9,6 +9,7 @@ import { MobileFilterDrawer } from '../HotelFilters/MobileFilterDrawer'
 import { SearchX } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useIsMobile } from '@/hooks/use-mobile'
 import { cn } from '@/lib/utils'
 
 export interface HotelListProps {
@@ -31,7 +32,10 @@ export interface HotelListProps {
   hasFilters?: boolean
   onFilterChange?: <K extends keyof HotelFilters>(key: K, value: HotelFilters[K]) => void
   onClearFilters?: () => void
+  showMobileFilterDrawer?: boolean
   className?: string
+  filterSidebarClassName?: string
+  resultsHeader?: ReactNode
   /** Optional: Scroll container ref for dialog context. If not provided, window scroll is used. */
   scrollContainerRef?: React.RefObject<HTMLElement | null>
 }
@@ -43,7 +47,7 @@ export interface HotelListProps {
  *
  * On desktop, it displays a FilterSidebar alongside the hotel list.
  * On mobile, it displays a MobileFilterDrawer (floating button + drawer).
- * Responsive behavior is handled via CSS classes (no JavaScript detection).
+ * Only one filter surface is mounted at a time to avoid duplicated local filter state.
  */
 export const HotelList = memo(function HotelList({
   hotels,
@@ -65,10 +69,14 @@ export const HotelList = memo(function HotelList({
   hasFilters = false,
   onFilterChange = () => {},
   onClearFilters = () => {},
+  showMobileFilterDrawer = true,
   className,
+  filterSidebarClassName,
+  resultsHeader,
   scrollContainerRef,
 }: HotelListProps) {
   const t = useTranslations('dialogHotelList')
+  const isMobile = useIsMobile()
 
   const hasNoHotels = !hotels || hotels.length === 0
   const showEmptyState = hasNoHotels && !initialLoading && !applyingFilters
@@ -84,38 +92,37 @@ export const HotelList = memo(function HotelList({
         className
       )}
     >
-      {/* Filter Sidebar - Desktop only (hidden on mobile via CSS) */}
-      <FilterSidebar
-        filters={filters}
-        availableFilters={availableFilters}
-        loadingFilters={loadingFilters}
-        applyingFilters={applyingFilters}
-        activeFilterCount={activeFilterCount}
-        hasFilters={hasFilters}
-        onFilterChange={onFilterChange}
-        onClearFilters={onClearFilters}
-        className={cn(
-          'hidden md:block',
-          'sticky h-[calc(100vh-var(--header-height))]',
-          isDialogOpen ? 'top-[var(--header-height)]' : 'top-0'
-        )}
-      />
+      {/* Filter Sidebar - Desktop only */}
+      {!isMobile && (
+        <FilterSidebar
+          filters={filters}
+          availableFilters={availableFilters}
+          loadingFilters={loadingFilters}
+          activeFilterCount={activeFilterCount}
+          hasFilters={hasFilters}
+          onFilterChange={onFilterChange}
+          onClearFilters={onClearFilters}
+          className={cn('hidden md:block', filterSidebarClassName)}
+        />
+      )}
 
-      {/* Mobile Filter Drawer - Mobile only (hidden on desktop via CSS) */}
-      <MobileFilterDrawer
-        filters={filters}
-        availableFilters={availableFilters}
-        loadingFilters={loadingFilters}
-        applyingFilters={applyingFilters}
-        activeFilterCount={activeFilterCount}
-        hasFilters={hasFilters}
-        onFilterChange={onFilterChange}
-        onClearFilters={onClearFilters}
-        className="block md:hidden"
-      />
+      {/* Mobile Filter Drawer - Mobile only */}
+      {isMobile && showMobileFilterDrawer && (
+        <MobileFilterDrawer
+          filters={filters}
+          availableFilters={availableFilters}
+          loadingFilters={loadingFilters}
+          applyingFilters={applyingFilters}
+          activeFilterCount={activeFilterCount}
+          hasFilters={hasFilters}
+          onFilterChange={onFilterChange}
+          onClearFilters={onClearFilters}
+        />
+      )}
 
       {/* Hotel List, Loading Skeleton, or Empty State */}
       <div>
+        {resultsHeader}
         {showLoadingSkeleton ? (
           <div className="flex flex-col gap-2 p-2 pt-16 md:pt-16">
             {Array.from({ length: 5 }).map((_, index) => (

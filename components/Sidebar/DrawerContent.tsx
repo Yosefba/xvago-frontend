@@ -16,9 +16,11 @@ import { Button } from '@/components/ui/button'
 import { useSidebar } from '@/components/ui/sidebar'
 import Image from 'next/image'
 import { getDirection } from '@/i18n/shared'
+import { ChatListSkeleton } from '@/components/ChatView/ChatList/ChatListSkeleton'
+import { openUserSettingsDialog } from '@/components/Profile/userSettingsDialogActions'
 
 const ChatList = dynamic(() => import('../ChatView/ChatList/ChatList').then(mod => mod.ChatList), {
-  loading: () => <div className="bg-sidebar-accent/40 mt-2 h-24 animate-pulse rounded-md" />,
+  loading: () => <ChatListSkeleton />,
 })
 
 export const DrawerContent: React.FC = () => {
@@ -45,6 +47,13 @@ export const DrawerContent: React.FC = () => {
     handleClose()
   }
 
+  const handleGuestSettingsOpen = () => {
+    handleClose()
+    setTimeout(() => {
+      openUserSettingsDialog()
+    }, 0)
+  }
+
   return (
     <div className="text-foreground flex h-full w-full flex-col px-3 py-2 text-sm leading-6">
       {/* Header */}
@@ -53,8 +62,8 @@ export const DrawerContent: React.FC = () => {
           <Image
             src="/assets/xvago.svg"
             alt="Xvago Logo"
-            width={28}
-            height={28}
+            width={32}
+            height={32}
             className="block shrink-0"
           />
           <AnimatePresence initial={false} mode="popLayout">
@@ -106,16 +115,22 @@ export const DrawerContent: React.FC = () => {
       )}
 
       {/* Chat List */}
-      <ChatList onChatSelect={handleClose} />
+      <div className="flex min-h-0 flex-1 flex-col">
+        <ChatList onChatSelect={handleClose} />
+      </div>
 
       {/* Authentication Section */}
-      <div className="">
+      <div className="pt-2">
         {loading ? (
           <p className="text-muted-foreground px-2 text-xs">{t('sidebar.loading')}</p>
         ) : user ? (
-          <UserMenu />
+          <UserMenu onBeforeOpenSettings={handleClose} />
         ) : (
-          <AuthButtons variant="sidebar" onAuthClick={handleClose} />
+          <AuthButtons
+            variant="sidebar"
+            guestAction="settings"
+            onSettingsClick={handleGuestSettingsOpen}
+          />
         )}
       </div>
     </div>

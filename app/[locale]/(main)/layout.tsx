@@ -1,17 +1,38 @@
+import { cookies } from 'next/headers'
 import SidebarStateClient from './SidebarStateClient'
+import { resolveCurrencySnapshotFromCookieStore } from '@/lib/currency/cookies'
+import { getServerCurrentUser } from '@/lib/api/server-auth'
+import type { AuthBootstrap } from '@/lib/auth/bootstrap'
+import { AUTH_COOKIE_NAME } from '@/lib/auth/constants'
 
 interface MainLayoutProps {
   children: React.ReactNode
   hotel: React.ReactNode
+  params: Promise<{ locale: string }>
 }
 
 /**
- * Main layout for authenticated routes
+ * Main layout for the primary application shell.
  * This is a Server Component. Client-side layout logic is handled by SidebarStateClient.
  */
-export default function MainLayout({ children, hotel }: MainLayoutProps) {
+export default async function MainLayout({ children, hotel, params }: MainLayoutProps) {
+  const { locale } = await params
+  const cookieStore = await cookies()
+  const currencySnapshot = resolveCurrencySnapshotFromCookieStore(cookieStore)
+  const authToken = cookieStore.get(AUTH_COOKIE_NAME)?.value
+  let authBootstrap: AuthBootstrap | undefined
+
+  if (!authToken) {
+    authBootstrap = { user: null }
+  } else {
+    const serverUser = await getServerCurrentUser(locale)
+    if (serverUser !== undefined) {
+      authBootstrap = { user: serverUser }
+    }
+  }
+
   return (
-    <SidebarStateClient>
+    <SidebarStateClient authBootstrap={authBootstrap} currencySnapshot={currencySnapshot}>
       {children}
       {hotel}
     </SidebarStateClient>

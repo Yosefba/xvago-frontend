@@ -7,7 +7,8 @@ import { Booking } from '../../lib/api/bookings'
 import { CancellationModal } from './CancellationModal'
 import { cn } from '@/lib/utils'
 
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
+import { formatCurrency } from '@/lib/currency/display'
 
 interface CancellationButtonProps {
   booking: Booking
@@ -16,6 +17,7 @@ interface CancellationButtonProps {
 
 export function CancellationButton({ booking, onSuccess }: CancellationButtonProps) {
   const t = useTranslations('bookings.cancellationButton')
+  const locale = useLocale()
   const [showModal, setShowModal] = useState(false)
 
   const isFree = booking.cancellation.isCancellable
@@ -33,9 +35,11 @@ export function CancellationButton({ booking, onSuccess }: CancellationButtonPro
   }
 
   const buttonState = getButtonState()
-  const buttonLabel = isFree 
-    ? t('freeLabel') 
-    : t('paidLabel', { amount: cost, currency: booking.currency })
+  const amountWithCurrency = formatCurrency(cost, booking.currency, locale, {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  })
+  const buttonLabel = isFree ? t('freeLabel') : t('paidLabel', { amountWithCurrency })
 
   const tone = {
     success:
@@ -52,7 +56,7 @@ export function CancellationButton({ booking, onSuccess }: CancellationButtonPro
         size="default"
         onClick={() => setShowModal(true)}
         className={cn(
-          'h-10 gap-2 px-4 text-sm leading-none font-semibold',
+          'h-10 gap-2 px-4 text-sm leading-none font-semibold tracking-tight tabular-nums',
           'shadow-none transition-colors duration-200 hover:shadow-sm',
           'focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
           'text-primary-foreground rounded-xl',

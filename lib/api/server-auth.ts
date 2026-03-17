@@ -1,41 +1,29 @@
 import 'server-only'
 
-import { headers } from 'next/headers'
+import { http, HttpError } from '@/lib/api/client'
 import type { User } from './types'
-
-const API_BASE = process.env.NEXT_PUBLIC_API_URL
-  ? `${process.env.NEXT_PUBLIC_API_URL}/api`
-  : 'http://localhost/api'
 
 /**
  * Resolve the authenticated user during server rendering.
- * Returns null when no authenticated session is available.
+ * Returns:
+ * - User when an authenticated session exists
+ * - null when no authenticated session exists (401)
+ * - undefined when the request failed for a non-auth reason (caller may retry on client)
  */
-export async function getServerCurrentUser(locale?: string): Promise<User | null> {
-  const requestHeaders = await headers()
-  const cookie = requestHeaders.get('cookie')
-
-  if (!cookie) {
-    return null
-  }
-
+export async function getServerCurrentUser(locale?: string): Promise<User | null | undefined> {
   try {
-    const response = await fetch(`${API_BASE}/auth/me`, {
-      method: 'GET',
+    const { data } = await http.get<User>('/auth/me', {
+      headers: locale ? { 'Accept-Language': locale } : undefined,
       cache: 'no-store',
-      headers: {
-        cookie,
-        ...(locale ? { 'Accept-Language': locale } : {}),
-      },
     })
 
-    if (!response.ok) {
+    return data?.id ? data : null
+  } catch (error) {
+    if (error instanceof HttpError && error.status === 401) {
       return null
     }
 
-    const user = (await response.json()) as User
-    return user?.id ? user : null
-  } catch {
-    return null
+    console.error('Failed to resolve current user on server', error)
+    return undefined
   }
 }

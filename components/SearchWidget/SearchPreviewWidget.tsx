@@ -47,11 +47,14 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
   const isRTL = getDirection(locale) === 'rtl'
   const isMobile = useIsMobile()
   const [dropdownPosition, setDropdownPosition] = React.useState<DropdownPositionInfo | null>(null)
+  const [isDestinationFocused, setIsDestinationFocused] = React.useState(false)
   const anchorRef = useRef<HTMLDivElement>(null)
+  const destinationInputRef = useRef<HTMLInputElement>(null)
 
   const {
     selectedDestination,
     performSearch,
+    isNavigationPending,
     dateRange,
     setDateRange,
     occupancy,
@@ -84,13 +87,18 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
     country,
     isLoading: isLoadingPopularDestinations,
   } = usePopularDestinations()
+  const selectedDestinationDisplayName = selectedDestination
+    ? selectedDestination.type === 'popular_destination'
+      ? selectedDestination.destinationLocalized
+      : selectedDestination.name
+    : ''
 
   // Handle search
   const handleSearch = useCallback(() => {
-    if (selectedDestination) {
+    if (selectedDestination && !isNavigationPending) {
       performSearch()
     }
-  }, [selectedDestination, performSearch])
+  }, [isNavigationPending, selectedDestination, performSearch])
 
   // Accessibility hook for keyboard navigation
   const { handleKeyDown, getTabProps, getPanelProps, setTabRef } = useSearchWidgetA11y({
@@ -104,14 +112,9 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
   // Sync input value with selected destination
   useEffect(() => {
     if (selectedDestination) {
-      // Use destinationLocalized for popular destinations, name for others
-      const displayName =
-        selectedDestination.type === 'popular_destination'
-          ? selectedDestination.destinationLocalized
-          : selectedDestination.name
-      setInputValue(displayName)
+      setInputValue(selectedDestinationDisplayName)
     }
-  }, [selectedDestination, setInputValue])
+  }, [selectedDestination, selectedDestinationDisplayName, setInputValue])
 
   // Click away handler for desktop
   useEffect(() => {
@@ -138,7 +141,6 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
     (option: SearchOption) => {
       saveToRecentSearches(option)
       setSelectedDestination(option)
-      // Use destinationLocalized for popular destinations, name for others
       const displayName =
         option.type === 'popular_destination' ? option.destinationLocalized : option.name
       setInputValue(displayName)
@@ -186,6 +188,7 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
 
   // Handle input focus
   const handleInputFocus = useCallback(() => {
+    setIsDestinationFocused(true)
     if (activeTab !== 0) {
       setActiveTab(0)
     }
@@ -194,6 +197,21 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
       triggerSearch(inputValue)
     }
   }, [activeTab, setActiveTab, inputValue, triggerSearch])
+
+  const handleInputBlur = useCallback(() => {
+    setIsDestinationFocused(false)
+  }, [])
+
+  const handleClearDestination = useCallback(() => {
+    setInputValue('')
+    setSelectedDestination(null)
+    if (activeTab !== 0) {
+      setActiveTab(0)
+    }
+    requestAnimationFrame(() => {
+      destinationInputRef.current?.focus()
+    })
+  }, [activeTab, setActiveTab, setInputValue, setSelectedDestination])
 
   // Handle tab click - toggle active tab
   const handleTabClick = useCallback(
@@ -234,15 +252,20 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
           ariaLabel={t('ariaLabels.searchOptions')}
           destinationInput={
             <DestinationInput
+              inputRef={destinationInputRef}
               value={inputValue}
               onChange={handleInputChange}
               onFocus={handleInputFocus}
+              onBlur={handleInputBlur}
               isActive={activeTab === 0}
               config={config}
               placeholder={config.showCaptions ? t('searchDestinations') : t('destination')}
               ariaLabel={t('ariaLabels.searchDestination')}
             />
           }
+          destinationValue={inputValue}
+          isDestinationFocused={isDestinationFocused}
+          onDestinationClear={handleClearDestination}
           dateRangeText={getDateRangeText(dateRange, size, t('selectDates'), t('dates'), locale)}
           occupancyText={getOccupancyText(occupancy, size, {
             room: (count: number) => t('room', { count }),
@@ -256,7 +279,8 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
                 e.stopPropagation()
                 handleSearch()
               }}
-              disabled={!selectedDestination}
+              disabled={!selectedDestination || isNavigationPending}
+              aria-busy={isNavigationPending}
               size="icon"
               aria-label={t('ariaLabels.searchHotels')}
               className={cn(

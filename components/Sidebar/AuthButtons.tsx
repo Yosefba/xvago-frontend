@@ -2,18 +2,30 @@
 
 import React from 'react'
 import { useLocale, useTranslations } from 'next-intl'
-import { LogIn } from 'lucide-react'
+import { Menu, Settings, UserRound } from 'lucide-react'
 import { useAuth } from '@/contexts/authContext'
 import { getDirection } from '@/i18n/shared'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
+import {
+  openUserSettingsDialog,
+  prefetchUserSettingsDialog,
+} from '@/components/Profile/userSettingsDialogActions'
 
 interface AuthButtonsProps {
   isExpanded?: boolean
   variant?: 'sidebar' | 'topbar'
   onAuthClick?: () => void
+  onSettingsClick?: () => void
+  guestAction?: 'auth' | 'settings'
   className?: string
 }
 
@@ -31,6 +43,8 @@ export const AuthButtons: React.FC<AuthButtonsProps> = ({
   isExpanded = true,
   variant = 'sidebar',
   onAuthClick,
+  onSettingsClick,
+  guestAction = 'auth',
   className,
 }) => {
   const t = useTranslations()
@@ -44,15 +58,33 @@ export const AuthButtons: React.FC<AuthButtonsProps> = ({
     onAuthClick?.()
   }
 
+  const handleSettingsClick = () => {
+    if (onSettingsClick) {
+      onSettingsClick()
+      return
+    }
+
+    openUserSettingsDialog()
+  }
+
+  const handleSidebarGuestClick = () => {
+    if (guestAction === 'settings') {
+      handleSettingsClick()
+      return
+    }
+
+    handleAuthClick()
+  }
+
   if (variant === 'sidebar') {
     if (isExpanded) {
       return (
         <Button
           variant="ghost"
-          onClick={handleAuthClick}
+          onClick={handleSidebarGuestClick}
           className="my-1 w-full justify-start px-3 py-2"
         >
-          <LogIn className="me-2 h-4 w-4" />
+          <UserRound className="me-2 h-4 w-4" />
           {t('auth.signIn')}
         </Button>
       )
@@ -65,10 +97,10 @@ export const AuthButtons: React.FC<AuthButtonsProps> = ({
             <Button
               variant="ghost"
               size="icon"
-              onClick={handleAuthClick}
+              onClick={handleSidebarGuestClick}
               className="text-muted-foreground self-center"
             >
-              <LogIn className="h-4 w-4" />
+              <UserRound className="h-4 w-4" />
             </Button>
           </TooltipTrigger>
           <TooltipContent side={tooltipSide}>
@@ -80,12 +112,33 @@ export const AuthButtons: React.FC<AuthButtonsProps> = ({
   }
 
   return (
-    <Button
-      variant="outline"
-      onClick={handleAuthClick}
-      className={cn('rounded-full px-4 py-1 text-sm font-medium', className)}
+    <DropdownMenu
+      onOpenChange={nextOpen => {
+        if (nextOpen) {
+          prefetchUserSettingsDialog()
+        }
+      }}
     >
-      {t('auth.signIn')}
-    </Button>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          className={cn('rounded-full', className)}
+          aria-label={t('sidebar.menu')}
+        >
+          <Menu className="size-5" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-[180px]">
+        <DropdownMenuItem onClick={handleAuthClick}>
+          <UserRound className="me-2 h-4 w-4" />
+          {t('auth.signIn')}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={handleSettingsClick}>
+          <Settings className="me-2 h-4 w-4" />
+          {t('auth.settings')}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }

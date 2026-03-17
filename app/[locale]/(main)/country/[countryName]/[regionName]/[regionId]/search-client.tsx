@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useCallback } from 'react'
+import { useMemo, useCallback, type ReactNode } from 'react'
 import { HotelList } from '@/components/DialogButton/HotelList'
 import { useFiltersFromUrl } from '@/lib/hooks/use-search-params'
 import { useAvailableFilters, useInfiniteHotelSearch } from '@/lib/hooks/use-hotel-search'
@@ -8,17 +8,23 @@ import { SearchResultDto } from '@/lib/api/hotels'
 
 type SearchClientProps = {
   regionId: number
-  regionName: string
+  regionNameLocalized: string
   initialData: SearchResultDto
+  resultsHeader?: ReactNode
 }
 
-export default function SearchClient({ regionId, regionName, initialData }: SearchClientProps) {
+export default function SearchClient({
+  regionId,
+  regionNameLocalized,
+  initialData,
+  resultsHeader,
+}: SearchClientProps) {
   const { filters, updateFilter, clearFilters, hasFilters, activeFilterCount } = useFiltersFromUrl()
 
   const { data, isPending, isFetching, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useInfiniteHotelSearch({
       regionId,
-      regionName,
+      regionName: regionNameLocalized,
       initialData,
     })
 
@@ -36,8 +42,10 @@ export default function SearchClient({ regionId, regionName, initialData }: Sear
 
   const hasMore = Boolean(hasNextPage)
 
-  const applyingFilters = isFetching && !isPending && !isFetchingNextPage
-  const isLoading = isPending
+  const isRefreshingResults = isFetching && !isPending && !isFetchingNextPage
+  const applyingFilters = false
+  const isLoading = isPending || isRefreshingResults
+  const showFilterSkeleton = loadingFilters || (!searchId && isLoading)
 
   return (
     <HotelList
@@ -50,12 +58,14 @@ export default function SearchClient({ regionId, regionName, initialData }: Sear
       scrollKey={`region-${regionId}`}
       filters={filters}
       availableFilters={availableFilters ?? null}
-      loadingFilters={loadingFilters}
+      loadingFilters={showFilterSkeleton}
       applyingFilters={applyingFilters}
       activeFilterCount={activeFilterCount}
       hasFilters={hasFilters}
       onFilterChange={updateFilter}
       onClearFilters={clearFilters}
+      filterSidebarClassName="md:top-0"
+      resultsHeader={resultsHeader}
     />
   )
 }

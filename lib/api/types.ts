@@ -1,5 +1,6 @@
 // lib/api/types.ts
 import { z } from 'zod'
+import type { SupportedCurrency } from '@/lib/currency/constants'
 
 /** ------------------- ZOD SCHEMAS ------------------- */
 export const baseSchema = z.object({
@@ -28,10 +29,6 @@ export type SignUpPayload = LoginPayload & {
   lastName: string
 }
 
-export type GooglePayload = {
-  idToken: string
-}
-
 export interface AuthResponse {
   token: string
   user: {
@@ -48,6 +45,7 @@ export interface User {
   firstName: string
   lastName: string
   phone?: string
+  displayCurrency?: SupportedCurrency
 }
 
 /** ------------------- OTP SCHEMAS ------------------- */

@@ -2,29 +2,39 @@
 
 import React, { useState, useCallback, useEffect, useMemo } from 'react'
 import Image from 'next/image'
+import { useLocale, useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { Heart, ChevronLeft, ChevronRight } from 'lucide-react'
 import useEmblaCarousel from 'embla-carousel-react'
 import { HotelDto } from '@/types/searchResultDto'
 import { cn } from '@/lib/utils'
+import { getDirection } from '@/i18n/shared'
 
 interface HotelImageGalleryProps {
   hotel: HotelDto
   isFavorite: boolean
   onToggleFavorite: () => void
+  onHotelClick: (hotelId: number) => void
 }
 
 const HotelImageGallery = React.memo(
-  ({ hotel, isFavorite, onToggleFavorite }: HotelImageGalleryProps) => {
+  ({ hotel, isFavorite, onToggleFavorite, onHotelClick }: HotelImageGalleryProps) => {
+    const locale = useLocale()
+    const t = useTranslations('hotel.rooms.card')
+    const isRTL = getDirection(locale) === 'rtl'
     const [emblaRef, emblaApi] = useEmblaCarousel({
       loop: true,
       skipSnaps: false,
+      direction: isRTL ? 'rtl' : 'ltr',
     })
     const [selectedIndex, setSelectedIndex] = useState(0)
     const [isHovered, setIsHovered] = useState(false)
 
     const imageCount = hotel.images?.length || 0
     const images = useMemo(() => hotel.images || [], [hotel.images])
+    const hotelDisplayName = hotel.name?.trim() || String(hotel.hid)
+    const PrevIcon = isRTL ? ChevronRight : ChevronLeft
+    const NextIcon = isRTL ? ChevronLeft : ChevronRight
 
     const onSelect = useCallback(() => {
       if (!emblaApi) return
@@ -88,6 +98,7 @@ const HotelImageGallery = React.memo(
 
     return (
       <div
+        dir={isRTL ? 'rtl' : 'ltr'}
         className="relative h-[250px] w-full overflow-hidden rounded-[20px] md:h-auto md:w-80"
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
@@ -96,15 +107,22 @@ const HotelImageGallery = React.memo(
           <div className="flex h-full">
             {images.map((image, index) => (
               <div key={index} className="relative min-w-0 flex-[0_0_100%] overflow-hidden">
-                <Image
-                  src={image.replace('{size}', 'x500')}
-                  alt={`${hotel.name} - Image ${index + 1}`}
-                  loading="lazy"
-                  fill
-                  sizes="(max-width: 768px) 100vw, 320px"
-                  unoptimized
-                  className="object-cover"
-                />
+                <button
+                  type="button"
+                  onClick={() => onHotelClick(hotel.hid)}
+                  aria-label={t('openHotelAria', { hotel: hotelDisplayName })}
+                  className="block h-full w-full cursor-pointer"
+                >
+                  <Image
+                    src={image.replace('{size}', 'x500')}
+                    alt={hotelDisplayName}
+                    loading="lazy"
+                    fill
+                    sizes="(max-width: 768px) 100vw, 320px"
+                    unoptimized
+                    className="object-cover"
+                  />
+                </button>
               </div>
             ))}
           </div>
@@ -114,11 +132,13 @@ const HotelImageGallery = React.memo(
           variant="ghost"
           size="icon"
           onClick={toggleFavorite}
-          className="bg-background/80 hover:bg-background absolute top-3 left-3 z-[2] h-9 w-9 rounded-full shadow-sm backdrop-blur-sm transition-all duration-100 hover:scale-110"
+          aria-label={isFavorite ? t('removeFromFavorites') : t('addToFavorites')}
+          aria-pressed={isFavorite}
+          className="on-image-icon-button absolute top-3 start-3 z-[2] h-9 w-9 rounded-full transition-colors duration-150"
         >
           <Heart
             fill={isFavorite ? 'currentColor' : 'none'}
-            className={`size-5.5 ${isFavorite ? 'text-destructive dark:text-destructive' : 'text-muted-foreground'}`}
+            className={`size-5.5 ${isFavorite ? 'text-red-400' : 'text-white/95'}`}
             strokeWidth={1.5}
           />
         </Button>
@@ -129,25 +149,27 @@ const HotelImageGallery = React.memo(
               variant="ghost"
               size="icon"
               onClick={scrollPrev}
-              className={`bg-background/80 hover:bg-background absolute top-1/2 left-2 z-[2] h-8 w-8 -translate-y-1/2 rounded-full shadow-sm backdrop-blur-sm transition-all duration-100 hover:scale-110 ${
+              aria-label={t('previousImage')}
+              className={`on-image-icon-button absolute top-1/2 start-2 z-[2] h-8 w-8 -translate-y-1/2 rounded-full transition-colors duration-150 ${
                 isHovered ? 'opacity-100' : 'opacity-100 md:opacity-0'
               }`}
             >
-              <ChevronLeft size={20} />
+              <PrevIcon size={20} />
             </Button>
 
             <Button
               variant="ghost"
               size="icon"
               onClick={scrollNext}
-              className={`bg-background/80 hover:bg-background absolute top-1/2 right-2 z-[2] h-8 w-8 -translate-y-1/2 rounded-full shadow-sm backdrop-blur-sm transition-all duration-100 hover:scale-110 ${
+              aria-label={t('nextImage')}
+              className={`on-image-icon-button absolute top-1/2 end-2 z-[2] h-8 w-8 -translate-y-1/2 rounded-full transition-colors duration-150 ${
                 isHovered ? 'opacity-100' : 'opacity-100 md:opacity-0'
               }`}
             >
-              <ChevronRight size={20} />
+              <NextIcon size={20} />
             </Button>
 
-            <div className="absolute bottom-3 left-1/2 z-[2] flex -translate-x-1/2 gap-1">
+            <div className="absolute inset-x-0 bottom-3 z-[2] flex justify-center gap-1">
               {images.map((_, index) => (
                 <button
                   key={index}
@@ -156,7 +178,7 @@ const HotelImageGallery = React.memo(
                     'h-1.5 rounded-full bg-white/50 shadow transition-all duration-300',
                     selectedIndex === index ? 'w-4 bg-white/90' : 'w-1.5'
                   )}
-                  aria-label={`Go to image ${index + 1}`}
+                  aria-label={t('goToImage', { index: index + 1, total: imageCount })}
                 />
               ))}
             </div>

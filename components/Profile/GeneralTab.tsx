@@ -1,21 +1,36 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useTheme } from 'next-themes'
 import { Moon, Sun, Monitor } from 'lucide-react'
-import { useLocale } from 'next-intl'
 import { usePathname, useRouter } from '@/i18n/routing'
+import { getLocaleOptions, type Locale } from '@/i18n/shared'
 import { cn } from '@/lib/utils'
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import {
+  SUPPORTED_CURRENCIES,
+  normalizeCurrency,
+  type SupportedCurrency,
+} from '@/lib/currency/constants'
+import { useSelectedCurrency } from '@/lib/hooks/use-selected-currency'
+import { useChangeCurrency } from '@/lib/hooks/use-change-currency'
+import { formatCurrencyParts } from '@/lib/currency/display'
 
-type GeneralTabProps = Record<string, never>
+interface GeneralTabProps {
+  showGuestSignIn?: boolean
+  onGuestSignIn?: () => void
+  guestSignInMessage?: string
+}
 
 interface ThemeBadgeProps {
   value: string
@@ -46,19 +61,50 @@ const ThemeBadge: React.FC<ThemeBadgeProps> = ({ value, label, icon: Icon, theme
   )
 }
 
-export const GeneralTab: React.FC<GeneralTabProps> = () => {
+export const GeneralTab: React.FC<GeneralTabProps> = ({
+  showGuestSignIn = false,
+  onGuestSignIn,
+  guestSignInMessage,
+}) => {
   const t = useTranslations()
   const locale = useLocale()
   const router = useRouter()
   const pathname = usePathname()
   const [isPending, startTransition] = React.useTransition()
   const { theme, setTheme } = useTheme()
+  const selectedCurrency = useSelectedCurrency()
+  const { changeCurrency, isPending: isChangingCurrency } = useChangeCurrency()
   const [mounted, setMounted] = useState(false)
+  const popularCurrencies = React.useMemo<SupportedCurrency[]>(() => ['EUR', 'USD', 'GBP'], [])
+  const popularCurrencySet = React.useMemo(() => new Set(popularCurrencies), [popularCurrencies])
+  const localeOptions = React.useMemo(() => getLocaleOptions(key => t(`settings.${key}`)), [t])
+  const otherCurrencies = React.useMemo(
+    () => SUPPORTED_CURRENCIES.filter(currency => !popularCurrencySet.has(currency)),
+    [popularCurrencySet]
+  )
 
-  const handleLanguageChange = (value: string) => {
+  const getCurrencyLabel = (currency: SupportedCurrency) => {
+    const token = formatCurrencyParts(0, currency, locale)?.currencyToken ?? currency
+    return `${currency} - ${token}`
+  }
+
+  const handleLanguageChange = (value: Locale) => {
     startTransition(() => {
       router.replace(pathname, { locale: value })
     })
+  }
+
+  const handleCurrencyChange = async (value: string) => {
+    if (isChangingCurrency) return
+
+    const currency = normalizeCurrency(value)
+    if (currency === selectedCurrency) return
+
+    try {
+      await changeCurrency(currency)
+    } catch (error) {
+      console.error('Failed to update currency preference', error)
+    }
   }
 
   // Avoid hydration mismatch - defer setState to avoid synchronous setState in effect
@@ -77,15 +123,59 @@ export const GeneralTab: React.FC<GeneralTabProps> = () => {
           {t('settings.language')}
         </span>
         <Select value={locale} onValueChange={handleLanguageChange} disabled={isPending}>
-          <SelectTrigger className="dark:bg-muted dark:hover:bg-muted/80 bg-muted hover:bg-muted/80 w-auto cursor-pointer rounded-xl border-none px-4 py-2 font-medium transition-colors">
+          <SelectTrigger
+            className="notranslate dark:bg-muted dark:hover:bg-muted/80 bg-muted hover:bg-muted/80 w-auto cursor-pointer rounded-xl border-none px-4 py-2 font-medium transition-colors"
+            translate="no"
+          >
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="z-1500">
-            <SelectItem value="en">{t('settings.languageEnglish')}</SelectItem>
-            <SelectItem value="he">{t('settings.languageHebrew')}</SelectItem>
-            <SelectItem value="uk">{t('settings.languageUkrainian')}</SelectItem>
-            <SelectItem value="cs">{t('settings.languageCzech')}</SelectItem>
-            <SelectItem value="ar">{t('settings.languageArabic')}</SelectItem>
+          <SelectContent className="notranslate z-1500" translate="no">
+            {localeOptions.map(({ code, label }) => (
+              <SelectItem key={code} value={code}>
+                <span>{label}</span>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-foreground min-w-[100px] text-sm font-medium">
+          {t('settings.currency')}
+        </span>
+        <Select
+          value={selectedCurrency}
+          onValueChange={handleCurrencyChange}
+          disabled={isPending || isChangingCurrency}
+        >
+          <SelectTrigger
+            className="notranslate dark:bg-muted dark:hover:bg-muted/80 bg-muted hover:bg-muted/80 w-auto min-w-[120px] cursor-pointer rounded-xl border-none px-4 py-2 font-medium transition-colors"
+            translate="no"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent className="notranslate z-1500" translate="no">
+            <SelectGroup>
+              <SelectLabel>
+                <span>{t('settings.currencyPopular')}</span>
+              </SelectLabel>
+              {popularCurrencies.map(currency => (
+                <SelectItem key={currency} value={currency}>
+                  <span>{getCurrencyLabel(currency)}</span>
+                </SelectItem>
+              ))}
+            </SelectGroup>
+            <SelectSeparator />
+            <SelectGroup>
+              <SelectLabel>
+                <span>{t('settings.currencyOther')}</span>
+              </SelectLabel>
+              {otherCurrencies.map(currency => (
+                <SelectItem key={currency} value={currency}>
+                  <span>{getCurrencyLabel(currency)}</span>
+                </SelectItem>
+              ))}
+            </SelectGroup>
           </SelectContent>
         </Select>
       </div>
@@ -120,6 +210,21 @@ export const GeneralTab: React.FC<GeneralTabProps> = () => {
           <div className="bg-muted/20 h-[104px] w-full animate-pulse rounded-2xl" />
         )}
       </div>
+
+      {showGuestSignIn && onGuestSignIn && (
+        <div className="border-border mt-2 rounded-2xl border p-4">
+          {guestSignInMessage && (
+            <p className="text-muted-foreground mb-3 text-sm leading-5">{guestSignInMessage}</p>
+          )}
+          <button
+            type="button"
+            onClick={onGuestSignIn}
+            className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-9 items-center justify-center rounded-md px-4 text-sm font-medium transition-colors"
+          >
+            {t('auth.signIn')}
+          </button>
+        </div>
+      )}
     </div>
   )
 }

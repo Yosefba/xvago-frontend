@@ -2,9 +2,9 @@
 
 import * as React from 'react'
 import Image from 'next/image'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { motion } from 'framer-motion'
-import { ChevronRight } from 'lucide-react'
+import { Bed, ChevronRight } from 'lucide-react'
 
 import type { RateDto } from '@/types/RoomAvailabilityDto'
 import { Card } from '@/components/ui/card'
@@ -13,6 +13,8 @@ import { ExpandableCardModal } from '@/components/ui/ExpandableCardModal'
 import { RoomAmenitiesStrip } from './RoomAmenitiesStrip'
 import { RoomRateCard } from './RoomRateCard'
 import { RoomGallery } from './RoomGallery'
+import type { SupportedCurrency } from '@/lib/currency/constants'
+import { formatCurrency } from '@/lib/currency/display'
 
 interface RoomCardProps {
   roomName: string
@@ -26,6 +28,7 @@ interface RoomCardProps {
   onOpen: () => void
   onClose: () => void
   ariaLabelOpen: string
+  currencyCode: SupportedCurrency
 }
 
 export const RoomCard: React.FC<RoomCardProps> = React.memo(
@@ -41,11 +44,12 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
     onOpen,
     onClose,
     ariaLabelOpen,
+    currencyCode,
   }) => {
     const t = useTranslations('hotel.rooms.card')
+    const locale = useLocale()
 
     const primaryImage = images?.[0]
-
     const cheapestRate = React.useMemo(() => {
       if (rates.length === 0) return null
       let best = rates[0]
@@ -60,6 +64,14 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
       }
       return best
     }, [rates])
+
+    const formattedCheapestRate = React.useMemo(() => {
+      if (!cheapestRate) return null
+      return formatCurrency(cheapestRate.net, currencyCode, locale, {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
+      })
+    }, [cheapestRate, currencyCode, locale])
 
     const handleOpenChange = React.useCallback(
       (nextOpen: boolean) => {
@@ -88,8 +100,8 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
         transition={{ duration: 0.5, delay: index * 0.08, ease: [0.22, 0.61, 0.36, 1] }}
       >
         <motion.div layoutId={cardLayoutId}>
-          <Card className="border-border overflow-hidden rounded-4xl p-0 shadow-none md:h-75">
-            <div className="grid h-full grid-cols-1 gap-0 md:grid-cols-[20rem_1fr]">
+          <Card className="overflow-hidden rounded-none border-none p-0 shadow-none md:h-75">
+            <div className="grid h-full grid-cols-1 gap-0 md:grid-cols-[24rem_1fr]">
               <motion.div
                 layoutId={imageLayoutId}
                 className="bg-muted relative aspect-16/10 w-full md:aspect-auto md:h-full"
@@ -108,7 +120,14 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
                     unoptimized
                   />
                 ) : (
-                  <div className="bg-muted h-full w-full" />
+                  <div className="from-background via-muted to-muted/30 flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br p-6 text-center">
+                    <Bed className="text-muted-foreground/70 h-10 w-10" aria-hidden="true" />
+                    <span className="text-muted-foreground max-w-[85%] text-xs font-medium">
+                      {t('noImageLabel', {
+                        defaultValue: 'No image available for this room',
+                      })}
+                    </span>
+                  </div>
                 )}
               </motion.div>
 
@@ -142,14 +161,13 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
                   </div>
                 ) : null}
 
-                <div className="mt-auto flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                  <div>
+                <div className="mt-auto flex flex-col items-end gap-3 sm:items-end">
+                  <div className="text-right">
                     <div className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
                       {t('fromLabel', { defaultValue: 'From' })}
                     </div>
-                    <div className="text-primary flex items-baseline gap-1 text-2xl font-bold">
-                      <span aria-hidden="true">€</span>
-                      <span>{cheapestRate ? cheapestRate.net : '-'}</span>
+                    <div className="text-foreground flex items-baseline gap-1 text-xl font-bold tracking-tight tabular-nums md:text-2xl">
+                      <span>{formattedCheapestRate ?? '-'}</span>
                     </div>
                   </div>
 
@@ -200,10 +218,10 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
 
             {showRoomAmenities && showRoomAmenities.length > 0 ? (
               <div className="mt-5">
-                <div className="text-muted-foreground mb-2 text-sm font-semibold">
-                  {t('amenitiesTitle', { defaultValue: 'Room amenities' })}
-                </div>
-                <RoomAmenitiesStrip amenities={showRoomAmenities} />
+                <RoomAmenitiesStrip
+                  amenities={showRoomAmenities}
+                  title={t('amenitiesTitle', { defaultValue: 'Room amenities' })}
+                />
               </div>
             ) : null}
 
@@ -221,6 +239,7 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
                     freeCancellation={rate.freeCancellation}
                     cancellationPolicy={rate.cancellationPolicy}
                     price={rate.net}
+                    currencyCode={currencyCode}
                     taxesNotIncluded={rate.taxesNotIncluded}
                     onReserve={() => handleReserve(rate)}
                     disabled={!onBook}
@@ -244,7 +263,8 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
       prevProps.isActive !== nextProps.isActive ||
       prevProps.onOpen !== nextProps.onOpen ||
       prevProps.onClose !== nextProps.onClose ||
-      prevProps.ariaLabelOpen !== nextProps.ariaLabelOpen
+      prevProps.ariaLabelOpen !== nextProps.ariaLabelOpen ||
+      prevProps.currencyCode !== nextProps.currencyCode
     ) {
       return false
     }

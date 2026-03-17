@@ -3,10 +3,10 @@
 import { useState } from 'react'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2, Mail } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
+import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { type SubmitHandler, useForm } from 'react-hook-form'
-import { GoogleLogin } from '@react-oauth/google'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -14,24 +14,27 @@ import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 
 import { type OTPEmailPayload, otpEmailSchema } from '../types'
-import { useTheme } from 'next-themes'
+import { AuthStepFrame } from './AuthStepFrame'
+
+type GoogleAuthErrorType = 'unknown'
 
 interface EmailStepProps {
   onSubmit: (email: string) => Promise<void>
-  onGoogleSuccess: (credentialResponse: { credential?: string }) => Promise<void>
-  onGoogleError: () => void
+  onGoogleLogin: () => void
+  onGoogleError: (errorType?: GoogleAuthErrorType) => void
   enableGoogleAuth?: boolean
 }
 
 export function EmailStep({
   onSubmit,
-  onGoogleSuccess,
+  onGoogleLogin,
   onGoogleError,
   enableGoogleAuth = true,
 }: EmailStepProps) {
   const t = useTranslations('auth.otp')
+  const tAuth = useTranslations('auth')
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const { resolvedTheme } = useTheme()
+  const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false)
 
   const {
     register,
@@ -50,70 +53,96 @@ export function EmailStep({
     }
   }
 
+  const handleGoogleLogin = () => {
+    if (isSubmitting || isGoogleSubmitting) {
+      return
+    }
+
+    setIsGoogleSubmitting(true)
+
+    try {
+      onGoogleLogin()
+    } catch {
+      setIsGoogleSubmitting(false)
+      onGoogleError('unknown')
+    }
+  }
+
   return (
-    <form className="space-y-6" onSubmit={handleSubmit(handleFormSubmit)}>
-      {/* Icon */}
-      <div className="flex justify-center">
-        <div className="bg-primary/10 text-primary flex h-12 w-12 items-center justify-center rounded-full">
-          <Mail className="h-5 w-5" />
+    <AuthStepFrame
+      step={1}
+      title={tAuth('signIn')}
+      description={t('welcomeDescription')}
+      stepLabel={t('stepLabel', { step: 1, total: 3 })}
+      progressLabel={t('progressLabel')}
+    >
+      <form className="space-y-6" onSubmit={handleSubmit(handleFormSubmit)}>
+        <div className="space-y-2.5">
+          <Label htmlFor="email" className="text-muted-foreground text-sm font-medium">
+            {t('fields.email')}
+          </Label>
+          <Input
+            id="email"
+            type="email"
+            placeholder={t('placeholders.email')}
+            autoComplete="email"
+            autoFocus
+            disabled={isSubmitting}
+            {...register('email')}
+            className="border-border bg-background placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/35 h-14 rounded-xl text-base shadow-none"
+          />
+          {errors.email && (
+            <p className="text-destructive text-sm leading-none">{errors.email.message}</p>
+          )}
         </div>
-      </div>
 
-      {/* Title & Description */}
-      <div className="space-y-2 text-center">
-        <h2 className="text-foreground text-2xl font-semibold">{t('welcomeTitle')}</h2>
-        <p className="text-muted-foreground text-sm leading-relaxed">{t('welcomeDescription')}</p>
-      </div>
+        <div className="flex justify-end pt-1">
+          <Button
+            type="submit"
+            size="lg"
+            disabled={isSubmitting}
+            className="h-11 w-full rounded-lg px-8 text-base font-medium"
+          >
+            {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {isSubmitting ? t('sending') : t('continue')}
+          </Button>
+        </div>
 
-      {/* Email Input */}
-      <div className="space-y-2">
-        <Label htmlFor="email">{t('fields.email')}</Label>
-        <Input
-          id="email"
-          type="email"
-          placeholder={t('placeholders.email')}
-          autoComplete="email"
-          autoFocus
-          disabled={isSubmitting}
-          {...register('email')}
-          className={errors.email ? 'border-destructive focus-visible:ring-destructive' : ''}
-        />
-        {errors.email && <p className="text-destructive text-sm">{errors.email.message}</p>}
-      </div>
+        {enableGoogleAuth && (
+          <>
+            <div className="flex items-center gap-3 pt-1">
+              <Separator className="flex-1" />
+              <span className="text-muted-foreground text-xs font-medium tracking-[0.08em] uppercase">
+                {t('orDivider')}
+              </span>
+              <Separator className="flex-1" />
+            </div>
 
-      {/* Submit Button */}
-      <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
-        {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-        {isSubmitting ? t('sending') : t('continue')}
-      </Button>
-
-      {/* Terms Notice */}
-      <p className="text-muted-foreground text-center text-xs">{t('termsNotice')}</p>
-
-      {enableGoogleAuth && (
-        <>
-          {/* Divider */}
-          <div className="flex items-center gap-3">
-            <Separator className="flex-1" />
-            <span className="text-muted-foreground text-xs font-medium tracking-[0.08em] uppercase">
-              {t('orDivider')}
-            </span>
-            <Separator className="flex-1" />
-          </div>
-
-          {/* Google OAuth */}
-          <div className="flex justify-center">
-            <GoogleLogin
-              onSuccess={onGoogleSuccess}
-              onError={onGoogleError}
-              shape="rectangular"
-              size="large"
-              width="100%"
-              theme={resolvedTheme === 'dark' ? 'filled_black' : 'outline'}
-            />
-          </div>
-        </>
-      )}
-    </form>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={handleGoogleLogin}
+                disabled={isGoogleSubmitting || isSubmitting}
+                className="border-border/90 bg-background hover:bg-muted/35 focus-visible:ring-ring/60 relative flex h-[52px] w-full items-center justify-center gap-2.5 rounded-full border px-6 transition-colors outline-none focus-visible:ring-2"
+              >
+                <Image
+                  src="/google_buttn.svg"
+                  alt="Google"
+                  width={18}
+                  height={18}
+                  className="h-[18px] w-[18px] shrink-0"
+                />
+                <span className="text-foreground text-[15px] font-medium">
+                  {t('continueWithGoogle')}
+                </span>
+                {isGoogleSubmitting && (
+                  <Loader2 className="text-muted-foreground h-4 w-4 animate-spin" />
+                )}
+              </button>
+            </div>
+          </>
+        )}
+      </form>
+    </AuthStepFrame>
   )
 }

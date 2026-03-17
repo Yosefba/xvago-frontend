@@ -8,6 +8,7 @@ import { Link } from '@/i18n/routing'
 import { SIDEBAR_CONFIG } from '@/lib/animations/sidebar'
 import { NAVIGATION_ITEMS } from '@/lib/constants/navigation'
 import { getDirection } from '@/i18n/shared'
+import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -27,10 +28,22 @@ export function NavMain({ isCollapsed, user, onNewChat, onToggleSidebar }: NavMa
   const t = useTranslations()
   const locale = useLocale()
   const isRTL = getDirection(locale) === 'rtl'
+  const prefersReducedMotion = useReducedMotion()
+  const labelDurationMs = prefersReducedMotion ? 10 : 300
+  const labelOffsetPx = isRTL ? 6 : -6
 
-  const textVariants = {
-    expanded: { opacity: 1, filter: 'blur(0px)' },
-    collapsed: { opacity: 0, filter: 'blur(4px)' },
+  const getLabelStyle = (expandDelayMs: number, expandedMaxWidth = '12rem') => {
+    const transitionDelayMs = isCollapsed || prefersReducedMotion ? 0 : expandDelayMs
+    return {
+      maxWidth: isCollapsed ? '0px' : expandedMaxWidth,
+      opacity: isCollapsed ? 0 : 1,
+      filter: isCollapsed ? 'blur(4px)' : 'blur(0px)',
+      transform: `translateX(${isCollapsed ? labelOffsetPx : 0}px)`,
+      transitionProperty: 'max-width, opacity, transform, filter',
+      transitionDuration: `${labelDurationMs}ms`,
+      transitionTimingFunction: 'cubic-bezier(0.32, 0.72, 0, 1)',
+      transitionDelay: `${transitionDelayMs}ms`,
+    } as const
   }
 
   // Filter items based on auth requirements
@@ -54,6 +67,7 @@ export function NavMain({ isCollapsed, user, onNewChat, onToggleSidebar }: NavMa
                 <SidebarMenuButton
                   type="button"
                   onClick={onToggleSidebar}
+                  aria-label={t('sidebar.openMenu')}
                   tooltip={t('sidebar.openMenu')}
                 >
                   {isRTL ? <PanelRight /> : <PanelLeft />}
@@ -71,44 +85,26 @@ export function NavMain({ isCollapsed, user, onNewChat, onToggleSidebar }: NavMa
               className="gap-3"
             >
               <TbMessageCirclePlus />
-              <AnimatePresence initial={false} mode="popLayout">
-                {!isCollapsed && (
-                  <m.span
-                    key="new-chat-label"
-                    variants={textVariants}
-                    initial="collapsed"
-                    animate="expanded"
-                    exit="collapsed"
-                    transition={SIDEBAR_CONFIG.CONTENT}
-                    className="inline-flex"
-                  >
-                    {t('chatList.newChat')}
-                  </m.span>
-                )}
-              </AnimatePresence>
+              <div
+                className="min-w-0 overflow-hidden whitespace-nowrap"
+                style={getLabelStyle(40, '10rem')}
+              >
+                <span className="block truncate">{t('chatList.newChat')}</span>
+              </div>
             </SidebarMenuButton>
           </SidebarMenuItem>
 
-          {items.map(item => (
+          {items.map((item, index) => (
             <SidebarMenuItem key={item.href}>
               <SidebarMenuButton asChild tooltip={t(item.title)} className="gap-3">
                 <Link href={item.href}>
                   <item.icon />
-                  <AnimatePresence initial={false} mode="popLayout">
-                    {!isCollapsed && (
-                      <m.span
-                        key={`${item.href}-label`}
-                        variants={textVariants}
-                        initial="collapsed"
-                        animate="expanded"
-                        exit="collapsed"
-                        transition={SIDEBAR_CONFIG.CONTENT}
-                        className="inline-flex"
-                      >
-                        {t(item.title)}
-                      </m.span>
-                    )}
-                  </AnimatePresence>
+                  <div
+                    className="min-w-0 overflow-hidden whitespace-nowrap"
+                    style={getLabelStyle(Math.min(40 + index * 25, 140))}
+                  >
+                    <span className="block truncate">{t(item.title)}</span>
+                  </div>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

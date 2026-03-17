@@ -2,14 +2,15 @@
 
 import { useEffect, useState } from 'react'
 
-import { AlertCircle, ArrowLeft, Loader2, Lock } from 'lucide-react'
+import { AlertCircle, Loader2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from '@/components/ui/input-otp'
+import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp'
 
 import { useCountdown } from '../hooks/useCountdown'
+import { AuthStepFrame } from './AuthStepFrame'
 
 interface CodeStepProps {
   email: string
@@ -70,108 +71,98 @@ export function CodeStep({ email, onSubmit, onResend, onBack, attemptsLeft = 3 }
   const isDisabled = isSubmitting || attemptsLeft === 0
 
   return (
-    <div className="space-y-6">
-      {/* Back Button */}
-      <div className="flex">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          onClick={onBack}
-          disabled={isSubmitting}
-          className="h-9 w-9"
-          aria-label={t('backToEmail')}
-        >
-          <ArrowLeft className="h-4 w-4" />
-        </Button>
-      </div>
-
-      {/* Icon */}
-      <div className="flex justify-center">
-        <div className="bg-primary/10 text-primary flex h-12 w-12 items-center justify-center rounded-full">
-          <Lock className="h-5 w-5" />
-        </div>
-      </div>
-
-      {/* Title & Description */}
-      <div className="space-y-2 text-center">
-        <h2 className="text-foreground text-2xl font-semibold">{t('checkEmailTitle')}</h2>
-        <p className="text-muted-foreground text-sm leading-relaxed">
-          {t.rich('sentCodeTo', {
-            email: () => <span className="text-foreground font-semibold">{email}</span>,
-          })}
-        </p>
-      </div>
-
-      {/* OTP Input */}
-      <div className="flex justify-center">
-        <InputOTP maxLength={6} value={value} onChange={setValue} disabled={isDisabled} autoFocus>
-          <InputOTPGroup>
-            <InputOTPSlot index={0} />
-            <InputOTPSlot index={1} />
-            <InputOTPSlot index={2} />
-          </InputOTPGroup>
-          <InputOTPSeparator />
-          <InputOTPGroup>
-            <InputOTPSlot index={3} />
-            <InputOTPSlot index={4} />
-            <InputOTPSlot index={5} />
-          </InputOTPGroup>
-        </InputOTP>
-      </div>
-
-      {/* Verify Button */}
-      <Button
-        type="button"
-        size="lg"
-        className="w-full"
-        onClick={() => handleSubmit(value)}
-        disabled={isDisabled || value.length !== 6 || value === lastSubmittedCode}
-      >
-        {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-        {isSubmitting ? t('verifying') : t('verifyCode')}
-      </Button>
-
-      {/* Attempts Warning */}
-      {attemptsLeft < 3 && (
-        <Alert
-          variant={attemptsLeft === 0 ? 'destructive' : 'default'}
-          className={
-            attemptsLeft === 0
-              ? 'border-destructive/40 bg-destructive/10 text-destructive'
-              : 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/60 dark:text-amber-100'
-          }
-        >
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>
-            {attemptsLeft > 0
-              ? t('attemptsRemaining', { count: attemptsLeft })
-              : t('attemptsMaxed')}
-          </AlertDescription>
-        </Alert>
-      )}
-
-      {/* Resend Section */}
-      <div className="flex flex-col items-center gap-1.5">
-        {canResend ? (
-          <Button
-            type="button"
-            variant="link"
-            onClick={handleResend}
-            disabled={isResending}
-            className="text-primary px-0"
+    <AuthStepFrame
+      step={2}
+      title={t('checkEmailTitle')}
+      description={t.rich('sentCodeTo', {
+        email: () => <span className="text-foreground break-all font-semibold">{email}</span>,
+      })}
+      stepLabel={t('stepLabel', { step: 2, total: 3 })}
+      progressLabel={t('progressLabel')}
+    >
+      <div className="space-y-5">
+        <div>
+          <InputOTP
+            maxLength={6}
+            value={value}
+            onChange={setValue}
+            disabled={isDisabled}
+            autoFocus
+            containerClassName="w-full justify-center gap-1.5 sm:gap-2"
           >
-            {isResending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {isResending ? t('sending') : t('resendCode')}
-          </Button>
-        ) : (
-          <p className="text-muted-foreground text-sm" aria-live="polite">
-            {t('resendIn', { seconds: countdown })}
-          </p>
+            {Array.from({ length: 6 }, (_, slotIndex) => (
+              <InputOTPGroup key={slotIndex}>
+                <InputOTPSlot
+                  index={slotIndex}
+                  className="h-11 w-11 rounded-xl border border-border bg-background text-[22px] first:rounded-xl first:border last:rounded-xl sm:h-[52px] sm:w-[52px] sm:text-[24px]"
+                />
+              </InputOTPGroup>
+            ))}
+          </InputOTP>
+        </div>
+
+        {attemptsLeft < 3 && (
+          <Alert
+            variant={attemptsLeft === 0 ? 'destructive' : 'default'}
+            className={
+              attemptsLeft === 0
+                ? 'border-destructive/40 bg-destructive/10 text-destructive'
+                : 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/60 dark:text-amber-100'
+            }
+          >
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>
+              {attemptsLeft > 0
+                ? t('attemptsRemaining', { count: attemptsLeft })
+                : t('attemptsMaxed')}
+            </AlertDescription>
+          </Alert>
         )}
 
-        <p className="text-muted-foreground text-xs">{t('spamReminder')}</p>
+        <div className="flex flex-col items-center gap-1">
+          {canResend ? (
+            <Button
+              type="button"
+              variant="link"
+              onClick={handleResend}
+              disabled={isResending}
+              className="text-primary h-auto px-0 text-base"
+            >
+              {isResending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {isResending ? t('sending') : t('resendCode')}
+            </Button>
+          ) : (
+            <p className="text-muted-foreground text-sm" aria-live="polite">
+              {t('resendIn', { seconds: countdown })}
+            </p>
+          )}
+
+          <p className="text-muted-foreground text-xs">{t('spamReminder')}</p>
+        </div>
+
+        <div className="flex flex-col-reverse gap-3 pt-1">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={onBack}
+            disabled={isSubmitting}
+            className="text-primary hover:bg-primary/10 h-11 rounded-lg px-3 text-base font-medium"
+            aria-label={t('backToEmail')}
+          >
+            {t('backToEmail')}
+          </Button>
+          <Button
+            type="button"
+            size="lg"
+            className="h-11 w-full rounded-lg px-8 text-base font-medium"
+            onClick={() => handleSubmit(value)}
+            disabled={isDisabled || value.length !== 6 || value === lastSubmittedCode}
+          >
+            {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {isSubmitting ? t('verifying') : t('verifyCode')}
+          </Button>
+        </div>
       </div>
-    </div>
+    </AuthStepFrame>
   )
 }

@@ -13,6 +13,8 @@ export interface ValidDateRange {
   checkOut: Date
 }
 
+const LOCAL_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/
+
 /**
  * Get today's date at midnight
  */
@@ -39,7 +41,30 @@ export const getDefaultCheckOut = (fromDate?: Date): Date => {
  */
 export const parseDate = (value: string | null | undefined): Date | null => {
   if (!value) return null
-  const parsed = new Date(value)
+  const trimmed = value.trim()
+  if (!trimmed) return null
+
+  const localDateMatch = LOCAL_DATE_PATTERN.exec(trimmed)
+  if (localDateMatch) {
+    const [, yearText, monthText, dayText] = localDateMatch
+    const year = Number.parseInt(yearText, 10)
+    const month = Number.parseInt(monthText, 10)
+    const day = Number.parseInt(dayText, 10)
+    const parsedLocalDate = new Date(year, month - 1, day)
+    parsedLocalDate.setHours(0, 0, 0, 0)
+
+    if (
+      parsedLocalDate.getFullYear() !== year ||
+      parsedLocalDate.getMonth() !== month - 1 ||
+      parsedLocalDate.getDate() !== day
+    ) {
+      return null
+    }
+
+    return parsedLocalDate
+  }
+
+  const parsed = new Date(trimmed)
   return Number.isNaN(parsed.getTime()) ? null : parsed
 }
 
@@ -86,4 +111,13 @@ export const parseDateRangeFromParams = (
   rawCheckOut: string | null | undefined
 ): ValidDateRange => {
   return ensureValidDateRange(parseDate(rawCheckIn), parseDate(rawCheckOut))
+}
+
+export const getCalendarAnchorMonth = (
+  checkIn: Date | null,
+  checkOut: Date | null,
+  fallbackDate: Date = new Date()
+): Date => {
+  const sourceDate = checkIn ?? checkOut ?? fallbackDate
+  return new Date(sourceDate.getFullYear(), sourceDate.getMonth(), 1)
 }

@@ -2,13 +2,17 @@ const PROXY_CACHE_CONTROL = 'public, max-age=0, s-maxage=3600, stale-while-reval
 const DEFAULT_MANIFEST_PATH = '/active-version.json'
 const MANIFEST_REVALIDATE_SECONDS = 60
 const SITEMAP_PROXY_REVALIDATE_SECONDS = 3600
+const CANONICAL_SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://xvago.com'
 
 type ActiveVersionManifest = {
   versionPrefix: string
   indexPath: string
   staticPath: string
   hotelsPathPattern: string
+  regionsPathPattern: string
   shardCount?: number
+  hotelShardCount?: number
+  regionShardCount?: number
 }
 
 export async function createIndexSitemapProxyResponse(): Promise<Response> {
@@ -25,10 +29,21 @@ export async function createStaticSitemapProxyResponse(): Promise<Response> {
 
 export async function createHotelSitemapProxyResponse(chunkId: number): Promise<Response> {
   const manifest = await getActiveVersionManifest()
-  if (typeof manifest.shardCount === 'number' && chunkId >= manifest.shardCount) {
+  const upperBound = manifest.hotelShardCount ?? manifest.shardCount
+  if (typeof upperBound === 'number' && chunkId >= upperBound) {
     return new Response('Not Found', { status: 404, headers: { 'Cache-Control': 'no-store' } })
   }
   const pattern = manifest.hotelsPathPattern || '/sitemaps/hotels/{chunkId}.xml'
+  const path = pattern.replace('{chunkId}', String(chunkId))
+  return proxyVersionedSitemap(path, manifest)
+}
+
+export async function createRegionSitemapProxyResponse(chunkId: number): Promise<Response> {
+  const manifest = await getActiveVersionManifest()
+  if (typeof manifest.regionShardCount === 'number' && chunkId >= manifest.regionShardCount) {
+    return new Response('Not Found', { status: 404, headers: { 'Cache-Control': 'no-store' } })
+  }
+  const pattern = manifest.regionsPathPattern || '/sitemaps/regions/{chunkId}.xml'
   const path = pattern.replace('{chunkId}', String(chunkId))
   return proxyVersionedSitemap(path, manifest)
 }
@@ -72,7 +87,12 @@ async function getActiveVersionManifest(): Promise<ActiveVersionManifest> {
     indexPath: manifest.indexPath || '/sitemap.xml',
     staticPath: manifest.staticPath || '/sitemaps/static.xml',
     hotelsPathPattern: manifest.hotelsPathPattern || '/sitemaps/hotels/{chunkId}.xml',
+    regionsPathPattern: manifest.regionsPathPattern || '/sitemaps/regions/{chunkId}.xml',
     shardCount: typeof manifest.shardCount === 'number' ? manifest.shardCount : undefined,
+    hotelShardCount:
+      typeof manifest.hotelShardCount === 'number' ? manifest.hotelShardCount : undefined,
+    regionShardCount:
+      typeof manifest.regionShardCount === 'number' ? manifest.regionShardCount : undefined,
   }
 }
 
@@ -80,6 +100,7 @@ async function proxyVersionedSitemap(
   path: string,
   manifest: ActiveVersionManifest
 ): Promise<Response> {
+  const isIndexSitemap = isIndexSitemapPath(path, manifest)
   const storagePath = joinPaths(manifest.versionPrefix, path)
   const upstreamUrl = buildSitemapStorageUrl(storagePath)
 
@@ -108,6 +129,18 @@ async function proxyVersionedSitemap(
 
   copyIfPresent(upstream.headers, headers, 'etag')
   copyIfPresent(upstream.headers, headers, 'last-modified')
+
+  // Rewriting only the sitemap index avoids expensive full-text processing on large child files.
+  if (isIndexSitemap) {
+    const canonicalOrigin = toOrigin(CANONICAL_SITE_URL)
+    const upstreamBody = await upstream.text()
+    const normalizedBody = rewriteIndexSitemapUrls(upstreamBody, canonicalOrigin)
+
+    return new Response(normalizedBody, {
+      status: 200,
+      headers,
+    })
+  }
 
   return new Response(upstream.body, {
     status: 200,
@@ -141,4 +174,59 @@ function copyIfPresent(source: Headers, target: Headers, headerName: string): vo
   if (value) {
     target.set(headerName, value)
   }
+}
+
+function isIndexSitemapPath(path: string, manifest: ActiveVersionManifest): boolean {
+  const normalizedPath = normalizeLeadingSlash(path)
+  const normalizedIndexPath = normalizeLeadingSlash(manifest.indexPath || '/sitemap.xml')
+  return normalizedPath === normalizedIndexPath
+}
+
+function rewriteIndexSitemapUrls(xml: string, canonicalOrigin: string): string {
+  if (!xml) {
+    return xml
+  }
+
+  return xml.replace(
+    /(<loc>\s*)([^<]+?)(\s*<\/loc>)/g,
+    (_, prefix: string, url: string, suffix: string) => {
+      return `${prefix}${rewriteAbsoluteUrl(url, canonicalOrigin)}${suffix}`
+    }
+  )
+}
+
+function rewriteAbsoluteUrl(rawUrl: string, canonicalOrigin: string): string {
+  const trimmed = rawUrl.trim()
+  if (!trimmed) {
+    return rawUrl
+  }
+
+  try {
+    const parsed = new URL(trimmed)
+    const normalizedPath = normalizeSitemapPath(parsed.pathname)
+    return new URL(`${normalizedPath}${parsed.search}${parsed.hash}`, canonicalOrigin).toString()
+  } catch {
+    return rawUrl
+  }
+}
+
+function normalizeSitemapPath(pathname: string): string {
+  const versionedPathMatch = pathname.match(/^\/versions\/[^/]+(\/.*)?$/)
+  if (versionedPathMatch) {
+    return versionedPathMatch[1] || '/'
+  }
+
+  return pathname
+}
+
+function toOrigin(value: string): string {
+  try {
+    return new URL(value).origin
+  } catch {
+    return 'https://xvago.com'
+  }
+}
+
+function normalizeLeadingSlash(path: string): string {
+  return path.startsWith('/') ? path : `/${path}`
 }

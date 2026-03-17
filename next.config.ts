@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
       { source: '/sitemap.xml', destination: '/sitemap' },
       { source: '/sitemaps/static.xml', destination: '/sitemaps/static' },
       { source: '/sitemaps/hotels/:chunkId.xml', destination: '/sitemaps/hotels/:chunkId' },
+      { source: '/sitemaps/regions/:chunkId.xml', destination: '/sitemaps/regions/:chunkId' },
     ]
   },
 
@@ -77,6 +78,10 @@ const nextConfig: NextConfig = {
       {
         protocol: 'https',
         hostname: 'cdn.pixabay.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'assets.xvago.com',
       },
     ],
   },

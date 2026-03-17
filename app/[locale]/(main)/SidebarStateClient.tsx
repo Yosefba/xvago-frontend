@@ -1,10 +1,12 @@
 'use client'
 
 import React from 'react'
-import dynamic from 'next/dynamic'
 import { useSearchParams, useSelectedLayoutSegments } from 'next/navigation'
+import dynamic from 'next/dynamic'
 import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar'
 import { TopBar } from '@/components/Sidebar/TopBar'
+import { AppSidebar } from '@/components/Sidebar/AppSidebar'
+import { MobileSidebarDrawer } from '@/components/Sidebar/MobileSidebarDrawer'
 import MainLayoutProviders from './MainLayoutProviders'
 import CoreProviders from '../../CoreProviders'
 import AuthProviders from '../../AuthProviders'
@@ -13,17 +15,32 @@ import AuthModalGate from './AuthModalGate'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { ChatListProvider } from '@/contexts/ChatListContext'
 import { ChatThreadProvider } from '@/contexts/ChatThreadContext'
-
-// Lazy load sidebar components
-const AppSidebar = dynamic(() =>
-  import('@/components/Sidebar/AppSidebar').then(mod => mod.AppSidebar)
-)
-const MobileSidebarDrawer = dynamic(() =>
-  import('@/components/Sidebar/MobileSidebarDrawer').then(mod => mod.MobileSidebarDrawer)
-)
+import { ChatRunProvider } from '@/contexts/ChatRunContext'
+import { loadUserSettingsDialog } from '@/components/Profile/userSettingsDialogLoader'
+import { useUserSettingsDialogStore } from '@/stores/userSettingsDialogStore'
+import type { CurrencySnapshot } from '@/lib/currency/model'
+import type { AuthBootstrap } from '@/lib/auth/bootstrap'
 
 interface SidebarStateClientProps {
   children: React.ReactNode
+  currencySnapshot: CurrencySnapshot
+  authBootstrap?: AuthBootstrap
+}
+
+const UserSettingsDialog = dynamic(
+  () => loadUserSettingsDialog().then(mod => mod.UserSettingsDialog),
+  { ssr: false }
+)
+
+function UserSettingsDialogHost() {
+  const open = useUserSettingsDialogStore(state => state.open)
+  const closeDialog = useUserSettingsDialogStore(state => state.closeDialog)
+
+  if (!open) {
+    return null
+  }
+
+  return <UserSettingsDialog open={open} onClose={closeDialog} />
 }
 
 function RouteScopedChatProviders({ children }: { children: React.ReactNode }) {
@@ -32,19 +49,31 @@ function RouteScopedChatProviders({ children }: { children: React.ReactNode }) {
 
   return (
     <ChatListProvider defer={!isChatThreadScope}>
-      {isChatThreadScope ? <ChatThreadProvider>{children}</ChatThreadProvider> : children}
+      {isChatThreadScope ? (
+        <ChatThreadProvider>
+          <ChatRunProvider>{children}</ChatRunProvider>
+        </ChatThreadProvider>
+      ) : (
+        children
+      )}
     </ChatListProvider>
   )
 }
 
-function MainLayoutScope({ children }: { children: React.ReactNode }) {
+function MainLayoutScope({
+  children,
+  authBootstrap,
+}: {
+  children: React.ReactNode
+  authBootstrap?: AuthBootstrap
+}) {
   const segments = useSelectedLayoutSegments()
   const searchParams = useSearchParams()
   const isHome = segments.length === 0
   const hasAuthIntent = searchParams.get('auth') === '1'
 
   return (
-    <AuthProviders deferAuth={isHome && !hasAuthIntent}>
+    <AuthProviders authBootstrap={authBootstrap} deferAuth={isHome && !hasAuthIntent}>
       <AuthIntentListener />
       <MainLayoutProviders>
         <RouteScopedChatProviders>{children}</RouteScopedChatProviders>
@@ -59,10 +88,14 @@ function MainLayoutScope({ children }: { children: React.ReactNode }) {
  * Uses SidebarProvider with built-in grid animations
  * Renders desktop sidebar and mobile drawer separately
  */
-export default function SidebarStateClient({ children }: SidebarStateClientProps) {
+export default function SidebarStateClient({
+  children,
+  currencySnapshot,
+  authBootstrap,
+}: SidebarStateClientProps) {
   return (
-    <CoreProviders>
-      <MainLayoutScope>
+    <CoreProviders currencySnapshot={currencySnapshot}>
+      <MainLayoutScope authBootstrap={authBootstrap}>
         <SidebarProvider>
           {/* Desktop Sidebar - hidden on mobile via shadcn internals */}
           <AppSidebar />
@@ -83,6 +116,8 @@ export default function SidebarStateClient({ children }: SidebarStateClientProps
               <ErrorBoundary>{children}</ErrorBoundary>
             </div>
           </SidebarInset>
+
+          <UserSettingsDialogHost />
         </SidebarProvider>
       </MainLayoutScope>
     </CoreProviders>

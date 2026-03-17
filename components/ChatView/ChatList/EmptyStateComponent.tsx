@@ -11,7 +11,7 @@ export default function EmptyStateComponent() {
       <h3 className="text-foreground/80 mb-1.5 text-sm font-medium">
         {t('chatList.emptyStateTitle')}
       </h3>
-      <p className="text-muted-foreground/60 text-xs">{t('chatList.emptyStateDescription')}</p>
+      <p className="text-muted-foreground text-xs">{t('chatList.emptyStateDescription')}</p>
     </div>
   )
 }

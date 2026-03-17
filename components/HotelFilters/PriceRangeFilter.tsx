@@ -1,11 +1,15 @@
 'use client'
 
 import { memo, useState, useEffect, useMemo, useRef, useCallback } from 'react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { Slider } from '@/components/ui/slider'
 import { Input } from '@/components/ui/input'
 import { HotelFilters } from '@/types/searchResultDto'
 import { debounce } from '@/lib/utils'
+import { getDirection } from '@/i18n/shared'
+import { useSelectedCurrency } from '@/lib/hooks/use-selected-currency'
+import { formatCurrencyParts } from '@/lib/currency/display'
+import { Badge } from '@/components/ui/badge'
 
 interface PriceRangeFilterProps {
   filters: HotelFilters
@@ -21,6 +25,13 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({
   onFilterChange,
 }: PriceRangeFilterProps) {
   const t = useTranslations('filters')
+  const locale = useLocale()
+  const dir = getDirection(locale)
+  const selectedCurrency = useSelectedCurrency()
+  const currencyToken = useMemo(
+    () => formatCurrencyParts(0, selectedCurrency, locale)?.currencyToken ?? selectedCurrency,
+    [selectedCurrency, locale]
+  )
   // Local state for smooth slider movement
   const [localRange, setLocalRange] = useState<number[]>([
     Number(filters.minPrice) || minPrice,
@@ -115,10 +126,11 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({
   }
 
   return (
-    <div>
+    <div dir={dir}>
       <h3 className="text-foreground text-md mb-2 font-semibold">{t('priceRange.title')}</h3>
       <div className="mb-4 px-1">
         <Slider
+          dir={dir}
           value={localRange}
           onValueChange={handleSliderChange}
           onValueCommit={handleSliderCommit}
@@ -130,9 +142,9 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({
       </div>
       <div className="flex items-center gap-1">
         <div className="relative flex-1">
-          <span className="text-foreground/70 absolute top-1/2 left-3 -translate-y-1/2 text-sm">
-            €
-          </span>
+          <Badge variant="secondary" className="absolute top-1/2 start-2 -translate-y-1/2 pointer-events-none py-0">
+            {currencyToken}
+          </Badge>
           <Input
             type="number"
             inputMode="numeric"
@@ -140,14 +152,14 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({
             onChange={handleMinInputChange}
             min={minPrice}
             max={localRange[1]}
-            className="text-foreground/70 [appearance:textfield] rounded-full pl-7 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+            className="text-foreground/70 [appearance:textfield] rounded-full ps-12 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           />
         </div>
         <span className="text-foreground/70 text-sm">{t('priceRange.to')}</span>
         <div className="relative flex-1">
-          <span className="text-foreground/70 absolute top-1/2 left-3 -translate-y-1/2 text-sm">
-            €
-          </span>
+          <Badge variant="secondary" className="absolute top-1/2 start-2 -translate-y-1/2 pointer-events-none py-0">
+            {currencyToken}
+          </Badge>
           <Input
             type="number"
             inputMode="numeric"
@@ -155,7 +167,7 @@ export const PriceRangeFilter = memo(function PriceRangeFilter({
             onChange={handleMaxInputChange}
             min={localRange[0]}
             max={maxPrice}
-            className="text-foreground/70 [appearance:textfield] rounded-full pl-7 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+            className="text-foreground/70 [appearance:textfield] rounded-full ps-12 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           />
         </div>
       </div>

@@ -13,22 +13,21 @@
       "completeProfileDescription": "הזן את שמך להשלמת ההרשמה",
       "completeProfileTitle": "צור את החשבון שלך",
       "continue": "המשך עם אימייל",
+      "continueWithGoogle": "המשך עם Google",
       "createAccount": "צור חשבון",
       "creatingAccount": "יוצר חשבון...",
-      "creatingAccountFor": "נרשם כ-<email>{email}</email>",
       "fields": {
         "email": "אימייל",
         "firstName": "שם פרטי",
         "lastName": "שם משפחה"
       },
       "googleFailed": "ההתחברות עם גוגל נכשלה",
-      "googleMissingToken": "גוגל לא החזיר טוקן מזהה",
+      "googleMissingToken": "גוגל לא החזיר קוד הרשאה",
       "newCodeSent": "קוד חדש נשלח!",
       "orDivider": "או",
       "placeholders": {
         "email": "name@example.com"
       },
-      "processing": "מעבד",
       "resendCode": "שלח קוד מחדש",
       "resendIn": "שלח שוב בעוד {seconds} שניות",
       "sending": "שולח...",
@@ -38,7 +37,8 @@
       "verifyCode": "אמת",
       "verifying": "מאמת...",
       "welcomeDescription": "הזן את כתובת האימייל שלך כדי להמשיך",
-      "welcomeTitle": "התחברות או הרשמה"
+      "progressLabel": "התקדמות האימות",
+      "stepLabel": "שלב {step} מתוך {total}"
     },
     "settings": "הגדרות",
     "signUpFree": "הרשמה בחינם"
@@ -71,19 +71,19 @@
   "bookings": {
     "cancellationButton": {
       "daysLeft": "({count, plural, one {נותר יום אחד} other {נותרו # ימים}})",
-      "freeLabel": "בטל בחינם",
-      "paidLabel": "בטל ({amount} {currency})"
+      "freeLabel": "ביטול חינם",
+      "paidLabel": "בטל ({amountWithCurrency})"
     },
     "cancellationModal": {
       "close": "סגור",
       "confirm": "אשר ביטול",
-      "description": "עיין בפרטי הביטול ואשר כדי לבטל את ההזמנה שלך",
+      "description": "עיין בפרטי הביטול ואשר כדי להמשיך.",
       "error": {
         "fallbackMessage": "הביטול נכשל. אנא נסה שוב או צור קשר עם התמיכה."
       },
       "fee": {
-        "cost": "עלות: {amount} {currency}",
-        "refund": "החזר: {amount} {currency}",
+        "cost": "עלות: {amountWithCurrency}",
+        "refund": "החזר: {amountWithCurrency}",
         "title": "חלה עמלת ביטול"
       },
       "free": {
@@ -93,14 +93,14 @@
       },
       "keepBooking": "שמור על ההזמנה",
       "policy": {
-        "amount": "{amount} {currency}",
+        "amount": "{amountWithCurrency}",
         "checkIn": "צ'ק-אין",
         "free": "חינם",
         "now": "עכשיו",
         "title": "מדיניות ביטול"
       },
       "processing": "מעבד...",
-      "reference": "אסמכתא: {ref}",
+      "reference": "אסמכתת הזמנה: {ref}",
       "success": {
         "refundAmountLabel": "סכום החזר",
         "status": "סטטוס:",
@@ -135,7 +135,7 @@
         "cancelledTitle": "אין הזמנות מבוטלות",
         "currentDescription": "אינך שוהה כרגע בשום מלון.",
         "currentTitle": "אין שהיות פעילות",
-        "defaultDescription": "הזמנות המלון שלך יופיעו כאן לאחר שתשלים הזמנה.",
+        "defaultDescription": "השלם הזמנה והיא תופיע כאן.",
         "defaultTitle": "אין עדיין הזמנות",
         "explore": "חקור מלונות",
         "pastDescription": "אין לך עדיין הזמנות עבר.",
@@ -180,7 +180,11 @@
   },
   "chat": {
     "messageList": {
-      "copy": "העתק"
+      "copy": "העתק",
+      "scrollToBottom": "גלול לתחתית",
+      "resume": "המשך",
+      "retry": "נסה שוב",
+      "retryUnavailable": "לא ניתן לנסות שוב: הודעת המשתמש המקורית חסרה."
     },
     "welcome": {
       "domesticTitle": "גלו את {country}",
@@ -274,7 +278,7 @@
       "Hotel": "מלון",
       "Mini-hotel": "מיני-מלון",
       "Resort": "אתר נופש",
-      "Sanatorium": "סנטוריום",
+      "Sanatorium": "אתר נופש בריאות",
       "Villas_and_Bungalows": "וילות ובונגלוס"
     },
     "showAll": "הצג הכל ({count})",
@@ -328,7 +332,7 @@
       "title": "כל השירותים"
     },
     "amenities": {
-      "all": "כל השירותים • {count}",
+      "all": "כל השירותים",
       "subtitle": "המועדפים על האורחים במקום האירוח",
       "title": "שירותים פופולריים"
     },
@@ -352,19 +356,28 @@
       "expand": "הרחב",
       "locationFallback": "מיקום המלון",
       "nearby": "כמה מקומות קרובים ל-{hotel}",
-      "seeAll": "ראה את כל המקומות הסמוכים ({count})",
+      "seeAll": "ראה את כל המקומות הסמוכים",
       "title": "מיקום"
     },
     "rooms": {
       "card": {
         "amenitiesTitle": "מתקני החדר",
+        "openHotelAria": "פתחו את דף המלון של {hotel}",
         "fromLabel": "החל מ-",
         "modalDescription": "פרטי חדר, מתקנים ותעריפים",
         "openAria": "הצג פרטי חדר ותעריפים",
         "openCta": "צפו בפרטים ובתעריפים",
+        "distanceMetersFromCenter": "{distance} מ' ממרכז העיר",
+        "distanceKmFromCenter": "{distance} ק\"מ ממרכז העיר",
+        "noImageLabel": "אין תמונה זמינה לחדר זה",
         "optionsCount": "{count} אפשרויות",
         "ratesTitle": "תעריפים",
-        "showAllRooms": "הצג את כל החדרים"
+        "showAllRooms": "הצג את כל החדרים",
+        "addToFavorites": "הוסיפו למועדפים",
+        "removeFromFavorites": "הסירו מהמועדפים",
+        "previousImage": "תמונה קודמת",
+        "nextImage": "התמונה הבאה",
+        "goToImage": "עברו לתמונה {index} מתוך {total}"
       },
       "error": {
         "actions": {
@@ -411,15 +424,68 @@
       },
       "rate": {
         "beddingUnknown": "סוגי מיטות שונים",
+        "cancellationCharges": "דמי ביטול",
         "childMealsNotIncluded": "ארוחות ילדים לא כלולות",
         "confirmationInstant": "אישור מיידי",
         "freeCancellation": "ביטול חינם",
         "freeUntil": "ביטול חינם עד",
         "includesTaxes": "כולל מיסים ועמלות",
+        "includesTaxesShort": "כולל מיסים ועמלות",
         "reserve": "להזמין",
-        "sleepsDescription": "מתאים לתפוסה הרגילה",
-        "taxesNotIncludedShort": "מיסים לא כלולים",
+        "sleepsDescription": "מתאים לתפוסה סטנדרטית",
+        "standardRate": "תעריף סטנדרטי",
+        "taxesNotIncludedTitle": "מיסים ועמלות אינם כלולים",
+        "taxesNotIncludedShort": "לא כולל מיסים ועמלות",
         "totalPrice": "מחיר כולל"
+      }
+    }
+  },
+  "homepage": {
+    "metadata": {
+      "description": "הזמינו מלונות בצ'אט או בחיפוש. בדקו זמינות בזמן אמת, הזמינו מיד, ונהלו את הנסיעות שלכם באפליקציה.",
+      "imageAlt": "תצוגה מקדימה של דף הבית של Xvago",
+      "title": "הזמינו מלונות בצ'אט או בחיפוש"
+    },
+    "hero": {
+      "intro": "Xvago היא אפליקציה להזמנת מלונות עם שתי דרכים להתחיל: חיפוש רגיל כשכבר יודעים את הבסיס, או צ'אט כשאתם רוצים לתאר את הטיול במילים שלכם.",
+      "title": "הזמינו מלונות בצ'אט או בחיפוש"
+    },
+    "cards": {
+      "chatOrSearch": {
+        "description": "השתמשו בחיפוש כשכבר יודעים את היעד, או התחילו בצ'אט כשהתוכנית עדיין מתגבשת.",
+        "title": "הזמינו בצ'אט או בחיפוש"
+      },
+      "availability": {
+        "description": "הזמינות והמחירים מגיעים ממלאי המלונות הנוכחי וניתן להזמין אותם באותו תהליך.",
+        "title": "זמינות בזמן אמת, הזמנה מיידית"
+      },
+      "manageTrips": {
+        "description": "ראו את השהיות שהוזמנו, בדקו סטטוס, ועיינו בפרטי הביטול מתוך החשבון שלכם.",
+        "title": "נהלו את הנסיעות שלכם באפליקציה"
+      },
+      "aiTrip": {
+        "description": "הקלידו או דברו באופן טבעי, ותנו לצ'אט לצמצם רעיונות כלליים לאפשרויות מלון שאפשר להזמין.",
+        "title": "פשוט תארו את הנסיעה — ה-AI עושה את השאר"
+      }
+    },
+    "destinations": {
+      "title": "יעדים פופולריים"
+    },
+    "faq": {
+      "title": "שאלות נפוצות",
+      "items": {
+        "booking": {
+          "answer": "כן. אפשר להשתמש בחיפוש הרגיל או לתאר את הטיול בצ'אט ולהזמין משם.",
+          "question": "אפשר להזמין מלונות בצ'אט או בחיפוש רגיל?"
+        },
+        "availability": {
+          "answer": "Xvago בודקת זמינות ומחירים עדכניים של מלונות במהלך החיפוש וההזמנה. המחירים עדיין יכולים להשתנות עד שההזמנה מאושרת.",
+          "question": "האם הזמינות מוצגת בזמן אמת?"
+        },
+        "trips": {
+          "answer": "אפשר לעיין בנסיעות שהוזמנו, לעקוב אחרי סטטוס ההזמנה, ולגשת לפרטי ביטול כשהם זמינים.",
+          "question": "מה אפשר לנהל באפליקציה אחרי ההזמנה?"
+        }
       }
     }
   },
@@ -434,7 +500,8 @@
     "placeholder": "הודעה ל-Xvago",
     "sendMessage": "שלח הודעה",
     "sendVoiceMessage": "שלח הודעת קול",
-    "startVoiceRecording": "התחל הקלטת קול"
+    "startVoiceRecording": "התחל הקלטת קול",
+    "cancelRun": "בטל הרצה"
   },
   "metadata": {
     "creator": "Xvago",
@@ -480,6 +547,7 @@
       },
       "descriptionTemplate": "הזמינו את {name} ב-{address}. מלון {stars} כוכבים.",
       "hotelNotFound": "המלון לא נמצא",
+      "hotelNotFoundDescription": "לא הצלחנו למצוא את המלון הזה. חפשו מלונות ויעדים נוספים ב-Xvago.",
       "openGraphSuffix": "| הזמינו ב-Xvago"
     },
     "myBookings": {
@@ -510,7 +578,13 @@
       "details": "פרטים",
       "roomType": "סוג חדר",
       "total": "סה״כ",
-      "payAtProperty": "תשלום במקום האירוח"
+      "payAtProperty": "תשלום במקום האירוח",
+      "guests": "אורחים",
+      "duration": "משך השהות",
+      "nights": "{count, plural, one {לילה אחד} two {לילותיים} other {# לילות}}",
+      "guest": "{count, plural, one {אורח אחד} other {# אורחים}}",
+      "adult": "{count, plural, one {מבוגר אחד} other {# מבוגרים}}",
+      "child": "{count, plural, one {ילד אחד} other {# ילדים}}"
     },
     "customerDetails": {
       "fields": {
@@ -579,7 +653,7 @@
           "title": "המלון לא נמצא"
         }
       },
-      "preparing": "מכין את ההזמנה שלך... זה עשוי לקחת עד 20 שניות",
+      "preparing": "מכין את ההזמנה שלך... זה עשוי לקחת עד 20 שניות.",
       "subtitle": "השלם את התשלום בצורה מאובטחת כדי לאשר את ההזמנה שלך.",
       "title": "תשלום"
     },
@@ -639,7 +713,7 @@
       "roomsGuests": "חדרים ואורחים"
     },
     "destination": "יעד",
-    "searchDestinations": "חפש יעדים...",
+    "searchDestinations": "חפש יעדים",
     "addDates": "הוסף תאריכים",
     "selectDates": "בחר תאריכים",
     "dates": "תאריכים",
@@ -649,7 +723,7 @@
     "guest": "{count, plural, one {אורח אחד} other {# אורחים}}",
     "fullscreen": {
       "continueGuests": "המשך לאורחים",
-      "destinationPlaceholder": "חפש יעדים...",
+      "destinationPlaceholder": "חפש יעדים",
       "occupancy": "{rooms, plural, one {חדר אחד} other {# חדרים}}, {guests, plural, one {אורח אחד} other {# אורחים}}",
       "searchCta": "חפש מלונות",
       "selectDates": "בחר תאריכים",
@@ -661,20 +735,27 @@
   },
   "settings": {
     "cancel": "ביטול",
+    "currency": "מטבע",
+    "currencyPopular": "מטבעות פופולריים",
+    "currencyOther": "מטבעות נוספים",
     "email": "אימייל",
     "firstName": "שם פרטי",
-    "firstNameRequired": "שם פרטי הוא שדה חובה",
+    "firstNameRequired": "שם פרטי הוא שדה חובה.",
     "general": "כללי",
     "language": "שפה",
     "languageArabic": "ערבית (Arabic)",
     "languageCzech": "Čeština (צ'כית)",
     "languageEnglish": "English (אנגלית)",
+    "languageFrench": "Français (צרפתית)",
+    "languageGerman": "Deutsch (גרמנית)",
     "languageHebrew": "עברית",
+    "languageSpanish": "Español (ספרדית)",
     "languageSystem": "ברירת מחדל של המערכת",
     "languageUkrainian": "Українська (אוקראינית)",
     "lastName": "שם משפחה",
-    "lastNameRequired": "שם משפחה הוא שדה חובה",
+    "lastNameRequired": "שם משפחה הוא שדה חובה.",
     "phoneNumber": "מספר טלפון",
+    "privacyPolicy": "מדיניות פרטיות",
     "profile": "פרופיל",
     "profileUpdated": "הפרופיל עודכן בהצלחה!",
     "saveChanges": "שמור שינויים",
@@ -683,6 +764,7 @@
     "themeLight": "בהיר",
     "themeSystem": "מערכת",
     "title": "הגדרות",
+    "guestSignInPrompt": "צרו חשבון או התחברו כדי לשמור את כל השיחות שלכם ולראות את ההזמנות שלכם.",
     "updateFailed": "עדכון הפרופיל נכשל"
   },
   "sidebar": {

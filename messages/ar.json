@@ -13,22 +13,21 @@
       "completeProfileDescription": "أدخل اسمك لإكمال التسجيل",
       "completeProfileTitle": "أنشئ حسابك",
       "continue": "المتابعة بالبريد الإلكتروني",
+      "continueWithGoogle": "المتابعة باستخدام Google",
       "createAccount": "إنشاء حساب",
       "creatingAccount": "جاري إنشاء الحساب...",
-      "creatingAccountFor": "جاري التسجيل بـ <email>{email}</email>",
       "fields": {
         "email": "البريد الإلكتروني",
         "firstName": "الاسم الأول",
         "lastName": "اسم العائلة"
       },
       "googleFailed": "فشل تسجيل الدخول باستخدام Google",
-      "googleMissingToken": "لم يرجع Google رمز تعريف",
+      "googleMissingToken": "لم يرجع Google رمز تفويض",
       "newCodeSent": "تم إرسال رمز جديد!",
       "orDivider": "أو",
       "placeholders": {
         "email": "name@example.com"
       },
-      "processing": "جاري المعالجة",
       "resendCode": "إعادة إرسال الرمز",
       "resendIn": "إعادة الإرسال خلال {seconds} ثانية",
       "sending": "جاري الإرسال...",
@@ -38,7 +37,8 @@
       "verifyCode": "تحقق",
       "verifying": "جاري التحقق...",
       "welcomeDescription": "أدخل بريدك الإلكتروني للمتابعة",
-      "welcomeTitle": "تسجيل الدخول أو إنشاء حساب"
+      "progressLabel": "تقدم المصادقة",
+      "stepLabel": "الخطوة {step} من {total}"
     },
     "settings": "الإعدادات",
     "signUpFree": "سجل مجاناً"
@@ -72,18 +72,18 @@
     "cancellationButton": {
       "daysLeft": "({count, plural, zero {بقي 0 يوم} one {بقي يوم واحد} two {بقي يومان} few {بقيت {count} أيام} many {بقي {count} يوماً} other {بقي {count} يوماً}})",
       "freeLabel": "إلغاء مجاني",
-      "paidLabel": "إلغاء ({amount} {currency})"
+      "paidLabel": "إلغاء ({amountWithCurrency})"
     },
     "cancellationModal": {
       "close": "إغلاق",
       "confirm": "تأكيد الإلغاء",
-      "description": "راجع تفاصيل الإلغاء وأكد لإلغاء حجزك",
+      "description": "راجع تفاصيل الإلغاء وأكد للمتابعة.",
       "error": {
         "fallbackMessage": "فشل إلغاء الحجز. يرجى المحاولة مرة أخرى أو الاتصال بالدعم."
       },
       "fee": {
-        "cost": "التكلفة: {amount} {currency}",
-        "refund": "المبلغ المسترد: {amount} {currency}",
+        "cost": "التكلفة: {amountWithCurrency}",
+        "refund": "المبلغ المسترد: {amountWithCurrency}",
         "title": "تطبق رسوم إلغاء"
       },
       "free": {
@@ -93,14 +93,14 @@
       },
       "keepBooking": "الاحتفاظ بالحجز",
       "policy": {
-        "amount": "{amount} {currency}",
+        "amount": "{amountWithCurrency}",
         "checkIn": "تسجيل الوصول",
         "free": "مجاني",
         "now": "الآن",
         "title": "سياسة الإلغاء"
       },
       "processing": "جاري المعالجة...",
-      "reference": "المرجع: {ref}",
+      "reference": "مرجع الحجز: {ref}",
       "success": {
         "refundAmountLabel": "مبلغ الاسترداد",
         "status": "الحالة:",
@@ -135,7 +135,7 @@
         "cancelledTitle": "لا توجد حجوزات ملغاة",
         "currentDescription": "أنت لا تقيم حالياً في أي فندق.",
         "currentTitle": "لا توجد إقامات حالية",
-        "defaultDescription": "ستظهر حجوزات الفنادق الخاصة بك هنا بمجرد إكمال الحجز.",
+        "defaultDescription": "أكمل حجزاً وسيظهر هنا.",
         "defaultTitle": "لا توجد حجوزات بعد",
         "explore": "استكشف الفنادق",
         "pastDescription": "ليس لديك أي حجوزات سابقة بعد.",
@@ -180,7 +180,11 @@
   },
   "chat": {
     "messageList": {
-      "copy": "نسخ"
+      "copy": "نسخ",
+      "scrollToBottom": "التمرير إلى الأسفل",
+      "resume": "استئناف",
+      "retry": "إعادة المحاولة",
+      "retryUnavailable": "لا يمكن إعادة المحاولة: رسالة المستخدم الأصلية مفقودة."
     },
     "welcome": {
       "domesticTitle": "استكشف {country}",
@@ -274,7 +278,7 @@
       "Hotel": "فندق",
       "Mini-hotel": "فندق صغير",
       "Resort": "منتجع",
-      "Sanatorium": "مصحة",
+      "Sanatorium": "منتجع صحي",
       "Villas_and_Bungalows": "فيلات وبنغل"
     },
     "showAll": "عرض الكل ({count})",
@@ -328,7 +332,7 @@
       "title": "كل المرافق"
     },
     "amenities": {
-      "all": "كل المرافق • {count}",
+      "all": "كل المرافق",
       "subtitle": "المرافق المفضلة للضيوف في هذه الإقامة",
       "title": "المرافق المفضلة"
     },
@@ -352,19 +356,28 @@
       "expand": "توسيع",
       "locationFallback": "موقع الفندق",
       "nearby": "بعض الأماكن القريبة من {hotel}",
-      "seeAll": "مشاهدة كل الأماكن القريبة ({count})",
+      "seeAll": "مشاهدة كل الأماكن القريبة",
       "title": "الموقع"
     },
     "rooms": {
       "card": {
         "amenitiesTitle": "مرافق الغرفة",
+        "openHotelAria": "افتح صفحة فندق {hotel}",
         "fromLabel": "من",
         "modalDescription": "تفاصيل الغرفة والمرافق والأسعار",
         "openAria": "عرض تفاصيل الغرفة والأسعار",
         "openCta": "عرض التفاصيل والأسعار",
+        "distanceMetersFromCenter": "يبعد {distance} متر عن وسط المدينة",
+        "distanceKmFromCenter": "يبعد {distance} كم عن وسط المدينة",
+        "noImageLabel": "لا توجد صورة متاحة لهذه الغرفة",
         "optionsCount": "{count} خيارات",
         "ratesTitle": "الأسعار",
-        "showAllRooms": "عرض جميع الغرف"
+        "showAllRooms": "عرض جميع الغرف",
+        "addToFavorites": "أضف إلى المفضلة",
+        "removeFromFavorites": "إزالة من المفضلة",
+        "previousImage": "الصورة السابقة",
+        "nextImage": "الصورة التالية",
+        "goToImage": "انتقل إلى الصورة {index} من {total}"
       },
       "error": {
         "actions": {
@@ -411,15 +424,68 @@
       },
       "rate": {
         "beddingUnknown": "أنواع أسرّة مختلفة",
+        "cancellationCharges": "رسوم الإلغاء",
         "childMealsNotIncluded": "وجبات الأطفال غير مشمولة",
         "confirmationInstant": "تأكيد فوري",
         "freeCancellation": "إلغاء مجاني",
         "freeUntil": "إلغاء مجاني حتى",
         "includesTaxes": "شامل الضرائب والرسوم",
+        "includesTaxesShort": "شامل الضرائب والرسوم",
         "reserve": "حجز",
-        "sleepsDescription": "تتسع لما يصل إلى السعة القياسية",
-        "taxesNotIncludedShort": "الضرائب غير مشمولة",
+        "sleepsDescription": "مناسبة للإشغال القياسي",
+        "standardRate": "السعر القياسي",
+        "taxesNotIncludedTitle": "الضرائب والرسوم غير مشمولة",
+        "taxesNotIncludedShort": "غير شامل الضرائب والرسوم",
         "totalPrice": "السعر الإجمالي"
+      }
+    }
+  },
+  "homepage": {
+    "metadata": {
+      "description": "احجز الفنادق عبر الدردشة أو البحث. تحقّق من التوفر في الوقت الفعلي، واحجز فوراً، وأدر رحلاتك داخل التطبيق.",
+      "imageAlt": "معاينة الصفحة الرئيسية لـ Xvago",
+      "title": "احجز الفنادق عبر الدردشة أو البحث"
+    },
+    "hero": {
+      "intro": "Xvago هو تطبيق لحجز الفنادق يقدّم طريقتين للبدء: البحث المعتاد عندما تعرف الأساسيات، أو الدردشة عندما تريد وصف الرحلة بكلماتك الخاصة.",
+      "title": "احجز الفنادق عبر الدردشة أو البحث"
+    },
+    "cards": {
+      "chatOrSearch": {
+        "description": "استخدم مسار البحث عندما تعرف الوجهة، أو ابدأ بالدردشة عندما تكون الخطة ما زالت تتشكل.",
+        "title": "احجز عبر الدردشة أو البحث"
+      },
+      "availability": {
+        "description": "يأتي التوفر والأسعار من مخزون الفنادق الحالي ويمكن إكمال الحجز ضمن المسار نفسه.",
+        "title": "توفر في الوقت الفعلي، وحجز فوري"
+      },
+      "manageTrips": {
+        "description": "اطّلع على الإقامات المحجوزة، وتابع الحالة، وراجع تفاصيل الإلغاء من حسابك.",
+        "title": "أدر رحلاتك داخل التطبيق"
+      },
+      "aiTrip": {
+        "description": "اكتب أو تحدّث بشكل طبيعي، ودع الدردشة تحوّل أفكار السفر العامة إلى خيارات فنادق قابلة للحجز.",
+        "title": "فقط صف رحلتك — والذكاء الاصطناعي يتولى الباقي"
+      }
+    },
+    "destinations": {
+      "title": "وجهات شائعة"
+    },
+    "faq": {
+      "title": "أسئلة شائعة",
+      "items": {
+        "booking": {
+          "answer": "نعم. يمكنك استخدام مسار البحث المعتاد أو وصف الرحلة في الدردشة والحجز من هناك.",
+          "question": "هل يمكنني حجز الفنادق عبر الدردشة أو البحث المعتاد؟"
+        },
+        "availability": {
+          "answer": "يتحقق Xvago من توفر الفنادق وأسعارها الحالية أثناء البحث والحجز. وقد تتغير الأسعار حتى يتم تأكيد الحجز.",
+          "question": "هل يتم عرض التوفر في الوقت الفعلي؟"
+        },
+        "trips": {
+          "answer": "يمكنك مراجعة الرحلات المحجوزة، ومتابعة حالة الحجز، والوصول إلى تفاصيل الإلغاء عندما تكون متاحة.",
+          "question": "ما الذي يمكنني إدارته داخل التطبيق بعد الحجز؟"
+        }
       }
     }
   },
@@ -434,7 +500,8 @@
     "placeholder": "مراسلة Xvago",
     "sendMessage": "إرسال رسالة",
     "sendVoiceMessage": "إرسال رسالة صوتية",
-    "startVoiceRecording": "بدء تسجيل صوتي"
+    "startVoiceRecording": "بدء تسجيل صوتي",
+    "cancelRun": "إلغاء التنفيذ"
   },
   "metadata": {
     "creator": "Xvago",
@@ -480,6 +547,7 @@
       },
       "descriptionTemplate": "احجز {name} في {address}. فندق {stars} نجوم.",
       "hotelNotFound": "الفندق غير موجود",
+      "hotelNotFoundDescription": "تعذر العثور على هذا الفندق. استكشف فنادق ووجهات أخرى على Xvago.",
       "openGraphSuffix": "| احجز على Xvago"
     },
     "myBookings": {
@@ -510,7 +578,13 @@
       "details": "التفاصيل",
       "roomType": "نوع الغرفة",
       "total": "الإجمالي",
-      "payAtProperty": "الدفع في العقار"
+      "payAtProperty": "الدفع في العقار",
+      "guests": "الضيوف",
+      "duration": "المدة",
+      "nights": "{count, plural, zero {# ليلة} one {ليلة واحدة} two {ليلتان} few {# ليالٍ} many {# ليلة} other {# ليلة}}",
+      "guest": "{count, plural, zero {# ضيف} one {ضيف واحد} two {ضيفان} few {# ضيوف} many {# ضيفاً} other {# ضيفاً}}",
+      "adult": "{count, plural, zero {# بالغ} one {بالغ واحد} two {بالغان} few {# بالغين} many {# بالغاً} other {# بالغاً}}",
+      "child": "{count, plural, zero {# طفل} one {طفل واحد} two {طفلان} few {# أطفال} many {# طفلاً} other {# طفلاً}}"
     },
     "customerDetails": {
       "fields": {
@@ -579,7 +653,7 @@
           "title": "الفندق غير موجود"
         }
       },
-      "preparing": "نجهز حجزك... قد يستغرق هذا ما يصل إلى 20 ثانية",
+      "preparing": "نجهز حجزك... قد يستغرق هذا ما يصل إلى 20 ثانية.",
       "subtitle": "أكمل الدفع بأمان لتأكيد حجزك.",
       "title": "الدفع"
     },
@@ -617,11 +691,11 @@
     "results": {
       "destinations": "الوجهات",
       "hotels": "الفنادق",
-      "noRecent": "لا توجد أبحاث حديثة",
+      "noRecent": "لا توجد عمليات بحث حديثة",
       "noResults": "لم يتم العثور على نتائج",
       "popularIn": "رائج في {country}",
       "popularInternational": "وجهات دولية رائجة",
-      "recentSearches": "أبحاث حديثة",
+      "recentSearches": "عمليات بحث حديثة",
       "startTyping": "ابدأ الكتابة للبحث عن فنادق",
       "tryDifferentKeywords": "جرب البحث بكلمات مفتاحية مختلفة",
       "typeMore": "اكتب حرفين على الأقل للبحث"
@@ -639,7 +713,7 @@
       "roomsGuests": "الغرف والضيوف"
     },
     "destination": "الوجهة",
-    "searchDestinations": "البحث عن وجهات...",
+    "searchDestinations": "البحث عن وجهات",
     "addDates": "أضف تواريخ",
     "selectDates": "اختر تواريخ",
     "dates": "التواريخ",
@@ -649,7 +723,7 @@
     "guest": "{count, plural, zero {ضيف} one {ضيف} two {ضيفان} few {ضيوف} many {ضيف} other {ضيف}}",
     "fullscreen": {
       "continueGuests": "المتابعة للضيوف",
-      "destinationPlaceholder": "البحث عن وجهات...",
+      "destinationPlaceholder": "البحث عن وجهات",
       "occupancy": "{rooms, plural, zero {0 غرفة} one {غرفة واحدة} two {غرفتان} few {{count} غرف} many {{count} غرفة} other {{count} غرفة}}، {guests, plural, zero {0 ضيف} one {ضيف واحد} two {ضيفان} few {{count} ضيوف} many {{count} ضيفاً} other {{count} ضيفاً}}",
       "searchCta": "بحث عن فنادق",
       "selectDates": "اختر تواريخ",
@@ -661,20 +735,27 @@
   },
   "settings": {
     "cancel": "إلغاء",
+    "currency": "العملة",
+    "currencyPopular": "العملات الشائعة",
+    "currencyOther": "عملات أخرى",
     "email": "البريد الإلكتروني",
     "firstName": "الاسم الأول",
-    "firstNameRequired": "الاسم الأول مطلوب",
+    "firstNameRequired": "الاسم الأول مطلوب.",
     "general": "عام",
     "language": "اللغة",
     "languageArabic": "العربية (Arabic)",
     "languageCzech": "Čeština (التشيكية)",
     "languageEnglish": "English",
+    "languageFrench": "Français (الفرنسية)",
+    "languageGerman": "Deutsch (الألمانية)",
     "languageHebrew": "עברית (العبرية)",
+    "languageSpanish": "Español (الإسبانية)",
     "languageSystem": "افتراضي النظام",
     "languageUkrainian": "Українська (الأوكرانية)",
     "lastName": "اسم العائلة",
-    "lastNameRequired": "اسم العائلة مطلوب",
+    "lastNameRequired": "اسم العائلة مطلوب.",
     "phoneNumber": "رقم الهاتف",
+    "privacyPolicy": "سياسة الخصوصية",
     "profile": "الملف الشخصي",
     "profileUpdated": "تم تحديث الملف الشخصي بنجاح!",
     "saveChanges": "حفظ التغييرات",
@@ -683,6 +764,7 @@
     "themeLight": "فاتح",
     "themeSystem": "النظام",
     "title": "الإعدادات",
+    "guestSignInPrompt": "أنشئ حسابًا أو سجّل الدخول للاحتفاظ بجميع محادثاتك ومشاهدة حجوزاتك.",
     "updateFailed": "فشل تحديث الملف الشخصي"
   },
   "sidebar": {

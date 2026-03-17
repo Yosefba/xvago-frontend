@@ -5,7 +5,6 @@ import { PrebookResponse, BookingResponse } from '@/lib/api/bookings'
 import { GuestData } from '@/hooks/useBooking'
 import { CustomerDetails } from '../hooks'
 import { CheckoutForm } from './CheckoutForm'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Loader2, AlertTriangle, Clock, AlertCircle } from 'lucide-react'
@@ -74,9 +73,9 @@ export const PaymentSection: React.FC<PaymentSectionProps> = ({
     }
 
     return (
-      <Alert variant="destructive" className="mb-4">
+      <Alert variant="destructive" className="mb-4 rounded-2xl">
         <div className="flex items-start gap-3">
-          {getErrorIcon()}
+          <div className="shrink-0 pt-0.5">{getErrorIcon()}</div>
           <div className="flex-1">
             <AlertTitle className="mb-1">{getErrorTitle()}</AlertTitle>
             <AlertDescription>{error}</AlertDescription>
@@ -97,19 +96,19 @@ export const PaymentSection: React.FC<PaymentSectionProps> = ({
   }
 
   return (
-    <Card className="bg-card mt-4 rounded-3xl border border-border/70 shadow-sm sm:rounded-4xl">
-      <CardHeader className="pb-4">
-        <CardTitle className="text-foreground text-lg font-semibold">{t('title')}</CardTitle>
+    <section className="mt-6">
+      <div className="space-y-1 pb-5">
+        <h2 className="text-foreground text-lg font-semibold">{t('title')}</h2>
         <p className="text-muted-foreground text-sm">{t('subtitle')}</p>
-      </CardHeader>
-      <CardContent className="space-y-4 pt-0">
+      </div>
+      <div className="space-y-5">
         {renderError()}
         {isLoading ? (
           <div className="space-y-4">
             <div className="bg-muted/60 h-12 animate-pulse rounded-xl" />
             <div className="bg-muted/60 h-28 animate-pulse rounded-xl" />
             <div className="bg-muted/60 h-12 animate-pulse rounded-xl" />
-            <div className="text-muted-foreground flex items-center gap-2 text-sm">
+            <div className="text-muted-foreground flex items-center gap-2 text-sm leading-5">
               <Loader2 className="h-4 w-4 animate-spin" />
               <span>{t('preparing')}</span>
             </div>
@@ -126,7 +125,7 @@ export const PaymentSection: React.FC<PaymentSectionProps> = ({
             onBack={onBack}
           />
         ) : null}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   )
 }

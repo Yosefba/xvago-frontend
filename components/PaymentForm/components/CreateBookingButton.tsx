@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Loader2 } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
+import { formatCurrency } from '@/lib/currency/display'
 
 interface CreateBookingButtonProps {
   isCreating: boolean
@@ -44,7 +45,7 @@ export const CreateBookingButton: React.FC<CreateBookingButtonProps> = ({
   const hasValidAmount = typeof parsedAmount === 'number' && Number.isFinite(parsedAmount)
   const formattedAmount =
     hasValidAmount && currency
-      ? new Intl.NumberFormat(locale, { style: 'currency', currency }).format(parsedAmount)
+      ? formatCurrency(parsedAmount, currency, locale)
       : null
 
   const validationMessageKey =
@@ -53,16 +54,20 @@ export const CreateBookingButton: React.FC<CreateBookingButtonProps> = ({
   return (
     <div className="space-y-4">
       {error && (
-        <Alert variant="destructive" className="mb-3">
+        <Alert variant="destructive" className="rounded-2xl">
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
 
       {!error && (
-        <div className="rounded-xl border border-border/70 bg-muted/30 px-4 py-3">
-          <p className="text-muted-foreground text-sm">{t('summary')}</p>
-          {formattedAmount && <p className="text-foreground mt-1 text-lg font-semibold">{formattedAmount}</p>}
-          <p className="text-muted-foreground mt-1 text-xs">{t('secure')}</p>
+        <div className="rounded-2xl border border-border/70 bg-muted/30 px-4 py-3.5">
+          <p className="text-muted-foreground text-sm leading-5">{t('summary')}</p>
+          {formattedAmount && (
+            <p className="text-foreground mt-1 text-base font-semibold tracking-tight tabular-nums sm:text-lg">
+              {formattedAmount}
+            </p>
+          )}
+          <p className="text-muted-foreground mt-1 text-xs leading-5">{t('secure')}</p>
         </div>
       )}
 
@@ -93,7 +98,9 @@ export const CreateBookingButton: React.FC<CreateBookingButtonProps> = ({
             )}
           </Button>
           {!isFormValid && (
-            <p className="text-muted-foreground text-sm">{t(validationMessageKey)}</p>
+            <p className="text-muted-foreground min-h-5 text-sm leading-5">
+              {t(validationMessageKey)}
+            </p>
           )}
         </div>
       )}

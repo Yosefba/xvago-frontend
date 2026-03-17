@@ -76,6 +76,14 @@ const extractFilters = (validated: z.infer<typeof searchParamsSchema>): HotelFil
   return filters
 }
 
+function decodeSearchValue(value: string): string {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
+}
+
 /**
  * Parse URL search params into structured search criteria
  */
@@ -96,7 +104,7 @@ export function parseSearchParams(
 
   return {
     regionId: typeof regionId === 'number' ? regionId : Number.parseInt(regionId, 10),
-    regionName: decodeURIComponent(regionName),
+    regionName: decodeSearchValue(regionName),
     checkIn: formatDate(range.checkIn),
     checkOut: formatDate(range.checkOut),
     guests,
@@ -157,7 +165,7 @@ export function parseDestinationSearchParams(
 
   return {
     destinationId,
-    destinationName: decodeURIComponent(destinationName),
+    destinationName: decodeSearchValue(destinationName),
     checkIn: formatDate(range.checkIn),
     checkOut: formatDate(range.checkOut),
     guests,

@@ -5,15 +5,27 @@ import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { getAmenityIcon } from '@/utils/amenityIconMapping'
 import { HotelPageDto } from '@/lib/api/hotels'
+import { cn } from '@/lib/utils'
+import {
+  HOTEL_PAGE_BODY_TEXT,
+  HOTEL_PAGE_EMBEDDED_TITLE,
+  HOTEL_PAGE_META_TEXT,
+  HOTEL_PAGE_SECTION_TITLE,
+} from './sectionStyles'
 
 const MAX_PREVIEW_AMENITIES = 5
 
 type PopularAmenitiesCardProps = {
   amenities: HotelPageDto['amenities']
   onSeeAll: () => void
+  variant?: 'embedded' | 'standalone'
 }
 
-const PopularAmenitiesCard: React.FC<PopularAmenitiesCardProps> = ({ amenities, onSeeAll }) => {
+const PopularAmenitiesCard: React.FC<PopularAmenitiesCardProps> = ({
+  amenities,
+  onSeeAll,
+  variant = 'embedded',
+}) => {
   const t = useTranslations('hotel.amenities')
   if (!amenities || amenities.length === 0) return null
 
@@ -29,41 +41,41 @@ const PopularAmenitiesCard: React.FC<PopularAmenitiesCardProps> = ({ amenities, 
     if (preview.length >= MAX_PREVIEW_AMENITIES) break
   }
 
-  const total = amenities.reduce((acc, group) => acc + group.features.length, 0)
+  const TitleTag = variant === 'embedded' ? 'h3' : 'h2'
 
   return (
-    <div className="bg-card text-card-foreground flex h-full flex-col rounded-4xl border p-8">
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <div className="space-y-1">
-          <p className="text-foreground text-lg font-semibold tracking-tight">{t('title')}</p>
-          <p className="text-muted-foreground text-sm">{t('subtitle')}</p>
-        </div>
-      </div>
+    <section
+      className={cn(
+        'flex h-full flex-col',
+        variant === 'standalone' && 'bg-card rounded-4xl border p-6 sm:p-7 lg:p-8'
+      )}
+    >
+      <header className="mb-4 space-y-1">
+        <TitleTag className={variant === 'embedded' ? HOTEL_PAGE_EMBEDDED_TITLE : HOTEL_PAGE_SECTION_TITLE}>
+          {t('title')}
+        </TitleTag>
+        <p className={HOTEL_PAGE_META_TEXT}>{t('subtitle')}</p>
+      </header>
 
-      <div className="flex flex-1 flex-col gap-2.5 py-2">
+      <div className="flex flex-1 flex-col gap-1.5">
         {preview.map((amenity, index) => {
           const Icon = getAmenityIcon(amenity)
           return (
             <div
               key={`${amenity}-${index}`}
-              className="text-muted-foreground hover:bg-muted/70 hover:text-foreground flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors"
+              className="text-foreground/90 hover:text-foreground flex items-center gap-3 py-1.5 transition-colors"
             >
-              <Icon className="text-primary h-5 w-5" />
-              <span className="text-sm font-medium">{amenity}</span>
+              <Icon className="text-primary h-4 w-4 shrink-0" />
+              <span className={cn(HOTEL_PAGE_BODY_TEXT, 'font-medium')}>{amenity}</span>
             </div>
           )
         })}
       </div>
 
-      <Button
-        variant="secondary"
-        size={'lg'}
-        className="mt-3 w-full rounded-lg text-sm font-semibold"
-        onClick={onSeeAll}
-      >
-        {t('all', { count: total })}
+      <Button variant="secondary" size="lg" className="mt-2 w-full" onClick={onSeeAll}>
+        {t('all')}
       </Button>
-    </div>
+    </section>
   )
 }
 

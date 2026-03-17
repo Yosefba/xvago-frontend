@@ -13,22 +13,21 @@
       "completeProfileDescription": "Zadejte své jméno pro dokončení registrace",
       "completeProfileTitle": "Vytvořte si účet",
       "continue": "Pokračovat s e-mailem",
+      "continueWithGoogle": "Pokračovat přes Google",
       "createAccount": "Vytvořit účet",
       "creatingAccount": "Vytváření účtu...",
-      "creatingAccountFor": "Registrace jako <email>{email}</email>",
       "fields": {
         "email": "E-mail",
-        "firstName": "Jméno",
+        "firstName": "Křestní jméno",
         "lastName": "Příjmení"
       },
       "googleFailed": "Přihlášení přes Google selhalo",
-      "googleMissingToken": "Google nevrátil ID token",
+      "googleMissingToken": "Google nevrátil autorizační kód",
       "newCodeSent": "Nový kód odeslán!",
       "orDivider": "nebo",
       "placeholders": {
         "email": "jmeno@priklad.cz"
       },
-      "processing": "Zpracovávání",
       "resendCode": "Znovu odeslat kód",
       "resendIn": "Znovu odeslat za {seconds} s",
       "sending": "Odesílání...",
@@ -38,7 +37,8 @@
       "verifyCode": "Ověřit",
       "verifying": "Ověřování...",
       "welcomeDescription": "Zadejte svou e-mailovou adresu pro pokračování",
-      "welcomeTitle": "Přihlaste se nebo vytvořte účet"
+      "progressLabel": "Průběh ověření",
+      "stepLabel": "Krok {step} z {total}"
     },
     "settings": "Nastavení",
     "signUpFree": "Zaregistrovat se zdarma"
@@ -71,36 +71,36 @@
   "bookings": {
     "cancellationButton": {
       "daysLeft": "({count, plural, one {zbývá # den} few {zbývají # dny} many {zbývá # dnů} other {zbývá # dnů}})",
-      "freeLabel": "Zrušit zdarma",
-      "paidLabel": "Zrušit ({amount} {currency})"
+      "freeLabel": "Bezplatné zrušení",
+      "paidLabel": "Zrušit ({amountWithCurrency})"
     },
     "cancellationModal": {
       "close": "Zavřít",
       "confirm": "Potvrdit zrušení",
-      "description": "Zkontrolujte podrobnosti o zrušení a potvrďte pro zrušení rezervace",
+      "description": "Zkontrolujte podrobnosti o zrušení a potvrďte pro pokračování.",
       "error": {
         "fallbackMessage": "Zrušení se nezdařilo. Zkuste to prosím znovu nebo kontaktujte podporu."
       },
       "fee": {
-        "cost": "Cena: {amount} {currency}",
-        "refund": "Vrácení: {amount} {currency}",
+        "cost": "Cena: {amountWithCurrency}",
+        "refund": "Vrácení: {amountWithCurrency}",
         "title": "Platí poplatek za zrušení"
       },
       "free": {
         "endsIn": "Bezplatné zrušení končí za {count, plural, one {# den} few {# dny} many {# dnů} other {# dnů}}",
-        "refund": "Obdržíte plný refundaci.",
+        "refund": "Obdržíte plnou refundaci.",
         "title": "Bezplatné zrušení k dispozici"
       },
       "keepBooking": "Ponechat rezervaci",
       "policy": {
-        "amount": "{amount} {currency}",
+        "amount": "{amountWithCurrency}",
         "checkIn": "Check-in",
         "free": "Zdarma",
         "now": "Nyní",
         "title": "Podmínky zrušení"
       },
       "processing": "Zpracování...",
-      "reference": "Ref: {ref}",
+      "reference": "Číslo rezervace: {ref}",
       "success": {
         "refundAmountLabel": "Částka vrácení",
         "status": "Stav:",
@@ -135,7 +135,7 @@
         "cancelledTitle": "Žádné zrušené rezervace",
         "currentDescription": "Momentálně nejste ubytováni v žádném hotelu.",
         "currentTitle": "Žádné probíhající pobyty",
-        "defaultDescription": "Zde se zobrazí vaše rezervace hotelů po dokončení rezervace.",
+        "defaultDescription": "Dokončete rezervaci a zobrazí se zde.",
         "defaultTitle": "Zatím žádné rezervace",
         "explore": "Prozkoumat hotely",
         "pastDescription": "Zatím nemáte žádné minulé rezervace.",
@@ -180,7 +180,11 @@
   },
   "chat": {
     "messageList": {
-      "copy": "Kopírovat"
+      "copy": "Kopírovat",
+      "scrollToBottom": "Posunout dolů",
+      "resume": "Pokračovat",
+      "retry": "Zkusit znovu",
+      "retryUnavailable": "Nelze opakovat: chybí původní zpráva uživatele."
     },
     "welcome": {
       "domesticTitle": "Prozkoumejte {country}",
@@ -260,7 +264,7 @@
     },
     "propertyType": "Typ ubytování",
     "propertyTypes": {
-      "Apart-hotel": "Apart-hotel",
+      "Apart-hotel": "Aparthotel",
       "Apartment": "Apartmán",
       "BNB": "B&B",
       "Boutique_and_Design": "Boutique a Design",
@@ -272,9 +276,9 @@
       "Guesthouse": "Penzion",
       "Hostel": "Hostel",
       "Hotel": "Hotel",
-      "Mini-hotel": "Mini-hotel",
+      "Mini-hotel": "Minihotel",
       "Resort": "Resort",
-      "Sanatorium": "Sanatorium",
+      "Sanatorium": "Wellness hotel",
       "Villas_and_Bungalows": "Vily a bungalovy"
     },
     "showAll": "Zobrazit vše ({count})",
@@ -325,10 +329,10 @@
   },
   "hotel": {
     "allAmenities": {
-      "title": "Všechny vybavení"
+      "title": "Všechno vybavení"
     },
     "amenities": {
-      "all": "Všechna vybavení • {count}",
+      "all": "Všechno vybavení",
       "subtitle": "Oblíbené vybavení tohoto ubytování",
       "title": "Populární vybavení"
     },
@@ -342,7 +346,7 @@
       "ecoTooltip": "Tento objekt je certifikován jako šetrný k životnímu prostředí",
       "from": "Od",
       "showOnMap": "Zobrazit na mapě",
-      "totalFor": "celkem za {count, plural, one {# noc} few {# noci} many {# nocí} other {# nocí}}",
+      "totalFor": "Celkem za {count, plural, one {# noc} few {# noci} many {# nocí} other {# nocí}}",
       "viewRooms": "Zobrazit pokoje"
     },
     "map": {
@@ -352,19 +356,28 @@
       "expand": "Rozbalit",
       "locationFallback": "Umístění hotelu",
       "nearby": "Několik míst v blízkosti {hotel}",
-      "seeAll": "Zobrazit všechna blízká místa ({count})",
+      "seeAll": "Zobrazit všechna blízká místa",
       "title": "Umístění"
     },
     "rooms": {
       "card": {
         "amenitiesTitle": "Vybavení pokoje",
+        "openHotelAria": "Otevřít stránku hotelu {hotel}",
         "fromLabel": "Od",
         "modalDescription": "Podrobnosti o pokoji, vybavení a cenách",
         "openAria": "Zobrazit podrobnosti o pokoji a cenách",
         "openCta": "Zobrazit podrobnosti a ceny",
+        "distanceMetersFromCenter": "{distance} m od centra města",
+        "distanceKmFromCenter": "{distance} km od centra města",
+        "noImageLabel": "Pro tento pokoj není k dispozici obrázek",
         "optionsCount": "{count} možností",
         "ratesTitle": "Ceny",
-        "showAllRooms": "Zobrazit všechny pokoje"
+        "showAllRooms": "Zobrazit všechny pokoje",
+        "addToFavorites": "Přidat do oblíbených",
+        "removeFromFavorites": "Odebrat z oblíbených",
+        "previousImage": "Předchozí obrázek",
+        "nextImage": "Další obrázek",
+        "goToImage": "Přejít na obrázek {index} z {total}"
       },
       "error": {
         "actions": {
@@ -411,15 +424,68 @@
       },
       "rate": {
         "beddingUnknown": "Různé typy postelí",
+        "cancellationCharges": "Storno poplatky",
         "childMealsNotIncluded": "Jídlo pro děti není zahrnuto",
         "confirmationInstant": "Okamžité potvrzení",
         "freeCancellation": "Bezplatné zrušení",
         "freeUntil": "Bezplatné zrušení do",
         "includesTaxes": "Včetně daní a poplatků",
+        "includesTaxesShort": "Vč. daní a poplatků",
         "reserve": "Rezervovat",
-        "sleepsDescription": "Kapacita pro standardní počet osob",
-        "taxesNotIncludedShort": "Daně nejsou zahrnuty",
+        "sleepsDescription": "Vhodné pro standardní obsazenost",
+        "standardRate": "Standardní cena",
+        "taxesNotIncludedTitle": "Daně a poplatky nejsou zahrnuty",
+        "taxesNotIncludedShort": "Bez daní a poplatků",
         "totalPrice": "Celková cena"
+      }
+    }
+  },
+  "homepage": {
+    "metadata": {
+      "description": "Rezervujte hotely přes chat nebo vyhledávání. Zkontrolujte dostupnost v reálném čase, rezervujte hned a spravujte své cesty v aplikaci.",
+      "imageAlt": "Náhled domovské stránky Xvago",
+      "title": "Rezervujte hotely přes chat nebo vyhledávání"
+    },
+    "hero": {
+      "intro": "Xvago je aplikace pro rezervaci hotelů se dvěma způsoby, jak začít: běžné vyhledávání, když už znáte základy, nebo chat, když chcete popsat cestu vlastními slovy.",
+      "title": "Rezervujte hotely přes chat nebo vyhledávání"
+    },
+    "cards": {
+      "chatOrSearch": {
+        "description": "Použijte vyhledávání, když znáte destinaci, nebo začněte chatem, když se plán teprve formuje.",
+        "title": "Rezervujte přes chat nebo vyhledávání"
+      },
+      "availability": {
+        "description": "Dostupnost a ceny vycházejí z aktuální hotelové nabídky a lze je rezervovat ve stejném procesu.",
+        "title": "Dostupnost v reálném čase, okamžitá rezervace"
+      },
+      "manageTrips": {
+        "description": "Zobrazte si rezervované pobyty, zkontrolujte stav a projděte si detaily zrušení ve svém účtu.",
+        "title": "Spravujte své cesty v aplikaci"
+      },
+      "aiTrip": {
+        "description": "Pište nebo mluvte přirozeně a nechte chat zúžit obecné cestovní nápady na hotely, které lze rezervovat.",
+        "title": "Stačí popsat cestu — AI udělá zbytek"
+      }
+    },
+    "destinations": {
+      "title": "Oblíbené destinace"
+    },
+    "faq": {
+      "title": "Časté otázky",
+      "items": {
+        "booking": {
+          "answer": "Ano. Můžete použít běžné vyhledávání nebo popsat cestu v chatu a rezervovat odtud.",
+          "question": "Mohu rezervovat hotely přes chat nebo běžné vyhledávání?"
+        },
+        "availability": {
+          "answer": "Xvago kontroluje aktuální dostupnost a ceny hotelů během vyhledávání i rezervace. Ceny se mohou změnit až do potvrzení rezervace.",
+          "question": "Zobrazuje se dostupnost v reálném čase?"
+        },
+        "trips": {
+          "answer": "Můžete si prohlížet rezervované cesty, sledovat stav rezervace a zobrazit detaily zrušení tam, kde jsou dostupné.",
+          "question": "Co mohu v aplikaci po rezervaci spravovat?"
+        }
       }
     }
   },
@@ -434,7 +500,8 @@
     "placeholder": "Zpráva pro Xvago",
     "sendMessage": "Odeslat zprávu",
     "sendVoiceMessage": "Odeslat hlasovou zprávu",
-    "startVoiceRecording": "Spustit hlasové nahrávání"
+    "startVoiceRecording": "Spustit hlasové nahrávání",
+    "cancelRun": "Zrušit běh"
   },
   "metadata": {
     "creator": "Xvago",
@@ -480,6 +547,7 @@
       },
       "descriptionTemplate": "Zarezervujte {name} v {address}. Hotel s {stars} hvězdami.",
       "hotelNotFound": "Hotel nenalezen",
+      "hotelNotFoundDescription": "Tento hotel se nepodařilo najít. Prozkoumejte další hotely a destinace na Xvago.",
       "openGraphSuffix": "| Rezervujte na Xvago"
     },
     "myBookings": {
@@ -510,12 +578,18 @@
       "details": "Podrobnosti",
       "roomType": "Typ pokoje",
       "total": "Celkem",
-      "payAtProperty": "Platba na místě"
+      "payAtProperty": "Platba na místě",
+      "guests": "Hosté",
+      "duration": "Délka pobytu",
+      "nights": "{count, plural, one {# noc} few {# noci} other {# nocí}}",
+      "guest": "{count, plural, one {# host} few {# hosté} other {# hostů}}",
+      "adult": "{count, plural, one {# dospělý} few {# dospělí} other {# dospělých}}",
+      "child": "{count, plural, one {# dítě} few {# děti} other {# dětí}}"
     },
     "customerDetails": {
       "fields": {
         "email": "E-mail",
-        "firstName": "Jméno",
+        "firstName": "Křestní jméno",
         "lastName": "Příjmení",
         "phone": "Telefon"
       },
@@ -579,7 +653,7 @@
           "title": "Hotel nenalezen"
         }
       },
-      "preparing": "Příprava vaší rezervace... Může to trvat až 20 sekund",
+      "preparing": "Příprava vaší rezervace... Může to trvat až 20 sekund.",
       "subtitle": "Dokončete platbu bezpečně pro potvrzení rezervace.",
       "title": "Platba"
     },
@@ -639,7 +713,7 @@
       "roomsGuests": "Pokoje a hosté"
     },
     "destination": "Destinace",
-    "searchDestinations": "Hledat destinace...",
+    "searchDestinations": "Hledat destinace",
     "addDates": "Přidat termíny",
     "selectDates": "Vybrat termíny",
     "dates": "Termíny",
@@ -649,7 +723,7 @@
     "guest": "{count, plural, one {host} few {hosté} many {hosta} other {hostů}}",
     "fullscreen": {
       "continueGuests": "Pokračovat k hostům",
-      "destinationPlaceholder": "Hledat destinace...",
+      "destinationPlaceholder": "Hledat destinace",
       "occupancy": "{rooms, plural, one {# pokoj} few {# pokoje} many {# pokoje} other {# pokojů}}, {guests, plural, one {# host} few {# hosté} many {# hosta} other {# hostů}}",
       "searchCta": "Hledat hotely",
       "selectDates": "Vybrat termíny",
@@ -661,20 +735,27 @@
   },
   "settings": {
     "cancel": "Zrušit",
+    "currency": "Měna",
+    "currencyPopular": "Oblíbené měny",
+    "currencyOther": "Ostatní měny",
     "email": "E-mail",
     "firstName": "Křestní jméno",
-    "firstNameRequired": "Křestní jméno je povinné",
+    "firstNameRequired": "Křestní jméno je povinné.",
     "general": "Obecné",
     "language": "Jazyk",
     "languageArabic": "Arabština (Arabic)",
     "languageCzech": "Čeština (Czech)",
     "languageEnglish": "English (Anglicky)",
+    "languageFrench": "Français (Francouzština)",
+    "languageGerman": "Deutsch (Němčina)",
     "languageHebrew": "עברית (Hebrejsky)",
+    "languageSpanish": "Español (Španělština)",
     "languageSystem": "Výchozí nastavení systému",
     "languageUkrainian": "Українська (Ukrajinsky)",
     "lastName": "Příjmení",
-    "lastNameRequired": "Příjmení je povinné",
+    "lastNameRequired": "Příjmení je povinné.",
     "phoneNumber": "Telefonní číslo",
+    "privacyPolicy": "Zásady ochrany osobních údajů",
     "profile": "Profil",
     "profileUpdated": "Profil byl úspěšně aktualizován!",
     "saveChanges": "Uložit změny",
@@ -683,6 +764,7 @@
     "themeLight": "Světlý",
     "themeSystem": "Systém",
     "title": "Nastavení",
+    "guestSignInPrompt": "Vytvořte si účet nebo se přihlaste, abyste si zachovali všechny konverzace a viděli své rezervace.",
     "updateFailed": "Aktualizace profilu se nezdařila"
   },
   "sidebar": {
