@@ -8,7 +8,6 @@ import { useRouter } from '@/i18n/routing'
 import { useLocale, useTranslations } from 'next-intl'
 import { useAuth } from '../../contexts/authContext'
 import { NAVIGATION_ITEMS } from '@/lib/constants/navigation'
-import dynamic from 'next/dynamic'
 import { NavItem } from './NavItem'
 import { UserMenu } from './UserMenu'
 import { AuthButtons } from './AuthButtons'
@@ -16,12 +15,8 @@ import { Button } from '@/components/ui/button'
 import { useSidebar } from '@/components/ui/sidebar'
 import Image from 'next/image'
 import { getDirection } from '@/i18n/shared'
-import { ChatListSkeleton } from '@/components/ChatView/ChatList/ChatListSkeleton'
 import { openUserSettingsDialog } from '@/components/Profile/userSettingsDialogActions'
-
-const ChatList = dynamic(() => import('../ChatView/ChatList/ChatList').then(mod => mod.ChatList), {
-  loading: () => <ChatListSkeleton />,
-})
+import { LazyChatList } from './LazyChatList'
 
 export const DrawerContent: React.FC = () => {
   const t = useTranslations()
@@ -116,7 +111,7 @@ export const DrawerContent: React.FC = () => {
 
       {/* Chat List */}
       <div className="flex min-h-0 flex-1 flex-col">
-        <ChatList onChatSelect={handleClose} />
+        <LazyChatList onChatSelect={handleClose} />
       </div>
 
       {/* Authentication Section */}

@@ -27,7 +27,7 @@ export function DestinationsCarouselSkeleton({ count = 5 }: DestinationsCarousel
           {Array.from({ length: count }).map((_, index) => (
             <div
               key={index}
-              className="relative aspect-[4/5] w-[50vw] max-w-[240px] min-w-[180px] shrink-0 overflow-hidden rounded-2xl sm:w-[32vw] sm:max-w-[320px] lg:w-[22vw]"
+              className="relative aspect-[4/5] min-w-0 shrink-0 basis-[72%] overflow-hidden rounded-2xl sm:basis-[48%] md:basis-[38%] lg:basis-[30%] xl:basis-[24%]"
             >
               <Skeleton className="h-full w-full" />
             </div>

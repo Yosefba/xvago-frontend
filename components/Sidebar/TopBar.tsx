@@ -6,7 +6,7 @@ import { TbAlignJustified, TbMessageCirclePlus } from 'react-icons/tb'
 import { UserRound } from 'lucide-react'
 import { useRouter } from '@/i18n/routing'
 import { useAuth } from '../../contexts/authContext'
-import { useOptionalChat } from '../../hooks/use-optional-chat'
+import { useChatList } from '@/contexts/ChatListContext'
 import { UserMenu } from './UserMenu'
 import { AuthButtons } from './AuthButtons'
 import { SearchPreviewWidget } from '../SearchWidget/SearchPreviewWidget'
@@ -40,11 +40,10 @@ export const TopBar: React.FC<TopBarProps> = ({ title, className }) => {
   const tooltipSide = isRTL ? 'left' : 'right'
   const [isHydrated, setIsHydrated] = React.useState(false)
 
-  // Get optional chat context
-  const { deselectChat } = useOptionalChat()
+  const { deselectChat } = useChatList()
 
   const handleNewChat = () => {
-    deselectChat?.()
+    deselectChat()
     router.push('/')
   }
 

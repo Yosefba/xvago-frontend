@@ -199,7 +199,7 @@ export function PopularDestinationsCarousel({
               <motion.div
                 key={destination.key}
                 className={cn(
-                  'relative aspect-[4/5] w-[50vw] max-w-[240px] min-w-[180px] shrink-0 overflow-hidden rounded-2xl sm:w-[32vw] sm:max-w-[320px] lg:w-[22vw]',
+                  'relative aspect-[4/5] min-w-0 shrink-0 basis-[72%] overflow-hidden rounded-2xl sm:basis-[48%] md:basis-[38%] lg:basis-[30%] xl:basis-[24%]',
                   onDestinationClick && 'cursor-pointer'
                 )}
                 initial={WELCOME_CONFIG.CAROUSEL_ITEM.initial}
@@ -223,7 +223,7 @@ export function PopularDestinationsCarousel({
                     src={destination.imageUrl}
                     alt={destination.destinationLocalized}
                     fill
-                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                    sizes="(max-width: 640px) 72vw, (max-width: 768px) 48vw, (max-width: 1024px) 38vw, (max-width: 1280px) 30vw, 24vw"
                     quality={carouselImageQuality}
                     className="object-cover"
                     priority={index < eagerImageCount}

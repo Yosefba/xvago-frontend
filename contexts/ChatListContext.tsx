@@ -226,6 +226,3 @@ export const useChatList = (): ChatListContextProps => {
   if (!ctx) throw new Error('useChatList must be used within ChatListProvider')
   return ctx
 }
-
-// Export the context for useOptionalChat to use directly
-export { ChatListContext }

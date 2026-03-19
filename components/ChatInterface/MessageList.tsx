@@ -7,12 +7,14 @@ import remarkGfm from 'remark-gfm'
 import { Message, MessageStatus } from '../../types/chat'
 import { CustomAssistantMessage } from './CustomAssistantMessage'
 import { StatusIndicator } from './StatusIndicator'
-import { markdownComponents } from './Markdown'
+import { markdownComponents } from '@/components/shared/markdownComponents'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Button } from '@/components/ui/button'
 import { Check, Copy } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useChatRun } from '@/contexts/ChatRunContext'
+import { CHAT_CONTENT_MAX_WIDTH_CLASS } from '@/components/ChatView/composer/constants'
+import { cn } from '@/lib/utils'
 import {
   getThreadScrollEventTarget,
   isThreadNearBottom,
@@ -114,7 +116,7 @@ const MessageList = React.memo(
     return (
       <div className="relative mt-8 flex grow flex-col items-center">
         <div
-          className="flex w-full max-w-3xl grow flex-col gap-2 pb-4"
+          className={cn('flex w-full grow flex-col gap-2 pb-4', CHAT_CONTENT_MAX_WIDTH_CLASS)}
           role="log"
           aria-live="polite"
           aria-relevant="additions"

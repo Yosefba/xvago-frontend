@@ -187,6 +187,7 @@
       "retryUnavailable": "Не вдається повторити: відсутнє початкове повідомлення користувача."
     },
     "welcome": {
+      "composerLine": "Давайте сплануємо вашу наступну подорож",
       "domesticTitle": "Досліджуйте {country}",
       "internationalTitle": "Міжнародні напрямки",
       "subtitle": "Вітаємо! Готові спланувати свою наступну подорож?",
@@ -497,7 +498,7 @@
   "messageInput": {
     "cancelRecording": "Скасувати запис",
     "pauseStream": "Призупинити потік",
-    "placeholder": "Повідомлення Xvago",
+    "placeholder": "Готелі в Парижі, 2 дорослих, до 250 USD",
     "sendMessage": "Надіслати повідомлення",
     "sendVoiceMessage": "Надіслати голосове повідомлення",
     "startVoiceRecording": "Почати голосовий запис",

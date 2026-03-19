@@ -187,6 +187,7 @@
       "retryUnavailable": "לא ניתן לנסות שוב: הודעת המשתמש המקורית חסרה."
     },
     "welcome": {
+      "composerLine": "בואו נתכנן את השהות הבאה שלכם",
       "domesticTitle": "גלו את {country}",
       "internationalTitle": "יעדים בינלאומיים",
       "subtitle": "שלום! מוכנים לתכנן את החופשה הבאה?",
@@ -497,7 +498,7 @@
   "messageInput": {
     "cancelRecording": "בטל הקלטה",
     "pauseStream": "השהה זרימה",
-    "placeholder": "הודעה ל-Xvago",
+    "placeholder": "מלונות בפריז, 2 מבוגרים, מתחת ל-250 דולר",
     "sendMessage": "שלח הודעה",
     "sendVoiceMessage": "שלח הודעת קול",
     "startVoiceRecording": "התחל הקלטת קול",

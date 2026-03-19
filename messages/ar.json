@@ -187,6 +187,7 @@
       "retryUnavailable": "لا يمكن إعادة المحاولة: رسالة المستخدم الأصلية مفقودة."
     },
     "welcome": {
+      "composerLine": "دعنا نخطط لإقامتك القادمة",
       "domesticTitle": "استكشف {country}",
       "internationalTitle": "وجهات دولية",
       "subtitle": "أهلاً بك! مستعد للتخطيط لرحلتك القادمة؟",
@@ -497,7 +498,7 @@
   "messageInput": {
     "cancelRecording": "إلغاء التسجيل",
     "pauseStream": "إيقاف البث مؤقتاً",
-    "placeholder": "مراسلة Xvago",
+    "placeholder": "فنادق في باريس، لشخصين بالغين، بأقل من 250 دولار أمريكي",
     "sendMessage": "إرسال رسالة",
     "sendVoiceMessage": "إرسال رسالة صوتية",
     "startVoiceRecording": "بدء تسجيل صوتي",

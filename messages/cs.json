@@ -187,6 +187,7 @@
       "retryUnavailable": "Nelze opakovat: chybí původní zpráva uživatele."
     },
     "welcome": {
+      "composerLine": "Naplánujme váš příští pobyt",
       "domesticTitle": "Prozkoumejte {country}",
       "internationalTitle": "Mezinárodní destinace",
       "subtitle": "Dobrý den! Jste připraveni naplánovat svou další cestu?",
@@ -497,7 +498,7 @@
   "messageInput": {
     "cancelRecording": "Zrušit nahrávání",
     "pauseStream": "Pozastavit stream",
-    "placeholder": "Zpráva pro Xvago",
+    "placeholder": "Hotely v Paříži, 2 dospělí, do 250 USD",
     "sendMessage": "Odeslat zprávu",
     "sendVoiceMessage": "Odeslat hlasovou zprávu",
     "startVoiceRecording": "Spustit hlasové nahrávání",

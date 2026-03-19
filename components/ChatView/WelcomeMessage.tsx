@@ -53,15 +53,14 @@ export function WelcomeMessage({ initialPopularDestinations }: WelcomeMessagePro
 
   return (
     <motion.div
-      className="flex flex-1 flex-col overflow-hidden px-4 pt-6 sm:pt-8"
+      className="flex flex-1 flex-col overflow-hidden px-4 pt-6 sm:pt-8 md:flex-none"
       initial={WELCOME_CONFIG.CONTAINER.initial}
       animate={WELCOME_CONFIG.CONTAINER.animate}
       exit={WELCOME_CONFIG.CONTAINER.exit}
       transition={WELCOME_CONFIG.CONTAINER.transition}
     >
-      {/* Carousel section - centered */}
-      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center">
-        <div className="w-full">
+      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-start md:flex-none">
+        <div className="w-full shrink-0">
           {isLoading ? (
             <DestinationsCarouselSkeleton />
           ) : (

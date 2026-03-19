@@ -187,6 +187,7 @@
       "scrollToBottom": "Desplazarse hacia abajo"
     },
     "welcome": {
+      "composerLine": "Planifiquemos tu próxima estancia",
       "domesticTitle": "Explora {country}",
       "internationalTitle": "Destinos internacionales",
       "subtitle": "¡Hola! ¿Con ganas de planear tu próxima escapada?",
@@ -456,7 +457,7 @@
     "cancelRun": "Cancelar ejecución",
     "cancelRecording": "Cancelar grabación",
     "pauseStream": "Pausar transmisión",
-    "placeholder": "Mensaje a Xvago",
+    "placeholder": "Hoteles en París, 2 adultos, menos de 250 USD",
     "sendMessage": "Enviar mensaje",
     "sendVoiceMessage": "Enviar mensaje de voz",
     "startVoiceRecording": "Iniciar grabación de voz"

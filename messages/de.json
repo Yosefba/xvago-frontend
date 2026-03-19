@@ -187,6 +187,7 @@
       "retryUnavailable": "Erneuter Versuch nicht möglich: ursprüngliche Nutzernachricht fehlt."
     },
     "welcome": {
+      "composerLine": "Lassen Sie uns Ihren nächsten Aufenthalt planen",
       "domesticTitle": "Entdecken Sie {country}",
       "internationalTitle": "Internationale Reiseziele",
       "subtitle": "Hallo! Bereit, Ihren nächsten Kurzurlaub zu planen?",
@@ -455,7 +456,7 @@
   "messageInput": {
     "cancelRecording": "Aufnahme abbrechen",
     "pauseStream": "Stream pausieren",
-    "placeholder": "Nachricht an Xvago",
+    "placeholder": "Hotels in Paris, 2 Erwachsene, unter 250 USD",
     "sendMessage": "Nachricht senden",
     "sendVoiceMessage": "Sprachnachricht senden",
     "startVoiceRecording": "Sprachaufnahme starten",

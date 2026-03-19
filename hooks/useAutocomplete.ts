@@ -5,8 +5,6 @@ import { chatApi } from '../lib/api/chat'
 
 interface UseAutocompleteReturn {
   suggestions: string[]
-  isLoading: boolean
-  error: string | null
   clearSuggestions: () => void
 }
 
@@ -16,7 +14,6 @@ interface UseAutocompleteReturn {
  * Features:
  * - Debounced API calls (300ms delay after user stops typing)
  * - Minimum query length of 3 characters
- * - Loading and error states
  * - Automatic cleanup on unmount
  *
  * @param query - The current input text
@@ -25,13 +22,10 @@ interface UseAutocompleteReturn {
  */
 export function useAutocomplete(query: string, debounceMs = 300): UseAutocompleteReturn {
   const [suggestions, setSuggestions] = useState<string[]>([])
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
   const abortControllerRef = useRef<AbortController | null>(null)
 
   const clearSuggestions = useCallback(() => {
     setSuggestions([])
-    setError(null)
   }, [])
 
   const fetchSuggestions = useCallback(async (searchQuery: string) => {
@@ -43,12 +37,8 @@ export function useAutocomplete(query: string, debounceMs = 300): UseAutocomplet
     // Don't fetch if query is too short
     if (!searchQuery || searchQuery.length < 3) {
       setSuggestions([])
-      setError(null)
       return
     }
-
-    setIsLoading(true)
-    setError(null)
 
     // Create new abort controller for this request
     const abortController = new AbortController()
@@ -61,17 +51,13 @@ export function useAutocomplete(query: string, debounceMs = 300): UseAutocomplet
       if (!abortController.signal.aborted) {
         setSuggestions(data.suggestions || [])
       }
-    } catch (err) {
+    } catch {
       // Only handle error if not aborted
       if (!abortController.signal.aborted) {
-        const errorMessage = err instanceof Error ? err.message : 'Failed to fetch suggestions'
-        setError(errorMessage)
         setSuggestions([])
       }
     } finally {
-      // Only update loading state if not aborted
       if (!abortController.signal.aborted) {
-        setIsLoading(false)
         abortControllerRef.current = null
       }
     }
@@ -85,7 +71,6 @@ export function useAutocomplete(query: string, debounceMs = 300): UseAutocomplet
       } else {
         // Clear suggestions if query is empty
         setSuggestions([])
-        setError(null)
       }
     }, debounceMs)
 
@@ -105,8 +90,6 @@ export function useAutocomplete(query: string, debounceMs = 300): UseAutocomplet
 
   return {
     suggestions,
-    isLoading,
-    error,
     clearSuggestions,
   }
 }
