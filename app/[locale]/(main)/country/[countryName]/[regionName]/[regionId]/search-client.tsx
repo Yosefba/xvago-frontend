@@ -5,20 +5,44 @@ import { HotelList } from '@/components/DialogButton/HotelList'
 import { useFiltersFromUrl } from '@/lib/hooks/use-search-params'
 import { useAvailableFilters, useInfiniteHotelSearch } from '@/lib/hooks/use-hotel-search'
 import { SearchResultDto } from '@/lib/api/hotels'
+import { SeoRegionHotelsResponse } from '@/lib/api/seo-regions'
+import SeoClient from './seo-client'
 
-type SearchClientProps = {
-  regionId: number
-  regionNameLocalized: string
-  initialData: SearchResultDto
-  resultsHeader?: ReactNode
+type SearchClientProps =
+  | {
+      mode: 'search'
+      regionId: number
+      regionNameLocalized: string
+      initialData: SearchResultDto
+      resultsHeader?: ReactNode
+    }
+  | {
+      mode: 'seo'
+      regionId: number
+      initialData: SeoRegionHotelsResponse
+      resultsHeader?: ReactNode
+    }
+
+export default function SearchClient(props: SearchClientProps) {
+  if (props.mode === 'seo') {
+    return (
+      <SeoClient
+        regionId={props.regionId}
+        initialData={props.initialData}
+        resultsHeader={props.resultsHeader}
+      />
+    )
+  }
+
+  return <AvailabilitySearchClient {...props} />
 }
 
-export default function SearchClient({
+function AvailabilitySearchClient({
   regionId,
   regionNameLocalized,
   initialData,
   resultsHeader,
-}: SearchClientProps) {
+}: Extract<SearchClientProps, { mode: 'search' }>) {
   const { filters, updateFilter, clearFilters, hasFilters, activeFilterCount } = useFiltersFromUrl()
 
   const { data, isPending, isFetching, fetchNextPage, hasNextPage, isFetchingNextPage } =

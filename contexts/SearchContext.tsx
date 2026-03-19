@@ -226,13 +226,22 @@ const useSyncFromUrl = () => {
     if (rawCheckIn || rawCheckOut) {
       const range = ensureValidDateRange(parseDate(rawCheckIn), parseDate(rawCheckOut))
       setDateRange(range)
+    } else {
+      setDateRange({
+        checkIn: getDefaultCheckIn(),
+        checkOut: getDefaultCheckOut(),
+      })
     }
 
     if (rawGuests) {
       const guests = parseOccupancy(rawGuests)
       if (guests) {
         setOccupancy(guests)
+      } else {
+        setOccupancy(cloneOccupancy(DEFAULT_OCCUPANCY))
       }
+    } else {
+      setOccupancy(cloneOccupancy(DEFAULT_OCCUPANCY))
     }
   }, [searchParams, setDateRange, setOccupancy])
 }

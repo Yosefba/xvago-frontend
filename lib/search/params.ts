@@ -63,6 +63,12 @@ export type ParsedDestinationSearchCriteria = {
   filters: HotelFilters
 }
 
+type SearchParamsInput =
+  | URLSearchParams
+  | Record<string, string | string[] | undefined>
+  | Record<string, string | undefined>
+  | null
+
 const extractFilters = (validated: z.infer<typeof searchParamsSchema>): HotelFilters => {
   const filters: HotelFilters = {}
 
@@ -82,6 +88,26 @@ function decodeSearchValue(value: string): string {
   } catch {
     return value
   }
+}
+
+function getParamValue(searchParams: SearchParamsInput, key: string): string | undefined {
+  if (!searchParams) {
+    return undefined
+  }
+
+  if (searchParams instanceof URLSearchParams) {
+    return searchParams.get(key) ?? undefined
+  }
+
+  const value = searchParams[key]
+  return Array.isArray(value) ? value[0] : value
+}
+
+export function hasExplicitSearchContext(searchParams: SearchParamsInput): boolean {
+  const checkIn = getParamValue(searchParams, 'checkIn')
+  const checkOut = getParamValue(searchParams, 'checkOut')
+
+  return Boolean(checkIn && checkOut)
 }
 
 /**
