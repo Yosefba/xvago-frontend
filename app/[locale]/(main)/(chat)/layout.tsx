@@ -7,7 +7,7 @@ interface ChatLayoutProps {
 /**
  * Chat layout for home and thread pages.
  * Desktop uses the app shell scroll container with an in-flow sticky composer dock.
- * Mobile keeps the composer fixed and reserves space inside the document flow.
+ * Mobile uses a sticky composer in empty state, then fixed once messages exist.
  */
 export default function ChatLayout({ children }: ChatLayoutProps) {
   return <ChatLayoutFrame>{children}</ChatLayoutFrame>

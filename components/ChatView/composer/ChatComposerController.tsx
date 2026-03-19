@@ -8,7 +8,6 @@ import { useChatList } from '@/contexts/ChatListContext'
 import { useChatThread } from '@/contexts/ChatThreadContext'
 import { useChatRun } from '@/contexts/ChatRunContext'
 import { useAutocomplete } from '@/hooks/useAutocomplete'
-import { useIsMobile } from '@/hooks/use-mobile'
 import { useVoiceRecorder } from '@/hooks/useVoiceRecorder'
 import { RecordingView } from '../RecordingView'
 import { TextInputView } from '../TextInputView'
@@ -28,15 +27,12 @@ const CTA_EXPANDED_PADDING_X_PX = 8
 export const ChatComposerController: React.FC = memo(() => {
   const [text, setText] = useState('')
   const [isNearBottom, setIsNearBottom] = useState(true)
-  const [isInputFocused, setIsInputFocused] = useState(false)
   const [expandedCtaWidth, setExpandedCtaWidth] = useState(CTA_EXPANDED_FALLBACK_WIDTH_PX)
   const newChatMeasureRef = useRef<HTMLSpanElement | null>(null)
   const resolveScrollRoot = useThreadScrollRootResolver()
   const router = useRouter()
-  const isMobile = useIsMobile()
   const tChatList = useTranslations('chatList')
   const tMessageList = useTranslations('chat.messageList')
-  const tWelcome = useTranslations('chat.welcome')
   const newChatLabel = tChatList('newChat')
 
   const { chatId, createAndSelectNewChat } = useChatList()
@@ -156,7 +152,6 @@ export const ChatComposerController: React.FC = memo(() => {
   }, [messages.length, resolveScrollRoot])
 
   const showCta = messages.length > 0
-  const showWelcomeLine = !chatId && messages.length === 0 && !(isMobile && isInputFocused)
   const ctaLabel = useMemo(
     () => (isNearBottom ? newChatLabel : tMessageList('scrollToBottom')),
     [isNearBottom, newChatLabel, tMessageList]
@@ -199,20 +194,12 @@ export const ChatComposerController: React.FC = memo(() => {
         ) : null}
       </AnimatePresence>
 
-      {showWelcomeLine ? (
-        <div className="text-muted-foreground px-4 pb-6 text-center text-xl leading-7 font-semibold text-balance sm:pb-8 md:text-3xl">
-          {tWelcome('composerLine')}
-        </div>
-      ) : null}
-
       <div className="bg-card supports-[backdrop-filter]:bg-card/90 relative flex w-full flex-col overflow-hidden rounded-4xl border shadow-lg backdrop-blur-sm">
         <TextInputView
           text={text}
           sending={sending}
           onTextChange={setText}
           onKeyDown={handleKeyDown}
-          onFocus={() => setIsInputFocused(true)}
-          onBlur={() => setIsInputFocused(false)}
         />
 
         <AnimatePresence mode="wait">

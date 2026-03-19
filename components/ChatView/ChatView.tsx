@@ -3,7 +3,6 @@
 import { memo } from 'react'
 import dynamic from 'next/dynamic'
 import { AnimatePresence } from 'framer-motion'
-import { cn } from '@/lib/utils'
 import { useChatThread } from '../../contexts/ChatThreadContext'
 import { useChatList } from '../../contexts/ChatListContext'
 import MessageList from '../ChatInterface/MessageList'
@@ -27,7 +26,7 @@ export const ChatView = memo(({ initialPopularDestinations }: ChatViewProps) => 
   const isEmpty = !loadingHistory && !historyError && messages.length === 0
 
   return (
-    <div className={cn('relative flex min-h-0 flex-1 flex-col', isEmpty && 'md:flex-none')}>
+    <div className="relative flex min-h-0 flex-1 flex-col">
       <AnimatePresence mode="wait">
         {isEmpty ? (
           <WelcomeMessage key="welcome" initialPopularDestinations={initialPopularDestinations} />

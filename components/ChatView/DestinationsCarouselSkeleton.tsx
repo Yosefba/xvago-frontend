@@ -1,12 +1,23 @@
 'use client'
 
 import { Skeleton } from '@/components/ui/skeleton'
+import { cn } from '@/lib/utils'
+import type { CarouselDensity } from './PopularDestinationsCarousel'
 
 interface DestinationsCarouselSkeletonProps {
   count?: number
+  density?: CarouselDensity
 }
 
-export function DestinationsCarouselSkeleton({ count = 5 }: DestinationsCarouselSkeletonProps) {
+export function DestinationsCarouselSkeleton({
+  count = 5,
+  density = 'regular',
+}: DestinationsCarouselSkeletonProps) {
+  const cardSizeClass =
+    density === 'compact'
+      ? 'aspect-[3/4] basis-[50%] sm:basis-[38%] md:basis-[28%] lg:basis-[22%] xl:basis-[18%]'
+      : 'aspect-[4/5] basis-[58%] sm:basis-[44%] md:basis-[34%] lg:basis-[27%] xl:basis-[22%]'
+
   return (
     <div className="space-y-2 sm:space-y-3">
       {/* Title skeleton to match the carousel header */}
@@ -27,7 +38,10 @@ export function DestinationsCarouselSkeleton({ count = 5 }: DestinationsCarousel
           {Array.from({ length: count }).map((_, index) => (
             <div
               key={index}
-              className="relative aspect-[4/5] min-w-0 shrink-0 basis-[72%] overflow-hidden rounded-2xl sm:basis-[48%] md:basis-[38%] lg:basis-[30%] xl:basis-[24%]"
+              className={cn(
+                'relative min-w-0 shrink-0 overflow-hidden rounded-2xl',
+                cardSizeClass
+              )}
             >
               <Skeleton className="h-full w-full" />
             </div>

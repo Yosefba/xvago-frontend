@@ -51,7 +51,6 @@ export function ChatComposerCta({
     <motion.div
       initial={{ scale: 0.9 }}
       animate={{ scale: 1 }}
-      exit={{ scale: 0.9 }}
       transition={CTA_WRAPPER_TRANSITION}
       className="mb-2 flex justify-center"
     >
