@@ -11,6 +11,7 @@ const AI_BOT_USER_AGENTS = [
   'GPTBot',
   'Google-Extended',
   'meta-externalagent',
+  'meta-webindexer',
 ] as const
 
 export default function robots(): MetadataRoute.Robots {

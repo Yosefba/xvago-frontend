@@ -187,6 +187,7 @@
       "retryUnavailable": "Nouvelle tentative impossible : message utilisateur d'origine introuvable."
     },
     "welcome": {
+      "composerLine": "Organisons votre prochain séjour",
       "domesticTitle": "Explorer : {country}",
       "internationalTitle": "Destinations internationales",
       "subtitle": "Bonjour ! Prêt(e) à organiser votre prochaine escapade ?",
@@ -455,7 +456,7 @@
   "messageInput": {
     "cancelRecording": "Annuler l'enregistrement",
     "pauseStream": "Mettre en pause",
-    "placeholder": "Envoyer un message à Xvago",
+    "placeholder": "Hôtels à Paris, 2 adultes, moins de 250 USD",
     "sendMessage": "Envoyer le message",
     "sendVoiceMessage": "Envoyer un message vocal",
     "startVoiceRecording": "Démarrer l'enregistrement vocal",

@@ -7,11 +7,12 @@ import { Chat } from '@/types/chat'
 import { cn } from '@/lib/utils'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { getDirection } from '@/i18n/shared'
+import { MessageSquare } from 'lucide-react'
 
 // Local components
-import EmptyStateComponent from './EmptyStateComponent'
+import { ChatListItem } from './ChatListItem'
 import { ChatListSkeleton } from './ChatListSkeleton'
-import { ChatSection, DeleteChatDialog, RenameChatDialog, ErrorSnackbar } from './components'
+import { DeleteChatDialog, RenameChatDialog, ErrorSnackbar } from './components'
 
 // Custom hooks
 import { useChatGroups, useChatActions } from './hooks'
@@ -112,6 +113,27 @@ export const ChatList: React.FC<ChatListProps> = ({ onChatSelect }) => {
     [selectChat, onChatSelect]
   )
 
+  const renderSection = (sectionKey: string, title: string, sectionChats: Chat[]) => (
+    <div key={sectionKey} className="animate-in fade-in slide-in-from-top-1 duration-300">
+      <h3 className="text-muted-foreground mb-2 px-3 pt-3 pb-1 text-xs font-semibold tracking-wide capitalize">
+        {title}
+      </h3>
+      <div className="space-y-0.5 px-0.5">
+        {sectionChats.map(chat => (
+          <ChatListItem
+            key={chat.id}
+            chat={chat}
+            isSelected={selectedChat?.id === chat.id}
+            onSelect={handleChatSelect}
+            onDelete={handleDeleteChat}
+            onRename={handleRenameChat}
+            onPin={handlePinChat}
+          />
+        ))}
+      </div>
+    </div>
+  )
+
   return (
     <>
       <div
@@ -135,87 +157,40 @@ export const ChatList: React.FC<ChatListProps> = ({ onChatSelect }) => {
             <ChatListSkeleton />
           ) : chats.length > 0 ? (
             <div className="min-h-0 flex-1 py-1">
-              {/* Pinned Section */}
               {pinnedChats.length > 0 && (
-                <ChatSection
-                  title={t('chatList.sections.pinned')}
-                  chats={pinnedChats}
-                  selectedChat={selectedChat}
-                  onChatSelect={handleChatSelect}
-                  onDelete={handleDeleteChat}
-                  onRename={handleRenameChat}
-                  onPin={handlePinChat}
-                />
+                renderSection('pinned', t('chatList.sections.pinned'), pinnedChats)
               )}
 
-              {/* Today */}
               {todayChats.length > 0 && (
-                <ChatSection
-                  title={t('chatList.sections.today')}
-                  chats={todayChats}
-                  selectedChat={selectedChat}
-                  onChatSelect={handleChatSelect}
-                  onDelete={handleDeleteChat}
-                  onRename={handleRenameChat}
-                  onPin={handlePinChat}
-                />
+                renderSection('today', t('chatList.sections.today'), todayChats)
               )}
 
-              {/* Yesterday */}
               {yesterdayChats.length > 0 && (
-                <ChatSection
-                  title={t('chatList.sections.yesterday')}
-                  chats={yesterdayChats}
-                  selectedChat={selectedChat}
-                  onChatSelect={handleChatSelect}
-                  onDelete={handleDeleteChat}
-                  onRename={handleRenameChat}
-                  onPin={handlePinChat}
-                />
+                renderSection('yesterday', t('chatList.sections.yesterday'), yesterdayChats)
               )}
 
-              {/* Last 7 Days */}
               {last7DaysChats.length > 0 && (
-                <ChatSection
-                  title={t('chatList.sections.last7Days')}
-                  chats={last7DaysChats}
-                  selectedChat={selectedChat}
-                  onChatSelect={handleChatSelect}
-                  onDelete={handleDeleteChat}
-                  onRename={handleRenameChat}
-                  onPin={handlePinChat}
-                />
+                renderSection('last7Days', t('chatList.sections.last7Days'), last7DaysChats)
               )}
 
-              {/* Last 30 Days */}
               {last30DaysChats.length > 0 && (
-                <ChatSection
-                  title={t('chatList.sections.last30Days')}
-                  chats={last30DaysChats}
-                  selectedChat={selectedChat}
-                  onChatSelect={handleChatSelect}
-                  onDelete={handleDeleteChat}
-                  onRename={handleRenameChat}
-                  onPin={handlePinChat}
-                />
+                renderSection('last30Days', t('chatList.sections.last30Days'), last30DaysChats)
               )}
 
-              {/* Monthly Groups (dynamically rendered) */}
               {monthlyGroups.map(({ monthKey, chats: monthChats }) => (
-                <ChatSection
-                  key={monthKey}
-                  title={formatMonthYear(monthKey, locale)}
-                  chats={monthChats}
-                  selectedChat={selectedChat}
-                  onChatSelect={handleChatSelect}
-                  onDelete={handleDeleteChat}
-                  onRename={handleRenameChat}
-                  onPin={handlePinChat}
-                />
+                renderSection(monthKey, formatMonthYear(monthKey, locale), monthChats)
               ))}
             </div>
           ) : (
-            <EmptyStateComponent />
+            <div className="flex min-h-[400px] flex-col items-center justify-center px-6 text-center">
+              <MessageSquare className="text-muted-foreground/40 mb-4 h-12 w-12" strokeWidth={1.5} />
+              <h3 className="text-foreground/80 mb-1.5 text-sm font-medium">
+                {t('chatList.emptyStateTitle')}
+              </h3>
+              <p className="text-muted-foreground text-xs">
+                {t('chatList.emptyStateDescription')}
+              </p>
+            </div>
           )}
 
           {/* Bottom Sentinel - Detects when we are at the bottom */}

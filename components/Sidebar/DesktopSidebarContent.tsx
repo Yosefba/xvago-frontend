@@ -1,7 +1,6 @@
 'use client'
 
 import React from 'react'
-import dynamic from 'next/dynamic'
 import { AnimatePresence, m } from 'framer-motion'
 import { PanelLeftClose, PanelRightClose } from 'lucide-react'
 import { useRouter } from '@/i18n/routing'
@@ -12,8 +11,8 @@ import { getDirection } from '@/i18n/shared'
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { NavMain } from '@/components/Sidebar/NavMain'
 import { NavUser } from '@/components/Sidebar/NavUser'
-import { ChatListSkeleton } from '@/components/ChatView/ChatList/ChatListSkeleton'
 import { openUserSettingsDialog } from '@/components/Profile/userSettingsDialogActions'
+import { LazyChatList } from './LazyChatList'
 import {
   SidebarContent,
   SidebarFooter,
@@ -26,10 +25,6 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import Image from 'next/image'
-
-const ChatList = dynamic(() => import('../ChatView/ChatList/ChatList').then(mod => mod.ChatList), {
-  loading: () => <ChatListSkeleton />,
-})
 /**
  * Desktop sidebar content following shadcn patterns for smooth CSS animations.
  * Architecture:
@@ -133,7 +128,7 @@ export function DesktopSidebarContent() {
       <SidebarContent className="overflow-hidden group-data-[collapsible=icon]:overflow-hidden">
         <SidebarGroup className="flex min-h-0 flex-1 p-1 group-data-[collapsible=icon]:hidden">
           <SidebarGroupContent className="flex min-h-0 flex-1 flex-col">
-            <ChatList />
+            <LazyChatList />
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>

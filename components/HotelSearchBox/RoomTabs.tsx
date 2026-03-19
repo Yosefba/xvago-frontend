@@ -2,11 +2,13 @@
 
 import React, { useRef, useState, useEffect, useCallback } from 'react'
 import { Plus, X } from 'lucide-react'
+import { motion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { useLocale, useTranslations } from 'next-intl'
 import useEmblaCarousel from 'embla-carousel-react'
 import { SEARCH_WIDGET_CONFIG } from '@/lib/animations/searchWidget'
 import { getDirection } from '@/i18n/shared'
+import { useReducedMotion } from '@/hooks/use-reduced-motion'
 
 interface RoomTabsProps {
   roomCount: number
@@ -33,6 +35,7 @@ export function RoomTabs({
   const locale = useLocale()
   const isRTL = getDirection(locale) === 'rtl'
   const isMobile = variant === 'mobile'
+  const prefersReducedMotion = useReducedMotion()
 
   if (isMobile) {
     return (
@@ -46,6 +49,7 @@ export function RoomTabs({
         canRemoveRoom={canRemoveRoom}
         isRTL={isRTL}
         t={t}
+        prefersReducedMotion={prefersReducedMotion}
       />
     )
   }
@@ -61,6 +65,7 @@ export function RoomTabs({
       canRemoveRoom={canRemoveRoom}
       isRTL={isRTL}
       t={t}
+      prefersReducedMotion={prefersReducedMotion}
     />
   )
 }
@@ -75,6 +80,59 @@ interface InternalTabsProps {
   canAddRoom: boolean
   isRTL: boolean
   t: ReturnType<typeof useTranslations<'occupancyPicker'>>
+  prefersReducedMotion: boolean
+}
+
+interface RoomRemoveActionProps {
+  isVisible: boolean
+  ariaLabel: string
+  onRemove: () => void
+  prefersReducedMotion: boolean
+  expandedWidth: number
+  className: string
+  iconClassName: string
+}
+
+function RoomRemoveAction({
+  isVisible,
+  ariaLabel,
+  onRemove,
+  prefersReducedMotion,
+  expandedWidth,
+  className,
+  iconClassName,
+}: RoomRemoveActionProps) {
+  const transition = prefersReducedMotion
+    ? SEARCH_WIDGET_CONFIG.REDUCED_MOTION
+    : SEARCH_WIDGET_CONFIG.PILL
+
+  return (
+    <motion.div
+      layout
+      initial={false}
+      animate={{
+        width: isVisible ? expandedWidth : 0,
+        opacity: isVisible ? 1 : 0,
+        scale: isVisible || prefersReducedMotion ? 1 : 0.9,
+      }}
+      transition={transition}
+      className="flex shrink-0 items-center justify-end overflow-hidden"
+      aria-hidden={!isVisible}
+    >
+      <button
+        type="button"
+        aria-label={ariaLabel}
+        tabIndex={isVisible ? 0 : -1}
+        onClick={e => {
+          e.stopPropagation()
+          onRemove()
+        }}
+        className={cn(className, !isVisible && 'pointer-events-none')}
+      >
+        <X className={iconClassName} />
+      </button>
+    </motion.div>
+  )
 }
 
 function MobileRoomTabs({
@@ -85,13 +143,20 @@ function MobileRoomTabs({
   onRemoveRoom,
   canAddRoom,
   canRemoveRoom,
+  isRTL,
   t,
+  prefersReducedMotion,
 }: InternalTabsProps) {
+  const layoutTransition = prefersReducedMotion
+    ? SEARCH_WIDGET_CONFIG.REDUCED_MOTION
+    : SEARCH_WIDGET_CONFIG.PILL
+
   const [emblaRef, emblaApi] = useEmblaCarousel({
     loop: false,
     align: 'start',
     dragFree: true,
     containScroll: 'trimSnaps',
+    direction: isRTL ? 'rtl' : 'ltr',
   })
 
   // Scroll to active tab when it changes
@@ -99,53 +164,93 @@ function MobileRoomTabs({
     if (emblaApi) {
       emblaApi.scrollTo(activeRoom)
     }
-  }, [emblaApi, activeRoom])
+  }, [emblaApi, activeRoom, roomCount])
 
-  const handleRemove = (e: React.MouseEvent, index: number) => {
-    e.stopPropagation()
-    onRemoveRoom(index)
-  }
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault()
+        const nextIndex = isRTL ? Math.max(activeRoom - 1, 0) : Math.min(activeRoom + 1, roomCount - 1)
+        onRoomChange(nextIndex)
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault()
+        const prevIndex = isRTL ? Math.min(activeRoom + 1, roomCount - 1) : Math.max(activeRoom - 1, 0)
+        onRoomChange(prevIndex)
+      }
+    },
+    [activeRoom, isRTL, onRoomChange, roomCount]
+  )
 
   return (
-    <div className="bg-muted mb-3 rounded-full">
-      <div ref={emblaRef} className="overflow-hidden">
-        <div className="flex gap-1 p-1">
-          {Array.from({ length: roomCount }).map((_, index) => (
-            <button
-              key={index}
-              type="button"
-              onClick={() => onRoomChange(index)}
-              className={cn(
-                'border-border relative shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition-all',
-                activeRoom === index
-                  ? 'bg-card text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
-              )}
-            >
-              {t('roomLabel', { index: index + 1 })}
-              {canRemoveRoom && activeRoom === index && (
-                <span
-                  role="button"
-                  tabIndex={0}
-                  onClick={e => handleRemove(e, index)}
-                  onKeyDown={e =>
-                    e.key === 'Enter' && handleRemove(e as unknown as React.MouseEvent, index)
-                  }
-                  className="bg-muted hover:bg-destructive/10 hover:text-destructive text-muted-foreground absolute -top-1 -end-1 flex h-5 w-5 items-center justify-center rounded-full transition-colors"
+    <div className="bg-secondary/75 dark:bg-secondary/55 mb-3 rounded-[1.35rem] border border-border/50 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.24)] backdrop-blur-sm dark:border-border/85 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+      <div
+        ref={emblaRef}
+        role="tablist"
+        aria-orientation="horizontal"
+        onKeyDown={handleKeyDown}
+        className="overflow-hidden"
+      >
+        <div className="flex items-stretch gap-2 pe-1 [touch-action:pan-x]">
+          {Array.from({ length: roomCount }).map((_, index) => {
+            const isActive = activeRoom === index
+            const roomLabel = t('roomLabel', { index: index + 1 })
+            const showRemove = canRemoveRoom && isActive
+
+            return (
+              <motion.div
+                key={index}
+                layout
+                transition={layoutTransition}
+                className="flex shrink-0 items-center py-0.5"
+              >
+                <div
+                  className={cn(
+                    'border-border relative flex min-h-11 shrink-0 select-none items-center rounded-full border text-sm font-semibold whitespace-nowrap transition-[transform,color,background-color,border-color,box-shadow] [-webkit-tap-highlight-color:transparent]',
+                    isActive
+                      ? 'bg-card text-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground active:bg-card/80'
+                  )}
                 >
-                  <X className="h-3 w-3" />
-                </span>
-              )}
-            </button>
-          ))}
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    aria-label={roomLabel}
+                    tabIndex={isActive ? 0 : -1}
+                    onClick={() => onRoomChange(index)}
+                    className={cn(
+                      'flex min-h-11 min-w-[5.5rem] items-center justify-center rounded-full ps-4 py-2 transition-transform active:scale-[0.98]',
+                      showRemove ? 'pe-2' : 'pe-4'
+                    )}
+                  >
+                    <span className="truncate">{roomLabel}</span>
+                  </button>
+
+                  <RoomRemoveAction
+                    isVisible={showRemove}
+                    ariaLabel={`${t('removeRoom')} ${roomLabel}`}
+                    onRemove={() => onRemoveRoom(index)}
+                    prefersReducedMotion={prefersReducedMotion}
+                    expandedWidth={38}
+                    className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive active:bg-destructive/10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors active:scale-[0.98]"
+                    iconClassName="h-4 w-4"
+                  />
+                </div>
+              </motion.div>
+            )
+          })}
+
           {canAddRoom && (
-            <button
+            <motion.button
+              layout
               type="button"
               onClick={onAddRoom}
-              className="text-primary hover:text-primary/80 flex shrink-0 items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold transition-colors"
+              aria-label={t('addRoom')}
+              transition={layoutTransition}
+              className="border-primary/20 bg-primary/10 text-primary hover:bg-primary/15 active:bg-primary/20 flex h-11 w-11 shrink-0 self-center select-none items-center justify-center rounded-full border transition-[transform,color,background-color,border-color] [-webkit-tap-highlight-color:transparent] active:scale-[0.98]"
             >
               <Plus className="h-4 w-4" />
-            </button>
+            </motion.button>
           )}
         </div>
       </div>
@@ -163,10 +268,14 @@ function DesktopRoomTabs({
   canRemoveRoom,
   isRTL,
   t,
+  prefersReducedMotion,
 }: InternalTabsProps) {
   const containerRef = useRef<HTMLDivElement>(null)
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const tabRefs = useRef<(HTMLDivElement | null)[]>([])
   const [pillStyle, setPillStyle] = useState<React.CSSProperties>({ opacity: 0 })
+  const layoutTransition = prefersReducedMotion
+    ? SEARCH_WIDGET_CONFIG.REDUCED_MOTION
+    : SEARCH_WIDGET_CONFIG.PILL
 
   // Calculate pill position when active tab changes
   useEffect(() => {
@@ -179,7 +288,7 @@ function DesktopRoomTabs({
         opacity: 1,
       })
     }
-  }, [activeRoom, roomCount])
+  }, [activeRoom, roomCount, canRemoveRoom])
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -196,21 +305,16 @@ function DesktopRoomTabs({
     [activeRoom, roomCount, onRoomChange, isRTL]
   )
 
-  const handleRemove = (e: React.MouseEvent, index: number) => {
-    e.stopPropagation()
-    onRemoveRoom(index)
-  }
-
   return (
     <div
       ref={containerRef}
       role="tablist"
       onKeyDown={handleKeyDown}
-      className="bg-muted relative mb-3 flex gap-2 rounded-full p-1"
+      className="bg-secondary/75 dark:bg-secondary/55 relative mb-3 flex gap-2 rounded-full border border-border/50 p-1 shadow-sm backdrop-blur-sm dark:border-border/85"
     >
       {/* Animated Pill Background */}
       <div
-        className="bg-card border-border absolute top-1 start-1 h-[calc(100%-8px)] rounded-full border shadow-sm"
+        className="bg-card/95 dark:bg-card border-border/70 dark:border-border/90 absolute top-1 start-1 h-[calc(100%-8px)] rounded-full border shadow-sm"
         style={{
           transitionProperty: 'transform, width, opacity',
           transitionDuration: SEARCH_WIDGET_CONFIG.CSS_DURATION,
@@ -219,51 +323,65 @@ function DesktopRoomTabs({
         }}
       />
 
-      {Array.from({ length: roomCount }).map((_, index) => (
-        <button
-          key={index}
-          ref={el => {
-            tabRefs.current[index] = el
-          }}
-          type="button"
-          role="tab"
-          aria-selected={activeRoom === index}
-          tabIndex={activeRoom === index ? 0 : -1}
-          onClick={() => onRoomChange(index)}
-          className={cn(
-            'relative z-10 rounded-md px-4 py-1.5 text-sm font-medium transition-colors',
-            activeRoom === index
-              ? 'text-foreground'
-              : 'text-muted-foreground hover:text-foreground cursor-pointer',
-            canRemoveRoom && activeRoom === index && 'pe-7'
-          )}
-        >
-          {t('roomLabel', { index: index + 1 })}
-          {canRemoveRoom && activeRoom === index && (
-            <span
-              role="button"
-              tabIndex={0}
-              onClick={e => handleRemove(e, index)}
-              onKeyDown={e =>
-                e.key === 'Enter' && handleRemove(e as unknown as React.MouseEvent, index)
-              }
-              className="hover:bg-destructive/10 hover:text-destructive text-muted-foreground absolute top-1/2 end-1 flex h-5 w-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full transition-colors"
-            >
-              <X className="h-4 w-4" />
-            </span>
-          )}
-        </button>
-      ))}
+      {Array.from({ length: roomCount }).map((_, index) => {
+        const isActive = activeRoom === index
+        const roomLabel = t('roomLabel', { index: index + 1 })
+        const showRemove = canRemoveRoom && isActive
+
+        return (
+          <motion.div
+            key={index}
+            ref={el => {
+              tabRefs.current[index] = el
+            }}
+            layout
+            transition={layoutTransition}
+            className="relative z-10"
+          >
+            <div className="flex items-center rounded-full">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-label={roomLabel}
+                tabIndex={isActive ? 0 : -1}
+                onClick={() => onRoomChange(index)}
+                className={cn(
+                  'cursor-pointer rounded-full py-1.5 ps-4 text-sm font-medium transition-colors',
+                  isActive
+                    ? 'text-foreground'
+                    : 'text-muted-foreground hover:text-foreground',
+                  showRemove ? 'pe-2' : 'pe-4'
+                )}
+              >
+                {roomLabel}
+              </button>
+
+              <RoomRemoveAction
+                isVisible={showRemove}
+                ariaLabel={`${t('removeRoom')} ${roomLabel}`}
+                onRemove={() => onRemoveRoom(index)}
+                prefersReducedMotion={prefersReducedMotion}
+                expandedWidth={34}
+                className="hover:bg-destructive/10 hover:text-destructive text-muted-foreground flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors"
+                iconClassName="h-4 w-4"
+              />
+            </div>
+          </motion.div>
+        )
+      })}
 
       {canAddRoom && (
-        <button
+        <motion.button
+          layout
           type="button"
           onClick={onAddRoom}
-          className="text-primary hover:bg-primary/10 relative z-10 flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium transition-colors"
+          aria-label={t('addRoom')}
+          transition={layoutTransition}
+          className="text-primary hover:bg-primary/10 relative z-10 flex h-9 w-9 shrink-0 self-center cursor-pointer items-center justify-center rounded-full transition-colors"
         >
           <Plus className="h-3.5 w-3.5" />
-          {t('addRoom')}
-        </button>
+        </motion.button>
       )}
     </div>
   )

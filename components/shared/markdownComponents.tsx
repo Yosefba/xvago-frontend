@@ -1,17 +1,13 @@
-'use client'
-
-import { Components } from 'react-markdown'
+import type { Components } from 'react-markdown'
 import { cn } from '@/lib/utils'
 
 export const markdownComponents: Components = {
-  // Paragraphs
   p: ({ children }) => {
     return (
       <p className="text-foreground text-base leading-[1.7] font-[450] last:mb-0">{children}</p>
     )
   },
 
-  // Headings
   h1: ({ children }) => (
     <h1 className="text-foreground mt-6 mb-3 text-2xl font-semibold tracking-[-0.02em] sm:mt-8 sm:mb-4 sm:text-[1.75rem] md:text-[1.875rem]">
       {children}
@@ -46,7 +42,6 @@ export const markdownComponents: Components = {
     </h6>
   ),
 
-  // Code blocks
   code: ({
     inline,
     children,
@@ -85,7 +80,6 @@ export const markdownComponents: Components = {
     )
   },
 
-  // Lists
   ul: ({ children }) => (
     <ul className="[&_li]:marker:text-muted-foreground pl-5 sm:pl-6 [&_li]:text-sm [&_li]:leading-[1.7] sm:[&_li]:text-[0.95rem] [&_ul]:mt-0.5">
       {children}
@@ -100,7 +94,6 @@ export const markdownComponents: Components = {
 
   li: ({ children }) => <li className="[&>p]:mb-2">{children}</li>,
 
-  // Links
   a: ({ children, href }) => (
     <a
       href={href}
@@ -112,17 +105,14 @@ export const markdownComponents: Components = {
     </a>
   ),
 
-  // Blockquotes
   blockquote: ({ children }) => (
     <blockquote className="border-border bg-muted text-muted-foreground my-3 mr-0 ml-0 rounded-r-md border-l-2 py-2 pr-3 pl-3 text-sm sm:my-4 sm:border-l-[3px] sm:py-2.5 sm:pr-4 sm:pl-5 sm:text-[0.95rem] [&_p]:mb-4 [&_p:last-child]:mb-0">
       {children}
     </blockquote>
   ),
 
-  // Horizontal rule
   hr: () => <hr className="border-border my-4 border-0 border-t" />,
 
-  // Tables
   table: ({ children }) => (
     <div className="border-border [&::-webkit-scrollbar-thumb]:bg-muted-foreground/30 w-full touch-pan-x overflow-x-auto rounded-none border-0 sm:rounded-md sm:border [&::-webkit-scrollbar]:h-1 sm:[&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-thumb]:rounded [&::-webkit-scrollbar-track]:bg-transparent">
       <table className="w-max min-w-full border-collapse text-xs sm:text-sm">{children}</table>
@@ -149,8 +139,8 @@ export const markdownComponents: Components = {
     <td className="text-foreground px-2 py-2 leading-[1.6] sm:px-4 sm:py-3">{children}</td>
   ),
 
-  // Images
   img: ({ src, alt }) => (
+    // eslint-disable-next-line @next/next/no-img-element
     <img
       src={src}
       alt={alt}
@@ -158,12 +148,9 @@ export const markdownComponents: Components = {
     />
   ),
 
-  // Strong/Bold
   strong: ({ children }) => <strong className="text-foreground font-semibold">{children}</strong>,
 
-  // Emphasis/Italic
   em: ({ children }) => <em className="italic">{children}</em>,
 
-  // Deleted text
   del: ({ children }) => <del className="text-muted-foreground line-through">{children}</del>,
 }

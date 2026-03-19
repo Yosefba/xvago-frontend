@@ -354,10 +354,10 @@ SidebarRail.displayName = 'SidebarRail'
 const SidebarInset = React.forwardRef<HTMLDivElement, React.ComponentProps<'main'>>(
   ({ className, ...props }, ref) => {
     return (
-      <main
+        <main
         ref={ref}
         className={cn(
-          'bg-background relative flex min-h-svh min-w-0 flex-1 flex-col transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]',
+          'bg-background relative flex min-h-svh min-w-0 flex-1 flex-col transition-[margin,border-radius,box-shadow] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]',
           // Grid handles width - keep only variant-specific styling
           'md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow',
           className

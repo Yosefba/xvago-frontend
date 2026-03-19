@@ -4,7 +4,8 @@ import { Suspense } from 'react'
 import { permanentRedirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { BreadcrumbJsonLd, HotelItemListJsonLd } from '@/components/SEO'
-import { parseSearchParams, type ParsedSearchCriteria } from '@/lib/search/params'
+import { getSeoRegionHotels } from '@/lib/api/seo-regions'
+import { hasExplicitSearchContext, parseSearchParams, type ParsedSearchCriteria } from '@/lib/search/params'
 import { searchHotels } from '@/lib/search/api'
 import { buildLocalePath } from '@/lib/seo/locale-paths'
 import SearchClient from './search-client'
@@ -98,6 +99,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function RegionSearchPage({ params, searchParams }: PageProps) {
   const { locale, countryName, regionName, regionId } = await params
   const awaitedSearchParams = await searchParams
+  const numericRegionId = Number.parseInt(regionId, 10)
   const regionTranslationsPromise = getTranslations({ locale, namespace: 'pages.regionSearch' })
   const breadcrumbTranslationsPromise = getTranslations({
     locale,
@@ -137,11 +139,16 @@ export default async function RegionSearchPage({ params, searchParams }: PagePro
     permanentRedirect(destination)
   }
 
-  // Parse search params using shared helper (DRY - same logic as client)
-  const searchCriteria = parseSearchParams(awaitedSearchParams, regionId, resolved.regionName)
+  const mode = hasExplicitSearchContext(awaitedSearchParams) ? 'search' : 'seo'
+  const searchCriteria =
+    mode === 'search'
+      ? parseSearchParams(awaitedSearchParams, regionId, resolved.regionName)
+      : null
   const searchKey = buildSearchParamsKey(awaitedSearchParams)
-  // Start search only after localized region data has been resolved.
-  const initialDataPromise = searchHotels(searchCriteria, locale)
+  const searchInitialDataPromise =
+    mode === 'search' && searchCriteria ? searchHotels(searchCriteria, locale) : null
+  const seoInitialDataPromise =
+    mode === 'seo' ? getSeoRegionHotels(numericRegionId, { locale }) : null
   const [tRegion, tBreadcrumb] = await Promise.all([
     regionTranslationsPromise,
     breadcrumbTranslationsPromise,
@@ -183,7 +190,7 @@ export default async function RegionSearchPage({ params, searchParams }: PagePro
         ]}
       />
       <RegionSearchHydrator
-        regionId={searchCriteria.regionId}
+        regionId={numericRegionId}
         regionNameLocalized={resolved.regionName}
         countryNameLocalized={resolved.countryName}
         canonicalCountrySegment={canonicalCountrySegment}
@@ -193,14 +200,24 @@ export default async function RegionSearchPage({ params, searchParams }: PagePro
         key={`${regionId}:${searchKey}`}
         fallback={<RegionSearchLoading resultsHeader={resultsHeading} />}
       >
-        <RegionSearchResults
-          initialDataPromise={initialDataPromise}
-          locale={locale}
-          regionCanonicalUrl={regionCanonicalUrl}
-          searchCriteria={searchCriteria}
-          localizedRegionName={resolved.regionName}
-          resultsHeader={resultsHeading}
-        />
+        {mode === 'search' ? (
+          <RegionSearchResults
+            initialDataPromise={searchInitialDataPromise!}
+            locale={locale}
+            regionCanonicalUrl={regionCanonicalUrl}
+            searchCriteria={searchCriteria!}
+            localizedRegionName={resolved.regionName}
+            resultsHeader={resultsHeading}
+          />
+        ) : (
+          <RegionSeoResults
+            initialDataPromise={seoInitialDataPromise!}
+            locale={locale}
+            regionCanonicalUrl={regionCanonicalUrl}
+            regionId={numericRegionId}
+            resultsHeader={resultsHeading}
+          />
+        )}
       </Suspense>
     </>
   )
@@ -239,8 +256,37 @@ async function RegionSearchResults({
     <>
       <HotelItemListJsonLd locale={locale} hotels={initialData.hotels} searchUrl={regionCanonicalUrl} />
       <SearchClient
+        mode="search"
         regionId={searchCriteria.regionId}
         regionNameLocalized={localizedRegionName}
+        initialData={initialData}
+        resultsHeader={resultsHeader}
+      />
+    </>
+  )
+}
+
+async function RegionSeoResults({
+  initialDataPromise,
+  locale,
+  regionCanonicalUrl,
+  regionId,
+  resultsHeader,
+}: {
+  initialDataPromise: ReturnType<typeof getSeoRegionHotels>
+  locale: string
+  regionCanonicalUrl: string
+  regionId: number
+  resultsHeader: ReactNode
+}) {
+  const initialData = await initialDataPromise
+
+  return (
+    <>
+      <HotelItemListJsonLd locale={locale} hotels={initialData.hotels} searchUrl={regionCanonicalUrl} />
+      <SearchClient
+        mode="seo"
+        regionId={regionId}
         initialData={initialData}
         resultsHeader={resultsHeader}
       />

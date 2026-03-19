@@ -11,8 +11,6 @@ import { useChatHistory } from '../../hooks/useChatHistory'
 import type { PopularDestinationsResponse } from '@/lib/api/destinations'
 import { Button } from '../ui/button'
 
-// Standard dynamic import (SSR enabled by default in Next.js app router for server components,
-// but here ChatView is a client component so it's Hydration)
 const WelcomeMessage = dynamic(() =>
   import('./WelcomeMessage').then(mod => ({ default: mod.WelcomeMessage }))
 )
@@ -24,9 +22,7 @@ interface ChatViewProps {
 export const ChatView = memo(({ initialPopularDestinations }: ChatViewProps) => {
   const { messages } = useChatThread()
   const { chatId } = useChatList()
-
   const { loadingHistory, historyError, retry } = useChatHistory()
-
   const isEmpty = !loadingHistory && !historyError && messages.length === 0
 
   return (
@@ -40,7 +36,13 @@ export const ChatView = memo(({ initialPopularDestinations }: ChatViewProps) => 
             {historyError ? (
               <div className="mt-3 flex flex-col items-center gap-2 text-center">
                 <div className="text-destructive text-sm">{historyError}</div>
-                <Button type="button" size="sm" variant="outline" onClick={retry} disabled={loadingHistory}>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={retry}
+                  disabled={loadingHistory}
+                >
                   Retry
                 </Button>
               </div>

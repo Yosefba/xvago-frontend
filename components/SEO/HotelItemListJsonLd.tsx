@@ -1,10 +1,11 @@
 import type { HotelDto } from '@/lib/api/hotels'
+import type { SeoRegionHotelDto } from '@/lib/api/seo-regions'
 import { buildLocalePath } from '@/lib/seo/locale-paths'
 import { buildHotelSlug } from '@/lib/search/hotel-slug'
 
 interface HotelItemListJsonLdProps {
   locale: string
-  hotels: HotelDto[]
+  hotels: Array<HotelDto | SeoRegionHotelDto>
   searchUrl: string
   maxItems?: number
 }
@@ -24,7 +25,11 @@ export function HotelItemListJsonLd({
       const hotelIdentifier = hotel.hid || hotel.id
       const hotelName = (hotel.name || '').trim() || `Hotel ${hotelIdentifier}`
       const hotelSlug = buildHotelSlug(hotelName, hotelIdentifier)
-      const hotelPath = buildLocalePath(`/hotels/${hotelSlug}`, locale)
+      const localizedHotelPath =
+        'hotelPath' in hotel && hotel.hotelPath
+          ? buildLocalePath(hotel.hotelPath, locale)
+          : buildLocalePath(`/hotels/${hotelSlug}`, locale)
+      const hotelPath = localizedHotelPath
       const hotelUrl = `${origin}${hotelPath}`
 
       return {

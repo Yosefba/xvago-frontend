@@ -15,6 +15,7 @@ import type { Destination } from '@/hooks/usePopularDestinations'
 import { useIsMobile } from '@/hooks/use-mobile'
 
 type Group = 'domestic' | 'international'
+export type CarouselDensity = 'regular' | 'compact'
 
 interface Item extends Destination {
   group: Group
@@ -26,6 +27,7 @@ interface PopularDestinationsCarouselProps {
   internationalDestinations: Destination[]
   domesticTitle: string
   internationalTitle: string
+  density?: CarouselDensity
   /** Optional click handler for when a destination card is clicked */
   onDestinationClick?: (destination: Destination) => void
 }
@@ -35,6 +37,7 @@ export function PopularDestinationsCarousel({
   internationalDestinations,
   domesticTitle,
   internationalTitle,
+  density = 'regular',
   onDestinationClick,
 }: PopularDestinationsCarouselProps) {
   const locale = useLocale()
@@ -137,6 +140,10 @@ export function PopularDestinationsCarousel({
   const title = activeGroup === 'domestic' ? domesticTitle : internationalTitle
   const showLeftShadow = isRtl ? canScrollNext : canScrollPrev
   const showRightShadow = isRtl ? canScrollPrev : canScrollNext
+  const cardSizeClass =
+    density === 'compact'
+      ? 'aspect-[3/4] basis-[50%] sm:basis-[38%] md:basis-[28%] lg:basis-[22%] xl:basis-[18%]'
+      : 'aspect-[4/5] basis-[58%] sm:basis-[44%] md:basis-[34%] lg:basis-[27%] xl:basis-[22%]'
 
   return (
     <motion.div
@@ -199,7 +206,8 @@ export function PopularDestinationsCarousel({
               <motion.div
                 key={destination.key}
                 className={cn(
-                  'relative aspect-[4/5] w-[50vw] max-w-[240px] min-w-[180px] shrink-0 overflow-hidden rounded-2xl sm:w-[32vw] sm:max-w-[320px] lg:w-[22vw]',
+                  'relative min-w-0 shrink-0 overflow-hidden rounded-2xl',
+                  cardSizeClass,
                   onDestinationClick && 'cursor-pointer'
                 )}
                 initial={WELCOME_CONFIG.CAROUSEL_ITEM.initial}
@@ -223,7 +231,7 @@ export function PopularDestinationsCarousel({
                     src={destination.imageUrl}
                     alt={destination.destinationLocalized}
                     fill
-                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                    sizes="(max-width: 640px) 58vw, (max-width: 768px) 44vw, (max-width: 1024px) 34vw, (max-width: 1280px) 27vw, 22vw"
                     quality={carouselImageQuality}
                     className="object-cover"
                     priority={index < eagerImageCount}

@@ -6,7 +6,7 @@ import { Dialog, DialogOverlay, DialogPortal, DialogTitle } from '@/components/u
 import { VisuallyHidden } from '@/components/ui/visually-hidden'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { X, Search, ChevronLeft, ChevronRight } from 'lucide-react'
+import { X, Search, ChevronLeft, ChevronRight, Globe, CalendarDays, Users } from 'lucide-react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { cn } from '@/lib/utils'
 import { useSearch } from '@/contexts/SearchContext'
@@ -18,7 +18,6 @@ import { getDateRangeTextWithYear, getTotalGuests } from './utils/formatters'
 import { usePopularDestinations } from '@/hooks/usePopularDestinations'
 import type { SearchOption } from '@/types/search'
 import type { Destination } from '@/lib/api/destinations'
-import { NotoEmoji } from '../ui/NotoEmoji'
 import { getDirection } from '@/i18n/shared'
 
 interface FullScreenSearchDialogProps {
@@ -272,12 +271,12 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
   }, [])
 
   const summaryCardBaseClass =
-    'rounded-3xl border text-start transition-colors duration-200 bg-card border-border/70'
+    'rounded-xl text-start bg-card shadow-[0_1px_2px_rgba(15,23,42,0.16),0_4px_6px_rgba(15,23,42,0.16)] transition-[background-color,box-shadow] duration-200'
 
   const getCardActiveClass = (step: SearchStep) =>
     activeStep === step
-      ? 'border-primary/60 ring-primary/20 bg-card ring-1'
-      : 'border-border/70 bg-card hover:bg-muted/25'
+      ? 'bg-card shadow-[0_2px_4px_rgba(15,23,42,0.2),0_5px_8px_rgba(15,23,42,0.2)]'
+      : 'bg-card hover:bg-muted/25 hover:shadow-[0_2px_4px_rgba(15,23,42,0.18),0_5px_8px_rgba(15,23,42,0.18)]'
 
   return (
     <Dialog open={open} onOpenChange={isOpen => !isOpen && handleClose()}>
@@ -309,7 +308,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                 layoutId={`destination-card-${sharedId}`}
                 className={cn(
                   summaryCardBaseClass,
-                  destinationOverlayOpen ? 'border-border' : getCardActiveClass('destination')
+                  destinationOverlayOpen ? 'bg-card' : getCardActiveClass('destination')
                 )}
                 transition={{
                   layout: {
@@ -331,7 +330,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                         : 'bg-muted text-muted-foreground'
                     )}
                   >
-                    <NotoEmoji emoji="🌍" animated={true} size={25} loop={false} />
+                    <Globe className="h-6 w-6" />
                   </div>
 
                   <div className="relative flex min-w-0 flex-1 flex-col">
@@ -370,10 +369,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                 layout
                 type="button"
                 onClick={() => setActiveStep('dates')}
-                className={cn(
-                  summaryCardBaseClass,
-                  getCardActiveClass('dates')
-                )}
+                className={cn(summaryCardBaseClass, getCardActiveClass('dates'))}
               >
                 <div className="flex items-start gap-3 p-3">
                   <div
@@ -384,7 +380,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                         : 'bg-muted text-muted-foreground'
                     )}
                   >
-                    <NotoEmoji emoji="📅" size={22} />
+                    <CalendarDays className="h-[22px] w-[22px]" />
                   </div>
                   <div className="flex flex-1 flex-col">
                     <span className="text-muted-foreground text-xs font-semibold tracking-wide">
@@ -402,10 +398,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                 layout
                 type="button"
                 onClick={() => setActiveStep('occupancy')}
-                className={cn(
-                  summaryCardBaseClass,
-                  getCardActiveClass('occupancy')
-                )}
+                className={cn(summaryCardBaseClass, getCardActiveClass('occupancy'))}
               >
                 <div className="flex items-start gap-3 p-3">
                   <div
@@ -416,7 +409,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                         : 'bg-muted text-muted-foreground'
                     )}
                   >
-                    <NotoEmoji emoji="👥" size={22} />
+                    <Users className="h-[22px] w-[22px]" />
                   </div>
                   <div className="flex flex-1 flex-col">
                     <span className="text-muted-foreground text-xs font-semibold tracking-wide">
@@ -429,7 +422,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
             </div>
 
             {/* Active panel (only area that can scroll) */}
-            <div className="bg-card flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-border/70">
+            <div className="bg-card border-border/70 flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border">
               <AnimatePresence mode="wait" initial={false}>
                 {activeStep === 'dates' && (
                   <motion.div
@@ -509,8 +502,8 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                         duration: 0.25,
                       },
                     }}
-                    >
-                    <div className="bg-background sticky top-0 z-10 border-b border-border/70 px-4 pt-4 pb-3">
+                  >
+                    <div className="bg-background border-border/70 sticky top-0 z-10 border-b px-4 pt-4 pb-3">
                       <motion.div
                         layoutId={`destination-searchbox-${sharedId}`}
                         className="bg-muted/45 border-border/70 relative flex h-14 items-center rounded-2xl border"
@@ -531,7 +524,11 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                           onClick={closeDestinationOverlay}
                           className="absolute start-1 z-10 h-10 w-10 shrink-0 rounded-xl"
                         >
-                          {isRTL ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
+                          {isRTL ? (
+                            <ChevronRight className="h-5 w-5" />
+                          ) : (
+                            <ChevronLeft className="h-5 w-5" />
+                          )}
                         </Button>
 
                         {/* Input takes full width with padding for adornments */}
@@ -604,7 +601,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
         </div>
 
         {/* Footer with Search Button */}
-        <div className="bg-background sticky bottom-0 z-1100 border-t border-border/70 p-4 pt-3">
+        <div className="bg-background border-border/70 sticky bottom-0 z-1100 border-t p-4 pt-3">
           <Button
             variant="default"
             size="lg"
