@@ -182,7 +182,7 @@ function MobileRoomTabs({
   )
 
   return (
-    <div className="bg-muted/80 mb-3 rounded-[1.35rem] border border-border/60 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.24)]">
+    <div className="bg-secondary/75 dark:bg-secondary/55 mb-3 rounded-[1.35rem] border border-border/50 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.24)] backdrop-blur-sm dark:border-border/85 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
       <div
         ref={emblaRef}
         role="tablist"
@@ -310,11 +310,11 @@ function DesktopRoomTabs({
       ref={containerRef}
       role="tablist"
       onKeyDown={handleKeyDown}
-      className="bg-muted relative mb-3 flex gap-2 rounded-full p-1"
+      className="bg-secondary/75 dark:bg-secondary/55 relative mb-3 flex gap-2 rounded-full border border-border/50 p-1 shadow-sm backdrop-blur-sm dark:border-border/85"
     >
       {/* Animated Pill Background */}
       <div
-        className="bg-card border-border absolute top-1 start-1 h-[calc(100%-8px)] rounded-full border shadow-sm"
+        className="bg-card/95 dark:bg-card border-border/70 dark:border-border/90 absolute top-1 start-1 h-[calc(100%-8px)] rounded-full border shadow-sm"
         style={{
           transitionProperty: 'transform, width, opacity',
           transitionDuration: SEARCH_WIDGET_CONFIG.CSS_DURATION,
