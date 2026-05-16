@@ -7,11 +7,12 @@ import { ArrowLeft, Filter, X } from 'lucide-react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { useRouter } from '@/i18n/routing'
 import { hotelsSearch, getAvailableFilters, getSearchPage } from '@/lib/api/hotels'
-import type { AvailableFilters, HotelFilters, SearchResultDto } from '@/lib/api/hotels'
+import type { AvailableFilters, HotelFilters, HotelIdentifier, SearchResultDto } from '@/lib/api/hotels'
 import type { HotelsDialogSessionState } from '@/lib/dialog/hotelsDialogTypes'
 import { useHotelsDialogStore, EMPTY_FILTERS_KEY } from '@/stores/hotelsDialogStore'
 import { useBooking } from '@/hooks/useBooking'
 import { useCurrencyStore } from '@/lib/stores/currency-store'
+import { parseHotelSlug } from '@/lib/search/hotel-slug'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { Dialog, DialogOverlay, DialogPortal } from '@/components/ui/dialog'
 import { VisuallyHidden } from '@/components/ui/visually-hidden'
@@ -162,8 +163,8 @@ function useInitialSearchEffect({
 
     const searchRequest = {
       destination: sessionMetadata.destination,
-      check_in: sessionMetadata.check_in,
-      check_out: sessionMetadata.check_out,
+      checkIn: sessionMetadata.checkIn ?? sessionMetadata.check_in ?? '',
+      checkOut: sessionMetadata.checkOut ?? sessionMetadata.check_out ?? '',
       hotel_name: sessionMetadata.hotel_name,
       guests: sessionMetadata.guests,
     }
@@ -451,7 +452,7 @@ export function HotelsDialogHost() {
   }, [dialogOpen, isMobile, route.kind])
 
   const handleHotelClick = React.useCallback(
-    (hotelId: number) => {
+    (hotelId: HotelIdentifier) => {
       goToDetail(String(hotelId))
     },
     [goToDetail]
@@ -482,6 +483,7 @@ export function HotelsDialogHost() {
 
   const hotelId = route.kind === 'detail' || route.kind === 'payment' ? route.hotelId : undefined
   const rateHash = route.kind === 'payment' ? route.rateHash : undefined
+  const expectedHid = hotelId ? (parseHotelSlug(hotelId).id ?? hotelId) : ''
   const title = activeSession?.metadata.destination ?? ''
 
   const pagination = activeSession?.pagination
@@ -614,8 +616,8 @@ export function HotelsDialogHost() {
               <motion.div key="dialog-hotels-detail" {...VIEW_TRANSITION} className="flex flex-1 flex-col">
                 <HotelPage
                   hotelId={hotelId}
-                  checkIn={activeSession.metadata.check_in}
-                  checkOut={activeSession.metadata.check_out}
+                  checkIn={activeSession.metadata.checkIn ?? activeSession.metadata.check_in}
+                  checkOut={activeSession.metadata.checkOut ?? activeSession.metadata.check_out}
                   guests={activeSession.metadata.guests}
                   onBook={goToPayment}
                 />
@@ -627,7 +629,7 @@ export function HotelsDialogHost() {
                 <div className="flex flex-1 overflow-auto sm:p-6">
                   <PaymentForm
                     rateHash={rateHash}
-                    expectedHid={parseInt(hotelId, 10)}
+                    expectedHid={expectedHid}
                     onBack={handleBack}
                     onSuccess={bookingReference => {
                       handleClose()

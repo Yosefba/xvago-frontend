@@ -1,5 +1,12 @@
 import { useState, useCallback } from 'react'
-import { prebook, createBooking, PrebookResponse, BookingResponse, Guest } from '@/lib/api/bookings'
+import {
+  prebook,
+  createBooking,
+  PrebookResponse,
+  BookingResponse,
+  Guest,
+  type HotelIdentifier,
+} from '@/lib/api/bookings'
 
 export interface GuestData {
   holder: Guest
@@ -24,7 +31,7 @@ export const useBooking = () => {
   const [bookingRef, setBookingRef] = useState<string | null>(null)
 
   const prebookRate = useCallback(
-    async (hash: string, expectedHid?: number): Promise<PrebookResponse> => {
+    async (hash: string, expectedHid?: HotelIdentifier): Promise<PrebookResponse> => {
       setLoading(true)
       setError(null)
       setPrebookId(null)

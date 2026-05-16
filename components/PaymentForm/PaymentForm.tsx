@@ -2,7 +2,7 @@
 
 import React, { useCallback } from 'react'
 import { useRouter } from '@/i18n/routing'
-import { PrebookResponse, BookingResponse } from '@/lib/api/bookings'
+import { PrebookResponse, BookingResponse, type HotelIdentifier } from '@/lib/api/bookings'
 import { GuestData } from '@/hooks/useBooking'
 import { CustomerDetailsForm } from './CustomerDetailsForm'
 import { usePrebook, useCustomerDetails } from './hooks'
@@ -10,10 +10,10 @@ import { TripOverview, PaymentSection } from './components'
 
 interface PaymentFormProps {
   rateHash: string
-  expectedHid: number
+  expectedHid: HotelIdentifier
   onBack: () => void
   onSuccess: (bookingReference: string) => void
-  prebook: (hash: string, expectedHid?: number) => Promise<PrebookResponse>
+  prebook: (hash: string, expectedHid?: HotelIdentifier) => Promise<PrebookResponse>
   createBooking: (hash: string, prebookId: string, guestData: GuestData) => Promise<BookingResponse>
 }
 

@@ -39,8 +39,8 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
       photoPath={firstImage}
       onOpen={handleOpen}
       label={metadata.text}
-      checkIn={metadata.check_in}
-      checkOut={metadata.check_out}
+      checkIn={metadata.checkIn ?? metadata.check_in ?? ''}
+      checkOut={metadata.checkOut ?? metadata.check_out ?? ''}
     />
   )
 })

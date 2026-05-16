@@ -1,6 +1,8 @@
 // lib/api/bookings.ts
 import { http } from './client'
 
+export type HotelIdentifier = string | number
+
 // ============== TYPES ==============
 
 export interface GetBookingsParams {
@@ -192,7 +194,7 @@ export interface PrebookResponse {
 
 export interface PrebookRequest {
   hash: string
-  expectedHid?: number
+  expectedHid?: HotelIdentifier
 }
 
 // ============== PREBOOK INFO (Fast endpoint) ==============
@@ -203,7 +205,7 @@ export interface RoomOccupancyGuest {
 }
 
 export interface PrebookInfoHotel {
-  hid: number
+  hid: HotelIdentifier
   name: string
   address: string | null
   starRating: number
@@ -224,7 +226,7 @@ export interface PrebookInfoResponse {
 
 export interface PrebookInfoRequest {
   hash: string
-  expectedHid: number
+  expectedHid: HotelIdentifier
 }
 
 export interface PrebookInfoError {

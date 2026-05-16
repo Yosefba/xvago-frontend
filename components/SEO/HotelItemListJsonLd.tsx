@@ -18,11 +18,14 @@ export function HotelItemListJsonLd({
 }: HotelItemListJsonLdProps) {
   const origin = new URL(searchUrl).origin
 
+  const getHotelIdentifier = (hotel: HotelDto | SeoRegionHotelDto) =>
+    'hotelId' in hotel ? hotel.hotelId : hotel.hid || hotel.id
+
   const itemListElement = hotels
-    .filter(hotel => Boolean(hotel.hid || hotel.id))
+    .filter(hotel => Boolean(getHotelIdentifier(hotel)))
     .slice(0, maxItems)
     .map((hotel, index) => {
-      const hotelIdentifier = hotel.hid || hotel.id
+      const hotelIdentifier = getHotelIdentifier(hotel)
       const hotelName = (hotel.name || '').trim() || `Hotel ${hotelIdentifier}`
       const hotelSlug = buildHotelSlug(hotelName, hotelIdentifier)
       const localizedHotelPath =

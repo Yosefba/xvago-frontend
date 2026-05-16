@@ -41,8 +41,8 @@ main {
   --primary-foreground: oklch(0.985 0 0);
   --secondary: #f2f2f2;
   --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(94.007% 0.00011 271.152);
-  --muted-foreground: oklch(0.4 0.004 271);
+  --muted: #f3f4f6;
+  --muted-foreground: #6c737f;
   --accent: oklch(0.92 0.0075 269);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);

@@ -4,12 +4,11 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { useLocale } from 'next-intl'
-import { getHotelPage, HotelPageDto } from '@/lib/api/hotels'
+import { getHotelPage, HotelPageDto, type HotelIdentifier } from '@/lib/api/hotels'
 import type { RoomOccupancyConfig } from '@/types/general'
-import { DEFAULT_OCCUPANCY } from '@/lib/search/occupancy'
 
 interface UseHotelPageArgs {
-  hotelId: number
+  hotelId: HotelIdentifier
   checkIn?: string
   checkOut?: string
   guests?: RoomOccupancyConfig
@@ -19,27 +18,19 @@ interface UseHotelPageArgs {
 
 export function useHotelPage({
   hotelId,
-  checkIn,
-  checkOut,
-  guests,
   initialData,
   enabled = true,
 }: UseHotelPageArgs) {
   const locale = useLocale()
-  const guestsConfig = guests ?? DEFAULT_OCCUPANCY
-
   return useQuery({
-    queryKey: ['hotel-page', hotelId, checkIn, checkOut, guestsConfig],
+    queryKey: ['hotel-page', hotelId],
     queryFn: () =>
       getHotelPage({
-        hid: hotelId,
-        checkin: checkIn,
-        checkout: checkOut,
-        guests: guestsConfig,
+        hotelId,
         locale,
       }),
     initialData,
-    enabled: enabled && !Number.isNaN(hotelId) && hotelId > 0,
+    enabled: enabled && String(hotelId).length > 0,
     staleTime: 5 * 60 * 1000, // 5 minutes
     gcTime: 10 * 60 * 1000, // 10 minutes
   })

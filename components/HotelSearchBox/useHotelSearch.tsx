@@ -2,12 +2,13 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { http } from '../../lib/api/client'
-import { SearchOption, SuggestResponse } from './types'
+import { SearchOption } from './types'
 
 const RECENT_SEARCHES_KEY = 'hotel_recent_searches'
 const MAX_RECENT_SEARCHES = 5
+const SEARCH_DEBOUNCE_MS = 500
 
-// Supported languages for the suggest API
+// Supported languages for Google Places autocomplete
 const SUPPORTED_LANGUAGES = [
   'ar',
   'bg',
@@ -84,71 +85,25 @@ const detectLanguage = (query: string): string => {
 interface RecentSearch {
   id: string
   name: string
-  type: 'hotel' | 'destination'
+  type: 'google_place'
   timestamp: number
-  // Destination-specific fields
-  country_code?: string
-  country_name?: string
-  regionNameLocalized?: string
-  countryNameLocalized?: string
-  canonicalCountrySegment?: string
-  canonicalRegionSegment?: string
-  // Hotel-specific fields
-  hid?: string
-  region_id?: string
-  regionName?: string
+  description?: string
+  secondaryText?: string
+  placeId?: string
+  placeTypes?: string[]
 }
 
-const cleanString = (value?: string): string | undefined => {
-  if (typeof value !== 'string') return undefined
-  const trimmed = value.trim()
-  return trimmed.length > 0 ? trimmed : undefined
-}
+type GooglePlaceOption = Extract<SearchOption, { type: 'google_place' }>
 
-const mapRecentToSearchOption = (item: RecentSearch): SearchOption => {
-  if (item.type === 'hotel') {
-    return {
-      id: item.id,
-      name: item.name,
-      type: 'hotel',
-      hid: item.hid || item.id,
-      region_id: item.region_id || '',
-      regionName: item.regionName || '',
-    }
-  }
-
-  const regionNameLocalized = cleanString(item.regionNameLocalized) || cleanString(item.name)
-  const countryNameLocalized = cleanString(item.countryNameLocalized) || cleanString(item.country_name)
-
+const mapRecentToSearchOption = (item: RecentSearch): GooglePlaceOption => {
   return {
-    id: item.id,
-    name: regionNameLocalized || item.name,
-    type: 'destination',
-    country_code: item.country_code || '',
-    country_name: countryNameLocalized || item.country_name || '',
-    regionNameLocalized,
-    countryNameLocalized,
-    canonicalCountrySegment: cleanString(item.canonicalCountrySegment),
-    canonicalRegionSegment: cleanString(item.canonicalRegionSegment),
-  }
-}
-
-const mapSuggestDestinationToSearchOption = (
-  destination: SuggestResponse['data']['destinations'][number]
-): SearchOption => {
-  const regionNameLocalized = cleanString(destination.regionNameLocalized) || cleanString(destination.name)
-  const countryNameLocalized =
-    cleanString(destination.countryNameLocalized) || cleanString(destination.country_name)
-
-  return {
-    ...destination,
-    type: 'destination',
-    name: regionNameLocalized || destination.name,
-    country_name: countryNameLocalized || destination.country_name,
-    regionNameLocalized,
-    countryNameLocalized,
-    canonicalCountrySegment: cleanString(destination.canonicalCountrySegment),
-    canonicalRegionSegment: cleanString(destination.canonicalRegionSegment),
+    id: item.placeId || item.id,
+    placeId: item.placeId || item.id,
+    name: item.name,
+    description: item.description || item.name,
+    secondaryText: item.secondaryText,
+    placeTypes: item.placeTypes,
+    type: 'google_place',
   }
 }
 
@@ -161,6 +116,9 @@ export const useHotelSearch = () => {
 
   const debounceTimerRef = useRef<number | null>(null)
   const abortControllerRef = useRef<AbortController | null>(null)
+  const pendingQueryRef = useRef<string | null>(null)
+  const inFlightQueryRef = useRef<string | null>(null)
+  const searchCacheRef = useRef<Map<string, SearchOption[]>>(new Map())
 
   // Load recent searches from localStorage on mount
   useEffect(() => {
@@ -168,7 +126,9 @@ export const useHotelSearch = () => {
       const stored = localStorage.getItem(RECENT_SEARCHES_KEY)
       if (stored) {
         const parsed: RecentSearch[] = JSON.parse(stored)
-        const searches: SearchOption[] = parsed.map(mapRecentToSearchOption)
+        const searches: SearchOption[] = parsed
+          .filter(item => item.type === 'google_place')
+          .map(mapRecentToSearchOption)
         setRecentSearches(searches)
       }
     } catch (err) {
@@ -178,8 +138,7 @@ export const useHotelSearch = () => {
 
   // Save to recent searches
   const saveToRecentSearches = useCallback((option: SearchOption) => {
-    // Don't save popular destinations to recent searches
-    if (option.type === 'popular_destination') {
+    if (option.type !== 'google_place') {
       return
     }
 
@@ -187,33 +146,23 @@ export const useHotelSearch = () => {
       const stored = localStorage.getItem(RECENT_SEARCHES_KEY)
       let searches: RecentSearch[] = stored ? JSON.parse(stored) : []
 
+      const optionId = option.placeId
+
       // Remove if already exists
-      searches = searches.filter(s => s.id !== option.id)
+      searches = searches.filter(s => s.id !== optionId)
 
       // Add to beginning
       const recentSearch: RecentSearch = {
-        id: option.type === 'hotel' ? option.hid : option.id,
-        name:
-          option.type === 'destination'
-            ? option.regionNameLocalized || option.name
-            : option.name,
+        id: optionId,
+        name: option.name,
         type: option.type,
         timestamp: Date.now(),
       }
 
-      // Add type-specific fields
-      if (option.type === 'hotel') {
-        recentSearch.hid = option.hid
-        recentSearch.region_id = option.region_id
-        recentSearch.regionName = option.regionName
-      } else {
-        recentSearch.country_code = option.country_code
-        recentSearch.country_name = option.country_name
-        recentSearch.regionNameLocalized = option.regionNameLocalized
-        recentSearch.countryNameLocalized = option.countryNameLocalized
-        recentSearch.canonicalCountrySegment = option.canonicalCountrySegment
-        recentSearch.canonicalRegionSegment = option.canonicalRegionSegment
-      }
+      recentSearch.placeId = option.placeId
+      recentSearch.description = option.description
+      recentSearch.secondaryText = option.secondaryText
+      recentSearch.placeTypes = option.placeTypes
 
       searches.unshift(recentSearch)
 
@@ -243,6 +192,37 @@ export const useHotelSearch = () => {
 
   // Execute the actual search (wrapped in a function to be called explicitly)
   const performSearch = useCallback((query: string) => {
+    // Don't search if input is too short (check trimmed value)
+    const trimmedInput = query.trim()
+    if (trimmedInput.length < 2) {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current)
+      }
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort()
+      }
+      pendingQueryRef.current = null
+      inFlightQueryRef.current = null
+      setOptions([])
+      setLoading(false)
+      return
+    }
+
+    const language = detectLanguage(trimmedInput)
+    const cacheKey = `${language}:${trimmedInput.toLocaleLowerCase()}`
+    const cachedOptions = searchCacheRef.current.get(cacheKey)
+
+    if (cachedOptions) {
+      setOptions(cachedOptions)
+      setLoading(false)
+      setError(null)
+      return
+    }
+
+    if (pendingQueryRef.current === cacheKey || inFlightQueryRef.current === cacheKey) {
+      return
+    }
+
     // Clear previous timer
     if (debounceTimerRef.current) {
       clearTimeout(debounceTimerRef.current)
@@ -253,30 +233,37 @@ export const useHotelSearch = () => {
       abortControllerRef.current.abort()
     }
 
+    pendingQueryRef.current = cacheKey
+
     // Reset error
     setError(null)
 
-    // Don't search if input is too short (check trimmed value)
-    const trimmedInput = query.trim()
-    if (trimmedInput.length < 2) {
-      setOptions([])
-      setLoading(false)
-      return
-    }
-
     // Debounce the search
     debounceTimerRef.current = window.setTimeout(async () => {
+      pendingQueryRef.current = null
+      inFlightQueryRef.current = cacheKey
       setLoading(true)
 
       // Create new abort controller
       abortControllerRef.current = new AbortController()
 
       try {
-        const response = await http.post<SuggestResponse>(
-          '/hotels/suggest',
+        const response = await http.post<{
+          success: boolean
+          data: {
+            predictions: Array<{
+              placeId: string
+              name: string
+              description: string
+              secondaryText?: string
+              types?: string[]
+            }>
+          }
+        }>(
+          '/google-places/autocomplete',
           {
-            query: trimmedInput,
-            language: detectLanguage(trimmedInput),
+            input: trimmedInput,
+            languageCode: language,
           },
           {
             signal: abortControllerRef.current.signal,
@@ -284,13 +271,19 @@ export const useHotelSearch = () => {
         )
 
         if (response.data.success) {
-          const { destinations, hotels } = response.data.data
-
           const mappedOptions: SearchOption[] = [
-            ...destinations.map(mapSuggestDestinationToSearchOption),
-            ...hotels.map(hotel => ({ ...hotel, type: 'hotel' as const })),
+            ...response.data.data.predictions.map(place => ({
+              id: place.placeId,
+              placeId: place.placeId,
+              name: place.name,
+              description: place.description,
+              secondaryText: place.secondaryText,
+              placeTypes: place.types,
+              type: 'google_place' as const,
+            })),
           ]
 
+          searchCacheRef.current.set(cacheKey, mappedOptions)
           setOptions(mappedOptions)
           setError(null)
         } else {
@@ -319,9 +312,12 @@ export const useHotelSearch = () => {
             : 'Failed to fetch suggestions. Please try again.'
         setError(errorMessage)
       } finally {
+        if (inFlightQueryRef.current === cacheKey) {
+          inFlightQueryRef.current = null
+        }
         setLoading(false)
       }
-    }, 300)
+    }, SEARCH_DEBOUNCE_MS)
   }, [])
 
   // Explicit handler for input changes that should trigger search
@@ -342,6 +338,8 @@ export const useHotelSearch = () => {
       if (abortControllerRef.current) {
         abortControllerRef.current.abort()
       }
+      pendingQueryRef.current = null
+      inFlightQueryRef.current = null
     }
   }, [])
 
@@ -350,6 +348,8 @@ export const useHotelSearch = () => {
     setOptions([])
     setError(null)
     setLoading(false)
+    pendingQueryRef.current = null
+    inFlightQueryRef.current = null
   }, [])
 
   return {

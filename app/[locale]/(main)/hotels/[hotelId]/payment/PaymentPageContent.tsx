@@ -25,7 +25,7 @@ export default function PaymentPageContent({ hotelSlug, rateHash }: PaymentPageC
   const router = useRouter()
 
   const { id: hotelIdStr } = parseHotelSlug(hotelSlug)
-  const expectedHid = hotelIdStr ? parseInt(hotelIdStr, 10) : 0
+  const expectedHid = hotelIdStr ?? hotelSlug
 
   const { prebook, createBooking } = useBooking()
 

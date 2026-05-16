@@ -75,14 +75,14 @@ export function extractAddressParts(address?: string | null): {
 
 export function buildHotelSeoTitle(hotel: HotelPageDto, fallbackName: string): string {
   const name = normalizeWhitespace(hotel.name) || fallbackName
-  const { locationLabel } = extractAddressParts(hotel.address)
+  const { locationLabel } = extractAddressParts(hotel.address ?? '')
   const titleParts = [name]
 
   if (locationLabel && !name.toLowerCase().includes(locationLabel.toLowerCase())) {
     titleParts.push(locationLabel)
   }
 
-  if (hotel.starRating > 0) {
+  if ((hotel.starRating ?? 0) > 0) {
     titleParts.push(`${hotel.starRating}★`)
   }
 

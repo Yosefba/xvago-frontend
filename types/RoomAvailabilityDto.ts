@@ -1,27 +1,61 @@
 export interface RoomAvailabilityDto {
-  roomsAvailable: RoomDto[]
+  criteria?: unknown
+  total?: number
+  hotels?: unknown[]
+  hotel?: unknown | null
+  rooms?: RoomDto[]
+  warnings?: string[]
 }
 
 export interface RoomDto {
-  roomName: string
-  rates: RateDto[]
-  images: string[]
-  bathroom: string
-  roomAmenities: string[]
-  showRoomAmenities: Array<{ value: string; name: string }>
+  roomId?: string
+  rateId?: string
+  id?: string
+  code?: string
+  name?: string
+  board?: {
+    code?: string
+    name?: string
+  }
+  price?: RoomPrice
+  cancellation?: LiteCancellationPolicyDto
+  raw?: unknown
+  rates?: RateDto[]
+  images?: string[]
+  bathroom?: string
+  roomAmenities?: string[]
+  showRoomAmenities?: Array<{ value: string; name: string }>
 }
 
 export interface RateDto {
-  hash: string
-  allotment: number
-  bedding: string
-  net: string
-  meal: string
-  showMeal: string
-  freeCancellation: boolean
-  cancellationPolicy: CancellationPolicyDto
-  noChildMeal: boolean
-  taxesNotIncluded: TaxNotIncluded[]
+  roomId?: string
+  id?: string
+  code?: string
+  name?: string
+  rateId?: string
+  board?: {
+    code?: string
+    name?: string
+  }
+  price?: RoomPrice
+  cancellation?: LiteCancellationPolicyDto | CancellationPolicyDto
+  raw?: unknown
+  allotment?: number
+  bedding?: string
+  noChildMeal?: boolean
+  taxesNotIncluded?: TaxNotIncluded[]
+}
+
+export interface RoomPrice {
+  amount: number
+  currency: string
+}
+
+export interface LiteCancellationPolicyDto {
+  refundable?: boolean
+  freeCancellationBefore?: string | null
+  description?: string | null
+  raw?: unknown
 }
 
 export interface TaxNotIncluded {

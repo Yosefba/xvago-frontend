@@ -15,9 +15,7 @@ import { DatePickerContent } from '@/components/HotelSearchBox/DatePickerContent
 import { OccupancyPickerContent } from '@/components/HotelSearchBox/OccupancyPickerContent'
 import { AnimatePresence, motion } from 'framer-motion'
 import { getDateRangeTextWithYear, getTotalGuests } from './utils/formatters'
-import { usePopularDestinations } from '@/hooks/usePopularDestinations'
 import type { SearchOption } from '@/types/search'
-import type { Destination } from '@/lib/api/destinations'
 import { getDirection } from '@/i18n/shared'
 
 interface FullScreenSearchDialogProps {
@@ -92,14 +90,6 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
     saveToRecentSearches,
     clearRecentSearches,
   } = useHotelSearch()
-
-  // Popular destinations for empty state
-  const {
-    domesticDestinations,
-    internationalDestinations,
-    country,
-    isLoading: isLoadingPopularDestinations,
-  } = usePopularDestinations()
 
   // Sync input value with selected destination
   useEffect(() => {
@@ -183,23 +173,6 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
       destinationInputRef.current?.blur()
     },
     [setSelectedDestination, setInputValue, saveToRecentSearches]
-  )
-
-  // Handle popular destination card click - select and switch to dates step
-  const handlePopularDestinationClick = useCallback(
-    (destination: Destination) => {
-      const option: SearchOption = {
-        type: 'popular_destination',
-        ...destination,
-      }
-      setSelectedDestination(option)
-      setInputValue(destination.destinationLocalized)
-      // Move to dates step and close destination overlay
-      setActiveStep('dates')
-      setDestinationOverlayOpen(false)
-      destinationInputRef.current?.blur()
-    },
-    [setSelectedDestination, setInputValue]
   )
 
   // Handle date change
@@ -574,7 +547,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                       </motion.div>
                     </div>
 
-                    <div className="min-h-0 flex-1 overflow-auto px-4 pt-3 pb-6">
+                    <div className="min-h-0 flex-1 overflow-auto px-3 pt-3 pb-5">
                       <SearchResults
                         inputValue={inputValue}
                         options={options}
@@ -584,13 +557,6 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                         onOptionClick={handleOptionClick}
                         onClearRecentSearches={clearRecentSearches}
                         showSectionHeaders={true}
-                        popularDestinations={{
-                          domestic: domesticDestinations,
-                          international: internationalDestinations,
-                          isLoading: isLoadingPopularDestinations,
-                        }}
-                        onPopularDestinationClick={handlePopularDestinationClick}
-                        country={country ?? undefined}
                       />
                     </div>
                   </motion.div>

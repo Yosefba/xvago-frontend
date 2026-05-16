@@ -1,9 +1,8 @@
 import type { Metadata } from 'next'
-import { getHotelPage, type HotelPageDto } from '@/lib/api/hotels'
+import { getHotelPage, type HotelIdentifier, type HotelPageDto } from '@/lib/api/hotels'
 import { HttpError } from '@/lib/api/client'
 import { defaultLocale, locales } from '@/i18n/shared'
 import { buildHotelSlug } from '@/lib/search/hotel-slug'
-import { DEFAULT_OCCUPANCY } from '@/lib/search/occupancy'
 import { buildLocalePath } from '@/lib/seo/locale-paths'
 import { buildHotelSeoTitle, resolveHotelImageUrl, trimDescription } from '@/lib/seo/hotel-seo'
 
@@ -19,21 +18,21 @@ type HotelPageFetcher = typeof getHotelPage
 
 type ResolveHotelPageMetadataArgs = {
   locale: string
-  hotelId: number | null
+  hotelId: HotelIdentifier | null
   baseUrl: string
   translations: HotelMetadataTranslations
   fetchHotelPage?: HotelPageFetcher
 }
 
 type ResolveHotelLocaleAlternatesArgs = {
-  hotelId: number
+  hotelId: HotelIdentifier
   fetchHotelPage?: HotelPageFetcher
   resolvedHotels?: Partial<Record<string, HotelPageDto | null>>
 }
 
 type BuildHotelMetadataArgs = {
   locale: string
-  hotelId: number
+  hotelId: HotelIdentifier
   hotel: HotelPageDto
   baseUrl: string
   translations: HotelMetadataTranslations
@@ -62,14 +61,13 @@ function buildHotelDescription(hotel: HotelPageDto, translations: HotelMetadataT
 }
 
 async function fetchHotelForLocale(
-  hotelId: number,
+  hotelId: HotelIdentifier,
   locale: string,
   fetchHotelPage: HotelPageFetcher
 ): Promise<HotelPageDto | null> {
   try {
     return await fetchHotelPage({
-      hid: hotelId,
-      guests: DEFAULT_OCCUPANCY,
+      hotelId,
       locale,
     })
   } catch (error) {
@@ -189,17 +187,16 @@ export async function resolveHotelPageMetadata({
   translations,
   fetchHotelPage = getHotelPage,
 }: ResolveHotelPageMetadataArgs): Promise<Metadata> {
-  if (!Number.isFinite(hotelId)) {
+  if (hotelId === null || String(hotelId).length === 0) {
     return buildHotelNotFoundMetadata(translations)
   }
 
-  const numericHotelId = hotelId as number
   let hotel: HotelPageDto | null
   try {
-    hotel = await fetchHotelForLocale(numericHotelId, locale, fetchHotelPage)
+    hotel = await fetchHotelForLocale(hotelId, locale, fetchHotelPage)
   } catch {
     return buildHotelFallbackMetadata({
-      hotelFallback: normalizeText(translations.hotelFallback) || `Hotel ${numericHotelId}`,
+      hotelFallback: normalizeText(translations.hotelFallback) || `Hotel ${hotelId}`,
       hotelNotFoundDescription: translations.hotelNotFoundDescription,
     })
   }
@@ -209,7 +206,7 @@ export async function resolveHotelPageMetadata({
   }
 
   const languageAlternates = await resolveHotelLocaleAlternates({
-    hotelId: numericHotelId,
+    hotelId,
     fetchHotelPage,
     resolvedHotels: {
       [locale]: hotel,
@@ -218,12 +215,12 @@ export async function resolveHotelPageMetadata({
 
   return buildHotelMetadata({
     locale,
-    hotelId: numericHotelId,
+    hotelId,
     hotel,
     baseUrl,
     translations: {
       ...translations,
-      hotelFallback: normalizeText(translations.hotelFallback) || `Hotel ${numericHotelId}`,
+      hotelFallback: normalizeText(translations.hotelFallback) || `Hotel ${hotelId}`,
     },
     languageAlternates,
   })

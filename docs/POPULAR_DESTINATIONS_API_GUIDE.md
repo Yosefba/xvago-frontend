@@ -462,6 +462,62 @@ await fetch('/api/destinations/popular/cache', {
 // Next request will regenerate destinations using LLM
 ```
 
+## Backend Handoff: Destination Coordinates
+
+The frontend needs a lightweight coordinate lookup for popular destination cards. When a user selects a popular destination and clicks search, the frontend calls the Node backend through the existing Next.js `/api` proxy, then opens the external hotel search URL with `placeId=<latitude>,<longitude>`.
+
+### Endpoint: `GET /api/destinations/coordinates`
+
+**Purpose:** Resolve a popular destination from `/api/destinations/popular` into latitude/longitude coordinates.
+
+### Query Parameters
+
+| Parameter              | Type   | Required | Description                                      | Example  |
+| ---------------------- | ------ | -------- | ------------------------------------------------ | -------- |
+| `destination`          | string | Yes      | Canonical/English destination name               | `Prague` |
+| `destinationLocalized` | string | Optional | Localized display name from popular destinations | `Praha`  |
+| `id`                   | string | Optional | Frontend destination id, if available            | `prague` |
+| `country`              | string | Optional | ISO country code for disambiguation              | `CZ`     |
+
+### Success Response
+
+```json
+{
+  "destination": "Prague",
+  "destinationLocalized": "Prague",
+  "latitude": 50.08544884991923,
+  "longitude": 14.42429680376597
+}
+```
+
+### Error Responses
+
+```json
+{
+  "error": "Destination coordinates not found"
+}
+```
+
+Recommended statuses:
+
+| Status | When                                                    |
+| ------ | ------------------------------------------------------- |
+| `400`  | Missing or invalid `destination`                        |
+| `404`  | Destination is valid but coordinates cannot be resolved |
+| `500`  | Database/geocoder/internal failure                      |
+
+### Implementation Notes
+
+- Prefer stored coordinates from the same data source/cache that powers popular destinations.
+- If geocoding is needed, cache results by normalized `destination + country`.
+- Return `latitude` and `longitude` as numbers, not strings.
+- The frontend falls back to the old internal `/destination/...` route if this endpoint fails.
+- The frontend builds the external URL as:
+
+```txt
+https://<nuitee-domain>/hotels?placeId=50.08544884991923,14.42429680376597&...
+```
+
 ## TypeScript Types
 
 ```typescript

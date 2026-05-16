@@ -15,11 +15,9 @@ import { getDateRangeText, getOccupancyText } from './utils/formatters'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useIsMobile } from '@/hooks/use-mobile'
-import { usePopularDestinations } from '@/hooks/usePopularDestinations'
 import { SIZE_CONFIGS, CONTAINER_MAX_WIDTHS } from './constants'
 import type { TabId, WidgetSize } from './types'
 import type { SearchOption } from '@/types/search'
-import type { Destination } from '@/lib/api/destinations'
 import { getDirection } from '@/i18n/shared'
 
 const SearchResults = dynamic(() =>
@@ -80,13 +78,6 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
     clearRecentSearches,
   } = useHotelSearch()
 
-  // Popular destinations for empty state
-  const {
-    domesticDestinations,
-    internationalDestinations,
-    country,
-    isLoading: isLoadingPopularDestinations,
-  } = usePopularDestinations()
   const selectedDestinationDisplayName = selectedDestination
     ? selectedDestination.type === 'popular_destination'
       ? selectedDestination.destinationLocalized
@@ -147,21 +138,6 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
       setActiveTab(null)
     },
     [saveToRecentSearches, setSelectedDestination, setInputValue, setActiveTab]
-  )
-
-  // Handle popular destination card click - select and switch to dates tab
-  const handlePopularDestinationClick = useCallback(
-    (destination: Destination) => {
-      const option: SearchOption = {
-        type: 'popular_destination',
-        ...destination,
-      }
-      setSelectedDestination(option)
-      setInputValue(destination.destinationLocalized)
-      // Auto-switch to dates tab
-      setActiveTab(1)
-    },
-    [setSelectedDestination, setInputValue, setActiveTab]
   )
 
   // Handle input changes
@@ -318,13 +294,6 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
                 onOptionClick={handleOptionClick}
                 onClearRecentSearches={clearRecentSearches}
                 showSectionHeaders
-                popularDestinations={{
-                  domestic: domesticDestinations,
-                  international: internationalDestinations,
-                  isLoading: isLoadingPopularDestinations,
-                }}
-                onPopularDestinationClick={handlePopularDestinationClick}
-                country={country ?? undefined}
               />
             </div>
 

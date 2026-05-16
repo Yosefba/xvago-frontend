@@ -1,5 +1,7 @@
 import { RoomOccupancyConfig } from './general'
 
+export type HotelIdentifier = string | number
+
 export interface HotelFilters {
   hotelName?: string
   kind?: string
@@ -61,8 +63,10 @@ export interface SearchResultChatDto {
   metadata: {
     component: 'hotel_search_results'
     text: string
-    check_in: string
-    check_out: string
+    checkIn?: string
+    checkOut?: string
+    check_in?: string
+    check_out?: string
     destination: string
     guests: RoomOccupancyConfig
     numberOfNights: number
@@ -87,20 +91,32 @@ export interface SearchResultChatDto {
 
 export interface HotelDto {
   id: string
-  hid: number
+  hotelId: string
+  supplierCode: string
+  supplierHotelId: string
   name?: string
   kind?: string
-  features: string[]
-  isPackage: boolean
-  showPrice: string
-  showCurrency: string
-  showRoomName: string
-  showBeddingType: string
+  city?: string
+  countryCode?: string
+  location?: { latitude?: number; longitude?: number }
+  minRate?: { amount: number; currency: string }
+  rooms: RoomOffer[]
   images: string[]
-  starRating: number
-  address: string
+  starRating?: number
+  address?: string
   distanceToCenter?: number
-  meal: string
-  showMeal: string
-  freeCancellation: boolean
+}
+
+export interface RoomOffer {
+  roomId?: string
+  rateId?: string
+  name?: string
+  code?: string
+  board?: { code?: string; name?: string }
+  price?: { amount: number; currency: string }
+  cancellation?: {
+    refundable?: boolean
+    freeCancellationBefore?: string | null
+    description?: string | null
+  }
 }

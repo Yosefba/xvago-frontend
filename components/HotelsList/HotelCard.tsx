@@ -7,16 +7,15 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Utensils } from 'lucide-react'
 import { HotelRatingStars } from '@/components/shared/HotelRatingStars'
-import { HotelDto } from '@/lib/api/hotels'
+import { HotelDto, type HotelIdentifier } from '@/lib/api/hotels'
 import HotelImageGallery from './HotelImageGallery'
-import { useFavorites } from '@/contexts/FavoritesContext'
 import { formatCurrency } from '@/lib/currency/display'
 import { cn } from '@/lib/utils'
 import { getDirection } from '@/i18n/shared'
 
 interface HotelCardProps {
   hotel: HotelDto
-  onClick: (hid: number) => void
+  onClick: (hid: HotelIdentifier) => void
   hotelHref?: string
 }
 
@@ -26,7 +25,6 @@ export const HotelCard = memo(
     const rateT = useTranslations('hotel.rooms.rate')
     const locale = useLocale()
     const isRTL = getDirection(locale) === 'rtl'
-    const { isFavorite, toggleFavorite } = useFavorites()
     const [amenitiesEmblaRef, amenitiesEmblaApi] = useEmblaCarousel({
       loop: false,
       align: 'start',
@@ -37,12 +35,21 @@ export const HotelCard = memo(
     const [canScrollAmenitiesPrev, setCanScrollAmenitiesPrev] = useState(false)
     const [canScrollAmenitiesNext, setCanScrollAmenitiesNext] = useState(false)
 
-    const formattedPrice = formatCurrency(hotel.showPrice, hotel.showCurrency, locale, {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2,
-    })
-    const hotelDisplayName = hotel.name?.trim() || String(hotel.hid)
-    const displayedFeatures = hotel.features.slice(0, 5)
+    const formattedPrice = hotel.minRate
+      ? formatCurrency(hotel.minRate.amount, hotel.minRate.currency, locale, {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 2,
+        })
+      : null
+    const hotelDisplayName = hotel.name?.trim() || String(hotel.hotelId)
+    const primaryRoom = hotel.rooms?.[0]
+    const displayedBoards = Array.from(
+      new Set(
+        (hotel.rooms ?? [])
+          .map(room => room.board?.name ?? room.board?.code)
+          .filter((board): board is string => Boolean(board))
+      )
+    ).slice(0, 5)
     const showStartShadow = isRTL ? canScrollAmenitiesNext : canScrollAmenitiesPrev
     const showEndShadow = isRTL ? canScrollAmenitiesPrev : canScrollAmenitiesNext
     const formattedDistance =
@@ -61,9 +68,7 @@ export const HotelCard = memo(
             })
         : null
 
-    const handleToggleFavorite = async () => {
-      await toggleFavorite(hotel.hid)
-    }
+    const handleToggleFavorite = async () => {}
 
     const handleTitleLinkClick = (event: MouseEvent<HTMLAnchorElement>) => {
       const isModifiedClick =
@@ -74,7 +79,7 @@ export const HotelCard = memo(
       }
 
       event.preventDefault()
-      onClick(hotel.hid)
+      onClick(hotel.hotelId)
     }
 
     const updateAmenitiesShadows = useCallback(() => {
@@ -105,9 +110,10 @@ export const HotelCard = memo(
       >
         <HotelImageGallery
           hotel={hotel}
-          isFavorite={isFavorite(hotel.hid)}
+          isFavorite={false}
           onToggleFavorite={handleToggleFavorite}
           onHotelClick={onClick}
+          showFavorite={false}
         />
 
         <div className="flex min-w-0 flex-1 flex-col">
@@ -116,7 +122,7 @@ export const HotelCard = memo(
             <div className="mb-1 flex flex-col items-start justify-between sm:mb-3 sm:flex-row">
               <div className="min-w-0 flex-1">
                 {/* Star rating */}
-                <HotelRatingStars rating={hotel.starRating} size="md" className="mb-1" />
+                <HotelRatingStars rating={hotel.starRating ?? 0} size="md" className="mb-1" />
 
                 {/* Hotel name */}
                 <h3 className="text-foreground mb-1 text-xl font-semibold tracking-tight">
@@ -132,7 +138,7 @@ export const HotelCard = memo(
                   ) : (
                     <button
                       type="button"
-                      onClick={() => onClick(hotel.hid)}
+                      onClick={() => onClick(hotel.hotelId)}
                       aria-label={cardT('openHotelAria', { hotel: hotelDisplayName })}
                       className="hover:text-primary focus-visible:outline-primary cursor-pointer rounded-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
                     >
@@ -165,7 +171,7 @@ export const HotelCard = memo(
             <div className="relative mb-3 md:hidden">
               <div ref={amenitiesEmblaRef} className="touch-pan-y overflow-hidden">
                 <div className="flex gap-1 pe-1">
-                  {displayedFeatures.map((feature, index) => (
+                  {displayedBoards.map((feature, index) => (
                     <div
                       key={index}
                       className="bg-muted text-muted-foreground hover:bg-muted/80 flex shrink-0 items-center rounded-full px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors"
@@ -195,7 +201,7 @@ export const HotelCard = memo(
             </div>
 
             <div className="mb-3 hidden flex-wrap gap-1 md:flex">
-              {displayedFeatures.map((feature, index) => (
+              {displayedBoards.map((feature, index) => (
                 <div
                   key={index}
                   className="bg-muted text-muted-foreground hover:bg-muted/80 flex items-center rounded-full px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors"
@@ -211,18 +217,17 @@ export const HotelCard = memo(
             {/* Room details */}
             <div className="border-border/70 flex-1 border-b p-4 lg:border-e lg:border-b-0">
               <p className="text-foreground mb-1 text-sm font-semibold capitalize">
-                {hotel.showRoomName}
+                {primaryRoom?.name ?? cardT('roomFallback', { defaultValue: 'Available rooms' })}
               </p>
-              <p className="text-muted-foreground mb-1 text-sm capitalize">
-                {hotel.showBeddingType}
-              </p>
-              {hotel.showMeal && (
+              {primaryRoom?.board?.name || primaryRoom?.board?.code ? (
                 <div className="mb-1 flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
                   <Utensils size={14} />
-                  <p className="text-sm font-medium">{hotel.showMeal}</p>
+                  <p className="text-sm font-medium">
+                    {primaryRoom.board?.name ?? primaryRoom.board?.code}
+                  </p>
                 </div>
-              )}
-              {hotel.freeCancellation && (
+              ) : null}
+              {primaryRoom?.cancellation?.refundable && (
                 <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
                   ✓ {rateT('freeCancellation')}
                 </p>
@@ -233,14 +238,14 @@ export const HotelCard = memo(
             <div className="bg-muted/20 flex w-full flex-row items-center justify-between gap-3 p-4 sm:flex-col sm:items-end sm:gap-2 lg:w-52">
               <div className="text-start sm:text-end">
                 <h4 className="text-foreground mb-0.5 text-lg font-semibold tracking-tight tabular-nums md:text-xl">
-                  {formattedPrice}
+                  {formattedPrice ?? cardT('priceUnavailable', { defaultValue: 'Price unavailable' })}
                 </h4>
                 <p className="text-muted-foreground text-xs font-medium">
                   {/* Price details placeholder */}
                 </p>
               </div>
               <Button
-                onClick={() => onClick(hotel.hid)}
+                onClick={() => onClick(hotel.hotelId)}
                 className="w-auto rounded-xl px-5 py-5 text-sm font-semibold transition-colors duration-150 sm:w-full sm:px-6 sm:text-base"
               >
                 {cardT('showAllRooms')}
@@ -253,6 +258,6 @@ export const HotelCard = memo(
   },
   (prevProps, nextProps) => {
     // Only re-render if the hotel ID changes
-    return prevProps.hotel.hid === nextProps.hotel.hid
+    return prevProps.hotel.hotelId === nextProps.hotel.hotelId
   }
 )

@@ -17,12 +17,27 @@ export interface PopularDestinationsResponse {
   internationalDestinations: Destination[]
 }
 
+export interface DestinationCoordinatesRequest {
+  id?: string
+  destination: string
+  destinationLocalized?: string
+  country?: string
+}
+
+export interface DestinationCoordinatesResponse {
+  destination: string
+  destinationLocalized?: string
+  latitude: number
+  longitude: number
+}
+
 export interface DestinationSearchRequest {
-  destination_id: string
-  destination_name_localized?: string
-  check_in: string
-  check_out: string
+  destinationId: string
+  destinationNameLocalized?: string
+  checkIn: string
+  checkOut: string
   guests: RoomOccupancyConfig
+  radius?: number
 }
 
 export interface DestinationSearchResponse {
@@ -76,6 +91,25 @@ export async function getPopularDestinations(locale?: string): Promise<PopularDe
     '/destinations/popular',
     locale ? { headers: { 'Accept-Language': locale } } : undefined
   )
+  return data
+}
+
+export async function getDestinationCoordinates(
+  request: DestinationCoordinatesRequest,
+  locale?: string,
+  signal?: AbortSignal
+): Promise<DestinationCoordinatesResponse> {
+  const { data } = await http.get<DestinationCoordinatesResponse>('/destinations/coordinates', {
+    params: {
+      id: request.id,
+      destination: request.destination,
+      destinationLocalized: request.destinationLocalized,
+      country: request.country,
+    },
+    ...(locale ? { headers: { 'Accept-Language': locale } } : {}),
+    ...(signal ? { signal } : {}),
+  })
+
   return data
 }
 

@@ -22,18 +22,21 @@ export interface Hotel {
   regionName: string
 }
 
+/** Google Places destination prediction */
+export interface GooglePlace {
+  id: string
+  placeId: string
+  name: string
+  description: string
+  secondaryText?: string
+  placeTypes?: string[]
+}
+
 /** Popular destination from destinations API (with image) */
 export type PopularDestination = PopularDestinationType
-
-export interface SuggestResponse {
-  success: boolean
-  data: {
-    destinations: Destination[]
-    hotels: Hotel[]
-  }
-}
 
 export type SearchOption =
   | ({ type: 'destination' } & Destination)
   | ({ type: 'hotel' } & Hotel)
+  | ({ type: 'google_place' } & GooglePlace)
   | ({ type: 'popular_destination' } & PopularDestination)

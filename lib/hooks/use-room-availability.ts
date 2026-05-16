@@ -6,17 +6,18 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { useLocale } from 'next-intl'
 import {
+  type HotelIdentifier,
   getRoomAvailability,
   parseRoomAvailabilityError,
   RoomAvailabilityError,
 } from '@/lib/api/hotels'
-import type { RoomAvailabilityDto } from '@/types/RoomAvailabilityDto'
+import type { RateDto, RoomAvailabilityDto } from '@/types/RoomAvailabilityDto'
 import type { RoomOccupancyConfig } from '@/types/general'
 import { DEFAULT_OCCUPANCY } from '@/lib/search/occupancy'
 import { useCurrencyStore } from '@/lib/stores/currency-store'
 
 interface UseRoomAvailabilityArgs {
-  hotelId: number
+  hotelId: HotelIdentifier
   checkIn: string
   checkOut: string
   guests?: RoomOccupancyConfig
@@ -38,9 +39,10 @@ export function useRoomAvailability({
   const locale = useLocale()
   const guestsConfig = guests ?? DEFAULT_OCCUPANCY
   const currencyRevision = useCurrencyStore(state => state.currencyRevision)
+  const selectedCurrency = useCurrencyStore(state => state.selectedCurrency)
   const requestSignature = useMemo(
-    () => JSON.stringify({ hotelId, checkIn, checkOut, guestsConfig, searchId }),
-    [checkIn, checkOut, guestsConfig, hotelId, searchId]
+    () => JSON.stringify({ hotelId, checkIn, checkOut, guestsConfig, searchId, selectedCurrency }),
+    [checkIn, checkOut, guestsConfig, hotelId, searchId, selectedCurrency]
   )
   const [hydrationSnapshot] = useState(() => ({
     requestSignature,
@@ -52,18 +54,28 @@ export function useRoomAvailability({
       hydrationSnapshot.currencyRevision === currencyRevision
   )
 
-  const queryKey = ['room-availability', hotelId, checkIn, checkOut, guestsConfig, searchId, currencyRevision]
+  const queryKey = [
+    'room-availability',
+    hotelId,
+    checkIn,
+    checkOut,
+    guestsConfig,
+    searchId,
+    selectedCurrency,
+    currencyRevision,
+  ]
 
   const query = useQuery<RoomAvailabilityDto, RoomAvailabilityError>({
     queryKey,
     queryFn: async () => {
       try {
         return await getRoomAvailability({
-          hid: hotelId,
-          checkin: checkIn,
-          checkout: checkOut,
+          hotelId,
+          checkIn,
+          checkOut,
           guests: guestsConfig,
           searchId,
+          currency: selectedCurrency,
           locale,
         })
       } catch (error) {
@@ -72,7 +84,7 @@ export function useRoomAvailability({
     },
     initialData: shouldUseInitialData ? initialData : undefined,
     enabled:
-      enabled && Boolean(checkIn) && Boolean(checkOut) && !Number.isNaN(hotelId) && hotelId > 0,
+      enabled && Boolean(checkIn) && Boolean(checkOut) && String(hotelId).length > 0,
     staleTime: 2 * 60 * 1000,
     gcTime: 5 * 60 * 1000,
     retry: (failureCount, error) => {
@@ -91,12 +103,13 @@ export function useRoomAvailability({
 }
 
 export function getLowestPrice(roomsData?: RoomAvailabilityDto | null): number | null {
-  if (!roomsData?.roomsAvailable?.length) return null
+  if (!roomsData?.rooms?.length) return null
 
   let lowestPrice: number | null = null
-  for (const room of roomsData.roomsAvailable) {
-    for (const rate of room.rates) {
-      const price = Number.parseFloat(rate.net)
+  for (const room of roomsData.rooms) {
+    const rates: RateDto[] = room.rates ?? [room]
+    for (const rate of rates) {
+      const price = Number(rate.price?.amount)
       if (!Number.isFinite(price)) {
         continue
       }
