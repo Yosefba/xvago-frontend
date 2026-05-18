@@ -143,7 +143,7 @@ export const ChatList: React.FC<ChatListProps> = ({ onChatSelect }) => {
         {/* Top Scroll Shadow */}
         <div
           className={cn(
-            'from-sidebar/95 via-sidebar/60 pointer-events-none absolute inset-x-0 top-0 z-10 h-10 w-full bg-gradient-to-b to-transparent transition-all duration-300 ease-in-out',
+            'from-background/95 via-background/60 pointer-events-none absolute inset-x-0 top-0 z-10 h-10 w-full bg-gradient-to-b to-transparent transition-all duration-300 ease-in-out',
             showTopShadow ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'
           )}
           aria-hidden="true"
@@ -200,7 +200,7 @@ export const ChatList: React.FC<ChatListProps> = ({ onChatSelect }) => {
         {/* Bottom Scroll Shadow */}
         <div
           className={cn(
-            'from-sidebar/95 via-sidebar/60 pointer-events-none absolute inset-x-0 bottom-0 z-10 h-12 w-full bg-gradient-to-t to-transparent transition-all duration-300 ease-in-out',
+            'from-background/95 via-background/60 pointer-events-none absolute inset-x-0 bottom-0 z-10 h-12 w-full bg-gradient-to-t to-transparent transition-all duration-300 ease-in-out',
             showBottomShadow ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
           )}
           aria-hidden="true"

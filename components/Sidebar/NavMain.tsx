@@ -9,6 +9,7 @@ import { SIDEBAR_CONFIG } from '@/lib/animations/sidebar'
 import { NAVIGATION_ITEMS } from '@/lib/constants/navigation'
 import { getDirection } from '@/i18n/shared'
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
+import { SIDEBAR_ICON_STROKE, sidebarLeadingSlotClass, sidebarRowClass } from './sidebarLayout'
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -69,8 +70,15 @@ export function NavMain({ isCollapsed, user, onNewChat, onToggleSidebar }: NavMa
                   onClick={onToggleSidebar}
                   aria-label={t('sidebar.openMenu')}
                   tooltip={t('sidebar.openMenu')}
+                  className={`${sidebarRowClass} group-data-[collapsible=icon]:[&>span:last-child]:!flex`}
                 >
-                  {isRTL ? <PanelRight /> : <PanelLeft />}
+                  <span className={sidebarLeadingSlotClass}>
+                    {isRTL ? (
+                      <PanelRight strokeWidth={SIDEBAR_ICON_STROKE} />
+                    ) : (
+                      <PanelLeft strokeWidth={SIDEBAR_ICON_STROKE} />
+                    )}
+                  </span>
                 </SidebarMenuButton>
               </m.li>
             ) : null}
@@ -82,9 +90,11 @@ export function NavMain({ isCollapsed, user, onNewChat, onToggleSidebar }: NavMa
               type="button"
               onClick={onNewChat}
               tooltip={t('chatList.newChat')}
-              className="gap-3"
+              className={sidebarRowClass}
             >
-              <TbMessageCirclePlus />
+              <span className={sidebarLeadingSlotClass}>
+                <TbMessageCirclePlus strokeWidth={SIDEBAR_ICON_STROKE} />
+              </span>
               <div
                 className="min-w-0 overflow-hidden whitespace-nowrap"
                 style={getLabelStyle(40, '10rem')}
@@ -96,9 +106,11 @@ export function NavMain({ isCollapsed, user, onNewChat, onToggleSidebar }: NavMa
 
           {items.map((item, index) => (
             <SidebarMenuItem key={item.href}>
-              <SidebarMenuButton asChild tooltip={t(item.title)} className="gap-3">
+              <SidebarMenuButton asChild tooltip={t(item.title)} className={sidebarRowClass}>
                 <Link href={item.href}>
-                  <item.icon />
+                  <span className={sidebarLeadingSlotClass}>
+                    <item.icon strokeWidth={SIDEBAR_ICON_STROKE} />
+                  </span>
                   <div
                     className="min-w-0 overflow-hidden whitespace-nowrap"
                     style={getLabelStyle(Math.min(40 + index * 25, 140))}

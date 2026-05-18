@@ -14,6 +14,12 @@ import { NavUser } from '@/components/Sidebar/NavUser'
 import { openUserSettingsDialog } from '@/components/Profile/userSettingsDialogActions'
 import { LazyChatList } from './LazyChatList'
 import {
+  SIDEBAR_ICON_STROKE,
+  sidebarLeadingSlotClass,
+  sidebarRowClass,
+  sidebarTrailingSlotClass,
+} from './sidebarLayout'
+import {
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
@@ -63,59 +69,64 @@ export function DesktopSidebarContent() {
     <>
       {/* Header: Sticky at top - Logo, Toggle, Primary Navigation */}
       <SidebarHeader className="gap-0 px-1 pt-3 group-data-[collapsible=icon]:px-1">
-        <div className="relative">
+        <div>
           <SidebarGroup className="px-0.5 pt-0">
             <SidebarGroupContent>
               <SidebarMenu className="transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-data-[collapsible=icon]:gap-0">
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     asChild
-                    className="gap-3 p-1 pe-12 group-data-[collapsible=icon]:!p-1 hover:bg-transparent hover:text-inherit active:bg-transparent active:text-inherit"
+                    className={`${sidebarRowClass} hover:bg-transparent hover:text-inherit active:bg-transparent active:text-inherit`}
                   >
                     <div>
-                      <Image
-                        src="/assets/xvago.svg"
-                        alt="Xvago Logo"
-                        width={32}
-                        height={32}
-                        className="block h-8 max-h-8 min-h-8 w-8 max-w-8 max-w-none min-w-8 flex-none shrink-0 object-contain"
-                      />
+                      <span className={sidebarLeadingSlotClass}>
+                        <Image
+                          src="/assets/xvago.svg"
+                          alt="Xvago Logo"
+                          width={32}
+                          height={32}
+                          className="block size-8 max-w-none shrink-0 object-contain"
+                        />
+                      </span>
                       <div
-                        className="min-w-0 overflow-hidden whitespace-nowrap"
+                        className="min-w-0 flex-1 overflow-hidden whitespace-nowrap"
                         style={logoLabelStyle}
                       >
                         <span className="inline-flex text-lg leading-6 font-semibold whitespace-nowrap">
                           Xvago
                         </span>
                       </div>
+                      <AnimatePresence initial={false} mode="popLayout">
+                        {!isCollapsed && (
+                          <m.span
+                            key="collapse-button"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={SIDEBAR_CONFIG.CONTENT}
+                            className={sidebarTrailingSlotClass}
+                          >
+                            <button
+                              type="button"
+                              onClick={toggleSidebar}
+                              aria-label={t('sidebar.collapseMenu')}
+                              className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring flex size-8 cursor-pointer items-center justify-center rounded-md outline-none focus-visible:ring-2"
+                            >
+                              {isRTL ? (
+                                <PanelRightClose strokeWidth={SIDEBAR_ICON_STROKE} />
+                              ) : (
+                                <PanelLeftClose strokeWidth={SIDEBAR_ICON_STROKE} />
+                              )}
+                            </button>
+                          </m.span>
+                        )}
+                      </AnimatePresence>
                     </div>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
-
-          <AnimatePresence initial={false} mode="popLayout">
-            {!isCollapsed && (
-              <m.div
-                key="collapse-button"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={SIDEBAR_CONFIG.CONTENT}
-                className="absolute end-1 top-1/2 -translate-y-1/2"
-              >
-                <SidebarMenuButton
-                  onClick={toggleSidebar}
-                  aria-label={t('sidebar.collapseMenu')}
-                  tooltip={t('sidebar.collapseMenu')}
-                  className="size-10 justify-center gap-0 p-0"
-                >
-                  {isRTL ? <PanelRightClose /> : <PanelLeftClose />}
-                </SidebarMenuButton>
-              </m.div>
-            )}
-          </AnimatePresence>
         </div>
         <NavMain
           isCollapsed={isCollapsed}

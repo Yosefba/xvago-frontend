@@ -260,9 +260,9 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
               size="icon"
               aria-label={t('ariaLabels.searchHotels')}
               className={cn(
-                'from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70',
-                'disabled:bg-muted disabled:text-muted-foreground',
-                'shrink-0 cursor-pointer rounded-full bg-linear-to-br'
+                'from-primary to-primary/80 text-primary-foreground shadow-sm hover:from-primary/90 hover:to-primary/70 hover:shadow-md',
+                'disabled:border-border/70 disabled:bg-muted/70 disabled:bg-none disabled:text-muted-foreground/80 disabled:opacity-100 disabled:shadow-inner',
+                'shrink-0 cursor-pointer rounded-full border border-transparent bg-linear-to-br transition-[background,color,border-color,box-shadow]'
               )}
               style={{
                 width: `${config.searchButtonSize}px`,

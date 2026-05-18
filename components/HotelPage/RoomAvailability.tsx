@@ -48,7 +48,7 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.5, ease: [0.22, 0.61, 0.36, 1] }}
       >
-        <div className="bg-sidebar border-border rounded-[30px] border p-10 text-center md:p-16">
+        <div className="bg-background border-border rounded-[30px] border p-10 text-center md:p-16">
           <h6 className="text-foreground mb-3 text-lg font-semibold tracking-tight md:text-xl">
             {t('none.title')}
           </h6>
@@ -150,7 +150,7 @@ const RoomAvailabilityError: React.FC<{ error: RoomAvailabilityError; onRetry?: 
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.5, ease: [0.22, 0.61, 0.36, 1] }}
     >
-      <div className="bg-sidebar border-border rounded-[30px] border p-10 text-center md:p-16">
+      <div className="bg-background border-border rounded-[30px] border p-10 text-center md:p-16">
         <div className="mx-auto mb-4 flex justify-center">{getErrorIcon()}</div>
 
         <h6 className="text-foreground mb-3 text-lg font-semibold tracking-tight md:text-xl">

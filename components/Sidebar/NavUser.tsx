@@ -12,6 +12,12 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar'
 import { prefetchUserSettingsDialog } from '@/components/Profile/userSettingsDialogActions'
+import {
+  SIDEBAR_ICON_STROKE,
+  sidebarLeadingSlotClass,
+  sidebarRowClass,
+  sidebarTrailingSlotClass,
+} from './sidebarLayout'
 
 interface NavUserProps {
   user: { firstName?: string; email?: string } | null
@@ -50,9 +56,11 @@ export function NavUser({
           <SidebarMenuButton
             onClick={() => onOpenAuthModal()}
             tooltip={t('auth.loginSignup')}
-            className="gap-3"
+            className={sidebarRowClass}
           >
-            <LogIn className="size-4" />
+            <span className={sidebarLeadingSlotClass}>
+              <LogIn strokeWidth={SIDEBAR_ICON_STROKE} />
+            </span>
             <span>{t('auth.loginSignup')}</span>
           </SidebarMenuButton>
         )}
@@ -87,23 +95,27 @@ function UserMenuButton({ user, isCollapsed, onOpenSettings, onLogout }: UserMen
 
   return (
     <DropdownMenu onOpenChange={handleMenuOpenChange}>
-      <DropdownMenuTrigger asChild className="px-1 group-data-[collapsible=icon]:px-1!">
+      <DropdownMenuTrigger asChild>
         <SidebarMenuButton
           tooltip={t('sidebar.account')}
-          className="data-[state=open]:bg-sidebar-accent gap-3"
+          className={`data-[state=open]:bg-sidebar-accent ${sidebarRowClass}`}
         >
-          {avatar}
+          <span className={sidebarLeadingSlotClass}>{avatar}</span>
           <span className="truncate">{user.firstName ?? user.email}</span>
-          {!isCollapsed && <MoreHorizontal className="ms-auto size-4" />}
+          {!isCollapsed && (
+            <span className={sidebarTrailingSlotClass}>
+              <MoreHorizontal strokeWidth={SIDEBAR_ICON_STROKE} />
+            </span>
+          )}
         </SidebarMenuButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" side="top" className="w-[200px]">
         <DropdownMenuItem onClick={onOpenSettings}>
-          <Settings className="me-2 size-4" />
+          <Settings className="me-2 size-4" strokeWidth={SIDEBAR_ICON_STROKE} />
           {t('auth.settings')}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={onLogout}>
-          <LogOut className="me-2 size-4" />
+          <LogOut className="me-2 size-4" strokeWidth={SIDEBAR_ICON_STROKE} />
           {t('auth.logout')}
         </DropdownMenuItem>
       </DropdownMenuContent>
