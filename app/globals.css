@@ -43,10 +43,11 @@ main {
   --secondary-foreground: oklch(0.205 0 0);
   --muted: #f3f4f6;
   --muted-foreground: #6c737f;
+  --icon-muted: #9ca3af;
   --accent: oklch(0.92 0.0075 269);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: #dddddd;
+  --border: #e5e7eb;
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
   --sidebar: #f8fafd;
@@ -91,6 +92,7 @@ main {
   --secondary-foreground: oklch(0.9 0 0);
   --muted: oklch(0.35 0.03 268.87);
   --muted-foreground: theme('colors.slate.400/0.9');
+  --icon-muted: theme('colors.slate.400/0.9');
   --accent: oklch(0.35 0.05 268.87);
   --accent-foreground: oklch(0.9 0 0);
   --destructive: oklch(0.6 0.22 27.325);
@@ -138,6 +140,7 @@ main {
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-icon-muted: var(--icon-muted);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);

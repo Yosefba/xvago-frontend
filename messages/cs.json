@@ -186,6 +186,40 @@
       "retry": "Zkusit znovu",
       "retryUnavailable": "Nelze opakovat: chybí původní zpráva uživatele."
     },
+    "travelArtifact": {
+      "availableRooms": "Dostupné pokoje",
+      "changeSearch": "Změnit hledání",
+      "dates": "Termíny",
+      "guests": "Hosté",
+      "guestCount": "{count, plural, one {# host} few {# hosté} many {# hostů} other {# hostů}}",
+      "nextHotel": "Další hotel",
+      "noImage": "Bez obrázku",
+      "occupancySummary": "{rooms, plural, one {# pokoj} few {# pokoje} other {# pokojů}}, {guests, plural, one {# host} few {# hosté} other {# hostů}}",
+      "previousHotel": "Předchozí hotel",
+      "priceUnavailable": "Cena není dostupná",
+      "reviews": "{count} recenzí",
+      "selectDates": "Vybrat termíny",
+      "staySummary": "{rooms, plural, one {# pokoj} few {# pokoje} other {# pokojů}} × {nights, plural, one {# noc} few {# noci} other {# nocí}} vč. daní",
+      "viewAll": "Zobrazit vše",
+      "errors": {
+        "checkInPast": "Datum příjezdu je v minulosti. Před opětovným hledáním upravte termíny.",
+        "loadHotels": "Hotely se nepodařilo načíst.",
+        "missingCoordinates": "Stays se nepodařilo otevřít, protože této destinaci chybí souřadnice.",
+        "refetchHotels": "Hotely se nepodařilo znovu vyhledat.",
+        "resultsExpired": "Výsledky hledání vypršely. Vyhledejte znovu s aktualizovanými kritérii."
+      },
+      "filters": {
+        "freeCancellation": "Bezplatné zrušení",
+        "maxPrice": "Max. {value}",
+        "minPrice": "Min. {value}"
+      },
+      "reviewLabels": {
+        "fabulous": "Skvělé",
+        "good": "Dobré",
+        "veryGood": "Velmi dobré",
+        "wonderful": "Vynikající"
+      }
+    },
     "welcome": {
       "composerLine": "Naplánujme váš příští pobyt",
       "domesticTitle": "Prozkoumejte {country}",

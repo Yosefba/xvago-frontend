@@ -61,13 +61,16 @@ export interface SearchResultDto {
 
 export interface SearchResultChatDto {
   metadata: {
-    component: 'hotel_search_results'
+    component: 'hotel_search_results' | 'travel_artifact'
     text: string
     checkIn?: string
     checkOut?: string
     check_in?: string
     check_out?: string
     destination: string
+    coordinates?: { latitude?: number; longitude?: number }
+    radius?: number
+    currency?: string
     guests: RoomOccupancyConfig
     numberOfNights: number
     numberOfGuests: number
@@ -89,6 +92,58 @@ export interface SearchResultChatDto {
   data: SearchResultDto | null
 }
 
+export interface TravelArtifactAction {
+  method: 'GET' | 'POST'
+  endpoint: string
+  body?: Record<string, unknown>
+}
+
+export interface TravelArtifactHotelSearch {
+  kind: 'hotel_search'
+  version: number
+  id: string
+  status?: 'fresh' | 'expired' | 'requires_user_update' | string
+  title?: string
+  createdAt?: string
+  expiresAt?: string
+  criteria: {
+    destination?: {
+      query?: string
+      name?: string
+      coordinates?: { latitude?: number; longitude?: number }
+    }
+    radius?: number
+    checkIn?: string
+    checkOut?: string
+    guests?: RoomOccupancyConfig
+    currency?: string
+    residency?: string
+    locale?: string
+    filters?: HotelFilters
+  }
+  results: {
+    total: number
+    page: number
+    pageSize: number
+    totalPages: number
+    hotels: HotelDto[]
+  }
+  actions?: {
+    getPage?: TravelArtifactAction
+    refetch?: TravelArtifactAction
+    updateSearch?: {
+      editable?: string[]
+    }
+  }
+}
+
+export interface TravelArtifactMessageContent {
+  component: 'travel_artifact'
+  text?: string
+  summary?: string
+  artifact: TravelArtifactHotelSearch
+}
+
 export interface HotelDto {
   id: string
   hotelId: string
@@ -101,8 +156,11 @@ export interface HotelDto {
   location?: { latitude?: number; longitude?: number }
   minRate?: { amount: number; currency: string }
   rooms: RoomOffer[]
+  mainImageUrl?: string
   images: string[]
   starRating?: number
+  reviewRating?: number
+  reviewCount?: number
   address?: string
   distanceToCenter?: number
 }

@@ -9,9 +9,10 @@ interface DialogButtonProps {
   id: string
   data: SearchResultDto
   metadata: SearchResultChatDto['metadata']
+  pageSize?: number
 }
 
-export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata }) => {
+export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata, pageSize }) => {
   const registerMessagePayload = useHotelsDialogStore(state => state.registerMessagePayload)
   const openFromMessage = useHotelsDialogStore(state => state.openFromMessage)
 
@@ -20,8 +21,9 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
       messageId: id,
       data,
       metadata,
+      pageSize,
     })
-  }, [data, id, metadata, registerMessagePayload])
+  }, [data, id, metadata, pageSize, registerMessagePayload])
 
   const firstImage =
     metadata.destinationPhoto?.webformatURL || data?.hotels?.[0]?.images?.[0]?.replace('{size}', '320x175') || ''
@@ -31,8 +33,9 @@ export const DialogButton = React.memo<DialogButtonProps>(({ id, data, metadata 
       messageId: id,
       data,
       metadata,
+      pageSize,
     })
-  }, [data, id, metadata, openFromMessage])
+  }, [data, id, metadata, pageSize, openFromMessage])
 
   return (
     <DetailedButton

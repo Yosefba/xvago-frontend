@@ -66,11 +66,13 @@ const buildInitialFilters = (metadata: SearchResultChatDto['metadata']): HotelFi
 function createSession(payload: OpenHotelsDialogPayload): HotelsDialogSessionState {
   const initialFilters = buildInitialFilters(payload.metadata)
   const hasInitialHotels = payload.data.hotels.length > 0
+  const pageSize = payload.pageSize ?? payload.data.pagination.pageSize ?? 20
 
   return {
     messageId: payload.messageId,
     metadata: payload.metadata,
     initialData: payload.data,
+    pageSize,
     filters: initialFilters,
     allHotels: payload.data.hotels,
     pagination: payload.data.pagination,
@@ -178,6 +180,7 @@ export const useHotelsDialogStore = create<HotelsDialogStore>((set, get) => {
             ...existing,
             metadata: payload.metadata,
             initialData: payload.data,
+            pageSize: payload.pageSize ?? payload.data.pagination.pageSize ?? existing.pageSize,
             ...(shouldSeedFromIncoming
               ? {
                   allHotels: payload.data.hotels,
@@ -402,7 +405,7 @@ export const useHotelsDialogStore = create<HotelsDialogStore>((set, get) => {
 
       try {
         const nextPage = session.pagination.page + 1
-        const result = await getSearchPage(session.searchId, nextPage, 20, session.filters)
+        const result = await getSearchPage(session.searchId, nextPage, session.pageSize, session.filters)
 
         withHotelsSession(messageId, current => ({
           ...current,

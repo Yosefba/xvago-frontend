@@ -186,6 +186,40 @@
       "retryUnavailable": "Can't retry: missing original user message.",
       "scrollToBottom": "Scroll to bottom"
     },
+    "travelArtifact": {
+      "availableRooms": "Available rooms",
+      "changeSearch": "Change search",
+      "dates": "Dates",
+      "guests": "Guests",
+      "guestCount": "{count, plural, one {# Guest} other {# Guests}}",
+      "nextHotel": "Next hotel",
+      "noImage": "No image",
+      "occupancySummary": "{rooms, plural, one {# room} other {# rooms}}, {guests, plural, one {# guest} other {# guests}}",
+      "previousHotel": "Previous hotel",
+      "priceUnavailable": "Price unavailable",
+      "reviews": "{count} reviews",
+      "selectDates": "Select dates",
+      "staySummary": "{rooms, plural, one {# room} other {# rooms}} × {nights, plural, one {# night} other {# nights}} incl. taxes",
+      "viewAll": "View all",
+      "errors": {
+        "checkInPast": "Check-in is in the past. Edit the dates before refetching.",
+        "loadHotels": "Could not load hotels.",
+        "missingCoordinates": "Could not open stays because this destination is missing coordinates.",
+        "refetchHotels": "Could not refetch hotels.",
+        "resultsExpired": "Search results expired. Refetch with updated criteria."
+      },
+      "filters": {
+        "freeCancellation": "Free cancellation",
+        "maxPrice": "Max {value}",
+        "minPrice": "Min {value}"
+      },
+      "reviewLabels": {
+        "fabulous": "Fabulous",
+        "good": "Good",
+        "veryGood": "Very good",
+        "wonderful": "Wonderful"
+      }
+    },
     "welcome": {
       "composerLine": "Let's plan your next stay",
       "domesticTitle": "Explore {country}",

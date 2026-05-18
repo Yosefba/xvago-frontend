@@ -69,8 +69,11 @@ export interface HotelDto {
   location?: { latitude?: number; longitude?: number }
   minRate?: { amount: number; currency: string }
   rooms: RoomOffer[]
+  mainImageUrl?: string
   images: string[]
   starRating?: number
+  reviewRating?: number
+  reviewCount?: number
   address?: string
   distanceToCenter?: number
 }
@@ -111,6 +114,8 @@ export interface SearchStatus {
   searchId: string
   status: 'accepted' | 'pending' | 'processing' | 'completed' | 'failed'
   message?: string
+  createdAt?: string
+  expiresAt?: string
   metadata?: { locale?: string }
 }
 

@@ -18,10 +18,10 @@ import {
 import {
   parseOccupancy,
   serializeOccupancy,
-  getTotalAdults,
   DEFAULT_OCCUPANCY,
   cloneOccupancy,
 } from '@/lib/search/occupancy'
+import { buildExternalStaysUrl } from '@/lib/search/external-stays-url'
 import { parseHotelSlug } from '@/lib/search/hotel-slug'
 import { buildDestinationSlug, parseDestinationSlug } from '@/lib/search/destination-slug'
 import {
@@ -144,31 +144,13 @@ const getRouteIdentity = (pathname: string): SearchRouteIdentity => {
 }
 
 const REQUESTED_SEARCH_PARAM_KEYS = ['checkIn', 'checkOut', 'guests'] as const
-const DEFAULT_GOOGLE_PLACES_HOTEL_SEARCH_URL =
-  'https://yossef-badarne-0zgl3.nuitee.link/hotels'
-
-const getGooglePlacesHotelSearchBaseUrl = (): string =>
-  process.env.NEXT_PUBLIC_GOOGLE_PLACES_HOTEL_SEARCH_URL?.trim() ||
-  process.env.NEXT_PUBLIC_NUITEE_HOTEL_SEARCH_URL?.trim() ||
-  DEFAULT_GOOGLE_PLACES_HOTEL_SEARCH_URL
-
 type ExternalHotelSearchTarget = {
   placeId: string
   name: string
   placeTypes?: string[]
 }
 
-const encodeExternalOccupancies = (occupancy: RoomOccupancyConfig): string => {
-  const serialized = JSON.stringify(occupancy)
-
-  if (typeof window !== 'undefined' && typeof window.btoa === 'function') {
-    return window.btoa(serialized)
-  }
-
-  return serialized
-}
-
-const buildGooglePlacesHotelSearchUrl = ({
+const buildExternalHotelSearchUrl = ({
   target,
   dateRange,
   occupancy,
@@ -181,25 +163,14 @@ const buildGooglePlacesHotelSearchUrl = ({
   language: string
   currency: SupportedCurrency
 }): string => {
-  const url = new URL(getGooglePlacesHotelSearchBaseUrl())
-
-  if (url.pathname === '/' || url.pathname === '') {
-    url.pathname = '/hotels'
-  }
-
-  url.searchParams.set('placeId', target.placeId)
-  url.searchParams.set('placeTypes', target.placeTypes?.join(',') ?? '')
-  url.searchParams.set('name', target.name)
-  url.searchParams.set('checkin', formatDate(dateRange.checkIn))
-  url.searchParams.set('checkout', formatDate(dateRange.checkOut))
-  url.searchParams.set('rooms', String(occupancy.length))
-  url.searchParams.set('adults', String(getTotalAdults(occupancy)))
-  url.searchParams.set('occupancies', encodeExternalOccupancies(occupancy))
-  url.searchParams.set('sorting', '1')
-  url.searchParams.set('language', language)
-  url.searchParams.set('currency', currency)
-
-  return url.toString()
+  return buildExternalStaysUrl({
+    target,
+    checkIn: dateRange.checkIn,
+    checkOut: dateRange.checkOut,
+    occupancy,
+    language,
+    currency,
+  })
 }
 
 const buildPopularDestinationFallbackHref = (
@@ -478,7 +449,7 @@ export const useSearch = (): SearchContextProps => {
 
       if (selectedDestination.type === 'google_place') {
         window.location.assign(
-          buildGooglePlacesHotelSearchUrl({
+          buildExternalHotelSearchUrl({
             target: selectedDestination,
             dateRange,
             occupancy,
@@ -511,7 +482,7 @@ export const useSearch = (): SearchContextProps => {
 
           if (Number.isFinite(latitude) && Number.isFinite(longitude)) {
             window.location.assign(
-              buildGooglePlacesHotelSearchUrl({
+              buildExternalHotelSearchUrl({
                 target: {
                   placeId: `${latitude},${longitude}`,
                   name:

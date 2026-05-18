@@ -186,6 +186,40 @@
       "retry": "إعادة المحاولة",
       "retryUnavailable": "لا يمكن إعادة المحاولة: رسالة المستخدم الأصلية مفقودة."
     },
+    "travelArtifact": {
+      "availableRooms": "غرف متاحة",
+      "changeSearch": "تغيير البحث",
+      "dates": "التواريخ",
+      "guests": "الضيوف",
+      "guestCount": "{count, plural, zero {0 ضيف} one {ضيف واحد} two {ضيفان} few {# ضيوف} many {# ضيفاً} other {# ضيف}}",
+      "nextHotel": "الفندق التالي",
+      "noImage": "لا توجد صورة",
+      "occupancySummary": "{rooms, plural, zero {0 غرفة} one {غرفة واحدة} two {غرفتان} few {# غرف} many {# غرفة} other {# غرفة}}, {guests, plural, zero {0 ضيوف} one {ضيف واحد} two {ضيفان} few {# ضيوف} many {# ضيفاً} other {# ضيف}}",
+      "previousHotel": "الفندق السابق",
+      "priceUnavailable": "السعر غير متاح",
+      "reviews": "{count} تقييم",
+      "selectDates": "اختر التواريخ",
+      "staySummary": "{rooms, plural, zero {0 غرفة} one {غرفة واحدة} two {غرفتان} few {# غرف} many {# غرفة} other {# غرفة}} × {nights, plural, zero {0 ليلة} one {ليلة واحدة} two {ليلتان} few {# ليال} many {# ليلة} other {# ليلة}} شامل الضرائب",
+      "viewAll": "عرض الكل",
+      "errors": {
+        "checkInPast": "تاريخ تسجيل الوصول في الماضي. عدّل التواريخ قبل إعادة البحث.",
+        "loadHotels": "تعذر تحميل الفنادق.",
+        "missingCoordinates": "تعذر فتح Stays لأن إحداثيات هذه الوجهة غير متوفرة.",
+        "refetchHotels": "تعذر إعادة البحث عن الفنادق.",
+        "resultsExpired": "انتهت صلاحية نتائج البحث. أعد البحث بالمعايير المحدّثة."
+      },
+      "filters": {
+        "freeCancellation": "إلغاء مجاني",
+        "maxPrice": "الحد الأقصى {value}",
+        "minPrice": "الحد الأدنى {value}"
+      },
+      "reviewLabels": {
+        "fabulous": "رائع",
+        "good": "جيد",
+        "veryGood": "جيد جداً",
+        "wonderful": "ممتاز"
+      }
+    },
     "welcome": {
       "composerLine": "دعنا نخطط لإقامتك القادمة",
       "domesticTitle": "استكشف {country}",

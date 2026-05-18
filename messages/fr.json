@@ -186,6 +186,40 @@
       "retry": "Réessayer",
       "retryUnavailable": "Nouvelle tentative impossible : message utilisateur d'origine introuvable."
     },
+    "travelArtifact": {
+      "availableRooms": "Chambres disponibles",
+      "changeSearch": "Modifier la recherche",
+      "dates": "Dates",
+      "guests": "Clients",
+      "guestCount": "{count, plural, one {# client} other {# clients}}",
+      "nextHotel": "Hôtel suivant",
+      "noImage": "Aucune image",
+      "occupancySummary": "{rooms, plural, one {# chambre} other {# chambres}}, {guests, plural, one {# client} other {# clients}}",
+      "previousHotel": "Hôtel précédent",
+      "priceUnavailable": "Prix indisponible",
+      "reviews": "{count} avis",
+      "selectDates": "Sélectionner les dates",
+      "staySummary": "{rooms, plural, one {# chambre} other {# chambres}} × {nights, plural, one {# nuit} other {# nuits}} taxes incluses",
+      "viewAll": "Voir tout",
+      "errors": {
+        "checkInPast": "La date d'arrivée est passée. Modifiez les dates avant de relancer la recherche.",
+        "loadHotels": "Impossible de charger les hôtels.",
+        "missingCoordinates": "Impossible d'ouvrir Stays, car les coordonnées de cette destination sont manquantes.",
+        "refetchHotels": "Impossible de relancer la recherche d'hôtels.",
+        "resultsExpired": "Les résultats de recherche ont expiré. Relancez la recherche avec les critères mis à jour."
+      },
+      "filters": {
+        "freeCancellation": "Annulation gratuite",
+        "maxPrice": "Max. {value}",
+        "minPrice": "Min. {value}"
+      },
+      "reviewLabels": {
+        "fabulous": "Fabuleux",
+        "good": "Bien",
+        "veryGood": "Très bien",
+        "wonderful": "Exceptionnel"
+      }
+    },
     "welcome": {
       "composerLine": "Organisons votre prochain séjour",
       "domesticTitle": "Explorer : {country}",

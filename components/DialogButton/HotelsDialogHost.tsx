@@ -6,7 +6,13 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, Filter, X } from 'lucide-react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { useRouter } from '@/i18n/routing'
-import { hotelsSearch, getAvailableFilters, getSearchPage } from '@/lib/api/hotels'
+import {
+  hotelsSearch,
+  getAvailableFilters,
+  getSearchPage,
+  startHotelsSearch,
+  waitForSearchCompletion,
+} from '@/lib/api/hotels'
 import type { AvailableFilters, HotelFilters, HotelIdentifier, SearchResultDto } from '@/lib/api/hotels'
 import type { HotelsDialogSessionState } from '@/lib/dialog/hotelsDialogTypes'
 import { useHotelsDialogStore, EMPTY_FILTERS_KEY } from '@/stores/hotelsDialogStore'
@@ -138,6 +144,7 @@ function useInitialSearchEffect({
   filters,
   sessionMetadata,
   sessionInitialLoadComplete,
+  sessionPageSize,
   setSessionLoading,
   setSessionInitialSearchResult,
 }: {
@@ -146,6 +153,7 @@ function useInitialSearchEffect({
   filters: HotelFilters
   sessionMetadata?: HotelsDialogSessionState['metadata']
   sessionInitialLoadComplete: boolean
+  sessionPageSize: number
   setSessionLoading: (messageId: string, loading: boolean) => void
   setSessionInitialSearchResult: (messageId: string, result: SearchResultDto) => void
 }) {
@@ -167,9 +175,28 @@ function useInitialSearchEffect({
       checkOut: sessionMetadata.checkOut ?? sessionMetadata.check_out ?? '',
       hotel_name: sessionMetadata.hotel_name,
       guests: sessionMetadata.guests,
+      latitude: sessionMetadata.coordinates?.latitude,
+      longitude: sessionMetadata.coordinates?.longitude,
+      radius: sessionMetadata.radius,
+      currency: sessionMetadata.currency,
     }
 
-    hotelsSearch(searchRequest, undefined, filters, controller.signal)
+    const search =
+      sessionPageSize === 20
+        ? hotelsSearch(searchRequest, undefined, filters, controller.signal)
+        : startHotelsSearch(searchRequest, undefined, controller.signal).then(async startResult => {
+            await waitForSearchCompletion(startResult.searchId, controller.signal)
+            return getSearchPage(
+              startResult.searchId,
+              1,
+              sessionPageSize,
+              filters,
+              undefined,
+              controller.signal
+            )
+          })
+
+    search
       .then(result => {
         if (controller.signal.aborted) {
           return
@@ -196,6 +223,7 @@ function useInitialSearchEffect({
     dialogOpen,
     filters,
     sessionInitialLoadComplete,
+    sessionPageSize,
     sessionMetadata,
     setSessionInitialSearchResult,
     setSessionLoading,
@@ -268,6 +296,7 @@ function useApplyFiltersEffect({
   filters,
   filtersKey,
   sessionLastAppliedFiltersKey,
+  sessionPageSize,
   setSessionApplyingFilters,
   setSessionFilteredSearchResult,
 }: {
@@ -277,6 +306,7 @@ function useApplyFiltersEffect({
   filters: HotelFilters
   filtersKey: string
   sessionLastAppliedFiltersKey: string
+  sessionPageSize: number
   setSessionApplyingFilters: (messageId: string, applyingFilters: boolean) => void
   setSessionFilteredSearchResult: (messageId: string, result: SearchResultDto, filtersKey: string) => void
 }) {
@@ -313,7 +343,7 @@ function useApplyFiltersEffect({
         const result = await getSearchPage(
           sessionSearchId,
           1,
-          20,
+          sessionPageSize,
           filters,
           undefined,
           controller.signal
@@ -358,6 +388,7 @@ function useApplyFiltersEffect({
     filters,
     filtersKey,
     sessionLastAppliedFiltersKey,
+    sessionPageSize,
     sessionSearchId,
     setSessionApplyingFilters,
     setSessionFilteredSearchResult,
@@ -400,6 +431,7 @@ export function HotelsDialogHost() {
   const sessionInitialLoadComplete = activeSession?.initialLoadComplete ?? false
   const sessionAvailableFiltersSearchId = activeSession?.availableFiltersSearchId
   const sessionLastAppliedFiltersKey = activeSession?.lastAppliedFiltersKey ?? EMPTY_FILTERS_KEY
+  const sessionPageSize = activeSession?.pageSize ?? 20
 
   const filters = React.useMemo<HotelFilters>(() => activeSession?.filters ?? {}, [activeSession?.filters])
   const filtersKey = React.useMemo(() => JSON.stringify(filters), [filters])
@@ -421,6 +453,7 @@ export function HotelsDialogHost() {
     filters,
     sessionMetadata,
     sessionInitialLoadComplete,
+    sessionPageSize,
     setSessionLoading,
     setSessionInitialSearchResult,
   })
@@ -441,6 +474,7 @@ export function HotelsDialogHost() {
     filters,
     filtersKey,
     sessionLastAppliedFiltersKey,
+    sessionPageSize,
     setSessionApplyingFilters,
     setSessionFilteredSearchResult,
   })
@@ -608,6 +642,7 @@ export function HotelsDialogHost() {
                   onClearFilters={clearFilters}
                   showMobileFilterDrawer={false}
                   scrollContainerRef={scrollContainerRef}
+                  searchId={activeSession.searchId}
                 />
               </motion.div>
             )}

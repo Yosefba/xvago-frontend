@@ -186,6 +186,40 @@
       "retry": "נסה שוב",
       "retryUnavailable": "לא ניתן לנסות שוב: הודעת המשתמש המקורית חסרה."
     },
+    "travelArtifact": {
+      "availableRooms": "חדרים זמינים",
+      "changeSearch": "שנה חיפוש",
+      "dates": "תאריכים",
+      "guests": "אורחים",
+      "guestCount": "{count, plural, one {# אורח} other {# אורחים}}",
+      "nextHotel": "המלון הבא",
+      "noImage": "אין תמונה",
+      "occupancySummary": "{rooms, plural, one {חדר אחד} other {# חדרים}}, {guests, plural, one {אורח אחד} other {# אורחים}}",
+      "previousHotel": "המלון הקודם",
+      "priceUnavailable": "המחיר לא זמין",
+      "reviews": "{count} חוות דעת",
+      "selectDates": "בחר תאריכים",
+      "staySummary": "{rooms, plural, one {חדר אחד} other {# חדרים}} × {nights, plural, one {לילה אחד} other {# לילות}} כולל מיסים",
+      "viewAll": "הצג הכל",
+      "errors": {
+        "checkInPast": "תאריך הצ'ק-אין כבר עבר. ערכו את התאריכים לפני חיפוש מחדש.",
+        "loadHotels": "לא ניתן לטעון מלונות.",
+        "missingCoordinates": "לא ניתן לפתוח את Stays כי חסרות קואורדינטות ליעד הזה.",
+        "refetchHotels": "לא ניתן לחפש מלונות מחדש.",
+        "resultsExpired": "תוצאות החיפוש פגו. חפשו מחדש עם הקריטריונים המעודכנים."
+      },
+      "filters": {
+        "freeCancellation": "ביטול חינם",
+        "maxPrice": "מקסימום {value}",
+        "minPrice": "מינימום {value}"
+      },
+      "reviewLabels": {
+        "fabulous": "מצוין",
+        "good": "טוב",
+        "veryGood": "טוב מאוד",
+        "wonderful": "נפלא"
+      }
+    },
     "welcome": {
       "composerLine": "בואו נתכנן את השהות הבאה שלכם",
       "domesticTitle": "גלו את {country}",

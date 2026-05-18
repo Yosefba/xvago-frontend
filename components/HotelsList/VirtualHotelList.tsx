@@ -225,13 +225,21 @@ export const VirtualHotelList = memo(function VirtualHotelList({
     [saveScrollState]
   )
 
+  const getHotelKey = useCallback(
+    (index: number) =>
+      hotels[index]?.id ?? hotels[index]?.hotelId ?? hotels[index]?.supplierHotelId ?? index,
+    [hotels]
+  )
+
   // Use window virtualizer by default (main pages)
   const windowVirtualizer = useWindowVirtualizer({
     count: useContainerScroll ? 0 : hotels.length, // Disable when using container
     estimateSize: () => itemSize,
+    getItemKey: getHotelKey,
     overscan: OVERSCAN,
     scrollMargin,
     onChange: handleVirtualizerChange,
+    useFlushSync: false,
   })
 
   // Use container virtualizer for dialogs
@@ -239,10 +247,12 @@ export const VirtualHotelList = memo(function VirtualHotelList({
     count: useContainerScroll ? hotels.length : 0, // Disable when using window
     getScrollElement: () => containerElement,
     estimateSize: () => itemSize,
+    getItemKey: getHotelKey,
     overscan: OVERSCAN,
     initialOffset: initialScrollState.scrollOffset,
     initialMeasurementsCache: initialScrollState.measurementsCache,
     onChange: handleVirtualizerChange,
+    useFlushSync: false,
   })
 
   // Pick the active virtualizer

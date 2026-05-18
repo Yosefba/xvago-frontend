@@ -51,6 +51,68 @@ const normalizeContent = (value: unknown): Message['content'] => {
   return String(value)
 }
 
+const HISTORY_MESSAGE_FIELDS = new Set([
+  'id',
+  'messageId',
+  'message_id',
+  'chatId',
+  'chat_id',
+  'role',
+  'createdAt',
+  'created_at',
+  'status',
+  'customContent',
+  'custom_content',
+  'tool_calls',
+  'toolCalls',
+  'streamStatus',
+  'stream_status',
+  'content',
+  'data',
+])
+
+const normalizeCustomContent = (value: unknown): Message['customContent'] => {
+  if (!isRecord(value) || !isRecord(value.metadata)) return undefined
+  const component = readString(value.metadata.component)
+  if (!component) return undefined
+
+  return {
+    metadata: {
+      ...value.metadata,
+      text: readString(value.metadata.text) ?? '',
+      component,
+    },
+    data: value.data,
+  }
+}
+
+const normalizeFlatComponentContent = (raw: Record<string, unknown>): Message['content'] | null => {
+  const component = readString(raw.component)
+  if (!component) return null
+
+  if (component === 'travel_artifact') {
+    return {
+      component,
+      text: raw.text,
+      summary: raw.summary,
+      artifact: raw.artifact,
+    }
+  }
+
+  const metadata = Object.fromEntries(
+    Object.entries(raw).filter(([key]) => !HISTORY_MESSAGE_FIELDS.has(key))
+  )
+
+  return {
+    metadata: {
+      ...metadata,
+      component,
+      text: readString(raw.text) ?? '',
+    },
+    data: raw.data ?? null,
+  }
+}
+
 const normalizeMessage = (raw: unknown, fallbackChatId: string, index: number): Message | null => {
   if (!isRecord(raw)) return null
 
@@ -70,28 +132,22 @@ const normalizeMessage = (raw: unknown, fallbackChatId: string, index: number): 
       ? raw.toolCalls.filter(isRecord)
       : undefined
 
-  const customContent =
-    isRecord(raw.customContent) &&
-    isRecord(raw.customContent.metadata) &&
-    typeof raw.customContent.metadata.text === 'string' &&
-    typeof raw.customContent.metadata.component === 'string'
-      ? {
-          metadata: {
-            ...raw.customContent.metadata,
-            text: raw.customContent.metadata.text,
-            component: raw.customContent.metadata.component,
-          },
-          data: raw.customContent.data,
-        }
-      : undefined
+  const customContent = normalizeCustomContent(raw.customContent ?? raw.custom_content)
 
   const streamStatus = isRecord(raw.streamStatus) ? raw.streamStatus : undefined
+  const fallbackComponentContent = normalizeFlatComponentContent(raw)
+  const content =
+    raw.content !== undefined
+      ? normalizeContent(raw.content)
+      : customContent
+        ? { metadata: customContent.metadata, data: customContent.data }
+        : fallbackComponentContent ?? ''
 
   return {
     id,
     chatId,
     role: normalizeRole(raw.role),
-    content: normalizeContent(raw.content),
+    content,
     createdAt,
     customContent,
     tool_calls: toolCalls,
