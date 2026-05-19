@@ -5,6 +5,7 @@ import Image from 'next/image'
 import dynamic from 'next/dynamic'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import {
+  AlertCircle,
   ArrowRight,
   Calendar,
   ChevronLeft,
@@ -29,12 +30,16 @@ import { HttpError } from '@/lib/api/client'
 import { formatCurrency } from '@/lib/currency/display'
 import { cn } from '@/lib/utils'
 import { formatDate, parseDate } from '@/lib/search/dates'
-import { buildExternalStaysUrl, getExternalStaysRedirectPath } from '@/lib/search/external-stays-url'
+import {
+  buildExternalStaysUrl,
+  getExternalStaysRedirectPath,
+} from '@/lib/search/external-stays-url'
 import { useLiteApiSso } from '@/hooks/useLiteApiSso'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { getDirection } from '@/i18n/shared'
 import type { RoomOccupancyConfig } from '@/types/general'
 import type { HotelFilters, HotelDto } from '@/types/searchResultDto'
+import type { ChatSearchRequest } from '@/lib/api/hotels'
 import type {
   SearchResultDto,
   TravelArtifactHotelSearch,
@@ -231,6 +236,20 @@ const getScore = (hotel: HotelDto): number | null => {
   return typeof value === 'number' && Number.isFinite(value) ? value : null
 }
 
+const hasNoRates = (hotel: HotelDto): boolean =>
+  hotel.availabilityStatus === 'no_rates' || (!hotel.minRate && hotel.rooms.length === 0)
+
+const readRefetchBody = (artifact: TravelArtifactHotelSearch): Record<string, unknown> => {
+  const body = artifact.actions?.refetch?.body
+  return isRecord(body) ? body : {}
+}
+
+const readOptionalString = (value: unknown): string | undefined =>
+  typeof value === 'string' && value.length > 0 ? value : undefined
+
+const readOptionalBoolean = (value: unknown): boolean | undefined =>
+  typeof value === 'boolean' ? value : undefined
+
 const getReviewLabelKey = (score: number): string => {
   if (score >= 9) return 'reviewLabels.wonderful'
   if (score >= 8) return 'reviewLabels.fabulous'
@@ -273,6 +292,7 @@ function ArtifactHotelCard({
   const reviewCount = getReviewCount(hotel)
   const roomLabel = hotel.rooms?.[0]?.name
   const boardLabel = hotel.rooms?.[0]?.board?.name ?? hotel.rooms?.[0]?.board?.code
+  const noRates = hasNoRates(hotel)
 
   return (
     <button
@@ -322,7 +342,7 @@ function ArtifactHotelCard({
           </p>
         )}
 
-        <div className="mt-auto flex items-end justify-between gap-3 pt-6">
+        <div className="mt-auto flex items-end justify-between gap-3 pt-4">
           <div className="flex min-w-0 items-center gap-2">
             {score !== null && (
               <span
@@ -347,11 +367,20 @@ function ArtifactHotelCard({
             </div>
           </div>
 
-          <div className="shrink-0 text-end">
-            <p className="text-foreground text-xl font-bold tabular-nums">
-              {formattedPrice ?? t('priceUnavailable')}
-            </p>
-            <p className="text-muted-foreground text-xs whitespace-nowrap">{staySummary}</p>
+          <div className="min-w-0 shrink-0 text-end">
+            {noRates ? (
+              <div className="ms-auto flex max-w-[150px] items-start justify-end gap-1.5 rounded-xl bg-amber-50 px-2.5 py-1.5 text-end text-[11px] leading-snug font-semibold text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
+                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="line-clamp-2">{t('noRates')}</span>
+              </div>
+            ) : (
+              <>
+                <p className="text-foreground text-xl font-bold tabular-nums">
+                  {formattedPrice ?? t('priceUnavailable')}
+                </p>
+                <p className="text-muted-foreground text-xs whitespace-nowrap">{staySummary}</p>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -661,7 +690,8 @@ export const TravelHotelArtifact = React.memo(function TravelHotelArtifact({
     setResult(nextResult)
   }, [initialArtifact])
 
-  const hasMore = artifact.status !== 'expired' && result.pagination.page < result.pagination.totalPages
+  const hasMore =
+    artifact.status !== 'expired' && result.pagination.page < result.pagination.totalPages
   const displayedHotels = result.hotels.slice(0, result.pagination.page * CHAT_ARTIFACT_PAGE_SIZE)
   const filterChips = React.useMemo(() => buildFilterChips(criteria, t), [criteria, t])
   const dateRangeSummary = React.useMemo(
@@ -777,7 +807,9 @@ export const TravelHotelArtifact = React.memo(function TravelHotelArtifact({
     try {
       const coordinates = artifact.criteria.destination?.coordinates
       const guests = criteria.guests.length ? criteria.guests : [{ adults: 2, children: [] }]
-      const request = {
+      const refetchBody = readRefetchBody(artifact)
+      const request: ChatSearchRequest = {
+        ...refetchBody,
         destination: criteria.destination,
         cityName: criteria.destination,
         checkIn: criteria.checkIn,
@@ -786,6 +818,11 @@ export const TravelHotelArtifact = React.memo(function TravelHotelArtifact({
         latitude: coordinates?.latitude,
         longitude: coordinates?.longitude,
         radius: artifact.criteria.radius,
+        currency: artifact.criteria.currency ?? readOptionalString(refetchBody.currency),
+        hotelName: artifact.criteria.hotelName ?? readOptionalString(refetchBody.hotelName),
+        includeUnavailable:
+          artifact.criteria.includeUnavailable ??
+          readOptionalBoolean(refetchBody.includeUnavailable),
       }
 
       const startResult = await startHotelsSearch(request, artifact.criteria.locale)
@@ -1098,21 +1135,40 @@ export const TravelHotelArtifact = React.memo(function TravelHotelArtifact({
           </div>
         )}
 
-        {error && <p className="text-destructive text-sm">{error}</p>}
+        {artifact.status === 'requires_user_update' && !error && (
+          <p className="text-muted-foreground text-sm" aria-live="polite">
+            {t('requiresUpdate')}
+          </p>
+        )}
+
+        {error && (
+          <p className="text-destructive text-sm" aria-live="polite">
+            {error}
+          </p>
+        )}
       </div>
 
-      <ArtifactHotelCarousel
-        hotels={displayedHotels}
-        locale={locale}
-        direction={direction}
-        staySummary={staySummary}
-        isRtl={isRtl}
-        t={t}
-        onOpen={openStaysUrl}
-        hasMore={hasMore}
-        loadingMore={loadingPage}
-        onEndReached={loadNextPage}
-      />
+      {displayedHotels.length > 0 ? (
+        <ArtifactHotelCarousel
+          hotels={displayedHotels}
+          locale={locale}
+          direction={direction}
+          staySummary={staySummary}
+          isRtl={isRtl}
+          t={t}
+          onOpen={openStaysUrl}
+          hasMore={hasMore}
+          loadingMore={loadingPage}
+          onEndReached={loadNextPage}
+        />
+      ) : (
+        <div className="px-4 pb-4">
+          <div className="border-border bg-muted/25 rounded-2xl border p-5 text-sm">
+            <p className="text-foreground font-semibold">{t('emptyTitle')}</p>
+            <p className="text-muted-foreground mt-1">{t('emptySubtitle')}</p>
+          </div>
+        </div>
+      )}
     </div>
   )
 })

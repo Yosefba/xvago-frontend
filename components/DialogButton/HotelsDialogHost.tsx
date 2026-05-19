@@ -173,7 +173,7 @@ function useInitialSearchEffect({
       destination: sessionMetadata.destination,
       checkIn: sessionMetadata.checkIn ?? sessionMetadata.check_in ?? '',
       checkOut: sessionMetadata.checkOut ?? sessionMetadata.check_out ?? '',
-      hotel_name: sessionMetadata.hotel_name,
+      hotelName: sessionMetadata.hotel_name,
       guests: sessionMetadata.guests,
       latitude: sessionMetadata.coordinates?.latitude,
       longitude: sessionMetadata.coordinates?.longitude,

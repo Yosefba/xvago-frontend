@@ -101,6 +101,7 @@ type HotelOffer = {
   hotelId: string
   supplierCode: string
   supplierHotelId: string
+  availabilityStatus?: 'available' | 'no_rates'
   name?: string
   address?: string
   city?: string
@@ -295,7 +296,16 @@ artifact:
 
 Render `artifact.results.hotels` inline as the chat cards. The artifact always
 uses `pageSize: 5`; load additional pages through `actions.getPage`. The full
-result set remains in Redis for 30 minutes.
+result set remains in Redis for 30 minutes. Chat artifacts are static snapshots:
+when reopening a chat, render the saved prices exactly as returned and do not
+refetch automatically. Use the artifact `refetch` action only after explicit
+user intent.
+
+Hotel-name searches can return matched hotels even when LiteAPI has no rates for
+the selected dates. Those cards have `availabilityStatus: "no_rates"`,
+`rooms: []`, and no `minRate`; display them as unavailable for those dates
+rather than hiding them. If `artifact.results.total` is `0`, show a normal empty
+state.
 
 Hotel content metadata is cached separately in Postgres by
 `supplierCode + supplierHotelId + locale`. Search stores LiteAPI `/data/hotels`
@@ -394,6 +404,9 @@ This remains available for saved popular destinations.
 
 - Listing cards should tolerate `rooms: []`; min-rates listing results may only
   include `minRate`.
+- Listing cards should tolerate a missing `minRate`; when
+  `availabilityStatus` is `"no_rates"`, show no-rates/unavailable copy for the
+  selected dates.
 - Room cards should be built from `/hotel-rooms`, not listing results.
 - Store `hotelId` as a string everywhere.
 - Treat `supplierCode` and `supplierHotelId` as backend/supplier identifiers;

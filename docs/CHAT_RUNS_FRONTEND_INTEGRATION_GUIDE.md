@@ -300,6 +300,15 @@ Render the first five hotels from `artifact.results.hotels`; fetch more pages
 through `actions.getPage`. If `artifact.status` is `requires_user_update`, ask
 the user to edit dates/guests before refetching.
 
+Chat artifacts are historical snapshots. When reopening an old chat, render the
+saved prices exactly as returned and do not refetch automatically. Use
+`actions.refetch` only after an explicit user action. Hotel-name searches may
+return cards with `availabilityStatus: "no_rates"` and no `minRate`; render
+those as matched hotels with no rates for the selected dates. If
+`artifact.results.total` is `0`, render a normal empty state. For hotel-name
+artifacts, `actions.refetch.body` may also include `hotelName` and
+`includeUnavailable: true`.
+
 `message.assistant.checkpoint`
 
 ```json

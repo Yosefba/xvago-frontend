@@ -121,6 +121,8 @@ export interface TravelArtifactHotelSearch {
     currency?: string
     residency?: string
     locale?: string
+    hotelName?: string
+    includeUnavailable?: boolean
     filters?: HotelFilters
   }
   results: {
@@ -151,6 +153,7 @@ export interface HotelDto {
   hotelId: string
   supplierCode: string
   supplierHotelId: string
+  availabilityStatus?: 'available' | 'no_rates'
   name?: string
   kind?: string
   city?: string
@@ -165,6 +168,13 @@ export interface HotelDto {
   reviewCount?: number
   address?: string
   distanceToCenter?: number
+  metadataFreshness?: {
+    detailState: 'brief_only' | 'details_available'
+    briefFetchedAt?: string
+    detailsFetchedAt?: string
+    lastSeenAt?: string
+    stale: boolean
+  }
 }
 
 export interface RoomOffer {

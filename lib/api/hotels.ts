@@ -63,6 +63,7 @@ export interface HotelDto {
   hotelId: string
   supplierCode: string
   supplierHotelId: string
+  availabilityStatus?: 'available' | 'no_rates'
   name?: string
   kind?: string
   city?: string
@@ -77,6 +78,13 @@ export interface HotelDto {
   reviewCount?: number
   address?: string
   distanceToCenter?: number
+  metadataFreshness?: {
+    detailState: 'brief_only' | 'details_available'
+    briefFetchedAt?: string
+    detailsFetchedAt?: string
+    lastSeenAt?: string
+    stale: boolean
+  }
 }
 
 export interface RoomOffer {
@@ -128,7 +136,7 @@ export interface ChatSearchRequest {
   destination?: string
   checkIn: string
   checkOut: string
-  hotel_name?: string
+  hotelName?: string
   guests: RoomOccupancyConfig
   latitude?: number
   longitude?: number
@@ -137,6 +145,8 @@ export interface ChatSearchRequest {
   cityName?: string
   countryCode?: string
   hotelIds?: string[]
+  includeUnavailable?: boolean
+  currency?: string
 }
 
 export interface DescriptionItem {
