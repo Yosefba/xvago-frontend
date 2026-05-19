@@ -6,6 +6,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Message, MessageStatus } from '../../types/chat'
 import { CustomAssistantMessage } from './CustomAssistantMessage'
+import { RunProgressTimeline } from './RunProgressTimeline'
 import { StatusIndicator } from './StatusIndicator'
 import { markdownComponents } from '@/components/shared/markdownComponents'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -145,6 +146,7 @@ const MessageList = React.memo(({ messages, loading, chatId }: MessageListProps)
           const canResume = showResumeAction && canResumeMessage(msg.id) && !isBusy
           const canRetry = showRetryAction && canRetryMessage(msg.id) && !isBusy
           const isTravelArtifact = isTravelArtifactMessage(msg)
+          const hasRunProgress = isAssistant && Boolean(msg.runProgress)
 
           return (
             <motion.div
@@ -165,15 +167,18 @@ const MessageList = React.memo(({ messages, loading, chatId }: MessageListProps)
                   <div
                     className={cn(
                       'text-foreground rounded-2xl [overflow-wrap:anywhere] break-words whitespace-normal',
-                      isTravelArtifact ? 'px-0 py-0' : 'px-4 py-2.5',
+                      isTravelArtifact || hasRunProgress ? 'px-0 py-0' : 'px-4 py-2.5',
                       msg.role === 'user'
                         ? 'bg-accent border-border/70 border shadow-[0_1px_2px_rgb(0_0_0_/_.06)] backdrop-blur-[1px]'
                         : 'bg-transparent'
                     )}
                   >
-                    {/* Show status indicator for streaming assistant messages */}
+                    {isAssistant && msg.runProgress && (
+                      <RunProgressTimeline progress={msg.runProgress} status={msg.status} />
+                    )}
+
                     <AnimatePresence mode="wait">
-                      {isAssistant && msg.streamStatus && !msg.content && (
+                      {isAssistant && !msg.runProgress && msg.streamStatus && !msg.content && (
                         <StatusIndicator
                           status={msg.streamStatus.status}
                           message={msg.streamStatus.message}
@@ -186,9 +191,11 @@ const MessageList = React.memo(({ messages, loading, chatId }: MessageListProps)
                       msg.content !== null &&
                       CustomAssistantMessage(msg)}
                     {msg.content && typeof msg.content === 'string' && (
-                      <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
-                        {msg.content}
-                      </ReactMarkdown>
+                      <div className={cn(hasRunProgress && 'px-4 py-2.5')}>
+                        <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+                          {msg.content}
+                        </ReactMarkdown>
+                      </div>
                     )}
 
                     {(showResumeAction || showRetryAction) && (

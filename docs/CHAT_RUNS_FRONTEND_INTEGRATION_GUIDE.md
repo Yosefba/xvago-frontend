@@ -155,6 +155,7 @@ All payloads are sent as **named SSE events**.
 - `run.started`
 - `run.resumed`
 - `status`
+- `run.progress`
 - `input.transcribed` (voice only)
 - `message.assistant.delta`
 - `message.tool.result`
@@ -197,6 +198,45 @@ All payloads are sent as **named SSE events**.
   "message": "Thinking..."
 }
 ```
+
+`run.progress`
+
+```json
+{
+  "runId": "uuid",
+  "seq": 1,
+  "phase": "checking_availability",
+  "message": "Checking availability in Paris, France",
+  "status": "started",
+  "items": [
+    {
+      "kind": "hotel",
+      "id": "hotel-id",
+      "label": "Hotel Example",
+      "hotelId": "hotel-id",
+      "artifactId": "search-id",
+      "supplierCode": "liteapi",
+      "supplierHotelId": "supplier-hotel-id",
+      "availabilityStatus": "available",
+      "minRate": { "amount": 120, "currency": "USD" },
+      "mainImageUrl": "https://example.com/hotel.jpg"
+    }
+  ],
+  "metrics": {
+    "candidateCount": 12,
+    "consideredCount": 12,
+    "totalCandidateCount": 12,
+    "availableQuoteCount": 8,
+    "noRateCount": 4
+  }
+}
+```
+
+Progress events are live, user-safe summaries of backend work; they are not
+model chain-of-thought and are not persisted in chat history. Render them as an
+optional expandable run timeline, ordered by `seq`. Hotel progress `items`
+provide compact references for candidate/result rows and may include
+`artifactId` once a search artifact has been created.
 
 `input.transcribed`
 

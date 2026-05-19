@@ -33,6 +33,48 @@ export interface MessageContentObject {
   [key: string]: unknown
 }
 
+export interface RunProgressItem {
+  kind?: string
+  id?: string
+  label?: string
+  hotelId?: string
+  artifactId?: string
+  supplierCode?: string
+  supplierHotelId?: string
+  availabilityStatus?: string
+  minRate?: {
+    amount: number
+    currency: string
+  }
+  mainImageUrl?: string
+}
+
+export interface RunProgressMetrics {
+  candidateCount?: number
+  consideredCount?: number
+  totalCandidateCount?: number
+  availableQuoteCount?: number
+  noRateCount?: number
+  [key: string]: number | undefined
+}
+
+export interface RunProgressEntry {
+  runId: string
+  seq: number
+  phase?: string
+  message?: string
+  status?: string
+  items?: RunProgressItem[]
+  metrics?: RunProgressMetrics
+}
+
+export interface MessageRunProgress {
+  runId: string
+  startedAt: string
+  updatedAt: string
+  entries: RunProgressEntry[]
+}
+
 export enum MessageStatus {
   PENDING = 'PENDING', // Queued for generation
   STREAMING = 'STREAMING', // Currently generating
@@ -54,4 +96,5 @@ export interface Message {
     status: 'thinking' | 'searching' | 'analyzing' | 'processing'
     message?: string
   }
+  runProgress?: MessageRunProgress
 }

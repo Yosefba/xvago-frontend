@@ -1,4 +1,4 @@
-import { Message } from '../../types/chat'
+import { Message, RunProgressEntry, RunProgressItem, RunProgressMetrics } from '../../types/chat'
 
 export interface RawSseEvent {
   event: string
@@ -24,6 +24,8 @@ export interface RunStatusPayload {
   status: string
   message?: string
 }
+
+export type RunProgressPayload = RunProgressEntry
 
 export interface InputTranscribedPayload {
   text: string
@@ -77,6 +79,7 @@ export type ChatRunSseEvent =
   | { type: 'run.started'; data: RunStartedPayload }
   | { type: 'run.resumed'; data: RunResumedPayload }
   | { type: 'status'; data: RunStatusPayload }
+  | { type: 'run.progress'; data: RunProgressPayload }
   | { type: 'input.transcribed'; data: InputTranscribedPayload }
   | { type: 'message.assistant.delta'; data: MessageAssistantDeltaPayload }
   | { type: 'message.tool.result'; data: MessageToolResultPayload }
@@ -97,6 +100,47 @@ const readNumber = (value: unknown): number | undefined =>
 
 const readBoolean = (value: unknown): boolean | undefined =>
   typeof value === 'boolean' ? value : undefined
+
+const readProgressItems = (value: unknown): RunProgressItem[] | undefined => {
+  if (!Array.isArray(value)) return undefined
+
+  const items = value
+    .filter(isRecord)
+    .map(item => {
+      const rate = isRecord(item.minRate) ? item.minRate : null
+      const amount = readNumber(rate?.amount)
+      const currency = readString(rate?.currency)
+
+      return {
+        kind: readString(item.kind),
+        id: readString(item.id),
+        label: readString(item.label),
+        hotelId: readString(item.hotelId),
+        artifactId: readString(item.artifactId),
+        supplierCode: readString(item.supplierCode),
+        supplierHotelId: readString(item.supplierHotelId),
+        availabilityStatus: readString(item.availabilityStatus),
+        minRate: amount !== undefined && currency ? { amount, currency } : undefined,
+        mainImageUrl: readString(item.mainImageUrl),
+      }
+    })
+    .filter(item => item.label || item.id || item.hotelId || item.supplierHotelId)
+
+  return items.length > 0 ? items : undefined
+}
+
+const readProgressMetrics = (value: unknown): RunProgressMetrics | undefined => {
+  if (!isRecord(value)) return undefined
+
+  const metrics = Object.fromEntries(
+    Object.entries(value).flatMap(([key, metricValue]) => {
+      const numberValue = readNumber(metricValue)
+      return numberValue === undefined ? [] : [[key, numberValue]]
+    })
+  ) as RunProgressMetrics
+
+  return Object.keys(metrics).length > 0 ? metrics : undefined
+}
 
 /**
  * Parse a raw SSE chunk into complete named event frames.
@@ -200,6 +244,23 @@ export function decodeSseEvent(rawEvent: RawSseEvent): ChatRunSseEvent | null {
         data: {
           status,
           message: readString(parsedData.message),
+        },
+      }
+    }
+    case 'run.progress': {
+      const runId = readString(parsedData.runId)
+      const seq = readNumber(parsedData.seq)
+      if (!runId || seq === undefined) return null
+      return {
+        type: 'run.progress',
+        data: {
+          runId,
+          seq,
+          phase: readString(parsedData.phase),
+          message: readString(parsedData.message),
+          status: readString(parsedData.status),
+          items: readProgressItems(parsedData.items),
+          metrics: readProgressMetrics(parsedData.metrics),
         },
       }
     }
