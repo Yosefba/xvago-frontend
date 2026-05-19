@@ -18,13 +18,13 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import {
-  SUPPORTED_CURRENCIES,
   normalizeCurrency,
   type SupportedCurrency,
 } from '@/lib/currency/constants'
 import { useSelectedCurrency } from '@/lib/hooks/use-selected-currency'
 import { useChangeCurrency } from '@/lib/hooks/use-change-currency'
 import { formatCurrencyParts } from '@/lib/currency/display'
+import { useCurrencies } from '@/lib/hooks/use-currencies'
 
 interface GeneralTabProps {
   showGuestSignIn?: boolean
@@ -38,6 +38,14 @@ interface ThemeBadgeProps {
   icon: React.ElementType
   theme: string | undefined
   setTheme: (value: string) => void
+}
+
+function getCurrencyDisplayName(currency: SupportedCurrency, locale: string): string {
+  try {
+    return new Intl.DisplayNames(locale, { type: 'currency' }).of(currency) ?? currency
+  } catch {
+    return currency
+  }
 }
 
 const ThemeBadge: React.FC<ThemeBadgeProps> = ({ value, label, icon: Icon, theme, setTheme }) => {
@@ -74,18 +82,29 @@ export const GeneralTab: React.FC<GeneralTabProps> = ({
   const { theme, setTheme } = useTheme()
   const selectedCurrency = useSelectedCurrency()
   const { changeCurrency, isPending: isChangingCurrency } = useChangeCurrency()
+  const { data: currenciesData, isLoading: isLoadingCurrencies } = useCurrencies()
   const [mounted, setMounted] = useState(false)
   const popularCurrencies = React.useMemo<SupportedCurrency[]>(() => ['EUR', 'USD', 'GBP'], [])
   const popularCurrencySet = React.useMemo(() => new Set(popularCurrencies), [popularCurrencies])
   const localeOptions = React.useMemo(() => getLocaleOptions(key => t(`settings.${key}`)), [t])
+  const currencies = React.useMemo(() => {
+    const fetched = currenciesData?.data ?? []
+    return fetched.includes(selectedCurrency) ? fetched : [selectedCurrency, ...fetched]
+  }, [currenciesData?.data, selectedCurrency])
+  const availableCurrencySet = React.useMemo(() => new Set(currencies), [currencies])
+  const availablePopularCurrencies = React.useMemo(
+    () => popularCurrencies.filter(currency => availableCurrencySet.has(currency)),
+    [availableCurrencySet, popularCurrencies]
+  )
   const otherCurrencies = React.useMemo(
-    () => SUPPORTED_CURRENCIES.filter(currency => !popularCurrencySet.has(currency)),
-    [popularCurrencySet]
+    () => currencies.filter(currency => !popularCurrencySet.has(currency)),
+    [currencies, popularCurrencySet]
   )
 
   const getCurrencyLabel = (currency: SupportedCurrency) => {
     const token = formatCurrencyParts(0, currency, locale)?.currencyToken ?? currency
-    return `${currency} - ${token}`
+    const displayName = getCurrencyDisplayName(currency, locale)
+    return `${currency} - ${displayName} (${token})`
   }
 
   const handleLanguageChange = (value: Locale) => {
@@ -146,7 +165,7 @@ export const GeneralTab: React.FC<GeneralTabProps> = ({
         <Select
           value={selectedCurrency}
           onValueChange={handleCurrencyChange}
-          disabled={isPending || isChangingCurrency}
+          disabled={isPending || isChangingCurrency || isLoadingCurrencies}
         >
           <SelectTrigger
             className="notranslate dark:bg-muted dark:hover:bg-muted/80 bg-muted hover:bg-muted/80 w-auto min-w-[120px] cursor-pointer rounded-xl border-none px-4 py-2 font-medium transition-colors"
@@ -159,7 +178,7 @@ export const GeneralTab: React.FC<GeneralTabProps> = ({
               <SelectLabel>
                 <span>{t('settings.currencyPopular')}</span>
               </SelectLabel>
-              {popularCurrencies.map(currency => (
+              {availablePopularCurrencies.map(currency => (
                 <SelectItem key={currency} value={currency}>
                   <span>{getCurrencyLabel(currency)}</span>
                 </SelectItem>

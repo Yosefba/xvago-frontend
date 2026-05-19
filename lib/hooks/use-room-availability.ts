@@ -3,7 +3,7 @@
  */
 
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useLocale } from 'next-intl'
 import {
   type HotelIdentifier,
@@ -39,10 +39,10 @@ export function useRoomAvailability({
   const locale = useLocale()
   const guestsConfig = guests ?? DEFAULT_OCCUPANCY
   const currencyRevision = useCurrencyStore(state => state.currencyRevision)
-  const selectedCurrency = useCurrencyStore(state => state.selectedCurrency)
+  const applyResolvedCurrency = useCurrencyStore(state => state.applyResolvedCurrency)
   const requestSignature = useMemo(
-    () => JSON.stringify({ hotelId, checkIn, checkOut, guestsConfig, searchId, selectedCurrency }),
-    [checkIn, checkOut, guestsConfig, hotelId, searchId, selectedCurrency]
+    () => JSON.stringify({ hotelId, checkIn, checkOut, guestsConfig, searchId }),
+    [checkIn, checkOut, guestsConfig, hotelId, searchId]
   )
   const [hydrationSnapshot] = useState(() => ({
     requestSignature,
@@ -61,7 +61,6 @@ export function useRoomAvailability({
     checkOut,
     guestsConfig,
     searchId,
-    selectedCurrency,
     currencyRevision,
   ]
 
@@ -75,7 +74,6 @@ export function useRoomAvailability({
           checkOut,
           guests: guestsConfig,
           searchId,
-          currency: selectedCurrency,
           locale,
         })
       } catch (error) {
@@ -91,6 +89,10 @@ export function useRoomAvailability({
       return error.canRetry && failureCount < 2
     },
   })
+
+  useEffect(() => {
+    applyResolvedCurrency(query.data?.effectiveCurrency)
+  }, [applyResolvedCurrency, query.data?.effectiveCurrency])
 
   const retry = () => {
     queryClient.invalidateQueries({ queryKey })

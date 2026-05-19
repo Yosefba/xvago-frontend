@@ -178,7 +178,6 @@ function useInitialSearchEffect({
       latitude: sessionMetadata.coordinates?.latitude,
       longitude: sessionMetadata.coordinates?.longitude,
       radius: sessionMetadata.radius,
-      currency: sessionMetadata.currency,
     }
 
     const search =
@@ -186,7 +185,7 @@ function useInitialSearchEffect({
         ? hotelsSearch(searchRequest, undefined, filters, controller.signal)
         : startHotelsSearch(searchRequest, undefined, controller.signal).then(async startResult => {
             await waitForSearchCompletion(startResult.searchId, controller.signal)
-            return getSearchPage(
+            const result = await getSearchPage(
               startResult.searchId,
               1,
               sessionPageSize,
@@ -194,6 +193,11 @@ function useInitialSearchEffect({
               undefined,
               controller.signal
             )
+            return {
+              ...result,
+              effectiveCurrency: result.effectiveCurrency ?? startResult.effectiveCurrency,
+              currencySource: result.currencySource ?? startResult.currencySource,
+            }
           })
 
     search
@@ -402,6 +406,7 @@ export function HotelsDialogHost() {
   const [isMobileFilterDrawerOpen, setIsMobileFilterDrawerOpen] = React.useState(false)
 
   const currencyRevision = useCurrencyStore(state => state.currencyRevision)
+  const applyResolvedCurrency = useCurrencyStore(state => state.applyResolvedCurrency)
   const { prebook, createBooking } = useBooking()
 
   const route = useHotelsDialogStore(state => state.route)
@@ -437,6 +442,10 @@ export function HotelsDialogHost() {
   const filtersKey = React.useMemo(() => JSON.stringify(filters), [filters])
   const hasFilters = React.useMemo(() => Object.keys(filters).length > 0, [filters])
   const activeFilterCount = React.useMemo(() => getActiveFilterCount(filters), [filters])
+
+  React.useEffect(() => {
+    applyResolvedCurrency(activeSession?.initialData.effectiveCurrency)
+  }, [activeSession?.initialData.effectiveCurrency, applyResolvedCurrency])
 
   useHydrateHotelsDialogRoute(hydrateFromUrl)
 

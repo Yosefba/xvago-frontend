@@ -786,7 +786,6 @@ export const TravelHotelArtifact = React.memo(function TravelHotelArtifact({
         latitude: coordinates?.latitude,
         longitude: coordinates?.longitude,
         radius: artifact.criteria.radius,
-        currency: artifact.criteria.currency,
       }
 
       const startResult = await startHotelsSearch(request, artifact.criteria.locale)
@@ -800,6 +799,8 @@ export const TravelHotelArtifact = React.memo(function TravelHotelArtifact({
       )
       const normalized: SearchResultDto = {
         ...nextResult,
+        effectiveCurrency: nextResult.effectiveCurrency ?? startResult.effectiveCurrency,
+        currencySource: nextResult.currencySource ?? startResult.currencySource,
         hotels: nextResult.hotels.map(normalizeHotel),
       }
 

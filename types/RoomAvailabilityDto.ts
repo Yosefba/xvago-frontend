@@ -5,6 +5,8 @@ export interface RoomAvailabilityDto {
   hotel?: unknown | null
   rooms?: RoomDto[]
   warnings?: string[]
+  effectiveCurrency?: string
+  currencySource?: string
 }
 
 export interface RoomDto {

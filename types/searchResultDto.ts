@@ -57,6 +57,8 @@ export interface SearchResultDto {
   }
 
   warning?: string
+  effectiveCurrency?: string
+  currencySource?: string
 }
 
 export interface SearchResultChatDto {

@@ -35,6 +35,7 @@ export function useInfiniteHotelSearch({
   const locale = useLocale()
   const searchParams = useLiveSearchParams()
   const currencyRevision = useCurrencyStore(state => state.currencyRevision)
+  const applyResolvedCurrency = useCurrencyStore(state => state.applyResolvedCurrency)
   const criteria = useMemo(
     () => parseSearchParams(searchParams, regionId, regionName),
     [regionId, regionName, searchParams]
@@ -88,7 +89,7 @@ export function useInfiniteHotelSearch({
     searchIdContextRef.current = baseSearchSignature
   }, [baseSearchSignature, initialData?.searchId, shouldUseInitialData])
 
-  return useInfiniteQuery({
+  const query = useInfiniteQuery({
     queryKey: ['hotel-search', baseSearchKey, criteria.filters],
     initialPageParam: { page: 1, searchId: shouldUseInitialData ? initialData?.searchId : undefined },
     initialData: shouldUseInitialData ? buildInitialInfiniteData(initialData) : undefined,
@@ -128,6 +129,13 @@ export function useInfiniteHotelSearch({
     placeholderData: keepPreviousData,
     staleTime: 5 * 60 * 1000,
   })
+
+  const lastEffectiveCurrency = query.data?.pages.at(-1)?.effectiveCurrency
+  useEffect(() => {
+    applyResolvedCurrency(lastEffectiveCurrency)
+  }, [applyResolvedCurrency, lastEffectiveCurrency])
+
+  return query
 }
 
 type UseInfiniteDestinationSearchArgs = {
@@ -144,6 +152,7 @@ export function useInfiniteDestinationSearch({
   const locale = useLocale()
   const searchParams = useLiveSearchParams()
   const currencyRevision = useCurrencyStore(state => state.currencyRevision)
+  const applyResolvedCurrency = useCurrencyStore(state => state.applyResolvedCurrency)
   const criteria = useMemo(
     () => parseDestinationSearchParams(searchParams, destinationId, destinationName),
     [destinationId, destinationName, searchParams]
@@ -197,7 +206,7 @@ export function useInfiniteDestinationSearch({
     searchIdContextRef.current = baseSearchSignature
   }, [baseSearchSignature, initialData?.searchId, shouldUseInitialData])
 
-  return useInfiniteQuery({
+  const query = useInfiniteQuery({
     queryKey: ['destination-search', baseSearchKey, criteria.filters],
     initialPageParam: { page: 1, searchId: shouldUseInitialData ? initialData?.searchId : undefined },
     initialData: shouldUseInitialData ? buildInitialInfiniteData(initialData) : undefined,
@@ -244,6 +253,13 @@ export function useInfiniteDestinationSearch({
     placeholderData: keepPreviousData,
     staleTime: 5 * 60 * 1000,
   })
+
+  const lastEffectiveCurrency = query.data?.pages.at(-1)?.effectiveCurrency
+  useEffect(() => {
+    applyResolvedCurrency(lastEffectiveCurrency)
+  }, [applyResolvedCurrency, lastEffectiveCurrency])
+
+  return query
 }
 
 export function useAvailableFilters(searchId?: string) {

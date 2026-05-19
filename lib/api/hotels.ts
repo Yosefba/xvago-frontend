@@ -1,4 +1,5 @@
 import { http } from './client'
+import type { CurrencySource } from '@/lib/currency/constants'
 import { RoomOccupancyConfig } from '../../types/general'
 import { RoomAvailabilityDto } from '../../types/RoomAvailabilityDto'
 
@@ -108,6 +109,8 @@ export interface SearchResultDto {
     activeFilterCount: number
   }
   warning?: string
+  effectiveCurrency?: string
+  currencySource?: CurrencySource | string
 }
 
 export interface SearchStatus {
@@ -117,6 +120,8 @@ export interface SearchStatus {
   createdAt?: string
   expiresAt?: string
   metadata?: { locale?: string }
+  effectiveCurrency?: string
+  currencySource?: CurrencySource | string
 }
 
 export interface ChatSearchRequest {
@@ -125,7 +130,6 @@ export interface ChatSearchRequest {
   checkOut: string
   hotel_name?: string
   guests: RoomOccupancyConfig
-  currency?: string
   latitude?: number
   longitude?: number
   radius?: number
@@ -306,7 +310,12 @@ export async function hotelsSearch(
   const startResult = await startHotelsSearch(request, locale, signal)
   await waitForSearchCompletion(startResult.searchId, signal)
 
-  return getSearchPage(startResult.searchId, 1, 20, filters, locale, signal)
+  const result = await getSearchPage(startResult.searchId, 1, 20, filters, locale, signal)
+  return {
+    ...result,
+    effectiveCurrency: result.effectiveCurrency ?? startResult.effectiveCurrency,
+    currencySource: result.currencySource ?? startResult.currencySource,
+  }
 }
 
 export async function getHotelPage(args: {
@@ -384,10 +393,9 @@ export async function getRoomAvailability(args: {
   checkOut: string
   guests: RoomOccupancyConfig
   searchId?: string
-  currency?: string
   locale?: string
 }): Promise<RoomAvailabilityDto> {
-  const { locale, hotelId, checkIn, checkOut, guests, currency } = args
+  const { locale, hotelId, checkIn, checkOut, guests, searchId } = args
   const { data } = await http.post<RoomAvailabilityDto>(
     '/hotels/hotel-rooms',
     {
@@ -395,7 +403,7 @@ export async function getRoomAvailability(args: {
       checkIn,
       checkOut,
       guests,
-      currency,
+      searchId,
     },
     locale ? { headers: { 'Accept-Language': locale } } : undefined
   )

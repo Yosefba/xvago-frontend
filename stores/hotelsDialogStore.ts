@@ -323,6 +323,7 @@ export const useHotelsDialogStore = create<HotelsDialogStore>((set, get) => {
     setSessionInitialSearchResult: (messageId, result) => {
       withHotelsSession(messageId, session => ({
         ...session,
+        initialData: result,
         allHotels: result.hotels,
         pagination: result.pagination,
         searchId: result.searchId,
@@ -334,6 +335,7 @@ export const useHotelsDialogStore = create<HotelsDialogStore>((set, get) => {
     setSessionFilteredSearchResult: (messageId, result, filtersKey) => {
       withHotelsSession(messageId, session => ({
         ...session,
+        initialData: result,
         allHotels: result.hotels,
         pagination: result.pagination,
         searchId: result.searchId,
