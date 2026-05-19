@@ -7,6 +7,7 @@ import { SearchOption } from './types'
 const RECENT_SEARCHES_KEY = 'hotel_recent_searches'
 const MAX_RECENT_SEARCHES = 5
 const SEARCH_DEBOUNCE_MS = 500
+const DETAILS_TERMINATION_REQUEST_THRESHOLD = 14
 
 // Supported languages for Google Places autocomplete
 const SUPPORTED_LANGUAGES = [
@@ -107,6 +108,21 @@ const mapRecentToSearchOption = (item: RecentSearch): GooglePlaceOption => {
   }
 }
 
+const createSessionToken = (): string => {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID()
+  }
+
+  return '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, char => {
+    const randomValue =
+      typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function'
+        ? crypto.getRandomValues(new Uint8Array(1))[0]
+        : Math.floor(Math.random() * 256)
+
+    return (Number(char) ^ (randomValue & (15 >> (Number(char) / 4)))).toString(16)
+  })
+}
+
 export const useHotelSearch = () => {
   const [inputValue, setInputValue] = useState('')
   const [options, setOptions] = useState<SearchOption[]>([])
@@ -119,6 +135,22 @@ export const useHotelSearch = () => {
   const pendingQueryRef = useRef<string | null>(null)
   const inFlightQueryRef = useRef<string | null>(null)
   const searchCacheRef = useRef<Map<string, SearchOption[]>>(new Map())
+  const sessionTokenRef = useRef<string | null>(null)
+  const autocompleteRequestCountRef = useRef(0)
+
+  const getSessionToken = useCallback(() => {
+    if (!sessionTokenRef.current) {
+      sessionTokenRef.current = createSessionToken()
+      autocompleteRequestCountRef.current = 0
+    }
+
+    return sessionTokenRef.current
+  }, [])
+
+  const resetSession = useCallback(() => {
+    sessionTokenRef.current = null
+    autocompleteRequestCountRef.current = 0
+  }, [])
 
   // Load recent searches from localStorage on mount
   useEffect(() => {
@@ -203,6 +235,7 @@ export const useHotelSearch = () => {
       }
       pendingQueryRef.current = null
       inFlightQueryRef.current = null
+      resetSession()
       setOptions([])
       setLoading(false)
       return
@@ -237,6 +270,7 @@ export const useHotelSearch = () => {
 
     // Reset error
     setError(null)
+    setLoading(true)
 
     // Debounce the search
     debounceTimerRef.current = window.setTimeout(async () => {
@@ -246,6 +280,8 @@ export const useHotelSearch = () => {
 
       // Create new abort controller
       abortControllerRef.current = new AbortController()
+      const sessionToken = getSessionToken()
+      autocompleteRequestCountRef.current += 1
 
       try {
         const response = await http.post<{
@@ -264,6 +300,7 @@ export const useHotelSearch = () => {
           {
             input: trimmedInput,
             languageCode: language,
+            sessionToken,
           },
           {
             signal: abortControllerRef.current.signal,
@@ -314,11 +351,40 @@ export const useHotelSearch = () => {
       } finally {
         if (inFlightQueryRef.current === cacheKey) {
           inFlightQueryRef.current = null
+          setLoading(false)
         }
-        setLoading(false)
       }
     }, SEARCH_DEBOUNCE_MS)
-  }, [])
+  }, [getSessionToken, resetSession])
+
+  const completeGooglePlaceSession = useCallback(
+    (option: SearchOption) => {
+      if (option.type !== 'google_place') {
+        resetSession()
+        return
+      }
+
+      const sessionToken = sessionTokenRef.current
+      const requestCount = autocompleteRequestCountRef.current
+      resetSession()
+
+      if (!sessionToken || requestCount < DETAILS_TERMINATION_REQUEST_THRESHOLD) {
+        return
+      }
+
+      const language = detectLanguage(option.name || option.description || '')
+      void http
+        .post('/google-places/details', {
+          placeId: option.placeId,
+          sessionToken,
+          languageCode: language,
+        })
+        .catch(error => {
+          console.info('Google Places session termination skipped:', error)
+        })
+    },
+    [resetSession]
+  )
 
   // Explicit handler for input changes that should trigger search
   const handleInputChange = useCallback(
@@ -340,8 +406,9 @@ export const useHotelSearch = () => {
       }
       pendingQueryRef.current = null
       inFlightQueryRef.current = null
+      resetSession()
     }
-  }, [])
+  }, [resetSession])
 
   const resetSearch = useCallback(() => {
     setInputValue('')
@@ -350,7 +417,8 @@ export const useHotelSearch = () => {
     setLoading(false)
     pendingQueryRef.current = null
     inFlightQueryRef.current = null
-  }, [])
+    resetSession()
+  }, [resetSession])
 
   return {
     inputValue,
@@ -364,5 +432,6 @@ export const useHotelSearch = () => {
     resetSearch,
     saveToRecentSearches,
     clearRecentSearches,
+    completeGooglePlaceSession,
   }
 }

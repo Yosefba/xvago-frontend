@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useRef, useState, useLayoutEffect, type ReactNode } from 'react'
-import { MapPin, Calendar, Users, X } from 'lucide-react'
+import { MapPin, Calendar, Users, Loader2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { TabId, SizeConfig } from './types'
@@ -37,6 +37,7 @@ interface TabBarProps {
   destinationInput: ReactNode
   destinationValue: string
   isDestinationFocused: boolean
+  isDestinationLoading?: boolean
   onDestinationClear: () => void
   dateRangeText: string
   occupancyText: string
@@ -65,6 +66,7 @@ export function TabBar({
   destinationInput,
   destinationValue,
   isDestinationFocused,
+  isDestinationLoading = false,
   onDestinationClear,
   dateRangeText,
   occupancyText,
@@ -234,7 +236,8 @@ export function TabBar({
             type="button"
             variant="ghost"
             size="icon"
-            aria-label="Clear destination"
+            aria-label={isDestinationLoading ? 'Loading destination suggestions' : 'Clear destination'}
+            disabled={isDestinationLoading}
             onMouseDown={e => {
               e.preventDefault()
               e.stopPropagation()
@@ -245,14 +248,21 @@ export function TabBar({
             }}
             className="hover:bg-muted/50 absolute end-3 top-1/2 z-20 h-8 w-8 shrink-0 rounded-full transition-all duration-200 ease-out"
             style={{
-              opacity: isDestinationFocused && destinationValue.length > 0 ? 1 : 0,
+              opacity: (isDestinationFocused || isDestinationLoading) && destinationValue.length > 0 ? 1 : 0,
               transform: `translateY(-50%) scale(${
-                isDestinationFocused && destinationValue.length > 0 ? 1 : 0.85
+                (isDestinationFocused || isDestinationLoading) && destinationValue.length > 0 ? 1 : 0.85
               })`,
-              pointerEvents: isDestinationFocused && destinationValue.length > 0 ? 'auto' : 'none',
+              pointerEvents:
+                isDestinationFocused && destinationValue.length > 0 && !isDestinationLoading
+                  ? 'auto'
+                  : 'none',
             }}
           >
-            <X className="size-3.5" />
+            {isDestinationLoading ? (
+              <Loader2 className="size-3.5 animate-spin" />
+            ) : (
+              <X className="size-3.5" />
+            )}
           </Button>
         </div>
 

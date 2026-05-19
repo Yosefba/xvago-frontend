@@ -1,4 +1,13 @@
 import { NextRequest } from 'next/server'
+import {
+  GOOGLE_PLACES_AUTOCOMPLETE_FIELD_MASK,
+  GOOGLE_PLACES_AUTOCOMPLETE_URL,
+  getGooglePlacesApiKey,
+  isValidSessionToken,
+  jsonResponse,
+  normalizeLanguageCode,
+  validateGooglePlacesProxyRequest,
+} from '../_shared'
 
 type GooglePlacePrediction = {
   placeId?: string
@@ -22,19 +31,21 @@ type GooglePlacesAutocompleteResponse = {
   }>
 }
 
-const GOOGLE_PLACES_AUTOCOMPLETE_URL = 'https://places.googleapis.com/v1/places:autocomplete'
-
-const getGooglePlacesApiKey = (): string | null =>
-  process.env.GOOGLE_PLACES_API_KEY?.trim() ||
-  process.env.NEXT_PUBLIC_GOOGLE_PLACES_API_KEY?.trim() ||
-  null
-
 export const runtime = 'nodejs'
 
 export async function POST(request: NextRequest): Promise<Response> {
+  const invalidRequestResponse = validateGooglePlacesProxyRequest(request, {
+    namespace: 'autocomplete',
+    limit: 60,
+    windowMs: 60_000,
+  })
+  if (invalidRequestResponse) {
+    return invalidRequestResponse
+  }
+
   const apiKey = getGooglePlacesApiKey()
   if (!apiKey) {
-    return Response.json(
+    return jsonResponse(
       {
         success: false,
         message: 'Google Places API key is not configured',
@@ -46,11 +57,22 @@ export async function POST(request: NextRequest): Promise<Response> {
   const body = (await request.json().catch(() => null)) as {
     input?: unknown
     languageCode?: unknown
+    sessionToken?: unknown
   } | null
   const input = typeof body?.input === 'string' ? body.input.trim() : ''
 
+  if (input.length > 200) {
+    return jsonResponse(
+      {
+        success: false,
+        message: 'Autocomplete input is too long',
+      },
+      { status: 400 }
+    )
+  }
+
   if (input.length < 2) {
-    return Response.json({
+    return jsonResponse({
       success: true,
       data: {
         predictions: [],
@@ -58,29 +80,47 @@ export async function POST(request: NextRequest): Promise<Response> {
     })
   }
 
-  const languageCode =
-    typeof body?.languageCode === 'string' && body.languageCode.trim().length > 0
-      ? body.languageCode.trim()
-      : 'en'
+  const languageCode = normalizeLanguageCode(body?.languageCode)
+  if (!languageCode) {
+    return jsonResponse(
+      {
+        success: false,
+        message: 'Invalid language code',
+      },
+      { status: 400 }
+    )
+  }
+
+  if (!isValidSessionToken(body?.sessionToken)) {
+    return jsonResponse(
+      {
+        success: false,
+        message: 'Invalid Google Places session token',
+      },
+      { status: 400 }
+    )
+  }
+
+  const sessionToken = body.sessionToken.trim()
 
   const upstreamResponse = await fetch(GOOGLE_PLACES_AUTOCOMPLETE_URL, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'X-Goog-Api-Key': apiKey,
-      'X-Goog-FieldMask':
-        'suggestions.placePrediction.placeId,suggestions.placePrediction.text.text,suggestions.placePrediction.structuredFormat.mainText.text,suggestions.placePrediction.structuredFormat.secondaryText.text,suggestions.placePrediction.types',
+      'X-Goog-FieldMask': GOOGLE_PLACES_AUTOCOMPLETE_FIELD_MASK,
     },
     body: JSON.stringify({
       input,
       languageCode,
+      sessionToken,
     }),
     cache: 'no-store',
   })
 
   if (!upstreamResponse.ok) {
     const message = await upstreamResponse.text().catch(() => upstreamResponse.statusText)
-    return Response.json(
+    return jsonResponse(
       {
         success: false,
         message: message || upstreamResponse.statusText,
@@ -106,7 +146,7 @@ export async function POST(request: NextRequest): Promise<Response> {
         types: prediction.types ?? [],
       })) ?? []
 
-  return Response.json({
+  return jsonResponse({
     success: true,
     data: {
       predictions,

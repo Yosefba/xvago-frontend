@@ -74,15 +74,11 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
     loading,
     error,
     recentSearches,
+    resetSearch,
     saveToRecentSearches,
     clearRecentSearches,
+    completeGooglePlaceSession,
   } = useHotelSearch()
-
-  const selectedDestinationDisplayName = selectedDestination
-    ? selectedDestination.type === 'popular_destination'
-      ? selectedDestination.destinationLocalized
-      : selectedDestination.name
-    : ''
 
   // Handle search
   const handleSearch = useCallback(() => {
@@ -103,9 +99,13 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
   // Sync input value with selected destination
   useEffect(() => {
     if (selectedDestination) {
+      const selectedDestinationDisplayName =
+        selectedDestination.type === 'popular_destination'
+          ? selectedDestination.destinationLocalized
+          : selectedDestination.name
       setInputValue(selectedDestinationDisplayName)
     }
-  }, [selectedDestination, selectedDestinationDisplayName, setInputValue])
+  }, [selectedDestination, setInputValue])
 
   // Click away handler for desktop
   useEffect(() => {
@@ -131,13 +131,20 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
   const handleOptionClick = useCallback(
     (option: SearchOption) => {
       saveToRecentSearches(option)
+      completeGooglePlaceSession(option)
       setSelectedDestination(option)
       const displayName =
         option.type === 'popular_destination' ? option.destinationLocalized : option.name
       setInputValue(displayName)
       setActiveTab(null)
     },
-    [saveToRecentSearches, setSelectedDestination, setInputValue, setActiveTab]
+    [
+      completeGooglePlaceSession,
+      saveToRecentSearches,
+      setSelectedDestination,
+      setInputValue,
+      setActiveTab,
+    ]
   )
 
   // Handle input changes
@@ -172,14 +179,14 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
     if (inputValue.trim().length > 2) {
       triggerSearch(inputValue)
     }
-  }, [activeTab, setActiveTab, inputValue, triggerSearch])
+  }, [activeTab, inputValue, setActiveTab, triggerSearch])
 
   const handleInputBlur = useCallback(() => {
     setIsDestinationFocused(false)
   }, [])
 
   const handleClearDestination = useCallback(() => {
-    setInputValue('')
+    resetSearch()
     setSelectedDestination(null)
     if (activeTab !== 0) {
       setActiveTab(0)
@@ -187,7 +194,7 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
     requestAnimationFrame(() => {
       destinationInputRef.current?.focus()
     })
-  }, [activeTab, setActiveTab, setInputValue, setSelectedDestination])
+  }, [activeTab, resetSearch, setActiveTab, setSelectedDestination])
 
   // Handle tab click - toggle active tab
   const handleTabClick = useCallback(
@@ -241,6 +248,7 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
           }
           destinationValue={inputValue}
           isDestinationFocused={isDestinationFocused}
+          isDestinationLoading={loading}
           onDestinationClear={handleClearDestination}
           dateRangeText={getDateRangeText(dateRange, size, t('selectDates'), t('dates'), locale)}
           occupancyText={getOccupancyText(occupancy, size, {
