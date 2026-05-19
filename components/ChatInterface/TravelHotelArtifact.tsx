@@ -29,7 +29,8 @@ import { HttpError } from '@/lib/api/client'
 import { formatCurrency } from '@/lib/currency/display'
 import { cn } from '@/lib/utils'
 import { formatDate, parseDate } from '@/lib/search/dates'
-import { buildExternalStaysUrl } from '@/lib/search/external-stays-url'
+import { buildExternalStaysUrl, getExternalStaysRedirectPath } from '@/lib/search/external-stays-url'
+import { useLiteApiSso } from '@/hooks/useLiteApiSso'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { getDirection } from '@/i18n/shared'
 import type { RoomOccupancyConfig } from '@/types/general'
@@ -627,6 +628,7 @@ export const TravelHotelArtifact = React.memo(function TravelHotelArtifact({
   const direction = getDirection(locale)
   const isRtl = direction === 'rtl'
   const isMobile = useIsMobile()
+  const { loading: liteApiSsoLoading, startLiteApiSso } = useLiteApiSso()
   const initialArtifact = content.artifact
   const [artifact, setArtifact] = React.useState(initialArtifact)
   const [criteria, setCriteria] = React.useState(() => buildCriteria(initialArtifact))
@@ -892,13 +894,18 @@ export const TravelHotelArtifact = React.memo(function TravelHotelArtifact({
 
   const openStaysUrl = React.useCallback(
     (hotel?: HotelDto) => {
+      if (liteApiSsoLoading) return
+
       const url = buildStaysUrl(hotel)
       if (!url) return
 
       setError(null)
-      window.open(url, '_blank', 'noopener,noreferrer')
+      void startLiteApiSso(getExternalStaysRedirectPath(url), {
+        fallbackUrl: url,
+        fallbackMode: 'newTab',
+      })
     },
-    [buildStaysUrl]
+    [buildStaysUrl, liteApiSsoLoading, startLiteApiSso]
   )
 
   const renderDatePicker = () => (
@@ -949,10 +956,17 @@ export const TravelHotelArtifact = React.memo(function TravelHotelArtifact({
             size="sm"
             variant="ghost"
             onClick={() => openStaysUrl()}
+            disabled={liteApiSsoLoading}
             className="text-primary hover:text-primary h-8 shrink-0 gap-1 px-2"
           >
-            {t('viewAll')}
-            <ArrowRight className={cn('h-4 w-4', isRtl && 'rotate-180')} />
+            {liteApiSsoLoading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <>
+                {t('viewAll')}
+                <ArrowRight className={cn('h-4 w-4', isRtl && 'rotate-180')} />
+              </>
+            )}
           </Button>
         </div>
 

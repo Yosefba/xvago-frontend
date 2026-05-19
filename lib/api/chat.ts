@@ -1,5 +1,5 @@
 import { Chat, Message, MessageStatus } from '../../types/chat'
-import { HttpError, http } from './client'
+import { applySharedRequestHeaders, HttpError, http } from './client'
 import { ChatRunSseEvent, decodeSseEvent, parseSseChunk } from './utils'
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -307,10 +307,11 @@ async function processStream(
   }
 }
 
-const resolveBaseHeaders = (): Record<string, string> => ({
-  ...(http.defaults.headers.common as Record<string, string>),
-  Accept: 'text/event-stream',
-})
+const resolveBaseHeaders = (): Promise<Record<string, string>> =>
+  applySharedRequestHeaders({
+    ...(http.defaults.headers.common as Record<string, string>),
+    Accept: 'text/event-stream',
+  })
 
 export interface StreamTextRunBody {
   mode: 'new' | 'resume'
@@ -387,10 +388,11 @@ export const chatApi = {
     onEvent: (event: ChatRunSseEvent) => void,
     signal?: AbortSignal
   ): Promise<void> {
+    const headers = await resolveBaseHeaders()
     const response = await fetch(`${http.defaults.baseURL}/chats/${chatId}/messages/stream`, {
       method: 'POST',
       headers: {
-        ...resolveBaseHeaders(),
+        ...headers,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(body),
@@ -423,9 +425,10 @@ export const chatApi = {
       formData.append('resumeFromMessageId', body.resumeFromMessageId)
     }
 
+    const headers = await resolveBaseHeaders()
     const response = await fetch(`${http.defaults.baseURL}/chats/${chatId}/messages/voice/stream`, {
       method: 'POST',
-      headers: resolveBaseHeaders(),
+      headers,
       body: formData,
       credentials: 'include',
       signal,

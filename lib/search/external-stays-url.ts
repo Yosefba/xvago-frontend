@@ -101,3 +101,8 @@ export const buildExternalStaysUrl = ({
 
   return url.toString()
 }
+
+export const getExternalStaysRedirectPath = (externalStaysUrl: string): string => {
+  const url = new URL(externalStaysUrl)
+  return `${url.pathname}${url.search}${url.hash}`
+}

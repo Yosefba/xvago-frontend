@@ -6,6 +6,10 @@ supports RateHawk-shaped hotel fields.
 
 ## What Must Change
 
+- Send the browser timezone on every API request:
+  - Header: `X-Xvago-Time-Zone`
+  - Value: `Intl.DateTimeFormat().resolvedOptions().timeZone`
+  - Example values: `Europe/Berlin`, `America/New_York`, `Asia/Tokyo`
 - Use camelCase request fields only:
   - `checkIn`
   - `checkOut`
@@ -42,6 +46,26 @@ supports RateHawk-shaped hotel fields.
   to LiteAPI tax-inclusive totals, keeps the result at or above LiteAPI
   `suggestedSellingPrice`, and adds `taxesAndFees[]` entries where
   `included: false`.
+
+## Shared Request Headers
+
+Attach these headers from the frontend API client so all endpoints interpret
+relative dates consistently:
+
+```ts
+const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+
+fetch(url, {
+  ...options,
+  headers: {
+    ...options.headers,
+    'X-Xvago-Time-Zone': timeZone,
+  },
+})
+```
+
+The backend uses `X-Xvago-Time-Zone` first, falls back to Cloudflare
+`CF-Timezone` when present, and otherwise uses UTC.
 
 ## Shared Search Request
 

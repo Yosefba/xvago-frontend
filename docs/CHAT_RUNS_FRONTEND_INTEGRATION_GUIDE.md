@@ -21,6 +21,27 @@ All chat routes use cookie/session auth conventions:
 - Guest chats are persisted in PostgreSQL and return a normal DB chat UUID.
 - Guest access is still scoped by the `connect.sid` session cookie, and guest chats expire after 7 days by default.
 
+## 2.1 Shared request headers
+
+Send the browser timezone on every API request from the shared frontend API
+client. The chat model and hotel tools use it to interpret relative dates like
+`today`, `tomorrow`, and `next Friday`.
+
+```ts
+const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+
+fetch(url, {
+  ...options,
+  headers: {
+    ...options.headers,
+    'X-Xvago-Time-Zone': timeZone,
+  },
+})
+```
+
+The backend uses this header first, then falls back to Cloudflare `CF-Timezone`
+if that managed transform is enabled.
+
 ## 3. Endpoint reference
 
 ## 3.1 Create chat
@@ -359,74 +380,74 @@ Because streaming is `POST`, use `fetch` + `ReadableStream` parser.
 
 ```ts
 export type ChatSSEEvent = {
-  type: string;
-  data: any;
-};
+  type: string
+  data: any
+}
 
 function parseSSEChunk(buffer: string): { events: ChatSSEEvent[]; rest: string } {
-  const events: ChatSSEEvent[] = [];
-  const parts = buffer.split("\n\n");
-  const rest = parts.pop() ?? "";
+  const events: ChatSSEEvent[] = []
+  const parts = buffer.split('\n\n')
+  const rest = parts.pop() ?? ''
 
   for (const part of parts) {
-    const lines = part.split("\n");
-    let eventType = "message";
-    let data = "";
+    const lines = part.split('\n')
+    let eventType = 'message'
+    let data = ''
 
     for (const line of lines) {
-      if (line.startsWith("event:")) {
-        eventType = line.slice(6).trim();
-      } else if (line.startsWith("data:")) {
-        data += line.slice(5).trim();
+      if (line.startsWith('event:')) {
+        eventType = line.slice(6).trim()
+      } else if (line.startsWith('data:')) {
+        data += line.slice(5).trim()
       }
     }
 
-    if (!data) continue;
+    if (!data) continue
 
     try {
-      events.push({ type: eventType, data: JSON.parse(data) });
+      events.push({ type: eventType, data: JSON.parse(data) })
     } catch {
       // ignore malformed chunk
     }
   }
 
-  return { events, rest };
+  return { events, rest }
 }
 
 export async function streamTextRun(
   chatId: string,
-  body: { mode: "new" | "resume"; content?: string; resumeFromMessageId?: string },
-  onEvent: (event: ChatSSEEvent) => void,
+  body: { mode: 'new' | 'resume'; content?: string; resumeFromMessageId?: string },
+  onEvent: (event: ChatSSEEvent) => void
 ): Promise<void> {
   const response = await fetch(`/api/chats/${chatId}/messages/stream`, {
-    method: "POST",
-    credentials: "include",
+    method: 'POST',
+    credentials: 'include',
     headers: {
-      "Content-Type": "application/json",
-      Accept: "text/event-stream",
+      'Content-Type': 'application/json',
+      Accept: 'text/event-stream',
     },
     body: JSON.stringify(body),
-  });
+  })
 
   if (!response.ok || !response.body) {
-    const text = await response.text();
-    throw new Error(`Stream start failed: ${response.status} ${text}`);
+    const text = await response.text()
+    throw new Error(`Stream start failed: ${response.status} ${text}`)
   }
 
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "";
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
 
   while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
+    const { done, value } = await reader.read()
+    if (done) break
 
-    buffer += decoder.decode(value, { stream: true });
-    const { events, rest } = parseSSEChunk(buffer);
-    buffer = rest;
+    buffer += decoder.decode(value, { stream: true })
+    const { events, rest } = parseSSEChunk(buffer)
+    buffer = rest
 
     for (const event of events) {
-      onEvent(event);
+      onEvent(event)
     }
   }
 }
@@ -514,25 +535,7 @@ Retry guidance:
 
 Use `lastActivityAt` for list sorting/recency, and `isResumable` + `hasIncompleteMessage` for run/continue behavior.
 
-## 12. Migration from old frontend contract
-
-Old endpoints removed:
-
-- `POST /api/chats/:chatId/message/stream`
-- `POST /api/chats/:chatId/message/voice/stream`
-- `POST /api/chats/:chatId/stream/cancel`
-- `PATCH /api/chats/:chatId/finish`
-
-Migration checklist:
-
-1. Replace stream URLs with `/messages/stream` and `/messages/voice/stream`.
-2. Replace cancel by `chatId` with cancel by `runId`.
-3. Persist `runId` from `run.started` / `run.resumed` event.
-4. Update SSE parser to named events only.
-5. Remove reliance on `done`/anonymous data frames from old contract.
-6. Remove frontend calls to `/finish`.
-
-## 13. Production hardening checklist
+## 12. Production hardening checklist
 
 - Guard against duplicate submit while `status=starting|running`.
 - Debounce cancel button.

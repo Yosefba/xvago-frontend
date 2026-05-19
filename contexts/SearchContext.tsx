@@ -21,7 +21,7 @@ import {
   DEFAULT_OCCUPANCY,
   cloneOccupancy,
 } from '@/lib/search/occupancy'
-import { buildExternalStaysUrl } from '@/lib/search/external-stays-url'
+import { buildExternalStaysUrl, getExternalStaysRedirectPath } from '@/lib/search/external-stays-url'
 import { parseHotelSlug } from '@/lib/search/hotel-slug'
 import { buildDestinationSlug, parseDestinationSlug } from '@/lib/search/destination-slug'
 import {
@@ -33,6 +33,7 @@ import {
 import type { SupportedCurrency } from '@/lib/currency/constants'
 import { useSelectedCurrency } from '@/lib/hooks/use-selected-currency'
 import { getDestinationCoordinates } from '@/lib/api/destinations'
+import { useLiteApiSso } from '@/hooks/useLiteApiSso'
 
 // Search widget tab: 0=destination, 1=dates, 2=guests, null=closed
 type SearchWidgetTab = 0 | 1 | 2 | null
@@ -291,6 +292,7 @@ export const useSearch = (): SearchContextProps => {
   const searchParams = useSearchParams()
   const [, startTransition] = useTransition()
   const selectedCurrency = useSelectedCurrency()
+  const { loading: liteApiSsoLoading, startLiteApiSso } = useLiteApiSso()
 
   useSyncFromUrl()
 
@@ -319,7 +321,7 @@ export const useSearch = (): SearchContextProps => {
     () => buildComparableHref(pathname || '/', searchParams),
     [pathname, searchParams]
   )
-  const isNavigationPending = pendingSearchHref !== null
+  const isNavigationPending = pendingSearchHref !== null || liteApiSsoLoading
 
   const getCheckInString = useCallback(
     (): string => formatDate(dateRange.checkIn),
@@ -448,15 +450,14 @@ export const useSearch = (): SearchContextProps => {
       const language = String(params?.locale ?? 'en')
 
       if (selectedDestination.type === 'google_place') {
-        window.location.assign(
-          buildExternalHotelSearchUrl({
-            target: selectedDestination,
-            dateRange,
-            occupancy,
-            language,
-            currency: selectedCurrency,
-          })
-        )
+        const staysUrl = buildExternalHotelSearchUrl({
+          target: selectedDestination,
+          dateRange,
+          occupancy,
+          language,
+          currency: selectedCurrency,
+        })
+        void startLiteApiSso(getExternalStaysRedirectPath(staysUrl), { fallbackUrl: staysUrl })
         return
       } else if (selectedDestination.type === 'hotel') {
         // Hotel search: /hotels/{slug}-{id}
@@ -481,22 +482,22 @@ export const useSearch = (): SearchContextProps => {
           const longitude = Number(coordinates.longitude)
 
           if (Number.isFinite(latitude) && Number.isFinite(longitude)) {
-            window.location.assign(
-              buildExternalHotelSearchUrl({
-                target: {
-                  placeId: `${latitude},${longitude}`,
-                  name:
-                    coordinates.destinationLocalized ||
-                    selectedDestination.destinationLocalized ||
-                    coordinates.destination ||
-                    selectedDestination.destination,
-                },
-                dateRange,
-                occupancy,
-                language,
-                currency: selectedCurrency,
-              })
-            )
+            const staysUrl = buildExternalHotelSearchUrl({
+              target: {
+                placeId: `${latitude},${longitude}`,
+                name:
+                  coordinates.destinationLocalized ||
+                  selectedDestination.destinationLocalized ||
+                  coordinates.destination ||
+                  selectedDestination.destination,
+              },
+              dateRange,
+              occupancy,
+              language,
+              currency: selectedCurrency,
+            })
+            setPendingSearchHref(null)
+            void startLiteApiSso(getExternalStaysRedirectPath(staysUrl), { fallbackUrl: staysUrl })
             return
           }
         } catch (error) {
@@ -544,6 +545,7 @@ export const useSearch = (): SearchContextProps => {
       selectedCurrency,
       selectedDestination,
       setPendingSearchHref,
+      startLiteApiSso,
       startTransition,
     ]
   )
