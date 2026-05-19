@@ -1,4 +1,13 @@
-import { Chat, Message, MessageStatus } from '../../types/chat'
+import {
+  Chat,
+  Message,
+  MessageRunProgress,
+  MessageStatus,
+  RunProgressEntry,
+  RunProgressItem,
+  RunProgressMetrics,
+  RunProgressStatus,
+} from '../../types/chat'
 import { applySharedRequestHeaders, HttpError, http } from './client'
 import { ChatRunSseEvent, decodeSseEvent, parseSseChunk } from './utils'
 
@@ -12,6 +21,17 @@ const readString = (value: unknown): string | undefined => {
 
 const readBoolean = (value: unknown): boolean | undefined =>
   typeof value === 'boolean' ? value : undefined
+
+const readNumber = (value: unknown): number | undefined =>
+  typeof value === 'number' && Number.isFinite(value) ? value : undefined
+
+const readProgressStatus = (value: unknown): RunProgressStatus | undefined => {
+  if (value === 'started' || value === 'updated' || value === 'completed' || value === 'failed') {
+    return value
+  }
+
+  return undefined
+}
 
 const createFallbackId = (prefix: string, index = 0) =>
   `${prefix}-${Date.now()}-${index}-${Math.random().toString(36).slice(2, 8)}`
@@ -67,9 +87,110 @@ const HISTORY_MESSAGE_FIELDS = new Set([
   'toolCalls',
   'streamStatus',
   'stream_status',
+  'runId',
+  'run_id',
+  'progress',
+  'runProgress',
+  'run_progress',
   'content',
   'data',
 ])
+
+const normalizeProgressItems = (value: unknown): RunProgressItem[] | undefined => {
+  if (!Array.isArray(value)) return undefined
+
+  const items = value
+    .filter(isRecord)
+    .map(item => {
+      const rate = isRecord(item.minRate) ? item.minRate : null
+      const amount = readNumber(rate?.amount)
+      const currency = readString(rate?.currency)
+
+      return {
+        kind: readString(item.kind),
+        id: readString(item.id),
+        label: readString(item.label),
+        hotelId: readString(item.hotelId),
+        artifactId: readString(item.artifactId),
+        supplierCode: readString(item.supplierCode),
+        supplierHotelId: readString(item.supplierHotelId),
+        availabilityStatus: readString(item.availabilityStatus),
+        minRate: amount !== undefined && currency ? { amount, currency } : undefined,
+        mainImageUrl: readString(item.mainImageUrl),
+      }
+    })
+    .filter(item => item.label || item.id || item.hotelId || item.supplierHotelId)
+
+  return items.length > 0 ? items : undefined
+}
+
+const normalizeProgressMetrics = (value: unknown): RunProgressMetrics | undefined => {
+  if (!isRecord(value)) return undefined
+
+  const metrics = Object.fromEntries(
+    Object.entries(value).flatMap(([key, metricValue]) => {
+      const numberValue = readNumber(metricValue)
+      return numberValue === undefined ? [] : [[key, numberValue]]
+    })
+  ) as RunProgressMetrics
+
+  return Object.keys(metrics).length > 0 ? metrics : undefined
+}
+
+const normalizeProgressEntry = (
+  value: unknown,
+  fallbackRunId?: string
+): RunProgressEntry | null => {
+  if (!isRecord(value)) return null
+
+  const runId = readString(value.runId) ?? readString(value.run_id) ?? fallbackRunId
+  const seq = readNumber(value.seq)
+  if (!runId || seq === undefined) return null
+
+  return {
+    runId,
+    seq,
+    phase: readString(value.phase),
+    message: readString(value.message),
+    status: readProgressStatus(value.status),
+    createdAt: readString(value.createdAt) ?? readString(value.created_at),
+    items: normalizeProgressItems(value.items),
+    metrics: normalizeProgressMetrics(value.metrics),
+  }
+}
+
+const normalizeMessageRunProgress = (
+  raw: Record<string, unknown>,
+  messageCreatedAt: string
+): MessageRunProgress | undefined => {
+  const progressSource = Array.isArray(raw.progress)
+    ? raw.progress
+    : Array.isArray(raw.runProgress)
+      ? raw.runProgress
+      : Array.isArray(raw.run_progress)
+        ? raw.run_progress
+        : null
+  if (!progressSource) return undefined
+
+  const fallbackRunId = readString(raw.runId) ?? readString(raw.run_id)
+  const entries = progressSource
+    .map(item => normalizeProgressEntry(item, fallbackRunId))
+    .filter((item): item is RunProgressEntry => Boolean(item))
+    .sort((a, b) => a.seq - b.seq)
+
+  if (entries.length === 0) return undefined
+
+  const timestamps = entries
+    .map(entry => entry.createdAt)
+    .filter((value): value is string => Boolean(value))
+
+  return {
+    runId: entries[0].runId,
+    startedAt: timestamps[0] ?? messageCreatedAt,
+    updatedAt: timestamps.at(-1) ?? timestamps[0] ?? messageCreatedAt,
+    entries,
+  }
+}
 
 const normalizeCustomContent = (value: unknown): Message['customContent'] => {
   if (!isRecord(value) || !isRecord(value.metadata)) return undefined
@@ -135,13 +256,14 @@ const normalizeMessage = (raw: unknown, fallbackChatId: string, index: number): 
   const customContent = normalizeCustomContent(raw.customContent ?? raw.custom_content)
 
   const streamStatus = isRecord(raw.streamStatus) ? raw.streamStatus : undefined
+  const runProgress = normalizeMessageRunProgress(raw, createdAt)
   const fallbackComponentContent = normalizeFlatComponentContent(raw)
   const content =
     raw.content !== undefined
       ? normalizeContent(raw.content)
       : customContent
         ? { metadata: customContent.metadata, data: customContent.data }
-        : fallbackComponentContent ?? ''
+        : (fallbackComponentContent ?? '')
 
   return {
     id,
@@ -153,6 +275,7 @@ const normalizeMessage = (raw: unknown, fallbackChatId: string, index: number): 
     tool_calls: toolCalls,
     status: normalizeMessageStatus(raw.status),
     streamStatus: streamStatus as Message['streamStatus'],
+    runProgress,
   }
 }
 
@@ -201,16 +324,10 @@ const normalizeChat = (raw: unknown, fallbackIndex = 0): Chat | null => {
     readString(raw.started_at) ??
     new Date().toISOString()
 
-  const finishedAt =
-    readString(raw.finishedAt) ??
-    readString(raw.finished_at) ??
-    null
+  const finishedAt = readString(raw.finishedAt) ?? readString(raw.finished_at) ?? null
 
   const lastActivityAt =
-    readString(raw.lastActivityAt) ??
-    readString(raw.last_activity_at) ??
-    finishedAt ??
-    createdAt
+    readString(raw.lastActivityAt) ?? readString(raw.last_activity_at) ?? finishedAt ?? createdAt
 
   return {
     id,
@@ -443,7 +560,9 @@ export const chatApi = {
   },
 
   async cancelRun(runId: string): Promise<{ runId: string; status: string }> {
-    const { data } = await http.post<{ runId: string; status: string }>(`/chat-runs/${runId}/cancel`)
+    const { data } = await http.post<{ runId: string; status: string }>(
+      `/chat-runs/${runId}/cancel`
+    )
     return data
   },
 

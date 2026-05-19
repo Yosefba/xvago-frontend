@@ -52,11 +52,11 @@ const formatMoney = (rate: RunProgressItem['minRate']): string | null => {
 function EntryIcon({ entry }: { entry: RunProgressEntry }) {
   const className = 'text-muted-foreground h-3.5 w-3.5'
 
-  if (entry.status === 'completed' || entry.status === 'succeeded') {
+  if (entry.status === 'completed') {
     return <CheckCircle2 className={className} />
   }
 
-  if (entry.status === 'failed' || entry.status === 'error') {
+  if (entry.status === 'failed') {
     return <XCircle className={className} />
   }
 

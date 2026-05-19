@@ -58,12 +58,15 @@ export interface RunProgressMetrics {
   [key: string]: number | undefined
 }
 
+export type RunProgressStatus = 'started' | 'updated' | 'completed' | 'failed'
+
 export interface RunProgressEntry {
   runId: string
   seq: number
   phase?: string
   message?: string
-  status?: string
+  status?: RunProgressStatus
+  createdAt?: string
   items?: RunProgressItem[]
   metrics?: RunProgressMetrics
 }

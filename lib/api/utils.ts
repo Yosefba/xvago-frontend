@@ -1,4 +1,10 @@
-import { Message, RunProgressEntry, RunProgressItem, RunProgressMetrics } from '../../types/chat'
+import {
+  Message,
+  RunProgressEntry,
+  RunProgressItem,
+  RunProgressMetrics,
+  RunProgressStatus,
+} from '../../types/chat'
 
 export interface RawSseEvent {
   event: string
@@ -100,6 +106,14 @@ const readNumber = (value: unknown): number | undefined =>
 
 const readBoolean = (value: unknown): boolean | undefined =>
   typeof value === 'boolean' ? value : undefined
+
+const readProgressStatus = (value: unknown): RunProgressStatus | undefined => {
+  if (value === 'started' || value === 'updated' || value === 'completed' || value === 'failed') {
+    return value
+  }
+
+  return undefined
+}
 
 const readProgressItems = (value: unknown): RunProgressItem[] | undefined => {
   if (!Array.isArray(value)) return undefined
@@ -258,7 +272,8 @@ export function decodeSseEvent(rawEvent: RawSseEvent): ChatRunSseEvent | null {
           seq,
           phase: readString(parsedData.phase),
           message: readString(parsedData.message),
-          status: readString(parsedData.status),
+          status: readProgressStatus(parsedData.status),
+          createdAt: readString(parsedData.createdAt),
           items: readProgressItems(parsedData.items),
           metrics: readProgressMetrics(parsedData.metrics),
         },

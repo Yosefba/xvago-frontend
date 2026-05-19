@@ -232,11 +232,40 @@ All payloads are sent as **named SSE events**.
 }
 ```
 
-Progress events are live, user-safe summaries of backend work; they are not
-model chain-of-thought and are not persisted in chat history. Render them as an
-optional expandable run timeline, ordered by `seq`. Hotel progress `items`
-provide compact references for candidate/result rows and may include
-`artifactId` once a search artifact has been created.
+Progress events are user-safe summaries of backend work; they are not model
+chain-of-thought. Render them as an optional expandable run timeline, ordered by
+`seq`. `status` is the older coarse compatibility event; `run.progress` powers
+the richer timeline. Clients should expect progress on ordinary model turns even
+when no tool card is produced. Supported progress statuses are `started`,
+`updated`, `completed`, and `failed`. Hotel progress `items` provide compact
+references for candidate/result rows and may include `artifactId` once a search
+artifact has been created.
+
+Semantic progress checkpoints are persisted. Live SSE may include transient
+`updated` progress events, but refresh/reopen restores only durable checkpoints
+such as phase starts, completions, failures, and final result summaries. On chat
+refresh, `GET /api/chats/:chatId/history` returns persisted progress under
+assistant messages:
+
+```json
+{
+  "id": "assistant-message-id",
+  "role": "assistant",
+  "content": "Assistant text",
+  "status": "COMPLETED",
+  "runId": "uuid",
+  "progress": [
+    {
+      "runId": "uuid",
+      "seq": 1,
+      "phase": "thinking",
+      "message": "Reading your request",
+      "status": "started",
+      "createdAt": "2026-06-01T10:00:01.000Z"
+    }
+  ]
+}
+```
 
 `input.transcribed`
 
