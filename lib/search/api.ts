@@ -30,7 +30,7 @@ export async function searchDestinationHotels(
 ): Promise<SearchResultDto> {
   return destinationSearch(
     {
-      destinationId: criteria.destinationId,
+      placeId: criteria.destinationId,
       destinationNameLocalized: criteria.destinationName,
       checkIn: criteria.checkIn,
       checkOut: criteria.checkOut,

@@ -10,7 +10,7 @@ The Popular Destinations API provides curated lists of domestic and internationa
 
 **Endpoint:** `GET /api/destinations/popular`
 
-**Purpose:** Retrieve 5 domestic destinations (within the user's country) and 5 international destinations (popular destinations abroad) with localized names and images.
+**Purpose:** Retrieve 5 domestic destinations (within the user's country) and 5 international destinations (popular destinations abroad) with localized names, stable place IDs, coordinates, rationale, and enriched image metadata.
 
 ## Request Parameters
 
@@ -52,16 +52,30 @@ The API uses intelligent fallback logic:
   "locale": "en",
   "domesticDestinations": [
     {
-      "destination": "New York",
+      "id": "1c6a7c63-94a6-49a4-8dd6-8b5cc4bc9a5f",
+      "placeId": "1c6a7c63-94a6-49a4-8dd6-8b5cc4bc9a5f",
+      "destination": "New York, United States",
       "destinationLocalized": "New York",
+      "countryCode": "US",
+      "placeKind": "city",
+      "latitude": 40.7128,
+      "longitude": -74.006,
+      "category": "domestic",
+      "rank": 1,
+      "reason": "Major culture, dining, shopping, and event destination.",
       "imageUrl": "https://cdn.example.com/images/new-york.jpg",
-      "imageSource": "r2"
-    },
-    {
-      "destination": "Los Angeles",
-      "destinationLocalized": "Los Angeles",
-      "imageUrl": "https://pixabay.com/get/...",
-      "imageSource": "pixabay"
+      "imageSource": "r2",
+      "image": {
+        "url": "https://cdn.example.com/images/new-york.jpg",
+        "source": "r2",
+        "alt": "New York skyline at sunset",
+        "attribution": "Photo by Example Photographer on Pexels",
+        "photographer": "Example Photographer",
+        "providerPageUrl": "https://www.pexels.com/photo/...",
+        "width": 2400,
+        "height": 1600,
+        "avgColor": "#64748b"
+      }
     }
     // ... 3 more destinations
   ],
@@ -94,12 +108,29 @@ The API uses intelligent fallback logic:
 
 ### Destination Object
 
-| Field                  | Type   | Required | Description                                                            |
-| ---------------------- | ------ | -------- | ---------------------------------------------------------------------- |
-| `destination`          | string | Yes      | English name of the destination                                        |
-| `destinationLocalized` | string | Yes      | Localized name of the destination in the requested language            |
-| `imageUrl`             | string | Optional | URL to the destination image (may be undefined if image not available) |
-| `imageSource`          | string | Optional | Source of the image: `r2` (CDN) or `pixabay` (external)                |
+| Field                    | Type     | Required | Description                                                                                |
+| ------------------------ | -------- | -------- | ------------------------------------------------------------------------------------------ |
+| `destination`            | string   | Yes      | English name of the destination                                                            |
+| `destinationLocalized`   | string   | Yes      | Localized name of the destination in the requested language                                |
+| `id` / `placeId`         | string   | Yes      | Stable place UUID. Use this for hotel destination search and future POI/profile lookups    |
+| `countryCode`            | string   | Optional | ISO country code for the destination                                                       |
+| `placeKind`              | string   | Yes      | `city` or `region` for popular destinations                                                |
+| `latitude` / `longitude` | number   | Optional | Cached geocoded coordinates                                                                |
+| `category`               | string   | Yes      | `domestic` or `international`                                                              |
+| `rank`                   | number   | Yes      | Sort order inside category                                                                 |
+| `reason`                 | string   | Optional | Short rationale for why the destination is shown                                           |
+| `tags`                   | string[] | Optional | Travel tags generated for display/search enrichment                                        |
+| `image`                  | object   | Optional | Rich selected media object with URL, provider, attribution, dimensions, alt text           |
+| `imageUrl`               | string   | Optional | Backward-compatible shortcut to `image.url`                                                |
+| `imageSource`            | string   | Optional | Backward-compatible shortcut to `image.source` (`r2`, `pexels`, `pixabay`, or `wikimedia`) |
+
+### Current Frontend Search Behavior
+
+Popular destination cards currently open the external stays experience instead
+of the deprecated internal `/destination/...` page. Build the external hotel
+search URL with `placeId=<latitude>,<longitude>` when both coordinates are
+present. If coordinates are unavailable, use the stable `placeId`/`id` UUID as
+the fallback place identifier.
 
 ### Error Responses
 
@@ -323,10 +354,10 @@ The API intelligently maps Accept-Language header values:
 
 ### Image Caching
 
-- **First Request:** Images fetched from Pixabay API (`imageSource: "pixabay"`)
-- **Background Processing:** Images automatically uploaded to R2 CDN
-- **Next Request:** Images served from R2 CDN (`imageSource: "r2"`) for better performance
-- **No Blocking:** Image upload happens asynchronously, doesn't delay API response
+- **First Request:** Images are selected from Pexels first, then Pixabay/Wikimedia fallbacks when needed.
+- **Quality Gate:** Candidate photos are scored for provider quality, landscape aspect ratio, dimensions, destination relevance, and obvious bad matches.
+- **R2 Delivery:** Selected images are uploaded to R2 when assets storage is configured; otherwise the selected provider URL is returned with attribution.
+- **Attribution:** Always display returned attribution when space allows, even when a provider does not strictly require it.
 
 ### Frontend Caching Recommendations
 
@@ -462,70 +493,39 @@ await fetch('/api/destinations/popular/cache', {
 // Next request will regenerate destinations using LLM
 ```
 
-## Backend Handoff: Destination Coordinates
-
-The frontend needs a lightweight coordinate lookup for popular destination cards. When a user selects a popular destination and clicks search, the frontend calls the Node backend through the existing Next.js `/api` proxy, then opens the external hotel search URL with `placeId=<latitude>,<longitude>`.
-
-### Endpoint: `GET /api/destinations/coordinates`
-
-**Purpose:** Resolve a popular destination from `/api/destinations/popular` into latitude/longitude coordinates.
-
-### Query Parameters
-
-| Parameter              | Type   | Required | Description                                      | Example  |
-| ---------------------- | ------ | -------- | ------------------------------------------------ | -------- |
-| `destination`          | string | Yes      | Canonical/English destination name               | `Prague` |
-| `destinationLocalized` | string | Optional | Localized display name from popular destinations | `Praha`  |
-| `id`                   | string | Optional | Frontend destination id, if available            | `prague` |
-| `country`              | string | Optional | ISO country code for disambiguation              | `CZ`     |
-
-### Success Response
-
-```json
-{
-  "destination": "Prague",
-  "destinationLocalized": "Prague",
-  "latitude": 50.08544884991923,
-  "longitude": 14.42429680376597
-}
-```
-
-### Error Responses
-
-```json
-{
-  "error": "Destination coordinates not found"
-}
-```
-
-Recommended statuses:
-
-| Status | When                                                    |
-| ------ | ------------------------------------------------------- |
-| `400`  | Missing or invalid `destination`                        |
-| `404`  | Destination is valid but coordinates cannot be resolved |
-| `500`  | Database/geocoder/internal failure                      |
-
-### Implementation Notes
-
-- Prefer stored coordinates from the same data source/cache that powers popular destinations.
-- If geocoding is needed, cache results by normalized `destination + country`.
-- Return `latitude` and `longitude` as numbers, not strings.
-- The frontend falls back to the old internal `/destination/...` route if this endpoint fails.
-- The frontend builds the external URL as:
-
-```txt
-https://<nuitee-domain>/hotels?placeId=50.08544884991923,14.42429680376597&...
-```
-
 ## TypeScript Types
 
 ```typescript
 export interface Destination {
+  id: string
+  placeId: string
   destination: string
   destinationLocalized: string
+  countryCode?: string
+  placeKind: 'city' | 'region'
+  latitude?: number
+  longitude?: number
+  category: 'domestic' | 'international'
+  rank: number
+  reason?: string
+  tags?: string[]
+  image?: {
+    id: string
+    url: string
+    source: 'r2' | 'pexels' | 'pixabay' | 'wikimedia'
+    alt?: string
+    attribution?: string
+    photographer?: string
+    photographerUrl?: string
+    providerPageUrl?: string
+    licenseName?: string
+    licenseUrl?: string
+    width?: number
+    height?: number
+    avgColor?: string
+  }
   imageUrl?: string
-  imageSource?: 'r2' | 'pixabay'
+  imageSource?: 'r2' | 'pexels' | 'pixabay' | 'wikimedia'
 }
 
 export interface PopularDestinationsResponse {

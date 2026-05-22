@@ -5,9 +5,10 @@ import Image from 'next/image'
 import useEmblaCarousel from 'embla-carousel-react'
 import type { EmblaOptionsType } from 'embla-carousel'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Info } from 'lucide-react'
 import { useLocale } from 'next-intl'
 import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import { WELCOME_CONFIG, getCarouselItemDelay } from '@/lib/animations/welcome'
 import { getDirection } from '@/i18n/shared'
@@ -60,12 +61,12 @@ export function PopularDestinationsCarousel({
     const domestic = domesticDestinations.map(d => ({
       ...d,
       group: 'domestic' as const,
-      key: `domestic:${d.destination}`,
+      key: `domestic:${d.placeId || d.id || d.destination}`,
     }))
     const international = internationalDestinations.map(d => ({
       ...d,
       group: 'international' as const,
-      key: `international:${d.destination}`,
+      key: `international:${d.placeId || d.id || d.destination}`,
     }))
     return [...domestic, ...international]
   }, [domesticDestinations, internationalDestinations])
@@ -202,56 +203,87 @@ export function PopularDestinationsCarousel({
       >
         <div ref={emblaRef} className="-mx-4 touch-pan-y overflow-hidden px-4 sm:mx-0 sm:px-0">
           <div className="flex gap-3 pe-4 sm:pe-0">
-            {items.map((destination, index) => (
-              <motion.div
-                key={destination.key}
-                className={cn(
-                  'relative min-w-0 shrink-0 overflow-hidden rounded-2xl',
-                  cardSizeClass,
-                  onDestinationClick && 'cursor-pointer'
-                )}
-                initial={WELCOME_CONFIG.CAROUSEL_ITEM.initial}
-                animate={WELCOME_CONFIG.CAROUSEL_ITEM.animate}
-                transition={{
-                  ...WELCOME_CONFIG.CAROUSEL_ITEM.transition,
-                  delay: getCarouselItemDelay(index),
-                }}
-                onClick={() => onDestinationClick?.(destination)}
-                onKeyDown={e => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault()
-                    onDestinationClick?.(destination)
-                  }
-                }}
-                role={onDestinationClick ? 'button' : undefined}
-                tabIndex={onDestinationClick ? 0 : undefined}
-              >
-                {destination.imageUrl && loadedSlideIndexes.has(index) ? (
-                  <Image
-                    src={destination.imageUrl}
-                    alt={destination.destinationLocalized}
-                    fill
-                    sizes="(max-width: 640px) 58vw, (max-width: 768px) 44vw, (max-width: 1024px) 34vw, (max-width: 1280px) 27vw, 22vw"
-                    quality={carouselImageQuality}
-                    className="object-cover"
-                    priority={index < eagerImageCount}
-                    {...(index < eagerImageCount
-                      ? { fetchPriority: 'high' as const }
-                      : { loading: 'lazy' as const })}
-                  />
-                ) : (
-                  <div className="bg-muted h-full w-full" />
-                )}
+            {items.map((destination, index) => {
+              const imageUrl = destination.image?.url || destination.imageUrl
+              const imageAlt =
+                destination.image?.alt ||
+                destination.destinationLocalized ||
+                destination.destination
+              const attribution = destination.image?.attribution
 
-                <div className="absolute inset-0 bg-linear-to-t from-black/60 via-black/20 to-transparent" />
+              return (
+                <motion.div
+                  key={destination.key}
+                  className={cn(
+                    'relative min-w-0 shrink-0 overflow-hidden rounded-2xl',
+                    cardSizeClass,
+                    onDestinationClick && 'cursor-pointer'
+                  )}
+                  initial={WELCOME_CONFIG.CAROUSEL_ITEM.initial}
+                  animate={WELCOME_CONFIG.CAROUSEL_ITEM.animate}
+                  transition={{
+                    ...WELCOME_CONFIG.CAROUSEL_ITEM.transition,
+                    delay: getCarouselItemDelay(index),
+                  }}
+                  onClick={() => onDestinationClick?.(destination)}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      onDestinationClick?.(destination)
+                    }
+                  }}
+                  role={onDestinationClick ? 'button' : undefined}
+                  tabIndex={onDestinationClick ? 0 : undefined}
+                >
+                  {imageUrl && loadedSlideIndexes.has(index) ? (
+                    <Image
+                      src={imageUrl}
+                      alt={imageAlt}
+                      fill
+                      sizes="(max-width: 640px) 58vw, (max-width: 768px) 44vw, (max-width: 1024px) 34vw, (max-width: 1280px) 27vw, 22vw"
+                      quality={carouselImageQuality}
+                      className="object-cover"
+                      priority={index < eagerImageCount}
+                      {...(index < eagerImageCount
+                        ? { fetchPriority: 'high' as const }
+                        : { loading: 'lazy' as const })}
+                    />
+                  ) : (
+                    <div className="bg-muted h-full w-full" />
+                  )}
 
-                <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4">
-                  <p className="text-base font-bold text-white drop-shadow-lg sm:text-xl">
-                    {destination.destinationLocalized}
-                  </p>
-                </div>
-              </motion.div>
-            ))}
+                  <div className="absolute inset-0 bg-linear-to-t from-black/65 via-black/20 to-transparent" />
+
+                  <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4">
+                    <p className="text-base font-bold text-white drop-shadow-lg sm:text-xl">
+                      {destination.destinationLocalized}
+                    </p>
+                  </div>
+
+                  {attribution ? (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <span
+                          className="absolute right-2 bottom-2 z-10 inline-flex h-5 w-5 items-center justify-center rounded-full bg-black/45 text-white/90 shadow-sm backdrop-blur-sm transition-colors hover:bg-black/65 hover:text-white focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:outline-none"
+                          aria-label={attribution}
+                          onClick={event => event.stopPropagation()}
+                        >
+                          <Info className="h-3.5 w-3.5" aria-hidden="true" />
+                        </span>
+                      </TooltipTrigger>
+                      <TooltipContent
+                        side="top"
+                        align="end"
+                        sideOffset={6}
+                        className="max-w-56 border-0 bg-black/85 px-3 py-2 text-[11px] leading-4 text-white shadow-lg"
+                      >
+                        {attribution}
+                      </TooltipContent>
+                    </Tooltip>
+                  ) : null}
+                </motion.div>
+              )
+            })}
           </div>
         </div>
 

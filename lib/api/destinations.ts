@@ -4,35 +4,38 @@ import type { HotelFilters, SearchResultDto, SearchStatus } from './hotels'
 
 export interface Destination {
   id: string
+  placeId: string
   destination: string
   destinationLocalized: string
+  countryCode?: string
+  placeKind: 'city' | 'region'
+  latitude?: number
+  longitude?: number
+  category: 'domestic' | 'international'
+  rank: number
+  reason?: string
+  tags?: string[]
+  image?: {
+    id?: string
+    url: string
+    source: 'r2' | 'pexels' | 'pixabay' | 'wikimedia'
+    alt?: string
+    attribution?: string
+    photographer?: string
+    photographerUrl?: string
+    providerPageUrl?: string
+    licenseName?: string
+    licenseUrl?: string
+    width?: number
+    height?: number
+    avgColor?: string
+  }
   imageUrl?: string
-  imageSource?: 'r2' | 'pixabay'
-}
-
-export interface PopularDestinationsResponse {
-  country: string
-  locale: string
-  domesticDestinations: Destination[]
-  internationalDestinations: Destination[]
-}
-
-export interface DestinationCoordinatesRequest {
-  id?: string
-  destination: string
-  destinationLocalized?: string
-  country?: string
-}
-
-export interface DestinationCoordinatesResponse {
-  destination: string
-  destinationLocalized?: string
-  latitude: number
-  longitude: number
+  imageSource?: 'r2' | 'pexels' | 'pixabay' | 'wikimedia'
 }
 
 export interface DestinationSearchRequest {
-  destinationId: string
+  placeId: string
   destinationNameLocalized?: string
   checkIn: string
   checkOut: string
@@ -48,6 +51,13 @@ export interface DestinationSearchResponse {
     localizedName: string
   }
   message: string
+}
+
+export interface PopularDestinationsResponse {
+  country: string
+  locale: string
+  domesticDestinations: Destination[]
+  internationalDestinations: Destination[]
 }
 
 function getAbortError() {
@@ -86,30 +96,13 @@ function abortableDelay(ms: number, signal?: AbortSignal) {
   })
 }
 
-export async function getPopularDestinations(locale?: string): Promise<PopularDestinationsResponse> {
+export async function getPopularDestinations(
+  locale?: string
+): Promise<PopularDestinationsResponse> {
   const { data } = await http.get<PopularDestinationsResponse>(
     '/destinations/popular',
     locale ? { headers: { 'Accept-Language': locale } } : undefined
   )
-  return data
-}
-
-export async function getDestinationCoordinates(
-  request: DestinationCoordinatesRequest,
-  locale?: string,
-  signal?: AbortSignal
-): Promise<DestinationCoordinatesResponse> {
-  const { data } = await http.get<DestinationCoordinatesResponse>('/destinations/coordinates', {
-    params: {
-      id: request.id,
-      destination: request.destination,
-      destinationLocalized: request.destinationLocalized,
-      country: request.country,
-    },
-    ...(locale ? { headers: { 'Accept-Language': locale } } : {}),
-    ...(signal ? { signal } : {}),
-  })
-
   return data
 }
 
@@ -124,7 +117,14 @@ export async function startDestinationSearch(
   }
   const { data } = await http.post<DestinationSearchResponse>(
     '/hotels/destination-search',
-    request,
+    {
+      placeId: request.placeId,
+      destination_name_localized: request.destinationNameLocalized,
+      check_in: request.checkIn,
+      check_out: request.checkOut,
+      guests: request.guests,
+      radius: request.radius,
+    },
     config
   )
   return data

@@ -21,9 +21,12 @@ import {
   DEFAULT_OCCUPANCY,
   cloneOccupancy,
 } from '@/lib/search/occupancy'
-import { buildExternalStaysUrl, getExternalStaysRedirectPath } from '@/lib/search/external-stays-url'
+import {
+  buildExternalStaysUrl,
+  getExternalStaysRedirectPath,
+} from '@/lib/search/external-stays-url'
 import { parseHotelSlug } from '@/lib/search/hotel-slug'
-import { buildDestinationSlug, parseDestinationSlug } from '@/lib/search/destination-slug'
+import { parseDestinationSlug } from '@/lib/search/destination-slug'
 import {
   buildRegionDestination,
   hasSameRegionIdentity,
@@ -32,7 +35,6 @@ import {
 } from '@/lib/search/region-destination'
 import type { SupportedCurrency } from '@/lib/currency/constants'
 import { useSelectedCurrency } from '@/lib/hooks/use-selected-currency'
-import { getDestinationCoordinates } from '@/lib/api/destinations'
 import { useLiteApiSso } from '@/hooks/useLiteApiSso'
 
 // Search widget tab: 0=destination, 1=dates, 2=guests, null=closed
@@ -87,23 +89,22 @@ type SearchRouteIdentity =
   | { type: 'region'; id: string }
   | null
 
-const buildComparableHref = (
-  pathname: string,
-  query?: string | URLSearchParams | null
-): string => {
+const buildComparableHref = (pathname: string, query?: string | URLSearchParams | null): string => {
   const normalizedPath = pathname || '/'
   const params =
     typeof query === 'string'
       ? new URLSearchParams(query.startsWith('?') ? query.slice(1) : query)
       : new URLSearchParams(query?.toString() ?? '')
 
-  const sortedEntries = Array.from(params.entries()).sort(([leftKey, leftValue], [rightKey, rightValue]) => {
-    if (leftKey === rightKey) {
-      return leftValue.localeCompare(rightValue)
-    }
+  const sortedEntries = Array.from(params.entries()).sort(
+    ([leftKey, leftValue], [rightKey, rightValue]) => {
+      if (leftKey === rightKey) {
+        return leftValue.localeCompare(rightValue)
+      }
 
-    return leftKey.localeCompare(rightKey)
-  })
+      return leftKey.localeCompare(rightKey)
+    }
+  )
 
   const normalizedQuery = new URLSearchParams()
   sortedEntries.forEach(([key, value]) => normalizedQuery.append(key, value))
@@ -174,12 +175,17 @@ const buildExternalHotelSearchUrl = ({
   })
 }
 
-const buildPopularDestinationFallbackHref = (
-  destination: Extract<SearchOption, { type: 'popular_destination' }>,
-  suffix: string
-): string => {
-  const slug = buildDestinationSlug(destination.destinationLocalized, destination.id)
-  return `/destination/${slug}${suffix}`
+const buildPopularDestinationExternalTarget = (
+  destination: Extract<SearchOption, { type: 'popular_destination' }>
+): ExternalHotelSearchTarget => {
+  const latitude = Number(destination.latitude)
+  const longitude = Number(destination.longitude)
+  const hasCoordinates = Number.isFinite(latitude) && Number.isFinite(longitude)
+
+  return {
+    placeId: hasCoordinates ? `${latitude},${longitude}` : destination.placeId || destination.id,
+    name: destination.destinationLocalized || destination.destination,
+  }
 }
 
 const hasMatchingRequestedSearchParams = (
@@ -196,10 +202,7 @@ const hasMatchingRequestedSearchParams = (
     return currentSearchParams.get(key) === requestedValue
   })
 
-const matchesPendingSearchTarget = (
-  currentHref: string,
-  pendingSearchHref: string
-): boolean => {
+const matchesPendingSearchTarget = (currentHref: string, pendingSearchHref: string): boolean => {
   if (currentHref === pendingSearchHref) {
     return true
   }
@@ -213,10 +216,7 @@ const matchesPendingSearchTarget = (
     return false
   }
 
-  if (
-    currentIdentity.type !== pendingIdentity.type ||
-    currentIdentity.id !== pendingIdentity.id
-  ) {
+  if (currentIdentity.type !== pendingIdentity.type || currentIdentity.id !== pendingIdentity.id) {
     return false
   }
 
@@ -428,127 +428,90 @@ export const useSearch = (): SearchContextProps => {
         })
       }
     }
-  }, [
-    countryName,
-    hotelId,
-    regionId,
-    regionName,
-    searchParams,
-    setSelectedDestination,
-  ])
+  }, [countryName, hotelId, regionId, regionName, searchParams, setSelectedDestination])
 
   /**
    * Navigate to search results page
    */
-  const performSearch = useCallback(
-    async () => {
-      if (!selectedDestination) return
+  const performSearch = useCallback(async () => {
+    if (!selectedDestination) return
 
-      const query = buildQueryString()
-      const suffix = query ? `?${query}` : ''
-      let nextHref = ''
-      const language = String(params?.locale ?? 'en')
+    const query = buildQueryString()
+    const suffix = query ? `?${query}` : ''
+    let nextHref = ''
+    const language = String(params?.locale ?? 'en')
 
-      if (selectedDestination.type === 'google_place') {
-        const staysUrl = buildExternalHotelSearchUrl({
-          target: selectedDestination,
-          dateRange,
-          occupancy,
-          language,
-          currency: selectedCurrency,
-        })
-        void startLiteApiSso(getExternalStaysRedirectPath(staysUrl), { fallbackUrl: staysUrl })
-        return
-      } else if (selectedDestination.type === 'hotel') {
-        // Hotel search: /hotels/{slug}-{id}
-        const slug = slugify(selectedDestination.name || selectedDestination.hid || selectedDestination.id)
-        const slugWithId = `${slug}-${selectedDestination.hid}`
-        nextHref = `/hotels/${slugWithId}${suffix}`
-      } else if (selectedDestination.type === 'popular_destination') {
-        const fallbackHref = buildPopularDestinationFallbackHref(selectedDestination, suffix)
-
-        setPendingSearchHref(`external:${selectedDestination.id}`)
-
-        try {
-          const coordinates = await getDestinationCoordinates(
-            {
-              id: selectedDestination.id,
-              destination: selectedDestination.destination,
-              destinationLocalized: selectedDestination.destinationLocalized,
-            },
-            language
-          )
-          const latitude = Number(coordinates.latitude)
-          const longitude = Number(coordinates.longitude)
-
-          if (Number.isFinite(latitude) && Number.isFinite(longitude)) {
-            const staysUrl = buildExternalHotelSearchUrl({
-              target: {
-                placeId: `${latitude},${longitude}`,
-                name:
-                  coordinates.destinationLocalized ||
-                  selectedDestination.destinationLocalized ||
-                  coordinates.destination ||
-                  selectedDestination.destination,
-              },
-              dateRange,
-              occupancy,
-              language,
-              currency: selectedCurrency,
-            })
-            setPendingSearchHref(null)
-            void startLiteApiSso(getExternalStaysRedirectPath(staysUrl), { fallbackUrl: staysUrl })
-            return
-          }
-        } catch (error) {
-          console.error('Failed to resolve popular destination coordinates:', error)
-        }
-
-        setPendingSearchHref(null)
-        nextHref = fallbackHref
-      } else {
-        // Region search: /country/{countrySegment}/{regionSegment}/{regionId}
-        const countrySegment = pickPreferredSegment(
-          selectedDestination.canonicalCountrySegment,
-          selectedDestination.countryNameLocalized,
-          selectedDestination.country_name,
-          selectedDestination.name,
-          selectedDestination.id
-        )
-        const regionSegment = pickPreferredSegment(
-          selectedDestination.canonicalRegionSegment,
-          selectedDestination.regionNameLocalized,
-          selectedDestination.name,
-          selectedDestination.id
-        )
-        nextHref = `/country/${encodeURIComponent(countrySegment)}/${encodeURIComponent(regionSegment)}/${selectedDestination.id}${suffix}`
-      }
-
-      const comparableNextHref = buildComparableHref(nextHref.split('?')[0] || '/', nextHref.split('?')[1])
-      if (comparableNextHref === currentHref) {
-        setPendingSearchHref(null)
-        return
-      }
-
-      setPendingSearchHref(comparableNextHref)
-      startTransition(() => {
-        router.push(nextHref)
+    if (selectedDestination.type === 'google_place') {
+      const staysUrl = buildExternalHotelSearchUrl({
+        target: selectedDestination,
+        dateRange,
+        occupancy,
+        language,
+        currency: selectedCurrency,
       })
-    },
-    [
-      buildQueryString,
-      currentHref,
-      dateRange,
-      occupancy,
-      params?.locale,
-      router,
-      selectedCurrency,
-      selectedDestination,
-      setPendingSearchHref,
-      startLiteApiSso,
-      startTransition,
-    ]
-  )
+      void startLiteApiSso(getExternalStaysRedirectPath(staysUrl), { fallbackUrl: staysUrl })
+      return
+    } else if (selectedDestination.type === 'hotel') {
+      // Hotel search: /hotels/{slug}-{id}
+      const slug = slugify(
+        selectedDestination.name || selectedDestination.hid || selectedDestination.id
+      )
+      const slugWithId = `${slug}-${selectedDestination.hid}`
+      nextHref = `/hotels/${slugWithId}${suffix}`
+    } else if (selectedDestination.type === 'popular_destination') {
+      const staysUrl = buildExternalHotelSearchUrl({
+        target: buildPopularDestinationExternalTarget(selectedDestination),
+        dateRange,
+        occupancy,
+        language,
+        currency: selectedCurrency,
+      })
+      void startLiteApiSso(getExternalStaysRedirectPath(staysUrl), { fallbackUrl: staysUrl })
+      return
+    } else {
+      // Region search: /country/{countrySegment}/{regionSegment}/{regionId}
+      const countrySegment = pickPreferredSegment(
+        selectedDestination.canonicalCountrySegment,
+        selectedDestination.countryNameLocalized,
+        selectedDestination.country_name,
+        selectedDestination.name,
+        selectedDestination.id
+      )
+      const regionSegment = pickPreferredSegment(
+        selectedDestination.canonicalRegionSegment,
+        selectedDestination.regionNameLocalized,
+        selectedDestination.name,
+        selectedDestination.id
+      )
+      nextHref = `/country/${encodeURIComponent(countrySegment)}/${encodeURIComponent(regionSegment)}/${selectedDestination.id}${suffix}`
+    }
+
+    const comparableNextHref = buildComparableHref(
+      nextHref.split('?')[0] || '/',
+      nextHref.split('?')[1]
+    )
+    if (comparableNextHref === currentHref) {
+      setPendingSearchHref(null)
+      return
+    }
+
+    setPendingSearchHref(comparableNextHref)
+    startTransition(() => {
+      router.push(nextHref)
+    })
+  }, [
+    buildQueryString,
+    currentHref,
+    dateRange,
+    occupancy,
+    params?.locale,
+    router,
+    selectedCurrency,
+    selectedDestination,
+    setPendingSearchHref,
+    startLiteApiSso,
+    startTransition,
+  ])
 
   /**
    * Navigate directly to a hotel page
@@ -562,7 +525,10 @@ export const useSearch = (): SearchContextProps => {
       const slug = slugify(hotelName || `${hotelId}`)
       const slugWithId = `${slug}-${hotelId}`
       const nextHref = `/hotels/${slugWithId}${suffix}`
-      const comparableNextHref = buildComparableHref(nextHref.split('?')[0] || '/', nextHref.split('?')[1])
+      const comparableNextHref = buildComparableHref(
+        nextHref.split('?')[0] || '/',
+        nextHref.split('?')[1]
+      )
 
       if (comparableNextHref === currentHref) {
         setPendingSearchHref(null)
