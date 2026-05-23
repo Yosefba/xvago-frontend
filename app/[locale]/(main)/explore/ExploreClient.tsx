@@ -5,6 +5,7 @@ import {
   BedDouble,
   BookOpen,
   CalendarDays,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -16,15 +17,27 @@ import {
   MapPin,
   Navigation,
   Phone,
+  Search,
   Star,
   Ticket,
   Utensils,
+  X,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useExplore, useExplorePlace } from '@/hooks/useExplore'
-import type { ExploreAttraction, ExploreImage, ExploreRelatedItem } from '@/lib/api/explore'
+import {
+  useExplore,
+  useExploreLocationSearch,
+  useExplorePlace,
+  useReverseExploreLocation,
+} from '@/hooks/useExplore'
+import type {
+  ExploreAttraction,
+  ExploreImage,
+  ExploreLocationSearchResult,
+  ExploreRelatedItem,
+} from '@/lib/api/explore'
 import {
   Dialog,
   DialogContent,
@@ -47,6 +60,9 @@ const attractionSections = [
   { id: 'reviews', label: 'Reviews' },
   { id: 'location', label: 'Location' },
 ] as const
+
+const EXPLORE_RECENT_LOCATIONS_KEY = 'xvago_explore_recent_locations'
+const MAX_RECENT_EXPLORE_LOCATIONS = 5
 
 export default function ExploreClient() {
   const router = useRouter()
@@ -82,7 +98,10 @@ export default function ExploreClient() {
 
   useEffect(() => {
     if ((pageParam && page === 1) || (!selectedPlaceId && productPageParam)) {
-      updateExploreParams({ page: page === 1 ? undefined : page, productPage: undefined }, 'replace')
+      updateExploreParams(
+        { page: page === 1 ? undefined : page, productPage: undefined },
+        'replace'
+      )
     }
   }, [page, pageParam, productPageParam, selectedPlaceId])
 
@@ -115,7 +134,10 @@ export default function ExploreClient() {
     [items, selectedPlaceId]
   )
   const pagination = query.data?.pagination
-  const scopeLabel = formatScopeLabel(query.data?.scopeUsed.city ?? city, query.data?.scopeUsed.country ?? country)
+  const scopeLabel = formatScopeLabel(
+    query.data?.scopeUsed.city ?? city,
+    query.data?.scopeUsed.country ?? country
+  )
 
   useEffect(() => {
     if (!pagination || pagination.totalPages === 0 || page <= pagination.totalPages) return
@@ -123,13 +145,29 @@ export default function ExploreClient() {
   }, [page, pagination?.totalPages])
 
   return (
-    <main className="min-h-screen bg-background">
-      <section className="border-b bg-background/95 px-4 py-5 backdrop-blur md:px-8">
+    <main className="bg-background min-h-screen">
+      <section className="bg-background/95 relative z-40 border-b px-4 py-5 backdrop-blur md:px-8">
         <div className="mx-auto flex max-w-7xl flex-col gap-4">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Explore</h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Explore</h1>
+              <ExploreLocationPicker
+                label={scopeLabel}
+                onSelect={location =>
+                  updateExploreParams({
+                    city: location.name,
+                    country: location.countryCode,
+                    page: undefined,
+                    place: undefined,
+                    productPage: undefined,
+                  })
+                }
+              />
+            </div>
             <p className="text-muted-foreground mt-1 text-sm">
-              {scopeLabel ? `Attractions and experiences for ${scopeLabel}` : 'Attractions and experiences'}
+              {scopeLabel
+                ? `Attractions and experiences for ${scopeLabel}`
+                : 'Attractions and experiences'}
             </p>
           </div>
           <div className="flex gap-2 overflow-x-auto pb-1">
@@ -165,7 +203,7 @@ export default function ExploreClient() {
         ) : (
           <>
             {query.data && query.data.fallbackLevel > 0 ? (
-              <div className="mb-4 rounded-md border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
+              <div className="bg-muted/40 text-muted-foreground mb-4 rounded-md border px-3 py-2 text-sm">
                 Showing {query.data.scopeUsed.type} results because the original scope was sparse.
               </div>
             ) : null}
@@ -174,7 +212,9 @@ export default function ExploreClient() {
                 <AttractionCard
                   key={item.id}
                   item={item}
-                  onOpen={() => updateExploreParams({ place: item.placeId, productPage: undefined })}
+                  onOpen={() =>
+                    updateExploreParams({ place: item.placeId, productPage: undefined })
+                  }
                 />
               ))}
             </div>
@@ -236,20 +276,278 @@ export default function ExploreClient() {
   )
 }
 
+function ExploreLocationPicker({
+  label,
+  onSelect,
+}: {
+  label: string
+  onSelect: (location: ExploreLocationSearchResult) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const [inputValue, setInputValue] = useState('')
+  const [debouncedInput, setDebouncedInput] = useState('')
+  const [recentLocations, setRecentLocations] = useState<ExploreLocationSearchResult[]>([])
+  const [currentLocationError, setCurrentLocationError] = useState<string | null>(null)
+  const [resolvingCurrentLocation, setResolvingCurrentLocation] = useState(false)
+  const containerRef = useRef<HTMLDivElement | null>(null)
+  const search = useExploreLocationSearch(debouncedInput, 6)
+  const reverseLocation = useReverseExploreLocation()
+  const results = search.data?.results ?? []
+  const hasInput = inputValue.trim().length >= 2
+  const showEmpty =
+    debouncedInput.length >= 2 && !search.isLoading && !search.error && results.length === 0
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedInput(inputValue.trim()), 250)
+    return () => window.clearTimeout(timer)
+  }, [inputValue])
+
+  useEffect(() => {
+    if (!open) return
+
+    setRecentLocations(readRecentExploreLocations())
+
+    function handlePointerDown(event: MouseEvent) {
+      if (!containerRef.current?.contains(event.target as Node)) {
+        setOpen(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handlePointerDown)
+    return () => document.removeEventListener('mousedown', handlePointerDown)
+  }, [open])
+
+  function selectLocation(location: ExploreLocationSearchResult) {
+    writeRecentExploreLocation(location)
+    setRecentLocations(readRecentExploreLocations())
+    onSelect(location)
+    setOpen(false)
+  }
+
+  function useCurrentLocation() {
+    setCurrentLocationError(null)
+    if (!navigator.geolocation) {
+      setCurrentLocationError('Current location is not available in this browser.')
+      return
+    }
+
+    setResolvingCurrentLocation(true)
+    navigator.geolocation.getCurrentPosition(
+      position => {
+        void reverseLocation
+          .reverse(position.coords.latitude, position.coords.longitude)
+          .then(response => selectLocation(response.location))
+          .catch(() => {
+            setCurrentLocationError('Unable to resolve your current city right now.')
+          })
+          .finally(() => setResolvingCurrentLocation(false))
+      },
+      () => {
+        setCurrentLocationError('Location permission was not granted.')
+        setResolvingCurrentLocation(false)
+      },
+      {
+        enableHighAccuracy: false,
+        maximumAge: 10 * 60 * 1000,
+        timeout: 10_000,
+      }
+    )
+  }
+
+  return (
+    <div ref={containerRef} className="relative">
+      <button
+        type="button"
+        onClick={() => {
+          setOpen(current => !current)
+          setInputValue('')
+          setDebouncedInput('')
+          setCurrentLocationError(null)
+        }}
+        className="hover:bg-muted inline-flex cursor-pointer items-center gap-1 rounded-md px-1 text-2xl font-semibold tracking-tight md:text-3xl"
+      >
+        <span>{label}</span>
+        <ChevronDown className="h-5 w-5" />
+      </button>
+
+      {open ? (
+        <div className="bg-popover absolute top-full left-0 z-[100] mt-2 w-[min(92vw,448px)] rounded-lg border p-5 shadow-2xl">
+          <div className="flex h-11 items-center gap-2 rounded-full border px-3">
+            <Search className="text-muted-foreground h-4 w-4 shrink-0" />
+            <input
+              value={inputValue}
+              onChange={event => setInputValue(event.target.value)}
+              autoFocus
+              placeholder="Choose a location"
+              className="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-sm outline-none"
+            />
+            {inputValue ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setInputValue('')
+                  setDebouncedInput('')
+                }}
+                className="bg-muted text-muted-foreground hover:text-foreground flex h-6 w-6 items-center justify-center rounded-full"
+                aria-label="Clear location search"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            ) : null}
+          </div>
+
+          <div className="mt-3 max-h-[360px] overflow-y-auto">
+            {!hasInput ? (
+              <div className="space-y-4">
+                <button
+                  type="button"
+                  onClick={useCurrentLocation}
+                  disabled={resolvingCurrentLocation}
+                  className="hover:bg-muted flex w-full items-center gap-3 rounded-md p-2 text-left disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <div className="bg-muted flex h-12 w-12 shrink-0 items-center justify-center rounded-md">
+                    <MapPin className="h-5 w-5" />
+                  </div>
+                  <span className="text-sm font-semibold">
+                    {resolvingCurrentLocation ? 'Finding your location...' : 'Use current location'}
+                  </span>
+                </button>
+                {currentLocationError ? (
+                  <p className="text-muted-foreground px-2 text-xs">{currentLocationError}</p>
+                ) : null}
+                {recentLocations.length ? (
+                  <div className="space-y-1">
+                    <p className="text-muted-foreground px-2 text-sm">Recent locations</p>
+                    {recentLocations.map(location => (
+                      <button
+                        key={location.id}
+                        type="button"
+                        onClick={() => selectLocation(location)}
+                        className="hover:bg-muted flex w-full items-center gap-3 rounded-md p-2 text-left"
+                      >
+                        <LocationSuggestionMedia location={location} />
+                        <LocationSuggestionText location={location} />
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            ) : search.isLoading ? (
+              <div className="space-y-2">
+                {Array.from({ length: 4 }).map((_, index) => (
+                  <div key={index} className="flex items-center gap-3 rounded-md p-2">
+                    <div className="bg-muted h-14 w-14 animate-pulse rounded-md" />
+                    <div className="bg-muted h-4 w-40 animate-pulse rounded" />
+                  </div>
+                ))}
+              </div>
+            ) : search.error ? (
+              <p className="text-muted-foreground px-2 py-4 text-sm">
+                Location search is unavailable right now.
+              </p>
+            ) : showEmpty ? (
+              <p className="text-muted-foreground px-2 py-4 text-sm">No cities or regions found.</p>
+            ) : (
+              <div className="space-y-1">
+                {results.map(location => (
+                  <button
+                    key={location.id}
+                    type="button"
+                    onClick={() => selectLocation(location)}
+                    className="hover:bg-muted flex w-full items-center gap-3 rounded-md p-2 text-left"
+                  >
+                    <LocationSuggestionMedia location={location} />
+                    <LocationSuggestionText location={location} />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+function LocationSuggestionText({ location }: { location: ExploreLocationSearchResult }) {
+  const secondary = location.displayName.replace(`${location.name}, `, '')
+
+  return (
+    <div className="min-w-0">
+      <p className="truncate text-sm font-semibold">{location.name}</p>
+      {secondary && secondary !== location.name ? (
+        <p className="text-muted-foreground truncate text-sm">{secondary}</p>
+      ) : null}
+    </div>
+  )
+}
+
+function LocationSuggestionMedia({ location }: { location: ExploreLocationSearchResult }) {
+  if (location.image?.url) {
+    return (
+      <img
+        src={location.image.url}
+        alt={location.image.alt || location.displayName}
+        className="h-14 w-14 shrink-0 rounded-md object-cover"
+        loading="lazy"
+      />
+    )
+  }
+
+  return (
+    <div className="bg-muted text-muted-foreground flex h-14 w-14 shrink-0 items-center justify-center rounded-md">
+      <MapPin className="h-5 w-5" />
+    </div>
+  )
+}
+
+function readRecentExploreLocations(): ExploreLocationSearchResult[] {
+  if (typeof window === 'undefined') return []
+  try {
+    const raw = window.localStorage.getItem(EXPLORE_RECENT_LOCATIONS_KEY)
+    const parsed = raw ? JSON.parse(raw) : []
+    return Array.isArray(parsed) ? parsed.filter(isExploreLocationSearchResult).slice(0, MAX_RECENT_EXPLORE_LOCATIONS) : []
+  } catch {
+    return []
+  }
+}
+
+function writeRecentExploreLocation(location: ExploreLocationSearchResult) {
+  if (typeof window === 'undefined') return
+  const next = [
+    location,
+    ...readRecentExploreLocations().filter(item => item.id !== location.id),
+  ].slice(0, MAX_RECENT_EXPLORE_LOCATIONS)
+  window.localStorage.setItem(EXPLORE_RECENT_LOCATIONS_KEY, JSON.stringify(next))
+}
+
+function isExploreLocationSearchResult(value: unknown): value is ExploreLocationSearchResult {
+  if (!value || typeof value !== 'object') return false
+  const record = value as Partial<ExploreLocationSearchResult>
+  return (
+    typeof record.id === 'string' &&
+    typeof record.name === 'string' &&
+    typeof record.displayName === 'string' &&
+    typeof record.countryCode === 'string' &&
+    typeof record.countryName === 'string' &&
+    (record.kind === 'city' || record.kind === 'region')
+  )
+}
+
 function AttractionCard({ item, onOpen }: { item: ExploreAttraction; onOpen: () => void }) {
   const images = normalizeImages(item)
 
   return (
     <button type="button" onClick={onOpen} className="group block h-full text-left">
-      <article className="flex h-full flex-col overflow-hidden rounded-lg border bg-card transition-colors hover:border-foreground/50">
+      <article className="bg-card hover:border-foreground/50 flex h-full flex-col overflow-hidden rounded-lg border transition-colors">
         <AttractionMedia item={item} images={images} />
         <div className="flex flex-1 flex-col gap-2 p-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-muted-foreground text-xs font-medium uppercase tracking-normal">
+            <span className="text-muted-foreground text-xs font-medium tracking-normal uppercase">
               {formatKind(item.kind)}
             </span>
             {item.productCount > 0 ? (
-              <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
+              <span className="text-muted-foreground inline-flex items-center gap-1 text-xs font-medium">
                 <Ticket className="h-3.5 w-3.5" />
                 {item.productCount}
               </span>
@@ -300,7 +598,9 @@ function AttractionDialog({
     pageSize: 8,
   })
   const place = detail.data?.place ?? attraction
-  const products = loadedProducts.length ? loadedProducts : detail.data?.related.products ?? place?.productPreview ?? []
+  const products = loadedProducts.length
+    ? loadedProducts
+    : (detail.data?.related.products ?? place?.productPreview ?? [])
   const productPagination = detail.data?.pagination.products
 
   useEffect(() => {
@@ -338,7 +638,7 @@ function AttractionDialog({
             ) : (
               <div className="space-y-6">
                 <AttractionGallery item={place} />
-                <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
+                <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-3 text-sm">
                   <AttractionMeta item={place} />
                   {detail.isFetching ? <span className="text-xs">Refreshing...</span> : null}
                 </div>
@@ -365,18 +665,20 @@ function AttractionDialog({
 
 function AttractionSectionNav() {
   function scrollToSection(id: string) {
-    document.getElementById(`attraction-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    document
+      .getElementById(`attraction-${id}`)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   return (
-    <nav className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur">
+    <nav className="bg-background/95 sticky top-0 z-10 border-b backdrop-blur">
       <div className="flex gap-5 overflow-x-auto">
         {attractionSections.map(section => (
           <button
             key={section.id}
             type="button"
             onClick={() => scrollToSection(section.id)}
-            className="h-11 shrink-0 border-b-2 border-transparent px-1 text-sm font-medium text-muted-foreground hover:border-foreground hover:text-foreground"
+            className="text-muted-foreground hover:border-foreground hover:text-foreground h-11 shrink-0 border-b-2 border-transparent px-1 text-sm font-medium"
           >
             {section.label}
           </button>
@@ -389,10 +691,10 @@ function AttractionSectionNav() {
 function AttractionOverview({ item }: { item: ExploreAttraction }) {
   const hasDetails = Boolean(
     item.details?.addressLines?.length ||
-      item.details?.websiteUrl ||
-      item.details?.phone ||
-      item.details?.openingHours ||
-      item.details?.admissionRequired !== undefined
+    item.details?.websiteUrl ||
+    item.details?.phone ||
+    item.details?.openingHours ||
+    item.details?.admissionRequired !== undefined
   )
 
   return (
@@ -405,7 +707,7 @@ function AttractionOverview({ item }: { item: ExploreAttraction }) {
       ) : null}
       {hasDetails ? <UsefulDetailsGrid item={item} /> : null}
       {!item.subtitle && !hasDetails ? (
-        <div className="rounded-md border bg-muted/30 p-4 text-sm text-muted-foreground">
+        <div className="bg-muted/30 text-muted-foreground rounded-md border p-4 text-sm">
           Useful details are still being prepared for this attraction.
         </div>
       ) : null}
@@ -426,7 +728,12 @@ function UsefulDetailsGrid({ item }: { item: ExploreAttraction }) {
             ))}
           </div>
           {details.directionsUrl ? (
-            <a href={details.directionsUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-sm font-medium">
+            <a
+              href={details.directionsUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-2 inline-flex items-center gap-1 text-sm font-medium"
+            >
               Get directions
               <ChevronRight className="h-3.5 w-3.5" />
             </a>
@@ -437,7 +744,12 @@ function UsefulDetailsGrid({ item }: { item: ExploreAttraction }) {
       <div className="space-y-5">
         {details?.websiteUrl ? (
           <DetailBlock icon={Globe2} title="Website">
-            <a href={details.websiteUrl} target="_blank" rel="noreferrer" className="inline-flex max-w-full items-center gap-1 truncate">
+            <a
+              href={details.websiteUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex max-w-full items-center gap-1 truncate"
+            >
               <span className="truncate">{formatHost(details.websiteUrl)}</span>
               <ExternalLink className="h-3.5 w-3.5 shrink-0" />
             </a>
@@ -459,7 +771,9 @@ function UsefulDetailsGrid({ item }: { item: ExploreAttraction }) {
 
       {details?.openingHours ? (
         <DetailBlock icon={Clock} title="Hours of operation">
-          <p className="font-medium text-emerald-600">{details.openingHours.summary ?? 'Available'}</p>
+          <p className="font-medium text-emerald-600">
+            {details.openingHours.summary ?? 'Available'}
+          </p>
           <div className="mt-1 space-y-0.5">
             {details.openingHours.lines.slice(0, 8).map(line => (
               <p key={line}>{line}</p>
@@ -482,10 +796,10 @@ function DetailBlock({
 }) {
   return (
     <div className="grid grid-cols-[18px_1fr] gap-2 text-sm">
-      <Icon className="mt-0.5 h-4 w-4 text-muted-foreground" />
+      <Icon className="text-muted-foreground mt-0.5 h-4 w-4" />
       <div>
         <p className="font-semibold">{title}</p>
-        <div className="mt-1 text-muted-foreground">{children}</div>
+        <div className="text-muted-foreground mt-1">{children}</div>
       </div>
     </div>
   )
@@ -515,12 +829,12 @@ function ActivitiesPanel({
     <section id="attraction-activities" className="scroll-mt-14 space-y-4">
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-lg font-semibold">Activities</h3>
-        {fetching ? <span className="text-xs text-muted-foreground">Refreshing...</span> : null}
+        {fetching ? <span className="text-muted-foreground text-xs">Refreshing...</span> : null}
       </div>
       {loading ? (
         <ProductSkeleton />
       ) : products.length === 0 ? (
-        <div className="rounded-md border bg-muted/30 p-4 text-sm text-muted-foreground">
+        <div className="bg-muted/30 text-muted-foreground rounded-md border p-4 text-sm">
           No bookable products for this attraction yet.
         </div>
       ) : (
@@ -557,7 +871,7 @@ function ReviewsPanel({ item }: { item: ExploreAttraction }) {
     return (
       <section id="attraction-reviews" className="scroll-mt-14 space-y-3">
         <h3 className="text-lg font-semibold">Reviews</h3>
-        <div className="rounded-md border bg-muted/30 p-4 text-sm text-muted-foreground">
+        <div className="bg-muted/30 text-muted-foreground rounded-md border p-4 text-sm">
           No review summary is available yet.
         </div>
       </section>
@@ -583,14 +897,19 @@ function ReviewSourceCard({
 }) {
   const label = formatReviewProvider(source.provider)
   const content = (
-    <div className="rounded-md border bg-card p-4 transition-colors hover:border-foreground/40">
+    <div className="bg-card hover:border-foreground/40 rounded-md border p-4 transition-colors">
       <div className="flex items-center justify-between gap-2">
         <p className={`text-base font-semibold ${reviewProviderClass(source.provider)}`}>{label}</p>
-        {source.url ? <ExternalLink className="h-4 w-4 text-muted-foreground" /> : null}
+        {source.url ? <ExternalLink className="text-muted-foreground h-4 w-4" /> : null}
       </div>
       <p className="mt-3 text-sm">
-        <span className="font-semibold">{source.rating ? `${source.rating.toFixed(1)}/5` : 'New'}</span>
-        <span className="text-muted-foreground"> · {formatCompact(source.reviewCount)} reviews</span>
+        <span className="font-semibold">
+          {source.rating ? `${source.rating.toFixed(1)}/5` : 'New'}
+        </span>
+        <span className="text-muted-foreground">
+          {' '}
+          · {formatCompact(source.reviewCount)} reviews
+        </span>
       </p>
     </div>
   )
@@ -610,13 +929,18 @@ function LocationPanel({ item }: { item: ExploreAttraction }) {
       <h3 className="text-lg font-semibold">Location</h3>
       <UsefulDetailsGrid item={item} />
       {item.latitude !== undefined && item.longitude !== undefined ? (
-        <div className="rounded-md border bg-muted/20 p-4">
+        <div className="bg-muted/20 rounded-md border p-4">
           <p className="text-sm font-medium">Coordinates</p>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="text-muted-foreground mt-1 text-sm">
             {item.latitude.toFixed(5)}, {item.longitude.toFixed(5)}
           </p>
           {item.details?.directionsUrl ? (
-            <a href={item.details.directionsUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm font-medium">
+            <a
+              href={item.details.directionsUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3 inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm font-medium"
+            >
               <Navigation className="h-4 w-4" />
               Directions
             </a>
@@ -630,7 +954,7 @@ function LocationPanel({ item }: { item: ExploreAttraction }) {
 function AttractionMedia({ item, images }: { item: ExploreAttraction; images: ExploreImage[] }) {
   if (images.length === 0) {
     return (
-      <div className="flex aspect-[4/3] items-center justify-center bg-muted text-muted-foreground">
+      <div className="bg-muted text-muted-foreground flex aspect-[4/3] items-center justify-center">
         <ImageIcon className="h-7 w-7" />
       </div>
     )
@@ -638,7 +962,7 @@ function AttractionMedia({ item, images }: { item: ExploreAttraction; images: Ex
 
   const image = images[0]!
   return (
-    <div className="relative aspect-[4/3] bg-muted">
+    <div className="bg-muted relative aspect-[4/3]">
       <img
         src={image.url}
         alt={image.alt || item.title}
@@ -646,7 +970,7 @@ function AttractionMedia({ item, images }: { item: ExploreAttraction; images: Ex
         loading="lazy"
       />
       {images.length > 1 ? (
-        <span className="absolute bottom-2 right-2 rounded-md bg-background/90 px-2 py-1 text-xs font-medium">
+        <span className="bg-background/90 absolute right-2 bottom-2 rounded-md px-2 py-1 text-xs font-medium">
           {images.length} photos
         </span>
       ) : null}
@@ -658,7 +982,7 @@ function AttractionGallery({ item }: { item: ExploreAttraction }) {
   const images = normalizeImages(item)
   if (images.length === 0) {
     return (
-      <div className="flex aspect-[16/7] items-center justify-center rounded-md bg-muted text-muted-foreground">
+      <div className="bg-muted text-muted-foreground flex aspect-[16/7] items-center justify-center rounded-md">
         <ImageIcon className="h-8 w-8" />
       </div>
     )
@@ -666,13 +990,21 @@ function AttractionGallery({ item }: { item: ExploreAttraction }) {
 
   return (
     <div className="grid gap-2 md:grid-cols-[2fr_1fr]">
-      <div className="overflow-hidden rounded-md bg-muted">
-        <img src={images[0]!.url} alt={images[0]!.alt || item.title} className="aspect-[16/9] h-full w-full object-cover" />
+      <div className="bg-muted overflow-hidden rounded-md">
+        <img
+          src={images[0]!.url}
+          alt={images[0]!.alt || item.title}
+          className="aspect-[16/9] h-full w-full object-cover"
+        />
       </div>
       <div className="grid grid-cols-2 gap-2 md:grid-cols-1">
         {images.slice(1, 5).map((image, index) => (
-          <div key={`${image.url}-${index}`} className="overflow-hidden rounded-md bg-muted">
-            <img src={image.url} alt={image.alt || item.title} className="aspect-[16/9] h-full w-full object-cover" />
+          <div key={`${image.url}-${index}`} className="bg-muted overflow-hidden rounded-md">
+            <img
+              src={image.url}
+              alt={image.alt || item.title}
+              className="aspect-[16/9] h-full w-full object-cover"
+            />
           </div>
         ))}
       </div>
@@ -682,7 +1014,7 @@ function AttractionGallery({ item }: { item: ExploreAttraction }) {
 
 function AttractionMeta({ item }: { item: ExploreAttraction }) {
   return (
-    <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+    <div className="text-muted-foreground flex flex-wrap items-center gap-3 text-sm">
       {item.rating || item.reviewCount ? (
         <span className="inline-flex items-center gap-1">
           <Star className="h-3.5 w-3.5 shrink-0 fill-amber-500 text-amber-500" />
@@ -705,7 +1037,7 @@ function ProductCard({ item }: { item: ExploreRelatedItem }) {
   const image = images[0]
   const content = (
     <article className="group min-w-0">
-      <div className="relative overflow-hidden rounded-lg bg-muted">
+      <div className="bg-muted relative overflow-hidden rounded-lg">
         {image ? (
           <img
             src={image.url}
@@ -715,7 +1047,7 @@ function ProductCard({ item }: { item: ExploreRelatedItem }) {
             decoding="async"
           />
         ) : (
-          <div className="flex aspect-square items-center justify-center text-muted-foreground">
+          <div className="text-muted-foreground flex aspect-square items-center justify-center">
             <Ticket className="h-7 w-7" />
           </div>
         )}
@@ -732,19 +1064,21 @@ function ProductCard({ item }: { item: ExploreRelatedItem }) {
       </div>
       <div className="mt-3 space-y-1">
         <div className="flex items-start justify-between gap-2">
-          <h4 className="line-clamp-2 text-sm font-semibold leading-5">{item.title}</h4>
+          <h4 className="line-clamp-2 text-sm leading-5 font-semibold">{item.title}</h4>
           {item.rating ? (
             <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium">
-              <Star className="h-3.5 w-3.5 fill-foreground text-foreground" />
+              <Star className="fill-foreground text-foreground h-3.5 w-3.5" />
               {item.rating.toFixed(1)}
             </span>
           ) : null}
         </div>
-        <p className="flex items-center gap-1 text-sm text-muted-foreground">
+        <p className="text-muted-foreground flex items-center gap-1 text-sm">
           <Ticket className="h-3.5 w-3.5 shrink-0" />
           Activity
         </p>
-        {item.subtitle ? <p className="line-clamp-1 text-sm text-muted-foreground">{item.subtitle}</p> : null}
+        {item.subtitle ? (
+          <p className="text-muted-foreground line-clamp-1 text-sm">{item.subtitle}</p>
+        ) : null}
         {item.priceFrom ? (
           <p className="text-sm font-semibold">
             {item.currencyCode ?? ''} {Math.round(item.priceFrom)}
@@ -781,12 +1115,12 @@ function ExploreSkeleton() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {Array.from({ length: 8 }).map((_, index) => (
-        <div key={index} className="overflow-hidden rounded-lg border bg-card">
-          <div className="aspect-[4/3] animate-pulse bg-muted" />
+        <div key={index} className="bg-card overflow-hidden rounded-lg border">
+          <div className="bg-muted aspect-[4/3] animate-pulse" />
           <div className="space-y-3 p-3">
-            <div className="h-4 w-24 animate-pulse rounded bg-muted" />
-            <div className="h-5 w-full animate-pulse rounded bg-muted" />
-            <div className="h-4 w-2/3 animate-pulse rounded bg-muted" />
+            <div className="bg-muted h-4 w-24 animate-pulse rounded" />
+            <div className="bg-muted h-5 w-full animate-pulse rounded" />
+            <div className="bg-muted h-4 w-2/3 animate-pulse rounded" />
           </div>
         </div>
       ))}
@@ -797,7 +1131,7 @@ function ExploreSkeleton() {
 function DetailSkeleton() {
   return (
     <div className="space-y-4">
-      <div className="aspect-[16/7] animate-pulse rounded-md bg-muted" />
+      <div className="bg-muted aspect-[16/7] animate-pulse rounded-md" />
       <ProductSkeleton />
     </div>
   )
@@ -808,10 +1142,10 @@ function ProductSkeleton() {
     <div className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
       {Array.from({ length: 8 }).map((_, index) => (
         <div key={index} className="space-y-3">
-          <div className="aspect-square animate-pulse rounded-lg bg-muted" />
+          <div className="bg-muted aspect-square animate-pulse rounded-lg" />
           <div className="space-y-2">
-            <div className="h-4 w-3/4 animate-pulse rounded bg-muted" />
-            <div className="h-4 w-1/2 animate-pulse rounded bg-muted" />
+            <div className="bg-muted h-4 w-3/4 animate-pulse rounded" />
+            <div className="bg-muted h-4 w-1/2 animate-pulse rounded" />
           </div>
         </div>
       ))}
@@ -821,7 +1155,7 @@ function ProductSkeleton() {
 
 function StateMessage({ title, body }: { title: string; body: string }) {
   return (
-    <div className="rounded-lg border bg-card p-8 text-center">
+    <div className="bg-card rounded-lg border p-8 text-center">
       <h2 className="text-lg font-semibold">{title}</h2>
       <p className="text-muted-foreground mt-1 text-sm">{body}</p>
     </div>
@@ -853,7 +1187,9 @@ function formatHost(url: string) {
 }
 
 function formatCompact(value: number) {
-  return Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 }).format(value)
+  return Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 }).format(
+    value
+  )
 }
 
 function formatReviewProvider(provider: string) {

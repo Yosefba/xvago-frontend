@@ -22,6 +22,25 @@ export interface ExploreImage {
   height?: number
 }
 
+export interface ExploreLocationSearchResult {
+  id: string
+  name: string
+  displayName: string
+  countryCode: string
+  countryName: string
+  regionName?: string
+  kind: 'city' | 'region'
+  latitude?: number
+  longitude?: number
+  image?: ExploreImage | null
+}
+
+export interface ExploreLocationSearchResponse {
+  query: string
+  locale: string
+  results: ExploreLocationSearchResult[]
+}
+
 export interface ExploreRelatedItem {
   id: string
   provider: ExploreProvider
@@ -174,6 +193,36 @@ export async function getExplorePlace(
       currency: request.currency,
       page: request.page,
       pageSize: request.pageSize,
+    },
+  })
+  return data
+}
+
+export async function searchExploreLocations(request: {
+  query: string
+  locale?: string
+  limit?: number
+}): Promise<ExploreLocationSearchResponse> {
+  const { data } = await http.get<ExploreLocationSearchResponse>('/explore/locations/search', {
+    params: {
+      q: request.query,
+      locale: request.locale,
+      limit: request.limit,
+    },
+  })
+  return data
+}
+
+export async function reverseExploreLocation(request: {
+  latitude: number
+  longitude: number
+  locale?: string
+}): Promise<{ location: ExploreLocationSearchResult }> {
+  const { data } = await http.get<{ location: ExploreLocationSearchResult }>('/explore/locations/reverse', {
+    params: {
+      latitude: request.latitude,
+      longitude: request.longitude,
+      locale: request.locale,
     },
   })
   return data
