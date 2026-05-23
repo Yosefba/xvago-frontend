@@ -227,3 +227,14 @@ export async function reverseExploreLocation(request: {
   })
   return data
 }
+
+export async function getCurrentExploreLocation(request: {
+  locale?: string
+} = {}): Promise<{ location: ExploreLocationSearchResult }> {
+  const { data } = await http.get<{ location: ExploreLocationSearchResult }>('/explore/locations/current', {
+    params: {
+      locale: request.locale,
+    },
+  })
+  return data
+}
