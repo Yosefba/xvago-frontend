@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useExplore } from '@/hooks/useExplore'
@@ -12,18 +12,37 @@ import { ExploreSkeleton, StateMessage } from './_components/ExploreStates'
 import { EXPLORE_PAGE_SIZE, exploreTabs } from './_lib/exploreConstants'
 import { formatScopeLabel, parsePositivePage } from './_lib/exploreFormatting'
 
+const ATTRACTION_DIALOG_CLOSE_MS = 220
+
 export default function ExploreClient() {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
+  const [isRoutePending, startTransition] = useTransition()
+  const [optimisticPlaceId, setOptimisticPlaceId] = useState<string | null>()
+  const [closingPlaceId, setClosingPlaceId] = useState<string>()
+  const closeRouteTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const city = searchParams.get('city') ?? undefined
   const country = searchParams.get('country') ?? undefined
   const requestScopeType = city && country ? 'city' : country ? 'country' : undefined
   const pageParam = searchParams.get('page')
   const productPageParam = searchParams.get('productPage')
   const page = parsePositivePage(pageParam)
-  const selectedPlaceId = searchParams.get('place') ?? undefined
+  const urlPlaceId = searchParams.get('place') ?? undefined
+  const selectedPlaceId =
+    isRoutePending && optimisticPlaceId !== undefined
+      ? (optimisticPlaceId ?? undefined)
+      : urlPlaceId
+  const dialogOpen = Boolean(selectedPlaceId) && selectedPlaceId !== closingPlaceId
   const productPage = selectedPlaceId ? parsePositivePage(productPageParam) : 1
+
+  const clearPendingClose = useCallback(() => {
+    if (closeRouteTimerRef.current) {
+      clearTimeout(closeRouteTimerRef.current)
+      closeRouteTimerRef.current = null
+    }
+    setClosingPlaceId(undefined)
+  }, [])
 
   const updateExploreParams = useCallback(
     (
@@ -40,10 +59,20 @@ export default function ExploreClient() {
       })
       const queryString = params.toString()
       const href = queryString ? `${pathname}?${queryString}` : pathname
-      router[mode](href, { scroll: false })
+      startTransition(() => {
+        router[mode](href, { scroll: false })
+      })
     },
-    [pathname, router, searchParams]
+    [pathname, router, searchParams, startTransition]
   )
+
+  useEffect(() => {
+    return () => {
+      if (closeRouteTimerRef.current) {
+        clearTimeout(closeRouteTimerRef.current)
+      }
+    }
+  }, [])
 
   useEffect(() => {
     if ((pageParam && page === 1) || (!selectedPlaceId && productPageParam)) {
@@ -86,6 +115,8 @@ export default function ExploreClient() {
   }, [page, pagination, updateExploreParams])
 
   function selectLocation(location: ExploreLocationSearchResult) {
+    clearPendingClose()
+    setOptimisticPlaceId(null)
     updateExploreParams({
       city: location.name,
       country: location.countryCode,
@@ -133,9 +164,12 @@ export default function ExploreClient() {
                 <AttractionCard
                   key={item.id}
                   item={item}
-                  onOpen={() =>
+                  selected={item.placeId === selectedPlaceId}
+                  onOpen={() => {
+                    clearPendingClose()
+                    setOptimisticPlaceId(item.placeId)
                     updateExploreParams({ place: item.placeId, productPage: undefined })
-                  }
+                  }}
                 />
               ))}
             </div>
@@ -146,13 +180,15 @@ export default function ExploreClient() {
                 hasPreviousPage={pagination.hasPreviousPage}
                 hasNextPage={pagination.hasNextPage}
                 disabled={query.isFetching}
-                onPageChange={nextPage =>
+                onPageChange={nextPage => {
+                  clearPendingClose()
+                  setOptimisticPlaceId(null)
                   updateExploreParams({
                     page: nextPage,
                     place: undefined,
                     productPage: undefined,
                   })
-                }
+                }}
               />
             ) : null}
           </>
@@ -162,9 +198,23 @@ export default function ExploreClient() {
       <AttractionDialog
         attraction={selectedAttraction}
         fallbackPlaceId={selectedPlaceId}
-        open={Boolean(selectedPlaceId)}
+        open={dialogOpen}
         onOpenChange={open => {
-          if (!open) updateExploreParams({ place: undefined, productPage: undefined })
+          if (!open && selectedPlaceId) {
+            setClosingPlaceId(selectedPlaceId)
+            if (closeRouteTimerRef.current) clearTimeout(closeRouteTimerRef.current)
+            closeRouteTimerRef.current = setTimeout(() => {
+              closeRouteTimerRef.current = null
+              setClosingPlaceId(undefined)
+              setOptimisticPlaceId(null)
+              updateExploreParams({ place: undefined, productPage: undefined }, 'replace')
+            }, ATTRACTION_DIALOG_CLOSE_MS)
+          } else if (open) {
+            clearPendingClose()
+          } else {
+            setOptimisticPlaceId(null)
+            updateExploreParams({ place: undefined, productPage: undefined }, 'replace')
+          }
         }}
         productPage={productPage}
         onProductPageChange={nextPage => updateExploreParams({ productPage: nextPage })}

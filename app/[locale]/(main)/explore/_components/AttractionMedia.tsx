@@ -46,32 +46,42 @@ export function AttractionGallery({ item }: { item: ExploreAttraction }) {
   const sideImages = images.slice(1, 5)
   const hasSideImages = sideImages.length > 0
 
-  return (
-    <div className={hasSideImages ? 'grid gap-2 md:grid-cols-[2fr_1fr]' : undefined}>
-      <div className="bg-muted overflow-hidden rounded-md">
+  if (!hasSideImages) {
+    return (
+      <div className="bg-muted overflow-hidden rounded-xl">
         <img
           src={heroImage.url}
           alt={heroImage.alt || item.title}
-          className="aspect-[16/10] h-full w-full object-cover sm:aspect-[16/9]"
+          className="aspect-[16/10] h-full w-full object-cover sm:aspect-[16/7]"
           loading="eager"
           decoding="async"
         />
       </div>
-      {hasSideImages ? (
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-1">
-          {sideImages.map((image, index) => (
-            <div key={`${image.url}-${index}`} className="bg-muted overflow-hidden rounded-md">
-              <img
-                src={image.url}
-                alt={image.alt || item.title}
-                className="aspect-[16/10] h-full w-full object-cover sm:aspect-[16/9]"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-          ))}
+    )
+  }
+
+  return (
+    <div className="grid overflow-hidden rounded-xl md:aspect-[16/7] md:grid-cols-4 md:grid-rows-2 md:gap-2">
+      <div className="bg-muted overflow-hidden md:col-span-2 md:row-span-2">
+        <img
+          src={heroImage.url}
+          alt={heroImage.alt || item.title}
+          className="aspect-[16/10] h-full w-full object-cover md:aspect-auto"
+          loading="eager"
+          decoding="async"
+        />
+      </div>
+      {sideImages.map((image, index) => (
+        <div key={`${image.url}-${index}`} className="bg-muted hidden overflow-hidden md:block">
+          <img
+            src={image.url}
+            alt={image.alt || item.title}
+            className="h-full w-full object-cover"
+            loading="lazy"
+            decoding="async"
+          />
         </div>
-      ) : null}
+      ))}
     </div>
   )
 }

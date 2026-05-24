@@ -4,16 +4,29 @@ import { formatKind, normalizeImages } from '../_lib/exploreFormatting'
 import { AttractionMedia } from './AttractionMedia'
 import { AttractionMeta } from './AttractionMeta'
 
-export function AttractionCard({ item, onOpen }: { item: ExploreAttraction; onOpen: () => void }) {
+export function AttractionCard({
+  item,
+  selected = false,
+  onOpen,
+}: {
+  item: ExploreAttraction
+  selected?: boolean
+  onOpen: () => void
+}) {
   const images = normalizeImages(item)
 
   return (
     <button
       type="button"
       onClick={onOpen}
-      className="group focus-visible:ring-ring block h-full rounded-lg text-left focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+      aria-pressed={selected}
+      className="group focus-visible:ring-ring block h-full rounded-lg text-left transition-transform duration-200 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.99] motion-reduce:transition-none"
     >
-      <article className="bg-card hover:border-foreground/50 flex h-full min-w-0 flex-col overflow-hidden rounded-lg border transition-colors">
+      <article
+        className={`bg-card flex h-full min-w-0 flex-col overflow-hidden rounded-lg border transition-[border-color,box-shadow] duration-200 ${
+          selected ? 'border-foreground shadow-sm' : 'hover:border-foreground/50'
+        }`}
+      >
         <AttractionMedia item={item} images={images} />
         <div className="flex flex-1 flex-col gap-2 p-3">
           <div className="flex min-w-0 items-center justify-between gap-2">

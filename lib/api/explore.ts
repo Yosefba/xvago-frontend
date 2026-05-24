@@ -2,7 +2,7 @@ import { http } from './client'
 
 export type ExploreCategory = 'things_to_do'
 export type ExploreScopeType = 'city' | 'country' | 'global'
-export type ExploreProvider = 'viator' | 'foursquare' | 'manual'
+export type ExploreProvider = 'viator' | 'google_places' | 'manual'
 export type ExplorePlaceKind = 'city' | 'region' | 'attraction' | 'landmark' | 'museum' | 'monument' | 'poi'
 export type ExploreRelatedItemKind = 'bookable_product' | 'stay' | 'restaurant' | 'event' | 'guide'
 
@@ -111,7 +111,7 @@ export interface ExploreResponse {
   providerSummary: {
     viatorAttractions: number
     viatorProducts: number
-    foursquarePois: number
+    externalPois: number
     providerErrors: string[]
   }
   pagination: {
@@ -127,6 +127,8 @@ export interface ExploreResponse {
   }
 }
 
+export type ExploreSectionPagination = ExploreResponse['pagination']
+
 export interface ExplorePlaceDetailResponse {
   place: ExploreAttraction
   related: {
@@ -137,14 +139,7 @@ export interface ExplorePlaceDetailResponse {
     guides: ExploreRelatedItem[]
   }
   pagination: {
-    products: {
-      page: number
-      pageSize: number
-      totalItems: number
-      totalPages: number
-      hasNextPage: boolean
-      hasPreviousPage: boolean
-    }
+    products: ExploreSectionPagination
   }
   effectiveLocale: string
   effectiveCurrency: string

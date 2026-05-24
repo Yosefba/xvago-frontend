@@ -1,15 +1,6 @@
-import type { ExploreRelatedItem } from '@/lib/api/explore'
+import type { ExploreRelatedItem, ExploreSectionPagination } from '@/lib/api/explore'
 import { ProductSkeleton } from './ExploreStates'
 import { ProductCard } from './ProductCard'
-
-interface ProductPagination {
-  page: number
-  pageSize: number
-  totalItems: number
-  totalPages: number
-  hasNextPage: boolean
-  hasPreviousPage: boolean
-}
 
 export function ActivitiesPanel({
   loading,
@@ -21,7 +12,7 @@ export function ActivitiesPanel({
   loading: boolean
   fetching: boolean
   products: ExploreRelatedItem[]
-  pagination?: ProductPagination
+  pagination?: ExploreSectionPagination
   onShowMore: () => void
 }) {
   return (
