@@ -8,7 +8,7 @@
 
 ## 2. Final Retention Durations (Blocking)
 Retention language is still partially placeholder and must be finalized by legal/ops, including:
-- Account/chat/favorites retention lifecycle
+- Account/chat retention lifecycle
 - Booking/payment retention by jurisdiction
 - Cloud object lifecycle retention (for example vouchers/media)
 - Operational log retention by environment (for example Loki)

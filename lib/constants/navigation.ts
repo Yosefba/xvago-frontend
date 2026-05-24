@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
-import { CalendarDays, Heart } from 'lucide-react'
+import { CalendarDays } from 'lucide-react'
 
 export interface NavigationItem {
   title: string
@@ -17,12 +17,6 @@ export const NAVIGATION_ITEMS: Array<NavigationItem> = [
     title: 'sidebar.myBookings',
     href: '/my-bookings',
     icon: CalendarDays,
-    requiresAuth: true,
-  },
-  {
-    title: 'sidebar.myFavorites',
-    href: '/my-favorites',
-    icon: Heart,
     requiresAuth: true,
   },
 ]

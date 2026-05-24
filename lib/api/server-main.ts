@@ -2,7 +2,6 @@ import 'server-only'
 
 import { http } from '@/lib/api/client'
 import type { GetBookingsResponse } from './bookings'
-import type { FavoritesResponse } from './favorites'
 import {
   BOOKINGS_PAGE_SIZE_DEFAULT,
   createBookingsQueryParams,
@@ -35,8 +34,4 @@ export async function getServerUserBookings(
     ...normalizedParams,
     pageSize: BOOKINGS_PAGE_SIZE_DEFAULT,
   })
-}
-
-export async function getServerAllFavorites(locale: string): Promise<FavoritesResponse> {
-  return serverGet<FavoritesResponse>('/favorites/hotels', locale)
 }

@@ -278,13 +278,6 @@
     "emptyDescription": "لم نتمكن من العثور على أي فنادق تطابق معاييرك. جرب تعديل الفلاتر أو تغيير تواريخ البحث.",
     "emptyTitle": "لم يتم العثور على فنادق"
   },
-  "favorites": {
-    "addedOn": "تمت الإضافة في {date}",
-    "emptyDescription": "ابدأ بإضافة الفنادق إلى مفضلاتك لرؤيتها هنا",
-    "emptyTitle": "لا توجد مفضلات بعد",
-    "loadFailed": "فشل تحميل المفضلات",
-    "remove": "إزالة من المفضلات"
-  },
   "filters": {
     "amenities": "المرافق",
     "applying": "جاري التطبيق...",
@@ -412,8 +405,6 @@
         "optionsCount": "{count} خيارات",
         "ratesTitle": "الأسعار",
         "showAllRooms": "عرض جميع الغرف",
-        "addToFavorites": "أضف إلى المفضلة",
-        "removeFromFavorites": "إزالة من المفضلة",
         "previousImage": "الصورة السابقة",
         "nextImage": "الصورة التالية",
         "goToImage": "انتقل إلى الصورة {index} من {total}"
@@ -812,7 +803,6 @@
     "loading": "جاري التحميل...",
     "menu": "القائمة",
     "myBookings": "حجوزاتي",
-    "myFavorites": "مفضلاتي",
     "newChat": "محادثة جديدة",
     "openMenu": "فتح القائمة"
   },

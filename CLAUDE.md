@@ -20,7 +20,7 @@ All routes are locale-prefixed: `/[locale]/...`
 
 - Single root layout at `app/[locale]/layout.tsx` with html/body tags, fonts, metadata, and i18n
 - Deployed to Cloudflare Workers using @opennextjs/cloudflare
-- `(main)` route group: Main app layout with sidebar, search, chat, and favorites providers
+- `(main)` route group: Main app layout with sidebar, search, and chat-aware providers
 - `booking` route group: Minimal layout for booking confirmation (no sidebar/providers)
 
 Key routes:
@@ -30,7 +30,7 @@ Key routes:
 - `/[locale]/hotels/[hotelId]` - Hotel detail page (slug format: `hotel-name-{id}`)
 - `/[locale]/hotels/[hotelId]/payment` - Payment page
 - `/[locale]/chats/[chatId]` - Chat interface
-- `/[locale]/my-bookings`, `/[locale]/my-favorites` - Protected user routes
+- `/[locale]/my-bookings` - Protected user route
 
 ### Provider Architecture
 
@@ -40,12 +40,12 @@ Two-tier provider setup to avoid loading unnecessary state:
    - React Query, Theme, Snackbar, Auth
 
 2. **MainLayoutProviders** (`app/[locale]/(main)/MainLayoutProviders.tsx`): Feature-specific
-   - Chat, Search, Favorites (only for main layout routes)
+   - Chat, Search (only for main layout routes)
 
 ### API Layer
 
 Custom fetch-based client in `lib/api/client.ts` (Cloudflare Workers compatible). API modules: `lib/api/auth.ts`, `bookings.ts`, `chat.ts`,
-`favorites.ts`, `hotels.ts`
+`hotels.ts`
 
 Uses `HttpError` class with status codes and parsed error data.
 
@@ -67,7 +67,7 @@ Uses `HttpError` class with status codes and parsed error data.
 `middleware.ts` handles:
 
 - i18n routing (locale detection/redirect)
-- Auth protection for `/bookings`, `/favorites`, `/settings` routes
+- Auth protection for account/settings routes
 
 ### Key Patterns
 

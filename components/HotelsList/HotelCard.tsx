@@ -68,8 +68,6 @@ export const HotelCard = memo(
             })
         : null
 
-    const handleToggleFavorite = async () => {}
-
     const handleTitleLinkClick = (event: MouseEvent<HTMLAnchorElement>) => {
       const isModifiedClick =
         event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0
@@ -110,10 +108,7 @@ export const HotelCard = memo(
       >
         <HotelImageGallery
           hotel={hotel}
-          isFavorite={false}
-          onToggleFavorite={handleToggleFavorite}
           onHotelClick={onClick}
-          showFavorite={false}
         />
 
         <div className="flex min-w-0 flex-1 flex-col">

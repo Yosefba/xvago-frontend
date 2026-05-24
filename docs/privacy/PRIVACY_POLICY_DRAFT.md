@@ -105,7 +105,7 @@ We apply data-type retention rules. Current technical behavior includes:
 - Auth/session cookies: about 7 days
 - Job metadata: generally short operational retention (for example 24 hours for completed jobs and up to 7 days for failed jobs)
 
-Core account/chat/favorites records are retained until deletion workflows apply, subject to legal and operational requirements.
+Core account/chat records are retained until deletion workflows apply, subject to legal and operational requirements.
 
 Booking and payment-related records may be retained for legal, accounting, tax, dispute, or fraud-prevention reasons.
 

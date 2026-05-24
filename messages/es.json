@@ -278,13 +278,6 @@
     "emptyDescription": "No pudimos encontrar alojamientos que coincidan con tus criterios. Intenta ajustar tus filtros o cambiar las fechas de búsqueda.",
     "emptyTitle": "No se encontraron alojamientos"
   },
-  "favorites": {
-    "addedOn": "Añadido el {date}",
-    "emptyDescription": "Empieza a añadir alojamientos a tus favoritos para verlos aquí",
-    "emptyTitle": "Aún no hay favoritos",
-    "loadFailed": "Error al cargar los favoritos",
-    "remove": "Eliminar de favoritos"
-  },
   "filters": {
     "amenities": "Servicios",
     "applying": "Aplicando...",
@@ -412,8 +405,6 @@
         "optionsCount": "{count} opciones",
         "ratesTitle": "Tarifas",
         "showAllRooms": "Mostrar todas las habitaciones",
-        "addToFavorites": "Añadir a favoritos",
-        "removeFromFavorites": "Quitar de favoritos",
         "previousImage": "Imagen anterior",
         "nextImage": "Imagen siguiente",
         "goToImage": "Ir a la imagen {index} de {total}"
@@ -769,7 +760,6 @@
     "loading": "Cargando...",
     "menu": "Menú",
     "myBookings": "Mis reservas",
-    "myFavorites": "Mis favoritos",
     "newChat": "Nuevo chat",
     "openMenu": "Abrir menú"
   },

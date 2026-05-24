@@ -278,13 +278,6 @@
     "emptyDescription": "Nepodařilo se nám najít žádné hotely odpovídající vašim kritériím. Zkuste upravit filtry nebo změnit data vyhledávání.",
     "emptyTitle": "Žádné hotely nenalezeny"
   },
-  "favorites": {
-    "addedOn": "Přidáno {date}",
-    "emptyDescription": "Začněte přidávat hotely do svých oblíbených, abyste je viděli zde",
-    "emptyTitle": "Zatím žádné oblíbené",
-    "loadFailed": "Načítání oblíbených selhalo",
-    "remove": "Odebrat z oblíbených"
-  },
   "filters": {
     "amenities": "Vybavení",
     "applying": "Aplikování...",
@@ -412,8 +405,6 @@
         "optionsCount": "{count} možností",
         "ratesTitle": "Ceny",
         "showAllRooms": "Zobrazit všechny pokoje",
-        "addToFavorites": "Přidat do oblíbených",
-        "removeFromFavorites": "Odebrat z oblíbených",
         "previousImage": "Předchozí obrázek",
         "nextImage": "Další obrázek",
         "goToImage": "Přejít na obrázek {index} z {total}"
@@ -812,7 +803,6 @@
     "loading": "Načítání...",
     "menu": "Nabídka",
     "myBookings": "Moje rezervace",
-    "myFavorites": "Moje oblíbené",
     "newChat": "Nový chat",
     "openMenu": "Otevřít nabídku"
   },

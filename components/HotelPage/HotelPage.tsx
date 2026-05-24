@@ -170,7 +170,6 @@ export default function HotelPage({
   const hasPointsOfInterest = totalPois > 0
   const hasOverview = hasPopularAmenities || hasDescription || hasPointsOfInterest
   const displayCurrency = selectedCurrency
-  const favoriteHotelHid = undefined
   const hotelAddress =
     hotel.address ?? [hotel.city, hotel.countryCode].filter(Boolean).join(', ')
 
@@ -187,7 +186,6 @@ export default function HotelPage({
                 <ImageGallery
                   rawImages={hotel.images}
                   hotelName={hotel.name ?? 'Hotel'}
-                  hotelHid={favoriteHotelHid}
                 />
               )}
             </div>

@@ -278,13 +278,6 @@
     "emptyDescription": "Wir konnten keine Hotels finden, die Ihren Kriterien entsprechen. Versuchen Sie, Ihre Filter anzupassen oder Ihre Reisedaten zu ändern.",
     "emptyTitle": "Keine Hotels gefunden"
   },
-  "favorites": {
-    "addedOn": "Hinzugefügt am {date}",
-    "emptyDescription": "Fügen Sie Hotels zu Ihren Favoriten hinzu, um sie hier zu sehen",
-    "emptyTitle": "Noch keine Favoriten",
-    "loadFailed": "Favoriten konnten nicht geladen werden",
-    "remove": "Aus Favoriten entfernen"
-  },
   "filters": {
     "amenities": "Ausstattung",
     "applying": "Wird angewendet...",
@@ -412,8 +405,6 @@
         "optionsCount": "{count} Optionen",
         "ratesTitle": "Preise",
         "showAllRooms": "Alle Zimmer anzeigen",
-        "addToFavorites": "Zu Favoriten hinzufügen",
-        "removeFromFavorites": "Aus Favoriten entfernen",
         "previousImage": "Vorheriges Bild",
         "nextImage": "Nächstes Bild",
         "goToImage": "Zu Bild {index} von {total} wechseln"
@@ -770,7 +761,6 @@
     "loading": "Wird geladen...",
     "menu": "Menü",
     "myBookings": "Meine Buchungen",
-    "myFavorites": "Meine Favoriten",
     "newChat": "Neuer Chat",
     "openMenu": "Menü öffnen"
   },
