@@ -13,12 +13,12 @@ export function ProductCard({ item }: { item: ExploreRelatedItem }) {
           <img
             src={image.url}
             alt={image.alt || item.title}
-            className="aspect-square h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            className="aspect-square h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100 md:aspect-[4/5]"
             loading="lazy"
             decoding="async"
           />
         ) : (
-          <div className="text-muted-foreground flex aspect-square items-center justify-center">
+          <div className="text-muted-foreground flex aspect-square items-center justify-center md:aspect-[4/5]">
             <Ticket className="h-7 w-7" aria-hidden="true" />
           </div>
         )}

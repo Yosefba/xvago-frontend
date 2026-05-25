@@ -12,7 +12,7 @@ export function AttractionMedia({
 }) {
   if (images.length === 0) {
     return (
-      <div className="bg-muted text-muted-foreground flex aspect-[4/3] items-center justify-center">
+      <div className="bg-muted text-muted-foreground flex aspect-square items-center justify-center rounded-[22px]">
         <ImageIcon className="h-7 w-7" aria-hidden="true" />
       </div>
     )
@@ -20,7 +20,7 @@ export function AttractionMedia({
 
   const image = images[0]!
   return (
-    <div className="bg-muted relative aspect-[4/3] overflow-hidden">
+    <div className="bg-muted relative aspect-square overflow-hidden rounded-[22px]">
       <img
         src={image.url}
         alt={image.alt || item.title}

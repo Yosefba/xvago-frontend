@@ -32,7 +32,7 @@ export function ActivitiesPanel({
           No bookable products for this attraction yet.
         </div>
       ) : (
-        <div className="grid gap-x-4 gap-y-7 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-8">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-8">
           {products.map(product => (
             <ProductCard key={product.id} item={product} />
           ))}

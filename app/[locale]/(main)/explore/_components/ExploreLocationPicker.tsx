@@ -1,8 +1,17 @@
 'use client'
 
 /* eslint-disable @next/next/no-img-element -- Explore image hosts are provider-driven. */
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { ChevronDown, MapPin, Search, X } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerTitle,
+} from '@/components/ui/drawer'
+import { ScrollArea } from '@/components/ui/scroll-area'
+import { useIsMobile } from '@/hooks/use-mobile'
 import { useExploreLocationSearch, useReverseExploreLocation } from '@/hooks/useExplore'
 import type { ExploreLocationSearchResult } from '@/lib/api/explore'
 import { readRecentExploreLocations, writeRecentExploreLocation } from '../_lib/recentLocations'
@@ -14,6 +23,7 @@ export function ExploreLocationPicker({
   label: string
   onSelect: (location: ExploreLocationSearchResult) => void
 }) {
+  const isMobile = useIsMobile()
   const [open, setOpen] = useState(false)
   const [inputValue, setInputValue] = useState('')
   const [debouncedInput, setDebouncedInput] = useState('')
@@ -37,9 +47,11 @@ export function ExploreLocationPicker({
   useEffect(() => {
     if (!open) return
 
-    if (window.matchMedia('(min-width: 768px)').matches) {
+    if (isMobile) return
+
+    const focusInput = window.requestAnimationFrame(() => {
       inputRef.current?.focus()
-    }
+    })
 
     function handlePointerDown(event: PointerEvent) {
       if (!containerRef.current?.contains(event.target as Node)) {
@@ -48,8 +60,11 @@ export function ExploreLocationPicker({
     }
 
     document.addEventListener('pointerdown', handlePointerDown)
-    return () => document.removeEventListener('pointerdown', handlePointerDown)
-  }, [open])
+    return () => {
+      window.cancelAnimationFrame(focusInput)
+      document.removeEventListener('pointerdown', handlePointerDown)
+    }
+  }, [isMobile, open])
 
   function selectLocation(location: ExploreLocationSearchResult) {
     writeRecentExploreLocation(location)
@@ -72,7 +87,7 @@ export function ExploreLocationPicker({
 
   function useCurrentLocation() {
     setCurrentLocationError(null)
-    const useHeaderLocation = () =>
+    const resolveHeaderLocation = () =>
       reverseLocation
         .current()
         .then(response => selectLocation(response.location))
@@ -83,7 +98,7 @@ export function ExploreLocationPicker({
 
     if (!navigator.geolocation) {
       setResolvingCurrentLocation(true)
-      void useHeaderLocation()
+      void resolveHeaderLocation()
       return
     }
 
@@ -94,11 +109,11 @@ export function ExploreLocationPicker({
           .reverse(position.coords.latitude, position.coords.longitude)
           .then(response => selectLocation(response.location))
           .catch(() => {
-            void useHeaderLocation()
+            void resolveHeaderLocation()
           })
       },
       () => {
-        void useHeaderLocation()
+        void resolveHeaderLocation()
       },
       {
         enableHighAccuracy: false,
@@ -120,68 +135,162 @@ export function ExploreLocationPicker({
         <ChevronDown className="h-5 w-5 shrink-0" aria-hidden="true" />
       </button>
 
-      {open ? (
-        <div className="bg-popover fixed inset-x-3 top-24 z-[100] max-h-[min(72vh,560px)] overflow-hidden rounded-lg border p-4 shadow-2xl sm:absolute sm:inset-x-auto sm:top-full sm:left-0 sm:mt-2 sm:w-[min(92vw,448px)] sm:p-5">
-          <div className="focus-within:ring-ring flex h-11 items-center gap-2 rounded-full border px-3 focus-within:ring-2">
-            <Search className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden="true" />
-            <input
-              ref={inputRef}
-              value={inputValue}
-              onChange={event => setInputValue(event.target.value)}
-              placeholder="Choose a location…"
-              name="explore-location"
-              autoComplete="off"
-              className="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-sm outline-none"
-              aria-label="Choose a Location"
-            />
-            {inputValue ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setInputValue('')
-                  setDebouncedInput('')
-                }}
-                className="bg-muted text-muted-foreground hover:text-foreground focus-visible:ring-ring flex h-7 w-7 shrink-0 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:outline-none"
-                aria-label="Clear Location Search"
-              >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            ) : null}
-          </div>
-
-          <div className="mt-3 max-h-[calc(min(72vh,560px)-92px)] overflow-y-auto overscroll-contain">
-            {!hasInput ? (
-              <LocationPickerStart
+      {isMobile ? (
+        <Drawer open={open} onOpenChange={setOpen}>
+          <DrawerContent className="text-foreground bg-background z-50 flex h-[80dvh] max-h-[90dvh] flex-col overflow-hidden rounded-t-3xl! border-x-0 border-t p-0 text-base leading-relaxed outline-none">
+            <div className="flex items-center justify-between px-4 pt-3 pb-2">
+              <DrawerTitle className="text-foreground text-lg font-semibold">Where</DrawerTitle>
+              <DrawerClose asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 rounded-full"
+                  aria-label="Close location picker"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </Button>
+              </DrawerClose>
+            </div>
+            <div className="flex min-h-0 flex-1 flex-col px-4 pb-4">
+              <LocationPickerPanel
+                inputRef={inputRef}
+                inputValue={inputValue}
+                setInputValue={setInputValue}
+                setDebouncedInput={setDebouncedInput}
+                hasInput={hasInput}
+                searchLoading={search.isLoading}
+                searchError={Boolean(search.error)}
+                showEmpty={showEmpty}
+                results={results}
                 recentLocations={recentLocations}
                 resolvingCurrentLocation={resolvingCurrentLocation}
                 currentLocationError={currentLocationError}
                 onUseCurrentLocation={useCurrentLocation}
                 onSelect={selectLocation}
+                scrollClassName="mt-3 min-h-0 flex-1"
               />
-            ) : search.isLoading ? (
-              <LocationSearchSkeleton />
-            ) : search.error ? (
-              <p className="text-muted-foreground px-2 py-4 text-sm" aria-live="polite">
-                Location search is unavailable right now.
-              </p>
-            ) : showEmpty ? (
-              <p className="text-muted-foreground px-2 py-4 text-sm" aria-live="polite">
-                No cities or regions found.
-              </p>
-            ) : (
-              <div className="space-y-1">
-                {results.map(location => (
-                  <LocationSuggestionButton
-                    key={location.id}
-                    location={location}
-                    onSelect={selectLocation}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
+            </div>
+          </DrawerContent>
+        </Drawer>
+      ) : open ? (
+        <div className="bg-popover fixed inset-x-3 top-24 z-[100] max-h-[min(72vh,560px)] overflow-hidden rounded-lg border p-4 shadow-2xl sm:absolute sm:inset-x-auto sm:top-full sm:left-0 sm:mt-2 sm:w-[min(92vw,448px)] sm:p-5">
+          <LocationPickerPanel
+            inputRef={inputRef}
+            inputValue={inputValue}
+            setInputValue={setInputValue}
+            setDebouncedInput={setDebouncedInput}
+            hasInput={hasInput}
+            searchLoading={search.isLoading}
+            searchError={Boolean(search.error)}
+            showEmpty={showEmpty}
+            results={results}
+            recentLocations={recentLocations}
+            resolvingCurrentLocation={resolvingCurrentLocation}
+            currentLocationError={currentLocationError}
+            onUseCurrentLocation={useCurrentLocation}
+            onSelect={selectLocation}
+            scrollClassName="mt-3 max-h-[calc(min(72vh,560px)-92px)]"
+          />
         </div>
       ) : null}
+    </div>
+  )
+}
+
+const LocationPickerPanel = ({
+  inputValue,
+  setInputValue,
+  setDebouncedInput,
+  hasInput,
+  searchLoading,
+  searchError,
+  showEmpty,
+  results,
+  recentLocations,
+  resolvingCurrentLocation,
+  currentLocationError,
+  onUseCurrentLocation,
+  onSelect,
+  scrollClassName,
+  inputRef,
+}: {
+  inputValue: string
+  setInputValue: (value: string) => void
+  setDebouncedInput: (value: string) => void
+  hasInput: boolean
+  searchLoading: boolean
+  searchError: boolean
+  showEmpty: boolean
+  results: ExploreLocationSearchResult[]
+  recentLocations: ExploreLocationSearchResult[]
+  resolvingCurrentLocation: boolean
+  currentLocationError: string | null
+  onUseCurrentLocation: () => void
+  onSelect: (location: ExploreLocationSearchResult) => void
+  scrollClassName: string
+  inputRef: RefObject<HTMLInputElement | null>
+}) => {
+  return (
+    <div className="flex min-h-0 flex-col">
+      <div className="focus-within:ring-ring flex h-11 items-center gap-2 rounded-full border px-3 focus-within:ring-2">
+        <Search className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden="true" />
+        <input
+          ref={inputRef}
+          value={inputValue}
+          onChange={event => setInputValue(event.target.value)}
+          placeholder="Choose a location…"
+          name="explore-location"
+          autoComplete="off"
+          className="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-sm outline-none"
+          aria-label="Choose a Location"
+        />
+        {inputValue ? (
+          <button
+            type="button"
+            onClick={() => {
+              setInputValue('')
+              setDebouncedInput('')
+            }}
+            className="bg-muted text-muted-foreground hover:text-foreground focus-visible:ring-ring flex h-7 w-7 shrink-0 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:outline-none"
+            aria-label="Clear Location Search"
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        ) : null}
+      </div>
+
+      <ScrollArea className={scrollClassName} viewportClassName="overscroll-contain">
+        {!hasInput ? (
+          <LocationPickerStart
+            recentLocations={recentLocations}
+            resolvingCurrentLocation={resolvingCurrentLocation}
+            currentLocationError={currentLocationError}
+            onUseCurrentLocation={onUseCurrentLocation}
+            onSelect={onSelect}
+          />
+        ) : searchLoading ? (
+          <LocationSearchSkeleton />
+        ) : searchError ? (
+          <p className="text-muted-foreground px-2 py-4 text-sm" aria-live="polite">
+            Location search is unavailable right now.
+          </p>
+        ) : showEmpty ? (
+          <p className="text-muted-foreground px-2 py-4 text-sm" aria-live="polite">
+            No cities or regions found.
+          </p>
+        ) : (
+          <div className="space-y-1">
+            {results.map(location => (
+              <LocationSuggestionButton
+                key={location.id}
+                location={location}
+                onSelect={onSelect}
+              />
+            ))}
+          </div>
+        )}
+      </ScrollArea>
     </div>
   )
 }
