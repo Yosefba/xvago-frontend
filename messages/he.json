@@ -186,6 +186,44 @@
       "retry": "נסה שוב",
       "retryUnavailable": "לא ניתן לנסות שוב: הודעת המשתמש המקורית חסרה."
     },
+    "travelArtifact": {
+      "availableRooms": "חדרים זמינים",
+      "changeSearch": "שנה חיפוש",
+      "dates": "תאריכים",
+      "guests": "אורחים",
+      "guestCount": "{count, plural, one {# אורח} other {# אורחים}}",
+      "nextHotel": "המלון הבא",
+      "noImage": "אין תמונה",
+      "occupancySummary": "{rooms, plural, one {חדר אחד} other {# חדרים}}, {guests, plural, one {אורח אחד} other {# אורחים}}",
+      "previousHotel": "המלון הקודם",
+      "emptyTitle": "לא נמצאו מלונות",
+      "emptySubtitle": "נסו תאריכים, אורחים או יעד קרוב אחרים.",
+      "noRates": "בתפוסה מלאה בתאריכים שבחרתם",
+      "priceUnavailable": "המחיר לא זמין",
+      "requiresUpdate": "ערכו את התאריכים או האורחים לפני חיפוש מחדש.",
+      "reviews": "{count} חוות דעת",
+      "selectDates": "בחר תאריכים",
+      "staySummary": "{rooms, plural, one {חדר אחד} other {# חדרים}} × {nights, plural, one {לילה אחד} other {# לילות}} כולל מיסים",
+      "viewAll": "הצג הכל",
+      "errors": {
+        "checkInPast": "תאריך הצ'ק-אין כבר עבר. ערכו את התאריכים לפני חיפוש מחדש.",
+        "loadHotels": "לא ניתן לטעון מלונות.",
+        "missingCoordinates": "לא ניתן לפתוח את Stays כי חסרות קואורדינטות ליעד הזה.",
+        "refetchHotels": "לא ניתן לחפש מלונות מחדש.",
+        "resultsExpired": "תוצאות החיפוש פגו. חפשו מחדש עם הקריטריונים המעודכנים."
+      },
+      "filters": {
+        "freeCancellation": "ביטול חינם",
+        "maxPrice": "מקסימום {value}",
+        "minPrice": "מינימום {value}"
+      },
+      "reviewLabels": {
+        "fabulous": "מצוין",
+        "good": "טוב",
+        "veryGood": "טוב מאוד",
+        "wonderful": "נפלא"
+      }
+    },
     "welcome": {
       "composerLine": "בואו נתכנן את השהות הבאה שלכם",
       "domesticTitle": "גלו את {country}",
@@ -239,13 +277,6 @@
     "clearFilters": "נקה את כל הסינונים",
     "emptyDescription": "לא הצלחנו למצוא מלונות התואמים את הקריטריונים שלך. נסה לשנות את הסינונים או לשנות את תאריכי החיפוש.",
     "emptyTitle": "לא נמצאו מלונות"
-  },
-  "favorites": {
-    "addedOn": "נוסף ב-{date}",
-    "emptyDescription": "התחל להוסיף מלונות למועדפים כדי לראות אותם כאן",
-    "emptyTitle": "אין עדיין מועדפים",
-    "loadFailed": "נכשל בטעינת המועדפים",
-    "remove": "הסר מהמועדפים"
   },
   "filters": {
     "amenities": "שירותים",
@@ -374,8 +405,6 @@
         "optionsCount": "{count} אפשרויות",
         "ratesTitle": "תעריפים",
         "showAllRooms": "הצג את כל החדרים",
-        "addToFavorites": "הוסיפו למועדפים",
-        "removeFromFavorites": "הסירו מהמועדפים",
         "previousImage": "תמונה קודמת",
         "nextImage": "התמונה הבאה",
         "goToImage": "עברו לתמונה {index} מתוך {total}"
@@ -774,7 +803,6 @@
     "loading": "טוען...",
     "menu": "תפריט",
     "myBookings": "ההזמנות שלי",
-    "myFavorites": "המועדפים שלי",
     "newChat": "צ'אט חדש",
     "openMenu": "פתח תפריט"
   },

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { HttpError } from '@/lib/api/client'
 import {
+  type HotelIdentifier,
   PrebookResponse,
   PrebookInfoResponse,
   prebookInfo as prebookInfoApi,
@@ -8,8 +9,8 @@ import {
 
 interface UsePrebookParams {
   rateHash: string
-  expectedHid: number
-  prebook: (hash: string, expectedHid: number) => Promise<PrebookResponse>
+  expectedHid: HotelIdentifier
+  prebook: (hash: string, expectedHid: HotelIdentifier) => Promise<PrebookResponse>
   onExpired?: () => void
   onMismatch?: (message: string) => void
 }

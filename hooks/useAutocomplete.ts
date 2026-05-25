@@ -65,13 +65,19 @@ export function useAutocomplete(query: string, debounceMs = 300): UseAutocomplet
 
   // Debounce the autocomplete requests
   useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      if (query) {
-        fetchSuggestions(query)
-      } else {
-        // Clear suggestions if query is empty
-        setSuggestions([])
+    const trimmedQuery = query.trim()
+
+    if (trimmedQuery.length < 3) {
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort()
+        abortControllerRef.current = null
       }
+      setSuggestions([])
+      return
+    }
+
+    const timeoutId = setTimeout(() => {
+      fetchSuggestions(trimmedQuery)
     }, debounceMs)
 
     return () => {

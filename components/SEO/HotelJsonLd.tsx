@@ -14,8 +14,8 @@ export function HotelJsonLd({ hotel, locale, url, fallbackName }: HotelJsonLdPro
     ?.map(image => resolveHotelImageUrl(baseUrl, image))
     .filter((image, index, images) => images.indexOf(image) === index)
     .slice(0, 5)
-  const { streetAddress, addressLocality, addressCountry } = extractAddressParts(hotel.address)
-  const hotelName = hotel.name?.trim() || fallbackName?.trim() || `Hotel ${hotel.hid}`
+  const { streetAddress, addressLocality, addressCountry } = extractAddressParts(hotel.address ?? '')
+  const hotelName = hotel.name?.trim() || fallbackName?.trim() || `Hotel ${hotel.hotelId ?? hotel.id}`
   const description = trimDescription(hotel.description?.[0]?.paragraphs?.[0], 300)
   const hasCoordinates =
     Number.isFinite(hotel.latitude) && Number.isFinite(hotel.longitude)
@@ -45,10 +45,10 @@ export function HotelJsonLd({ hotel, locale, url, fallbackName }: HotelJsonLdPro
     '@id': `${url}#hotel`,
     name: hotelName,
     mainEntityOfPage: url,
-    identifier: hotel.hid,
+    identifier: hotel.hotelId ?? hotel.id,
     ...(description ? { description } : {}),
     ...(address ? { address } : {}),
-    ...(hotel.starRating > 0
+    ...((hotel.starRating ?? 0) > 0
       ? {
           starRating: {
             '@type': 'Rating',

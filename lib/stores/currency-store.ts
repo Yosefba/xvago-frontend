@@ -8,6 +8,7 @@ import { setCurrencyCookie } from '@/lib/currency/cookies'
 interface CurrencyStore extends CurrencyState {
   bootstrapFromSnapshot: (snapshot: CurrencySnapshot) => void
   setSelectedCurrency: (currency: string | null | undefined) => void
+  applyResolvedCurrency: (currency: string | null | undefined) => void
 }
 
 const INITIAL_CURRENCY_STATE: CurrencyState = {
@@ -41,5 +42,15 @@ export const useCurrencyStore = create<CurrencyStore>()((set, get) => ({
       selectedCurrency: normalizedCurrency,
       currencyRevision: current.currencyRevision + 1,
     })
+  },
+  applyResolvedCurrency: currency => {
+    if (!currency) return
+
+    const normalizedCurrency = normalizeCurrency(currency)
+    if (normalizedCurrency === get().selectedCurrency) {
+      return
+    }
+
+    set({ selectedCurrency: normalizedCurrency })
   },
 }))

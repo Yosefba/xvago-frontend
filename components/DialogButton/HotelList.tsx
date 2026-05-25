@@ -2,7 +2,7 @@
 
 import { memo, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
-import { HotelDto, HotelFilters, AvailableFilters } from '@/types/searchResultDto'
+import { HotelDto, HotelFilters, AvailableFilters, type HotelIdentifier } from '@/types/searchResultDto'
 import { VirtualHotelList } from '../HotelsList/VirtualHotelList'
 import { FilterSidebar } from '../HotelFilters/FilterSidebar'
 import { MobileFilterDrawer } from '../HotelFilters/MobileFilterDrawer'
@@ -21,7 +21,7 @@ export interface HotelListProps {
   isDialogOpen?: boolean
   scrollKey?: string
   onScroll?: (scrollTop: number) => void
-  onHotelClick?: (hotelId: number) => void
+  onHotelClick?: (hotelId: HotelIdentifier) => void
   searchId?: string
   // Filter props
   filters?: HotelFilters

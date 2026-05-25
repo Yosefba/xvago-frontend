@@ -12,6 +12,7 @@ import { useVoiceRecorder } from '@/hooks/useVoiceRecorder'
 import { RecordingView } from '../RecordingView'
 import { TextInputView } from '../TextInputView'
 import { AutocompleteSuggestions } from '../AutocompleteSuggestions'
+import { AutocompleteSuggestionsMenu } from '../AutocompleteSuggestionsMenu'
 import {
   getThreadScrollEventTarget,
   isThreadNearBottom,
@@ -26,6 +27,8 @@ const CTA_EXPANDED_PADDING_X_PX = 8
 
 export const ChatComposerController: React.FC = memo(() => {
   const [text, setText] = useState('')
+  const [isInputFocused, setIsInputFocused] = useState(false)
+  const [dismissedSuggestionQuery, setDismissedSuggestionQuery] = useState<string | null>(null)
   const [isNearBottom, setIsNearBottom] = useState(true)
   const [expandedCtaWidth, setExpandedCtaWidth] = useState(CTA_EXPANDED_FALLBACK_WIDTH_PX)
   const newChatMeasureRef = useRef<HTMLSpanElement | null>(null)
@@ -51,6 +54,13 @@ export const ChatComposerController: React.FC = memo(() => {
     error: recordingError,
     mediaStream,
   } = useVoiceRecorder()
+  const showSuggestionMenu =
+    isInputFocused &&
+    text.trim().length >= 3 &&
+    text.trim() !== dismissedSuggestionQuery &&
+    suggestions.length > 0 &&
+    !sending &&
+    recordingState !== 'recording'
 
   const handleCancelRun = useCallback(async () => {
     if (!canCancel) return
@@ -59,11 +69,17 @@ export const ChatComposerController: React.FC = memo(() => {
 
   const handleSuggestionClick = useCallback(
     (suggestion: string) => {
+      setDismissedSuggestionQuery(suggestion.trim())
       setText(suggestion)
       clearSuggestions()
     },
     [clearSuggestions]
   )
+
+  const handleTextChange = useCallback((nextText: string) => {
+    setDismissedSuggestionQuery(null)
+    setText(nextText)
+  }, [])
 
   const ensureTargetChatId = useCallback(async (): Promise<string | null> => {
     if (chatId) {
@@ -194,12 +210,20 @@ export const ChatComposerController: React.FC = memo(() => {
         ) : null}
       </AnimatePresence>
 
-      <div className="bg-card supports-[backdrop-filter]:bg-card/90 relative flex w-full flex-col overflow-hidden rounded-4xl border shadow-lg backdrop-blur-sm">
+      <div className="bg-card supports-[backdrop-filter]:bg-card/90 relative flex w-full flex-col overflow-visible rounded-4xl border shadow-lg backdrop-blur-sm">
+        <AutocompleteSuggestionsMenu
+          suggestions={suggestions}
+          open={showSuggestionMenu}
+          onSuggestionClick={handleSuggestionClick}
+        />
+
         <TextInputView
           text={text}
           sending={sending}
-          onTextChange={setText}
+          onTextChange={handleTextChange}
           onKeyDown={handleKeyDown}
+          onFocus={() => setIsInputFocused(true)}
+          onBlur={() => setIsInputFocused(false)}
         />
 
         <AnimatePresence mode="wait">
@@ -212,13 +236,11 @@ export const ChatComposerController: React.FC = memo(() => {
             />
           ) : (
             <AutocompleteSuggestions
-              suggestions={suggestions}
               sending={sending}
               canCancelRun={canCancel}
               text={text}
               recordingState={recordingState}
               recordingError={recordingError}
-              onSuggestionClick={handleSuggestionClick}
               onSend={handleSend}
               onCancelRun={handleCancelRun}
               onVoiceClick={handleVoiceClick}

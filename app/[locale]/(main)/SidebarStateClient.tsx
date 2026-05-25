@@ -104,14 +104,14 @@ export default function SidebarStateClient({
           <MobileSidebarDrawer />
 
           {/* Main content area - SidebarInset IS the <main> element */}
-          <SidebarInset className="bg-sidebar flex flex-col md:h-svh md:overflow-hidden md:pe-2 md:pb-2">
+          <SidebarInset className="bg-background flex flex-col md:h-svh md:overflow-hidden md:pe-2 md:pb-2">
             {/* TopBar - fixed at top on desktop, sticky on mobile */}
             <TopBar className="flex-none" />
 
             {/* Content scroll container - mobile: document scroll, desktop: inner scroll */}
             <div
               data-scroll-container
-              className="bg-background flex-1 md:overflow-y-auto md:rounded-sm dark:md:border"
+              className="bg-background flex-1 md:overflow-y-auto md:rounded-lg md:border"
             >
               <ErrorBoundary>{children}</ErrorBoundary>
             </div>

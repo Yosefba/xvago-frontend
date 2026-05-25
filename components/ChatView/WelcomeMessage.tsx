@@ -12,7 +12,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
 import { WELCOME_CONFIG } from '@/lib/animations/welcome'
 import { DestinationsCarouselSkeleton } from './DestinationsCarouselSkeleton'
-import type { PopularDestinationsResponse, Destination } from '@/lib/api/destinations'
+import type { Destination } from '@/lib/api/destinations'
 import type { SearchOption } from '@/types/search'
 import type { CarouselDensity } from './PopularDestinationsCarousel'
 import { cn } from '@/lib/utils'
@@ -27,17 +27,13 @@ const PopularDestinationsCarousel = dynamic(
   }
 )
 
-interface WelcomeMessageProps {
-  initialPopularDestinations?: PopularDestinationsResponse | null
-}
-
-export function WelcomeMessage({ initialPopularDestinations }: WelcomeMessageProps) {
+export function WelcomeMessage() {
   const t = useTranslations('chat.welcome')
   const isMobile = useIsMobile()
   const { isKeyboardOpen } = useKeyboardHeight()
   const isCompactDesktop = useMediaQuery('(min-width: 768px) and (max-height: 860px)')
   const { domesticDestinations, internationalDestinations, country, isLoading } =
-    usePopularDestinations(initialPopularDestinations)
+    usePopularDestinations()
   const { setSelectedDestination, setSearchWidgetTab, setSearchDialogOpen } = useSearch()
   const carouselDensity: CarouselDensity = isCompactDesktop && !isMobile ? 'compact' : 'regular'
   const hideMobileHero = isMobile && isKeyboardOpen

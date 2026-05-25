@@ -6,12 +6,19 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, Filter, X } from 'lucide-react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { useRouter } from '@/i18n/routing'
-import { hotelsSearch, getAvailableFilters, getSearchPage } from '@/lib/api/hotels'
-import type { AvailableFilters, HotelFilters, SearchResultDto } from '@/lib/api/hotels'
+import {
+  hotelsSearch,
+  getAvailableFilters,
+  getSearchPage,
+  startHotelsSearch,
+  waitForSearchCompletion,
+} from '@/lib/api/hotels'
+import type { AvailableFilters, HotelFilters, HotelIdentifier, SearchResultDto } from '@/lib/api/hotels'
 import type { HotelsDialogSessionState } from '@/lib/dialog/hotelsDialogTypes'
 import { useHotelsDialogStore, EMPTY_FILTERS_KEY } from '@/stores/hotelsDialogStore'
 import { useBooking } from '@/hooks/useBooking'
 import { useCurrencyStore } from '@/lib/stores/currency-store'
+import { parseHotelSlug } from '@/lib/search/hotel-slug'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { Dialog, DialogOverlay, DialogPortal } from '@/components/ui/dialog'
 import { VisuallyHidden } from '@/components/ui/visually-hidden'
@@ -137,6 +144,7 @@ function useInitialSearchEffect({
   filters,
   sessionMetadata,
   sessionInitialLoadComplete,
+  sessionPageSize,
   setSessionLoading,
   setSessionInitialSearchResult,
 }: {
@@ -145,6 +153,7 @@ function useInitialSearchEffect({
   filters: HotelFilters
   sessionMetadata?: HotelsDialogSessionState['metadata']
   sessionInitialLoadComplete: boolean
+  sessionPageSize: number
   setSessionLoading: (messageId: string, loading: boolean) => void
   setSessionInitialSearchResult: (messageId: string, result: SearchResultDto) => void
 }) {
@@ -162,13 +171,36 @@ function useInitialSearchEffect({
 
     const searchRequest = {
       destination: sessionMetadata.destination,
-      check_in: sessionMetadata.check_in,
-      check_out: sessionMetadata.check_out,
-      hotel_name: sessionMetadata.hotel_name,
+      checkIn: sessionMetadata.checkIn ?? sessionMetadata.check_in ?? '',
+      checkOut: sessionMetadata.checkOut ?? sessionMetadata.check_out ?? '',
+      hotelName: sessionMetadata.hotel_name,
       guests: sessionMetadata.guests,
+      latitude: sessionMetadata.coordinates?.latitude,
+      longitude: sessionMetadata.coordinates?.longitude,
+      radius: sessionMetadata.radius,
     }
 
-    hotelsSearch(searchRequest, undefined, filters, controller.signal)
+    const search =
+      sessionPageSize === 20
+        ? hotelsSearch(searchRequest, undefined, filters, controller.signal)
+        : startHotelsSearch(searchRequest, undefined, controller.signal).then(async startResult => {
+            await waitForSearchCompletion(startResult.searchId, controller.signal)
+            const result = await getSearchPage(
+              startResult.searchId,
+              1,
+              sessionPageSize,
+              filters,
+              undefined,
+              controller.signal
+            )
+            return {
+              ...result,
+              effectiveCurrency: result.effectiveCurrency ?? startResult.effectiveCurrency,
+              currencySource: result.currencySource ?? startResult.currencySource,
+            }
+          })
+
+    search
       .then(result => {
         if (controller.signal.aborted) {
           return
@@ -195,6 +227,7 @@ function useInitialSearchEffect({
     dialogOpen,
     filters,
     sessionInitialLoadComplete,
+    sessionPageSize,
     sessionMetadata,
     setSessionInitialSearchResult,
     setSessionLoading,
@@ -267,6 +300,7 @@ function useApplyFiltersEffect({
   filters,
   filtersKey,
   sessionLastAppliedFiltersKey,
+  sessionPageSize,
   setSessionApplyingFilters,
   setSessionFilteredSearchResult,
 }: {
@@ -276,6 +310,7 @@ function useApplyFiltersEffect({
   filters: HotelFilters
   filtersKey: string
   sessionLastAppliedFiltersKey: string
+  sessionPageSize: number
   setSessionApplyingFilters: (messageId: string, applyingFilters: boolean) => void
   setSessionFilteredSearchResult: (messageId: string, result: SearchResultDto, filtersKey: string) => void
 }) {
@@ -312,7 +347,7 @@ function useApplyFiltersEffect({
         const result = await getSearchPage(
           sessionSearchId,
           1,
-          20,
+          sessionPageSize,
           filters,
           undefined,
           controller.signal
@@ -357,6 +392,7 @@ function useApplyFiltersEffect({
     filters,
     filtersKey,
     sessionLastAppliedFiltersKey,
+    sessionPageSize,
     sessionSearchId,
     setSessionApplyingFilters,
     setSessionFilteredSearchResult,
@@ -370,6 +406,7 @@ export function HotelsDialogHost() {
   const [isMobileFilterDrawerOpen, setIsMobileFilterDrawerOpen] = React.useState(false)
 
   const currencyRevision = useCurrencyStore(state => state.currencyRevision)
+  const applyResolvedCurrency = useCurrencyStore(state => state.applyResolvedCurrency)
   const { prebook, createBooking } = useBooking()
 
   const route = useHotelsDialogStore(state => state.route)
@@ -399,11 +436,16 @@ export function HotelsDialogHost() {
   const sessionInitialLoadComplete = activeSession?.initialLoadComplete ?? false
   const sessionAvailableFiltersSearchId = activeSession?.availableFiltersSearchId
   const sessionLastAppliedFiltersKey = activeSession?.lastAppliedFiltersKey ?? EMPTY_FILTERS_KEY
+  const sessionPageSize = activeSession?.pageSize ?? 20
 
   const filters = React.useMemo<HotelFilters>(() => activeSession?.filters ?? {}, [activeSession?.filters])
   const filtersKey = React.useMemo(() => JSON.stringify(filters), [filters])
   const hasFilters = React.useMemo(() => Object.keys(filters).length > 0, [filters])
   const activeFilterCount = React.useMemo(() => getActiveFilterCount(filters), [filters])
+
+  React.useEffect(() => {
+    applyResolvedCurrency(activeSession?.initialData.effectiveCurrency)
+  }, [activeSession?.initialData.effectiveCurrency, applyResolvedCurrency])
 
   useHydrateHotelsDialogRoute(hydrateFromUrl)
 
@@ -420,6 +462,7 @@ export function HotelsDialogHost() {
     filters,
     sessionMetadata,
     sessionInitialLoadComplete,
+    sessionPageSize,
     setSessionLoading,
     setSessionInitialSearchResult,
   })
@@ -440,6 +483,7 @@ export function HotelsDialogHost() {
     filters,
     filtersKey,
     sessionLastAppliedFiltersKey,
+    sessionPageSize,
     setSessionApplyingFilters,
     setSessionFilteredSearchResult,
   })
@@ -451,7 +495,7 @@ export function HotelsDialogHost() {
   }, [dialogOpen, isMobile, route.kind])
 
   const handleHotelClick = React.useCallback(
-    (hotelId: number) => {
+    (hotelId: HotelIdentifier) => {
       goToDetail(String(hotelId))
     },
     [goToDetail]
@@ -482,6 +526,7 @@ export function HotelsDialogHost() {
 
   const hotelId = route.kind === 'detail' || route.kind === 'payment' ? route.hotelId : undefined
   const rateHash = route.kind === 'payment' ? route.rateHash : undefined
+  const expectedHid = hotelId ? (parseHotelSlug(hotelId).id ?? hotelId) : ''
   const title = activeSession?.metadata.destination ?? ''
 
   const pagination = activeSession?.pagination
@@ -606,6 +651,7 @@ export function HotelsDialogHost() {
                   onClearFilters={clearFilters}
                   showMobileFilterDrawer={false}
                   scrollContainerRef={scrollContainerRef}
+                  searchId={activeSession.searchId}
                 />
               </motion.div>
             )}
@@ -614,8 +660,8 @@ export function HotelsDialogHost() {
               <motion.div key="dialog-hotels-detail" {...VIEW_TRANSITION} className="flex flex-1 flex-col">
                 <HotelPage
                   hotelId={hotelId}
-                  checkIn={activeSession.metadata.check_in}
-                  checkOut={activeSession.metadata.check_out}
+                  checkIn={activeSession.metadata.checkIn ?? activeSession.metadata.check_in}
+                  checkOut={activeSession.metadata.checkOut ?? activeSession.metadata.check_out}
                   guests={activeSession.metadata.guests}
                   onBook={goToPayment}
                 />
@@ -627,7 +673,7 @@ export function HotelsDialogHost() {
                 <div className="flex flex-1 overflow-auto sm:p-6">
                   <PaymentForm
                     rateHash={rateHash}
-                    expectedHid={parseInt(hotelId, 10)}
+                    expectedHid={expectedHid}
                     onBack={handleBack}
                     onSuccess={bookingReference => {
                       handleClose()

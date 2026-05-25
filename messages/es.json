@@ -186,6 +186,44 @@
       "retryUnavailable": "No se puede reintentar: falta el mensaje original del usuario.",
       "scrollToBottom": "Desplazarse hacia abajo"
     },
+    "travelArtifact": {
+      "availableRooms": "Habitaciones disponibles",
+      "changeSearch": "Cambiar búsqueda",
+      "dates": "Fechas",
+      "guests": "Huéspedes",
+      "guestCount": "{count, plural, one {# huésped} other {# huéspedes}}",
+      "nextHotel": "Siguiente hotel",
+      "noImage": "Sin imagen",
+      "occupancySummary": "{rooms, plural, one {# habitación} other {# habitaciones}}, {guests, plural, one {# huésped} other {# huéspedes}}",
+      "previousHotel": "Hotel anterior",
+      "emptyTitle": "No se encontraron hoteles",
+      "emptySubtitle": "Prueba otras fechas, huéspedes o un destino cercano.",
+      "noRates": "Completo para tus fechas",
+      "priceUnavailable": "Precio no disponible",
+      "requiresUpdate": "Edita las fechas o los huéspedes antes de buscar de nuevo.",
+      "reviews": "{count} reseñas",
+      "selectDates": "Seleccionar fechas",
+      "staySummary": "{rooms, plural, one {# habitación} other {# habitaciones}} × {nights, plural, one {# noche} other {# noches}} incl. impuestos",
+      "viewAll": "Ver todo",
+      "errors": {
+        "checkInPast": "La fecha de entrada ya pasó. Edita las fechas antes de buscar de nuevo.",
+        "loadHotels": "No se pudieron cargar los hoteles.",
+        "missingCoordinates": "No se pudo abrir Stays porque faltan coordenadas para este destino.",
+        "refetchHotels": "No se pudieron buscar hoteles de nuevo.",
+        "resultsExpired": "Los resultados de búsqueda caducaron. Busca de nuevo con los criterios actualizados."
+      },
+      "filters": {
+        "freeCancellation": "Cancelación gratuita",
+        "maxPrice": "Máx. {value}",
+        "minPrice": "Mín. {value}"
+      },
+      "reviewLabels": {
+        "fabulous": "Fabuloso",
+        "good": "Bueno",
+        "veryGood": "Muy bueno",
+        "wonderful": "Fantástico"
+      }
+    },
     "welcome": {
       "composerLine": "Planifiquemos tu próxima estancia",
       "domesticTitle": "Explora {country}",
@@ -239,13 +277,6 @@
     "clearFilters": "Borrar todos los filtros",
     "emptyDescription": "No pudimos encontrar alojamientos que coincidan con tus criterios. Intenta ajustar tus filtros o cambiar las fechas de búsqueda.",
     "emptyTitle": "No se encontraron alojamientos"
-  },
-  "favorites": {
-    "addedOn": "Añadido el {date}",
-    "emptyDescription": "Empieza a añadir alojamientos a tus favoritos para verlos aquí",
-    "emptyTitle": "Aún no hay favoritos",
-    "loadFailed": "Error al cargar los favoritos",
-    "remove": "Eliminar de favoritos"
   },
   "filters": {
     "amenities": "Servicios",
@@ -374,8 +405,6 @@
         "optionsCount": "{count} opciones",
         "ratesTitle": "Tarifas",
         "showAllRooms": "Mostrar todas las habitaciones",
-        "addToFavorites": "Añadir a favoritos",
-        "removeFromFavorites": "Quitar de favoritos",
         "previousImage": "Imagen anterior",
         "nextImage": "Imagen siguiente",
         "goToImage": "Ir a la imagen {index} de {total}"
@@ -731,7 +760,6 @@
     "loading": "Cargando...",
     "menu": "Menú",
     "myBookings": "Mis reservas",
-    "myFavorites": "Mis favoritos",
     "newChat": "Nuevo chat",
     "openMenu": "Abrir menú"
   },

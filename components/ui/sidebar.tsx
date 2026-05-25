@@ -178,7 +178,7 @@ const SidebarProvider = React.forwardRef<
                 } as React.CSSProperties
               }
               className={cn(
-                'group/sidebar-wrapper has-[[data-variant=inset]]:bg-sidebar grid min-h-svh w-full [grid-template-columns:1fr] md:[grid-template-columns:var(--desktop-sidebar-width)_1fr]',
+                'group/sidebar-wrapper has-[[data-variant=inset]]:bg-background grid min-h-svh w-full [grid-template-columns:1fr] md:[grid-template-columns:var(--desktop-sidebar-width)_1fr]',
                 className
               )}
               transition={
@@ -222,7 +222,7 @@ const Sidebar = React.forwardRef<
         <SidebarSideContext.Provider value={side}>
           <div
             className={cn(
-              'bg-sidebar text-sidebar-foreground flex h-full w-[--sidebar-width] flex-col',
+              'bg-background text-sidebar-foreground flex h-full w-[--sidebar-width] flex-col',
               className
             )}
             ref={ref}
@@ -241,7 +241,7 @@ const Sidebar = React.forwardRef<
             <SheetContent
               data-sidebar="sidebar"
               data-mobile="true"
-              className="bg-sidebar text-sidebar-foreground w-[--sidebar-width] p-0 [&>button]:hidden"
+              className="bg-background text-sidebar-foreground w-[--sidebar-width] p-0 [&>button]:hidden"
               style={
                 {
                   '--sidebar-width': SIDEBAR_WIDTH_MOBILE,
@@ -285,7 +285,7 @@ const Sidebar = React.forwardRef<
           >
             <div
               data-sidebar="sidebar"
-              className="bg-sidebar group-data-[variant=floating]:border-sidebar-border flex h-full w-full flex-col transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:shadow"
+              className="bg-background group-data-[variant=floating]:border-sidebar-border flex h-full w-full flex-col transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:shadow"
             >
               {children}
             </div>
@@ -339,7 +339,7 @@ const SidebarRail = React.forwardRef<HTMLButtonElement, React.ComponentProps<'bu
           'hover:after:bg-sidebar-border absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 transition-all ease-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] sm:flex',
           '[[data-side=left]_&]:cursor-w-resize [[data-side=right]_&]:cursor-e-resize',
           '[[data-side=left][data-state=collapsed]_&]:cursor-e-resize [[data-side=right][data-state=collapsed]_&]:cursor-w-resize',
-          'group-data-[collapsible=offcanvas]:hover:bg-sidebar group-data-[collapsible=offcanvas]:translate-x-0 group-data-[collapsible=offcanvas]:after:left-full',
+          'group-data-[collapsible=offcanvas]:hover:bg-background group-data-[collapsible=offcanvas]:translate-x-0 group-data-[collapsible=offcanvas]:after:left-full',
           '[[data-side=left][data-collapsible=offcanvas]_&]:-right-2',
           '[[data-side=right][data-collapsible=offcanvas]_&]:-left-2',
           className
@@ -354,7 +354,7 @@ SidebarRail.displayName = 'SidebarRail'
 const SidebarInset = React.forwardRef<HTMLDivElement, React.ComponentProps<'main'>>(
   ({ className, ...props }, ref) => {
     return (
-        <main
+      <main
         ref={ref}
         className={cn(
           'bg-background relative flex min-h-svh min-w-0 flex-1 flex-col transition-[margin,border-radius,box-shadow] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]',
@@ -542,7 +542,7 @@ const SidebarMenuItem = React.forwardRef<HTMLLIElement, React.ComponentProps<'li
 SidebarMenuItem.displayName = 'SidebarMenuItem'
 
 const sidebarMenuButtonVariants = cva(
-  'peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start cursor-pointer text-sm outline-none ring-sidebar-ring transition-[width,height,padding,gap] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-[[data-sidebar=menu-action]]/menu-item:pe-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:!size-10 group-data-[collapsible=icon]:!px-2 group-data-[collapsible=icon]:!py-1.5 group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:[&>span:last-child]:hidden [&>span:last-child]:truncate [&>svg]:size-6 [&>svg]:shrink-0',
+  'peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start cursor-pointer text-sm outline-none ring-sidebar-ring transition-[width,height,padding,gap] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-[[data-sidebar=menu-action]]/menu-item:pe-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:!size-10 group-data-[collapsible=icon]:!px-2 group-data-[collapsible=icon]:!py-1.5 group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:[&>span:last-child]:hidden [&>span:last-child]:truncate [&>svg]:size-6 [&>svg]:shrink-0 [&>svg]:stroke-[1.65]',
   {
     variants: {
       variant: {

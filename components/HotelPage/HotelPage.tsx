@@ -3,7 +3,7 @@
 import React, { useEffect, useRef } from 'react'
 import dynamic from 'next/dynamic'
 import { useRouter } from '@/i18n/routing'
-import type { HotelPageDto } from '@/lib/api/hotels'
+import type { HotelIdentifier, HotelPageDto } from '@/lib/api/hotels'
 import type { RoomAvailabilityDto } from '@/types/RoomAvailabilityDto'
 import type { RoomOccupancyConfig } from '@/types/general'
 import { useHotelPage } from '@/lib/hooks/use-hotel-page'
@@ -37,7 +37,7 @@ const HotelMapPreview = dynamic(() => import('./HotelMapPreview'), {
 })
 
 interface HotelPageProps {
-  hotelId: string | number
+  hotelId: HotelIdentifier
   checkIn?: string
   checkOut?: string
   guests?: RoomOccupancyConfig
@@ -63,7 +63,7 @@ export default function HotelPage({
   initialRooms,
 }: HotelPageProps) {
   const router = useRouter()
-  const hid = typeof hotelId === 'string' ? Number(hotelId) : hotelId
+  const hid = hotelId
   const selectedCurrency = useSelectedCurrency()
   const { setSelectedDestination, isNavigationPending } = useSearch()
 
@@ -170,6 +170,8 @@ export default function HotelPage({
   const hasPointsOfInterest = totalPois > 0
   const hasOverview = hasPopularAmenities || hasDescription || hasPointsOfInterest
   const displayCurrency = selectedCurrency
+  const hotelAddress =
+    hotel.address ?? [hotel.city, hotel.countryCode].filter(Boolean).join(', ')
 
   return (
     <div className="text-foreground bg-background flex min-h-full flex-1 flex-col text-base leading-relaxed">
@@ -184,7 +186,6 @@ export default function HotelPage({
                 <ImageGallery
                   rawImages={hotel.images}
                   hotelName={hotel.name ?? 'Hotel'}
-                  hotelHid={hid}
                 />
               )}
             </div>
@@ -194,9 +195,9 @@ export default function HotelPage({
           <div className="bg-background relative z-10 -mt-[var(--drawer-overlap-mobile)] flex flex-col rounded-t-3xl md:mt-0 md:rounded-none md:bg-transparent">
             <div className={cn(HOTEL_PAGE_CONTENT_GUTTER, 'md:mt-4')}>
               <HotelPageHeader
-                address={hotel.address}
+                address={hotelAddress}
                 name={hotel.name ?? ''}
-                rating={hotel.starRating}
+                rating={hotel.starRating ?? 0}
                 distanceFromCenter=""
                 distanceFromLandmark=""
                 priceFrom={lowestPrice}
@@ -298,8 +299,8 @@ export default function HotelPage({
                     <Separator className="mb-6 sm:mb-7 lg:mb-8" />
                     <HotelMapPreview
                       hotelName={hotel.name ?? ''}
-                      address={hotel.address}
-                      coordinates={[hotel.longitude, hotel.latitude]}
+                      address={hotelAddress}
+                      coordinates={[hotel.longitude!, hotel.latitude!]}
                       variant="panoramic"
                     />
                   </div>

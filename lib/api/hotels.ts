@@ -1,6 +1,9 @@
 import { http } from './client'
+import type { CurrencySource } from '@/lib/currency/constants'
 import { RoomOccupancyConfig } from '../../types/general'
 import { RoomAvailabilityDto } from '../../types/RoomAvailabilityDto'
+
+export type HotelIdentifier = string | number
 
 export type RoomAvailabilityErrorType =
   | 'NO_AVAILABILITY'
@@ -57,22 +60,45 @@ export interface SearchPagination {
 
 export interface HotelDto {
   id: string
-  hid: number
+  hotelId: string
+  supplierCode: string
+  supplierHotelId: string
+  availabilityStatus?: 'available' | 'no_rates'
   name?: string
   kind?: string
-  features: string[]
-  isPackage: boolean
-  showPrice: string
-  showCurrency: string
-  showRoomName: string
-  showBeddingType: string
+  city?: string
+  countryCode?: string
+  location?: { latitude?: number; longitude?: number }
+  minRate?: { amount: number; currency: string }
+  rooms: RoomOffer[]
+  mainImageUrl?: string
   images: string[]
-  starRating: number
-  address: string
+  starRating?: number
+  reviewRating?: number
+  reviewCount?: number
+  address?: string
   distanceToCenter?: number
-  meal: string
-  showMeal: string
-  freeCancellation: boolean
+  metadataFreshness?: {
+    detailState: 'brief_only' | 'details_available'
+    briefFetchedAt?: string
+    detailsFetchedAt?: string
+    lastSeenAt?: string
+    stale: boolean
+  }
+}
+
+export interface RoomOffer {
+  roomId?: string
+  rateId?: string
+  name?: string
+  code?: string
+  board?: { code?: string; name?: string }
+  price?: { amount: number; currency: string }
+  cancellation?: {
+    refundable?: boolean
+    freeCancellationBefore?: string | null
+    description?: string | null
+  }
 }
 
 export interface SearchResultDto {
@@ -91,22 +117,36 @@ export interface SearchResultDto {
     activeFilterCount: number
   }
   warning?: string
+  effectiveCurrency?: string
+  currencySource?: CurrencySource | string
 }
 
 export interface SearchStatus {
   searchId: string
-  status: 'pending' | 'completed' | 'failed'
+  status: 'accepted' | 'pending' | 'processing' | 'completed' | 'failed'
   message?: string
+  createdAt?: string
+  expiresAt?: string
+  metadata?: { locale?: string }
+  effectiveCurrency?: string
+  currencySource?: CurrencySource | string
 }
 
 export interface ChatSearchRequest {
   destination?: string
-  region_id?: number
-  region_name?: string
-  check_in: string
-  check_out: string
-  hotel_name?: string
+  checkIn: string
+  checkOut: string
+  hotelName?: string
   guests: RoomOccupancyConfig
+  latitude?: number
+  longitude?: number
+  radius?: number
+  limit?: number
+  cityName?: string
+  countryCode?: string
+  hotelIds?: string[]
+  includeUnavailable?: boolean
+  currency?: string
 }
 
 export interface DescriptionItem {
@@ -126,19 +166,24 @@ interface PoiItem {
 }
 
 export interface HotelPageDto {
-  description: DescriptionItem[]
-  longitude: number
-  latitude: number
-  amenities: AmenityGroup[]
+  description?: DescriptionItem[]
+  longitude?: number
+  latitude?: number
+  amenities?: AmenityGroup[]
   id: string
-  hid: number
+  hotelId?: string
+  supplierCode?: string
+  supplierHotelId?: string
   name?: string
-  images: string[]
-  starRating: number
-  address: string
+  address?: string
+  city?: string
+  countryCode?: string
+  images?: string[]
+  starRating?: number
   metapolicies?: ProcessedMetapolicies
   extraInfo?: Record<string, unknown>
   pointsOfInterest?: Record<string, PoiItem[]>
+  raw?: unknown
 }
 
 export interface ProcessedMetapolicies {
@@ -275,20 +320,23 @@ export async function hotelsSearch(
   const startResult = await startHotelsSearch(request, locale, signal)
   await waitForSearchCompletion(startResult.searchId, signal)
 
-  return getSearchPage(startResult.searchId, 1, 20, filters, locale, signal)
+  const result = await getSearchPage(startResult.searchId, 1, 20, filters, locale, signal)
+  return {
+    ...result,
+    effectiveCurrency: result.effectiveCurrency ?? startResult.effectiveCurrency,
+    currencySource: result.currencySource ?? startResult.currencySource,
+  }
 }
 
 export async function getHotelPage(args: {
-  hid: number
-  checkin?: string
-  checkout?: string
-  guests: RoomOccupancyConfig
+  hotelId: HotelIdentifier
+  guests?: RoomOccupancyConfig
   locale?: string
 }): Promise<HotelPageDto> {
-  const { locale, ...body } = args
+  const { locale, hotelId } = args
   const { data } = await http.post<HotelPageDto>(
     '/hotels/hotel-page',
-    body,
+    { hotelId: String(hotelId) },
     locale ? { headers: { 'Accept-Language': locale } } : undefined
   )
   return data
@@ -350,17 +398,23 @@ export function parseRoomAvailabilityError(error: unknown): RoomAvailabilityErro
 }
 
 export async function getRoomAvailability(args: {
-  hid: number
-  checkin: string
-  checkout: string
+  hotelId: HotelIdentifier
+  checkIn: string
+  checkOut: string
   guests: RoomOccupancyConfig
   searchId?: string
   locale?: string
 }): Promise<RoomAvailabilityDto> {
-  const { locale, ...body } = args
+  const { locale, hotelId, checkIn, checkOut, guests, searchId } = args
   const { data } = await http.post<RoomAvailabilityDto>(
     '/hotels/hotel-rooms',
-    body,
+    {
+      hotelId: String(hotelId),
+      checkIn,
+      checkOut,
+      guests,
+      searchId,
+    },
     locale ? { headers: { 'Accept-Language': locale } } : undefined
   )
   return data

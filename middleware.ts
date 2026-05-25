@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server'
 import createIntlMiddleware from 'next-intl/middleware'
 import { routing } from './i18n/routing'
 import {
-  CURRENCY_COOKIE_MAX_AGE_SECONDS,
   CURRENCY_COOKIE_NAME,
   CURRENCY_HEADER_NAME,
   CURRENCY_SOURCE_HEADER_NAME,
@@ -13,25 +12,12 @@ import { readCountryCodeFromHeaders, resolveCurrencyContext } from '@/lib/curren
 const intlMiddleware = createIntlMiddleware(routing)
 
 function applyCurrencyContext(
-  request: NextRequest,
   response: NextResponse,
   currency: string,
   source: string
 ): void {
   response.headers.set(CURRENCY_HEADER_NAME, currency)
   response.headers.set(CURRENCY_SOURCE_HEADER_NAME, source)
-
-  const currentCurrencyCookie = request.cookies.get(CURRENCY_COOKIE_NAME)?.value
-  if (currentCurrencyCookie === currency) {
-    return
-  }
-
-  response.cookies.set(CURRENCY_COOKIE_NAME, currency, {
-    path: '/',
-    maxAge: CURRENCY_COOKIE_MAX_AGE_SECONDS,
-    sameSite: 'lax',
-    secure: request.nextUrl.protocol === 'https:',
-  })
 }
 
 export default function middleware(request: NextRequest) {
@@ -55,12 +41,12 @@ export default function middleware(request: NextRequest) {
       },
     })
 
-    applyCurrencyContext(request, response, currencyContext.currency, currencyContext.source)
+    applyCurrencyContext(response, currencyContext.currency, currencyContext.source)
     return response
   }
 
   const response = intlMiddleware(request)
-  applyCurrencyContext(request, response, currencyContext.currency, currencyContext.source)
+  applyCurrencyContext(response, currencyContext.currency, currencyContext.source)
   return response
 }
 

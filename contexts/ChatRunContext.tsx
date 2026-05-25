@@ -1,12 +1,25 @@
 'use client'
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { v4 as uuidv4 } from 'uuid'
 import { useChatList } from '@/contexts/ChatListContext'
 import { useChatThread } from '@/contexts/ChatThreadContext'
-import { RunStatusResponse, StreamStartError, chatApi, normalizeMessageStatus } from '@/lib/api/chat'
+import {
+  RunStatusResponse,
+  StreamStartError,
+  chatApi,
+  normalizeMessageStatus,
+} from '@/lib/api/chat'
 import { ChatRunSseEvent } from '@/lib/api/utils'
-import { Message, MessageStatus } from '@/types/chat'
+import { Message, MessageStatus, RunProgressEntry } from '@/types/chat'
 
 export type ChatRunStatus =
   | 'idle'
@@ -135,9 +148,7 @@ const TOOL_RESULT_MESSAGE_FIELDS = new Set([
   'runId',
 ])
 
-const extractToolMetadataContent = (
-  raw: Record<string, unknown>
-): Message['content'] | null => {
+const extractToolMetadataContent = (raw: Record<string, unknown>): Message['content'] | null => {
   const component = readNonEmptyString(raw.component)
   if (!component) return null
 
@@ -158,10 +169,14 @@ const normalizeToolResultMessage = (
 ): Message | null => {
   const roleValue = typeof raw.role === 'string' ? raw.role.toLowerCase() : 'assistant'
   const role: Message['role'] =
-    roleValue === 'tool' || roleValue === 'user' || roleValue === 'assistant' ? roleValue : 'assistant'
+    roleValue === 'tool' || roleValue === 'user' || roleValue === 'assistant'
+      ? roleValue
+      : 'assistant'
 
   const createdAt =
-    readNonEmptyString(raw.createdAt) ?? readNonEmptyString(raw.created_at) ?? new Date().toISOString()
+    readNonEmptyString(raw.createdAt) ??
+    readNonEmptyString(raw.created_at) ??
+    new Date().toISOString()
 
   const id =
     readNonEmptyString(raw.id) ??
@@ -207,6 +222,23 @@ const normalizeToolResultMessage = (
   }
 }
 
+const mergeRunProgress = (
+  current: Message['runProgress'],
+  entry: RunProgressEntry
+): Message['runProgress'] => {
+  const now = new Date().toISOString()
+  const entries = current?.entries.filter(item => item.seq !== entry.seq) ?? []
+  entries.push(entry)
+  entries.sort((a, b) => a.seq - b.seq)
+
+  return {
+    runId: entry.runId,
+    startedAt: current?.startedAt ?? now,
+    updatedAt: now,
+    entries,
+  }
+}
+
 export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { chatId, setChats } = useChatList()
   const {
@@ -223,11 +255,12 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const messagesRef = useRef<Message[]>(messages)
   const knownMessageIdsByChatRef = useRef<Record<string, Set<string>>>({})
   const messageBuffersRef = useRef<Record<string, Record<string, string>>>({})
+  const runProgressBuffersRef = useRef<Record<string, Record<string, Message['runProgress']>>>({})
   const streamControllersRef = useRef<Record<string, AbortController>>({})
   const cancelDebounceUntilRef = useRef<Record<string, number>>({})
   const lastPollAtRef = useRef<Record<string, number>>({})
 
-  const currentRunState = chatId ? runStateByChat[chatId] ?? DEFAULT_RUN_STATE : DEFAULT_RUN_STATE
+  const currentRunState = chatId ? (runStateByChat[chatId] ?? DEFAULT_RUN_STATE) : DEFAULT_RUN_STATE
   const currentRunId = currentRunState.runId
   const currentRunStatus = currentRunState.status
 
@@ -253,7 +286,10 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, [])
 
   const setRunStateForChat = useCallback(
-    (targetChatId: string, updater: Partial<ChatRunState> | ((prev: ChatRunState) => ChatRunState)) => {
+    (
+      targetChatId: string,
+      updater: Partial<ChatRunState> | ((prev: ChatRunState) => ChatRunState)
+    ) => {
       setRunStateByChat(prev => {
         const previous = prev[targetChatId] ?? DEFAULT_RUN_STATE
         const nextState =
@@ -341,7 +377,11 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
   )
 
   const patchAssistantStatus = useCallback(
-    (assistantMessageId: string | null, status: MessageStatus, streamStatus?: Message['streamStatus']) => {
+    (
+      assistantMessageId: string | null,
+      status: MessageStatus,
+      streamStatus?: Message['streamStatus']
+    ) => {
       if (!assistantMessageId) return
       patchMessage(assistantMessageId, {
         status,
@@ -352,13 +392,18 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
   )
 
   const applyTerminalState = useCallback(
-    (targetChatId: string, status: Extract<ChatRunStatus, 'completed' | 'cancelled' | 'failed'>, payload?: {
-      runId?: string | null
-      assistantMessageId?: string | null
-      errorMessage?: string | null
-      resumable?: boolean
-    }) => {
-      const assistantMessageId = payload?.assistantMessageId ?? getRunStateForChat(targetChatId).assistantMessageId
+    (
+      targetChatId: string,
+      status: Extract<ChatRunStatus, 'completed' | 'cancelled' | 'failed'>,
+      payload?: {
+        runId?: string | null
+        assistantMessageId?: string | null
+        errorMessage?: string | null
+        resumable?: boolean
+      }
+    ) => {
+      const assistantMessageId =
+        payload?.assistantMessageId ?? getRunStateForChat(targetChatId).assistantMessageId
 
       if (status === 'completed') {
         patchAssistantStatus(assistantMessageId, MessageStatus.COMPLETED, undefined)
@@ -379,26 +424,35 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
       touchChatRecency(targetChatId, { status })
       markChatAsNotFresh(targetChatId)
       delete messageBuffersRef.current[targetChatId]
+      delete runProgressBuffersRef.current[targetChatId]
 
       setChats(prev =>
         prev.map(chat =>
           chat.id === targetChatId
             ? {
                 ...chat,
-                isResumable: status === 'cancelled' ? payload?.resumable ?? true : false,
+                isResumable: status === 'cancelled' ? (payload?.resumable ?? true) : false,
                 hasIncompleteMessage: status === 'cancelled',
               }
             : chat
         )
       )
     },
-    [getRunStateForChat, markChatAsNotFresh, patchAssistantStatus, setChats, setRunStateForChat, touchChatRecency]
+    [
+      getRunStateForChat,
+      markChatAsNotFresh,
+      patchAssistantStatus,
+      setChats,
+      setRunStateForChat,
+      touchChatRecency,
+    ]
   )
 
   const applyPolledRunStatus = useCallback(
     async (targetChatId: string, runStatus: RunStatusResponse) => {
       const rawStatus = runStatus.status.toUpperCase()
-      const assistantMessageId = runStatus.assistantMessageId ?? getRunStateForChat(targetChatId).assistantMessageId
+      const assistantMessageId =
+        runStatus.assistantMessageId ?? getRunStateForChat(targetChatId).assistantMessageId
 
       if (rawStatus === 'RUNNING' || rawStatus === 'STARTING') {
         setRunStateForChat(targetChatId, prev => ({
@@ -529,6 +583,28 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
           })
           return
         }
+        case 'run.progress': {
+          const targetAssistantId =
+            assistantMessageId.value ?? getRunStateForChat(targetChatId).assistantMessageId
+          if (!targetAssistantId) return
+
+          const currentMessage = messagesRef.current.find(msg => msg.id === targetAssistantId)
+          const currentProgress =
+            runProgressBuffersRef.current[targetChatId]?.[targetAssistantId] ??
+            currentMessage?.runProgress
+          const nextProgress = mergeRunProgress(currentProgress, event.data)
+
+          if (!runProgressBuffersRef.current[targetChatId]) {
+            runProgressBuffersRef.current[targetChatId] = {}
+          }
+          runProgressBuffersRef.current[targetChatId][targetAssistantId] = nextProgress
+
+          patchMessage(targetAssistantId, {
+            runProgress: nextProgress,
+            streamStatus: undefined,
+          })
+          return
+        }
         case 'input.transcribed': {
           const targetUserMessageId = userMessageId ?? event.data.messageId
           patchMessage(targetUserMessageId, {
@@ -574,14 +650,20 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
           return
         }
         case 'message.tool.result': {
-          const normalized = normalizeToolResultMessage(targetChatId, event.data.message, event.data.runId)
+          const normalized = normalizeToolResultMessage(
+            targetChatId,
+            event.data.message,
+            event.data.runId
+          )
           if (normalized) {
             upsertMessage(targetChatId, normalized)
           }
           return
         }
         case 'message.assistant.checkpoint': {
-          const bufferedLength = (messageBuffersRef.current[targetChatId]?.[event.data.messageId] ?? '').length
+          const bufferedLength = (
+            messageBuffersRef.current[targetChatId]?.[event.data.messageId] ?? ''
+          ).length
           if (bufferedLength < event.data.length) {
             console.warn(
               '[chat-run] Assistant checkpoint length anomaly',
@@ -637,6 +719,7 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
     [
       appendMessages,
       applyTerminalState,
+      getRunStateForChat,
       hasMessageId,
       patchMessage,
       refreshHistoryForChat,
@@ -949,16 +1032,13 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
     [chatId, executeRunStream, getRunStateForChat, patchMessage]
   )
 
-  const canRetryMessage = useCallback(
-    (messageId: string): boolean => {
-      const message = messagesRef.current.find(msg => msg.id === messageId)
-      if (!message || message.role !== 'assistant' || message.status !== MessageStatus.ERROR) {
-        return false
-      }
-      return Boolean(findRetryContent(messagesRef.current, messageId))
-    },
-    []
-  )
+  const canRetryMessage = useCallback((messageId: string): boolean => {
+    const message = messagesRef.current.find(msg => msg.id === messageId)
+    if (!message || message.role !== 'assistant' || message.status !== MessageStatus.ERROR) {
+      return false
+    }
+    return Boolean(findRetryContent(messagesRef.current, messageId))
+  }, [])
 
   const retryFromMessage = useCallback(
     async (messageId: string) => {
@@ -980,14 +1060,11 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
     [chatId, getRunStateForChat, sendText, setRunStateForChat]
   )
 
-  const canResumeMessage = useCallback(
-    (messageId: string): boolean => {
-      const message = messagesRef.current.find(msg => msg.id === messageId)
-      if (!message || message.role !== 'assistant') return false
-      return message.status === MessageStatus.INCOMPLETE
-    },
-    []
-  )
+  const canResumeMessage = useCallback((messageId: string): boolean => {
+    const message = messagesRef.current.find(msg => msg.id === messageId)
+    if (!message || message.role !== 'assistant') return false
+    return message.status === MessageStatus.INCOMPLETE
+  }, [])
 
   const pollActiveRun = useCallback(async () => {
     if (!chatId) return

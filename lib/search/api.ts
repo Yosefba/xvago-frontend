@@ -10,11 +10,12 @@ export async function searchHotels(
 ): Promise<SearchResultDto> {
   return hotelsSearch(
     {
-      region_id: criteria.regionId,
-      region_name: criteria.regionName,
-      check_in: criteria.checkIn,
-      check_out: criteria.checkOut,
+      destination: criteria.regionName,
+      cityName: criteria.regionName,
+      checkIn: criteria.checkIn,
+      checkOut: criteria.checkOut,
       guests: criteria.guests,
+      radius: 20000,
     },
     locale,
     Object.keys(criteria.filters).length > 0 ? criteria.filters : undefined,
@@ -29,11 +30,12 @@ export async function searchDestinationHotels(
 ): Promise<SearchResultDto> {
   return destinationSearch(
     {
-      destination_id: criteria.destinationId,
-      destination_name_localized: criteria.destinationName,
-      check_in: criteria.checkIn,
-      check_out: criteria.checkOut,
+      placeId: criteria.destinationId,
+      destinationNameLocalized: criteria.destinationName,
+      checkIn: criteria.checkIn,
+      checkOut: criteria.checkOut,
       guests: criteria.guests,
+      radius: 20000,
     },
     locale,
     Object.keys(criteria.filters).length > 0 ? criteria.filters : undefined,

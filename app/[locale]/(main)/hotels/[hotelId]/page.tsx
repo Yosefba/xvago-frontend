@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   return resolveHotelPageMetadata({
     locale,
-    hotelId: hotelId ? Number(hotelId) : null,
+    hotelId: hotelId ?? null,
     baseUrl: BASE_URL,
     translations: {
       hotelFallback: t('breadcrumb.hotelFallback'),
@@ -55,11 +55,6 @@ export default async function HotelPageRoute({ params, searchParams }: PageProps
     redirect(`/${locale}`)
   }
 
-  const numericHotelId = Number(hotelId)
-  if (!Number.isFinite(numericHotelId)) {
-    notFound()
-  }
-
   // Parse search params using shared utilities
   const rawCheckIn =
     typeof awaitedSearchParams.checkIn === 'string' ? awaitedSearchParams.checkIn : null
@@ -80,10 +75,7 @@ export default async function HotelPageRoute({ params, searchParams }: PageProps
 
   // Fetch hotel data on server
   const hotelData = await getHotelPage({
-    hid: numericHotelId,
-    checkin: checkIn,
-    checkout: checkOut,
-    guests,
+    hotelId,
     locale,
   })
 

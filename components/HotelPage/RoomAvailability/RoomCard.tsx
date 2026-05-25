@@ -53,9 +53,9 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
     const cheapestRate = React.useMemo(() => {
       if (rates.length === 0) return null
       let best = rates[0]
-      let bestN = Number(best.net)
+      let bestN = Number(best.price?.amount)
       for (const r of rates) {
-        const n = Number(r.net)
+        const n = Number(r.price?.amount)
         if (!Number.isFinite(n)) continue
         if (!Number.isFinite(bestN) || n < bestN) {
           best = r
@@ -67,7 +67,10 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
 
     const formattedCheapestRate = React.useMemo(() => {
       if (!cheapestRate) return null
-      return formatCurrency(cheapestRate.net, currencyCode, locale, {
+      const amount = cheapestRate.price?.amount
+      const currency = cheapestRate.price?.currency ?? currencyCode
+      if (amount === undefined) return null
+      return formatCurrency(amount, currency, locale, {
         minimumFractionDigits: 0,
         maximumFractionDigits: 2,
       })
@@ -84,7 +87,10 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
     const handleReserve = React.useCallback(
       (rate: RateDto) => {
         if (!onBook) return
-        onBook(rate.hash, roomName, rate.net)
+        const offerId = rate.rateId ?? rate.id ?? rate.roomId
+        const amount = rate.price?.amount
+        if (!offerId || amount === undefined) return
+        onBook(offerId, roomName, String(amount))
       },
       [onBook, roomName]
     )
@@ -232,17 +238,21 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
               <div className="flex flex-col gap-3">
                 {rates.map(rate => (
                   <RoomRateCard
-                    key={rate.hash}
-                    bedding={rate.bedding}
-                    showMeal={rate.showMeal}
-                    noChildMeal={rate.noChildMeal}
-                    freeCancellation={rate.freeCancellation}
-                    cancellationPolicy={rate.cancellationPolicy}
-                    price={rate.net}
-                    currencyCode={currencyCode}
-                    taxesNotIncluded={rate.taxesNotIncluded}
+                    key={rate.rateId ?? rate.id ?? rate.roomId ?? rate.code}
+                    bedding={rate.bedding ?? rate.name ?? rate.code}
+                    showMeal={rate.board?.name ?? rate.board?.code}
+                    noChildMeal={rate.noChildMeal ?? false}
+                    freeCancellation={Boolean(
+                      rate.cancellation && 'refundable' in rate.cancellation
+                        ? rate.cancellation.refundable
+                        : false
+                    )}
+                    cancellationPolicy={rate.cancellation}
+                    price={rate.price?.amount}
+                    currencyCode={rate.price?.currency ?? currencyCode}
+                    taxesNotIncluded={rate.taxesNotIncluded ?? []}
                     onReserve={() => handleReserve(rate)}
-                    disabled={!onBook}
+                    disabled={!onBook || !(rate.rateId ?? rate.id ?? rate.roomId)}
                   />
                 ))}
               </div>
@@ -284,9 +294,12 @@ export const RoomCard: React.FC<RoomCardProps> = React.memo(
     if (prevProps.rates.length !== nextProps.rates.length) {
       return false
     }
-    // Compare rates by hash (more reliable than object reference)
+    // Compare rates by stable offer identifiers.
     for (let i = 0; i < prevProps.rates.length; i++) {
-      if (prevProps.rates[i].hash !== nextProps.rates[i].hash) {
+      if (
+        (prevProps.rates[i].rateId ?? prevProps.rates[i].id ?? prevProps.rates[i].roomId) !==
+        (nextProps.rates[i].rateId ?? nextProps.rates[i].id ?? nextProps.rates[i].roomId)
+      ) {
         return false
       }
     }

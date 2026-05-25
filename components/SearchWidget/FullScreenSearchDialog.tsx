@@ -6,7 +6,7 @@ import { Dialog, DialogOverlay, DialogPortal, DialogTitle } from '@/components/u
 import { VisuallyHidden } from '@/components/ui/visually-hidden'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { X, Search, ChevronLeft, ChevronRight, Globe, CalendarDays, Users } from 'lucide-react'
+import { X, Search, ChevronLeft, ChevronRight, Globe, CalendarDays, Users, Loader2 } from 'lucide-react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { cn } from '@/lib/utils'
 import { useSearch } from '@/contexts/SearchContext'
@@ -15,9 +15,7 @@ import { DatePickerContent } from '@/components/HotelSearchBox/DatePickerContent
 import { OccupancyPickerContent } from '@/components/HotelSearchBox/OccupancyPickerContent'
 import { AnimatePresence, motion } from 'framer-motion'
 import { getDateRangeTextWithYear, getTotalGuests } from './utils/formatters'
-import { usePopularDestinations } from '@/hooks/usePopularDestinations'
 import type { SearchOption } from '@/types/search'
-import type { Destination } from '@/lib/api/destinations'
 import { getDirection } from '@/i18n/shared'
 
 interface FullScreenSearchDialogProps {
@@ -89,17 +87,11 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
     loading,
     error,
     recentSearches,
+    resetSearch,
     saveToRecentSearches,
     clearRecentSearches,
+    completeGooglePlaceSession,
   } = useHotelSearch()
-
-  // Popular destinations for empty state
-  const {
-    domesticDestinations,
-    internationalDestinations,
-    country,
-    isLoading: isLoadingPopularDestinations,
-  } = usePopularDestinations()
 
   // Sync input value with selected destination
   useEffect(() => {
@@ -172,6 +164,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
   const handleOptionClick = useCallback(
     (option: SearchOption) => {
       saveToRecentSearches(option)
+      completeGooglePlaceSession(option)
       setSelectedDestination(option)
       // Use destinationLocalized for popular destinations, name for others
       const displayName =
@@ -182,24 +175,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
       setDestinationOverlayOpen(false)
       destinationInputRef.current?.blur()
     },
-    [setSelectedDestination, setInputValue, saveToRecentSearches]
-  )
-
-  // Handle popular destination card click - select and switch to dates step
-  const handlePopularDestinationClick = useCallback(
-    (destination: Destination) => {
-      const option: SearchOption = {
-        type: 'popular_destination',
-        ...destination,
-      }
-      setSelectedDestination(option)
-      setInputValue(destination.destinationLocalized)
-      // Move to dates step and close destination overlay
-      setActiveStep('dates')
-      setDestinationOverlayOpen(false)
-      destinationInputRef.current?.blur()
-    },
-    [setSelectedDestination, setInputValue]
+    [completeGooglePlaceSession, setSelectedDestination, setInputValue, saveToRecentSearches]
   )
 
   // Handle date change
@@ -241,13 +217,13 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
   }, [occupancy, t])
 
   const handleClearDestination = useCallback(() => {
-    setInputValue('')
+    resetSearch()
     setSelectedDestination(null)
     setDestinationOverlayOpen(true)
     requestAnimationFrame(() => {
       destinationInputRef.current?.focus()
     })
-  }, [setInputValue, setSelectedDestination])
+  }, [resetSearch, setSelectedDestination])
 
   const destinationPreviewText = useMemo(() => {
     if (selectedDestination) {
@@ -349,14 +325,19 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                           type="button"
                           variant="ghost"
                           size="icon"
-                          aria-label="Clear destination"
+                          aria-label={loading ? 'Loading destination suggestions' : 'Clear destination'}
+                          disabled={loading}
                           onClick={e => {
                             e.stopPropagation()
                             handleClearDestination()
                           }}
                           className="absolute inset-y-0 end-0 my-auto h-8 w-8 rounded-full"
                         >
-                          <X className="h-4 w-4" />
+                          {loading ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <X className="h-4 w-4" />
+                          )}
                         </Button>
                       )}
                     </div>
@@ -564,17 +545,22 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                             type="button"
                             variant="ghost"
                             size="icon"
-                            aria-label="Clear destination"
+                            aria-label={loading ? 'Loading destination suggestions' : 'Clear destination'}
+                            disabled={loading}
                             onClick={handleClearDestination}
                             className="absolute end-1 z-10 h-10 w-10 shrink-0 rounded-xl"
                           >
-                            <X className="h-4 w-4" />
+                            {loading ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <X className="h-4 w-4" />
+                            )}
                           </Button>
                         )}
                       </motion.div>
                     </div>
 
-                    <div className="min-h-0 flex-1 overflow-auto px-4 pt-3 pb-6">
+                    <div className="min-h-0 flex-1 overflow-auto px-3 pt-3 pb-5">
                       <SearchResults
                         inputValue={inputValue}
                         options={options}
@@ -584,13 +570,6 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                         onOptionClick={handleOptionClick}
                         onClearRecentSearches={clearRecentSearches}
                         showSectionHeaders={true}
-                        popularDestinations={{
-                          domestic: domesticDestinations,
-                          international: internationalDestinations,
-                          isLoading: isLoadingPopularDestinations,
-                        }}
-                        onPopularDestinationClick={handlePopularDestinationClick}
-                        country={country ?? undefined}
                       />
                     </div>
                   </motion.div>

@@ -186,6 +186,44 @@
       "retry": "Erneut versuchen",
       "retryUnavailable": "Erneuter Versuch nicht möglich: ursprüngliche Nutzernachricht fehlt."
     },
+    "travelArtifact": {
+      "availableRooms": "Verfügbare Zimmer",
+      "changeSearch": "Suche ändern",
+      "dates": "Daten",
+      "guests": "Gäste",
+      "guestCount": "{count, plural, one {# Gast} other {# Gäste}}",
+      "nextHotel": "Nächstes Hotel",
+      "noImage": "Kein Bild",
+      "occupancySummary": "{rooms, plural, one {# Zimmer} other {# Zimmer}}, {guests, plural, one {# Gast} other {# Gäste}}",
+      "previousHotel": "Vorheriges Hotel",
+      "emptyTitle": "Keine Hotels gefunden",
+      "emptySubtitle": "Versuchen Sie andere Daten, Gäste oder ein nahegelegenes Ziel.",
+      "noRates": "Für Ihre Daten ausgebucht",
+      "priceUnavailable": "Preis nicht verfügbar",
+      "requiresUpdate": "Ändern Sie Daten oder Gäste, bevor Sie erneut suchen.",
+      "reviews": "{count} Bewertungen",
+      "selectDates": "Daten auswählen",
+      "staySummary": "{rooms, plural, one {# Zimmer} other {# Zimmer}} × {nights, plural, one {# Nacht} other {# Nächte}} inkl. Steuern",
+      "viewAll": "Alle ansehen",
+      "errors": {
+        "checkInPast": "Das Check-in-Datum liegt in der Vergangenheit. Ändern Sie die Daten vor der erneuten Suche.",
+        "loadHotels": "Hotels konnten nicht geladen werden.",
+        "missingCoordinates": "Stays konnte nicht geöffnet werden, da für dieses Reiseziel Koordinaten fehlen.",
+        "refetchHotels": "Hotels konnten nicht erneut gesucht werden.",
+        "resultsExpired": "Die Suchergebnisse sind abgelaufen. Suchen Sie mit aktualisierten Kriterien erneut."
+      },
+      "filters": {
+        "freeCancellation": "Kostenlose Stornierung",
+        "maxPrice": "Max. {value}",
+        "minPrice": "Min. {value}"
+      },
+      "reviewLabels": {
+        "fabulous": "Fabelhaft",
+        "good": "Gut",
+        "veryGood": "Sehr gut",
+        "wonderful": "Wunderbar"
+      }
+    },
     "welcome": {
       "composerLine": "Lassen Sie uns Ihren nächsten Aufenthalt planen",
       "domesticTitle": "Entdecken Sie {country}",
@@ -239,13 +277,6 @@
     "clearFilters": "Alle Filter löschen",
     "emptyDescription": "Wir konnten keine Hotels finden, die Ihren Kriterien entsprechen. Versuchen Sie, Ihre Filter anzupassen oder Ihre Reisedaten zu ändern.",
     "emptyTitle": "Keine Hotels gefunden"
-  },
-  "favorites": {
-    "addedOn": "Hinzugefügt am {date}",
-    "emptyDescription": "Fügen Sie Hotels zu Ihren Favoriten hinzu, um sie hier zu sehen",
-    "emptyTitle": "Noch keine Favoriten",
-    "loadFailed": "Favoriten konnten nicht geladen werden",
-    "remove": "Aus Favoriten entfernen"
   },
   "filters": {
     "amenities": "Ausstattung",
@@ -374,8 +405,6 @@
         "optionsCount": "{count} Optionen",
         "ratesTitle": "Preise",
         "showAllRooms": "Alle Zimmer anzeigen",
-        "addToFavorites": "Zu Favoriten hinzufügen",
-        "removeFromFavorites": "Aus Favoriten entfernen",
         "previousImage": "Vorheriges Bild",
         "nextImage": "Nächstes Bild",
         "goToImage": "Zu Bild {index} von {total} wechseln"
@@ -732,7 +761,6 @@
     "loading": "Wird geladen...",
     "menu": "Menü",
     "myBookings": "Meine Buchungen",
-    "myFavorites": "Meine Favoriten",
     "newChat": "Neuer Chat",
     "openMenu": "Menü öffnen"
   },

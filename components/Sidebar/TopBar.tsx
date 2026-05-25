@@ -55,7 +55,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title, className }) => {
     <TooltipProvider>
       <header
         className={cn(
-          'bg-background md:bg-sidebar z-40 flex h-[var(--header-height)] items-center md:px-3',
+          'bg-background z-40 flex h-[var(--header-height)] items-center md:px-3',
           isKeyboardOpen ? 'fixed inset-x-0 top-0 md:sticky md:top-0' : 'sticky top-0',
           className
         )}

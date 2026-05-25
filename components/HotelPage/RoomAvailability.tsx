@@ -41,14 +41,14 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({
   }
 
   // Handle no availability (empty results without error)
-  if (!roomsData || !roomsData.roomsAvailable || roomsData.roomsAvailable.length === 0) {
+  if (!roomsData || !roomsData.rooms || roomsData.rooms.length === 0) {
     return (
       <motion.div
         initial={{ opacity: 0, scale: 0.97 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.5, ease: [0.22, 0.61, 0.36, 1] }}
       >
-        <div className="bg-sidebar border-border rounded-[30px] border p-10 text-center md:p-16">
+        <div className="bg-background border-border rounded-[30px] border p-10 text-center md:p-16">
           <h6 className="text-foreground mb-3 text-lg font-semibold tracking-tight md:text-xl">
             {t('none.title')}
           </h6>
@@ -66,14 +66,14 @@ export const RoomAvailability: React.FC<RoomAvailabilityProps> = ({
       <LayoutGroup>
         <div className="mx-auto w-full">
           <div className="border-border/80 divide-border/60 divide-y overflow-hidden rounded-4xl border shadow-[0_0_32px_rgba(15,23,42,0.08)]">
-            {roomsData.roomsAvailable.map((room, roomIndex) => (
+            {roomsData.rooms.map((room, roomIndex) => (
               <RoomCard
                 // Room names are not guaranteed unique; use index for stability.
-                key={roomIndex}
-                roomName={room.roomName}
+                key={room.roomId ?? room.rateId ?? room.id ?? room.code ?? roomIndex}
+                roomName={room.name ?? 'Room'}
                 bathroom={room.bathroom}
-                images={room.images}
-                rates={room.rates}
+                images={room.images ?? []}
+                rates={room.rates ?? [room]}
                 showRoomAmenities={room.showRoomAmenities}
                 onBook={onBook}
                 index={roomIndex}
@@ -150,7 +150,7 @@ const RoomAvailabilityError: React.FC<{ error: RoomAvailabilityError; onRetry?: 
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.5, ease: [0.22, 0.61, 0.36, 1] }}
     >
-      <div className="bg-sidebar border-border rounded-[30px] border p-10 text-center md:p-16">
+      <div className="bg-background border-border rounded-[30px] border p-10 text-center md:p-16">
         <div className="mx-auto mb-4 flex justify-center">{getErrorIcon()}</div>
 
         <h6 className="text-foreground mb-3 text-lg font-semibold tracking-tight md:text-xl">

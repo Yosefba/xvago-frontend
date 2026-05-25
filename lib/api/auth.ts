@@ -93,6 +93,20 @@ export const getCurrentUser = async (): Promise<User> => {
   return data
 }
 
+/** ----------------- LITEAPI SSO ----------------- */
+export interface LiteApiSsoLinkResponse {
+  loginUrl: string
+}
+
+export const createLiteApiSsoLink = async (
+  redirectUrl = '/hotels'
+): Promise<LiteApiSsoLinkResponse> => {
+  const { data } = await http.post<LiteApiSsoLinkResponse>('/auth/liteapi-sso/link', {
+    redirectUrl,
+  })
+  return data
+}
+
 /** ----------------- CURRENCY PREFERENCE ----------------- */
 export interface UpdateCurrencyPreferenceResponse {
   currency: SupportedCurrency

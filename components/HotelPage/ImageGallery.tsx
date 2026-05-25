@@ -3,12 +3,9 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import Image from 'next/image'
-import { Camera, Heart } from 'lucide-react'
-import { useFavorites } from '@/contexts/FavoritesContext'
+import { Camera } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { HotelLightboxSlide } from './YarlHotelLightbox'
 
@@ -104,9 +101,6 @@ interface GalleryPreviewProps {
   totalImages: number
   remainingPhotos: number
   hotelName: string
-  hotelHid?: number
-  isFavorited: boolean
-  onFavoriteClick: (event: React.MouseEvent) => void | Promise<void>
   onOpenLightboxAt: (index: number) => void
   onGalleryIntent: () => void
 }
@@ -118,9 +112,6 @@ const GalleryPreview = memo(
     totalImages,
     remainingPhotos,
     hotelName,
-    hotelHid,
-    isFavorited,
-    onFavoriteClick,
     onOpenLightboxAt,
     onGalleryIntent,
   }: GalleryPreviewProps) => {
@@ -160,33 +151,6 @@ const GalleryPreview = memo(
                   </Badge>
                 )}
 
-                {hotelHid && (
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        onClick={onFavoriteClick}
-                        variant="ghost"
-                        size="icon"
-                        aria-label={isFavorited ? 'Remove from favorites' : 'Add to favorites'}
-                        aria-pressed={isFavorited}
-                        className={cn(
-                          'on-image-icon-button absolute z-10 h-10 w-10 rounded-full transition-colors duration-150',
-                          'top-3 right-3 md:top-auto md:right-auto md:bottom-5 md:left-4',
-                          'hover:bg-black/45'
-                        )}
-                      >
-                        {isFavorited ? (
-                          <Heart className="size-5.5 fill-red-400 text-red-400" strokeWidth={2} />
-                        ) : (
-                          <Heart className="size-5.5 text-white/95" fill="none" strokeWidth={2} />
-                        )}
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      {isFavorited ? 'Remove from favorites' : 'Add to favorites'}
-                    </TooltipContent>
-                  </Tooltip>
-                )}
               </div>
             </div>
           </div>
@@ -253,11 +217,9 @@ GalleryPreview.displayName = 'GalleryPreview'
 interface ImageGalleryProps {
   rawImages: string[]
   hotelName?: string
-  hotelHid?: number
 }
 
-const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGalleryProps) => {
-  const { isFavorite, toggleFavorite } = useFavorites()
+const ImageGallery = memo(({ rawImages, hotelName = 'Hotel' }: ImageGalleryProps) => {
   const [isMobile, setIsMobile] = useState(true)
   const [isLightboxOpen, setIsLightboxOpen] = useState(false)
   const [selectedImageIndex, setSelectedImageIndex] = useState(0)
@@ -326,18 +288,6 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGa
   const [mainImage, ...gridImages] = previewImages
   const displayedGridImages = useMemo(() => gridImages.slice(0, 6), [gridImages])
   const remainingPhotos = Math.max(0, totalImages - 7)
-  const isFavorited = hotelHid ? isFavorite(hotelHid) : false
-
-  const handleFavoriteClick = useCallback(
-    async (event: React.MouseEvent) => {
-      event.preventDefault()
-      event.stopPropagation()
-      if (hotelHid) {
-        await toggleFavorite(hotelHid)
-      }
-    },
-    [hotelHid, toggleFavorite]
-  )
 
   const preloadLightbox = useCallback(() => {
     setShouldRenderLightbox(prev => (prev ? prev : true))
@@ -440,9 +390,6 @@ const ImageGallery = memo(({ rawImages, hotelName = 'Hotel', hotelHid }: ImageGa
         totalImages={totalImages}
         remainingPhotos={remainingPhotos}
         hotelName={hotelName}
-        hotelHid={hotelHid}
-        isFavorited={isFavorited}
-        onFavoriteClick={handleFavoriteClick}
         onOpenLightboxAt={openLightboxAt}
         onGalleryIntent={preloadLightbox}
       />

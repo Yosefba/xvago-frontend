@@ -1,5 +1,14 @@
-import { Chat, Message, MessageStatus } from '../../types/chat'
-import { HttpError, http } from './client'
+import {
+  Chat,
+  Message,
+  MessageRunProgress,
+  MessageStatus,
+  RunProgressEntry,
+  RunProgressItem,
+  RunProgressMetrics,
+  RunProgressStatus,
+} from '../../types/chat'
+import { applySharedRequestHeaders, HttpError, http } from './client'
 import { ChatRunSseEvent, decodeSseEvent, parseSseChunk } from './utils'
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -12,6 +21,17 @@ const readString = (value: unknown): string | undefined => {
 
 const readBoolean = (value: unknown): boolean | undefined =>
   typeof value === 'boolean' ? value : undefined
+
+const readNumber = (value: unknown): number | undefined =>
+  typeof value === 'number' && Number.isFinite(value) ? value : undefined
+
+const readProgressStatus = (value: unknown): RunProgressStatus | undefined => {
+  if (value === 'started' || value === 'updated' || value === 'completed' || value === 'failed') {
+    return value
+  }
+
+  return undefined
+}
 
 const createFallbackId = (prefix: string, index = 0) =>
   `${prefix}-${Date.now()}-${index}-${Math.random().toString(36).slice(2, 8)}`
@@ -51,6 +71,169 @@ const normalizeContent = (value: unknown): Message['content'] => {
   return String(value)
 }
 
+const HISTORY_MESSAGE_FIELDS = new Set([
+  'id',
+  'messageId',
+  'message_id',
+  'chatId',
+  'chat_id',
+  'role',
+  'createdAt',
+  'created_at',
+  'status',
+  'customContent',
+  'custom_content',
+  'tool_calls',
+  'toolCalls',
+  'streamStatus',
+  'stream_status',
+  'runId',
+  'run_id',
+  'progress',
+  'runProgress',
+  'run_progress',
+  'content',
+  'data',
+])
+
+const normalizeProgressItems = (value: unknown): RunProgressItem[] | undefined => {
+  if (!Array.isArray(value)) return undefined
+
+  const items = value
+    .filter(isRecord)
+    .map(item => {
+      const rate = isRecord(item.minRate) ? item.minRate : null
+      const amount = readNumber(rate?.amount)
+      const currency = readString(rate?.currency)
+
+      return {
+        kind: readString(item.kind),
+        id: readString(item.id),
+        label: readString(item.label),
+        hotelId: readString(item.hotelId),
+        artifactId: readString(item.artifactId),
+        supplierCode: readString(item.supplierCode),
+        supplierHotelId: readString(item.supplierHotelId),
+        availabilityStatus: readString(item.availabilityStatus),
+        minRate: amount !== undefined && currency ? { amount, currency } : undefined,
+        mainImageUrl: readString(item.mainImageUrl),
+      }
+    })
+    .filter(item => item.label || item.id || item.hotelId || item.supplierHotelId)
+
+  return items.length > 0 ? items : undefined
+}
+
+const normalizeProgressMetrics = (value: unknown): RunProgressMetrics | undefined => {
+  if (!isRecord(value)) return undefined
+
+  const metrics = Object.fromEntries(
+    Object.entries(value).flatMap(([key, metricValue]) => {
+      const numberValue = readNumber(metricValue)
+      return numberValue === undefined ? [] : [[key, numberValue]]
+    })
+  ) as RunProgressMetrics
+
+  return Object.keys(metrics).length > 0 ? metrics : undefined
+}
+
+const normalizeProgressEntry = (
+  value: unknown,
+  fallbackRunId?: string
+): RunProgressEntry | null => {
+  if (!isRecord(value)) return null
+
+  const runId = readString(value.runId) ?? readString(value.run_id) ?? fallbackRunId
+  const seq = readNumber(value.seq)
+  if (!runId || seq === undefined) return null
+
+  return {
+    runId,
+    seq,
+    phase: readString(value.phase),
+    message: readString(value.message),
+    status: readProgressStatus(value.status),
+    createdAt: readString(value.createdAt) ?? readString(value.created_at),
+    items: normalizeProgressItems(value.items),
+    metrics: normalizeProgressMetrics(value.metrics),
+  }
+}
+
+const normalizeMessageRunProgress = (
+  raw: Record<string, unknown>,
+  messageCreatedAt: string
+): MessageRunProgress | undefined => {
+  const progressSource = Array.isArray(raw.progress)
+    ? raw.progress
+    : Array.isArray(raw.runProgress)
+      ? raw.runProgress
+      : Array.isArray(raw.run_progress)
+        ? raw.run_progress
+        : null
+  if (!progressSource) return undefined
+
+  const fallbackRunId = readString(raw.runId) ?? readString(raw.run_id)
+  const entries = progressSource
+    .map(item => normalizeProgressEntry(item, fallbackRunId))
+    .filter((item): item is RunProgressEntry => Boolean(item))
+    .sort((a, b) => a.seq - b.seq)
+
+  if (entries.length === 0) return undefined
+
+  const timestamps = entries
+    .map(entry => entry.createdAt)
+    .filter((value): value is string => Boolean(value))
+
+  return {
+    runId: entries[0].runId,
+    startedAt: timestamps[0] ?? messageCreatedAt,
+    updatedAt: timestamps.at(-1) ?? timestamps[0] ?? messageCreatedAt,
+    entries,
+  }
+}
+
+const normalizeCustomContent = (value: unknown): Message['customContent'] => {
+  if (!isRecord(value) || !isRecord(value.metadata)) return undefined
+  const component = readString(value.metadata.component)
+  if (!component) return undefined
+
+  return {
+    metadata: {
+      ...value.metadata,
+      text: readString(value.metadata.text) ?? '',
+      component,
+    },
+    data: value.data,
+  }
+}
+
+const normalizeFlatComponentContent = (raw: Record<string, unknown>): Message['content'] | null => {
+  const component = readString(raw.component)
+  if (!component) return null
+
+  if (component === 'travel_artifact') {
+    return {
+      component,
+      text: raw.text,
+      summary: raw.summary,
+      artifact: raw.artifact,
+    }
+  }
+
+  const metadata = Object.fromEntries(
+    Object.entries(raw).filter(([key]) => !HISTORY_MESSAGE_FIELDS.has(key))
+  )
+
+  return {
+    metadata: {
+      ...metadata,
+      component,
+      text: readString(raw.text) ?? '',
+    },
+    data: raw.data ?? null,
+  }
+}
+
 const normalizeMessage = (raw: unknown, fallbackChatId: string, index: number): Message | null => {
   if (!isRecord(raw)) return null
 
@@ -70,33 +253,29 @@ const normalizeMessage = (raw: unknown, fallbackChatId: string, index: number): 
       ? raw.toolCalls.filter(isRecord)
       : undefined
 
-  const customContent =
-    isRecord(raw.customContent) &&
-    isRecord(raw.customContent.metadata) &&
-    typeof raw.customContent.metadata.text === 'string' &&
-    typeof raw.customContent.metadata.component === 'string'
-      ? {
-          metadata: {
-            ...raw.customContent.metadata,
-            text: raw.customContent.metadata.text,
-            component: raw.customContent.metadata.component,
-          },
-          data: raw.customContent.data,
-        }
-      : undefined
+  const customContent = normalizeCustomContent(raw.customContent ?? raw.custom_content)
 
   const streamStatus = isRecord(raw.streamStatus) ? raw.streamStatus : undefined
+  const runProgress = normalizeMessageRunProgress(raw, createdAt)
+  const fallbackComponentContent = normalizeFlatComponentContent(raw)
+  const content =
+    raw.content !== undefined
+      ? normalizeContent(raw.content)
+      : customContent
+        ? { metadata: customContent.metadata, data: customContent.data }
+        : (fallbackComponentContent ?? '')
 
   return {
     id,
     chatId,
     role: normalizeRole(raw.role),
-    content: normalizeContent(raw.content),
+    content,
     createdAt,
     customContent,
     tool_calls: toolCalls,
     status: normalizeMessageStatus(raw.status),
     streamStatus: streamStatus as Message['streamStatus'],
+    runProgress,
   }
 }
 
@@ -145,16 +324,10 @@ const normalizeChat = (raw: unknown, fallbackIndex = 0): Chat | null => {
     readString(raw.started_at) ??
     new Date().toISOString()
 
-  const finishedAt =
-    readString(raw.finishedAt) ??
-    readString(raw.finished_at) ??
-    null
+  const finishedAt = readString(raw.finishedAt) ?? readString(raw.finished_at) ?? null
 
   const lastActivityAt =
-    readString(raw.lastActivityAt) ??
-    readString(raw.last_activity_at) ??
-    finishedAt ??
-    createdAt
+    readString(raw.lastActivityAt) ?? readString(raw.last_activity_at) ?? finishedAt ?? createdAt
 
   return {
     id,
@@ -251,10 +424,11 @@ async function processStream(
   }
 }
 
-const resolveBaseHeaders = (): Record<string, string> => ({
-  ...(http.defaults.headers.common as Record<string, string>),
-  Accept: 'text/event-stream',
-})
+const resolveBaseHeaders = (): Promise<Record<string, string>> =>
+  applySharedRequestHeaders({
+    ...(http.defaults.headers.common as Record<string, string>),
+    Accept: 'text/event-stream',
+  })
 
 export interface StreamTextRunBody {
   mode: 'new' | 'resume'
@@ -331,10 +505,11 @@ export const chatApi = {
     onEvent: (event: ChatRunSseEvent) => void,
     signal?: AbortSignal
   ): Promise<void> {
+    const headers = await resolveBaseHeaders()
     const response = await fetch(`${http.defaults.baseURL}/chats/${chatId}/messages/stream`, {
       method: 'POST',
       headers: {
-        ...resolveBaseHeaders(),
+        ...headers,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(body),
@@ -367,9 +542,10 @@ export const chatApi = {
       formData.append('resumeFromMessageId', body.resumeFromMessageId)
     }
 
+    const headers = await resolveBaseHeaders()
     const response = await fetch(`${http.defaults.baseURL}/chats/${chatId}/messages/voice/stream`, {
       method: 'POST',
-      headers: resolveBaseHeaders(),
+      headers,
       body: formData,
       credentials: 'include',
       signal,
@@ -384,7 +560,9 @@ export const chatApi = {
   },
 
   async cancelRun(runId: string): Promise<{ runId: string; status: string }> {
-    const { data } = await http.post<{ runId: string; status: string }>(`/chat-runs/${runId}/cancel`)
+    const { data } = await http.post<{ runId: string; status: string }>(
+      `/chat-runs/${runId}/cancel`
+    )
     return data
   },
 

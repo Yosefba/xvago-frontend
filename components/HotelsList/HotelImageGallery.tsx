@@ -4,21 +4,19 @@ import React, { useState, useCallback, useEffect, useMemo } from 'react'
 import Image from 'next/image'
 import { useLocale, useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
-import { Heart, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import useEmblaCarousel from 'embla-carousel-react'
-import { HotelDto } from '@/types/searchResultDto'
+import { HotelDto, type HotelIdentifier } from '@/types/searchResultDto'
 import { cn } from '@/lib/utils'
 import { getDirection } from '@/i18n/shared'
 
 interface HotelImageGalleryProps {
   hotel: HotelDto
-  isFavorite: boolean
-  onToggleFavorite: () => void
-  onHotelClick: (hotelId: number) => void
+  onHotelClick: (hotelId: HotelIdentifier) => void
 }
 
 const HotelImageGallery = React.memo(
-  ({ hotel, isFavorite, onToggleFavorite, onHotelClick }: HotelImageGalleryProps) => {
+  ({ hotel, onHotelClick }: HotelImageGalleryProps) => {
     const locale = useLocale()
     const t = useTranslations('hotel.rooms.card')
     const isRTL = getDirection(locale) === 'rtl'
@@ -32,7 +30,7 @@ const HotelImageGallery = React.memo(
 
     const imageCount = hotel.images?.length || 0
     const images = useMemo(() => hotel.images || [], [hotel.images])
-    const hotelDisplayName = hotel.name?.trim() || String(hotel.hid)
+    const hotelDisplayName = hotel.name?.trim() || String(hotel.hotelId)
     const PrevIcon = isRTL ? ChevronRight : ChevronLeft
     const NextIcon = isRTL ? ChevronLeft : ChevronRight
 
@@ -81,14 +79,6 @@ const HotelImageGallery = React.memo(
       [emblaApi]
     )
 
-    const toggleFavorite = useCallback(
-      (e: React.MouseEvent) => {
-        e.stopPropagation()
-        onToggleFavorite?.()
-      },
-      [onToggleFavorite]
-    )
-
     const handleMouseEnter = useCallback(() => setIsHovered(true), [])
     const handleMouseLeave = useCallback(() => setIsHovered(false), [])
 
@@ -109,7 +99,7 @@ const HotelImageGallery = React.memo(
               <div key={index} className="relative min-w-0 flex-[0_0_100%] overflow-hidden">
                 <button
                   type="button"
-                  onClick={() => onHotelClick(hotel.hid)}
+                  onClick={() => onHotelClick(hotel.hotelId)}
                   aria-label={t('openHotelAria', { hotel: hotelDisplayName })}
                   className="block h-full w-full cursor-pointer"
                 >
@@ -127,21 +117,6 @@ const HotelImageGallery = React.memo(
             ))}
           </div>
         </div>
-
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={toggleFavorite}
-          aria-label={isFavorite ? t('removeFromFavorites') : t('addToFavorites')}
-          aria-pressed={isFavorite}
-          className="on-image-icon-button absolute top-3 start-3 z-[2] h-9 w-9 rounded-full transition-colors duration-150"
-        >
-          <Heart
-            fill={isFavorite ? 'currentColor' : 'none'}
-            className={`size-5.5 ${isFavorite ? 'text-red-400' : 'text-white/95'}`}
-            strokeWidth={1.5}
-          />
-        </Button>
 
         {imageCount > 1 && (
           <>

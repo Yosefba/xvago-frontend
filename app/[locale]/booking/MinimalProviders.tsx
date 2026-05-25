@@ -11,7 +11,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
  * - Next Themes for basic theming
  *
  * This keeps the booking page lightweight (~40% lighter than full provider stack)
- * since it doesn't need auth, search, favorites, chat, or notifications.
+ * since it doesn't need auth, search, chat, or notifications.
  */
 export default function MinimalProviders({ children }: { children: React.ReactNode }) {
   // Create a stable QueryClient instance per component instance

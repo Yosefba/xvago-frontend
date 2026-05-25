@@ -1,8 +1,13 @@
 'use client'
 
 import { Message } from '../../types/chat'
-import { SearchResultChatDto, SearchResultDto } from '../../types/searchResultDto'
+import {
+  SearchResultChatDto,
+  SearchResultDto,
+  TravelArtifactMessageContent,
+} from '../../types/searchResultDto'
 import { DialogButton } from '../DialogButton/DialogButton'
+import { TravelHotelArtifact } from './TravelHotelArtifact'
 
 const HOTEL_COMPONENTS = new Set([
   'hotel_search_results',
@@ -33,10 +38,42 @@ const toSearchResultDto = (value: unknown): SearchResultDto => {
   }
 }
 
+const isHotelTravelArtifact = (value: unknown): value is TravelArtifactMessageContent => {
+  if (!isRecord(value)) return false
+  if (value.component !== 'travel_artifact') return false
+  if (!isRecord(value.artifact)) return false
+  return value.artifact.kind === 'hotel_search'
+}
+
+const readNestedTravelArtifact = (content: Record<string, unknown>): TravelArtifactMessageContent | null => {
+  if (isHotelTravelArtifact(content)) {
+    return content
+  }
+
+  const metadata = isRecord(content.metadata) ? content.metadata : null
+  if (!metadata || metadata.component !== 'travel_artifact') {
+    return null
+  }
+
+  const candidate = {
+    component: 'travel_artifact',
+    text: typeof metadata.text === 'string' ? metadata.text : undefined,
+    summary: typeof metadata.summary === 'string' ? metadata.summary : undefined,
+    artifact: metadata.artifact,
+  }
+
+  return isHotelTravelArtifact(candidate) ? candidate : null
+}
+
 export const CustomAssistantMessage = (msg: Message) => {
   if (!isRecord(msg.content)) return null
 
   const content = msg.content
+  const travelArtifact = readNestedTravelArtifact(content)
+  if (travelArtifact) {
+    return <TravelHotelArtifact messageId={msg.id} content={travelArtifact} />
+  }
+
   const nestedMetadata = isRecord(content.metadata) ? content.metadata : null
   const nestedComponent =
     nestedMetadata && typeof nestedMetadata.component === 'string' ? nestedMetadata.component : null

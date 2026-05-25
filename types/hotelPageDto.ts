@@ -1,5 +1,7 @@
 import { DescriptionItem } from './general'
 
+export type HotelIdentifier = string | number
+
 /* --------------------------------------------------------------
  * Hotel page dto.
  * -------------------------------------------------------------- */
@@ -11,9 +13,9 @@ export interface HotelPageDto {
 
   /** Supplier‑wide identifier (string, kept for later detail calls). */
   id: string
-
-  /** Numeric identifier – often useful for DB indexing, but optional. */
-  hid: number
+  hotelId: string
+  supplierCode?: string
+  supplierHotelId?: string
 
   /** Hotel name the UI may show. */
   name?: string

@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import { ChatView } from '@/components/ChatView/ChatView'
 import { HomepageJsonLd } from '@/components/SEO'
-import { getPopularDestinations } from '@/lib/api/destinations'
 import { buildLocaleAlternates, buildLocalePath } from '@/lib/seo/locale-paths'
 
 type HomePageProps = {
@@ -47,7 +46,6 @@ export async function generateMetadata({ params }: HomePageProps): Promise<Metad
 
 export default async function Home({ params }: HomePageProps) {
   const { locale } = await params
-  const popularDestinations = await getPopularDestinations(locale).catch(() => null)
   const canonicalPath = buildLocalePath('/', locale)
   const canonicalUrl = new URL(canonicalPath, BASE_URL).toString()
   const logoUrl = new URL('/social-avatar-1024.png', BASE_URL).toString()
@@ -56,7 +54,7 @@ export default async function Home({ params }: HomePageProps) {
     <>
       <HomepageJsonLd locale={locale} url={canonicalUrl} logoUrl={logoUrl} />
 
-      <ChatView initialPopularDestinations={popularDestinations} />
+      <ChatView />
     </>
   )
 }

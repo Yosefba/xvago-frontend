@@ -15,11 +15,9 @@ import { getDateRangeText, getOccupancyText } from './utils/formatters'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useIsMobile } from '@/hooks/use-mobile'
-import { usePopularDestinations } from '@/hooks/usePopularDestinations'
 import { SIZE_CONFIGS, CONTAINER_MAX_WIDTHS } from './constants'
 import type { TabId, WidgetSize } from './types'
 import type { SearchOption } from '@/types/search'
-import type { Destination } from '@/lib/api/destinations'
 import { getDirection } from '@/i18n/shared'
 
 const SearchResults = dynamic(() =>
@@ -76,22 +74,11 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
     loading,
     error,
     recentSearches,
+    resetSearch,
     saveToRecentSearches,
     clearRecentSearches,
+    completeGooglePlaceSession,
   } = useHotelSearch()
-
-  // Popular destinations for empty state
-  const {
-    domesticDestinations,
-    internationalDestinations,
-    country,
-    isLoading: isLoadingPopularDestinations,
-  } = usePopularDestinations()
-  const selectedDestinationDisplayName = selectedDestination
-    ? selectedDestination.type === 'popular_destination'
-      ? selectedDestination.destinationLocalized
-      : selectedDestination.name
-    : ''
 
   // Handle search
   const handleSearch = useCallback(() => {
@@ -112,9 +99,13 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
   // Sync input value with selected destination
   useEffect(() => {
     if (selectedDestination) {
+      const selectedDestinationDisplayName =
+        selectedDestination.type === 'popular_destination'
+          ? selectedDestination.destinationLocalized
+          : selectedDestination.name
       setInputValue(selectedDestinationDisplayName)
     }
-  }, [selectedDestination, selectedDestinationDisplayName, setInputValue])
+  }, [selectedDestination, setInputValue])
 
   // Click away handler for desktop
   useEffect(() => {
@@ -140,28 +131,20 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
   const handleOptionClick = useCallback(
     (option: SearchOption) => {
       saveToRecentSearches(option)
+      completeGooglePlaceSession(option)
       setSelectedDestination(option)
       const displayName =
         option.type === 'popular_destination' ? option.destinationLocalized : option.name
       setInputValue(displayName)
       setActiveTab(null)
     },
-    [saveToRecentSearches, setSelectedDestination, setInputValue, setActiveTab]
-  )
-
-  // Handle popular destination card click - select and switch to dates tab
-  const handlePopularDestinationClick = useCallback(
-    (destination: Destination) => {
-      const option: SearchOption = {
-        type: 'popular_destination',
-        ...destination,
-      }
-      setSelectedDestination(option)
-      setInputValue(destination.destinationLocalized)
-      // Auto-switch to dates tab
-      setActiveTab(1)
-    },
-    [setSelectedDestination, setInputValue, setActiveTab]
+    [
+      completeGooglePlaceSession,
+      saveToRecentSearches,
+      setSelectedDestination,
+      setInputValue,
+      setActiveTab,
+    ]
   )
 
   // Handle input changes
@@ -196,14 +179,14 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
     if (inputValue.trim().length > 2) {
       triggerSearch(inputValue)
     }
-  }, [activeTab, setActiveTab, inputValue, triggerSearch])
+  }, [activeTab, inputValue, setActiveTab, triggerSearch])
 
   const handleInputBlur = useCallback(() => {
     setIsDestinationFocused(false)
   }, [])
 
   const handleClearDestination = useCallback(() => {
-    setInputValue('')
+    resetSearch()
     setSelectedDestination(null)
     if (activeTab !== 0) {
       setActiveTab(0)
@@ -211,7 +194,7 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
     requestAnimationFrame(() => {
       destinationInputRef.current?.focus()
     })
-  }, [activeTab, setActiveTab, setInputValue, setSelectedDestination])
+  }, [activeTab, resetSearch, setActiveTab, setSelectedDestination])
 
   // Handle tab click - toggle active tab
   const handleTabClick = useCallback(
@@ -265,6 +248,7 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
           }
           destinationValue={inputValue}
           isDestinationFocused={isDestinationFocused}
+          isDestinationLoading={loading}
           onDestinationClear={handleClearDestination}
           dateRangeText={getDateRangeText(dateRange, size, t('selectDates'), t('dates'), locale)}
           occupancyText={getOccupancyText(occupancy, size, {
@@ -284,9 +268,9 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
               size="icon"
               aria-label={t('ariaLabels.searchHotels')}
               className={cn(
-                'from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70',
-                'disabled:bg-muted disabled:text-muted-foreground',
-                'shrink-0 cursor-pointer rounded-full bg-linear-to-br'
+                'from-primary to-primary/80 text-primary-foreground shadow-sm hover:from-primary/90 hover:to-primary/70 hover:shadow-md',
+                'disabled:border-border/70 disabled:bg-muted/70 disabled:bg-none disabled:text-muted-foreground/80 disabled:opacity-100 disabled:shadow-inner',
+                'shrink-0 cursor-pointer rounded-full border border-transparent bg-linear-to-br transition-[background,color,border-color,box-shadow]'
               )}
               style={{
                 width: `${config.searchButtonSize}px`,
@@ -318,13 +302,6 @@ export function SearchPreviewWidget({ size = 'large' }: SearchPreviewWidgetProps
                 onOptionClick={handleOptionClick}
                 onClearRecentSearches={clearRecentSearches}
                 showSectionHeaders
-                popularDestinations={{
-                  domestic: domesticDestinations,
-                  international: internationalDestinations,
-                  isLoading: isLoadingPopularDestinations,
-                }}
-                onPopularDestinationClick={handlePopularDestinationClick}
-                country={country ?? undefined}
               />
             </div>
 

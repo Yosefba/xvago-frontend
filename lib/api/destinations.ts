@@ -4,25 +4,43 @@ import type { HotelFilters, SearchResultDto, SearchStatus } from './hotels'
 
 export interface Destination {
   id: string
+  placeId: string
   destination: string
   destinationLocalized: string
+  countryCode?: string
+  placeKind: 'city' | 'region'
+  latitude?: number
+  longitude?: number
+  category: 'domestic' | 'international'
+  rank: number
+  reason?: string
+  tags?: string[]
+  image?: {
+    id?: string
+    url: string
+    source: 'r2' | 'pexels' | 'pixabay' | 'wikimedia'
+    alt?: string
+    attribution?: string
+    photographer?: string
+    photographerUrl?: string
+    providerPageUrl?: string
+    licenseName?: string
+    licenseUrl?: string
+    width?: number
+    height?: number
+    avgColor?: string
+  }
   imageUrl?: string
-  imageSource?: 'r2' | 'pixabay'
-}
-
-export interface PopularDestinationsResponse {
-  country: string
-  locale: string
-  domesticDestinations: Destination[]
-  internationalDestinations: Destination[]
+  imageSource?: 'r2' | 'pexels' | 'pixabay' | 'wikimedia'
 }
 
 export interface DestinationSearchRequest {
-  destination_id: string
-  destination_name_localized?: string
-  check_in: string
-  check_out: string
+  placeId: string
+  destinationNameLocalized?: string
+  checkIn: string
+  checkOut: string
   guests: RoomOccupancyConfig
+  radius?: number
 }
 
 export interface DestinationSearchResponse {
@@ -33,6 +51,13 @@ export interface DestinationSearchResponse {
     localizedName: string
   }
   message: string
+}
+
+export interface PopularDestinationsResponse {
+  country: string
+  locale: string
+  domesticDestinations: Destination[]
+  internationalDestinations: Destination[]
 }
 
 function getAbortError() {
@@ -71,7 +96,9 @@ function abortableDelay(ms: number, signal?: AbortSignal) {
   })
 }
 
-export async function getPopularDestinations(locale?: string): Promise<PopularDestinationsResponse> {
+export async function getPopularDestinations(
+  locale?: string
+): Promise<PopularDestinationsResponse> {
   const { data } = await http.get<PopularDestinationsResponse>(
     '/destinations/popular',
     locale ? { headers: { 'Accept-Language': locale } } : undefined
@@ -90,7 +117,14 @@ export async function startDestinationSearch(
   }
   const { data } = await http.post<DestinationSearchResponse>(
     '/hotels/destination-search',
-    request,
+    {
+      placeId: request.placeId,
+      destination_name_localized: request.destinationNameLocalized,
+      check_in: request.checkIn,
+      check_out: request.checkOut,
+      guests: request.guests,
+      radius: request.radius,
+    },
     config
   )
   return data

@@ -61,9 +61,7 @@ export function DropdownPanel({
         transitionTimingFunction: SEARCH_WIDGET_CONFIG.CSS_EASING,
       }}
     >
-      <div className="bg-card border-border rounded-3xl border p-4 shadow-2xl shadow-black/10">
-        {children}
-      </div>
+      <div className="bg-card border-border rounded-3xl border p-2 shadow-2xl">{children}</div>
     </div>,
     document.body
   )

@@ -50,6 +50,7 @@ export interface HotelsDialogSessionState {
   messageId: string
   metadata: SearchResultChatDto['metadata']
   initialData: SearchResultDto
+  pageSize: number
   filters: HotelFilters
   allHotels: HotelDto[]
   pagination?: SearchResultDto['pagination']
@@ -68,4 +69,5 @@ export interface OpenHotelsDialogPayload {
   messageId: string
   data: SearchResultDto
   metadata: SearchResultChatDto['metadata']
+  pageSize?: number
 }

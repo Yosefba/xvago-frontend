@@ -186,6 +186,44 @@
       "retry": "Zkusit znovu",
       "retryUnavailable": "Nelze opakovat: chybí původní zpráva uživatele."
     },
+    "travelArtifact": {
+      "availableRooms": "Dostupné pokoje",
+      "changeSearch": "Změnit hledání",
+      "dates": "Termíny",
+      "guests": "Hosté",
+      "guestCount": "{count, plural, one {# host} few {# hosté} many {# hostů} other {# hostů}}",
+      "nextHotel": "Další hotel",
+      "noImage": "Bez obrázku",
+      "occupancySummary": "{rooms, plural, one {# pokoj} few {# pokoje} other {# pokojů}}, {guests, plural, one {# host} few {# hosté} other {# hostů}}",
+      "previousHotel": "Předchozí hotel",
+      "emptyTitle": "Nenalezena žádná ubytování",
+      "emptySubtitle": "Zkuste jiné termíny, hosty nebo blízkou destinaci.",
+      "noRates": "Na vaše termíny obsazeno",
+      "priceUnavailable": "Cena není dostupná",
+      "requiresUpdate": "Před opětovným hledáním upravte termíny nebo hosty.",
+      "reviews": "{count} recenzí",
+      "selectDates": "Vybrat termíny",
+      "staySummary": "{rooms, plural, one {# pokoj} few {# pokoje} other {# pokojů}} × {nights, plural, one {# noc} few {# noci} other {# nocí}} vč. daní",
+      "viewAll": "Zobrazit vše",
+      "errors": {
+        "checkInPast": "Datum příjezdu je v minulosti. Před opětovným hledáním upravte termíny.",
+        "loadHotels": "Hotely se nepodařilo načíst.",
+        "missingCoordinates": "Stays se nepodařilo otevřít, protože této destinaci chybí souřadnice.",
+        "refetchHotels": "Hotely se nepodařilo znovu vyhledat.",
+        "resultsExpired": "Výsledky hledání vypršely. Vyhledejte znovu s aktualizovanými kritérii."
+      },
+      "filters": {
+        "freeCancellation": "Bezplatné zrušení",
+        "maxPrice": "Max. {value}",
+        "minPrice": "Min. {value}"
+      },
+      "reviewLabels": {
+        "fabulous": "Skvělé",
+        "good": "Dobré",
+        "veryGood": "Velmi dobré",
+        "wonderful": "Vynikající"
+      }
+    },
     "welcome": {
       "composerLine": "Naplánujme váš příští pobyt",
       "domesticTitle": "Prozkoumejte {country}",
@@ -239,13 +277,6 @@
     "clearFilters": "Vymazat všechny filtry",
     "emptyDescription": "Nepodařilo se nám najít žádné hotely odpovídající vašim kritériím. Zkuste upravit filtry nebo změnit data vyhledávání.",
     "emptyTitle": "Žádné hotely nenalezeny"
-  },
-  "favorites": {
-    "addedOn": "Přidáno {date}",
-    "emptyDescription": "Začněte přidávat hotely do svých oblíbených, abyste je viděli zde",
-    "emptyTitle": "Zatím žádné oblíbené",
-    "loadFailed": "Načítání oblíbených selhalo",
-    "remove": "Odebrat z oblíbených"
   },
   "filters": {
     "amenities": "Vybavení",
@@ -374,8 +405,6 @@
         "optionsCount": "{count} možností",
         "ratesTitle": "Ceny",
         "showAllRooms": "Zobrazit všechny pokoje",
-        "addToFavorites": "Přidat do oblíbených",
-        "removeFromFavorites": "Odebrat z oblíbených",
         "previousImage": "Předchozí obrázek",
         "nextImage": "Další obrázek",
         "goToImage": "Přejít na obrázek {index} z {total}"
@@ -774,7 +803,6 @@
     "loading": "Načítání...",
     "menu": "Nabídka",
     "myBookings": "Moje rezervace",
-    "myFavorites": "Moje oblíbené",
     "newChat": "Nový chat",
     "openMenu": "Otevřít nabídku"
   },

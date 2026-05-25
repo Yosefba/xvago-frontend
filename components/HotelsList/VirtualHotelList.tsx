@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import { useVirtualizer, useWindowVirtualizer, VirtualizerOptions } from '@tanstack/react-virtual'
 import { Loader2 } from 'lucide-react'
 import { HotelCard } from './HotelCard'
-import { HotelDto } from '@/types/searchResultDto'
+import { HotelDto, type HotelIdentifier } from '@/types/searchResultDto'
 import { useRouter } from '@/i18n/routing'
 import { cn } from '@/lib/utils'
 import { useSearch } from '@/contexts/SearchContext'
@@ -20,7 +20,7 @@ interface VirtualHotelListProps {
   isDialogOpen?: boolean
   scrollKey?: string
   onScroll?: (scrollTop: number) => void
-  onHotelClick?: (hotelId: number) => void
+  onHotelClick?: (hotelId: HotelIdentifier) => void
   searchId?: string
   className?: string
   /** Optional: Ref to scroll container for dialog context. If not provided, uses window scroll. */
@@ -225,13 +225,21 @@ export const VirtualHotelList = memo(function VirtualHotelList({
     [saveScrollState]
   )
 
+  const getHotelKey = useCallback(
+    (index: number) =>
+      hotels[index]?.id ?? hotels[index]?.hotelId ?? hotels[index]?.supplierHotelId ?? index,
+    [hotels]
+  )
+
   // Use window virtualizer by default (main pages)
   const windowVirtualizer = useWindowVirtualizer({
     count: useContainerScroll ? 0 : hotels.length, // Disable when using container
     estimateSize: () => itemSize,
+    getItemKey: getHotelKey,
     overscan: OVERSCAN,
     scrollMargin,
     onChange: handleVirtualizerChange,
+    useFlushSync: false,
   })
 
   // Use container virtualizer for dialogs
@@ -239,10 +247,12 @@ export const VirtualHotelList = memo(function VirtualHotelList({
     count: useContainerScroll ? hotels.length : 0, // Disable when using window
     getScrollElement: () => containerElement,
     estimateSize: () => itemSize,
+    getItemKey: getHotelKey,
     overscan: OVERSCAN,
     initialOffset: initialScrollState.scrollOffset,
     initialMeasurementsCache: initialScrollState.measurementsCache,
     onChange: handleVirtualizerChange,
+    useFlushSync: false,
   })
 
   // Pick the active virtualizer
@@ -283,8 +293,8 @@ export const VirtualHotelList = memo(function VirtualHotelList({
   )
 
   const buildHotelHref = useCallback(
-    (hotel: HotelDto | undefined, fallbackHotelId?: number) => {
-      const resolvedHotelId = fallbackHotelId ?? hotel?.hid
+    (hotel: HotelDto | undefined, fallbackHotelId?: HotelIdentifier) => {
+      const resolvedHotelId = fallbackHotelId ?? hotel?.hotelId
       if (!resolvedHotelId) {
         return '#'
       }
@@ -300,14 +310,14 @@ export const VirtualHotelList = memo(function VirtualHotelList({
   )
 
   const handleHotelClick = useCallback(
-    (hotelId: number) => {
+    (hotelId: HotelIdentifier) => {
       saveScrollState(scrollStateRef.current)
 
       if (onHotelClick) {
         onHotelClick(hotelId)
       } else {
         const hotel = hotels.find(
-          h => String(h.hid ?? h.id) === String(hotelId) || String(h.id) === String(hotelId)
+          h => String(h.hotelId ?? h.id) === String(hotelId) || String(h.id) === String(hotelId)
         )
         const url = buildHotelHref(hotel, hotelId)
         router.push(url)

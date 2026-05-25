@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { useRef, useEffect, useCallback } from 'react'
+import { useRef, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
 
 interface TextInputViewProps {
@@ -33,18 +33,6 @@ export const TextInputView: React.FC<TextInputViewProps> = ({
     }
   }, [text])
 
-  // Prevent browser's default scroll-to-focus behavior that can cause jank
-  const handleFocus = useCallback(
-    (e: React.FocusEvent<HTMLTextAreaElement>) => {
-      // Use setTimeout to allow the focus to complete, then scroll into view properly
-      setTimeout(() => {
-        e.target.scrollIntoView({ block: 'end', behavior: 'instant' })
-      }, 0)
-      onFocus?.()
-    },
-    [onFocus]
-  )
-
   return (
     <motion.div
       key="input"
@@ -60,7 +48,7 @@ export const TextInputView: React.FC<TextInputViewProps> = ({
           value={text}
           onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => onTextChange(e.target.value)}
           onKeyDown={onKeyDown}
-          onFocus={handleFocus}
+          onFocus={onFocus}
           onBlur={onBlur}
           disabled={sending}
           placeholder={t('messageInput.placeholder')}

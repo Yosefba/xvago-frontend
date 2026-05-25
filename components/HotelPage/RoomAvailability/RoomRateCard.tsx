@@ -8,8 +8,11 @@ import { motion } from 'framer-motion'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
-import type { CancellationPolicyDto, TaxNotIncluded } from '@/types/RoomAvailabilityDto'
-import type { SupportedCurrency } from '@/lib/currency/constants'
+import type {
+  CancellationPolicyDto,
+  LiteCancellationPolicyDto,
+  TaxNotIncluded,
+} from '@/types/RoomAvailabilityDto'
 import { formatCurrency } from '@/lib/currency/display'
 
 export interface RoomRateCardProps {
@@ -17,9 +20,9 @@ export interface RoomRateCardProps {
   showMeal?: string
   noChildMeal?: boolean
   freeCancellation: boolean
-  cancellationPolicy: CancellationPolicyDto
-  price: string
-  currencyCode: SupportedCurrency
+  cancellationPolicy?: CancellationPolicyDto | LiteCancellationPolicyDto
+  price?: string | number
+  currencyCode: string
   taxesNotIncluded?: TaxNotIncluded[]
   onReserve: () => void
   disabled?: boolean
@@ -68,12 +71,15 @@ export function RoomRateCard({
   const childMealInfoId = React.useId()
   const formattedPrice = React.useMemo(
     () =>
-      formatCurrency(price, currencyCode, locale, {
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 2,
-      }),
+      price === undefined
+        ? null
+        : formatCurrency(price, currencyCode, locale, {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2,
+          }),
     [currencyCode, locale, price]
   )
+  const freeCancellationBefore = cancellationPolicy?.freeCancellationBefore ?? null
 
   // Group taxes by currency and sum amounts
   const groupedTaxes = React.useMemo(() => {
@@ -140,16 +146,13 @@ export function RoomRateCard({
                   <span className="block text-sm font-semibold text-green-700 dark:text-green-400">
                     {t('freeCancellation')}
                   </span>
-                  {cancellationPolicy.freeCancellationBefore && (
+                  {freeCancellationBefore && (
                     <span className="text-muted-foreground mt-0.5 block text-xs font-medium">
                       {t('freeUntil')}{' '}
-                      {new Date(cancellationPolicy.freeCancellationBefore).toLocaleDateString(
-                        locale,
-                        {
-                          month: 'short',
-                          day: 'numeric',
-                        }
-                      )}
+                      {new Date(freeCancellationBefore).toLocaleDateString(locale, {
+                        month: 'short',
+                        day: 'numeric',
+                      })}
                     </span>
                   )}
                 </div>
@@ -225,16 +228,13 @@ export function RoomRateCard({
                     <span className="block text-sm font-semibold text-green-700 dark:text-green-400">
                       {t('freeCancellation')}
                     </span>
-                    {cancellationPolicy.freeCancellationBefore && (
+                    {freeCancellationBefore && (
                       <span className="text-muted-foreground mt-0.5 block text-xs font-medium">
                         {t('freeUntil')}{' '}
-                        {new Date(cancellationPolicy.freeCancellationBefore).toLocaleDateString(
-                          locale,
-                          {
-                            month: 'short',
-                            day: 'numeric',
-                          }
-                        )}
+                        {new Date(freeCancellationBefore).toLocaleDateString(locale, {
+                          month: 'short',
+                          day: 'numeric',
+                        })}
                       </span>
                     )}
                   </div>
@@ -308,7 +308,7 @@ export function RoomRateCard({
               </span>
               <div className="flex items-baseline justify-end gap-1">
                 <span className="text-foreground text-xl font-bold tracking-tight tabular-nums md:text-2xl">
-                  {formattedPrice ?? price}
+                  {formattedPrice ?? price ?? t('priceUnavailable', { defaultValue: 'Price unavailable' })}
                 </span>
               </div>
               <div className="mt-2 space-y-1 text-end">

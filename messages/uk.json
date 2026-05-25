@@ -186,6 +186,44 @@
       "retry": "Спробувати ще раз",
       "retryUnavailable": "Не вдається повторити: відсутнє початкове повідомлення користувача."
     },
+    "travelArtifact": {
+      "availableRooms": "Доступні номери",
+      "changeSearch": "Змінити пошук",
+      "dates": "Дати",
+      "guests": "Гості",
+      "guestCount": "{count, plural, one {# гість} few {# гості} many {# гостей} other {# гостей}}",
+      "nextHotel": "Наступний готель",
+      "noImage": "Немає зображення",
+      "occupancySummary": "{rooms, plural, one {# номер} few {# номери} other {# номерів}}, {guests, plural, one {# гість} few {# гості} other {# гостей}}",
+      "previousHotel": "Попередній готель",
+      "emptyTitle": "Готелів не знайдено",
+      "emptySubtitle": "Спробуйте інші дати, гостей або найближчий напрямок.",
+      "noRates": "Повністю заброньовано на ваші дати",
+      "priceUnavailable": "Ціна недоступна",
+      "requiresUpdate": "Змініть дати або гостей перед повторним пошуком.",
+      "reviews": "{count} відгуків",
+      "selectDates": "Виберіть дати",
+      "staySummary": "{rooms, plural, one {# номер} few {# номери} other {# номерів}} × {nights, plural, one {# ніч} few {# ночі} other {# ночей}} з податками",
+      "viewAll": "Переглянути все",
+      "errors": {
+        "checkInPast": "Дата заїзду вже минула. Змініть дати перед повторним пошуком.",
+        "loadHotels": "Не вдалося завантажити готелі.",
+        "missingCoordinates": "Не вдалося відкрити Stays, оскільки для цього напряму бракує координат.",
+        "refetchHotels": "Не вдалося повторно знайти готелі.",
+        "resultsExpired": "Результати пошуку застаріли. Повторіть пошук з оновленими критеріями."
+      },
+      "filters": {
+        "freeCancellation": "Безкоштовне скасування",
+        "maxPrice": "Макс. {value}",
+        "minPrice": "Мін. {value}"
+      },
+      "reviewLabels": {
+        "fabulous": "Чудово",
+        "good": "Добре",
+        "veryGood": "Дуже добре",
+        "wonderful": "Відмінно"
+      }
+    },
     "welcome": {
       "composerLine": "Давайте сплануємо вашу наступну подорож",
       "domesticTitle": "Досліджуйте {country}",
@@ -239,13 +277,6 @@
     "clearFilters": "Очистити всі фільтри",
     "emptyDescription": "Ми не змогли знайти готелі, що відповідають вашим критеріям. Спробуйте змінити фільтри або дати пошуку.",
     "emptyTitle": "Готелів не знайдено"
-  },
-  "favorites": {
-    "addedOn": "Додано {date}",
-    "emptyDescription": "Почніть додавати готелі до обраного, щоб побачити їх тут",
-    "emptyTitle": "Поки що немає обраного",
-    "loadFailed": "Не вдалося завантажити обране",
-    "remove": "Видалити з обраного"
   },
   "filters": {
     "amenities": "Зручності",
@@ -374,8 +405,6 @@
         "optionsCount": "{count} варіантів",
         "ratesTitle": "Тарифи",
         "showAllRooms": "Показати всі номери",
-        "addToFavorites": "Додати до обраного",
-        "removeFromFavorites": "Видалити з обраного",
         "previousImage": "Попереднє зображення",
         "nextImage": "Наступне зображення",
         "goToImage": "Перейти до зображення {index} з {total}"
@@ -774,7 +803,6 @@
     "loading": "Завантаження...",
     "menu": "Меню",
     "myBookings": "Мої бронювання",
-    "myFavorites": "Моє обране",
     "newChat": "Новий чат",
     "openMenu": "Відкрити меню"
   },

@@ -21,7 +21,6 @@
 | Chat content (auth users) | user/assistant/tool messages, metadata, status flags | Chat/voice endpoints | PostgreSQL `chats` + `messages` | AI assistant functionality |
 | Chat content (guests) | chat history + metadata | Guest chat endpoints | Redis (`guest:chat:*`) | Ephemeral guest AI functionality |
 | Voice input | Audio upload buffer (WAV/MP3) and transcription text | Voice stream endpoint | In-memory processing + persisted transcription as chat message | Voice-to-chat interactions |
-| Preferences | Favorited hotel IDs + timestamps | Favorites endpoints | PostgreSQL `favorite_hotels` | Saved hotel preferences |
 | Search/cache metadata | destination, dates, filters, status/progress/results | Hotel search endpoints | Redis (`search:*`) | Async search orchestration and pagination |
 | Telemetry/logging | request/response metadata, service events, errors | pino/pino-http | stdout or Grafana Loki | Monitoring, reliability, security investigations |
 
@@ -48,7 +47,7 @@
 | JWT/auth cookie | 7 days | 7 days |
 | Session cookie | 7 days | 7 days |
 | BullMQ job metadata | mostly 24h completed, up to 7 days failed | 24h completed / 7 days failed (unless incident retention needed) |
-| Users/chats/messages/favorites | retained until deletion | Define lifecycle + deletion request fulfillment |
+| Users/chats/messages | retained until deletion | Define lifecycle + deletion request fulfillment |
 | Bookings and payment-related records | retained in DB; linked to user unless account deletion unlinks `userId` | Retain per legal/accounting obligations; minimize user linkage where possible |
 | R2 vouchers/assets | retained until explicit deletion | defined lifecycle policy by object class |
 | Loki logs | external retention depends on Loki config | explicit environment-level retention policy required |
@@ -102,7 +101,7 @@
 4. OAuth callback should accept only matching signed state cookie.
 5. Booking processing should send real booking contact details to supplier.
 6. Privacy intake endpoints should return ticket IDs and accepted status.
-7. Account deletion should unlink bookings (`userId -> null`) and remove user/favorites.
+7. Account deletion should unlink bookings (`userId -> null`) and remove user-owned records.
 8. Logs should mask configured sensitive fields.
 
 ## 8) Assumptions And Defaults

@@ -1,5 +1,7 @@
 import { RoomOccupancyConfig } from './general'
 
+export type HotelIdentifier = string | number
+
 export interface HotelFilters {
   hotelName?: string
   kind?: string
@@ -55,15 +57,22 @@ export interface SearchResultDto {
   }
 
   warning?: string
+  effectiveCurrency?: string
+  currencySource?: string
 }
 
 export interface SearchResultChatDto {
   metadata: {
-    component: 'hotel_search_results'
+    component: 'hotel_search_results' | 'travel_artifact'
     text: string
-    check_in: string
-    check_out: string
+    checkIn?: string
+    checkOut?: string
+    check_in?: string
+    check_out?: string
     destination: string
+    coordinates?: { latitude?: number; longitude?: number }
+    radius?: number
+    currency?: string
     guests: RoomOccupancyConfig
     numberOfNights: number
     numberOfGuests: number
@@ -85,22 +94,99 @@ export interface SearchResultChatDto {
   data: SearchResultDto | null
 }
 
+export interface TravelArtifactAction {
+  method: 'GET' | 'POST'
+  endpoint: string
+  body?: Record<string, unknown>
+}
+
+export interface TravelArtifactHotelSearch {
+  kind: 'hotel_search'
+  version: number
+  id: string
+  status?: 'fresh' | 'expired' | 'requires_user_update' | string
+  title?: string
+  createdAt?: string
+  expiresAt?: string
+  criteria: {
+    destination?: {
+      query?: string
+      name?: string
+      coordinates?: { latitude?: number; longitude?: number }
+    }
+    radius?: number
+    checkIn?: string
+    checkOut?: string
+    guests?: RoomOccupancyConfig
+    currency?: string
+    residency?: string
+    locale?: string
+    hotelName?: string
+    includeUnavailable?: boolean
+    filters?: HotelFilters
+  }
+  results: {
+    total: number
+    page: number
+    pageSize: number
+    totalPages: number
+    hotels: HotelDto[]
+  }
+  actions?: {
+    getPage?: TravelArtifactAction
+    refetch?: TravelArtifactAction
+    updateSearch?: {
+      editable?: string[]
+    }
+  }
+}
+
+export interface TravelArtifactMessageContent {
+  component: 'travel_artifact'
+  text?: string
+  summary?: string
+  artifact: TravelArtifactHotelSearch
+}
+
 export interface HotelDto {
   id: string
-  hid: number
+  hotelId: string
+  supplierCode: string
+  supplierHotelId: string
+  availabilityStatus?: 'available' | 'no_rates'
   name?: string
   kind?: string
-  features: string[]
-  isPackage: boolean
-  showPrice: string
-  showCurrency: string
-  showRoomName: string
-  showBeddingType: string
+  city?: string
+  countryCode?: string
+  location?: { latitude?: number; longitude?: number }
+  minRate?: { amount: number; currency: string }
+  rooms: RoomOffer[]
+  mainImageUrl?: string
   images: string[]
-  starRating: number
-  address: string
+  starRating?: number
+  reviewRating?: number
+  reviewCount?: number
+  address?: string
   distanceToCenter?: number
-  meal: string
-  showMeal: string
-  freeCancellation: boolean
+  metadataFreshness?: {
+    detailState: 'brief_only' | 'details_available'
+    briefFetchedAt?: string
+    detailsFetchedAt?: string
+    lastSeenAt?: string
+    stale: boolean
+  }
+}
+
+export interface RoomOffer {
+  roomId?: string
+  rateId?: string
+  name?: string
+  code?: string
+  board?: { code?: string; name?: string }
+  price?: { amount: number; currency: string }
+  cancellation?: {
+    refundable?: boolean
+    freeCancellationBefore?: string | null
+    description?: string | null
+  }
 }

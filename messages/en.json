@@ -186,6 +186,44 @@
       "retryUnavailable": "Can't retry: missing original user message.",
       "scrollToBottom": "Scroll to bottom"
     },
+    "travelArtifact": {
+      "availableRooms": "Available rooms",
+      "changeSearch": "Change search",
+      "dates": "Dates",
+      "guests": "Guests",
+      "guestCount": "{count, plural, one {# Guest} other {# Guests}}",
+      "nextHotel": "Next hotel",
+      "noImage": "No image",
+      "occupancySummary": "{rooms, plural, one {# room} other {# rooms}}, {guests, plural, one {# guest} other {# guests}}",
+      "previousHotel": "Previous hotel",
+      "emptyTitle": "No hotels found",
+      "emptySubtitle": "Try different dates, guests, or a nearby destination.",
+      "noRates": "Fully booked for your dates",
+      "priceUnavailable": "Price unavailable",
+      "requiresUpdate": "Edit the dates or guests before searching again.",
+      "reviews": "{count} reviews",
+      "selectDates": "Select dates",
+      "staySummary": "{rooms, plural, one {# room} other {# rooms}} × {nights, plural, one {# night} other {# nights}} incl. taxes",
+      "viewAll": "View all",
+      "errors": {
+        "checkInPast": "Check-in is in the past. Edit the dates before refetching.",
+        "loadHotels": "Could not load hotels.",
+        "missingCoordinates": "Could not open stays because this destination is missing coordinates.",
+        "refetchHotels": "Could not refetch hotels.",
+        "resultsExpired": "Search results expired. Refetch with updated criteria."
+      },
+      "filters": {
+        "freeCancellation": "Free cancellation",
+        "maxPrice": "Max {value}",
+        "minPrice": "Min {value}"
+      },
+      "reviewLabels": {
+        "fabulous": "Fabulous",
+        "good": "Good",
+        "veryGood": "Very good",
+        "wonderful": "Wonderful"
+      }
+    },
     "welcome": {
       "composerLine": "Let's plan your next stay",
       "domesticTitle": "Explore {country}",
@@ -239,13 +277,6 @@
     "clearFilters": "Clear all filters",
     "emptyDescription": "We couldn't find any hotels matching your criteria. Try adjusting your filters or changing your search dates.",
     "emptyTitle": "No hotels found"
-  },
-  "favorites": {
-    "addedOn": "Added {date}",
-    "emptyDescription": "Start adding hotels to your favorites to see them here",
-    "emptyTitle": "No favorites yet",
-    "loadFailed": "Failed to load favorites",
-    "remove": "Remove from favorites"
   },
   "filters": {
     "amenities": "Amenities",
@@ -374,8 +405,6 @@
         "optionsCount": "{count} options",
         "ratesTitle": "Rates",
         "showAllRooms": "Show All Rooms",
-        "addToFavorites": "Add to favorites",
-        "removeFromFavorites": "Remove from favorites",
         "previousImage": "Previous image",
         "nextImage": "Next image",
         "goToImage": "Go to image {index} of {total}"
@@ -774,7 +803,6 @@
     "loading": "Loading...",
     "menu": "Menu",
     "myBookings": "My Bookings",
-    "myFavorites": "My Favorites",
     "newChat": "New chat",
     "openMenu": "Open menu"
   },

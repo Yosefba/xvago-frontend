@@ -18,7 +18,29 @@ All chat routes use cookie/session auth conventions:
 
 - Authenticated users: backend attaches `userId` from `auth_token` cookie.
 - Guest users: backend uses Express session.
-- For guests, `chatId` must equal `sessionID`.
+- Guest chats are persisted in PostgreSQL and return a normal DB chat UUID.
+- Guest access is still scoped by the `connect.sid` session cookie, and guest chats expire after 7 days by default.
+
+## 2.1 Shared request headers
+
+Send the browser timezone on every API request from the shared frontend API
+client. The chat model and hotel tools use it to interpret relative dates like
+`today`, `tomorrow`, and `next Friday`.
+
+```ts
+const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+
+fetch(url, {
+  ...options,
+  headers: {
+    ...options.headers,
+    'X-Xvago-Time-Zone': timeZone,
+  },
+})
+```
+
+The backend uses this header first, then falls back to Cloudflare `CF-Timezone`
+if that managed transform is enabled.
 
 ## 3. Endpoint reference
 
@@ -30,12 +52,15 @@ Response:
 
 ```json
 {
-  "id": "chat-or-session-id",
+  "id": "chat-uuid",
   "startedAt": "2026-03-01T10:00:00.000Z",
   "finishedAt": null,
-  "lastActivityAt": "2026-03-01T10:00:00.000Z"
+  "lastActivityAt": "2026-03-01T10:00:00.000Z",
+  "expiresAt": "2026-03-08T10:00:00.000Z"
 }
 ```
+
+`expiresAt` is only present for guest chats.
 
 ## 3.2 Start text stream
 
@@ -90,7 +115,7 @@ Response (`202`):
 }
 ```
 
-The stream itself will later emit `run.cancelled` when cancellation finalizes.
+The active local runner normally emits `run.cancelled` when cancellation finalizes. If the run is executing on another server instance or the process disappeared, the API may remain in `CANCEL_REQUESTED` until the stale-run sweeper finalizes it.
 
 ## 3.5 Poll run status
 
@@ -130,11 +155,13 @@ All payloads are sent as **named SSE events**.
 - `run.started`
 - `run.resumed`
 - `status`
+- `run.progress`
 - `input.transcribed` (voice only)
 - `message.assistant.delta`
 - `message.tool.result`
 - `message.assistant.checkpoint`
 - `run.completed`
+- `chat.title.updated` (first `mode=new` turn only, best-effort)
 - `run.cancelled`
 - `run.failed`
 
@@ -172,6 +199,74 @@ All payloads are sent as **named SSE events**.
 }
 ```
 
+`run.progress`
+
+```json
+{
+  "runId": "uuid",
+  "seq": 1,
+  "phase": "checking_availability",
+  "message": "Checking availability in Paris, France",
+  "status": "started",
+  "items": [
+    {
+      "kind": "hotel",
+      "id": "hotel-id",
+      "label": "Hotel Example",
+      "hotelId": "hotel-id",
+      "artifactId": "search-id",
+      "supplierCode": "liteapi",
+      "supplierHotelId": "supplier-hotel-id",
+      "availabilityStatus": "available",
+      "minRate": { "amount": 120, "currency": "USD" },
+      "mainImageUrl": "https://example.com/hotel.jpg"
+    }
+  ],
+  "metrics": {
+    "candidateCount": 12,
+    "consideredCount": 12,
+    "totalCandidateCount": 12,
+    "availableQuoteCount": 8,
+    "noRateCount": 4
+  }
+}
+```
+
+Progress events are user-safe summaries of backend work; they are not model
+chain-of-thought. Render them as an optional expandable run timeline, ordered by
+`seq`. `status` is the older coarse compatibility event; `run.progress` powers
+the richer timeline. Clients should expect progress on ordinary model turns even
+when no tool card is produced. Supported progress statuses are `started`,
+`updated`, `completed`, and `failed`. Hotel progress `items` provide compact
+references for candidate/result rows and may include `artifactId` once a search
+artifact has been created.
+
+Semantic progress checkpoints are persisted. Live SSE may include transient
+`updated` progress events, but refresh/reopen restores only durable checkpoints
+such as phase starts, completions, failures, and final result summaries. On chat
+refresh, `GET /api/chats/:chatId/history` returns persisted progress under
+assistant messages:
+
+```json
+{
+  "id": "assistant-message-id",
+  "role": "assistant",
+  "content": "Assistant text",
+  "status": "COMPLETED",
+  "runId": "uuid",
+  "progress": [
+    {
+      "runId": "uuid",
+      "seq": 1,
+      "phase": "thinking",
+      "message": "Reading your request",
+      "status": "started",
+      "createdAt": "2026-06-01T10:00:01.000Z"
+    }
+  ]
+}
+```
+
 `input.transcribed`
 
 ```json
@@ -203,6 +298,86 @@ All payloads are sent as **named SSE events**.
 }
 ```
 
+Hotel search tool results now use the generic travel artifact contract:
+
+```json
+{
+  "runId": "uuid",
+  "message": {
+    "component": "travel_artifact",
+    "text": "Hotels in Paris, France",
+    "summary": "Found 12 hotels in Paris, France. 4 nights, 2 guests.",
+    "artifact": {
+      "kind": "hotel_search",
+      "version": 1,
+      "id": "search-id",
+      "status": "fresh",
+      "createdAt": "2026-06-01T10:00:00.000Z",
+      "expiresAt": "2026-06-01T10:30:00.000Z",
+      "criteria": {
+        "destination": {
+          "query": "Paris",
+          "name": "Paris, France",
+          "coordinates": { "latitude": 48.8566, "longitude": 2.3522 }
+        },
+        "radius": 20000,
+        "checkIn": "2026-06-01",
+        "checkOut": "2026-06-05",
+        "guests": [{ "adults": 2, "children": [] }],
+        "currency": "USD",
+        "residency": "CZ",
+        "locale": "en"
+      },
+      "results": {
+        "total": 12,
+        "page": 1,
+        "pageSize": 5,
+        "totalPages": 3,
+        "hotels": []
+      },
+      "actions": {
+        "getPage": {
+          "method": "POST",
+          "endpoint": "/api/hotels/chat-search/results",
+          "body": { "searchId": "search-id", "page": 2, "pageSize": 5 }
+        },
+        "refetch": {
+          "method": "POST",
+          "endpoint": "/api/hotels/chat-search",
+          "body": {
+            "destination": "Paris, France",
+            "cityName": "Paris, France",
+            "latitude": 48.8566,
+            "longitude": 2.3522,
+            "radius": 20000,
+            "checkIn": "2026-06-01",
+            "checkOut": "2026-06-05",
+            "guests": [{ "adults": 2, "children": [] }],
+            "currency": "USD"
+          }
+        },
+        "updateSearch": {
+          "editable": ["destination", "checkIn", "checkOut", "guests", "filters"]
+        }
+      }
+    }
+  }
+}
+```
+
+Render the first five hotels from `artifact.results.hotels`; fetch more pages
+through `actions.getPage`. If `artifact.status` is `requires_user_update`, ask
+the user to edit dates/guests before refetching.
+
+Chat artifacts are historical snapshots. When reopening an old chat, render the
+saved prices exactly as returned and do not refetch automatically. Use
+`actions.refetch` only after an explicit user action. Hotel-name searches may
+return cards with `availabilityStatus: "no_rates"` and no `minRate`; render
+those as matched hotels with no rates for the selected dates. If
+`artifact.results.total` is `0`, render a normal empty state. For hotel-name
+artifacts, `actions.refetch.body` may also include `hotelName` and
+`includeUnavailable: true`.
+
 `message.assistant.checkpoint`
 
 ```json
@@ -213,6 +388,8 @@ All payloads are sent as **named SSE events**.
 }
 ```
 
+Checkpoints are emitted periodically while an assistant message is streaming. The backend persists the current assistant content before emitting this event, currently every ~2 seconds or after ~750 new characters, whichever comes first.
+
 `run.completed`
 
 ```json
@@ -220,6 +397,16 @@ All payloads are sent as **named SSE events**.
   "runId": "uuid",
   "chatId": "chatId",
   "assistantMessageId": "uuid"
+}
+```
+
+`chat.title.updated`
+
+```json
+{
+  "runId": "uuid",
+  "chatId": "chatId",
+  "title": "Hotels in Berlin Under 200 EUR"
 }
 ```
 
@@ -358,11 +545,20 @@ Event handling rules:
 
 - On `run.started`/`run.resumed`: set `runId`, `assistantMessageId`, `status=running`.
 - On `message.assistant.delta`: append `delta` to `assistantText`.
+- On `message.assistant.checkpoint`: optionally mark the assistant message as server-saved through `length`.
 - On `status`: show progress label.
 - On `message.tool.result`: render tool cards in timeline.
 - On `run.completed`: mark done and refresh history if needed.
+- On `chat.title.updated`: update chat title in sidebar/header immediately.
 - On `run.cancelled`: surface Resume button.
 - On `run.failed`: show error and allow retry.
+
+Short frontend prompt:
+
+```text
+Handle new SSE event "chat.title.updated" with payload { runId, chatId, title }.
+When received, patch chat list item and active chat header title in local state without refetch.
+```
 
 ## 8. Cancel and resume UX
 
@@ -417,25 +613,7 @@ Retry guidance:
 
 Use `lastActivityAt` for list sorting/recency, and `isResumable` + `hasIncompleteMessage` for run/continue behavior.
 
-## 12. Migration from old frontend contract
-
-Old endpoints removed:
-
-- `POST /api/chats/:chatId/message/stream`
-- `POST /api/chats/:chatId/message/voice/stream`
-- `POST /api/chats/:chatId/stream/cancel`
-- `PATCH /api/chats/:chatId/finish`
-
-Migration checklist:
-
-1. Replace stream URLs with `/messages/stream` and `/messages/voice/stream`.
-2. Replace cancel by `chatId` with cancel by `runId`.
-3. Persist `runId` from `run.started` / `run.resumed` event.
-4. Update SSE parser to named events only.
-5. Remove reliance on `done`/anonymous data frames from old contract.
-6. Remove frontend calls to `/finish`.
-
-## 13. Production hardening checklist
+## 12. Production hardening checklist
 
 - Guard against duplicate submit while `status=starting|running`.
 - Debounce cancel button.

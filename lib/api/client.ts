@@ -7,6 +7,9 @@ import { CURRENCY_HEADER_NAME, CURRENCY_SOURCE_HEADER_NAME } from '@/lib/currenc
 
 type ResponseType = 'json' | 'blob'
 
+export const TIME_ZONE_HEADER_NAME = 'X-Xvago-Time-Zone'
+const CLOUDFLARE_TIME_ZONE_HEADER_NAME = 'CF-Timezone'
+
 type RequestConfig = {
   params?: Record<string, string | number | boolean | null | undefined>
   headers?: Record<string, string>
@@ -54,6 +57,43 @@ async function getServerRequestHeader(headerName: string): Promise<string | null
   } catch {
     return null
   }
+}
+
+function getBrowserTimeZone(): string | null {
+  if (typeof window === 'undefined') {
+    return null
+  }
+
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || null
+  } catch {
+    return null
+  }
+}
+
+async function resolveRequestTimeZoneHeader(): Promise<string | null> {
+  const browserTimeZone = getBrowserTimeZone()
+  if (browserTimeZone) {
+    return browserTimeZone
+  }
+
+  return (
+    (await getServerRequestHeader(TIME_ZONE_HEADER_NAME)) ??
+    (await getServerRequestHeader(CLOUDFLARE_TIME_ZONE_HEADER_NAME))
+  )
+}
+
+export async function applySharedRequestHeaders(
+  headers: Record<string, string>
+): Promise<Record<string, string>> {
+  if (!hasHeader(headers, TIME_ZONE_HEADER_NAME)) {
+    const timeZoneHeader = await resolveRequestTimeZoneHeader()
+    if (timeZoneHeader) {
+      headers[TIME_ZONE_HEADER_NAME] = timeZoneHeader
+    }
+  }
+
+  return headers
 }
 
 async function resolveServerOrigin(): Promise<string | null> {
@@ -123,6 +163,8 @@ async function request<T = unknown>(
     ...defaults.headers.common,
     ...(config?.headers ?? {}),
   }
+
+  await applySharedRequestHeaders(headers)
 
   if (!hasHeader(headers, 'cookie')) {
     const serverCookieHeader = await getServerRequestHeader('cookie')

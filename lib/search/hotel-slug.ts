@@ -21,14 +21,14 @@ export const parseHotelSlug = (raw: string | undefined): ParsedHotelSlug => {
   }
 
   const decoded = decodeURIComponent(raw)
-  const parts = decoded.split('-')
+  const lastDashIndex = decoded.lastIndexOf('-')
 
-  if (parts.length < 2) {
+  if (lastDashIndex === -1) {
     return { id: decoded, slug: undefined, nameFromSlug: undefined }
   }
 
-  const id = parts.pop()
-  const slug = parts.join('-')
+  const id = decoded.slice(lastDashIndex + 1)
+  const slug = decoded.slice(0, lastDashIndex)
   const nameFromSlug = slug.replace(/-/g, ' ')
 
   return { id, slug, nameFromSlug }

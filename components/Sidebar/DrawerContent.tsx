@@ -17,6 +17,11 @@ import Image from 'next/image'
 import { getDirection } from '@/i18n/shared'
 import { openUserSettingsDialog } from '@/components/Profile/userSettingsDialogActions'
 import { LazyChatList } from './LazyChatList'
+import {
+  SIDEBAR_ICON_STROKE,
+  sidebarLeadingSlotClass,
+  sidebarTrailingSlotClass,
+} from './sidebarLayout'
 
 export const DrawerContent: React.FC = () => {
   const t = useTranslations()
@@ -52,15 +57,17 @@ export const DrawerContent: React.FC = () => {
   return (
     <div className="text-foreground flex h-full w-full flex-col px-3 py-2 text-sm leading-6">
       {/* Header */}
-      <div className="flex min-h-16 items-center justify-between">
-        <div className="flex items-center gap-2 px-2.5">
-          <Image
-            src="/assets/xvago.svg"
-            alt="Xvago Logo"
-            width={32}
-            height={32}
-            className="block shrink-0"
-          />
+      <div className="flex min-h-16 items-center gap-3 px-1">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <span className={sidebarLeadingSlotClass}>
+            <Image
+              src="/assets/xvago.svg"
+              alt="Xvago Logo"
+              width={32}
+              height={32}
+              className="block size-8 shrink-0"
+            />
+          </span>
           <AnimatePresence initial={false} mode="popLayout">
             <motion.span
               key="logo-text"
@@ -74,11 +81,16 @@ export const DrawerContent: React.FC = () => {
             </motion.span>
           </AnimatePresence>
         </div>
-        <Button variant="ghost" size="icon" onClick={handleClose} className="text-foreground">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={handleClose}
+          className={`${sidebarTrailingSlotClass} text-foreground`}
+        >
           {isRTL ? (
-            <PanelRight className="size-5" strokeWidth={1.5} />
+            <PanelRight strokeWidth={SIDEBAR_ICON_STROKE} />
           ) : (
-            <PanelLeft className="size-5" strokeWidth={1.5} />
+            <PanelLeft strokeWidth={SIDEBAR_ICON_STROKE} />
           )}
         </Button>
       </div>

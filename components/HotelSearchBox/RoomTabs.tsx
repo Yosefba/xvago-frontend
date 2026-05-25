@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useRef, useState, useEffect, useCallback } from 'react'
+import React, { useEffect, useCallback } from 'react'
 import { Plus, X } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { cn } from '@/lib/utils'
@@ -93,6 +93,27 @@ interface RoomRemoveActionProps {
   iconClassName: string
 }
 
+const tabsContainerClass =
+  'mb-3 overflow-hidden rounded-full border border-border/60 bg-muted/35 p-0 shadow-xs'
+
+function getTabShellClass(isActive: boolean) {
+  return cn(
+    'relative flex h-full min-h-11 shrink-0 self-stretch select-none items-center rounded-full border text-sm font-semibold whitespace-nowrap transition-[transform,color,background-color,border-color,box-shadow] [-webkit-tap-highlight-color:transparent]',
+    isActive
+      ? 'border-border/80 bg-background text-foreground shadow-sm'
+      : 'border-transparent bg-transparent text-muted-foreground hover:border-border/50 hover:bg-accent/55 hover:text-foreground'
+  )
+}
+
+const tabButtonClass =
+  'flex h-full min-h-11 min-w-[5rem] items-center justify-center self-stretch rounded-full ps-3 py-2 outline-none transition-transform active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-0'
+
+const removeButtonClass =
+  'me-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[transform,color,background-color] hover:bg-destructive/10 hover:text-destructive active:scale-[0.98] active:bg-destructive/10 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-0'
+
+const addButtonClass =
+  'flex h-full min-h-11 w-11 shrink-0 self-stretch select-none items-center justify-center rounded-full border border-border/70 bg-background text-primary shadow-sm transition-[transform,color,background-color,border-color,box-shadow] [-webkit-tap-highlight-color:transparent] hover:border-primary/30 hover:bg-primary/5 hover:text-primary active:scale-[0.98] active:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-0'
+
 function RoomRemoveAction({
   isVisible,
   ariaLabel,
@@ -182,7 +203,7 @@ function MobileRoomTabs({
   )
 
   return (
-    <div className="bg-secondary/75 dark:bg-secondary/55 mb-3 rounded-[1.35rem] border border-border/50 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.24)] backdrop-blur-sm dark:border-border/85 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+    <div className={tabsContainerClass}>
       <div
         ref={emblaRef}
         role="tablist"
@@ -201,15 +222,10 @@ function MobileRoomTabs({
                 key={index}
                 layout
                 transition={layoutTransition}
-                className="flex shrink-0 items-center py-0.5"
+                className="flex shrink-0 items-stretch self-stretch"
               >
                 <div
-                  className={cn(
-                    'border-border relative flex min-h-11 shrink-0 select-none items-center rounded-full border text-sm font-semibold whitespace-nowrap transition-[transform,color,background-color,border-color,box-shadow] [-webkit-tap-highlight-color:transparent]',
-                    isActive
-                      ? 'bg-card text-foreground shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground active:bg-card/80'
-                  )}
+                  className={getTabShellClass(isActive)}
                 >
                   <button
                     type="button"
@@ -219,8 +235,8 @@ function MobileRoomTabs({
                     tabIndex={isActive ? 0 : -1}
                     onClick={() => onRoomChange(index)}
                     className={cn(
-                      'flex min-h-11 min-w-[5.5rem] items-center justify-center rounded-full ps-4 py-2 transition-transform active:scale-[0.98]',
-                      showRemove ? 'pe-2' : 'pe-4'
+                      tabButtonClass,
+                      showRemove ? 'pe-1.5' : 'pe-3'
                     )}
                   >
                     <span className="truncate">{roomLabel}</span>
@@ -232,7 +248,7 @@ function MobileRoomTabs({
                     onRemove={() => onRemoveRoom(index)}
                     prefersReducedMotion={prefersReducedMotion}
                     expandedWidth={38}
-                    className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive active:bg-destructive/10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors active:scale-[0.98]"
+                    className={removeButtonClass}
                     iconClassName="h-4 w-4"
                   />
                 </div>
@@ -247,7 +263,7 @@ function MobileRoomTabs({
               onClick={onAddRoom}
               aria-label={t('addRoom')}
               transition={layoutTransition}
-              className="border-primary/20 bg-primary/10 text-primary hover:bg-primary/15 active:bg-primary/20 flex h-11 w-11 shrink-0 self-center select-none items-center justify-center rounded-full border transition-[transform,color,background-color,border-color] [-webkit-tap-highlight-color:transparent] active:scale-[0.98]"
+              className={addButtonClass}
             >
               <Plus className="h-4 w-4" />
             </motion.button>
@@ -270,25 +286,9 @@ function DesktopRoomTabs({
   t,
   prefersReducedMotion,
 }: InternalTabsProps) {
-  const containerRef = useRef<HTMLDivElement>(null)
-  const tabRefs = useRef<(HTMLDivElement | null)[]>([])
-  const [pillStyle, setPillStyle] = useState<React.CSSProperties>({ opacity: 0 })
   const layoutTransition = prefersReducedMotion
     ? SEARCH_WIDGET_CONFIG.REDUCED_MOTION
     : SEARCH_WIDGET_CONFIG.PILL
-
-  // Calculate pill position when active tab changes
-  useEffect(() => {
-    const tab = tabRefs.current[activeRoom]
-    const container = containerRef.current
-    if (tab && container) {
-      setPillStyle({
-        width: tab.offsetWidth,
-        transform: `translateX(${tab.offsetLeft}px)`,
-        opacity: 1,
-      })
-    }
-  }, [activeRoom, roomCount, canRemoveRoom])
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -307,22 +307,11 @@ function DesktopRoomTabs({
 
   return (
     <div
-      ref={containerRef}
       role="tablist"
+      aria-orientation="horizontal"
       onKeyDown={handleKeyDown}
-      className="bg-secondary/75 dark:bg-secondary/55 relative mb-3 flex gap-2 rounded-full border border-border/50 p-1 shadow-sm backdrop-blur-sm dark:border-border/85"
+      className={cn(tabsContainerClass, 'flex items-stretch gap-2')}
     >
-      {/* Animated Pill Background */}
-      <div
-        className="bg-card/95 dark:bg-card border-border/70 dark:border-border/90 absolute top-1 start-1 h-[calc(100%-8px)] rounded-full border shadow-sm"
-        style={{
-          transitionProperty: 'transform, width, opacity',
-          transitionDuration: SEARCH_WIDGET_CONFIG.CSS_DURATION,
-          transitionTimingFunction: SEARCH_WIDGET_CONFIG.CSS_EASING,
-          ...pillStyle,
-        }}
-      />
-
       {Array.from({ length: roomCount }).map((_, index) => {
         const isActive = activeRoom === index
         const roomLabel = t('roomLabel', { index: index + 1 })
@@ -331,30 +320,26 @@ function DesktopRoomTabs({
         return (
           <motion.div
             key={index}
-            ref={el => {
-              tabRefs.current[index] = el
-            }}
             layout
             transition={layoutTransition}
-            className="relative z-10"
+            className="flex items-stretch self-stretch"
           >
-            <div className="flex items-center rounded-full">
+            <div className={getTabShellClass(isActive)}>
               <button
                 type="button"
                 role="tab"
                 aria-selected={isActive}
                 aria-label={roomLabel}
-                tabIndex={isActive ? 0 : -1}
+                tabIndex={0}
+                onFocus={() => onRoomChange(index)}
                 onClick={() => onRoomChange(index)}
                 className={cn(
-                  'cursor-pointer rounded-full py-1.5 ps-4 text-sm font-medium transition-colors',
-                  isActive
-                    ? 'text-foreground'
-                    : 'text-muted-foreground hover:text-foreground',
-                  showRemove ? 'pe-2' : 'pe-4'
+                  tabButtonClass,
+                  'cursor-pointer',
+                  showRemove ? 'pe-1.5' : 'pe-3'
                 )}
               >
-                {roomLabel}
+                <span className="truncate">{roomLabel}</span>
               </button>
 
               <RoomRemoveAction
@@ -362,8 +347,8 @@ function DesktopRoomTabs({
                 ariaLabel={`${t('removeRoom')} ${roomLabel}`}
                 onRemove={() => onRemoveRoom(index)}
                 prefersReducedMotion={prefersReducedMotion}
-                expandedWidth={34}
-                className="hover:bg-destructive/10 hover:text-destructive text-muted-foreground flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors"
+                expandedWidth={38}
+                className={removeButtonClass}
                 iconClassName="h-4 w-4"
               />
             </div>
@@ -378,9 +363,9 @@ function DesktopRoomTabs({
           onClick={onAddRoom}
           aria-label={t('addRoom')}
           transition={layoutTransition}
-          className="text-primary hover:bg-primary/10 relative z-10 flex h-9 w-9 shrink-0 self-center cursor-pointer items-center justify-center rounded-full transition-colors"
+          className={addButtonClass}
         >
-          <Plus className="h-3.5 w-3.5" />
+          <Plus className="h-4 w-4" />
         </motion.button>
       )}
     </div>

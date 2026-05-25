@@ -7,26 +7,22 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip'
 import { MESSAGE_INPUT_CONFIG } from '../../lib/animations/messageInput'
 
 interface AutocompleteSuggestionsProps {
-  suggestions: string[]
   sending: boolean
   canCancelRun: boolean
   text: string
   recordingState: 'idle' | 'recording' | 'processing'
   recordingError?: string | null
-  onSuggestionClick: (suggestion: string) => void
   onSend: () => void
   onCancelRun: () => void
   onVoiceClick: () => void
 }
 
 export const AutocompleteSuggestions: React.FC<AutocompleteSuggestionsProps> = ({
-  suggestions,
   sending,
   canCancelRun,
   text,
   recordingState,
   recordingError,
-  onSuggestionClick,
   onSend,
   onCancelRun,
   onVoiceClick,
@@ -43,24 +39,7 @@ export const AutocompleteSuggestions: React.FC<AutocompleteSuggestionsProps> = (
       className="w-full"
     >
       <div className="flex min-h-14 items-end px-3 pb-2 sm:px-4">
-        {/* Suggestions */}
-        {suggestions.length > 0 && !sending && (
-          <div className="flex flex-1 flex-row flex-nowrap gap-1 overflow-x-auto overflow-y-hidden scroll-smooth px-3 [-ms-overflow-style:none] [-webkit-overflow-scrolling:touch] [scrollbar-width:none] sm:flex-wrap sm:overflow-x-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
-            {suggestions.map((suggestion, index) => (
-              <button
-                type="button"
-                key={index}
-                onClick={() => onSuggestionClick(suggestion)}
-                className="bg-background text-muted-foreground border-border hover:bg-accent hover:text-accent-foreground inline-flex h-8 flex-shrink-0 cursor-pointer snap-start items-center justify-center overflow-hidden rounded-3xl border px-4 text-sm font-medium text-ellipsis whitespace-nowrap transition-all duration-200 sm:flex-shrink sm:snap-align-none"
-              >
-                {suggestion}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {/* Spacer when no suggestions */}
-        {(suggestions.length === 0 || sending) && <div className="h-8 flex-1" />}
+        <div className="h-8 flex-1" />
 
         {/* Voice/Send Button */}
         <div className="flex items-center bg-transparent">

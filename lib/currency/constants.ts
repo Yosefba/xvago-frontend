@@ -1,32 +1,4 @@
-export const SUPPORTED_CURRENCIES = [
-  'USD',
-  'EUR',
-  'GBP',
-  'ILS',
-  'AED',
-  'SAR',
-  'TRY',
-  'CAD',
-  'AUD',
-  'JPY',
-  'CHF',
-  'SEK',
-  'NOK',
-  'DKK',
-  'PLN',
-  'MXN',
-  'BRL',
-  'NZD',
-  'CNY',
-  'HKD',
-  'SGD',
-  'INR',
-  'KRW',
-  'THB',
-  'ZAR',
-] as const
-
-export type SupportedCurrency = (typeof SUPPORTED_CURRENCIES)[number]
+export type SupportedCurrency = string
 
 export const CURRENCY_SOURCES = ['account', 'cookie', 'geo', 'default'] as const
 
@@ -42,13 +14,13 @@ export const CURRENCY_SOURCE_HEADER_NAME = 'x-xvago-currency-source'
 export const CURRENCY_PROXY_SECRET_HEADER_NAME = 'x-xvago-proxy-secret'
 
 export function isSupportedCurrency(value: string): value is SupportedCurrency {
-  return SUPPORTED_CURRENCIES.includes(value as SupportedCurrency)
+  return /^[A-Z]{3}$/.test(value)
 }
 
 export function normalizeCurrency(value: string | null | undefined): SupportedCurrency {
   if (!value) return DEFAULT_CURRENCY
 
-  const normalized = value.toUpperCase()
+  const normalized = value.trim().toUpperCase()
   return isSupportedCurrency(normalized) ? normalized : DEFAULT_CURRENCY
 }
 
