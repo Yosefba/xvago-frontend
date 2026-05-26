@@ -4,6 +4,7 @@ import { useChatThread } from '@/contexts/ChatThreadContext'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { CompanionLayout } from '@/components/Layout/CompanionLayout'
 import { ChatComposerController } from '@/components/ChatView/composer/ChatComposerController'
 import {
   CHAT_COMPOSER_MOBILE_SPACER_HEIGHT,
@@ -15,16 +16,17 @@ import { cn } from '@/lib/utils'
 
 interface ChatLayoutFrameProps {
   children: React.ReactNode
+  companion?: React.ReactNode
 }
 
-export function ChatLayoutFrame({ children }: ChatLayoutFrameProps) {
+export function ChatLayoutFrame({ children, companion }: ChatLayoutFrameProps) {
   const tWelcome = useTranslations('chat.welcome')
   const isMobile = useIsMobile()
   const { messages, loadingHistory, historyError } = useChatThread()
   const isEmpty = !loadingHistory && !historyError && messages.length === 0
   const shouldCollapseMobileSpacer = isEmpty && isMobile
 
-  return (
+  const frame = (
     <div
       className={cn(
         'relative flex min-h-full flex-col',
@@ -97,5 +99,15 @@ export function ChatLayoutFrame({ children }: ChatLayoutFrameProps) {
         </div>
       </div>
     </div>
+  )
+
+  return (
+    <CompanionLayout
+      companion={companion}
+      companionLabel={tWelcome('internationalTitle')}
+      mainScrollRoot
+    >
+      {frame}
+    </CompanionLayout>
   )
 }

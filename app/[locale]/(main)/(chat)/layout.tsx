@@ -1,4 +1,5 @@
 import { ChatLayoutFrame } from '@/components/ChatView/ChatLayoutFrame'
+import { ChatPopularDestinationsPanel } from '@/components/ChatView/ChatPopularDestinationsPanel'
 
 interface ChatLayoutProps {
   children: React.ReactNode
@@ -10,5 +11,7 @@ interface ChatLayoutProps {
  * Mobile uses a sticky composer in empty state, then fixed once messages exist.
  */
 export default function ChatLayout({ children }: ChatLayoutProps) {
-  return <ChatLayoutFrame>{children}</ChatLayoutFrame>
+  return (
+    <ChatLayoutFrame companion={<ChatPopularDestinationsPanel />}>{children}</ChatLayoutFrame>
+  )
 }

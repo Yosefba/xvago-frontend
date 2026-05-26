@@ -192,6 +192,31 @@ main {
   .dark .hotel-rating-star {
     color: #ffd257;
   }
+
+  .companion-main-scrollbar {
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--muted-foreground) 26%, transparent) transparent;
+  }
+
+  .companion-main-scrollbar::-webkit-scrollbar {
+    width: 7px;
+  }
+
+  .companion-main-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .companion-main-scrollbar::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background-clip: content-box;
+    background-color: color-mix(in oklch, var(--muted-foreground) 22%, transparent);
+  }
+
+  .companion-main-scrollbar:hover::-webkit-scrollbar-thumb {
+    background-color: color-mix(in oklch, var(--muted-foreground) 34%, transparent);
+  }
 }
 
 /* Chat input fade gradient - adapts to theme */

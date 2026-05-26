@@ -8,13 +8,11 @@ import { useTranslations } from 'next-intl'
 import { usePopularDestinations } from '@/hooks/usePopularDestinations'
 import { useSearch } from '@/contexts/SearchContext'
 import { useIsMobile } from '@/hooks/use-mobile'
-import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
 import { WELCOME_CONFIG } from '@/lib/animations/welcome'
 import { DestinationsCarouselSkeleton } from './DestinationsCarouselSkeleton'
 import type { Destination } from '@/lib/api/destinations'
 import type { SearchOption } from '@/types/search'
-import type { CarouselDensity } from './PopularDestinationsCarousel'
 import { cn } from '@/lib/utils'
 
 const PopularDestinationsCarousel = dynamic(
@@ -31,11 +29,9 @@ export function WelcomeMessage() {
   const t = useTranslations('chat.welcome')
   const isMobile = useIsMobile()
   const { isKeyboardOpen } = useKeyboardHeight()
-  const isCompactDesktop = useMediaQuery('(min-width: 768px) and (max-height: 860px)')
   const { domesticDestinations, internationalDestinations, country, isLoading } =
     usePopularDestinations()
   const { setSelectedDestination, setSearchWidgetTab, setSearchDialogOpen } = useSearch()
-  const carouselDensity: CarouselDensity = isCompactDesktop && !isMobile ? 'compact' : 'regular'
   const hideMobileHero = isMobile && isKeyboardOpen
 
   // Handle popular destination click - select destination and open date picker
@@ -68,18 +64,19 @@ export function WelcomeMessage() {
       transition={WELCOME_CONFIG.CONTAINER.transition}
     >
       <div className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col">
-        {isLoading ? (
-          <DestinationsCarouselSkeleton density={carouselDensity} />
-        ) : (
-          <PopularDestinationsCarousel
-            domesticDestinations={domesticDestinations}
-            internationalDestinations={internationalDestinations}
-            domesticTitle={t('domesticTitle', { country: country || '' })}
-            internationalTitle={t('internationalTitle')}
-            onDestinationClick={handleDestinationClick}
-            density={carouselDensity}
-          />
-        )}
+        <div className="md:hidden">
+          {isLoading ? (
+            <DestinationsCarouselSkeleton />
+          ) : (
+            <PopularDestinationsCarousel
+              domesticDestinations={domesticDestinations}
+              internationalDestinations={internationalDestinations}
+              domesticTitle={t('domesticTitle', { country: country || '' })}
+              internationalTitle={t('internationalTitle')}
+              onDestinationClick={handleDestinationClick}
+            />
+          )}
+        </div>
 
         <div className="flex flex-1 items-center justify-center py-8 text-center md:hidden">
           <h2 className="text-foreground inline-flex flex-col items-center gap-2 px-4 text-2xl leading-8 font-semibold text-balance">

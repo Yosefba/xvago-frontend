@@ -1,0 +1,57 @@
+'use client'
+
+import { useCallback } from 'react'
+import dynamic from 'next/dynamic'
+import { useTranslations } from 'next-intl'
+import { useSearch } from '@/contexts/SearchContext'
+import { usePopularDestinations } from '@/hooks/usePopularDestinations'
+import { DestinationsCarouselSkeleton } from '@/components/ChatView/DestinationsCarouselSkeleton'
+import type { Destination } from '@/lib/api/destinations'
+import type { SearchOption } from '@/types/search'
+
+const PopularDestinationsCarousel = dynamic(
+  () =>
+    import('./PopularDestinationsCarousel').then(mod => ({
+      default: mod.PopularDestinationsCarousel,
+    })),
+  {
+    loading: () => <DestinationsCarouselSkeleton density="compact" />,
+  }
+)
+
+export function ChatPopularDestinationsPanel() {
+  const t = useTranslations('chat.welcome')
+  const { domesticDestinations, internationalDestinations, country, isLoading } =
+    usePopularDestinations()
+  const { setSelectedDestination, setSearchWidgetTab } = useSearch()
+
+  const handleDestinationClick = useCallback(
+    (destination: Destination) => {
+      const option: SearchOption = {
+        type: 'popular_destination',
+        ...destination,
+      }
+
+      setSelectedDestination(option)
+      setSearchWidgetTab(1)
+    },
+    [setSelectedDestination, setSearchWidgetTab]
+  )
+
+  return (
+    <div className="flex min-h-full flex-col justify-center px-4 py-6 lg:px-6">
+      {isLoading ? (
+        <DestinationsCarouselSkeleton density="compact" />
+      ) : (
+        <PopularDestinationsCarousel
+          domesticDestinations={domesticDestinations}
+          internationalDestinations={internationalDestinations}
+          domesticTitle={t('domesticTitle', { country: country || '' })}
+          internationalTitle={t('internationalTitle')}
+          onDestinationClick={handleDestinationClick}
+          density="compact"
+        />
+      )}
+    </div>
+  )
+}
