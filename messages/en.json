@@ -227,6 +227,7 @@
     "welcome": {
       "composerLine": "Let's plan your next stay",
       "domesticTitle": "Explore {country}",
+      "exploreButton": "Explore",
       "internationalTitle": "International Destinations",
       "subtitle": "Hi there! Ready to plan your next getaway?",
       "title": "Where would you like to go?"

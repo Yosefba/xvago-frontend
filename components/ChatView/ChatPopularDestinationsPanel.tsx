@@ -19,11 +19,19 @@ const PopularDestinationsCarousel = dynamic(
   }
 )
 
-export function ChatPopularDestinationsPanel() {
+interface ChatPopularDestinationsPanelProps {
+  onDestinationSelected?: () => void
+  openSearchDialogOnSelect?: boolean
+}
+
+export function ChatPopularDestinationsPanel({
+  onDestinationSelected,
+  openSearchDialogOnSelect = false,
+}: ChatPopularDestinationsPanelProps) {
   const t = useTranslations('chat.welcome')
   const { domesticDestinations, internationalDestinations, country, isLoading } =
     usePopularDestinations()
-  const { setSelectedDestination, setSearchWidgetTab } = useSearch()
+  const { setSelectedDestination, setSearchWidgetTab, setSearchDialogOpen } = useSearch()
 
   const handleDestinationClick = useCallback(
     (destination: Destination) => {
@@ -34,8 +42,18 @@ export function ChatPopularDestinationsPanel() {
 
       setSelectedDestination(option)
       setSearchWidgetTab(1)
+      if (openSearchDialogOnSelect) {
+        setSearchDialogOpen(true)
+      }
+      onDestinationSelected?.()
     },
-    [setSelectedDestination, setSearchWidgetTab]
+    [
+      onDestinationSelected,
+      openSearchDialogOnSelect,
+      setSearchDialogOpen,
+      setSearchWidgetTab,
+      setSelectedDestination,
+    ]
   )
 
   return (

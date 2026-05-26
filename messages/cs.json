@@ -227,6 +227,7 @@
     "welcome": {
       "composerLine": "Naplánujme váš příští pobyt",
       "domesticTitle": "Prozkoumejte {country}",
+      "exploreButton": "Prozkoumat",
       "internationalTitle": "Mezinárodní destinace",
       "subtitle": "Dobrý den! Jste připraveni naplánovat svou další cestu?",
       "title": "Kam byste se chtěli vydat?"
