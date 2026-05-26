@@ -20,7 +20,6 @@ function resolveThreadScrollRoot(isMobile: boolean): ThreadScrollRoot | null {
 
   const documentRoot = getDocumentScrollRoot(document)
 
-  // Mobile must always use document scrolling.
   if (isMobile) {
     return { element: documentRoot, type: 'document' }
   }

@@ -127,7 +127,7 @@ export default function ExploreClient() {
   }
 
   return (
-    <main className="bg-background min-h-screen overflow-x-hidden">
+    <main className="bg-background flex min-h-screen flex-col overflow-x-hidden md:min-h-full md:flex-1">
       <section className="bg-background/95 relative z-30 px-4 py-4 backdrop-blur sm:py-5 md:px-8">
         <div className="mx-auto flex max-w-7xl flex-col gap-4">
           <div className="min-w-0">

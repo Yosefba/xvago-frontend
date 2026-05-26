@@ -4,13 +4,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import Image from 'next/image'
 import useEmblaCarousel from 'embla-carousel-react'
 import type { EmblaOptionsType } from 'embla-carousel'
-import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Info } from 'lucide-react'
 import { useLocale } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
-import { WELCOME_CONFIG, getCarouselItemDelay } from '@/lib/animations/welcome'
 import { getDirection } from '@/i18n/shared'
 import type { Destination } from '@/hooks/usePopularDestinations'
 import { useIsMobile } from '@/hooks/use-mobile'
@@ -76,7 +74,6 @@ export function PopularDestinationsCarousel({
   const [emblaRef, emblaApi] = useEmblaCarousel(carouselOptions)
   const [canScrollPrev, setCanScrollPrev] = useState(false)
   const [canScrollNext, setCanScrollNext] = useState(false)
-  const [isHovered, setIsHovered] = useState(false)
   const [loadedSlideIndexes, setLoadedSlideIndexes] = useState<Set<number>>(new Set([0, 1]))
   const [activeGroup, setActiveGroup] = useState<Group>(() => {
     return domesticCount > 0 ? 'domestic' : 'international'
@@ -147,26 +144,10 @@ export function PopularDestinationsCarousel({
       : 'aspect-[4/5] basis-[58%] sm:basis-[44%] md:basis-[34%] lg:basis-[27%] xl:basis-[22%]'
 
   return (
-    <motion.div
-      className="space-y-2 sm:space-y-3"
-      initial={WELCOME_CONFIG.SECTION_TITLE.initial}
-      animate={WELCOME_CONFIG.SECTION_TITLE.animate}
-      transition={WELCOME_CONFIG.SECTION_TITLE.transition}
-    >
+    <div className="space-y-2 sm:space-y-3">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0 flex-1 px-1">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.h3
-              key={activeGroup}
-              className="text-muted-foreground truncate text-sm font-medium"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.18, ease: 'easeOut' }}
-            >
-              {title}
-            </motion.h3>
-          </AnimatePresence>
+          <h3 className="text-muted-foreground truncate text-sm font-medium">{title}</h3>
         </div>
 
         {/* Desktop-only nav buttons */}
@@ -198,8 +179,6 @@ export function PopularDestinationsCarousel({
 
       <div
         className="relative"
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
       >
         <div ref={emblaRef} className="-mx-4 touch-pan-y overflow-hidden px-4 sm:mx-0 sm:px-0">
           <div className="flex gap-3 pe-4 sm:pe-0">
@@ -212,19 +191,13 @@ export function PopularDestinationsCarousel({
               const attribution = destination.image?.attribution
 
               return (
-                <motion.div
+                <div
                   key={destination.key}
                   className={cn(
                     'relative min-w-0 shrink-0 overflow-hidden rounded-2xl',
                     cardSizeClass,
                     onDestinationClick && 'cursor-pointer'
                   )}
-                  initial={WELCOME_CONFIG.CAROUSEL_ITEM.initial}
-                  animate={WELCOME_CONFIG.CAROUSEL_ITEM.animate}
-                  transition={{
-                    ...WELCOME_CONFIG.CAROUSEL_ITEM.transition,
-                    delay: getCarouselItemDelay(index),
-                  }}
                   onClick={() => onDestinationClick?.(destination)}
                   onKeyDown={e => {
                     if (e.key === 'Enter' || e.key === ' ') {
@@ -281,32 +254,31 @@ export function PopularDestinationsCarousel({
                       </TooltipContent>
                     </Tooltip>
                   ) : null}
-                </motion.div>
+                </div>
               )
             })}
           </div>
         </div>
 
-        {/* Hover affordance on desktop (kept subtle) */}
-        {isHovered && (showLeftShadow || showRightShadow) ? (
+        {showLeftShadow || showRightShadow ? (
           <>
             <div
               aria-hidden
               className={cn(
-                'from-background/35 pointer-events-none absolute inset-y-0 left-0 hidden w-10 bg-gradient-to-r to-transparent transition-opacity duration-150 md:block',
+                'from-background/35 pointer-events-none absolute inset-y-0 left-0 hidden w-10 bg-gradient-to-r to-transparent md:block',
                 showLeftShadow ? 'opacity-100' : 'opacity-0'
               )}
             />
             <div
               aria-hidden
               className={cn(
-                'from-background/35 pointer-events-none absolute inset-y-0 right-0 hidden w-10 bg-gradient-to-l to-transparent transition-opacity duration-150 md:block',
+                'from-background/35 pointer-events-none absolute inset-y-0 right-0 hidden w-10 bg-gradient-to-l to-transparent md:block',
                 showRightShadow ? 'opacity-100' : 'opacity-0'
               )}
             />
           </>
         ) : null}
       </div>
-    </motion.div>
+    </div>
   )
 }

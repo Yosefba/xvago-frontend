@@ -1,7 +1,6 @@
 'use client'
 
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { AnimatePresence } from 'framer-motion'
+import { memo, useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from '@/i18n/routing'
 import { useTranslations } from 'next-intl'
 import { useChatList } from '@/contexts/ChatListContext'
@@ -22,16 +21,12 @@ import {
 import { ChatComposerCta } from './ChatComposerCta'
 
 const SCROLL_CTA_THRESHOLD_PX = 120
-const CTA_EXPANDED_FALLBACK_WIDTH_PX = 108
-const CTA_EXPANDED_PADDING_X_PX = 8
 
 export const ChatComposerController: React.FC = memo(() => {
   const [text, setText] = useState('')
   const [isInputFocused, setIsInputFocused] = useState(false)
   const [dismissedSuggestionQuery, setDismissedSuggestionQuery] = useState<string | null>(null)
   const [isNearBottom, setIsNearBottom] = useState(true)
-  const [expandedCtaWidth, setExpandedCtaWidth] = useState(CTA_EXPANDED_FALLBACK_WIDTH_PX)
-  const newChatMeasureRef = useRef<HTMLSpanElement | null>(null)
   const resolveScrollRoot = useThreadScrollRootResolver()
   const router = useRouter()
   const tChatList = useTranslations('chatList')
@@ -54,6 +49,7 @@ export const ChatComposerController: React.FC = memo(() => {
     error: recordingError,
     mediaStream,
   } = useVoiceRecorder()
+
   const showSuggestionMenu =
     isInputFocused &&
     text.trim().length >= 3 &&
@@ -186,29 +182,16 @@ export const ChatComposerController: React.FC = memo(() => {
     setIsNearBottom(true)
   }, [isNearBottom, resolveScrollRoot, router])
 
-  useLayoutEffect(() => {
-    if (!newChatMeasureRef.current) return
-
-    const measuredWidth = Math.ceil(newChatMeasureRef.current.getBoundingClientRect().width)
-    if (measuredWidth > 0) {
-      setExpandedCtaWidth(measuredWidth + CTA_EXPANDED_PADDING_X_PX * 2)
-    }
-  }, [newChatLabel])
-
   return (
     <div className="flex w-full flex-col">
-      <AnimatePresence>
-        {showCta ? (
-          <ChatComposerCta
-            ctaLabel={ctaLabel}
-            expandedWidth={expandedCtaWidth}
-            isNearBottom={isNearBottom}
-            measureRef={newChatMeasureRef}
-            newChatLabel={newChatLabel}
-            onClick={handleCtaClick}
-          />
-        ) : null}
-      </AnimatePresence>
+      {showCta ? (
+        <ChatComposerCta
+          ctaLabel={ctaLabel}
+          isNearBottom={isNearBottom}
+          newChatLabel={newChatLabel}
+          onClick={handleCtaClick}
+        />
+      ) : null}
 
       <div className="bg-card supports-[backdrop-filter]:bg-card/90 relative flex w-full flex-col overflow-visible rounded-4xl border shadow-lg backdrop-blur-sm">
         <AutocompleteSuggestionsMenu
@@ -226,27 +209,25 @@ export const ChatComposerController: React.FC = memo(() => {
           onBlur={() => setIsInputFocused(false)}
         />
 
-        <AnimatePresence mode="wait">
-          {recordingState === 'recording' ? (
-            <RecordingView
-              recordingDuration={recordingDuration}
-              onCancel={cancelRecording}
-              onSend={handleVoiceClick}
-              mediaStream={mediaStream}
-            />
-          ) : (
-            <AutocompleteSuggestions
-              sending={sending}
-              canCancelRun={canCancel}
-              text={text}
-              recordingState={recordingState}
-              recordingError={recordingError}
-              onSend={handleSend}
-              onCancelRun={handleCancelRun}
-              onVoiceClick={handleVoiceClick}
-            />
-          )}
-        </AnimatePresence>
+        {recordingState === 'recording' ? (
+          <RecordingView
+            recordingDuration={recordingDuration}
+            onCancel={cancelRecording}
+            onSend={handleVoiceClick}
+            mediaStream={mediaStream}
+          />
+        ) : (
+          <AutocompleteSuggestions
+            sending={sending}
+            canCancelRun={canCancel}
+            text={text}
+            recordingState={recordingState}
+            recordingError={recordingError}
+            onSend={handleSend}
+            onCancelRun={handleCancelRun}
+            onVoiceClick={handleVoiceClick}
+          />
+        )}
       </div>
     </div>
   )

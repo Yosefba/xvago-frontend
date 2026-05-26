@@ -1,7 +1,6 @@
 'use client'
 
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Message, MessageStatus } from '../../types/chat'
@@ -149,13 +148,7 @@ const MessageList = React.memo(({ messages, loading, chatId }: MessageListProps)
           const hasRunProgress = isAssistant && Boolean(msg.runProgress)
 
           return (
-            <motion.div
-              key={key}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, ease: 'easeOut' }}
-              className="w-full"
-            >
+            <div key={key} className="w-full">
               <div className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
                 <div
                   className={`flex flex-col ${isUser ? 'group/user-message' : ''}`}
@@ -177,14 +170,12 @@ const MessageList = React.memo(({ messages, loading, chatId }: MessageListProps)
                       <RunProgressTimeline progress={msg.runProgress} status={msg.status} />
                     )}
 
-                    <AnimatePresence mode="wait">
-                      {isAssistant && !msg.runProgress && msg.streamStatus && !msg.content && (
-                        <StatusIndicator
-                          status={msg.streamStatus.status}
-                          message={msg.streamStatus.message}
-                        />
-                      )}
-                    </AnimatePresence>
+                    {isAssistant && !msg.runProgress && msg.streamStatus && !msg.content && (
+                      <StatusIndicator
+                        status={msg.streamStatus.status}
+                        message={msg.streamStatus.message}
+                      />
+                    )}
 
                     {msg.content &&
                       typeof msg.content === 'object' &&
@@ -257,7 +248,7 @@ const MessageList = React.memo(({ messages, loading, chatId }: MessageListProps)
                   )}
                 </div>
               </div>
-            </motion.div>
+            </div>
           )
         })}
       </div>

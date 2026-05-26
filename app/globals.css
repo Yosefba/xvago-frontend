@@ -7,25 +7,16 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Mobile-friendly scroll architecture for browser chrome hiding */
-:root,
-html {
-  min-height: 100svh;
+html,
+body {
+  height: 100%;
 }
 
 body {
   margin: 0;
   padding: 0;
-  min-height: 100svh;
+  min-height: 100dvh;
   overflow-x: hidden;
-}
-
-#__next {
-  min-height: 100svh;
-}
-
-main {
-  min-height: 100svh;
 }
 
 :root {

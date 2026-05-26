@@ -13,7 +13,6 @@ import { SearchPreviewWidget } from '../SearchWidget/SearchPreviewWidget'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { useSidebar } from '@/components/ui/sidebar'
-import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useTopBarStore } from '@/stores/topBarStore'
 import { cn } from '@/lib/utils'
@@ -34,7 +33,6 @@ export const TopBar: React.FC<TopBarProps> = ({ title, className }) => {
   const { user, loading } = useAuth()
   const { toggleSidebar } = useSidebar()
   const isMobile = useIsMobile()
-  const { isKeyboardOpen } = useKeyboardHeight()
   const customAction = useTopBarStore(state => state.customAction)
   const isRTL = getDirection(locale) === 'rtl'
   const tooltipSide = isRTL ? 'left' : 'right'
@@ -55,8 +53,7 @@ export const TopBar: React.FC<TopBarProps> = ({ title, className }) => {
     <TooltipProvider>
       <header
         className={cn(
-          'bg-background z-40 flex h-[var(--header-height)] items-center md:px-3',
-          isKeyboardOpen ? 'fixed inset-x-0 top-0 md:sticky md:top-0' : 'sticky top-0',
+          'bg-background z-40 sticky top-0 flex h-[var(--header-height)] items-center md:px-3',
           className
         )}
       >

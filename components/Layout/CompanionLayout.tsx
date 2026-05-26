@@ -9,7 +9,6 @@ interface CompanionLayoutProps {
   className?: string
   mainClassName?: string
   companionClassName?: string
-  mainScrollRoot?: boolean
 }
 
 export function CompanionLayout({
@@ -19,7 +18,6 @@ export function CompanionLayout({
   className,
   mainClassName,
   companionClassName,
-  mainScrollRoot = false,
 }: CompanionLayoutProps) {
   if (!companion) {
     return <>{children}</>
@@ -28,17 +26,11 @@ export function CompanionLayout({
   return (
     <div
       className={cn(
-        'flex min-h-full flex-col md:grid md:h-full md:min-h-0 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:overflow-hidden',
+        'flex min-h-0 flex-1 flex-col md:grid md:h-full md:min-h-0 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:overflow-hidden',
         className
       )}
     >
-      <div
-        data-chat-thread-scroll-root={mainScrollRoot ? '' : undefined}
-        className={cn(
-          'companion-main-scrollbar min-w-0 md:min-h-0 md:overflow-y-auto',
-          mainClassName
-        )}
-      >
+      <div className={cn('flex min-h-0 min-w-0 flex-1 flex-col', mainClassName)}>
         {children}
       </div>
       <aside

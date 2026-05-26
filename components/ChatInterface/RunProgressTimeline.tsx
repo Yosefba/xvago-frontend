@@ -12,7 +12,6 @@ import {
   Sparkles,
   XCircle,
 } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
 import { MessageRunProgress, MessageStatus, RunProgressEntry, RunProgressItem } from '@/types/chat'
 import { cn } from '@/lib/utils'
 
@@ -225,36 +224,28 @@ export function RunProgressTimeline({ progress, status }: RunProgressTimelinePro
         <span className="text-foreground truncate text-sm font-semibold">{headerText}</span>
         <ChevronDown
           className={cn(
-            'text-muted-foreground h-3.5 w-3.5 shrink-0 transition-transform',
+            'text-muted-foreground h-3.5 w-3.5 shrink-0',
             expanded && 'rotate-180'
           )}
         />
       </button>
 
-      <AnimatePresence initial={false}>
-        {expanded && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.18, ease: 'easeOut' }}
-            className="overflow-hidden"
-          >
-            <div className="border-border/70 bg-muted/20 mt-2 max-w-xl rounded-lg border p-3">
-              {latestEntry?.message && !isTerminal && (
-                <p className="text-muted-foreground mb-3 text-sm font-medium">
-                  {latestEntry.message}
-                </p>
-              )}
-              <ol className="border-border/70 space-y-3 border-s">
-                {progress.entries.map(entry => (
-                  <EntryRow key={entry.seq} entry={entry} />
-                ))}
-              </ol>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {expanded ? (
+        <div className="overflow-hidden">
+          <div className="border-border/70 bg-muted/20 mt-2 max-w-xl rounded-lg border p-3">
+            {latestEntry?.message && !isTerminal && (
+              <p className="text-muted-foreground mb-3 text-sm font-medium">
+                {latestEntry.message}
+              </p>
+            )}
+            <ol className="border-border/70 space-y-3 border-s">
+              {progress.entries.map(entry => (
+                <EntryRow key={entry.seq} entry={entry} />
+              ))}
+            </ol>
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }
