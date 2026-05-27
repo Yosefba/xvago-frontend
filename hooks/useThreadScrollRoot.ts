@@ -20,19 +20,18 @@ function resolveThreadScrollRoot(isMobile: boolean): ThreadScrollRoot | null {
 
   const documentRoot = getDocumentScrollRoot(document)
 
-  // Mobile must always use document scrolling.
   if (isMobile) {
     return { element: documentRoot, type: 'document' }
-  }
-
-  const desktopRoot = document.querySelector<HTMLElement>('[data-scroll-container]')
-  if (desktopRoot) {
-    return { element: desktopRoot, type: 'element' }
   }
 
   const explicitRoot = document.querySelector<HTMLElement>('[data-chat-thread-scroll-root]')
   if (explicitRoot) {
     return { element: explicitRoot, type: 'element' }
+  }
+
+  const desktopRoot = document.querySelector<HTMLElement>('[data-scroll-container]')
+  if (desktopRoot) {
+    return { element: desktopRoot, type: 'element' }
   }
 
   return { element: documentRoot, type: 'document' }

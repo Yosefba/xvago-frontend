@@ -1,10 +1,8 @@
 'use client'
 
 import { useEffect, useRef, memo } from 'react'
-import { motion } from 'framer-motion'
 import { X, ArrowUp } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { MESSAGE_INPUT_CONFIG } from '../../lib/animations/messageInput'
 
 interface RecordingViewProps {
   recordingDuration: number
@@ -159,11 +157,6 @@ export const RecordingView = ({
 }: RecordingViewProps) => {
   const t = useTranslations()
 
-  // Check for hover capability to disable hover effects on mobile
-  const canHover = typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches
-  const hoverProps = canHover ? { scale: 1.05 } : {}
-  const sendHoverProps = canHover ? { scale: 1.03 } : {}
-
   const formatDuration = (seconds: number): string => {
     const mins = Math.floor(seconds / 60)
     const secs = seconds % 60
@@ -171,38 +164,21 @@ export const RecordingView = ({
   }
 
   return (
-    <motion.div
-      key="recording"
-      initial="hidden"
-      animate="visible"
-      exit="hidden"
-      variants={{
-        hidden: { opacity: 0, y: 10 },
-        visible: { opacity: 1, y: 0 },
-      }}
-      transition={MESSAGE_INPUT_CONFIG.CONTENT}
-      className="flex h-full min-h-[56px] w-full items-center justify-between gap-3 px-2"
-    >
+    <div className="flex h-full min-h-[56px] w-full items-center justify-between gap-3 px-2">
       {/* Cancel Button */}
-      <motion.button
-        whileTap={{ scale: 0.9 }}
-        whileHover={hoverProps}
+      <button
         onClick={onCancel}
         className="group bg-muted/50 text-muted-foreground hover:bg-destructive hover:text-destructive-foreground focus:ring-destructive/50 relative flex h-10 w-10 items-center justify-center rounded-full transition-colors focus:ring-2 focus:outline-none"
         aria-label={t('messageInput.cancelRecording')}
       >
         <X className="h-5 w-5" />
-      </motion.button>
+      </button>
 
       {/* Main Recording Interface */}
       <div className="bg-muted/20 ring-border/50 relative flex flex-1 items-center justify-center gap-3 overflow-hidden rounded-full px-4 py-1.5 shadow-inner ring-1 backdrop-blur-sm">
         {/* Blinking Recording Dot */}
         <div className="flex items-center gap-2">
-          <motion.div
-            animate={{ opacity: [1, 0.4, 1] }}
-            transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-            className="bg-destructive h-2.5 w-2.5 rounded-full shadow-[0_0_8px_rgba(239,68,68,0.6)]"
-          />
+          <div className="bg-destructive h-2.5 w-2.5 rounded-full" />
           <span className="text-foreground/90 font-mono text-sm font-medium tabular-nums">
             {formatDuration(recordingDuration)}
           </span>
@@ -218,17 +194,13 @@ export const RecordingView = ({
       </div>
 
       {/* Send Button */}
-      <motion.button
-        initial={{ scale: 0.8, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        whileTap={{ scale: 0.95 }}
-        whileHover={sendHoverProps}
+      <button
         onClick={onSend}
         className="bg-primary text-primary-foreground focus:ring-primary/50 flex h-10 w-10 items-center justify-center rounded-full shadow-lg transition-all focus:ring-2 focus:outline-none"
         aria-label={t('messageInput.sendVoiceMessage')}
       >
         <ArrowUp className="h-5 w-5" />
-      </motion.button>
-    </motion.div>
+      </button>
+    </div>
   )
 }

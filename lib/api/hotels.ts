@@ -85,6 +85,27 @@ export interface HotelDto {
     lastSeenAt?: string
     stale: boolean
   }
+  nameMatch?: HotelNameMatch
+}
+
+export type HotelNameMatchReason = 'exact' | 'phrase' | 'tokens' | 'fuzzy' | 'none'
+
+export interface HotelNameMatch {
+  requestedName: string
+  score: number
+  isGoodMatch: boolean
+  isBestMatch: boolean
+  reason: HotelNameMatchReason
+}
+
+export interface HotelSearchNameMatch {
+  requestedName: string
+  outcome: 'good_match_found' | 'no_good_match'
+  bestMatchHotelId?: string
+  bestMatchName?: string
+  bestMatchScore?: number
+  goodMatchCount: number
+  threshold: number
 }
 
 export interface RoomOffer {
@@ -119,6 +140,7 @@ export interface SearchResultDto {
   warning?: string
   effectiveCurrency?: string
   currencySource?: CurrencySource | string
+  nameMatch?: HotelSearchNameMatch
 }
 
 export interface SearchStatus {

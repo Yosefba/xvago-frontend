@@ -93,6 +93,15 @@ export default function SidebarStateClient({
   currencySnapshot,
   authBootstrap,
 }: SidebarStateClientProps) {
+  const segments = useSelectedLayoutSegments()
+  const isChatRoute = segments.includes('(chat)') || segments.includes('chats')
+  const insetClassName = isChatRoute
+    ? 'bg-background flex min-h-dvh flex-col md:h-svh md:min-h-0 md:overflow-hidden md:pe-2 md:pb-2'
+    : 'bg-background flex flex-col md:h-svh md:overflow-hidden md:pe-2 md:pb-2'
+  const contentClassName = isChatRoute
+    ? 'bg-background flex min-h-0 flex-1 flex-col md:overflow-hidden md:rounded-lg md:border'
+    : 'bg-background flex min-h-0 flex-1 flex-col md:overflow-y-auto md:rounded-lg md:border'
+
   return (
     <CoreProviders currencySnapshot={currencySnapshot}>
       <MainLayoutScope authBootstrap={authBootstrap}>
@@ -104,15 +113,12 @@ export default function SidebarStateClient({
           <MobileSidebarDrawer />
 
           {/* Main content area - SidebarInset IS the <main> element */}
-          <SidebarInset className="bg-background flex flex-col md:h-svh md:overflow-hidden md:pe-2 md:pb-2">
-            {/* TopBar - fixed at top on desktop, sticky on mobile */}
+          <SidebarInset className={insetClassName}>
+            {/* TopBar stays in normal flow for every route and breakpoint. */}
             <TopBar className="flex-none" />
 
-            {/* Content scroll container - mobile: document scroll, desktop: inner scroll */}
-            <div
-              data-scroll-container
-              className="bg-background flex-1 md:overflow-y-auto md:rounded-lg md:border"
-            >
+            {/* Chat owns its viewport; other routes keep mobile document scroll. */}
+            <div data-scroll-container className={contentClassName}>
               <ErrorBoundary>{children}</ErrorBoundary>
             </div>
           </SidebarInset>

@@ -1,100 +1,77 @@
 'use client'
 
-import { useCallback } from 'react'
-import dynamic from 'next/dynamic'
+import { useState } from 'react'
 import Image from 'next/image'
-import { motion } from 'framer-motion'
+import { Compass, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { usePopularDestinations } from '@/hooks/usePopularDestinations'
-import { useSearch } from '@/contexts/SearchContext'
-import { useIsMobile } from '@/hooks/use-mobile'
-import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { useKeyboardHeight } from '@/hooks/useKeyboardHeight'
-import { WELCOME_CONFIG } from '@/lib/animations/welcome'
-import { DestinationsCarouselSkeleton } from './DestinationsCarouselSkeleton'
-import type { Destination } from '@/lib/api/destinations'
-import type { SearchOption } from '@/types/search'
-import type { CarouselDensity } from './PopularDestinationsCarousel'
-import { cn } from '@/lib/utils'
-
-const PopularDestinationsCarousel = dynamic(
-  () =>
-    import('./PopularDestinationsCarousel').then(mod => ({
-      default: mod.PopularDestinationsCarousel,
-    })),
-  {
-    loading: () => <DestinationsCarouselSkeleton />,
-  }
-)
+import { ChatPopularDestinationsPanel } from '@/components/ChatView/ChatPopularDestinationsPanel'
+import { Button } from '@/components/ui/button'
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+} from '@/components/ui/drawer'
 
 export function WelcomeMessage() {
   const t = useTranslations('chat.welcome')
-  const isMobile = useIsMobile()
-  const { isKeyboardOpen } = useKeyboardHeight()
-  const isCompactDesktop = useMediaQuery('(min-width: 768px) and (max-height: 860px)')
-  const { domesticDestinations, internationalDestinations, country, isLoading } =
-    usePopularDestinations()
-  const { setSelectedDestination, setSearchWidgetTab, setSearchDialogOpen } = useSearch()
-  const carouselDensity: CarouselDensity = isCompactDesktop && !isMobile ? 'compact' : 'regular'
-  const hideMobileHero = isMobile && isKeyboardOpen
-
-  // Handle popular destination click - select destination and open date picker
-  const handleDestinationClick = useCallback(
-    (destination: Destination) => {
-      const option: SearchOption = {
-        type: 'popular_destination',
-        ...destination,
-      }
-      setSelectedDestination(option)
-      // Open date picker (tab 1 = dates)
-      setSearchWidgetTab(1)
-      // On mobile, also open the full screen dialog
-      if (isMobile) {
-        setSearchDialogOpen(true)
-      }
-    },
-    [setSelectedDestination, setSearchWidgetTab, setSearchDialogOpen, isMobile]
-  )
+  const [exploreOpen, setExploreOpen] = useState(false)
 
   return (
-    <motion.div
-      className={cn(
-        'flex min-h-0 flex-1 flex-col overflow-hidden px-0 pt-4 sm:pt-8',
-        hideMobileHero && 'hidden md:block'
-      )}
-      initial={WELCOME_CONFIG.CONTAINER.initial}
-      animate={WELCOME_CONFIG.CONTAINER.animate}
-      exit={WELCOME_CONFIG.CONTAINER.exit}
-      transition={WELCOME_CONFIG.CONTAINER.transition}
-    >
-      <div className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col">
-        {isLoading ? (
-          <DestinationsCarouselSkeleton density={carouselDensity} />
-        ) : (
-          <PopularDestinationsCarousel
-            domesticDestinations={domesticDestinations}
-            internationalDestinations={internationalDestinations}
-            domesticTitle={t('domesticTitle', { country: country || '' })}
-            internationalTitle={t('internationalTitle')}
-            onDestinationClick={handleDestinationClick}
-            density={carouselDensity}
+    <>
+      <div className="flex w-full flex-col items-center gap-4 px-3 text-center">
+        <h2 className="text-foreground inline-flex items-center justify-center gap-2 text-center text-2xl leading-8 font-medium whitespace-nowrap md:gap-3 md:text-2xl md:font-semibold">
+          <Image
+            src="/assets/xvago.svg"
+            alt=""
+            aria-hidden="true"
+            width={40}
+            height={40}
+            className="h-8 w-8 shrink-0"
           />
-        )}
+          <span>{t('composerLine')}</span>
+        </h2>
 
-        <div className="flex flex-1 items-center justify-center py-8 text-center md:hidden">
-          <h2 className="text-foreground inline-flex flex-col items-center gap-2 px-4 text-2xl leading-8 font-semibold text-balance">
-            <Image
-              src="/assets/xvago.svg"
-              alt=""
-              aria-hidden="true"
-              width={36}
-              height={36}
-              className="h-9 w-9 shrink-0"
-            />
-            <span>{t('composerLine')}</span>
-          </h2>
-        </div>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="border-border bg-background text-foreground hover:bg-background hover:text-foreground focus-visible:border-border active:bg-background h-10 rounded-full border px-5 transition-none focus-visible:ring-0 md:hidden"
+          onClick={() => setExploreOpen(true)}
+        >
+          <Compass className="h-4 w-4" aria-hidden="true" />
+          {t('exploreButton')}
+        </Button>
       </div>
-    </motion.div>
+
+      <Drawer open={exploreOpen} onOpenChange={setExploreOpen}>
+        <DrawerContent className="h-dvh max-h-dvh overflow-hidden rounded-none! border-0 p-0 data-[vaul-drawer-direction=bottom]:mt-0 data-[vaul-drawer-direction=bottom]:h-dvh data-[vaul-drawer-direction=bottom]:max-h-dvh data-[vaul-drawer-direction=bottom]:rounded-none data-[vaul-drawer-direction=bottom]:border-0 md:hidden [&>div:first-child]:hidden">
+          <DrawerHeader className="grid h-14 shrink-0 grid-cols-[40px_1fr_40px] items-center border-b px-4 py-2 text-center">
+            <div />
+            <DrawerTitle className="text-base leading-6">{t('exploreButton')}</DrawerTitle>
+            <DrawerClose asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="h-9 w-9 rounded-full"
+                aria-label={t('exploreButton')}
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </Button>
+            </DrawerClose>
+          </DrawerHeader>
+          <div className="min-h-0 flex-1 overflow-y-auto px-1 pb-4">
+            {exploreOpen ? (
+              <ChatPopularDestinationsPanel
+                openSearchDialogOnSelect
+                onDestinationSelected={() => setExploreOpen(false)}
+              />
+            ) : null}
+          </div>
+        </DrawerContent>
+      </Drawer>
+    </>
   )
 }

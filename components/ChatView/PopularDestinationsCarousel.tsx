@@ -4,40 +4,28 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import Image from 'next/image'
 import useEmblaCarousel from 'embla-carousel-react'
 import type { EmblaOptionsType } from 'embla-carousel'
-import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Info } from 'lucide-react'
 import { useLocale } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
-import { WELCOME_CONFIG, getCarouselItemDelay } from '@/lib/animations/welcome'
 import { getDirection } from '@/i18n/shared'
 import type { Destination } from '@/hooks/usePopularDestinations'
 import { useIsMobile } from '@/hooks/use-mobile'
 
-type Group = 'domestic' | 'international'
 export type CarouselDensity = 'regular' | 'compact'
 
-interface Item extends Destination {
-  group: Group
-  key: string
-}
-
 interface PopularDestinationsCarouselProps {
-  domesticDestinations: Destination[]
-  internationalDestinations: Destination[]
-  domesticTitle: string
-  internationalTitle: string
+  destinations: Destination[]
+  title: string
   density?: CarouselDensity
   /** Optional click handler for when a destination card is clicked */
   onDestinationClick?: (destination: Destination) => void
 }
 
 export function PopularDestinationsCarousel({
-  domesticDestinations,
-  internationalDestinations,
-  domesticTitle,
-  internationalTitle,
+  destinations,
+  title,
   density = 'regular',
   onDestinationClick,
 }: PopularDestinationsCarouselProps) {
@@ -57,30 +45,10 @@ export function PopularDestinationsCarousel({
     [direction]
   )
 
-  const items = useMemo<Item[]>(() => {
-    const domestic = domesticDestinations.map(d => ({
-      ...d,
-      group: 'domestic' as const,
-      key: `domestic:${d.placeId || d.id || d.destination}`,
-    }))
-    const international = internationalDestinations.map(d => ({
-      ...d,
-      group: 'international' as const,
-      key: `international:${d.placeId || d.id || d.destination}`,
-    }))
-    return [...domestic, ...international]
-  }, [domesticDestinations, internationalDestinations])
-
-  const domesticCount = domesticDestinations.length
-
   const [emblaRef, emblaApi] = useEmblaCarousel(carouselOptions)
   const [canScrollPrev, setCanScrollPrev] = useState(false)
   const [canScrollNext, setCanScrollNext] = useState(false)
-  const [isHovered, setIsHovered] = useState(false)
   const [loadedSlideIndexes, setLoadedSlideIndexes] = useState<Set<number>>(new Set([0, 1]))
-  const [activeGroup, setActiveGroup] = useState<Group>(() => {
-    return domesticCount > 0 ? 'domestic' : 'international'
-  })
 
   const eagerImageCount = isMobile ? 2 : 4
   const carouselImageQuality = 60
@@ -92,25 +60,21 @@ export function PopularDestinationsCarousel({
     setCanScrollNext(emblaApi.canScrollNext())
 
     const snapIndex = emblaApi.selectedScrollSnap()
-    const nextGroup: Group =
-      domesticCount > 0 && snapIndex < domesticCount ? 'domestic' : 'international'
-    setActiveGroup(nextGroup)
-
     const visibleSlideIndexes = emblaApi.slidesInView()
     const nearbySlideIndexes = [snapIndex - 1, snapIndex, snapIndex + 1].filter(
-      index => index >= 0 && index < items.length
+      index => index >= 0 && index < destinations.length
     )
 
     setLoadedSlideIndexes(prev => {
       const next = new Set(prev)
-      for (let i = 0; i < Math.min(eagerImageCount, items.length); i += 1) {
+      for (let i = 0; i < Math.min(eagerImageCount, destinations.length); i += 1) {
         next.add(i)
       }
       visibleSlideIndexes.forEach(index => next.add(index))
       nearbySlideIndexes.forEach(index => next.add(index))
       return next
     })
-  }, [eagerImageCount, emblaApi, domesticCount, items.length])
+  }, [destinations.length, eagerImageCount, emblaApi])
 
   useEffect(() => {
     if (!emblaApi) return
@@ -136,37 +100,24 @@ export function PopularDestinationsCarousel({
     emblaApi?.scrollNext()
   }, [emblaApi])
 
-  if (items.length === 0) return null
+  if (destinations.length === 0) return null
 
-  const title = activeGroup === 'domestic' ? domesticTitle : internationalTitle
   const showLeftShadow = isRtl ? canScrollNext : canScrollPrev
   const showRightShadow = isRtl ? canScrollPrev : canScrollNext
   const cardSizeClass =
     density === 'compact'
-      ? 'aspect-[3/4] basis-[50%] sm:basis-[38%] md:basis-[28%] lg:basis-[22%] xl:basis-[18%]'
-      : 'aspect-[4/5] basis-[58%] sm:basis-[44%] md:basis-[34%] lg:basis-[27%] xl:basis-[22%]'
+      ? 'aspect-square basis-[72%] sm:basis-[44%] md:basis-[34%] lg:basis-[30%] xl:basis-[26%]'
+      : 'aspect-square basis-[78%] sm:basis-[48%] md:basis-[38%] lg:basis-[32%] xl:basis-[28%]'
+  const imageSizes =
+    density === 'compact'
+      ? '(max-width: 640px) 72vw, (max-width: 768px) 44vw, (max-width: 1024px) 34vw, (max-width: 1280px) 30vw, 26vw'
+      : '(max-width: 640px) 78vw, (max-width: 768px) 48vw, (max-width: 1024px) 38vw, (max-width: 1280px) 32vw, 28vw'
 
   return (
-    <motion.div
-      className="space-y-2 sm:space-y-3"
-      initial={WELCOME_CONFIG.SECTION_TITLE.initial}
-      animate={WELCOME_CONFIG.SECTION_TITLE.animate}
-      transition={WELCOME_CONFIG.SECTION_TITLE.transition}
-    >
+    <div className="space-y-2 sm:space-y-3">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0 flex-1 px-1">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.h3
-              key={activeGroup}
-              className="text-muted-foreground truncate text-sm font-medium"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.18, ease: 'easeOut' }}
-            >
-              {title}
-            </motion.h3>
-          </AnimatePresence>
+          <h3 className="text-foreground truncate text-lg font-semibold sm:text-lg">{title}</h3>
         </div>
 
         {/* Desktop-only nav buttons */}
@@ -196,14 +147,10 @@ export function PopularDestinationsCarousel({
         </div>
       </div>
 
-      <div
-        className="relative"
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-      >
+      <div className="relative">
         <div ref={emblaRef} className="-mx-4 touch-pan-y overflow-hidden px-4 sm:mx-0 sm:px-0">
           <div className="flex gap-3 pe-4 sm:pe-0">
-            {items.map((destination, index) => {
+            {destinations.map((destination, index) => {
               const imageUrl = destination.image?.url || destination.imageUrl
               const imageAlt =
                 destination.image?.alt ||
@@ -212,19 +159,13 @@ export function PopularDestinationsCarousel({
               const attribution = destination.image?.attribution
 
               return (
-                <motion.div
-                  key={destination.key}
+                <div
+                  key={destination.placeId || destination.id || destination.destination}
                   className={cn(
-                    'relative min-w-0 shrink-0 overflow-hidden rounded-2xl',
+                    'relative min-w-0 shrink-0 overflow-hidden rounded-[24px] select-none',
                     cardSizeClass,
                     onDestinationClick && 'cursor-pointer'
                   )}
-                  initial={WELCOME_CONFIG.CAROUSEL_ITEM.initial}
-                  animate={WELCOME_CONFIG.CAROUSEL_ITEM.animate}
-                  transition={{
-                    ...WELCOME_CONFIG.CAROUSEL_ITEM.transition,
-                    delay: getCarouselItemDelay(index),
-                  }}
                   onClick={() => onDestinationClick?.(destination)}
                   onKeyDown={e => {
                     if (e.key === 'Enter' || e.key === ' ') {
@@ -234,16 +175,18 @@ export function PopularDestinationsCarousel({
                   }}
                   role={onDestinationClick ? 'button' : undefined}
                   tabIndex={onDestinationClick ? 0 : undefined}
+                  draggable={false}
                 >
                   {imageUrl && loadedSlideIndexes.has(index) ? (
                     <Image
                       src={imageUrl}
                       alt={imageAlt}
                       fill
-                      sizes="(max-width: 640px) 58vw, (max-width: 768px) 44vw, (max-width: 1024px) 34vw, (max-width: 1280px) 27vw, 22vw"
+                      sizes={imageSizes}
                       quality={carouselImageQuality}
-                      className="object-cover"
+                      className="pointer-events-none object-cover select-none"
                       priority={index < eagerImageCount}
+                      draggable={false}
                       {...(index < eagerImageCount
                         ? { fetchPriority: 'high' as const }
                         : { loading: 'lazy' as const })}
@@ -254,8 +197,8 @@ export function PopularDestinationsCarousel({
 
                   <div className="absolute inset-0 bg-linear-to-t from-black/65 via-black/20 to-transparent" />
 
-                  <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4">
-                    <p className="text-base font-bold text-white drop-shadow-lg sm:text-xl">
+                  <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
+                    <p className="text-md font-semibold text-white drop-shadow-lg select-none sm:text-base">
                       {destination.destinationLocalized}
                     </p>
                   </div>
@@ -281,32 +224,31 @@ export function PopularDestinationsCarousel({
                       </TooltipContent>
                     </Tooltip>
                   ) : null}
-                </motion.div>
+                </div>
               )
             })}
           </div>
         </div>
 
-        {/* Hover affordance on desktop (kept subtle) */}
-        {isHovered && (showLeftShadow || showRightShadow) ? (
+        {showLeftShadow || showRightShadow ? (
           <>
             <div
               aria-hidden
               className={cn(
-                'from-background/35 pointer-events-none absolute inset-y-0 left-0 hidden w-10 bg-gradient-to-r to-transparent transition-opacity duration-150 md:block',
+                'from-background/35 pointer-events-none absolute inset-y-0 left-0 hidden w-10 bg-gradient-to-r to-transparent md:block',
                 showLeftShadow ? 'opacity-100' : 'opacity-0'
               )}
             />
             <div
               aria-hidden
               className={cn(
-                'from-background/35 pointer-events-none absolute inset-y-0 right-0 hidden w-10 bg-gradient-to-l to-transparent transition-opacity duration-150 md:block',
+                'from-background/35 pointer-events-none absolute inset-y-0 right-0 hidden w-10 bg-gradient-to-l to-transparent md:block',
                 showRightShadow ? 'opacity-100' : 'opacity-0'
               )}
             />
           </>
         ) : null}
       </div>
-    </motion.div>
+    </div>
   )
 }

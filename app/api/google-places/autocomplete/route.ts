@@ -36,7 +36,7 @@ export const runtime = 'nodejs'
 export async function POST(request: NextRequest): Promise<Response> {
   const invalidRequestResponse = validateGooglePlacesProxyRequest(request, {
     namespace: 'autocomplete',
-    limit: 60,
+    limit: 30,
     windowMs: 60_000,
   })
   if (invalidRequestResponse) {

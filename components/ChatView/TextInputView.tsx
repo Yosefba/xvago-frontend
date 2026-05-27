@@ -1,6 +1,5 @@
 'use client'
 
-import { motion } from 'framer-motion'
 import { useRef, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
 
@@ -34,13 +33,7 @@ export const TextInputView: React.FC<TextInputViewProps> = ({
   }, [text])
 
   return (
-    <motion.div
-      key="input"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="w-full"
-    >
+    <div className="w-full">
       <div className="flex min-h-12">
         {/* Text Input */}
         <textarea
@@ -56,6 +49,6 @@ export const TextInputView: React.FC<TextInputViewProps> = ({
           className="text-foreground disabled:text-muted-foreground placeholder:text-muted-foreground m-0 box-border max-h-[200px] min-h-12 flex-1 resize-none overflow-auto border-none px-[1.25rem] py-[0.7rem] font-[inherit] text-[0.9rem] leading-6 outline-none sm:text-[1rem]"
         />
       </div>
-    </motion.div>
+    </div>
   )
 }

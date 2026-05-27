@@ -2,17 +2,11 @@
 
 import React from 'react'
 import {
-  BedDouble,
-  CheckCircle2,
-  ChevronDown,
-  Circle,
+  ChevronRight,
   Clock3,
   Hotel,
-  Search,
   Sparkles,
-  XCircle,
 } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
 import { MessageRunProgress, MessageStatus, RunProgressEntry, RunProgressItem } from '@/types/chat'
 import { cn } from '@/lib/utils'
 
@@ -35,6 +29,9 @@ const getElapsedSeconds = (startedAt: string, updatedAt: string): number => {
   return Math.max(0, Math.round((end - start) / 1000))
 }
 
+const formatElapsedLabel = (seconds: number): string =>
+  `${seconds} ${seconds === 1 ? 'second' : 'seconds'}`
+
 const formatMoney = (rate: RunProgressItem['minRate']): string | null => {
   if (!rate) return null
 
@@ -47,28 +44,6 @@ const formatMoney = (rate: RunProgressItem['minRate']): string | null => {
   } catch {
     return `${rate.amount} ${rate.currency}`
   }
-}
-
-function EntryIcon({ entry }: { entry: RunProgressEntry }) {
-  const className = 'text-muted-foreground h-3.5 w-3.5'
-
-  if (entry.status === 'completed') {
-    return <CheckCircle2 className={className} />
-  }
-
-  if (entry.status === 'failed') {
-    return <XCircle className={className} />
-  }
-
-  if (entry.phase?.includes('availability')) {
-    return <BedDouble className={className} />
-  }
-
-  if (entry.phase?.includes('search') || entry.metrics?.consideredCount) {
-    return <Search className={className} />
-  }
-
-  return <Circle className={className} />
 }
 
 const getImageUrl = (item: RunProgressItem): string | null => {
@@ -144,13 +119,13 @@ function EntryRow({ entry }: { entry: RunProgressEntry }) {
   const hiddenItemCount = Math.max(0, (entry.items?.length ?? 0) - MAX_VISIBLE_ITEMS)
 
   return (
-    <li className="relative ps-6">
-      <span className="bg-background absolute start-0 top-0.5 flex h-4 w-4 items-center justify-center rounded-full">
-        <EntryIcon entry={entry} />
-      </span>
+    <li className="relative ps-5">
+      <span className="bg-muted-foreground absolute start-0 top-2.5 h-1.5 w-1.5 rounded-full" />
       <div className="min-w-0">
         {entry.message && (
-          <p className="text-muted-foreground text-sm leading-5 font-medium">{entry.message}</p>
+          <p className="text-muted-foreground text-[15px] leading-8 font-normal">
+            {entry.message}
+          </p>
         )}
         <MetricLine entry={entry} />
         {items.length > 0 && (
@@ -173,21 +148,30 @@ function EntryRow({ entry }: { entry: RunProgressEntry }) {
   )
 }
 
+function EntryList({ entries }: { entries: MessageRunProgress['entries'] }) {
+  return (
+    <div className="relative">
+      <span
+        aria-hidden="true"
+        className="bg-border absolute top-2.5 bottom-2.5 start-[0.1875rem] w-px -translate-x-1/2 rounded-full rtl:translate-x-1/2"
+      />
+      <ol className="space-y-3">
+        {entries.map(entry => (
+          <EntryRow key={entry.seq} entry={entry} />
+        ))}
+      </ol>
+    </div>
+  )
+}
+
 export function RunProgressTimeline({ progress, status }: RunProgressTimelineProps) {
   const isTerminal = isTerminalMessageStatus(status)
-  const [expanded, setExpanded] = React.useState(!isTerminal)
+  const [expanded, setExpanded] = React.useState(false)
   const [now, setNow] = React.useState(() => Date.now())
-  const previousTerminalRef = React.useRef(isTerminal)
-  const latestEntry = progress.entries.at(-1)
 
   React.useEffect(() => {
-    const wasTerminal = previousTerminalRef.current
-    previousTerminalRef.current = isTerminal
-
-    if (!wasTerminal && isTerminal) {
+    if (isTerminal) {
       setExpanded(false)
-    } else if (wasTerminal && !isTerminal) {
-      setExpanded(true)
     }
   }, [isTerminal])
 
@@ -203,9 +187,9 @@ export function RunProgressTimeline({ progress, status }: RunProgressTimelinePro
   }, [isTerminal, now, progress.startedAt, progress.updatedAt])
 
   const headerText = isTerminal
-    ? `Thought for ${elapsedSeconds}s`
+    ? `Thought for ${formatElapsedLabel(elapsedSeconds)}`
     : elapsedSeconds > 0
-      ? `Thinking for ${elapsedSeconds}s`
+      ? `Thinking for ${formatElapsedLabel(elapsedSeconds)}`
       : 'Thinking'
 
   return (
@@ -213,48 +197,41 @@ export function RunProgressTimeline({ progress, status }: RunProgressTimelinePro
       <button
         type="button"
         onClick={() => setExpanded(value => !value)}
-        className={cn(
-          'border-border/70 bg-muted/45 hover:bg-muted/65 inline-flex h-9 max-w-full items-center gap-2 rounded-full border px-2.5 text-start transition-colors',
-          !isTerminal && 'shadow-xs'
-        )}
+        className="group inline-flex h-8 max-w-full cursor-pointer items-center gap-1.5 rounded-md px-1 text-start transition-colors"
         aria-expanded={expanded}
       >
-        <span className="bg-background text-primary flex h-6 w-6 shrink-0 items-center justify-center rounded-full shadow-xs">
-          {isTerminal ? <Clock3 className="h-3.5 w-3.5" /> : <Sparkles className="h-3.5 w-3.5" />}
+        <span className={cn('flex h-5 w-5 shrink-0 items-center justify-center', 'text-primary')}>
+          {isTerminal ? (
+            <Clock3 className="h-3.5 w-3.5 stroke-[2.1]" />
+          ) : (
+            <Sparkles className="h-3.5 w-3.5 stroke-[2.1]" />
+          )}
         </span>
-        <span className="text-foreground truncate text-sm font-semibold">{headerText}</span>
-        <ChevronDown
+        <span
           className={cn(
-            'text-muted-foreground h-3.5 w-3.5 shrink-0 transition-transform',
-            expanded && 'rotate-180'
+            'truncate text-[15px] font-medium transition-colors',
+            isTerminal
+              ? 'text-muted-foreground group-hover:text-foreground'
+              : 'timeline-badge-shimmer'
+          )}
+        >
+          {headerText}
+        </span>
+        <ChevronRight
+          className={cn(
+            'text-muted-foreground group-hover:text-foreground mt-px h-3.5 w-3.5 shrink-0 transition-colors transition-transform rtl:rotate-180',
+            expanded && 'rotate-90 rtl:rotate-90'
           )}
         />
       </button>
 
-      <AnimatePresence initial={false}>
-        {expanded && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.18, ease: 'easeOut' }}
-            className="overflow-hidden"
-          >
-            <div className="border-border/70 bg-muted/20 mt-2 max-w-xl rounded-lg border p-3">
-              {latestEntry?.message && !isTerminal && (
-                <p className="text-muted-foreground mb-3 text-sm font-medium">
-                  {latestEntry.message}
-                </p>
-              )}
-              <ol className="border-border/70 space-y-3 border-s">
-                {progress.entries.map(entry => (
-                  <EntryRow key={entry.seq} entry={entry} />
-                ))}
-              </ol>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {expanded ? (
+        <div className="mt-2 overflow-hidden">
+          <div className="max-w-xl py-1" style={{ paddingInlineStart: '0.6875rem' }}>
+            <EntryList entries={progress.entries} />
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }

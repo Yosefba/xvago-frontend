@@ -126,6 +126,7 @@ const artifactToResult = (artifact: TravelArtifactHotelSearch): SearchResultDto 
     totalPages: artifact.results.totalPages,
   },
   searchId: artifact.id,
+  nameMatch: artifact.results.nameMatch,
 })
 
 const buildCriteria = (artifact: TravelArtifactHotelSearch): EditableCriteria => {
@@ -293,6 +294,7 @@ function ArtifactHotelCard({
   const roomLabel = hotel.rooms?.[0]?.name
   const boardLabel = hotel.rooms?.[0]?.board?.name ?? hotel.rooms?.[0]?.board?.code
   const noRates = hasNoRates(hotel)
+  const isBestMatch = hotel.nameMatch?.isBestMatch === true
 
   return (
     <button
@@ -302,10 +304,16 @@ function ArtifactHotelCard({
       className={cn(
         'bg-card border-border group focus-visible:ring-ring flex h-full w-full overflow-hidden rounded-[20px] border text-start shadow-xs transition-shadow focus-visible:ring-2 focus-visible:outline-none',
         'cursor-pointer shadow-none',
-        'flex-col'
+        'flex-col',
+        isBestMatch && 'border-primary/60 ring-primary/35 shadow-sm ring-2'
       )}
     >
       <div className="bg-muted relative aspect-[1.8] w-full shrink-0 overflow-hidden">
+        {isBestMatch && (
+          <span className="bg-primary text-primary-foreground absolute start-3 top-3 z-10 rounded-full px-2.5 py-1 text-xs font-semibold shadow-sm">
+            {t('bestMatch')}
+          </span>
+        )}
         {image ? (
           <Image
             src={image}
@@ -769,6 +777,7 @@ export const TravelHotelArtifact = React.memo(function TravelHotelArtifact({
             pageSize: normalized.pagination.pageSize,
             totalPages: normalized.pagination.totalPages,
             hotels: normalized.hotels,
+            nameMatch: normalized.nameMatch,
           },
         }))
       } catch (loadError) {
@@ -866,6 +875,7 @@ export const TravelHotelArtifact = React.memo(function TravelHotelArtifact({
           pageSize: normalized.pagination.pageSize,
           totalPages: normalized.pagination.totalPages,
           hotels: normalized.hotels,
+          nameMatch: normalized.nameMatch,
         },
       }))
     } catch (refetchError) {

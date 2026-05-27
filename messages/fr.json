@@ -188,6 +188,7 @@
     },
     "travelArtifact": {
       "availableRooms": "Chambres disponibles",
+      "bestMatch": "Meilleure correspondance",
       "changeSearch": "Modifier la recherche",
       "dates": "Dates",
       "guests": "Clients",
@@ -227,6 +228,7 @@
     "welcome": {
       "composerLine": "Organisons votre prochain séjour",
       "domesticTitle": "Explorer : {country}",
+      "exploreButton": "Explorer",
       "internationalTitle": "Destinations internationales",
       "subtitle": "Bonjour ! Prêt(e) à organiser votre prochaine escapade ?",
       "title": "Où souhaitez-vous aller ?"

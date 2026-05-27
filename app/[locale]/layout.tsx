@@ -109,9 +109,9 @@ export default async function LocaleLayout({
     locale === 'he' ? heebo.style : locale === 'ar' ? ibmPlexSansArabic.style : geist.style
 
   return (
-    <html lang={locale} dir={dir} suppressHydrationWarning>
+    <html lang={locale} dir={dir} suppressHydrationWarning className="h-full">
       <head></head>
-      <body style={fontStyle}>
+      <body className="h-full" style={fontStyle}>
         <NextIntlClientProvider messages={messages} locale={locale}>
           {children}
         </NextIntlClientProvider>

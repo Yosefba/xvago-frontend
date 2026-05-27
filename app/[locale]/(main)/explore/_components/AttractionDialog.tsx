@@ -98,7 +98,7 @@ export function AttractionDialog({
           <AttractionSectionNav scrollRootRef={desktopScrollRootRef} sectionKey={place?.placeId} />
           <ScrollArea
             viewportRef={desktopScrollRootRef}
-            className="min-h-0 flex-1"
+            className="scroll-area-subtle min-h-0 flex-1"
             viewportClassName="overscroll-contain"
           >
             <div className="px-6 py-5">
@@ -173,7 +173,7 @@ function MobileAttractionDetail({
     <div className="flex min-h-0 flex-1 flex-col">
       <ScrollArea
         viewportRef={scrollRootRef}
-        className="min-h-0 flex-1"
+        className="scroll-area-subtle min-h-0 flex-1"
         viewportClassName="overscroll-contain"
       >
         <div className="relative h-[46dvh] min-h-[320px] bg-black">

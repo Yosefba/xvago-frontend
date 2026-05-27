@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { useExplore } from '@/hooks/useExplore'
 import type { ExploreLocationSearchResult } from '@/lib/api/explore'
 import { AttractionCard } from './_components/AttractionCard'
@@ -126,9 +127,9 @@ export default function ExploreClient() {
     })
   }
 
-  return (
-    <main className="bg-background min-h-screen overflow-x-hidden">
-      <section className="bg-background/95 relative z-40 border-b px-4 py-4 backdrop-blur sm:py-5 md:px-8">
+  const content = (
+    <>
+      <section className="bg-background/95 px-4 py-4 backdrop-blur sm:py-5 md:px-8">
         <div className="mx-auto flex max-w-7xl flex-col gap-4">
           <div className="min-w-0">
             <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -194,6 +195,19 @@ export default function ExploreClient() {
           </>
         )}
       </section>
+    </>
+  )
+
+  return (
+    <main className="bg-background flex min-h-screen flex-col overflow-x-hidden md:min-h-0 md:flex-1 md:overflow-hidden">
+      <div className="md:hidden">{content}</div>
+
+      <ScrollArea
+        className="scroll-area-subtle hidden min-h-0 flex-1 md:block"
+        viewportClassName="overscroll-contain"
+      >
+        {content}
+      </ScrollArea>
 
       <AttractionDialog
         attraction={selectedAttraction}
@@ -202,14 +216,13 @@ export default function ExploreClient() {
         onOpenChange={open => {
           if (!open && selectedPlaceId) {
             setClosingPlaceId(selectedPlaceId)
+            setOptimisticPlaceId(null)
             if (closeRouteTimerRef.current) clearTimeout(closeRouteTimerRef.current)
             closeRouteTimerRef.current = setTimeout(() => {
               closeRouteTimerRef.current = null
-              setClosingPlaceId(undefined)
-              setOptimisticPlaceId(null)
               updateExploreParams({ place: undefined, productPage: undefined }, 'replace')
             }, ATTRACTION_DIALOG_CLOSE_MS)
-          } else if (open) {
+          } else if (open && selectedPlaceId !== closingPlaceId) {
             clearPendingClose()
           } else {
             setOptimisticPlaceId(null)
@@ -226,7 +239,7 @@ export default function ExploreClient() {
 
 function ExploreTabBar() {
   return (
-    <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+    <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0">
       {exploreTabs.map(tab => {
         const Icon = tab.icon
         return (
@@ -234,10 +247,10 @@ function ExploreTabBar() {
             key={tab.id}
             type="button"
             disabled={!tab.active}
-            className={`focus-visible:ring-ring inline-flex h-11 shrink-0 touch-manipulation items-center gap-2 rounded-md border px-3 text-sm font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed ${
+            className={`focus-visible:ring-ring inline-flex h-10 shrink-0 touch-manipulation items-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed ${
               tab.active
-                ? 'border-foreground bg-foreground text-background'
-                : 'border-border text-muted-foreground opacity-70'
+                ? 'bg-foreground text-background shadow-sm'
+                : 'text-foreground/80 hover:text-foreground'
             }`}
           >
             <Icon className="h-4 w-4" aria-hidden="true" />

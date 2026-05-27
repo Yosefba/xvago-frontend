@@ -33,7 +33,7 @@ export const runtime = 'nodejs'
 export async function POST(request: NextRequest): Promise<Response> {
   const invalidRequestResponse = validateGooglePlacesProxyRequest(request, {
     namespace: 'details',
-    limit: 20,
+    limit: 10,
     windowMs: 60_000,
   })
   if (invalidRequestResponse) {
