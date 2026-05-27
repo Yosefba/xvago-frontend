@@ -160,10 +160,8 @@ const MessageList = React.memo(({ messages, loading, chatId }: MessageListProps)
                   <div
                     className={cn(
                       'text-foreground rounded-2xl [overflow-wrap:anywhere] break-words whitespace-normal',
-                      isTravelArtifact || hasRunProgress ? 'px-0 py-0' : 'px-4 py-2.5',
-                      msg.role === 'user'
-                        ? 'bg-accent border-border/70 border shadow-[0_1px_2px_rgb(0_0_0_/_.06)] backdrop-blur-[1px]'
-                        : 'bg-transparent'
+                      isTravelArtifact || hasRunProgress ? 'px-0 py-0' : 'px-4 py-2',
+                      isUser ? 'bg-accent rounded-4xl' : 'bg-transparent'
                     )}
                   >
                     {isAssistant && msg.runProgress && (

@@ -13,29 +13,19 @@ import { getDirection } from '@/i18n/shared'
 import type { Destination } from '@/hooks/usePopularDestinations'
 import { useIsMobile } from '@/hooks/use-mobile'
 
-type Group = 'domestic' | 'international'
 export type CarouselDensity = 'regular' | 'compact'
 
-interface Item extends Destination {
-  group: Group
-  key: string
-}
-
 interface PopularDestinationsCarouselProps {
-  domesticDestinations: Destination[]
-  internationalDestinations: Destination[]
-  domesticTitle: string
-  internationalTitle: string
+  destinations: Destination[]
+  title: string
   density?: CarouselDensity
   /** Optional click handler for when a destination card is clicked */
   onDestinationClick?: (destination: Destination) => void
 }
 
 export function PopularDestinationsCarousel({
-  domesticDestinations,
-  internationalDestinations,
-  domesticTitle,
-  internationalTitle,
+  destinations,
+  title,
   density = 'regular',
   onDestinationClick,
 }: PopularDestinationsCarouselProps) {
@@ -55,29 +45,10 @@ export function PopularDestinationsCarousel({
     [direction]
   )
 
-  const items = useMemo<Item[]>(() => {
-    const domestic = domesticDestinations.map(d => ({
-      ...d,
-      group: 'domestic' as const,
-      key: `domestic:${d.placeId || d.id || d.destination}`,
-    }))
-    const international = internationalDestinations.map(d => ({
-      ...d,
-      group: 'international' as const,
-      key: `international:${d.placeId || d.id || d.destination}`,
-    }))
-    return [...domestic, ...international]
-  }, [domesticDestinations, internationalDestinations])
-
-  const domesticCount = domesticDestinations.length
-
   const [emblaRef, emblaApi] = useEmblaCarousel(carouselOptions)
   const [canScrollPrev, setCanScrollPrev] = useState(false)
   const [canScrollNext, setCanScrollNext] = useState(false)
   const [loadedSlideIndexes, setLoadedSlideIndexes] = useState<Set<number>>(new Set([0, 1]))
-  const [activeGroup, setActiveGroup] = useState<Group>(() => {
-    return domesticCount > 0 ? 'domestic' : 'international'
-  })
 
   const eagerImageCount = isMobile ? 2 : 4
   const carouselImageQuality = 60
@@ -89,25 +60,21 @@ export function PopularDestinationsCarousel({
     setCanScrollNext(emblaApi.canScrollNext())
 
     const snapIndex = emblaApi.selectedScrollSnap()
-    const nextGroup: Group =
-      domesticCount > 0 && snapIndex < domesticCount ? 'domestic' : 'international'
-    setActiveGroup(nextGroup)
-
     const visibleSlideIndexes = emblaApi.slidesInView()
     const nearbySlideIndexes = [snapIndex - 1, snapIndex, snapIndex + 1].filter(
-      index => index >= 0 && index < items.length
+      index => index >= 0 && index < destinations.length
     )
 
     setLoadedSlideIndexes(prev => {
       const next = new Set(prev)
-      for (let i = 0; i < Math.min(eagerImageCount, items.length); i += 1) {
+      for (let i = 0; i < Math.min(eagerImageCount, destinations.length); i += 1) {
         next.add(i)
       }
       visibleSlideIndexes.forEach(index => next.add(index))
       nearbySlideIndexes.forEach(index => next.add(index))
       return next
     })
-  }, [eagerImageCount, emblaApi, domesticCount, items.length])
+  }, [destinations.length, eagerImageCount, emblaApi])
 
   useEffect(() => {
     if (!emblaApi) return
@@ -133,21 +100,24 @@ export function PopularDestinationsCarousel({
     emblaApi?.scrollNext()
   }, [emblaApi])
 
-  if (items.length === 0) return null
+  if (destinations.length === 0) return null
 
-  const title = activeGroup === 'domestic' ? domesticTitle : internationalTitle
   const showLeftShadow = isRtl ? canScrollNext : canScrollPrev
   const showRightShadow = isRtl ? canScrollPrev : canScrollNext
   const cardSizeClass =
     density === 'compact'
-      ? 'aspect-[3/4] basis-[50%] sm:basis-[38%] md:basis-[28%] lg:basis-[22%] xl:basis-[18%]'
-      : 'aspect-[4/5] basis-[58%] sm:basis-[44%] md:basis-[34%] lg:basis-[27%] xl:basis-[22%]'
+      ? 'aspect-square basis-[72%] sm:basis-[44%] md:basis-[34%] lg:basis-[30%] xl:basis-[26%]'
+      : 'aspect-square basis-[78%] sm:basis-[48%] md:basis-[38%] lg:basis-[32%] xl:basis-[28%]'
+  const imageSizes =
+    density === 'compact'
+      ? '(max-width: 640px) 72vw, (max-width: 768px) 44vw, (max-width: 1024px) 34vw, (max-width: 1280px) 30vw, 26vw'
+      : '(max-width: 640px) 78vw, (max-width: 768px) 48vw, (max-width: 1024px) 38vw, (max-width: 1280px) 32vw, 28vw'
 
   return (
     <div className="space-y-2 sm:space-y-3">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0 flex-1 px-1">
-          <h3 className="text-muted-foreground truncate text-sm font-medium">{title}</h3>
+          <h3 className="text-foreground truncate text-lg font-semibold sm:text-lg">{title}</h3>
         </div>
 
         {/* Desktop-only nav buttons */}
@@ -177,12 +147,10 @@ export function PopularDestinationsCarousel({
         </div>
       </div>
 
-      <div
-        className="relative"
-      >
+      <div className="relative">
         <div ref={emblaRef} className="-mx-4 touch-pan-y overflow-hidden px-4 sm:mx-0 sm:px-0">
           <div className="flex gap-3 pe-4 sm:pe-0">
-            {items.map((destination, index) => {
+            {destinations.map((destination, index) => {
               const imageUrl = destination.image?.url || destination.imageUrl
               const imageAlt =
                 destination.image?.alt ||
@@ -192,9 +160,9 @@ export function PopularDestinationsCarousel({
 
               return (
                 <div
-                  key={destination.key}
+                  key={destination.placeId || destination.id || destination.destination}
                   className={cn(
-                    'relative min-w-0 shrink-0 overflow-hidden rounded-2xl',
+                    'relative min-w-0 shrink-0 overflow-hidden rounded-[24px] select-none',
                     cardSizeClass,
                     onDestinationClick && 'cursor-pointer'
                   )}
@@ -207,16 +175,18 @@ export function PopularDestinationsCarousel({
                   }}
                   role={onDestinationClick ? 'button' : undefined}
                   tabIndex={onDestinationClick ? 0 : undefined}
+                  draggable={false}
                 >
                   {imageUrl && loadedSlideIndexes.has(index) ? (
                     <Image
                       src={imageUrl}
                       alt={imageAlt}
                       fill
-                      sizes="(max-width: 640px) 58vw, (max-width: 768px) 44vw, (max-width: 1024px) 34vw, (max-width: 1280px) 27vw, 22vw"
+                      sizes={imageSizes}
                       quality={carouselImageQuality}
-                      className="object-cover"
+                      className="pointer-events-none object-cover select-none"
                       priority={index < eagerImageCount}
+                      draggable={false}
                       {...(index < eagerImageCount
                         ? { fetchPriority: 'high' as const }
                         : { loading: 'lazy' as const })}
@@ -227,8 +197,8 @@ export function PopularDestinationsCarousel({
 
                   <div className="absolute inset-0 bg-linear-to-t from-black/65 via-black/20 to-transparent" />
 
-                  <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4">
-                    <p className="text-base font-bold text-white drop-shadow-lg sm:text-xl">
+                  <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
+                    <p className="text-md font-semibold text-white drop-shadow-lg select-none sm:text-base">
                       {destination.destinationLocalized}
                     </p>
                   </div>

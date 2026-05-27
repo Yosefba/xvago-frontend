@@ -59,16 +59,25 @@ export function ChatPopularDestinationsPanel({
   return (
     <div className="flex min-h-full flex-col justify-center px-4 py-6 lg:px-6">
       {isLoading ? (
-        <DestinationsCarouselSkeleton density="compact" />
+        <div className="space-y-6">
+          <DestinationsCarouselSkeleton density="compact" />
+          <DestinationsCarouselSkeleton density="compact" />
+        </div>
       ) : (
-        <PopularDestinationsCarousel
-          domesticDestinations={domesticDestinations}
-          internationalDestinations={internationalDestinations}
-          domesticTitle={t('domesticTitle', { country: country || '' })}
-          internationalTitle={t('internationalTitle')}
-          onDestinationClick={handleDestinationClick}
-          density="compact"
-        />
+        <div className="space-y-6">
+          <PopularDestinationsCarousel
+            destinations={domesticDestinations}
+            title={t('domesticTitle', { country: country || '' })}
+            onDestinationClick={handleDestinationClick}
+            density="compact"
+          />
+          <PopularDestinationsCarousel
+            destinations={internationalDestinations}
+            title={t('internationalTitle')}
+            onDestinationClick={handleDestinationClick}
+            density="compact"
+          />
+        </div>
       )}
     </div>
   )

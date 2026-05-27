@@ -25,21 +25,24 @@ export function ChatLayoutFrame({ children, companion }: ChatLayoutFrameProps) {
   return (
     <CompanionLayout
       companion={companion}
-      companionLabel={tWelcome('internationalTitle')}
+      companionLabel={tWelcome('exploreButton')}
       mainClassName="overflow-hidden"
     >
       <div className="relative flex min-h-[calc(100dvh-var(--header-height))] flex-1 flex-col md:min-h-0 md:overflow-hidden">
         {isEmpty ? (
-          <div className={cn('flex min-h-0 flex-1 items-center justify-center', CHAT_LAYOUT_GUTTER_CLASS)}>
+          <div
+            className={cn(
+              'flex min-h-0 flex-1 items-center justify-center',
+              CHAT_LAYOUT_GUTTER_CLASS
+            )}
+          >
             <div
               className={cn(
                 'mx-auto flex w-full flex-col items-center justify-center gap-6 py-8 md:py-12',
                 CHAT_CONTENT_MAX_WIDTH_CLASS
               )}
             >
-              <div className="w-full shrink-0">
-                {children}
-              </div>
+              <div className="w-full shrink-0">{children}</div>
               <div className="w-full shrink-0">
                 <ChatComposerController />
               </div>
@@ -49,10 +52,14 @@ export function ChatLayoutFrame({ children, companion }: ChatLayoutFrameProps) {
           <>
             <div
               data-chat-thread-scroll-root
-              className="md:companion-main-scrollbar min-h-0 flex-1 overflow-visible md:overflow-x-hidden md:overflow-y-auto md:overscroll-contain md:[-webkit-overflow-scrolling:touch]"
+              className="scrollbar-stable-gutter scrollbar-subtle min-h-0 flex-1 overflow-visible md:overflow-x-hidden md:overflow-y-auto md:overscroll-contain md:[-webkit-overflow-scrolling:touch]"
             >
               <div
-                className={cn('mx-auto w-full', CHAT_CONTENT_MAX_WIDTH_CLASS, CHAT_LAYOUT_GUTTER_CLASS)}
+                className={cn(
+                  'mx-auto w-full',
+                  CHAT_CONTENT_MAX_WIDTH_CLASS,
+                  CHAT_LAYOUT_GUTTER_CLASS
+                )}
                 style={{ paddingBottom: CHAT_COMPOSER_OVERLAY_SPACE }}
               >
                 {children}
@@ -66,7 +73,10 @@ export function ChatLayoutFrame({ children, companion }: ChatLayoutFrameProps) {
               )}
             >
               <div
-                className={cn('relative mx-auto w-full pointer-events-auto', CHAT_CONTENT_MAX_WIDTH_CLASS)}
+                className={cn(
+                  'pointer-events-auto relative mx-auto w-full',
+                  CHAT_CONTENT_MAX_WIDTH_CLASS
+                )}
                 style={{ paddingBottom: CHAT_COMPOSER_SAFE_AREA_PADDING }}
               >
                 <div className="from-background via-background/96 pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t to-transparent" />

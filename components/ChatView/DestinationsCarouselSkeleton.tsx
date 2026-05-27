@@ -15,8 +15,8 @@ export function DestinationsCarouselSkeleton({
 }: DestinationsCarouselSkeletonProps) {
   const cardSizeClass =
     density === 'compact'
-      ? 'aspect-[3/4] basis-[50%] sm:basis-[38%] md:basis-[28%] lg:basis-[22%] xl:basis-[18%]'
-      : 'aspect-[4/5] basis-[58%] sm:basis-[44%] md:basis-[34%] lg:basis-[27%] xl:basis-[22%]'
+      ? 'aspect-square basis-[72%] sm:basis-[44%] md:basis-[34%] lg:basis-[30%] xl:basis-[26%]'
+      : 'aspect-square basis-[78%] sm:basis-[48%] md:basis-[38%] lg:basis-[32%] xl:basis-[28%]'
 
   return (
     <div className="space-y-2 sm:space-y-3">
@@ -39,7 +39,7 @@ export function DestinationsCarouselSkeleton({
             <div
               key={index}
               className={cn(
-                'relative min-w-0 shrink-0 overflow-hidden rounded-2xl',
+                'relative min-w-0 shrink-0 overflow-hidden rounded-[24px]',
                 cardSizeClass
               )}
             >

@@ -54,13 +54,20 @@ export const RenameChatDialog: React.FC<RenameChatDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent key={initialTitle} className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle>{t('chatList.renameDialog.title')}</DialogTitle>
+      <DialogContent
+        key={initialTitle}
+        className="max-w-[380px] gap-5 rounded-[24px] border-0 bg-popover p-6 shadow-xl sm:max-w-[380px]"
+      >
+        <DialogHeader className="gap-3 text-left">
+          <DialogTitle className="text-base leading-6 font-semibold text-popover-foreground">
+            {t('chatList.renameDialog.title')}
+          </DialogTitle>
         </DialogHeader>
-        <div className="grid gap-4 py-4">
+        <div className="grid gap-4">
           <div className="grid gap-2">
-            <Label htmlFor="chat-title">{t('chatList.renameDialog.label')}</Label>
+            <Label htmlFor="chat-title" className="text-sm font-medium text-foreground">
+              {t('chatList.renameDialog.label')}
+            </Label>
             <Input
               id="chat-title"
               autoFocus
@@ -69,15 +76,24 @@ export const RenameChatDialog: React.FC<RenameChatDialogProps> = ({
               onChange={e => setNewTitle(e.target.value)}
               onKeyDown={handleKeyDown}
               maxLength={MAX_TITLE_LENGTH}
+              className="h-10 rounded-xl bg-background text-sm shadow-none"
             />
-            <p className="text-muted-foreground text-sm">{`${newTitle.length}/${MAX_TITLE_LENGTH} ${t('chatList.renameDialog.charactersHelper')}`}</p>
+            <p className="text-muted-foreground text-xs leading-4">{`${newTitle.length}/${MAX_TITLE_LENGTH} ${t('chatList.renameDialog.charactersHelper')}`}</p>
           </div>
         </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+        <DialogFooter className="flex-row justify-end gap-2">
+          <Button
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            className="h-9 rounded-full border-border bg-background px-4 text-sm font-normal text-foreground shadow-none hover:bg-accent"
+          >
             {t('chatList.renameDialog.cancel')}
           </Button>
-          <Button onClick={handleConfirm} disabled={!newTitle.trim()}>
+          <Button
+            onClick={handleConfirm}
+            disabled={!newTitle.trim()}
+            className="h-9 rounded-full px-5 text-sm font-semibold shadow-none"
+          >
             {t('chatList.renameDialog.confirm')}
           </Button>
         </DialogFooter>
