@@ -188,6 +188,7 @@
     },
     "travelArtifact": {
       "availableRooms": "غرف متاحة",
+      "bestMatch": "أفضل تطابق",
       "changeSearch": "تغيير البحث",
       "dates": "التواريخ",
       "guests": "الضيوف",

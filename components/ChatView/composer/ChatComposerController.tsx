@@ -193,7 +193,7 @@ export const ChatComposerController: React.FC = memo(() => {
         />
       ) : null}
 
-      <div className="bg-card supports-[backdrop-filter]:bg-card/90 relative flex w-full flex-col overflow-visible rounded-4xl border shadow-lg backdrop-blur-sm">
+      <div className="bg-card supports-[backdrop-filter]:bg-card/90 relative flex w-full flex-col overflow-visible rounded-3xl border shadow-[0_10px_28px_rgba(15,23,42,0.04)] backdrop-blur-sm dark:shadow-[0_10px_28px_rgba(0,0,0,0.18)]">
         <AutocompleteSuggestionsMenu
           suggestions={suggestions}
           open={showSuggestionMenu}

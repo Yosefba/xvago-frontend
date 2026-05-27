@@ -2,11 +2,17 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
-import { Compass } from 'lucide-react'
+import { Compass, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { ChatPopularDestinationsPanel } from '@/components/ChatView/ChatPopularDestinationsPanel'
 import { Button } from '@/components/ui/button'
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+} from '@/components/ui/drawer'
 
 export function WelcomeMessage() {
   const t = useTranslations('chat.welcome')
@@ -29,9 +35,9 @@ export function WelcomeMessage() {
 
         <Button
           type="button"
-          variant="outline"
+          variant="ghost"
           size="sm"
-          className="h-10 rounded-full px-5 md:hidden"
+          className="border-border bg-background text-foreground hover:bg-background hover:text-foreground focus-visible:border-border active:bg-background h-10 rounded-full border px-5 transition-none focus-visible:ring-0 md:hidden"
           onClick={() => setExploreOpen(true)}
         >
           <Compass className="h-4 w-4" aria-hidden="true" />
@@ -40,11 +46,23 @@ export function WelcomeMessage() {
       </div>
 
       <Drawer open={exploreOpen} onOpenChange={setExploreOpen}>
-        <DrawerContent className="h-[86dvh] max-h-[86dvh] overflow-hidden rounded-t-3xl! border-x-0 p-0 md:hidden">
-          <DrawerHeader className="px-4 pb-2 text-center">
-            <DrawerTitle>{t('exploreButton')}</DrawerTitle>
+        <DrawerContent className="h-dvh max-h-dvh overflow-hidden rounded-none! border-0 p-0 data-[vaul-drawer-direction=bottom]:mt-0 data-[vaul-drawer-direction=bottom]:h-dvh data-[vaul-drawer-direction=bottom]:max-h-dvh data-[vaul-drawer-direction=bottom]:rounded-none data-[vaul-drawer-direction=bottom]:border-0 md:hidden [&>div:first-child]:hidden">
+          <DrawerHeader className="grid h-14 shrink-0 grid-cols-[40px_1fr_40px] items-center border-b px-4 py-2 text-center">
+            <div />
+            <DrawerTitle className="text-base leading-6">{t('exploreButton')}</DrawerTitle>
+            <DrawerClose asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="h-9 w-9 rounded-full"
+                aria-label={t('exploreButton')}
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </Button>
+            </DrawerClose>
           </DrawerHeader>
-          <div className="min-h-0 flex-1 overflow-hidden px-1 pb-4">
+          <div className="min-h-0 flex-1 overflow-y-auto px-1 pb-4">
             {exploreOpen ? (
               <ChatPopularDestinationsPanel
                 openSearchDialogOnSelect

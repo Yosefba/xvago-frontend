@@ -38,12 +38,12 @@ export function ChatLayoutFrame({ children, companion }: ChatLayoutFrameProps) {
           >
             <div
               className={cn(
-                'mx-auto flex w-full flex-col items-center justify-center gap-6 py-8 md:py-12',
+                'relative mx-auto flex w-full flex-col items-center justify-center py-8 md:py-12',
                 CHAT_CONTENT_MAX_WIDTH_CLASS
               )}
             >
-              <div className="w-full shrink-0">{children}</div>
-              <div className="w-full shrink-0">
+              <div className="absolute bottom-full mb-1 w-full shrink-0">{children}</div>
+              <div className="w-full shrink-0 px-3">
                 <ChatComposerController />
               </div>
             </div>

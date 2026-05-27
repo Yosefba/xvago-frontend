@@ -188,6 +188,7 @@
     },
     "travelArtifact": {
       "availableRooms": "חדרים זמינים",
+      "bestMatch": "ההתאמה הטובה ביותר",
       "changeSearch": "שנה חיפוש",
       "dates": "תאריכים",
       "guests": "אורחים",

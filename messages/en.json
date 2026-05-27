@@ -188,6 +188,7 @@
     },
     "travelArtifact": {
       "availableRooms": "Available rooms",
+      "bestMatch": "Best match",
       "changeSearch": "Change search",
       "dates": "Dates",
       "guests": "Guests",

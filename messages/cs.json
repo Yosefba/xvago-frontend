@@ -188,6 +188,7 @@
     },
     "travelArtifact": {
       "availableRooms": "Dostupné pokoje",
+      "bestMatch": "Nejlepší shoda",
       "changeSearch": "Změnit hledání",
       "dates": "Termíny",
       "guests": "Hosté",

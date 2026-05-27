@@ -188,6 +188,7 @@
     },
     "travelArtifact": {
       "availableRooms": "Chambres disponibles",
+      "bestMatch": "Meilleure correspondance",
       "changeSearch": "Modifier la recherche",
       "dates": "Dates",
       "guests": "Clients",

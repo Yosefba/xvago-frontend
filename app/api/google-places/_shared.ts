@@ -31,9 +31,7 @@ export const NO_STORE_HEADERS = {
 }
 
 export const getGooglePlacesApiKey = (): string | null =>
-  process.env.GOOGLE_PLACES_API_KEY?.trim() ||
-  process.env.NEXT_PUBLIC_GOOGLE_PLACES_API_KEY?.trim() ||
-  null
+  process.env.GOOGLE_PLACES_API_KEY?.trim() || null
 
 export function jsonResponse(body: unknown, init?: ResponseInit): Response {
   const headers = new Headers(init?.headers)
