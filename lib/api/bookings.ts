@@ -12,6 +12,7 @@ export interface GetBookingsParams {
   search?: string
   sortBy?: 'checkIn' | 'createdAt'
   sortOrder?: 'asc' | 'desc'
+  locale?: string
 }
 
 export interface Hotel {
@@ -95,6 +96,7 @@ interface BackendBookingSummary {
   status: string
   hotelName: string | null
   hotelId: string | null
+  hotelImages?: string[]
   checkin: string | null
   checkout: string | null
   price: number | null
@@ -192,7 +194,7 @@ function mapBackendBooking(booking: BackendBookingSummary): Booking {
     hotel: {
       id: booking.hotelId ?? undefined,
       name: booking.hotelName ?? 'Hotel booking',
-      images: [],
+      images: booking.hotelImages ?? [],
       starRating: 0,
       address: '',
     },
@@ -280,9 +282,12 @@ function applyBookingsView(bookings: Booking[], params: GetBookingsParams): GetB
 export async function getUserBookings(
   params: GetBookingsParams = {}
 ): Promise<GetBookingsResponse> {
-  const { data } = await http.get<BackendBookingsResponse>('/bookings/me')
+  const { locale, ...viewParams } = params
+  const { data } = await http.get<BackendBookingsResponse>('/bookings/me', {
+    headers: locale ? { 'Accept-Language': locale } : undefined,
+  })
 
-  return applyBookingsView(data.bookings.map(mapBackendBooking), params)
+  return applyBookingsView(data.bookings.map(mapBackendBooking), viewParams)
 }
 
 export async function cancelBooking(bookingReference: string): Promise<CancelBookingResponse> {

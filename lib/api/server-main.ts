@@ -8,7 +8,7 @@ import {
 } from '@/lib/query/main-queries'
 
 export async function getServerUserBookings(
-  _locale: string,
+  locale: string,
   params: Partial<BookingsQueryParams> = {}
 ): Promise<GetBookingsResponse> {
   const normalizedParams = createBookingsQueryParams(params)
@@ -16,6 +16,7 @@ export async function getServerUserBookings(
   const { getUserBookings } = await import('./bookings')
   return getUserBookings({
     ...normalizedParams,
+    locale,
     pageSize: BOOKINGS_PAGE_SIZE_DEFAULT,
   })
 }
