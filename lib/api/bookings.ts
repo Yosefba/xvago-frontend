@@ -90,6 +90,27 @@ export interface GetBookingsResponse {
   summary: BookingsSummary
 }
 
+interface BackendBookingSummary {
+  bookingId: string
+  status: string
+  hotelName: string | null
+  hotelId: string | null
+  checkin: string | null
+  checkout: string | null
+  price: number | null
+  currency: string | null
+  hotelConfirmationCode: string | null
+  bookedAt: string | null
+  cancelledAt: string | null
+  refundAmount: number | null
+  guestName: string | null
+  cancellationSummary: Record<string, unknown> | null
+}
+
+interface BackendBookingsResponse {
+  bookings: BackendBookingSummary[]
+}
+
 export interface CancelBookingResponse {
   success: boolean
   bookingReference: string
@@ -104,21 +125,164 @@ export interface CancelBookingResponse {
 
 // ============== API FUNCTIONS ==============
 
+function parseDate(value: string | null | undefined): Date | null {
+  if (!value) return null
+
+  const parsed = new Date(value)
+  return Number.isNaN(parsed.getTime()) ? null : parsed
+}
+
+function getDaysBetween(start: string | null, end: string | null): number {
+  const startDate = parseDate(start)
+  const endDate = parseDate(end)
+  if (!startDate || !endDate) return 0
+
+  const diffMs = endDate.getTime() - startDate.getTime()
+  return Math.max(0, Math.round(diffMs / (1000 * 60 * 60 * 24)))
+}
+
+function getDaysUntil(date: string | null): number | null {
+  const target = parseDate(date)
+  if (!target) return null
+
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  target.setHours(0, 0, 0, 0)
+
+  return Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
+}
+
+function normalizeBookingStatus(status: string): Booking['status'] {
+  const normalized = status.trim().toLowerCase()
+
+  if (normalized.includes('cancel')) return 'cancelled'
+  if (normalized.includes('pending')) return 'pending_payment'
+  if (normalized.includes('fail')) return 'failed'
+  if (normalized.includes('complete')) return 'completed'
+
+  return 'confirmed'
+}
+
+function mapBackendBooking(booking: BackendBookingSummary): Booking {
+  const checkIn = booking.checkin ?? ''
+  const checkOut = booking.checkout ?? ''
+  const daysUntilCheckIn = getDaysUntil(checkIn)
+  const checkInDate = parseDate(checkIn)
+  const checkOutDate = parseDate(checkOut)
+  const now = new Date()
+  const status = normalizeBookingStatus(booking.status)
+  const isCancelled = status === 'cancelled'
+  const isCurrent =
+    !isCancelled && Boolean(checkInDate && checkOutDate && checkInDate <= now && now < checkOutDate)
+  const isPast = !isCancelled && Boolean(checkOutDate && checkOutDate < now)
+
+  return {
+    bookingReference: booking.bookingId,
+    checkIn,
+    checkOut,
+    numberOfNights: getDaysBetween(checkIn, checkOut),
+    numberOfRooms: 1,
+    numberOfGuests: 1,
+    totalAmount: String(booking.price ?? 0),
+    currency: booking.currency ?? 'USD',
+    isActive: !isCancelled && !isPast,
+    isPast,
+    isCurrent,
+    daysUntilCheckIn: daysUntilCheckIn !== null && daysUntilCheckIn >= 0 ? daysUntilCheckIn : null,
+    hotel: {
+      id: booking.hotelId ?? undefined,
+      name: booking.hotelName ?? 'Hotel booking',
+      images: [],
+      starRating: 0,
+      address: '',
+    },
+    room: {
+      name: booking.hotelConfirmationCode
+        ? `Confirmation ${booking.hotelConfirmationCode}`
+        : 'Room details pending',
+    },
+    cancellation: {
+      isCancellable: false,
+      currentCancellationCost: '0',
+      daysUntilDeadline: null,
+      policies: [],
+    },
+    actions: {
+      canCancel: false,
+      canDownloadConfirmation: false,
+    },
+    createdAt: booking.bookedAt ?? booking.cancelledAt ?? '',
+    status: isPast ? 'completed' : status,
+  }
+}
+
+function bookingMatchesSearch(booking: Booking, search: string): boolean {
+  const normalizedSearch = search.trim().toLowerCase()
+  if (!normalizedSearch) return true
+
+  return [booking.bookingReference, booking.hotel.name, booking.room.name, booking.status].some(
+    value => value.toLowerCase().includes(normalizedSearch)
+  )
+}
+
+function bookingMatchesFilter(booking: Booking, filter: GetBookingsParams['filter']): boolean {
+  switch (filter) {
+    case 'upcoming':
+      return booking.isActive && !booking.isCurrent && booking.status === 'confirmed'
+    case 'current':
+      return booking.isCurrent
+    case 'past':
+      return booking.isPast || booking.status === 'completed'
+    case 'cancelled':
+      return booking.status === 'cancelled'
+    case 'all':
+    default:
+      return true
+  }
+}
+
+function buildSummary(bookings: Booking[]): BookingsSummary {
+  return {
+    total: bookings.length,
+    upcoming: bookings.filter(booking => bookingMatchesFilter(booking, 'upcoming')).length,
+    current: bookings.filter(booking => bookingMatchesFilter(booking, 'current')).length,
+    past: bookings.filter(booking => bookingMatchesFilter(booking, 'past')).length,
+    cancelled: bookings.filter(booking => bookingMatchesFilter(booking, 'cancelled')).length,
+  }
+}
+
+function applyBookingsView(bookings: Booking[], params: GetBookingsParams): GetBookingsResponse {
+  const page = Math.max(1, params.page ?? 1)
+  const pageSize = Math.max(1, params.pageSize ?? 10)
+  const searchFiltered = bookings.filter(booking =>
+    bookingMatchesSearch(booking, params.search ?? '')
+  )
+  const summary = buildSummary(searchFiltered)
+  const filtered = searchFiltered.filter(booking =>
+    bookingMatchesFilter(booking, params.filter ?? 'all')
+  )
+  const start = (page - 1) * pageSize
+  const pagedBookings = filtered.slice(start, start + pageSize)
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize))
+
+  return {
+    bookings: pagedBookings,
+    pagination: {
+      page,
+      pageSize,
+      totalPages,
+      totalItems: filtered.length,
+    },
+    summary,
+  }
+}
+
 export async function getUserBookings(
   params: GetBookingsParams = {}
 ): Promise<GetBookingsResponse> {
-  const { data } = await http.get<GetBookingsResponse>('/bookings/my-bookings', {
-    params: {
-      filter: params.filter,
-      page: params.page,
-      pageSize: params.pageSize,
-      search: params.search,
-      sortBy: params.sortBy,
-      sortOrder: params.sortOrder,
-    },
-  })
+  const { data } = await http.get<BackendBookingsResponse>('/bookings/me')
 
-  return data
+  return applyBookingsView(data.bookings.map(mapBackendBooking), params)
 }
 
 export async function cancelBooking(bookingReference: string): Promise<CancelBookingResponse> {
