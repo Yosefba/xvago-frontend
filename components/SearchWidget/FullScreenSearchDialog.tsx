@@ -6,7 +6,16 @@ import { Dialog, DialogOverlay, DialogPortal, DialogTitle } from '@/components/u
 import { VisuallyHidden } from '@/components/ui/visually-hidden'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { X, Search, ChevronLeft, ChevronRight, Globe, CalendarDays, Users, Loader2 } from 'lucide-react'
+import {
+  X,
+  Search,
+  ChevronLeft,
+  ChevronRight,
+  Globe,
+  CalendarDays,
+  Users,
+  Loader2,
+} from 'lucide-react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { cn } from '@/lib/utils'
 import { useSearch } from '@/contexts/SearchContext'
@@ -247,12 +256,18 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
   }, [])
 
   const summaryCardBaseClass =
-    'rounded-xl text-start bg-card shadow-[0_1px_2px_rgba(15,23,42,0.16),0_4px_6px_rgba(15,23,42,0.16)] transition-[background-color,box-shadow] duration-200'
+    'rounded-xl text-start bg-card shadow-[0_1px_2px_rgba(15,23,42,0.08),0_8px_18px_rgba(15,23,42,0.08)] transition-[background-color,box-shadow] duration-200'
 
   const getCardActiveClass = (step: SearchStep) =>
     activeStep === step
-      ? 'bg-card shadow-[0_2px_4px_rgba(15,23,42,0.2),0_5px_8px_rgba(15,23,42,0.2)]'
-      : 'bg-card hover:bg-muted/25 hover:shadow-[0_2px_4px_rgba(15,23,42,0.18),0_5px_8px_rgba(15,23,42,0.18)]'
+      ? 'bg-card shadow-[0_2px_4px_rgba(15,23,42,0.1),0_10px_22px_rgba(15,23,42,0.1)]'
+      : 'bg-card hover:bg-muted/25 hover:shadow-[0_2px_4px_rgba(15,23,42,0.09),0_10px_22px_rgba(15,23,42,0.09)]'
+
+  const getCardIconClass = (isActive: boolean) =>
+    cn(
+      'flex h-10 w-10 items-center justify-center rounded-full bg-muted',
+      isActive ? 'text-primary' : 'text-muted-foreground'
+    )
 
   return (
     <Dialog open={open} onOpenChange={isOpen => !isOpen && handleClose()}>
@@ -298,14 +313,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                   className="flex cursor-pointer items-start gap-3 p-3"
                   onClick={openDestinationOverlay}
                 >
-                  <div
-                    className={cn(
-                      'flex h-10 w-10 items-center justify-center rounded-xl',
-                      destinationOverlayOpen
-                        ? 'bg-primary/10 text-primary'
-                        : 'bg-muted text-muted-foreground'
-                    )}
-                  >
+                  <div className={getCardIconClass(destinationOverlayOpen)}>
                     <Globe className="h-6 w-6" />
                   </div>
 
@@ -325,7 +333,9 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                           type="button"
                           variant="ghost"
                           size="icon"
-                          aria-label={loading ? 'Loading destination suggestions' : 'Clear destination'}
+                          aria-label={
+                            loading ? 'Loading destination suggestions' : 'Clear destination'
+                          }
                           disabled={loading}
                           onClick={e => {
                             e.stopPropagation()
@@ -353,14 +363,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                 className={cn(summaryCardBaseClass, getCardActiveClass('dates'))}
               >
                 <div className="flex items-start gap-3 p-3">
-                  <div
-                    className={cn(
-                      'flex h-10 w-10 items-center justify-center rounded-xl',
-                      activeStep === 'dates'
-                        ? 'bg-primary/10 text-primary'
-                        : 'bg-muted text-muted-foreground'
-                    )}
-                  >
+                  <div className={getCardIconClass(activeStep === 'dates')}>
                     <CalendarDays className="h-[22px] w-[22px]" />
                   </div>
                   <div className="flex flex-1 flex-col">
@@ -382,14 +385,7 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                 className={cn(summaryCardBaseClass, getCardActiveClass('occupancy'))}
               >
                 <div className="flex items-start gap-3 p-3">
-                  <div
-                    className={cn(
-                      'flex h-10 w-10 items-center justify-center rounded-xl',
-                      activeStep === 'occupancy'
-                        ? 'bg-primary/10 text-primary'
-                        : 'bg-muted text-muted-foreground'
-                    )}
-                  >
+                  <div className={getCardIconClass(activeStep === 'occupancy')}>
                     <Users className="h-[22px] w-[22px]" />
                   </div>
                   <div className="flex flex-1 flex-col">
@@ -545,7 +541,9 @@ export const FullScreenSearchDialog: React.FC<FullScreenSearchDialogProps> = ({
                             type="button"
                             variant="ghost"
                             size="icon"
-                            aria-label={loading ? 'Loading destination suggestions' : 'Clear destination'}
+                            aria-label={
+                              loading ? 'Loading destination suggestions' : 'Clear destination'
+                            }
                             disabled={loading}
                             onClick={handleClearDestination}
                             className="absolute end-1 z-10 h-10 w-10 shrink-0 rounded-xl"

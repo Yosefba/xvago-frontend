@@ -76,13 +76,8 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
     <>
       {/* Recent Searches Header */}
       {!inputValue && recentSearches.length > 0 && showSectionHeaders && (
-        <div className="mt-1 mb-2 flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
-            <History className="text-muted-foreground" size={18} />
-            <span className="text-muted-foreground text-xs font-bold tracking-wider uppercase">
-              {t('recentSearches')}
-            </span>
-          </div>
+        <div className="mt-1 mb-2 flex items-center justify-between px-2">
+          <span className="text-muted-foreground text-sm font-medium">{t('recentSearches')}</span>
           {onClearRecentSearches && (
             <Button
               type="button"

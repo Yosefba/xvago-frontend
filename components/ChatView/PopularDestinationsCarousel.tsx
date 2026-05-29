@@ -106,11 +106,11 @@ export function PopularDestinationsCarousel({
   const showRightShadow = isRtl ? canScrollPrev : canScrollNext
   const cardSizeClass =
     density === 'compact'
-      ? 'aspect-square basis-[72%] sm:basis-[44%] md:basis-[34%] lg:basis-[30%] xl:basis-[26%]'
+      ? 'aspect-square basis-[72%] sm:basis-[44%] md:basis-[40%] lg:basis-[36%] xl:basis-[32%]'
       : 'aspect-square basis-[78%] sm:basis-[48%] md:basis-[38%] lg:basis-[32%] xl:basis-[28%]'
   const imageSizes =
     density === 'compact'
-      ? '(max-width: 640px) 72vw, (max-width: 768px) 44vw, (max-width: 1024px) 34vw, (max-width: 1280px) 30vw, 26vw'
+      ? '(max-width: 640px) 72vw, (max-width: 768px) 44vw, (max-width: 1024px) 40vw, (max-width: 1280px) 36vw, 32vw'
       : '(max-width: 640px) 78vw, (max-width: 768px) 48vw, (max-width: 1024px) 38vw, (max-width: 1280px) 32vw, 28vw'
 
   return (

@@ -57,7 +57,7 @@ export function ChatPopularDestinationsPanel({
   )
 
   return (
-    <div className="flex min-h-full flex-col justify-center px-4 py-6 lg:px-6">
+    <div className="flex min-h-full flex-col justify-center px-4 py-6 md:justify-start lg:px-6">
       {isLoading ? (
         <div className="space-y-6">
           <DestinationsCarouselSkeleton density="compact" />

@@ -25,6 +25,7 @@ interface SidebarStateClientProps {
   children: React.ReactNode
   currencySnapshot: CurrencySnapshot
   authBootstrap?: AuthBootstrap
+  initialSidebarOpen?: boolean
 }
 
 const UserSettingsDialog = dynamic(
@@ -92,6 +93,7 @@ export default function SidebarStateClient({
   children,
   currencySnapshot,
   authBootstrap,
+  initialSidebarOpen,
 }: SidebarStateClientProps) {
   const segments = useSelectedLayoutSegments()
   const isChatRoute = segments.includes('(chat)') || segments.includes('chats')
@@ -105,7 +107,7 @@ export default function SidebarStateClient({
   return (
     <CoreProviders currencySnapshot={currencySnapshot}>
       <MainLayoutScope authBootstrap={authBootstrap}>
-        <SidebarProvider>
+        <SidebarProvider defaultOpen={initialSidebarOpen}>
           {/* Desktop Sidebar - hidden on mobile via shadcn internals */}
           <AppSidebar />
 

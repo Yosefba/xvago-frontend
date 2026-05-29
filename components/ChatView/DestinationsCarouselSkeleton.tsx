@@ -15,7 +15,7 @@ export function DestinationsCarouselSkeleton({
 }: DestinationsCarouselSkeletonProps) {
   const cardSizeClass =
     density === 'compact'
-      ? 'aspect-square basis-[72%] sm:basis-[44%] md:basis-[34%] lg:basis-[30%] xl:basis-[26%]'
+      ? 'aspect-square basis-[72%] sm:basis-[44%] md:basis-[40%] lg:basis-[36%] xl:basis-[32%]'
       : 'aspect-square basis-[78%] sm:basis-[48%] md:basis-[38%] lg:basis-[32%] xl:basis-[28%]'
 
   return (

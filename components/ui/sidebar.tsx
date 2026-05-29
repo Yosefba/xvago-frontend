@@ -22,9 +22,8 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { SIDEBAR_CONFIG } from '@/lib/animations/sidebar'
+import { SIDEBAR_COOKIE_MAX_AGE, SIDEBAR_COOKIE_NAME } from '@/lib/sidebar/constants'
 
-const SIDEBAR_COOKIE_NAME = 'sidebar_state'
-const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
 const SIDEBAR_WIDTH = '16rem'
 const SIDEBAR_WIDTH_MOBILE = '18rem'
 const SIDEBAR_WIDTH_ICON = '3rem'
@@ -90,7 +89,7 @@ const SidebarProvider = React.forwardRef<
 
     // This is the internal state of the sidebar.
     // We use openProp and setOpenProp for control from outside the component.
-    const [_open, _setOpen] = React.useState(defaultOpen ?? true)
+    const [_open, _setOpen] = React.useState(() => readSidebarOpenFromCookie() ?? defaultOpen ?? true)
     const open = openProp ?? _open
     const setOpen = React.useCallback(
       (value: boolean | ((value: boolean) => boolean)) => {
@@ -112,18 +111,16 @@ const SidebarProvider = React.forwardRef<
       return isMobile ? setOpenMobile(open => !open) : setOpen(open => !open)
     }, [isMobile, setOpen, setOpenMobile])
 
-    // Adds a keyboard shortcut to toggle the sidebar.
     React.useEffect(() => {
-      if (typeof defaultOpen === 'boolean') {
-        return
-      }
-
       const cookieValue = readSidebarOpenFromCookie()
       if (cookieValue !== null) {
         _setOpen(cookieValue)
+      } else if (typeof defaultOpen === 'boolean') {
+        _setOpen(defaultOpen)
       }
     }, [defaultOpen])
 
+    // Adds a keyboard shortcut to toggle the sidebar.
     React.useEffect(() => {
       const handleKeyDown = (event: KeyboardEvent) => {
         if (event.key === SIDEBAR_KEYBOARD_SHORTCUT && (event.metaKey || event.ctrlKey)) {

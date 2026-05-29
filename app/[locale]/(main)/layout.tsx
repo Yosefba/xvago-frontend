@@ -4,6 +4,7 @@ import { resolveCurrencySnapshotFromCookieStore } from '@/lib/currency/cookies'
 import { getServerCurrentUser } from '@/lib/api/server-auth'
 import type { AuthBootstrap } from '@/lib/auth/bootstrap'
 import { AUTH_COOKIE_NAME } from '@/lib/auth/constants'
+import { SIDEBAR_COOKIE_NAME } from '@/lib/sidebar/constants'
 
 interface MainLayoutProps {
   children: React.ReactNode
@@ -20,6 +21,8 @@ export default async function MainLayout({ children, hotel, params }: MainLayout
   const cookieStore = await cookies()
   const currencySnapshot = resolveCurrencySnapshotFromCookieStore(cookieStore)
   const authToken = cookieStore.get(AUTH_COOKIE_NAME)?.value
+  const sidebarCookie = cookieStore.get(SIDEBAR_COOKIE_NAME)?.value
+  const initialSidebarOpen = sidebarCookie === undefined ? true : sidebarCookie === 'true'
   let authBootstrap: AuthBootstrap | undefined
 
   if (!authToken) {
@@ -32,7 +35,11 @@ export default async function MainLayout({ children, hotel, params }: MainLayout
   }
 
   return (
-    <SidebarStateClient authBootstrap={authBootstrap} currencySnapshot={currencySnapshot}>
+    <SidebarStateClient
+      authBootstrap={authBootstrap}
+      currencySnapshot={currencySnapshot}
+      initialSidebarOpen={initialSidebarOpen}
+    >
       {children}
       {hotel}
     </SidebarStateClient>

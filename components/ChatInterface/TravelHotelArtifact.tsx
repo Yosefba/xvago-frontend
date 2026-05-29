@@ -904,10 +904,11 @@ export const TravelHotelArtifact = React.memo(function TravelHotelArtifact({
   const buildStaysUrl = React.useCallback(
     (hotel?: HotelDto) => {
       const destinationCoordinates = artifact.criteria.destination?.coordinates
+      const fallbackHotel = hotel ?? result.hotels[0]
       const coordinates = isValidCoordinate(destinationCoordinates)
         ? destinationCoordinates
-        : hotel && isValidCoordinate(hotel.location)
-          ? hotel.location
+        : fallbackHotel && isValidCoordinate(fallbackHotel.location)
+          ? fallbackHotel.location
           : undefined
 
       if (!coordinates) {
@@ -936,6 +937,7 @@ export const TravelHotelArtifact = React.memo(function TravelHotelArtifact({
       criteria.guests,
       getDestinationName,
       locale,
+      result.hotels,
       t,
     ]
   )
