@@ -89,6 +89,26 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
+        hostname: '**.googleapis.com',
+      },
+      {
+        protocol: 'https',
+        hostname: '**.googleusercontent.com',
+      },
+      {
+        protocol: 'https',
+        hostname: '**.tripadvisor.com',
+      },
+      {
+        protocol: 'https',
+        hostname: '**.viator.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'media.tacdn.com',
+      },
+      {
+        protocol: 'https',
         hostname: 'assets.xvago.com',
       },
     ],

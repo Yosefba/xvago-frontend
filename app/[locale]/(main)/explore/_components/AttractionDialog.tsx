@@ -1,7 +1,7 @@
 'use client'
 
-/* eslint-disable @next/next/no-img-element -- Explore image hosts are provider-driven. */
 import { useRef } from 'react'
+import Image from 'next/image'
 import { ImageIcon, MapPin, X } from 'lucide-react'
 import {
   Dialog,
@@ -178,12 +178,14 @@ function MobileAttractionDetail({
       >
         <div className="relative h-[46dvh] min-h-[320px] bg-black">
           {heroImage ? (
-            <img
+            <Image
               src={heroImage.url}
               alt={heroImage.alt || place.title}
-              className="h-full w-full object-cover"
-              loading="eager"
-              decoding="async"
+              fill
+              sizes="100vw"
+              quality={65}
+              className="object-cover"
+              priority
             />
           ) : (
             <div className="bg-muted text-muted-foreground flex h-full items-center justify-center">

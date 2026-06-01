@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element -- Explore image hosts are provider-driven. */
+import Image from 'next/image'
 import { Star, Ticket } from 'lucide-react'
 import type { ExploreRelatedItem } from '@/lib/api/explore'
 import { normalizeRelatedImages } from '../_lib/exploreFormatting'
@@ -8,17 +8,19 @@ export function ProductCard({ item }: { item: ExploreRelatedItem }) {
   const image = images[0]
   const content = (
     <article className="group min-w-0">
-      <div className="bg-muted relative overflow-hidden rounded-lg">
+      <div className="bg-muted relative aspect-square overflow-hidden rounded-lg md:aspect-[4/5]">
         {image ? (
-          <img
+          <Image
             src={image.url}
             alt={image.alt || item.title}
-            className="aspect-square h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100 md:aspect-[4/5]"
+            fill
+            sizes="(max-width: 768px) 50vw, 25vw"
+            quality={60}
+            className="object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             loading="lazy"
-            decoding="async"
           />
         ) : (
-          <div className="text-muted-foreground flex aspect-square items-center justify-center md:aspect-[4/5]">
+          <div className="text-muted-foreground flex h-full items-center justify-center">
             <Ticket className="h-7 w-7" aria-hidden="true" />
           </div>
         )}
