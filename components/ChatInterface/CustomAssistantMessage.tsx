@@ -7,7 +7,7 @@ import {
   TravelArtifactMessageContent,
 } from '../../types/searchResultDto'
 import { DialogButton } from '../DialogButton/DialogButton'
-import { TravelHotelArtifact } from './TravelHotelArtifact'
+import { TravelArtifactRenderer } from './TravelArtifactRenderer'
 
 const HOTEL_COMPONENTS = new Set([
   'hotel_search_results',
@@ -17,6 +17,9 @@ const HOTEL_COMPONENTS = new Set([
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null
+
+const readString = (value: unknown): string | undefined =>
+  typeof value === 'string' && value.length > 0 ? value : undefined
 
 const toSearchResultDto = (value: unknown): SearchResultDto => {
   const record = isRecord(value) ? value : {}
@@ -38,15 +41,15 @@ const toSearchResultDto = (value: unknown): SearchResultDto => {
   }
 }
 
-const isHotelTravelArtifact = (value: unknown): value is TravelArtifactMessageContent => {
+const isTravelArtifact = (value: unknown): value is TravelArtifactMessageContent => {
   if (!isRecord(value)) return false
   if (value.component !== 'travel_artifact') return false
   if (!isRecord(value.artifact)) return false
-  return value.artifact.kind === 'hotel_search'
+  return typeof value.artifact.kind === 'string' && value.artifact.kind.length > 0
 }
 
 const readNestedTravelArtifact = (content: Record<string, unknown>): TravelArtifactMessageContent | null => {
-  if (isHotelTravelArtifact(content)) {
+  if (isTravelArtifact(content)) {
     return content
   }
 
@@ -57,12 +60,12 @@ const readNestedTravelArtifact = (content: Record<string, unknown>): TravelArtif
 
   const candidate = {
     component: 'travel_artifact',
-    text: typeof metadata.text === 'string' ? metadata.text : undefined,
-    summary: typeof metadata.summary === 'string' ? metadata.summary : undefined,
+    text: readString(metadata.text),
+    summary: readString(metadata.summary),
     artifact: metadata.artifact,
   }
 
-  return isHotelTravelArtifact(candidate) ? candidate : null
+  return isTravelArtifact(candidate) ? candidate : null
 }
 
 export const CustomAssistantMessage = (msg: Message) => {
@@ -71,7 +74,7 @@ export const CustomAssistantMessage = (msg: Message) => {
   const content = msg.content
   const travelArtifact = readNestedTravelArtifact(content)
   if (travelArtifact) {
-    return <TravelHotelArtifact messageId={msg.id} content={travelArtifact} />
+    return <TravelArtifactRenderer messageId={msg.id} content={travelArtifact} />
   }
 
   const nestedMetadata = isRecord(content.metadata) ? content.metadata : null

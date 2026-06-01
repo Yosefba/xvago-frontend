@@ -121,14 +121,20 @@ export interface TravelArtifactAction {
   body?: Record<string, unknown>
 }
 
-export interface TravelArtifactHotelSearch {
-  kind: 'hotel_search'
-  version: number
-  id: string
-  status?: 'fresh' | 'expired' | 'requires_user_update' | string
+export interface TravelArtifactBase {
+  kind: string
+  version?: number
+  id?: string
+  status?: string
   title?: string
   createdAt?: string
   expiresAt?: string
+}
+
+export interface HotelSearchTravelArtifact extends TravelArtifactBase {
+  kind: 'hotel_search'
+  version: number
+  id: string
   criteria: {
     destination?: {
       query?: string
@@ -163,11 +169,19 @@ export interface TravelArtifactHotelSearch {
   }
 }
 
-export interface TravelArtifactMessageContent {
+export type TravelArtifactHotelSearch = HotelSearchTravelArtifact
+
+export interface UnknownTravelArtifact extends TravelArtifactBase {
+  [key: string]: unknown
+}
+
+export type TravelArtifact = HotelSearchTravelArtifact | UnknownTravelArtifact
+
+export interface TravelArtifactMessageContent<TArtifact extends TravelArtifact = TravelArtifact> {
   component: 'travel_artifact'
   text?: string
   summary?: string
-  artifact: TravelArtifactHotelSearch
+  artifact: TArtifact
 }
 
 export interface HotelDto {
