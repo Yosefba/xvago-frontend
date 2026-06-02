@@ -226,7 +226,7 @@
       }
     },
     "welcome": {
-      "composerLine": "Let's plan your next stay",
+      "composerLine": "Where to next?",
       "domesticTitle": "Explore {country}",
       "exploreButton": "Explore",
       "internationalTitle": "International Destinations",
@@ -530,7 +530,7 @@
     "cancelRun": "Cancel run",
     "cancelRecording": "Cancel recording",
     "pauseStream": "Pause stream",
-    "placeholder": "Hotels in Paris, 2 adults, under 250 USD",
+    "placeholder": "Paris, 2 adults, under $250",
     "sendMessage": "Send message",
     "sendVoiceMessage": "Send voice message",
     "startVoiceRecording": "Start voice recording"

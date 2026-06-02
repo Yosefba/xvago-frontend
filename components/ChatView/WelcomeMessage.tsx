@@ -20,8 +20,8 @@ export function WelcomeMessage() {
 
   return (
     <>
-      <div className="flex w-full flex-col items-center gap-4 px-3 text-center">
-        <h2 className="text-foreground inline-flex items-center justify-center gap-2 text-center text-2xl leading-8 font-medium whitespace-nowrap md:gap-3 md:text-2xl md:font-semibold">
+      <div className="flex w-full min-w-0 flex-col items-center gap-4 px-3 text-center">
+        <h2 className="text-foreground flex w-full min-w-0 items-center justify-center gap-2 overflow-hidden text-center text-[clamp(1.125rem,5vw,1.5rem)] leading-8 font-semibold whitespace-nowrap md:gap-3 md:text-2xl">
           <Image
             src="/assets/xvago.svg"
             alt=""
@@ -30,7 +30,7 @@ export function WelcomeMessage() {
             height={40}
             className="h-8 w-8 shrink-0"
           />
-          <span>{t('composerLine')}</span>
+          <span className="min-w-0 overflow-hidden text-ellipsis">{t('composerLine')}</span>
         </h2>
 
         <Button

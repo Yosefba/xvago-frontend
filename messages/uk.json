@@ -225,7 +225,7 @@
       }
     },
     "welcome": {
-      "composerLine": "Давайте сплануємо вашу наступну подорож",
+      "composerLine": "Куди далі?",
       "domesticTitle": "Досліджуйте {country}",
       "exploreButton": "Дослідити",
       "internationalTitle": "Міжнародні напрямки",
@@ -528,7 +528,7 @@
   "messageInput": {
     "cancelRecording": "Скасувати запис",
     "pauseStream": "Призупинити потік",
-    "placeholder": "Готелі в Парижі, 2 дорослих, до 250 USD",
+    "placeholder": "Париж, 2 дорослих, до 250 $",
     "sendMessage": "Надіслати повідомлення",
     "sendVoiceMessage": "Надіслати голосове повідомлення",
     "startVoiceRecording": "Почати голосовий запис",

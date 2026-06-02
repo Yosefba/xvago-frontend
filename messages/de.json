@@ -226,7 +226,7 @@
       }
     },
     "welcome": {
-      "composerLine": "Lassen Sie uns Ihren nächsten Aufenthalt planen",
+      "composerLine": "Wohin geht's als Nächstes?",
       "domesticTitle": "Entdecken Sie {country}",
       "exploreButton": "Erkunden",
       "internationalTitle": "Internationale Reiseziele",
@@ -487,7 +487,7 @@
   "messageInput": {
     "cancelRecording": "Aufnahme abbrechen",
     "pauseStream": "Stream pausieren",
-    "placeholder": "Hotels in Paris, 2 Erwachsene, unter 250 USD",
+    "placeholder": "Paris, 2 Erwachsene, unter 250 $",
     "sendMessage": "Nachricht senden",
     "sendVoiceMessage": "Sprachnachricht senden",
     "startVoiceRecording": "Sprachaufnahme starten",

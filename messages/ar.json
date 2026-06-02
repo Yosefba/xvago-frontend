@@ -226,7 +226,7 @@
       }
     },
     "welcome": {
-      "composerLine": "دعنا نخطط لإقامتك القادمة",
+      "composerLine": "ما وجهتك التالية؟",
       "domesticTitle": "استكشف {country}",
       "exploreButton": "استكشف",
       "internationalTitle": "وجهات دولية",
@@ -529,7 +529,7 @@
   "messageInput": {
     "cancelRecording": "إلغاء التسجيل",
     "pauseStream": "إيقاف البث مؤقتاً",
-    "placeholder": "فنادق في باريس، لشخصين بالغين، بأقل من 250 دولار أمريكي",
+    "placeholder": "باريس، شخصان، أقل من 250$",
     "sendMessage": "إرسال رسالة",
     "sendVoiceMessage": "إرسال رسالة صوتية",
     "startVoiceRecording": "بدء تسجيل صوتي",

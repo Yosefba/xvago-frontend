@@ -226,7 +226,7 @@
       }
     },
     "welcome": {
-      "composerLine": "בואו נתכנן את השהות הבאה שלכם",
+      "composerLine": "לאן הפעם?",
       "domesticTitle": "גלו את {country}",
       "exploreButton": "לגלות",
       "internationalTitle": "יעדים בינלאומיים",
@@ -529,7 +529,7 @@
   "messageInput": {
     "cancelRecording": "בטל הקלטה",
     "pauseStream": "השהה זרימה",
-    "placeholder": "מלונות בפריז, 2 מבוגרים, מתחת ל-250 דולר",
+    "placeholder": "פריז, 2 מבוגרים, עד $250",
     "sendMessage": "שלח הודעה",
     "sendVoiceMessage": "שלח הודעת קול",
     "startVoiceRecording": "התחל הקלטת קול",

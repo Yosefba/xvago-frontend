@@ -226,7 +226,7 @@
       }
     },
     "welcome": {
-      "composerLine": "Naplánujme váš příští pobyt",
+      "composerLine": "Kam dál?",
       "domesticTitle": "Prozkoumejte {country}",
       "exploreButton": "Prozkoumat",
       "internationalTitle": "Mezinárodní destinace",
@@ -529,7 +529,7 @@
   "messageInput": {
     "cancelRecording": "Zrušit nahrávání",
     "pauseStream": "Pozastavit stream",
-    "placeholder": "Hotely v Paříži, 2 dospělí, do 250 USD",
+    "placeholder": "Paříž, 2 dospělí, do 250 $",
     "sendMessage": "Odeslat zprávu",
     "sendVoiceMessage": "Odeslat hlasovou zprávu",
     "startVoiceRecording": "Spustit hlasové nahrávání",
