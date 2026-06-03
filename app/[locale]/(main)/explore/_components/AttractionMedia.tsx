@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element -- Explore image hosts are provider-driven. */
+import Image from 'next/image'
 import { ImageIcon } from 'lucide-react'
 import type { ExploreAttraction, ExploreImage } from '@/lib/api/explore'
 import { normalizeImages } from '../_lib/exploreFormatting'
@@ -21,12 +21,14 @@ export function AttractionMedia({
   const image = images[0]!
   return (
     <div className="bg-muted relative aspect-square overflow-hidden rounded-[22px]">
-      <img
+      <Image
         src={image.url}
         alt={image.alt || item.title}
-        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+        fill
+        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+        quality={60}
+        className="object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         loading="lazy"
-        decoding="async"
       />
     </div>
   )
@@ -48,13 +50,14 @@ export function AttractionGallery({ item }: { item: ExploreAttraction }) {
 
   if (!hasSideImages) {
     return (
-      <div className="bg-muted overflow-hidden rounded-xl">
-        <img
+      <div className="bg-muted relative aspect-[16/10] overflow-hidden rounded-xl sm:aspect-[16/7]">
+        <Image
           src={heroImage.url}
           alt={heroImage.alt || item.title}
-          className="aspect-[16/10] h-full w-full object-cover sm:aspect-[16/7]"
-          loading="eager"
-          decoding="async"
+          fill
+          sizes="(max-width: 768px) 100vw, 50vw"
+          quality={65}
+          className="object-cover"
         />
       </div>
     )
@@ -62,23 +65,29 @@ export function AttractionGallery({ item }: { item: ExploreAttraction }) {
 
   return (
     <div className="grid overflow-hidden rounded-xl md:aspect-[16/7] md:grid-cols-4 md:grid-rows-2 md:gap-2">
-      <div className="bg-muted overflow-hidden md:col-span-2 md:row-span-2">
-        <img
+      <div className="bg-muted relative aspect-[16/10] overflow-hidden md:col-span-2 md:row-span-2 md:aspect-auto">
+        <Image
           src={heroImage.url}
           alt={heroImage.alt || item.title}
-          className="aspect-[16/10] h-full w-full object-cover md:aspect-auto"
-          loading="eager"
-          decoding="async"
+          fill
+          sizes="(max-width: 768px) 100vw, 50vw"
+          quality={65}
+          className="object-cover"
         />
       </div>
       {sideImages.map((image, index) => (
-        <div key={`${image.url}-${index}`} className="bg-muted hidden overflow-hidden md:block">
-          <img
+        <div
+          key={`${image.url}-${index}`}
+          className="bg-muted relative hidden overflow-hidden md:block"
+        >
+          <Image
             src={image.url}
             alt={image.alt || item.title}
-            className="h-full w-full object-cover"
+            fill
+            sizes="13vw"
+            quality={55}
+            className="object-cover"
             loading="lazy"
-            decoding="async"
           />
         </div>
       ))}

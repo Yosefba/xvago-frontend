@@ -226,7 +226,7 @@
       }
     },
     "welcome": {
-      "composerLine": "Naplánujme váš příští pobyt",
+      "composerLine": "Kam dál?",
       "domesticTitle": "Prozkoumejte {country}",
       "exploreButton": "Prozkoumat",
       "internationalTitle": "Mezinárodní destinace",
@@ -474,9 +474,9 @@
   },
   "homepage": {
     "metadata": {
-      "description": "Rezervujte hotely přes chat nebo vyhledávání. Zkontrolujte dostupnost v reálném čase, rezervujte hned a spravujte své cesty v aplikaci.",
+      "description": "Objevujte svět s Xvago. Ušetřete více za hotely a atrakce, porovnejte výhodné možnosti a sestavte si dokonalou cestu pro jakýkoli rozpočet.",
       "imageAlt": "Náhled domovské stránky Xvago",
-      "title": "Rezervujte hotely přes chat nebo vyhledávání"
+      "title": "Xvago | Oficiální web | Hotely a atrakce"
     },
     "hero": {
       "intro": "Xvago je aplikace pro rezervaci hotelů se dvěma způsoby, jak začít: běžné vyhledávání, když už znáte základy, nebo chat, když chcete popsat cestu vlastními slovy.",
@@ -529,7 +529,7 @@
   "messageInput": {
     "cancelRecording": "Zrušit nahrávání",
     "pauseStream": "Pozastavit stream",
-    "placeholder": "Hotely v Paříži, 2 dospělí, do 250 USD",
+    "placeholder": "Paříž, 2 dospělí, do 250 $",
     "sendMessage": "Odeslat zprávu",
     "sendVoiceMessage": "Odeslat hlasovou zprávu",
     "startVoiceRecording": "Spustit hlasové nahrávání",
@@ -806,7 +806,8 @@
     "menu": "Nabídka",
     "myBookings": "Moje rezervace",
     "newChat": "Nový chat",
-    "openMenu": "Otevřít nabídku"
+    "openMenu": "Otevřít nabídku",
+    "staysHotels": "Hotely"
   },
   "virtualHotelList": {
     "allLoaded": "Všechny hotely načteny",

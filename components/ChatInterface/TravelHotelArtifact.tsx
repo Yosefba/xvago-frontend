@@ -654,7 +654,7 @@ const ControlButton = React.forwardRef<
 
 interface TravelHotelArtifactProps {
   messageId: string
-  content: TravelArtifactMessageContent
+  content: TravelArtifactMessageContent<TravelArtifactHotelSearch>
 }
 
 export const TravelHotelArtifact = React.memo(function TravelHotelArtifact({

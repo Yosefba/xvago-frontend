@@ -51,9 +51,16 @@ const getImageUrl = (item: RunProgressItem): string | null => {
   return item.mainImageUrl.replace('{size}', '96x96')
 }
 
+const isHotelProgressItem = (item: RunProgressItem): boolean =>
+  item.kind === 'hotel' || Boolean(item.hotelId || item.supplierHotelId)
+
+const getMetricSubject = (entry: RunProgressEntry): 'hotels' | 'results' =>
+  entry.items?.some(isHotelProgressItem) ? 'hotels' : 'results'
+
 function MetricLine({ entry }: { entry: RunProgressEntry }) {
   const metrics = entry.metrics
   if (!metrics) return null
+  const subject = getMetricSubject(entry)
 
   if (
     metrics.consideredCount !== undefined &&
@@ -62,9 +69,21 @@ function MetricLine({ entry }: { entry: RunProgressEntry }) {
   ) {
     return (
       <p className="text-muted-foreground mt-1 text-xs">
-        Considering <span className="text-foreground font-semibold">{metrics.consideredCount}</span>{' '}
-        hotels out of{' '}
-        <span className="text-foreground font-semibold">{metrics.totalCandidateCount}</span>
+        {subject === 'hotels' ? (
+          <>
+            Considering{' '}
+            <span className="text-foreground font-semibold">{metrics.consideredCount}</span> hotels
+            out of{' '}
+            <span className="text-foreground font-semibold">{metrics.totalCandidateCount}</span>
+          </>
+        ) : (
+          <>
+            Considering{' '}
+            <span className="text-foreground font-semibold">{metrics.consideredCount}</span> of{' '}
+            <span className="text-foreground font-semibold">{metrics.totalCandidateCount}</span>{' '}
+            results
+          </>
+        )}
       </p>
     )
   }
@@ -92,8 +111,10 @@ function MetricLine({ entry }: { entry: RunProgressEntry }) {
 
 function ItemPreview({ item }: { item: RunProgressItem }) {
   const imageUrl = getImageUrl(item)
+  const isHotel = isHotelProgressItem(item)
   const price = formatMoney(item.minRate)
-  const label = item.label ?? item.hotelId ?? item.supplierHotelId ?? item.id ?? 'Hotel'
+  const label = item.label ?? item.hotelId ?? item.supplierHotelId ?? item.id ?? (isHotel ? 'Hotel' : 'Result')
+  const FallbackIcon = isHotel ? Hotel : Sparkles
 
   return (
     <div className="border-border/70 bg-background/65 flex h-10 min-w-0 items-center gap-2 rounded-md border px-2">
@@ -105,7 +126,7 @@ function ItemPreview({ item }: { item: RunProgressItem }) {
         />
       ) : (
         <div className="bg-muted text-muted-foreground flex h-6 w-6 shrink-0 items-center justify-center rounded">
-          <Hotel className="h-3.5 w-3.5" />
+          <FallbackIcon className="h-3.5 w-3.5" />
         </div>
       )}
       <span className="text-foreground min-w-0 flex-1 truncate text-xs font-semibold">{label}</span>
@@ -132,7 +153,7 @@ function EntryRow({ entry }: { entry: RunProgressEntry }) {
           <div className="mt-2 grid gap-1.5">
             {items.map((item, index) => (
               <ItemPreview
-                key={`${item.id ?? item.hotelId ?? item.supplierHotelId ?? entry.seq}-${index}`}
+                key={`${item.kind ?? 'item'}-${item.id ?? item.hotelId ?? item.supplierHotelId ?? entry.seq}-${index}`}
                 item={item}
               />
             ))}

@@ -226,7 +226,7 @@
       }
     },
     "welcome": {
-      "composerLine": "Let's plan your next stay",
+      "composerLine": "Where to next?",
       "domesticTitle": "Explore {country}",
       "exploreButton": "Explore",
       "internationalTitle": "International Destinations",
@@ -474,9 +474,9 @@
   },
   "homepage": {
     "metadata": {
-      "description": "Book hotels by chat or search. Check real-time availability, book instantly, and manage your trips in-app.",
+      "description": "Explore the world with Xvago. Save more on hotels and attractions, compare great-value options, and build your perfect trip on any budget.",
       "imageAlt": "Xvago homepage preview",
-      "title": "Book hotels by chat or search"
+      "title": "Xvago | Official Site | Hotels and Attractions"
     },
     "hero": {
       "intro": "Xvago is a hotel booking app with two ways to start: standard search when you know the basics, or chat when you want to describe the trip in your own words.",
@@ -530,7 +530,7 @@
     "cancelRun": "Cancel run",
     "cancelRecording": "Cancel recording",
     "pauseStream": "Pause stream",
-    "placeholder": "Hotels in Paris, 2 adults, under 250 USD",
+    "placeholder": "Paris, 2 adults, under $250",
     "sendMessage": "Send message",
     "sendVoiceMessage": "Send voice message",
     "startVoiceRecording": "Start voice recording"
@@ -806,7 +806,8 @@
     "menu": "Menu",
     "myBookings": "My Bookings",
     "newChat": "New chat",
-    "openMenu": "Open menu"
+    "openMenu": "Open menu",
+    "staysHotels": "Hotels"
   },
   "virtualHotelList": {
     "allLoaded": "All Hotels Loaded",

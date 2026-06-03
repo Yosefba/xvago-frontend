@@ -9,7 +9,6 @@ type HomePageProps = {
 }
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://xvago.com'
-const HOMEPAGE_OG_IMAGE = '/og-homepage.png'
 
 export async function generateMetadata({ params }: HomePageProps): Promise<Metadata> {
   const { locale } = await params
@@ -18,28 +17,27 @@ export async function generateMetadata({ params }: HomePageProps): Promise<Metad
   const title = t('title')
   const description = t('description')
   const canonicalPath = buildLocalePath('/', locale)
-  const brandedTitle = `${title} | Xvago`
 
   return {
-    title,
+    title: {
+      absolute: title,
+    },
     description,
     alternates: {
       canonical: canonicalPath,
       languages: buildLocaleAlternates('/'),
     },
     openGraph: {
-      title: brandedTitle,
+      title,
       description,
       type: 'website',
       locale,
       url: canonicalPath,
-      images: [{ url: HOMEPAGE_OG_IMAGE, width: 1200, height: 630, alt: t('imageAlt') }],
     },
     twitter: {
-      card: 'summary_large_image',
-      title: brandedTitle,
+      card: 'summary',
+      title,
       description,
-      images: [HOMEPAGE_OG_IMAGE],
     },
   }
 }

@@ -1,15 +1,10 @@
 'use client'
 
-/* eslint-disable @next/next/no-img-element -- Explore image hosts are provider-driven. */
 import { useEffect, useRef, useState, type RefObject } from 'react'
+import Image from 'next/image'
 import { ChevronDown, MapPin, Search, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerTitle,
-} from '@/components/ui/drawer'
+import { Drawer, DrawerClose, DrawerContent, DrawerTitle } from '@/components/ui/drawer'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useExploreLocationSearch, useReverseExploreLocation } from '@/hooks/useExplore'
@@ -282,11 +277,7 @@ const LocationPickerPanel = ({
         ) : (
           <div className="space-y-1">
             {results.map(location => (
-              <LocationSuggestionButton
-                key={location.id}
-                location={location}
-                onSelect={onSelect}
-              />
+              <LocationSuggestionButton key={location.id} location={location} onSelect={onSelect} />
             ))}
           </div>
         )}
@@ -375,13 +366,17 @@ function LocationSuggestionText({ location }: { location: ExploreLocationSearchR
 function LocationSuggestionMedia({ location }: { location: ExploreLocationSearchResult }) {
   if (location.image?.url) {
     return (
-      <img
-        src={location.image.url}
-        alt={location.image.alt || location.displayName}
-        className="h-14 w-14 shrink-0 rounded-md object-cover"
-        loading="lazy"
-        decoding="async"
-      />
+      <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-md">
+        <Image
+          src={location.image.url}
+          alt={location.image.alt || location.displayName}
+          fill
+          sizes="56px"
+          quality={50}
+          className="object-cover"
+          loading="lazy"
+        />
+      </span>
     )
   }
 

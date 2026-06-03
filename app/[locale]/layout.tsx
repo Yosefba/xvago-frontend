@@ -37,7 +37,6 @@ export const viewport: Viewport = {
 }
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://xvago.com'
-const DEFAULT_OG_IMAGE = '/og-homepage.png'
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('metadata')
@@ -66,11 +65,9 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       type: 'website',
       siteName: t('openGraph.siteName'),
-      images: [DEFAULT_OG_IMAGE],
     },
     twitter: {
-      card: 'summary_large_image',
-      images: [DEFAULT_OG_IMAGE],
+      card: 'summary',
     },
     robots: {
       index: true,

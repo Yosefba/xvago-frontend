@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
 import useEmblaCarousel from 'embla-carousel-react'
 import type { EmblaOptionsType } from 'embla-carousel'
@@ -33,6 +33,7 @@ export function PopularDestinationsCarousel({
   const direction = getDirection(locale)
   const isRtl = direction === 'rtl'
   const isMobile = useIsMobile()
+  const carouselRootRef = useRef<HTMLDivElement>(null)
 
   const carouselOptions: EmblaOptionsType = useMemo(
     () => ({
@@ -48,16 +49,37 @@ export function PopularDestinationsCarousel({
   const [emblaRef, emblaApi] = useEmblaCarousel(carouselOptions)
   const [canScrollPrev, setCanScrollPrev] = useState(false)
   const [canScrollNext, setCanScrollNext] = useState(false)
-  const [loadedSlideIndexes, setLoadedSlideIndexes] = useState<Set<number>>(new Set([0, 1]))
+  const [isCarouselInView, setIsCarouselInView] = useState(false)
+  const [loadedSlideIndexes, setLoadedSlideIndexes] = useState<Set<number>>(() => new Set())
 
   const eagerImageCount = isMobile ? 2 : 4
   const carouselImageQuality = 60
+
+  useEffect(() => {
+    const element = carouselRootRef.current
+    if (!element) return
+
+    const observer = new IntersectionObserver(
+      entries => {
+        setIsCarouselInView(entries.some(entry => entry.isIntersecting))
+      },
+      { rootMargin: '160px 0px' }
+    )
+
+    observer.observe(element)
+
+    return () => {
+      observer.disconnect()
+    }
+  }, [])
 
   const onSelect = useCallback(() => {
     if (!emblaApi) return
 
     setCanScrollPrev(emblaApi.canScrollPrev())
     setCanScrollNext(emblaApi.canScrollNext())
+
+    if (!isCarouselInView) return
 
     const snapIndex = emblaApi.selectedScrollSnap()
     const visibleSlideIndexes = emblaApi.slidesInView()
@@ -74,7 +96,7 @@ export function PopularDestinationsCarousel({
       nearbySlideIndexes.forEach(index => next.add(index))
       return next
     })
-  }, [destinations.length, eagerImageCount, emblaApi])
+  }, [destinations.length, eagerImageCount, emblaApi, isCarouselInView])
 
   useEffect(() => {
     if (!emblaApi) return
@@ -147,7 +169,7 @@ export function PopularDestinationsCarousel({
         </div>
       </div>
 
-      <div className="relative">
+      <div ref={carouselRootRef} className="relative">
         <div ref={emblaRef} className="-mx-4 touch-pan-y overflow-hidden px-4 sm:mx-0 sm:px-0">
           <div className="flex gap-3 pe-4 sm:pe-0">
             {destinations.map((destination, index) => {
@@ -177,7 +199,7 @@ export function PopularDestinationsCarousel({
                   tabIndex={onDestinationClick ? 0 : undefined}
                   draggable={false}
                 >
-                  {imageUrl && loadedSlideIndexes.has(index) ? (
+                  {imageUrl && isCarouselInView && loadedSlideIndexes.has(index) ? (
                     <Image
                       src={imageUrl}
                       alt={imageAlt}
@@ -185,7 +207,7 @@ export function PopularDestinationsCarousel({
                       sizes={imageSizes}
                       quality={carouselImageQuality}
                       className="pointer-events-none object-cover select-none"
-                      priority={index < eagerImageCount}
+                      priority={isCarouselInView && index < eagerImageCount}
                       draggable={false}
                       {...(index < eagerImageCount
                         ? { fetchPriority: 'high' as const }

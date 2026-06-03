@@ -1,11 +1,12 @@
 import type { LucideIcon } from 'lucide-react'
-import { CalendarDays } from 'lucide-react'
+import { BedDouble, CalendarDays } from 'lucide-react'
 
 export interface NavigationItem {
   title: string
   href: string
   icon: LucideIcon
   requiresAuth: boolean
+  external?: boolean
 }
 
 /**
@@ -13,6 +14,13 @@ export interface NavigationItem {
  * Note: titles are translation keys, not the actual translated text
  */
 export const NAVIGATION_ITEMS: Array<NavigationItem> = [
+  {
+    title: 'sidebar.staysHotels',
+    href: 'https://stays.xvago.com',
+    icon: BedDouble,
+    requiresAuth: false,
+    external: true,
+  },
   {
     title: 'sidebar.myBookings',
     href: '/my-bookings',

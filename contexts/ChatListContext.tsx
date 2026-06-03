@@ -85,7 +85,7 @@ export const ChatListProvider: React.FC<{ children: ReactNode; defer?: boolean }
     return newChat.id
   }, [router])
 
-  // Load chats when user logs in.
+  // Load authenticated or guest chats for the current cookie/session.
   useEffect(() => {
     let cancelled = false
 
@@ -96,25 +96,20 @@ export const ChatListProvider: React.FC<{ children: ReactNode; defer?: boolean }
       }
     }
 
-    if (!userId) {
-      setChats([])
-      setLoadingChats(false)
-      return () => {
-        cancelled = true
-      }
-    }
-
     // Keep skeleton visible while deferred fetch is pending.
     setLoadingChats(true)
 
     const loadChats = async () => {
       try {
-        const userChats = await chatApi.listUserChats()
+        const currentChats = await chatApi.listUserChats()
         if (!cancelled) {
-          setChats(userChats)
+          setChats(currentChats)
         }
       } catch (err) {
         console.error('Failed to load chats', err)
+        if (!cancelled) {
+          setChats([])
+        }
       } finally {
         if (!cancelled) {
           setLoadingChats(false)
