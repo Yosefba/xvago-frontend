@@ -3,10 +3,12 @@
 import { Sparkles } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type {
+  ThingsToDoTravelArtifact,
   TravelArtifactHotelSearch,
   TravelArtifactMessageContent,
 } from '@/types/searchResultDto'
 import { TravelHotelArtifact } from './TravelHotelArtifact'
+import { TravelThingsToDoArtifact } from './TravelThingsToDoArtifact'
 
 interface TravelArtifactRendererProps {
   messageId: string
@@ -28,6 +30,9 @@ const formatStatus = (value: string): string =>
 
 const isHotelSearchArtifact = (value: unknown): value is TravelArtifactHotelSearch =>
   isRecord(value) && value.kind === 'hotel_search'
+
+const isThingsToDoArtifact = (value: unknown): value is ThingsToDoTravelArtifact =>
+  isRecord(value) && value.kind === 'things_to_do'
 
 function UnknownTravelArtifactFallback({ content }: { content: TravelArtifactMessageContent }) {
   const artifact = content.artifact
@@ -69,6 +74,17 @@ export function TravelArtifactRenderer({ messageId, content }: TravelArtifactRen
     return (
       <TravelHotelArtifact
         messageId={messageId}
+        content={{
+          ...content,
+          artifact: content.artifact,
+        }}
+      />
+    )
+  }
+
+  if (isThingsToDoArtifact(content.artifact)) {
+    return (
+      <TravelThingsToDoArtifact
         content={{
           ...content,
           artifact: content.artifact,

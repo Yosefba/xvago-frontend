@@ -474,9 +474,9 @@
   },
   "homepage": {
     "metadata": {
-      "description": "Book hotels by chat or search. Check real-time availability, book instantly, and manage your trips in-app.",
+      "description": "Explore the world with Xvago. Save more on hotels and attractions, compare great-value options, and build your perfect trip on any budget.",
       "imageAlt": "Xvago homepage preview",
-      "title": "Book hotels by chat or search"
+      "title": "Xvago | Official Site | Hotels and Attractions"
     },
     "hero": {
       "intro": "Xvago is a hotel booking app with two ways to start: standard search when you know the basics, or chat when you want to describe the trip in your own words.",
@@ -806,7 +806,8 @@
     "menu": "Menu",
     "myBookings": "My Bookings",
     "newChat": "New chat",
-    "openMenu": "Open menu"
+    "openMenu": "Open menu",
+    "staysHotels": "Hotels"
   },
   "virtualHotelList": {
     "allLoaded": "All Hotels Loaded",

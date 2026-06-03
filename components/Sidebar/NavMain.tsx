@@ -48,7 +48,7 @@ export function NavMain({ isCollapsed, user, onNewChat, onToggleSidebar }: NavMa
   }
 
   // Filter items based on auth requirements
-  const items = user ? NAVIGATION_ITEMS.filter(item => !item.requiresAuth || user) : []
+  const items = NAVIGATION_ITEMS.filter(item => !item.requiresAuth || user)
 
   return (
     <SidebarGroup className="px-0.5 group-data-[collapsible=icon]:px-0.5">
@@ -107,17 +107,31 @@ export function NavMain({ isCollapsed, user, onNewChat, onToggleSidebar }: NavMa
           {items.map((item, index) => (
             <SidebarMenuItem key={item.href}>
               <SidebarMenuButton asChild tooltip={t(item.title)} className={sidebarRowClass}>
-                <Link href={item.href}>
-                  <span className={sidebarLeadingSlotClass}>
-                    <item.icon strokeWidth={SIDEBAR_ICON_STROKE} />
-                  </span>
-                  <div
-                    className="min-w-0 overflow-hidden whitespace-nowrap"
-                    style={getLabelStyle(Math.min(40 + index * 25, 140))}
-                  >
-                    <span className="block truncate">{t(item.title)}</span>
-                  </div>
-                </Link>
+                {item.external ? (
+                  <a href={item.href} target="_blank" rel="noopener noreferrer">
+                    <span className={sidebarLeadingSlotClass}>
+                      <item.icon strokeWidth={SIDEBAR_ICON_STROKE} />
+                    </span>
+                    <div
+                      className="min-w-0 overflow-hidden whitespace-nowrap"
+                      style={getLabelStyle(Math.min(40 + index * 25, 140))}
+                    >
+                      <span className="block truncate">{t(item.title)}</span>
+                    </div>
+                  </a>
+                ) : (
+                  <Link href={item.href}>
+                    <span className={sidebarLeadingSlotClass}>
+                      <item.icon strokeWidth={SIDEBAR_ICON_STROKE} />
+                    </span>
+                    <div
+                      className="min-w-0 overflow-hidden whitespace-nowrap"
+                      style={getLabelStyle(Math.min(40 + index * 25, 140))}
+                    >
+                      <span className="block truncate">{t(item.title)}</span>
+                    </div>
+                  </Link>
+                )}
               </SidebarMenuButton>
             </SidebarMenuItem>
           ))}

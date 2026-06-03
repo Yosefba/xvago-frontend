@@ -474,9 +474,9 @@
   },
   "homepage": {
     "metadata": {
-      "description": "Reserva alojamientos por chat o búsqueda. Consulta disponibilidad en tiempo real, reserva al instante y gestiona tus viajes en la app.",
+      "description": "Explora el mundo con Xvago. Ahorra más en alojamientos y atracciones, compara opciones de gran valor y crea tu viaje perfecto para cualquier presupuesto.",
       "imageAlt": "Vista previa de la página principal de Xvago",
-      "title": "Reserva alojamientos por chat o búsqueda"
+      "title": "Xvago | Sitio oficial | Hoteles y atracciones"
     }
   },
   "manifest": {
@@ -763,7 +763,8 @@
     "menu": "Menú",
     "myBookings": "Mis reservas",
     "newChat": "Nuevo chat",
-    "openMenu": "Abrir menú"
+    "openMenu": "Abrir menú",
+    "staysHotels": "Hoteles"
   },
   "virtualHotelList": {
     "allLoaded": "Todos los alojamientos cargados",

@@ -171,11 +171,74 @@ export interface HotelSearchTravelArtifact extends TravelArtifactBase {
 
 export type TravelArtifactHotelSearch = HotelSearchTravelArtifact
 
+export interface TravelArtifactImage {
+  url: string
+  source: string
+  alt?: string
+  attribution?: string
+  width?: number
+  height?: number
+}
+
+export interface ThingsToDoArtifactAttraction {
+  id: string
+  placeId: string
+  title: string
+  kind: string
+  subtitle?: string
+  locationLabel?: string
+  image?: TravelArtifactImage | null
+  rating?: number
+  reviewCount?: number
+  lowestPrice?: number
+  currencyCode?: string
+  productCount?: number
+}
+
+export interface ThingsToDoTravelArtifact extends TravelArtifactBase {
+  kind: 'things_to_do'
+  version: number
+  id: string
+  title: string
+  summary: string
+  criteria: {
+    destination: {
+      query: string
+      name: string
+      city?: string
+      countryCode?: string
+      countryName?: string
+      scopeType: 'city' | 'country' | 'global'
+      latitude?: number
+      longitude?: number
+    }
+    category: 'things_to_do'
+    locale: string
+    currency: string
+    limit: number
+  }
+  results: {
+    total: number
+    page: number
+    pageSize: number
+    totalPages: number
+    attractions: ThingsToDoArtifactAttraction[]
+    providerWarnings: string[]
+    fallbackLevel: number
+  }
+  actions?: {
+    openExplore?: {
+      method: 'GET'
+      href: string
+    }
+  }
+}
+
 export interface UnknownTravelArtifact extends TravelArtifactBase {
   [key: string]: unknown
 }
 
-export type TravelArtifact = HotelSearchTravelArtifact | UnknownTravelArtifact
+export type TravelArtifact = HotelSearchTravelArtifact | ThingsToDoTravelArtifact | UnknownTravelArtifact
 
 export interface TravelArtifactMessageContent<TArtifact extends TravelArtifact = TravelArtifact> {
   component: 'travel_artifact'

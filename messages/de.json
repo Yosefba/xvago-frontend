@@ -474,9 +474,9 @@
   },
   "homepage": {
     "metadata": {
-      "description": "Buchen Sie Hotels per Chat oder Suche. Prüfen Sie Verfügbarkeiten in Echtzeit, buchen Sie sofort und verwalten Sie Ihre Reisen in der App.",
+      "description": "Entdecken Sie die Welt mit Xvago. Sparen Sie mehr bei Hotels und Attraktionen, vergleichen Sie preiswerte Optionen und gestalten Sie Ihre perfekte Reise für jedes Budget.",
       "imageAlt": "Vorschau der Xvago-Startseite",
-      "title": "Hotels per Chat oder Suche buchen"
+      "title": "Xvago | Offizielle Website | Hotels und Attraktionen"
     }
   },
   "manifest": {
@@ -764,7 +764,8 @@
     "menu": "Menü",
     "myBookings": "Meine Buchungen",
     "newChat": "Neuer Chat",
-    "openMenu": "Menü öffnen"
+    "openMenu": "Menü öffnen",
+    "staysHotels": "Hotels"
   },
   "virtualHotelList": {
     "allLoaded": "Alle Hotels geladen",

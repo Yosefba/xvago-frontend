@@ -8,7 +8,11 @@ interface NavItemProps {
   /** Label text */
   label: string
   /** Click handler */
-  onClick: () => void
+  onClick?: () => void
+  /** Optional link target */
+  href?: string
+  target?: string
+  rel?: string
   /** When true, shows full button; when false, shows icon only */
   isExpanded?: boolean
   /** Additional Tailwind classes */
@@ -19,10 +23,37 @@ export const NavItem: React.FC<NavItemProps> = ({
   icon,
   label,
   onClick,
+  href,
+  target,
+  rel,
   isExpanded = true,
   className,
 }) => {
+  const content = (
+    <>
+      <span className="shrink-0">{icon}</span>
+      {label}
+    </>
+  )
+
   if (isExpanded) {
+    if (href) {
+      return (
+        <Button
+          asChild
+          variant="ghost"
+          className={cn(
+            'hover:text-foreground text-foreground w-full cursor-pointer justify-start gap-3 rounded-xl px-3 py-6',
+            className
+          )}
+        >
+          <a href={href} target={target} rel={rel} onClick={onClick}>
+            {content}
+          </a>
+        </Button>
+      )
+    }
+
     return (
       <Button
         variant="ghost"
@@ -32,8 +63,7 @@ export const NavItem: React.FC<NavItemProps> = ({
           className
         )}
       >
-        <span className="shrink-0">{icon}</span>
-        {label}
+        {content}
       </Button>
     )
   }

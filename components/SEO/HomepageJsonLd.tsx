@@ -2,9 +2,15 @@ interface HomepageJsonLdProps {
   locale: string
   url: string
   logoUrl: string
+  staysUrl?: string
 }
 
-export function HomepageJsonLd({ locale, url, logoUrl }: HomepageJsonLdProps) {
+export function HomepageJsonLd({
+  locale,
+  url,
+  logoUrl,
+  staysUrl = 'https://stays.xvago.com',
+}: HomepageJsonLdProps) {
   const organizationUrl = new URL(url).origin
 
   const websiteJsonLd = {
@@ -13,6 +19,11 @@ export function HomepageJsonLd({ locale, url, logoUrl }: HomepageJsonLdProps) {
     name: 'Xvago',
     url,
     inLanguage: locale,
+    hasPart: {
+      '@type': 'WebPage',
+      name: 'Hotels',
+      url: staysUrl,
+    },
   }
 
   const organizationJsonLd = {
@@ -21,6 +32,14 @@ export function HomepageJsonLd({ locale, url, logoUrl }: HomepageJsonLdProps) {
     name: 'Xvago',
     url: organizationUrl,
     logo: logoUrl,
+    sameAs: [staysUrl],
+  }
+
+  const siteNavigationJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'SiteNavigationElement',
+    name: 'Hotels',
+    url: staysUrl,
   }
 
   return (
@@ -32,6 +51,10 @@ export function HomepageJsonLd({ locale, url, logoUrl }: HomepageJsonLdProps) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(siteNavigationJsonLd) }}
       />
     </>
   )

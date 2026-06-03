@@ -107,19 +107,29 @@ export const DrawerContent: React.FC = () => {
         </span>
       </Button>
 
-      {/* Navigation Items - Only show when logged in */}
-      {user && (
-        <div className="mb-2">
-          {NAVIGATION_ITEMS.filter(item => !item.requiresAuth || user).map(item => (
+      {/* Navigation Items */}
+      <div className="mb-2">
+        {NAVIGATION_ITEMS.filter(item => !item.requiresAuth || user).map(item => (
+          item.external ? (
+            <NavItem
+              key={item.href}
+              icon={<item.icon className="size-4.5" />}
+              label={t(item.title)}
+              href={item.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={handleClose}
+            />
+          ) : (
             <NavItem
               key={item.href}
               icon={<item.icon className="size-4.5" />}
               label={t(item.title)}
               onClick={() => handleNavigation(item.href)}
             />
-          ))}
-        </div>
-      )}
+          )
+        ))}
+      </div>
 
       {/* Chat List */}
       <div className="flex min-h-0 flex-1 flex-col">
