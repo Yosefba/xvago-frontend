@@ -1,9 +1,4 @@
 import {
-  Message,
-  RunProgressEntry,
-  RunProgressItem,
-  RunProgressMetrics,
-  RunProgressStatus,
   RunTimelineItem,
   RunTimelineItemStatus,
   RunTimelineItemType,
@@ -29,28 +24,10 @@ export interface RunResumedPayload {
   assistantMessageId: string
 }
 
-export interface RunStatusPayload {
-  status: string
-  message?: string
-}
-
-export type RunProgressPayload = RunProgressEntry
-
 export interface InputTranscribedPayload {
   text: string
   messageId: string
   seq?: number
-}
-
-export interface MessageAssistantDeltaPayload {
-  runId: string
-  messageId: string
-  delta: string
-}
-
-export interface MessageToolResultPayload {
-  runId?: string
-  message: Partial<Message> & Record<string, unknown>
 }
 
 export interface RunItemCreatedPayload {
@@ -106,14 +83,10 @@ export interface ChatTitleUpdatedPayload {
 export type ChatRunSseEvent =
   | { type: 'run.started'; data: RunStartedPayload }
   | { type: 'run.resumed'; data: RunResumedPayload }
-  | { type: 'status'; data: RunStatusPayload }
-  | { type: 'run.progress'; data: RunProgressPayload }
   | { type: 'input.transcribed'; data: InputTranscribedPayload }
   | { type: 'run.item.created'; data: RunItemCreatedPayload }
   | { type: 'run.item.delta'; data: RunItemDeltaPayload }
   | { type: 'run.item.completed'; data: RunItemCompletedPayload }
-  | { type: 'message.assistant.delta'; data: MessageAssistantDeltaPayload }
-  | { type: 'message.tool.result'; data: MessageToolResultPayload }
   | { type: 'message.assistant.checkpoint'; data: MessageAssistantCheckpointPayload }
   | { type: 'chat.title.updated'; data: ChatTitleUpdatedPayload }
   | { type: 'run.completed'; data: RunCompletedPayload }
@@ -131,14 +104,6 @@ const readNumber = (value: unknown): number | undefined =>
 
 const readBoolean = (value: unknown): boolean | undefined =>
   typeof value === 'boolean' ? value : undefined
-
-const readProgressStatus = (value: unknown): RunProgressStatus | undefined => {
-  if (value === 'started' || value === 'updated' || value === 'completed' || value === 'failed') {
-    return value
-  }
-
-  return undefined
-}
 
 const readRunTimelineItemType = (value: unknown): RunTimelineItemType | undefined => {
   if (
@@ -187,47 +152,6 @@ const readRunTimelineItem = (value: unknown, fallbackRunId?: string): RunTimelin
     createdAt: readString(value.createdAt) ?? readString(value.created_at),
     updatedAt: readString(value.updatedAt) ?? readString(value.updated_at),
   }
-}
-
-const readProgressItems = (value: unknown): RunProgressItem[] | undefined => {
-  if (!Array.isArray(value)) return undefined
-
-  const items = value
-    .filter(isRecord)
-    .map(item => {
-      const rate = isRecord(item.minRate) ? item.minRate : null
-      const amount = readNumber(rate?.amount)
-      const currency = readString(rate?.currency)
-
-      return {
-        kind: readString(item.kind),
-        id: readString(item.id),
-        label: readString(item.label),
-        hotelId: readString(item.hotelId),
-        artifactId: readString(item.artifactId),
-        supplierCode: readString(item.supplierCode),
-        supplierHotelId: readString(item.supplierHotelId),
-        availabilityStatus: readString(item.availabilityStatus),
-        minRate: amount !== undefined && currency ? { amount, currency } : undefined,
-        mainImageUrl: readString(item.mainImageUrl),
-      }
-    })
-    .filter(item => item.label || item.id || item.hotelId || item.supplierHotelId)
-
-  return items.length > 0 ? items : undefined
-}
-
-const readProgressMetrics = (value: unknown): RunProgressMetrics | undefined => {
-  if (!isRecord(value)) return undefined
-
-  const metrics = Object.fromEntries(
-    Object.entries(value).flatMap(([key, metricValue]) => {
-      const numberValue = readNumber(metricValue)
-      return numberValue === undefined ? [] : [[key, numberValue]]
-    })
-  ) as RunProgressMetrics
-
-  return Object.keys(metrics).length > 0 ? metrics : undefined
 }
 
 /**
@@ -324,35 +248,6 @@ export function decodeSseEvent(rawEvent: RawSseEvent): ChatRunSseEvent | null {
         },
       }
     }
-    case 'status': {
-      const status = readString(parsedData.status)
-      if (!status) return null
-      return {
-        type: 'status',
-        data: {
-          status,
-          message: readString(parsedData.message),
-        },
-      }
-    }
-    case 'run.progress': {
-      const runId = readString(parsedData.runId)
-      const seq = readNumber(parsedData.seq)
-      if (!runId || seq === undefined) return null
-      return {
-        type: 'run.progress',
-        data: {
-          runId,
-          seq,
-          phase: readString(parsedData.phase),
-          message: readString(parsedData.message),
-          status: readProgressStatus(parsedData.status),
-          createdAt: readString(parsedData.createdAt),
-          items: readProgressItems(parsedData.items),
-          metrics: readProgressMetrics(parsedData.metrics),
-        },
-      }
-    }
     case 'input.transcribed': {
       const text = readString(parsedData.text)
       const messageId = readString(parsedData.messageId)
@@ -399,26 +294,6 @@ export function decodeSseEvent(rawEvent: RawSseEvent): ChatRunSseEvent | null {
       return {
         type: 'run.item.completed',
         data: { runId, item },
-      }
-    }
-    case 'message.assistant.delta': {
-      const runId = readString(parsedData.runId)
-      const messageId = readString(parsedData.messageId)
-      const delta = readString(parsedData.delta)
-      if (!runId || !messageId || !delta) return null
-      return {
-        type: 'message.assistant.delta',
-        data: { runId, messageId, delta },
-      }
-    }
-    case 'message.tool.result': {
-      if (!isRecord(parsedData.message)) return null
-      return {
-        type: 'message.tool.result',
-        data: {
-          runId: readString(parsedData.runId),
-          message: parsedData.message as Partial<Message> & Record<string, unknown>,
-        },
       }
     }
     case 'message.assistant.checkpoint': {

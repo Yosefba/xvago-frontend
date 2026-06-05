@@ -12,14 +12,15 @@ import React, {
 import { v4 as uuidv4 } from 'uuid'
 import { useChatList } from '@/contexts/ChatListContext'
 import { useChatThread } from '@/contexts/ChatThreadContext'
-import {
-  RunStatusResponse,
-  StreamStartError,
-  chatApi,
-  normalizeMessageStatus,
-} from '@/lib/api/chat'
+import { RunStatusResponse, StreamStartError, chatApi } from '@/lib/api/chat'
 import { ChatRunSseEvent } from '@/lib/api/utils'
-import { Message, MessageStatus, RunProgressEntry, RunTimelineItem } from '@/types/chat'
+import { Message, MessageStatus, RunTimelineItem } from '@/types/chat'
+import {
+  applyRunItemDelta,
+  buildAssistantTextContent,
+  mergeRunItem,
+  sortRunItems,
+} from '@/lib/chat/runTimeline'
 
 export type ChatRunStatus =
   | 'idle'
@@ -125,200 +126,6 @@ const extractConflictRunId = (data: unknown): string | null => {
   return null
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null
-
-const readNonEmptyString = (value: unknown): string | undefined =>
-  typeof value === 'string' && value.length > 0 ? value : undefined
-
-const TOOL_RESULT_MESSAGE_FIELDS = new Set([
-  'id',
-  'messageId',
-  'message_id',
-  'role',
-  'createdAt',
-  'created_at',
-  'status',
-  'customContent',
-  'tool_calls',
-  'toolCalls',
-  'streamStatus',
-  'content',
-  'data',
-  'runId',
-])
-
-const extractToolMetadataContent = (raw: Record<string, unknown>): Message['content'] | null => {
-  const component = readNonEmptyString(raw.component)
-  if (!component) return null
-
-  const metadata = Object.fromEntries(
-    Object.entries(raw).filter(([key]) => !TOOL_RESULT_MESSAGE_FIELDS.has(key))
-  )
-
-  return {
-    metadata,
-    data: raw.data ?? null,
-  }
-}
-
-const normalizeToolResultMessage = (
-  chatId: string,
-  raw: Record<string, unknown>,
-  runId?: string
-): Message | null => {
-  const roleValue = typeof raw.role === 'string' ? raw.role.toLowerCase() : 'assistant'
-  const role: Message['role'] =
-    roleValue === 'tool' || roleValue === 'user' || roleValue === 'assistant'
-      ? roleValue
-      : 'assistant'
-
-  const createdAt =
-    readNonEmptyString(raw.createdAt) ??
-    readNonEmptyString(raw.created_at) ??
-    new Date().toISOString()
-
-  const id =
-    readNonEmptyString(raw.id) ??
-    readNonEmptyString(raw.messageId) ??
-    readNonEmptyString(raw.message_id) ??
-    uuidv4()
-
-  const normalizedContent =
-    raw.content !== undefined
-      ? typeof raw.content === 'string'
-        ? raw.content
-        : isRecord(raw.content)
-          ? raw.content
-          : String(raw.content)
-      : extractToolMetadataContent(raw)
-
-  if (normalizedContent === null) {
-    console.warn(
-      '[chat-run] Ignoring unsupported tool result payload',
-      JSON.stringify({
-        chatId,
-        runId: runId ?? null,
-        keys: Object.keys(raw),
-      })
-    )
-    return null
-  }
-
-  return {
-    id,
-    chatId,
-    role,
-    content: normalizedContent,
-    createdAt,
-    status: normalizeMessageStatus(raw.status),
-    customContent: raw.customContent as Message['customContent'],
-    tool_calls: Array.isArray(raw.tool_calls)
-      ? (raw.tool_calls as Message['tool_calls'])
-      : Array.isArray(raw.toolCalls)
-        ? (raw.toolCalls as Message['tool_calls'])
-        : undefined,
-    streamStatus: undefined,
-  }
-}
-
-const mergeRunProgress = (
-  current: Message['runProgress'],
-  entry: RunProgressEntry
-): Message['runProgress'] => {
-  const now = new Date().toISOString()
-  const entries = current?.entries.filter(item => item.seq !== entry.seq) ?? []
-  entries.push(entry)
-  entries.sort((a, b) => a.seq - b.seq)
-
-  return {
-    runId: entry.runId,
-    startedAt: current?.startedAt ?? now,
-    updatedAt: now,
-    entries,
-  }
-}
-
-const readContentText = (content: RunTimelineItem['content']): string => {
-  if (typeof content === 'string') return content
-  if (isRecord(content) && typeof content.text === 'string') return content.text
-  return ''
-}
-
-const writeContentText = (
-  content: RunTimelineItem['content'],
-  text: string
-): RunTimelineItem['content'] => {
-  if (isRecord(content)) {
-    return { ...content, text }
-  }
-
-  return { text }
-}
-
-const sortRunItems = (items: RunTimelineItem[]): RunTimelineItem[] =>
-  [...items].sort((a, b) => {
-    if (a.seq !== b.seq) return a.seq - b.seq
-    return a.id.localeCompare(b.id)
-  })
-
-const mergeRunItem = (
-  currentItems: RunTimelineItem[] | undefined,
-  nextItem: RunTimelineItem
-): RunTimelineItem[] => {
-  const withoutExisting = (currentItems ?? []).filter(item => item.id !== nextItem.id)
-  return sortRunItems([...withoutExisting, nextItem])
-}
-
-const applyRunItemDelta = (
-  currentItems: RunTimelineItem[] | undefined,
-  delta: Extract<ChatRunSseEvent, { type: 'run.item.delta' }>['data']
-): RunTimelineItem[] | null => {
-  const items = currentItems ?? []
-  const index = items.findIndex(item => item.id === delta.itemId)
-  if (index < 0) return null
-
-  const nextItems = [...items]
-  const item = nextItems[index]
-
-  if (delta.type === 'assistant_text') {
-    const currentText = readContentText(item.content)
-    nextItems[index] = {
-      ...item,
-      type: delta.type,
-      seq: delta.seq ?? item.seq,
-      content: writeContentText(item.content, currentText + (delta.delta ?? '')),
-      updatedAt: new Date().toISOString(),
-    }
-  } else if (delta.type === 'progress') {
-    nextItems[index] = {
-      ...item,
-      type: delta.type,
-      seq: delta.seq ?? item.seq,
-      content: delta.content ?? item.content,
-      updatedAt: new Date().toISOString(),
-    }
-  } else {
-    nextItems[index] = {
-      ...item,
-      type: delta.type,
-      seq: delta.seq ?? item.seq,
-      content: delta.content ?? item.content,
-      updatedAt: new Date().toISOString(),
-    }
-  }
-
-  return sortRunItems(nextItems)
-}
-
-const buildAssistantTextContent = (items: RunTimelineItem[]): string => {
-  return sortRunItems(items)
-    .filter(item => item.type === 'assistant_text')
-    .map(item => readContentText(item.content))
-    .filter(Boolean)
-    .join('\n\n')
-}
-
 export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { chatId, setChats } = useChatList()
   const {
@@ -334,9 +141,8 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const runStateByChatRef = useRef<Record<string, ChatRunState>>({})
   const messagesRef = useRef<Message[]>(messages)
   const knownMessageIdsByChatRef = useRef<Record<string, Set<string>>>({})
-  const messageBuffersRef = useRef<Record<string, Record<string, string>>>({})
-  const runProgressBuffersRef = useRef<Record<string, Record<string, Message['runProgress']>>>({})
   const runItemBuffersRef = useRef<Record<string, Record<string, RunTimelineItem[]>>>({})
+  const runItemFrameHandlesRef = useRef<Record<string, number>>({})
   const streamControllersRef = useRef<Record<string, AbortController>>({})
   const cancelDebounceUntilRef = useRef<Record<string, number>>({})
   const lastPollAtRef = useRef<Record<string, number>>({})
@@ -359,9 +165,15 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, [chatId, messages])
 
   useEffect(() => {
+    const streamControllers = streamControllersRef
+    const runItemFrameHandles = runItemFrameHandlesRef
+
     return () => {
-      for (const controller of Object.values(streamControllersRef.current)) {
+      for (const controller of Object.values(streamControllers.current)) {
         controller.abort()
+      }
+      for (const frameHandle of Object.values(runItemFrameHandles.current)) {
+        cancelAnimationFrame(frameHandle)
       }
     }
   }, [])
@@ -428,19 +240,6 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
     [setChats]
   )
 
-  const upsertMessage = useCallback(
-    (targetChatId: string, message: Message) => {
-      const normalized = message.chatId ? message : { ...message, chatId: targetChatId }
-      if (hasMessageId(targetChatId, normalized.id)) {
-        patchMessage(normalized.id, normalized)
-      } else {
-        appendMessages([normalized])
-      }
-      rememberMessageId(targetChatId, normalized.id)
-    },
-    [appendMessages, hasMessageId, patchMessage, rememberMessageId]
-  )
-
   const getBufferedRunItems = useCallback(
     (targetChatId: string, assistantMessageId: string): RunTimelineItem[] => {
       const buffered = runItemBuffersRef.current[targetChatId]?.[assistantMessageId]
@@ -452,8 +251,34 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
     []
   )
 
+  const commitAssistantRunItems = useCallback(
+    (assistantMessageId: string, items: RunTimelineItem[], runId: string) => {
+      patchMessage(assistantMessageId, {
+        runId,
+        items,
+        content: buildAssistantTextContent(items),
+        streamStatus: undefined,
+      })
+    },
+    [patchMessage]
+  )
+
+  const cancelRunItemFrame = useCallback((targetChatId: string, assistantMessageId: string) => {
+    const frameKey = `${targetChatId}:${assistantMessageId}`
+    const frameHandle = runItemFrameHandlesRef.current[frameKey]
+    if (frameHandle === undefined) return
+    cancelAnimationFrame(frameHandle)
+    delete runItemFrameHandlesRef.current[frameKey]
+  }, [])
+
   const patchAssistantRunItems = useCallback(
-    (targetChatId: string, assistantMessageId: string, items: RunTimelineItem[], runId: string) => {
+    (
+      targetChatId: string,
+      assistantMessageId: string,
+      items: RunTimelineItem[],
+      runId: string,
+      deferToAnimationFrame = false
+    ) => {
       if (!runItemBuffersRef.current[targetChatId]) {
         runItemBuffersRef.current[targetChatId] = {}
       }
@@ -461,14 +286,23 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
       const sortedItems = sortRunItems(items)
       runItemBuffersRef.current[targetChatId][assistantMessageId] = sortedItems
 
-      patchMessage(assistantMessageId, {
-        runId,
-        items: sortedItems,
-        content: buildAssistantTextContent(sortedItems),
-        streamStatus: undefined,
+      if (!deferToAnimationFrame) {
+        cancelRunItemFrame(targetChatId, assistantMessageId)
+        commitAssistantRunItems(assistantMessageId, sortedItems, runId)
+        return
+      }
+
+      const frameKey = `${targetChatId}:${assistantMessageId}`
+      if (runItemFrameHandlesRef.current[frameKey] !== undefined) return
+
+      runItemFrameHandlesRef.current[frameKey] = requestAnimationFrame(() => {
+        delete runItemFrameHandlesRef.current[frameKey]
+        const latestItems = runItemBuffersRef.current[targetChatId]?.[assistantMessageId]
+        if (!latestItems) return
+        commitAssistantRunItems(assistantMessageId, latestItems, runId)
       })
     },
-    [patchMessage]
+    [cancelRunItemFrame, commitAssistantRunItems]
   )
 
   const upsertAssistantRunItem = useCallback(
@@ -550,8 +384,17 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
       touchChatRecency(targetChatId, { status })
       markChatAsNotFresh(targetChatId)
-      delete messageBuffersRef.current[targetChatId]
-      delete runProgressBuffersRef.current[targetChatId]
+      if (assistantMessageId) {
+        const latestItems = runItemBuffersRef.current[targetChatId]?.[assistantMessageId]
+        if (latestItems) {
+          cancelRunItemFrame(targetChatId, assistantMessageId)
+          commitAssistantRunItems(
+            assistantMessageId,
+            latestItems,
+            payload?.runId ?? getRunStateForChat(targetChatId).runId ?? ''
+          )
+        }
+      }
       delete runItemBuffersRef.current[targetChatId]
 
       setChats(prev =>
@@ -568,6 +411,8 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
     },
     [
       getRunStateForChat,
+      cancelRunItemFrame,
+      commitAssistantRunItems,
       markChatAsNotFresh,
       patchAssistantStatus,
       patchMessage,
@@ -711,38 +556,6 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
           }))
           return
         }
-        case 'status': {
-          if (!assistantMessageId.value) return
-          patchMessage(assistantMessageId.value, {
-            streamStatus: {
-              status: event.data.status as NonNullable<Message['streamStatus']>['status'],
-              message: event.data.message,
-            },
-          })
-          return
-        }
-        case 'run.progress': {
-          const targetAssistantId =
-            assistantMessageId.value ?? getRunStateForChat(targetChatId).assistantMessageId
-          if (!targetAssistantId) return
-
-          const currentMessage = messagesRef.current.find(msg => msg.id === targetAssistantId)
-          const currentProgress =
-            runProgressBuffersRef.current[targetChatId]?.[targetAssistantId] ??
-            currentMessage?.runProgress
-          const nextProgress = mergeRunProgress(currentProgress, event.data)
-
-          if (!runProgressBuffersRef.current[targetChatId]) {
-            runProgressBuffersRef.current[targetChatId] = {}
-          }
-          runProgressBuffersRef.current[targetChatId][targetAssistantId] = nextProgress
-
-          patchMessage(targetAssistantId, {
-            runProgress: nextProgress,
-            streamStatus: undefined,
-          })
-          return
-        }
         case 'input.transcribed': {
           const targetUserMessageId = userMessageId ?? event.data.messageId
           patchMessage(targetUserMessageId, {
@@ -780,7 +593,7 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
             return
           }
 
-          patchAssistantRunItems(targetChatId, targetAssistantId, nextItems, event.data.runId)
+          patchAssistantRunItems(targetChatId, targetAssistantId, nextItems, event.data.runId, true)
           return
         }
         case 'run.item.completed': {
@@ -791,68 +604,19 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
           upsertAssistantRunItem(targetChatId, targetAssistantId, event.data.item)
           return
         }
-        case 'message.assistant.delta': {
-          const messageId = event.data.messageId
-          assistantMessageId.value = messageId
-          const buffersForChat = messageBuffersRef.current[targetChatId] ?? {}
-          const current = buffersForChat[messageId] ?? ''
-          const nextContent = current + event.data.delta
-          if (!messageBuffersRef.current[targetChatId]) {
-            messageBuffersRef.current[targetChatId] = {}
-          }
-          messageBuffersRef.current[targetChatId][messageId] = nextContent
-
-          const patch: Partial<Message> = {
-            content: nextContent,
-            status: MessageStatus.STREAMING,
-            streamStatus: undefined,
-          }
-
-          if (hasMessageId(targetChatId, messageId)) {
-            patchMessage(messageId, patch)
-          } else {
-            appendMessages([
-              {
-                id: messageId,
-                chatId: targetChatId,
-                role: 'assistant',
-                content: nextContent,
-                createdAt: new Date().toISOString(),
-                status: MessageStatus.STREAMING,
-              },
-            ])
-            rememberMessageId(targetChatId, messageId)
-          }
-          return
-        }
-        case 'message.tool.result': {
-          const normalized = normalizeToolResultMessage(
-            targetChatId,
-            event.data.message,
-            event.data.runId
-          )
-          if (normalized) {
-            upsertMessage(targetChatId, normalized)
-          }
-          return
-        }
         case 'message.assistant.checkpoint': {
-          const legacyBufferedLength = (
-            messageBuffersRef.current[targetChatId]?.[event.data.messageId] ?? ''
-          ).length
           const itemBufferedLength = buildAssistantTextContent(
             getBufferedRunItems(targetChatId, event.data.messageId)
           ).length
-          const bufferedLength = Math.max(legacyBufferedLength, itemBufferedLength)
 
-          if (bufferedLength < event.data.length) {
+          if (itemBufferedLength < event.data.length) {
             console.warn(
               '[chat-run] Assistant checkpoint length anomaly',
               JSON.stringify({
                 chatId: targetChatId,
                 messageId: event.data.messageId,
                 expectedLength: event.data.length,
-                bufferedLength,
+                bufferedLength: itemBufferedLength,
               })
             )
             await refreshHistoryForChat(targetChatId, 'checkpoint-anomaly')
@@ -910,7 +674,6 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
       setChats,
       setRunStateForChat,
       upsertAssistantRunItem,
-      upsertMessage,
     ]
   )
 

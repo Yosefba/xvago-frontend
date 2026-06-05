@@ -17,7 +17,8 @@
     "sitemap:dev": "wrangler dev --config workers/sitemap/wrangler.toml",
     "sitemap:deploy": "wrangler deploy --config workers/sitemap/wrangler.toml",
     "sitemap:typegen": "wrangler types --config workers/sitemap/wrangler.toml --env-interface SitemapWorkerEnv workers/sitemap/cloudflare-env.d.ts",
-    "test:sitemap-worker": "node --test workers/sitemap/src/handler.test.mjs"
+    "test:sitemap-worker": "node --test workers/sitemap/src/handler.test.mjs",
+    "test:chat": "tsx --test lib/chat/runTimeline.test.ts lib/api/utils.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
@@ -90,6 +91,7 @@
     "prettier": "^3.7.4",
     "prettier-plugin-tailwindcss": "^0.7.2",
     "tailwindcss": "^4",
+    "tsx": "^4.22.4",
     "tw-animate-css": "^1.4.0",
     "typescript": "^5"
   }
