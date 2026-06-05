@@ -3,7 +3,13 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { Message, MessageStatus } from '../../types/chat'
+import {
+  Message,
+  MessageRunProgress,
+  MessageStatus,
+  RunProgressStatus,
+  RunTimelineItem,
+} from '../../types/chat'
 import { CustomAssistantMessage } from './CustomAssistantMessage'
 import { RunProgressTimeline } from './RunProgressTimeline'
 import { StatusIndicator } from './StatusIndicator'
@@ -34,6 +40,17 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null
 
 const isTravelArtifactMessage = (message: Message): boolean => {
+  if (
+    message.items?.some(
+      item =>
+        item.type === 'artifact' &&
+        isRecord(item.content) &&
+        item.content.component === 'travel_artifact'
+    )
+  ) {
+    return true
+  }
+
   if (!isRecord(message.content)) return false
 
   if (message.content.component === 'travel_artifact') {
@@ -42,6 +59,133 @@ const isTravelArtifactMessage = (message: Message): boolean => {
 
   const metadata = isRecord(message.content.metadata) ? message.content.metadata : null
   return metadata?.component === 'travel_artifact'
+}
+
+const readItemText = (item: RunTimelineItem): string => {
+  if (typeof item.content === 'string') return item.content
+  if (isRecord(item.content) && typeof item.content.text === 'string') return item.content.text
+  return ''
+}
+
+const readProgressStatus = (value: unknown): RunProgressStatus | undefined => {
+  if (value === 'started' || value === 'updated' || value === 'completed' || value === 'failed') {
+    return value
+  }
+
+  return undefined
+}
+
+const readNumber = (value: unknown): number | undefined =>
+  typeof value === 'number' && Number.isFinite(value) ? value : undefined
+
+const progressEntryFromRecord = (
+  value: Record<string, unknown>,
+  item: RunTimelineItem,
+  fallbackSeq: number,
+  fallbackCreatedAt: string
+): MessageRunProgress['entries'][number] => ({
+  runId: typeof value.runId === 'string' ? value.runId : item.runId,
+  seq: readNumber(value.seq) ?? fallbackSeq,
+  phase: typeof value.phase === 'string' ? value.phase : item.phase,
+  message: typeof value.message === 'string' ? value.message : undefined,
+  status: readProgressStatus(value.status),
+  createdAt:
+    typeof value.createdAt === 'string'
+      ? value.createdAt
+      : typeof value.created_at === 'string'
+        ? value.created_at
+        : fallbackCreatedAt,
+  items: Array.isArray(value.items)
+    ? (value.items as MessageRunProgress['entries'][number]['items'])
+    : undefined,
+  metrics: isRecord(value.metrics)
+    ? (value.metrics as MessageRunProgress['entries'][number]['metrics'])
+    : undefined,
+})
+
+const progressFromRunItem = (item: RunTimelineItem): MessageRunProgress | null => {
+  if (!isRecord(item.content)) return null
+
+  const createdAt = item.createdAt ?? new Date().toISOString()
+  const history = Array.isArray(item.content.history)
+    ? item.content.history.filter(isRecord).map((entry, index) =>
+        progressEntryFromRecord(entry, item, index + 1, createdAt)
+      )
+    : []
+
+  const entries =
+    history.length > 0
+      ? history.sort((a, b) => a.seq - b.seq)
+      : [
+          progressEntryFromRecord(
+            isRecord(item.content.current) ? item.content.current : item.content,
+            item,
+            item.seq,
+            createdAt
+          ),
+        ]
+  const timestamps = entries
+    .map(entry => entry.createdAt)
+    .filter((value): value is string => Boolean(value))
+
+  return {
+    runId: item.runId,
+    startedAt: timestamps[0] ?? createdAt,
+    updatedAt: item.updatedAt ?? timestamps.at(-1) ?? createdAt,
+    entries,
+  }
+}
+
+function AssistantRunItems({ message }: { message: Message }) {
+  const orderedItems = [...(message.items ?? [])].sort((a, b) => a.seq - b.seq)
+
+  return (
+    <div className="flex w-full flex-col gap-2">
+      {orderedItems.map(item => {
+        if (item.type === 'progress') {
+          const progress = progressFromRunItem(item)
+          return progress ? (
+            <RunProgressTimeline key={item.id} progress={progress} status={message.status} />
+          ) : null
+        }
+
+        if (item.type === 'artifact' && isRecord(item.content)) {
+          return (
+            <div key={item.id} className="w-full">
+              {CustomAssistantMessage({ ...message, content: item.content })}
+            </div>
+          )
+        }
+
+        if (item.type === 'assistant_text') {
+          const text = readItemText(item)
+          if (!text) return null
+
+          return (
+            <div key={item.id} className="px-4 py-2.5">
+              <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+                {text}
+              </ReactMarkdown>
+            </div>
+          )
+        }
+
+        if (item.type === 'error') {
+          const text = readItemText(item) || 'The assistant run failed.'
+          return (
+            <div
+              key={item.id}
+              className="border-destructive/30 bg-destructive/5 text-destructive rounded-lg border px-4 py-3 text-sm"
+            >
+              {text}
+            </div>
+          )
+        }
+
+        return null
+      })}
+    </div>
+  )
 }
 
 const MessageList = React.memo(({ messages, loading, chatId }: MessageListProps) => {
@@ -145,6 +289,7 @@ const MessageList = React.memo(({ messages, loading, chatId }: MessageListProps)
           const canResume = showResumeAction && canResumeMessage(msg.id) && !isBusy
           const canRetry = showRetryAction && canRetryMessage(msg.id) && !isBusy
           const isTravelArtifact = isTravelArtifactMessage(msg)
+          const hasRunItems = isAssistant && Boolean(msg.items?.length)
           const hasRunProgress = isAssistant && Boolean(msg.runProgress)
 
           return (
@@ -160,26 +305,35 @@ const MessageList = React.memo(({ messages, loading, chatId }: MessageListProps)
                   <div
                     className={cn(
                       'text-foreground rounded-2xl [overflow-wrap:anywhere] break-words whitespace-normal',
-                      isTravelArtifact || hasRunProgress ? 'px-0 py-0' : 'px-4 py-2',
+                      isTravelArtifact || hasRunProgress || hasRunItems
+                        ? 'px-0 py-0'
+                        : 'px-4 py-2',
                       isUser ? 'bg-accent rounded-4xl' : 'bg-transparent'
                     )}
                   >
-                    {isAssistant && msg.runProgress && (
+                    {isAssistant && hasRunItems && <AssistantRunItems message={msg} />}
+
+                    {isAssistant && !hasRunItems && msg.runProgress && (
                       <RunProgressTimeline progress={msg.runProgress} status={msg.status} />
                     )}
 
-                    {isAssistant && !msg.runProgress && msg.streamStatus && !msg.content && (
-                      <StatusIndicator
-                        status={msg.streamStatus.status}
-                        message={msg.streamStatus.message}
-                      />
-                    )}
+                    {isAssistant &&
+                      !hasRunItems &&
+                      !msg.runProgress &&
+                      msg.streamStatus &&
+                      !msg.content && (
+                        <StatusIndicator
+                          status={msg.streamStatus.status}
+                          message={msg.streamStatus.message}
+                        />
+                      )}
 
-                    {msg.content &&
+                    {!hasRunItems &&
+                      msg.content &&
                       typeof msg.content === 'object' &&
                       msg.content !== null &&
                       CustomAssistantMessage(msg)}
-                    {msg.content && typeof msg.content === 'string' && (
+                    {!hasRunItems && msg.content && typeof msg.content === 'string' && (
                       <div className={cn(hasRunProgress && 'px-4 py-2.5')}>
                         <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
                           {msg.content}

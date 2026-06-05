@@ -4,6 +4,9 @@ import {
   RunProgressItem,
   RunProgressMetrics,
   RunProgressStatus,
+  RunTimelineItem,
+  RunTimelineItemStatus,
+  RunTimelineItemType,
 } from '../../types/chat'
 
 export interface RawSseEvent {
@@ -50,6 +53,25 @@ export interface MessageToolResultPayload {
   message: Partial<Message> & Record<string, unknown>
 }
 
+export interface RunItemCreatedPayload {
+  runId: string
+  item: RunTimelineItem
+}
+
+export interface RunItemDeltaPayload {
+  runId: string
+  itemId: string
+  seq?: number
+  type: RunTimelineItemType
+  delta?: string
+  content?: RunTimelineItem['content']
+}
+
+export interface RunItemCompletedPayload {
+  runId: string
+  item: RunTimelineItem
+}
+
 export interface MessageAssistantCheckpointPayload {
   runId: string
   messageId: string
@@ -87,6 +109,9 @@ export type ChatRunSseEvent =
   | { type: 'status'; data: RunStatusPayload }
   | { type: 'run.progress'; data: RunProgressPayload }
   | { type: 'input.transcribed'; data: InputTranscribedPayload }
+  | { type: 'run.item.created'; data: RunItemCreatedPayload }
+  | { type: 'run.item.delta'; data: RunItemDeltaPayload }
+  | { type: 'run.item.completed'; data: RunItemCompletedPayload }
   | { type: 'message.assistant.delta'; data: MessageAssistantDeltaPayload }
   | { type: 'message.tool.result'; data: MessageToolResultPayload }
   | { type: 'message.assistant.checkpoint'; data: MessageAssistantCheckpointPayload }
@@ -113,6 +138,55 @@ const readProgressStatus = (value: unknown): RunProgressStatus | undefined => {
   }
 
   return undefined
+}
+
+const readRunTimelineItemType = (value: unknown): RunTimelineItemType | undefined => {
+  if (
+    value === 'progress' ||
+    value === 'assistant_text' ||
+    value === 'artifact' ||
+    value === 'error'
+  ) {
+    return value
+  }
+
+  return undefined
+}
+
+const readRunTimelineItemStatus = (value: unknown): RunTimelineItemStatus | string => {
+  if (typeof value !== 'string' || value.length === 0) return 'streaming'
+  return value
+}
+
+const readRunTimelineItemContent = (value: unknown): RunTimelineItem['content'] | undefined => {
+  if (value === undefined || value === null) return undefined
+  if (typeof value === 'string') return value
+  if (isRecord(value)) return value
+  return String(value)
+}
+
+const readRunTimelineItem = (value: unknown, fallbackRunId?: string): RunTimelineItem | null => {
+  if (!isRecord(value)) return null
+
+  const id = readString(value.id) ?? readString(value.itemId) ?? readString(value.item_id)
+  const runId = readString(value.runId) ?? readString(value.run_id) ?? fallbackRunId
+  const seq = readNumber(value.seq)
+  const type = readRunTimelineItemType(value.type)
+  if (!id || !runId || seq === undefined || !type) return null
+
+  return {
+    id,
+    chatId: readString(value.chatId) ?? readString(value.chat_id),
+    runId,
+    seq,
+    type,
+    status: readRunTimelineItemStatus(value.status),
+    phase: readString(value.phase),
+    content: readRunTimelineItemContent(value.content),
+    artifactId: readString(value.artifactId) ?? readString(value.artifact_id) ?? null,
+    createdAt: readString(value.createdAt) ?? readString(value.created_at),
+    updatedAt: readString(value.updatedAt) ?? readString(value.updated_at),
+  }
 }
 
 const readProgressItems = (value: unknown): RunProgressItem[] | undefined => {
@@ -290,6 +364,41 @@ export function decodeSseEvent(rawEvent: RawSseEvent): ChatRunSseEvent | null {
           messageId,
           seq: readNumber(parsedData.seq),
         },
+      }
+    }
+    case 'run.item.created': {
+      const runId = readString(parsedData.runId)
+      const item = readRunTimelineItem(parsedData.item, runId)
+      if (!runId || !item) return null
+      return {
+        type: 'run.item.created',
+        data: { runId, item },
+      }
+    }
+    case 'run.item.delta': {
+      const runId = readString(parsedData.runId)
+      const itemId = readString(parsedData.itemId) ?? readString(parsedData.item_id)
+      const type = readRunTimelineItemType(parsedData.type)
+      if (!runId || !itemId || !type) return null
+      return {
+        type: 'run.item.delta',
+        data: {
+          runId,
+          itemId,
+          seq: readNumber(parsedData.seq),
+          type,
+          delta: readString(parsedData.delta),
+          content: readRunTimelineItemContent(parsedData.content),
+        },
+      }
+    }
+    case 'run.item.completed': {
+      const runId = readString(parsedData.runId)
+      const item = readRunTimelineItem(parsedData.item, runId)
+      if (!runId || !item) return null
+      return {
+        type: 'run.item.completed',
+        data: { runId, item },
       }
     }
     case 'message.assistant.delta': {

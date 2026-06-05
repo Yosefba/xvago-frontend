@@ -7,6 +7,9 @@ import {
   RunProgressItem,
   RunProgressMetrics,
   RunProgressStatus,
+  RunTimelineItem,
+  RunTimelineItemStatus,
+  RunTimelineItemType,
 } from '../../types/chat'
 import { applySharedRequestHeaders, HttpError, http } from './client'
 import { ChatRunSseEvent, decodeSseEvent, parseSseChunk } from './utils'
@@ -31,6 +34,24 @@ const readProgressStatus = (value: unknown): RunProgressStatus | undefined => {
   }
 
   return undefined
+}
+
+const readRunTimelineItemType = (value: unknown): RunTimelineItemType | undefined => {
+  if (
+    value === 'progress' ||
+    value === 'assistant_text' ||
+    value === 'artifact' ||
+    value === 'error'
+  ) {
+    return value
+  }
+
+  return undefined
+}
+
+const readRunTimelineItemStatus = (value: unknown): RunTimelineItemStatus | string => {
+  if (typeof value !== 'string' || value.length === 0) return 'completed'
+  return value
 }
 
 const createFallbackId = (prefix: string, index = 0) =>
@@ -92,6 +113,9 @@ const HISTORY_MESSAGE_FIELDS = new Set([
   'progress',
   'runProgress',
   'run_progress',
+  'runStatus',
+  'run_status',
+  'items',
   'content',
   'data',
 ])
@@ -192,6 +216,55 @@ const normalizeMessageRunProgress = (
   }
 }
 
+const normalizeRunTimelineItem = (
+  value: unknown,
+  fallbackChatId: string,
+  fallbackRunId?: string,
+  index = 0
+): RunTimelineItem | null => {
+  if (!isRecord(value)) return null
+
+  const runId = readString(value.runId) ?? readString(value.run_id) ?? fallbackRunId
+  const seq = readNumber(value.seq)
+  const type = readRunTimelineItemType(value.type)
+  if (!runId || seq === undefined || !type) return null
+
+  const id =
+    readString(value.id) ??
+    readString(value.itemId) ??
+    readString(value.item_id) ??
+    createFallbackId(`run-item-${runId}`, index)
+
+  return {
+    id,
+    chatId: readString(value.chatId) ?? readString(value.chat_id) ?? fallbackChatId,
+    runId,
+    seq,
+    type,
+    status: readRunTimelineItemStatus(value.status),
+    phase: readString(value.phase),
+    content: normalizeContent(value.content),
+    artifactId: readString(value.artifactId) ?? readString(value.artifact_id) ?? null,
+    createdAt: readString(value.createdAt) ?? readString(value.created_at),
+    updatedAt: readString(value.updatedAt) ?? readString(value.updated_at),
+  }
+}
+
+const normalizeRunTimelineItems = (
+  value: unknown,
+  fallbackChatId: string,
+  fallbackRunId?: string
+): RunTimelineItem[] | undefined => {
+  if (!Array.isArray(value)) return undefined
+
+  const items = value
+    .map((item, index) => normalizeRunTimelineItem(item, fallbackChatId, fallbackRunId, index))
+    .filter((item): item is RunTimelineItem => Boolean(item))
+    .sort((a, b) => a.seq - b.seq)
+
+  return items.length > 0 ? items : undefined
+}
+
 const normalizeCustomContent = (value: unknown): Message['customContent'] => {
   if (!isRecord(value) || !isRecord(value.metadata)) return undefined
   const component = readString(value.metadata.component)
@@ -256,7 +329,10 @@ const normalizeMessage = (raw: unknown, fallbackChatId: string, index: number): 
   const customContent = normalizeCustomContent(raw.customContent ?? raw.custom_content)
 
   const streamStatus = isRecord(raw.streamStatus) ? raw.streamStatus : undefined
+  const runId = readString(raw.runId) ?? readString(raw.run_id)
+  const runStatus = readString(raw.runStatus) ?? readString(raw.run_status)
   const runProgress = normalizeMessageRunProgress(raw, createdAt)
+  const items = normalizeRunTimelineItems(raw.items, chatId, runId)
   const fallbackComponentContent = normalizeFlatComponentContent(raw)
   const content =
     raw.content !== undefined
@@ -275,6 +351,9 @@ const normalizeMessage = (raw: unknown, fallbackChatId: string, index: number): 
     tool_calls: toolCalls,
     status: normalizeMessageStatus(raw.status),
     streamStatus: streamStatus as Message['streamStatus'],
+    runId,
+    runStatus,
+    items,
     runProgress,
   }
 }

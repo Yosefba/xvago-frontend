@@ -154,11 +154,10 @@ All payloads are sent as **named SSE events**.
 
 - `run.started`
 - `run.resumed`
-- `status`
-- `run.progress`
 - `input.transcribed` (voice only)
-- `message.assistant.delta`
-- `message.tool.result`
+- `run.item.created`
+- `run.item.delta`
+- `run.item.completed`
 - `message.assistant.checkpoint`
 - `run.completed`
 - `chat.title.updated` (first `mode=new` turn only, best-effort)
@@ -190,78 +189,174 @@ All payloads are sent as **named SSE events**.
 }
 ```
 
-`status`
-
-```json
-{
-  "status": "thinking",
-  "message": "Thinking..."
-}
-```
-
-`run.progress`
+`run.item.created`
 
 ```json
 {
   "runId": "uuid",
-  "seq": 1,
-  "phase": "checking_availability",
-  "message": "Checking availability in Paris, France",
-  "status": "started",
-  "items": [
-    {
-      "kind": "hotel",
-      "id": "hotel-id",
-      "label": "Hotel Example",
-      "hotelId": "hotel-id",
-      "artifactId": "search-id",
-      "supplierCode": "liteapi",
-      "supplierHotelId": "supplier-hotel-id",
-      "availabilityStatus": "available",
-      "minRate": { "amount": 120, "currency": "USD" },
-      "mainImageUrl": "https://example.com/hotel.jpg"
-    }
-  ],
-  "metrics": {
-    "candidateCount": 12,
-    "consideredCount": 12,
-    "totalCandidateCount": 12,
-    "availableQuoteCount": 8,
-    "noRateCount": 4
+  "item": {
+    "id": "item-uuid",
+    "chatId": "chatId",
+    "runId": "uuid",
+    "seq": 1,
+    "type": "progress",
+    "status": "streaming",
+    "phase": "checking_availability",
+    "content": {
+      "phase": "checking_availability",
+      "message": "Checking availability in Paris, France",
+      "status": "started"
+    },
+    "artifactId": null,
+    "createdAt": "2026-06-01T10:00:00.000Z",
+    "updatedAt": "2026-06-01T10:00:00.000Z"
   }
 }
 ```
 
-Progress events are user-safe summaries of backend work; they are not model
-chain-of-thought. Render them as an optional expandable run timeline, ordered by
-`seq`. `status` is the older coarse compatibility event; `run.progress` powers
-the richer timeline. Clients should expect progress on ordinary model turns even
-when no tool card is produced. Supported progress statuses are `started`,
-`updated`, `completed`, and `failed`. Hotel progress `items` provide compact
-references for candidate/result rows and may include `artifactId` once a search
-artifact has been created.
+`run.item.delta`
 
-Semantic progress checkpoints are persisted. Live SSE may include transient
-`updated` progress events, but refresh/reopen restores only durable checkpoints
-such as phase starts, completions, failures, and final result summaries. On chat
-refresh, `GET /api/chats/:chatId/history` returns persisted progress under
+```json
+{
+  "runId": "uuid",
+  "itemId": "item-uuid",
+  "seq": 3,
+  "type": "assistant_text",
+  "delta": "next token/chunk"
+}
+```
+
+For `progress` items, `run.item.delta` sends the full replacement `content`
+instead of a string token. The single visible progress item carries both the
+latest status and the chronological user-safe progress history:
+
+```json
+{
+  "runId": "uuid",
+  "itemId": "item-uuid",
+  "seq": 1,
+  "type": "progress",
+  "content": {
+    "current": {
+      "runId": "uuid",
+      "seq": 3,
+      "phase": "ranking",
+      "message": "Considering 12 hotels",
+      "status": "updated",
+      "metrics": { "consideredCount": 12 },
+      "createdAt": "2026-06-04T10:00:03.000Z"
+    },
+    "history": [
+      {
+        "runId": "uuid",
+        "seq": 1,
+        "phase": "thinking",
+        "message": "Reading your request",
+        "status": "started",
+        "createdAt": "2026-06-04T10:00:01.000Z"
+      },
+      {
+        "runId": "uuid",
+        "seq": 3,
+        "phase": "ranking",
+        "message": "Considering 12 hotels",
+        "status": "updated",
+        "metrics": { "consideredCount": 12 },
+        "createdAt": "2026-06-04T10:00:03.000Z"
+      }
+    ]
+  }
+}
+```
+
+`run.item.completed`
+
+```json
+{
+  "runId": "uuid",
+  "item": {
+    "id": "item-uuid",
+    "chatId": "chatId",
+    "runId": "uuid",
+    "seq": 3,
+    "type": "assistant_text",
+    "status": "completed",
+    "content": { "text": "Here is the short final summary." }
+  }
+}
+```
+
+Timeline item types:
+
+- `progress`: one visible progress/status item for the run. It is user-safe work
+  status, not chain-of-thought. Render one progress surface, using
+  `content.current` for the latest state and `content.history` for the expanded
+  history.
+- `artifact`: a completed structured UI payload, such as a hotel result card set.
+- `assistant_text`: assistant prose streamed in order. Text after an artifact is
+  a separate item with a later `seq`.
+- `error`: a terminal error item for failed runs.
+
+Render every assistant run as one ordered container sorted by `item.seq`.
+Do not render `status`, `run.progress`, `message.assistant.delta`, or
+`message.tool.result`; those have been replaced by run items. This prevents the
+final assistant summary from streaming above an artifact and pushing it down.
+
+On chat refresh, `GET /api/chats/:chatId/history` returns persisted items under
 assistant messages:
 
 ```json
 {
   "id": "assistant-message-id",
   "role": "assistant",
-  "content": "Assistant text",
+  "content": "Assistant transcript text",
   "status": "COMPLETED",
   "runId": "uuid",
-  "progress": [
+  "runStatus": "COMPLETED",
+  "items": [
     {
+      "id": "item-1",
       "runId": "uuid",
       "seq": 1,
-      "phase": "thinking",
-      "message": "Reading your request",
-      "status": "started",
-      "createdAt": "2026-06-01T10:00:01.000Z"
+      "type": "progress",
+      "status": "completed",
+      "content": {
+        "current": {
+          "runId": "uuid",
+          "seq": 2,
+          "phase": "checking_availability",
+          "message": "Checking availability in Paris, France",
+          "status": "started",
+          "createdAt": "2026-06-04T10:00:02.000Z"
+        },
+        "history": [
+          {
+            "runId": "uuid",
+            "seq": 1,
+            "phase": "thinking",
+            "message": "Reading your request",
+            "status": "started",
+            "createdAt": "2026-06-04T10:00:01.000Z"
+          },
+          {
+            "runId": "uuid",
+            "seq": 2,
+            "phase": "checking_availability",
+            "message": "Checking availability in Paris, France",
+            "status": "started",
+            "createdAt": "2026-06-04T10:00:02.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "item-2",
+      "runId": "uuid",
+      "seq": 2,
+      "type": "artifact",
+      "status": "completed",
+      "artifactId": "search-id",
+      "content": { "component": "travel_artifact" }
     }
   ]
 }
@@ -277,87 +372,74 @@ assistant messages:
 }
 ```
 
-`message.assistant.delta`
+Hotel search artifacts use the generic travel artifact contract as the
+`content` of an `artifact` run item:
 
 ```json
 {
   "runId": "uuid",
-  "messageId": "uuid",
-  "delta": "next token/chunk"
-}
-```
-
-`message.tool.result`
-
-```json
-{
-  "runId": "uuid",
-  "message": {
-    "...": "tool metadata/data"
-  }
-}
-```
-
-Hotel search tool results now use the generic travel artifact contract:
-
-```json
-{
-  "runId": "uuid",
-  "message": {
-    "component": "travel_artifact",
-    "text": "Hotels in Paris, France",
-    "summary": "Found 12 hotels in Paris, France. 4 nights, 2 guests.",
-    "artifact": {
-      "kind": "hotel_search",
-      "version": 1,
-      "id": "search-id",
-      "status": "fresh",
-      "createdAt": "2026-06-01T10:00:00.000Z",
-      "expiresAt": "2026-06-01T10:30:00.000Z",
-      "criteria": {
-        "destination": {
-          "query": "Paris",
-          "name": "Paris, France",
-          "coordinates": { "latitude": 48.8566, "longitude": 2.3522 }
+  "item": {
+    "id": "item-uuid",
+    "seq": 2,
+    "type": "artifact",
+    "status": "completed",
+    "artifactId": "search-id",
+    "content": {
+      "component": "travel_artifact",
+      "text": "Hotels in Paris, France",
+      "summary": "Found 12 hotels in Paris, France. 4 nights, 2 guests.",
+      "artifact": {
+        "kind": "hotel_search",
+        "version": 1,
+        "id": "search-id",
+        "status": "fresh",
+        "createdAt": "2026-06-01T10:00:00.000Z",
+        "expiresAt": "2026-06-01T10:30:00.000Z",
+        "criteria": {
+          "destination": {
+            "query": "Paris",
+            "name": "Paris, France",
+            "coordinates": { "latitude": 48.8566, "longitude": 2.3522 }
+          },
+          "radius": 20000,
+          "checkIn": "2026-06-01",
+          "checkOut": "2026-06-05",
+          "guests": [{ "adults": 2, "children": [] }],
+          "currency": "USD",
+          "residency": "CZ",
+          "locale": "en"
         },
-        "radius": 20000,
-        "checkIn": "2026-06-01",
-        "checkOut": "2026-06-05",
-        "guests": [{ "adults": 2, "children": [] }],
-        "currency": "USD",
-        "residency": "CZ",
-        "locale": "en"
-      },
-      "results": {
-        "total": 12,
-        "page": 1,
-        "pageSize": 5,
-        "totalPages": 3,
-        "hotels": []
-      },
-      "actions": {
-        "getPage": {
-          "method": "POST",
-          "endpoint": "/api/hotels/chat-search/results",
-          "body": { "searchId": "search-id", "page": 2, "pageSize": 5 }
+        "results": {
+          "total": 12,
+          "page": 1,
+          "pageSize": 5,
+          "totalPages": 3,
+          "hotels": []
         },
-        "refetch": {
-          "method": "POST",
-          "endpoint": "/api/hotels/chat-search",
-          "body": {
-            "destination": "Paris, France",
-            "cityName": "Paris, France",
-            "latitude": 48.8566,
-            "longitude": 2.3522,
-            "radius": 20000,
-            "checkIn": "2026-06-01",
-            "checkOut": "2026-06-05",
-            "guests": [{ "adults": 2, "children": [] }],
-            "currency": "USD"
+        "actions": {
+          "getPage": {
+            "method": "POST",
+            "endpoint": "/api/hotels/chat-search/results",
+            "body": { "searchId": "search-id", "page": 2, "pageSize": 5 }
+          },
+          "refetch": {
+            "method": "POST",
+            "endpoint": "/api/hotels/chat-search",
+            "body": {
+              "destination": "Paris, France",
+              "cityName": "Paris, France",
+              "latitude": 48.8566,
+              "longitude": 2.3522,
+              "radius": 20000,
+              "checkIn": "2026-06-01",
+              "checkOut": "2026-06-05",
+              "guests": [{ "adults": 2, "children": [] }],
+              "currency": "USD"
+            }
+          },
+          "updateSearch": {
+            "editable": ["destination", "checkIn", "checkOut", "guests", "filters"]
           }
-        },
-        "updateSearch": {
-          "editable": ["destination", "checkIn", "checkOut", "guests", "filters"]
         }
       }
     }
@@ -538,16 +620,16 @@ Store these values in run state:
 - `runId: string | null`
 - `assistantMessageId: string | null`
 - `status: idle|starting|running|cancel_requested|cancelled|completed|failed`
-- `assistantText: string`
+- `items: RunTimelineItem[]`
 - `lastError: string | null`
 
 Event handling rules:
 
 - On `run.started`/`run.resumed`: set `runId`, `assistantMessageId`, `status=running`.
-- On `message.assistant.delta`: append `delta` to `assistantText`.
+- On `run.item.created`: insert `item` into the active assistant run, sorted by `seq`.
+- On `run.item.delta`: append `delta` to the matching `assistant_text` item or replace the matching `progress` item `content`.
+- On `run.item.completed`: replace the matching item with the completed payload.
 - On `message.assistant.checkpoint`: optionally mark the assistant message as server-saved through `length`.
-- On `status`: show progress label.
-- On `message.tool.result`: render tool cards in timeline.
 - On `run.completed`: mark done and refresh history if needed.
 - On `chat.title.updated`: update chat title in sidebar/header immediately.
 - On `run.cancelled`: surface Resume button.

@@ -33,6 +33,23 @@ export interface MessageContentObject {
   [key: string]: unknown
 }
 
+export type RunTimelineItemType = 'progress' | 'assistant_text' | 'artifact' | 'error'
+export type RunTimelineItemStatus = 'pending' | 'streaming' | 'completed' | 'failed'
+
+export interface RunTimelineItem {
+  id: string
+  chatId?: string
+  runId: string
+  seq: number
+  type: RunTimelineItemType
+  status: RunTimelineItemStatus | string
+  phase?: string
+  content?: string | MessageContentObject
+  artifactId?: string | null
+  createdAt?: string
+  updatedAt?: string
+}
+
 export interface RunProgressItem {
   kind?: string
   id?: string
@@ -99,5 +116,8 @@ export interface Message {
     status: 'thinking' | 'searching' | 'analyzing' | 'processing'
     message?: string
   }
+  runId?: string
+  runStatus?: string
+  items?: RunTimelineItem[]
   runProgress?: MessageRunProgress
 }
