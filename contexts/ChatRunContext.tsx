@@ -21,6 +21,7 @@ import {
   mergeRunItem,
   sortRunItems,
 } from '@/lib/chat/runTimeline'
+import { classifyRunAdmissionConflict } from '@/lib/chat/runAdmission'
 
 export type ChatRunStatus =
   | 'idle'
@@ -43,6 +44,7 @@ interface ChatRunState {
 
 interface ExecuteRunStreamOptions {
   chatId: string
+  clientRequestId: string
   inputKind: Exclude<ChatInputKind, null>
   mode: 'new' | 'resume'
   streamKind: 'text' | 'voice'
@@ -104,25 +106,6 @@ const findRetryContent = (messages: Message[], assistantMessageId: string): stri
     }
   }
 
-  return null
-}
-
-const extractConflictRunId = (data: unknown): string | null => {
-  if (!data || typeof data !== 'object') return null
-  const record = data as Record<string, unknown>
-  if (typeof record.runId === 'string' && record.runId.length > 0) {
-    return record.runId
-  }
-  if (typeof record.activeRunId === 'string' && record.activeRunId.length > 0) {
-    return record.activeRunId
-  }
-  if (
-    record.activeRun &&
-    typeof record.activeRun === 'object' &&
-    typeof (record.activeRun as Record<string, unknown>).runId === 'string'
-  ) {
-    return (record.activeRun as Record<string, unknown>).runId as string
-  }
   return null
 }
 
@@ -681,6 +664,7 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
     async (options: ExecuteRunStreamOptions): Promise<void> => {
       const {
         chatId: targetChatId,
+        clientRequestId,
         inputKind,
         mode,
         streamKind,
@@ -718,6 +702,7 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
           await chatApi.streamTextRun(
             targetChatId,
             {
+              clientRequestId,
               mode,
               content,
               resumeFromMessageId,
@@ -738,6 +723,7 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
           await chatApi.streamVoiceRun(
             targetChatId,
             {
+              clientRequestId,
               mode,
               audioFile,
               resumeFromMessageId,
@@ -761,17 +747,28 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
         }
 
         if (error instanceof StreamStartError && error.status === 409) {
-          const conflictRunId = extractConflictRunId(error.data)
-          if (conflictRunId) {
+          const conflict = classifyRunAdmissionConflict(error.data)
+          if (conflict.action === 'adopt') {
             await refreshHistoryForChat(targetChatId, 'conflict-active-run')
             setRunStateForChat(targetChatId, prev => ({
               ...prev,
-              runId: conflictRunId,
+              runId: conflict.runId,
               status: 'running',
               lastError: null,
             }))
             markChatAsNotFresh(targetChatId)
-            await pollRunById(targetChatId, conflictRunId, true)
+            await pollRunById(targetChatId, conflict.runId, true)
+            return
+          }
+
+          if (conflict.code === 'IDEMPOTENCY_KEY_REUSED') {
+            await refreshHistoryForChat(targetChatId, 'idempotency-key-reused')
+            setRunStateForChat(targetChatId, prev => ({
+              ...prev,
+              status: 'failed',
+              lastError: error.message,
+            }))
+            markChatAsNotFresh(targetChatId)
             return
           }
 
@@ -860,6 +857,7 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
       await executeRunStream({
         chatId: targetChatId,
+        clientRequestId: uuidv4(),
         inputKind: 'text',
         mode: 'new',
         streamKind: 'text',
@@ -911,6 +909,7 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
       await executeRunStream({
         chatId: targetChatId,
+        clientRequestId: uuidv4(),
         inputKind: 'voice',
         mode: 'new',
         streamKind: 'voice',
@@ -971,6 +970,7 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
       await executeRunStream({
         chatId,
+        clientRequestId: uuidv4(),
         inputKind: current.inputKind ?? 'text',
         mode: 'resume',
         streamKind: 'text',

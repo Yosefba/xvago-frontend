@@ -524,12 +524,14 @@ const resolveBaseHeaders = (): Promise<Record<string, string>> =>
   })
 
 export interface StreamTextRunBody {
+  clientRequestId: string
   mode: 'new' | 'resume'
   content?: string
   resumeFromMessageId?: string
 }
 
 export interface StreamVoiceRunBody {
+  clientRequestId: string
   mode: 'new' | 'resume'
   audioFile?: File
   resumeFromMessageId?: string
@@ -625,6 +627,7 @@ export const chatApi = {
     signal?: AbortSignal
   ): Promise<void> {
     const formData = new FormData()
+    formData.append('clientRequestId', body.clientRequestId)
     formData.append('mode', body.mode)
 
     if (body.mode === 'new' && body.audioFile) {
