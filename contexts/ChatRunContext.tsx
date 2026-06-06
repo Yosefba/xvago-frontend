@@ -22,6 +22,7 @@ import {
   sortRunItems,
 } from '@/lib/chat/runTimeline'
 import { classifyRunAdmissionConflict } from '@/lib/chat/runAdmission'
+import { recoverRunReplay } from '@/lib/chat/runRecovery'
 
 export type ChatRunStatus =
   | 'idle'
@@ -710,57 +711,40 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
       lastEventId: { value: string | null }
       signal: AbortSignal
     }): Promise<void> => {
-      let backoffMs = 500
-      while (!params.signal.aborted && !params.terminalEventSeen.value) {
-        try {
-          await chatApi.streamRunEvents(
-            params.runId,
-            params.lastEventId.value,
-            async (event, eventId) => {
-              await handleRunEvent(params.chatId, event, {
-                assistantMessageId: params.assistantMessageId,
-                terminalEventSeen: params.terminalEventSeen,
-              })
-              if (eventId) params.lastEventId.value = eventId
-              if (!params.terminalEventSeen.value) {
-                writeRunRecovery({
-                  chatId: params.chatId,
-                  runId: params.runId,
-                  assistantMessageId: params.assistantMessageId.value,
-                  inputKind: params.inputKind,
-                  lastEventId: params.lastEventId.value,
-                })
-              }
-            },
-            params.signal
-          )
-          if (params.terminalEventSeen.value || params.signal.aborted) return
-        } catch (error) {
-          if (params.signal.aborted) return
-          if (error instanceof StreamStartError && error.status === 409) {
-            await refreshHistoryForChat(params.chatId, 'replay-unavailable')
-          } else {
-            console.warn('[chat-run] Replay connection interrupted', error)
+      await recoverRunReplay<ChatRunSseEvent, RunStatusResponse>({
+        initialLastEventId: params.lastEventId.value,
+        signal: params.signal,
+        stream: (lastEventId, onEvent, signal) =>
+          chatApi.streamRunEvents(params.runId, lastEventId, onEvent, signal),
+        applyEvent: async event => {
+          await handleRunEvent(params.chatId, event, {
+            assistantMessageId: params.assistantMessageId,
+            terminalEventSeen: params.terminalEventSeen,
+          })
+          return params.terminalEventSeen.value
+        },
+        refreshHistory: reason => refreshHistoryForChat(params.chatId, reason),
+        getStatus: () => chatApi.getRunStatus(params.runId),
+        applyStatus: status => applyPolledRunStatus(params.chatId, status),
+        isStatusActive: status =>
+          ['RUNNING', 'STARTING', 'CANCEL_REQUESTED'].includes(status.status.toUpperCase()),
+        getCheckpointEventId: status => status.replayCheckpointEventId,
+        isReplayUnavailable: error => error instanceof StreamStartError && error.status === 409,
+        onCursor: eventId => {
+          params.lastEventId.value = eventId
+          if (!params.terminalEventSeen.value) {
+            writeRunRecovery({
+              chatId: params.chatId,
+              runId: params.runId,
+              assistantMessageId: params.assistantMessageId.value,
+              inputKind: params.inputKind,
+              lastEventId: eventId,
+            })
           }
-        }
-
-        try {
-          const status = await chatApi.getRunStatus(params.runId)
-          await applyPolledRunStatus(params.chatId, status)
-          if (!['RUNNING', 'STARTING', 'CANCEL_REQUESTED'].includes(status.status.toUpperCase())) {
-            clearRunRecovery(params.runId)
-            return
-          }
-          if (!params.lastEventId.value && status.replayCheckpointEventId) {
-            params.lastEventId.value = status.replayCheckpointEventId
-          }
-        } catch (error) {
-          console.warn('[chat-run] Replay status reconciliation failed', error)
-        }
-
-        await new Promise(resolve => setTimeout(resolve, backoffMs))
-        backoffMs = Math.min(5_000, backoffMs * 2)
-      }
+        },
+        onTerminal: () => clearRunRecovery(params.runId),
+        log: (message, error) => console.warn(`[chat-run] ${message}`, error),
+      })
     },
     [applyPolledRunStatus, handleRunEvent, refreshHistoryForChat]
   )
