@@ -82,6 +82,7 @@ const DEFAULT_RUN_STATE: ChatRunState = {
 const CANCEL_DEBOUNCE_MS = 1200
 const POLL_THROTTLE_MS = 700
 const RUN_RECOVERY_KEY = 'xvago.chatRunRecovery.v1'
+const USE_WORKER_TEXT_RUNS = process.env.NEXT_PUBLIC_CHAT_RUN_WORKER_ENABLED === 'true'
 
 interface RunRecoveryState {
   chatId: string
@@ -790,15 +791,51 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
       try {
         if (streamKind === 'text') {
-          await chatApi.streamTextRun(
-            targetChatId,
-            {
+          const request = {
               clientRequestId,
               mode,
               content,
               resumeFromMessageId,
-            },
-            async (event, eventId) => {
+            }
+          if (USE_WORKER_TEXT_RUNS) {
+            const admission = await chatApi.admitTextRun(
+              targetChatId,
+              request,
+              abortController.signal
+            )
+            runIdRef.value = admission.runId
+            assistantMessageIdRef.value =
+              admission.assistantMessageId ?? assistantMessageIdRef.value
+            setRunStateForChat(targetChatId, prev => ({
+              ...prev,
+              runId: admission.runId,
+              status:
+                admission.status.toUpperCase() === 'STARTING' ? 'starting' : 'running',
+              assistantMessageId:
+                admission.assistantMessageId ?? prev.assistantMessageId,
+            }))
+            writeRunRecovery({
+              chatId: targetChatId,
+              runId: admission.runId,
+              assistantMessageId: assistantMessageIdRef.value,
+              inputKind,
+              lastEventId: null,
+            })
+            await refreshHistoryForChat(targetChatId, 'worker-run-admitted')
+            await reconnectRunStream({
+              chatId: targetChatId,
+              runId: admission.runId,
+              inputKind,
+              assistantMessageId: assistantMessageIdRef,
+              terminalEventSeen: terminalEventSeenRef,
+              lastEventId: lastEventIdRef,
+              signal: abortController.signal,
+            })
+          } else {
+            await chatApi.streamTextRun(
+              targetChatId,
+              request,
+              async (event, eventId) => {
               const eventRunId = 'runId' in event.data ? event.data.runId : runIdRef.value
               if (eventRunId) runIdRef.value = eventRunId
               await handleRunEvent(
@@ -820,9 +857,10 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
                   lastEventId: lastEventIdRef.value,
                 })
               }
-            },
-            abortController.signal
-          )
+              },
+              abortController.signal
+            )
+          }
         } else {
           await chatApi.streamVoiceRun(
             targetChatId,
@@ -866,15 +904,31 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
         if (error instanceof StreamStartError && error.status === 409) {
           const conflict = classifyRunAdmissionConflict(error.data)
           if (conflict.action === 'adopt') {
+            runIdRef.value = conflict.runId
             await refreshHistoryForChat(targetChatId, 'conflict-active-run')
-            setRunStateForChat(targetChatId, prev => ({
-              ...prev,
+            const status = await chatApi.getRunStatus(conflict.runId)
+            assistantMessageIdRef.value =
+              status.assistantMessageId ?? assistantMessageIdRef.value
+            await applyPolledRunStatus(targetChatId, status)
+            writeRunRecovery({
+              chatId: targetChatId,
               runId: conflict.runId,
-              status: 'running',
-              lastError: null,
-            }))
+              assistantMessageId: assistantMessageIdRef.value,
+              inputKind,
+              lastEventId: null,
+            })
             markChatAsNotFresh(targetChatId)
-            await pollRunById(targetChatId, conflict.runId, true)
+            if (['RUNNING', 'STARTING', 'CANCEL_REQUESTED'].includes(status.status.toUpperCase())) {
+              await reconnectRunStream({
+                chatId: targetChatId,
+                runId: conflict.runId,
+                inputKind,
+                assistantMessageId: assistantMessageIdRef,
+                terminalEventSeen: terminalEventSeenRef,
+                lastEventId: lastEventIdRef,
+                signal: abortController.signal,
+              })
+            }
             return
           }
 
@@ -913,7 +967,8 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
         if (
           !terminalEventSeenRef.value &&
           !abortController.signal.aborted &&
-          runIdRef.value
+          runIdRef.value &&
+          !(streamKind === 'text' && USE_WORKER_TEXT_RUNS)
         ) {
           await reconnectRunStream({
             chatId: targetChatId,
@@ -1120,7 +1175,7 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const cancelActiveRun = useCallback(async () => {
     if (!chatId) return
     const current = getRunStateForChat(chatId)
-    if (current.status !== 'running') return
+    if (current.status !== 'running' && current.status !== 'starting') return
     if (!current.runId) return
 
     const now = Date.now()
@@ -1256,7 +1311,9 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
     return {
       ...currentRunState,
       isBusy,
-      canCancel: Boolean(currentRunState.runId) && currentRunState.status === 'running',
+      canCancel:
+        Boolean(currentRunState.runId) &&
+        (currentRunState.status === 'running' || currentRunState.status === 'starting'),
       sendText,
       sendVoice,
       cancelActiveRun,

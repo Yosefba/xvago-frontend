@@ -537,6 +537,14 @@ export interface StreamVoiceRunBody {
   resumeFromMessageId?: string
 }
 
+export interface RunAdmissionResponse {
+  runId: string
+  status: string
+  assistantMessageId: string | null
+  reused: boolean
+  eventsUrl: string
+}
+
 export interface RunStatusResponse {
   runId: string
   chatId: string
@@ -595,6 +603,30 @@ export const chatApi = {
       hasIncompleteMessage: false,
       messages: [],
     }
+  },
+
+  async admitTextRun(
+    chatId: string,
+    body: StreamTextRunBody,
+    signal?: AbortSignal
+  ): Promise<RunAdmissionResponse> {
+    const headers = await applySharedRequestHeaders({
+      ...(http.defaults.headers.common as Record<string, string>),
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    })
+    const response = await fetch(`${http.defaults.baseURL}/chats/${chatId}/runs`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body),
+      credentials: 'include',
+      signal,
+    })
+    if (!response.ok) {
+      const { message, data } = await readErrorPayload(response)
+      throw new StreamStartError(response.status, message, data)
+    }
+    return (await response.json()) as RunAdmissionResponse
   },
 
   async streamTextRun(
