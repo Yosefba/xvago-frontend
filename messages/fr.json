@@ -181,10 +181,14 @@
   "chat": {
     "messageList": {
       "copy": "Copier",
+      "copied": "Copié",
+      "feedbackSubmitted": "Avis envoyé",
       "scrollToBottom": "Faire défiler vers le bas",
       "resume": "Reprendre",
       "retry": "Réessayer",
-      "retryUnavailable": "Nouvelle tentative impossible : message utilisateur d'origine introuvable."
+      "retryUnavailable": "Nouvelle tentative impossible : message utilisateur d'origine introuvable.",
+      "helpful": "Utile",
+      "notHelpful": "Pas utile"
     },
     "travelArtifact": {
       "availableRooms": "Chambres disponibles",

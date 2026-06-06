@@ -181,9 +181,13 @@
   "chat": {
     "messageList": {
       "copy": "Copiar",
+      "copied": "Copiado",
+      "feedbackSubmitted": "Comentarios enviados",
       "resume": "Reanudar",
       "retry": "Intentar nuevamente",
       "retryUnavailable": "No se puede reintentar: falta el mensaje original del usuario.",
+      "helpful": "Útil",
+      "notHelpful": "No útil",
       "scrollToBottom": "Desplazarse hacia abajo"
     },
     "travelArtifact": {

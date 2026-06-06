@@ -181,10 +181,14 @@
   "chat": {
     "messageList": {
       "copy": "העתק",
+      "copied": "הועתק",
+      "feedbackSubmitted": "המשוב נשלח",
       "scrollToBottom": "גלול לתחתית",
       "resume": "המשך",
       "retry": "נסה שוב",
-      "retryUnavailable": "לא ניתן לנסות שוב: הודעת המשתמש המקורית חסרה."
+      "retryUnavailable": "לא ניתן לנסות שוב: הודעת המשתמש המקורית חסרה.",
+      "helpful": "מועיל",
+      "notHelpful": "לא מועיל"
     },
     "travelArtifact": {
       "availableRooms": "חדרים זמינים",

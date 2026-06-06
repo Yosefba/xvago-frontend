@@ -120,4 +120,12 @@ export interface Message {
   runStatus?: string
   items?: RunTimelineItem[]
   runProgress?: MessageRunProgress
+  feedback?: ChatRunFeedback | null
+}
+
+export type ChatRunFeedbackValue = 'up' | 'down'
+
+export interface ChatRunFeedback {
+  value: ChatRunFeedbackValue
+  artifactId: string | null
 }

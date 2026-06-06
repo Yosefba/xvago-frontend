@@ -181,10 +181,14 @@
   "chat": {
     "messageList": {
       "copy": "Kopírovat",
+      "copied": "Zkopírováno",
+      "feedbackSubmitted": "Zpětná vazba odeslána",
       "scrollToBottom": "Posunout dolů",
       "resume": "Pokračovat",
       "retry": "Zkusit znovu",
-      "retryUnavailable": "Nelze opakovat: chybí původní zpráva uživatele."
+      "retryUnavailable": "Nelze opakovat: chybí původní zpráva uživatele.",
+      "helpful": "Užitečné",
+      "notHelpful": "Neužitečné"
     },
     "travelArtifact": {
       "availableRooms": "Dostupné pokoje",

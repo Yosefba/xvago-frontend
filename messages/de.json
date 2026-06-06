@@ -181,10 +181,14 @@
   "chat": {
     "messageList": {
       "copy": "Kopieren",
+      "copied": "Kopiert",
+      "feedbackSubmitted": "Feedback gesendet",
       "scrollToBottom": "Nach unten scrollen",
       "resume": "Fortsetzen",
       "retry": "Erneut versuchen",
-      "retryUnavailable": "Erneuter Versuch nicht möglich: ursprüngliche Nutzernachricht fehlt."
+      "retryUnavailable": "Erneuter Versuch nicht möglich: ursprüngliche Nutzernachricht fehlt.",
+      "helpful": "Hilfreich",
+      "notHelpful": "Nicht hilfreich"
     },
     "travelArtifact": {
       "availableRooms": "Verfügbare Zimmer",

@@ -181,9 +181,13 @@
   "chat": {
     "messageList": {
       "copy": "Copy",
+      "copied": "Copied",
+      "feedbackSubmitted": "Feedback submitted",
       "resume": "Resume",
       "retry": "Try again",
       "retryUnavailable": "Can't retry: missing original user message.",
+      "helpful": "Helpful",
+      "notHelpful": "Not helpful",
       "scrollToBottom": "Scroll to bottom"
     },
     "travelArtifact": {

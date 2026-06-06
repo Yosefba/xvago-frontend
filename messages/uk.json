@@ -181,10 +181,14 @@
   "chat": {
     "messageList": {
       "copy": "Копіювати",
+      "copied": "Скопійовано",
+      "feedbackSubmitted": "Відгук надіслано",
       "scrollToBottom": "Прокрутити вниз",
       "resume": "Продовжити",
       "retry": "Спробувати ще раз",
-      "retryUnavailable": "Не вдається повторити: відсутнє початкове повідомлення користувача."
+      "retryUnavailable": "Не вдається повторити: відсутнє початкове повідомлення користувача.",
+      "helpful": "Корисно",
+      "notHelpful": "Не корисно"
     },
     "travelArtifact": {
       "availableRooms": "Доступні номери",

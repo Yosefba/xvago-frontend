@@ -13,14 +13,17 @@ import {
 import { CustomAssistantMessage } from './CustomAssistantMessage'
 import { RunProgressTimeline } from './RunProgressTimeline'
 import { StatusIndicator } from './StatusIndicator'
+import { RunFeedbackActions } from './RunFeedbackActions'
 import { markdownComponents } from '@/components/shared/markdownComponents'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Button } from '@/components/ui/button'
+import { CenteredSnackbar } from '@/components/ui/centered-snackbar'
 import { Check, Copy } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useChatRun } from '@/contexts/ChatRunContext'
 import { CHAT_CONTENT_MAX_WIDTH_CLASS } from '@/components/ChatView/composer/constants'
 import { cn } from '@/lib/utils'
+import { useIsMobile } from '@/hooks/use-mobile'
 import {
   getThreadScrollEventTarget,
   isThreadNearBottom,
@@ -108,9 +111,9 @@ const progressFromRunItem = (item: RunTimelineItem): MessageRunProgress | null =
 
   const createdAt = item.createdAt ?? new Date().toISOString()
   const history = Array.isArray(item.content.history)
-    ? item.content.history.filter(isRecord).map((entry, index) =>
-        progressEntryFromRecord(entry, item, index + 1, createdAt)
-      )
+    ? item.content.history
+        .filter(isRecord)
+        .map((entry, index) => progressEntryFromRecord(entry, item, index + 1, createdAt))
     : []
 
   const entries =
@@ -189,6 +192,7 @@ function AssistantRunItems({ message }: { message: Message }) {
 }
 
 const MessageList = React.memo(({ messages, loading, chatId }: MessageListProps) => {
+  const isMobile = useIsMobile()
   const shouldAutoScrollRef = useRef(true)
   const pendingInitialSnapChatIdRef = useRef<string | undefined>(chatId)
   const resolveScrollRoot = useThreadScrollRootResolver()
@@ -197,6 +201,7 @@ const MessageList = React.memo(({ messages, loading, chatId }: MessageListProps)
     useChatRun()
 
   const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [snackbarMessage, setSnackbarMessage] = useState<string | null>(null)
 
   useEffect(() => {
     shouldAutoScrollRef.current = true
@@ -264,6 +269,7 @@ const MessageList = React.memo(({ messages, loading, chatId }: MessageListProps)
         textArea.remove()
       }
       setCopiedId(message.id)
+      if (isMobile) setSnackbarMessage(t('copied'))
       setTimeout(() => setCopiedId(null), 2000)
     } catch (err) {
       console.error('Failed to copy:', err)
@@ -282,6 +288,7 @@ const MessageList = React.memo(({ messages, loading, chatId }: MessageListProps)
       >
         {messages.map((msg, index) => {
           const key = msg.id ?? index
+          const isLastMessage = index === messages.length - 1
           const isUser = msg.role === 'user'
           const isAssistant = msg.role === 'assistant'
           const showResumeAction = isAssistant && msg.status === MessageStatus.INCOMPLETE
@@ -296,7 +303,11 @@ const MessageList = React.memo(({ messages, loading, chatId }: MessageListProps)
             <div key={key} className="w-full">
               <div className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
                 <div
-                  className={`flex flex-col ${isUser ? 'group/user-message' : ''}`}
+                  className={cn(
+                    'flex flex-col',
+                    isUser && 'group/user-message',
+                    isAssistant && 'group/assistant-message'
+                  )}
                   style={{
                     maxWidth: isUser ? '70%' : '100%',
                     width: isUser ? 'auto' : '100%',
@@ -305,9 +316,7 @@ const MessageList = React.memo(({ messages, loading, chatId }: MessageListProps)
                   <div
                     className={cn(
                       'text-foreground rounded-2xl [overflow-wrap:anywhere] break-words whitespace-normal',
-                      isTravelArtifact || hasRunProgress || hasRunItems
-                        ? 'px-0 py-0'
-                        : 'px-4 py-2',
+                      isTravelArtifact || hasRunProgress || hasRunItems ? 'px-0 py-0' : 'px-4 py-2',
                       isUser ? 'bg-accent rounded-4xl' : 'bg-transparent'
                     )}
                   >
@@ -376,14 +385,14 @@ const MessageList = React.memo(({ messages, loading, chatId }: MessageListProps)
 
                   {isUser && (
                     <div className="mt-1 flex justify-end">
-                      <Tooltip>
+                      <Tooltip open={isMobile ? false : undefined}>
                         <TooltipTrigger asChild>
                           <Button
                             variant="ghost"
                             size="icon-sm"
                             onClick={() => handleCopy(msg)}
                             aria-label={t('copy')}
-                            className="text-muted-foreground hover:text-foreground focus-visible:text-foreground size-7 rounded-full opacity-100 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within/user-message:opacity-100 [@media(hover:hover)]:group-hover/user-message:opacity-100"
+                            className="text-muted-foreground hover:text-muted-foreground focus-visible:text-foreground sm:hover:bg-accent size-10 touch-manipulation rounded-full hover:bg-transparent sm:size-7"
                           >
                             {copiedId === msg.id ? (
                               <Check className="h-4 w-4" />
@@ -398,12 +407,26 @@ const MessageList = React.memo(({ messages, loading, chatId }: MessageListProps)
                       </Tooltip>
                     </div>
                   )}
+                  {isAssistant &&
+                    msg.runId &&
+                    msg.runStatus === 'COMPLETED' &&
+                    msg.status === MessageStatus.COMPLETED && (
+                      <RunFeedbackActions
+                        runId={msg.runId}
+                        items={msg.items}
+                        initialFeedback={msg.feedback}
+                        alwaysVisible={isLastMessage}
+                      />
+                    )}
                 </div>
               </div>
             </div>
           )
         })}
       </div>
+      {isMobile && (
+        <CenteredSnackbar message={snackbarMessage} onClose={() => setSnackbarMessage(null)} />
+      )}
     </div>
   )
 })

@@ -10,6 +10,8 @@ import {
   RunTimelineItem,
   RunTimelineItemStatus,
   RunTimelineItemType,
+  ChatRunFeedback,
+  ChatRunFeedbackValue,
 } from '../../types/chat'
 import { applySharedRequestHeaders, HttpError, http } from './client'
 import { ChatRunSseEvent, decodeSseEvent, parseSseChunk } from './utils'
@@ -333,6 +335,17 @@ const normalizeMessage = (raw: unknown, fallbackChatId: string, index: number): 
   const runStatus = readString(raw.runStatus) ?? readString(raw.run_status)
   const runProgress = normalizeMessageRunProgress(raw, createdAt)
   const items = normalizeRunTimelineItems(raw.items, chatId, runId)
+  const feedbackSource = isRecord(raw.feedback) ? raw.feedback : null
+  const feedbackValue =
+    feedbackSource?.value === 'up' || feedbackSource?.value === 'down'
+      ? feedbackSource.value
+      : undefined
+  const feedback: ChatRunFeedback | null = feedbackValue
+    ? {
+        value: feedbackValue,
+        artifactId: readString(feedbackSource?.artifactId) ?? null,
+      }
+    : null
   const fallbackComponentContent = normalizeFlatComponentContent(raw)
   const content =
     raw.content !== undefined
@@ -355,6 +368,7 @@ const normalizeMessage = (raw: unknown, fallbackChatId: string, index: number): 
     runStatus,
     items,
     runProgress,
+    feedback,
   }
 }
 
@@ -648,6 +662,28 @@ export const chatApi = {
   async getRunStatus(runId: string): Promise<RunStatusResponse> {
     const { data } = await http.get<unknown>(`/chat-runs/${runId}`)
     return normalizeRunStatus(data)
+  },
+
+  async setRunFeedback(
+    runId: string,
+    value: ChatRunFeedbackValue,
+    artifactId?: string | null
+  ): Promise<ChatRunFeedback> {
+    const { data } = await http.put<{
+      value: ChatRunFeedbackValue
+      artifactId: string | null
+    }>(`/chat-runs/${runId}/feedback`, {
+      value,
+      ...(artifactId ? { artifactId } : {}),
+    })
+    return {
+      value: data.value,
+      artifactId: data.artifactId ?? null,
+    }
+  },
+
+  async deleteRunFeedback(runId: string): Promise<void> {
+    await http.delete(`/chat-runs/${runId}/feedback`)
   },
 
   async getHistory(chatId: string, signal?: AbortSignal): Promise<Message[]> {

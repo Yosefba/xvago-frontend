@@ -181,10 +181,14 @@
   "chat": {
     "messageList": {
       "copy": "نسخ",
+      "copied": "تم النسخ",
+      "feedbackSubmitted": "تم إرسال الملاحظات",
       "scrollToBottom": "التمرير إلى الأسفل",
       "resume": "استئناف",
       "retry": "إعادة المحاولة",
-      "retryUnavailable": "لا يمكن إعادة المحاولة: رسالة المستخدم الأصلية مفقودة."
+      "retryUnavailable": "لا يمكن إعادة المحاولة: رسالة المستخدم الأصلية مفقودة.",
+      "helpful": "مفيد",
+      "notHelpful": "غير مفيد"
     },
     "travelArtifact": {
       "availableRooms": "غرف متاحة",
