@@ -5,6 +5,7 @@ import {
 } from '../../types/chat'
 
 export interface RawSseEvent {
+  id?: string
   event: string
   data: string
 }
@@ -170,6 +171,7 @@ export function parseSseChunk(
   for (const frame of frames) {
     const lines = frame.split(/\r?\n/)
     let eventName: string | null = null
+    let eventId: string | undefined
     const dataLines: string[] = []
 
     for (const line of lines) {
@@ -179,6 +181,11 @@ export function parseSseChunk(
 
       if (line.startsWith('event:')) {
         eventName = line.slice(6).trim()
+        continue
+      }
+
+      if (line.startsWith('id:')) {
+        eventId = line.slice(3).trim()
         continue
       }
 
@@ -192,6 +199,7 @@ export function parseSseChunk(
     }
 
     events.push({
+      id: eventId,
       event: eventName,
       data: dataLines.join('\n'),
     })

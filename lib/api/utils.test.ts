@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { decodeSseEvent } from './utils'
+import { decodeSseEvent, parseSseChunk } from './utils'
+
+test('parses SSE event IDs across chunk boundaries', () => {
+  const first = parseSseChunk('id: 1000-1\nevent: run.started\ndata: {"runId":"run-1"', '')
+  assert.equal(first.events.length, 0)
+  const second = parseSseChunk('\n\nid: 1000-2\nevent: run.completed\ndata: {}\n\n', first.leftover)
+  assert.deepEqual(second.events, [
+    { id: '1000-1', event: 'run.started', data: '{"runId":"run-1"' },
+    { id: '1000-2', event: 'run.completed', data: '{}' },
+  ])
+})
 
 test('decodes canonical run item events', () => {
   const event = decodeSseEvent({

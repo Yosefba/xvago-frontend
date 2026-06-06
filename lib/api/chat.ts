@@ -481,7 +481,7 @@ const readErrorPayload = async (
 
 async function processStream(
   response: Response,
-  onEvent: (event: ChatRunSseEvent) => void,
+  onEvent: (event: ChatRunSseEvent, eventId?: string) => void | Promise<void>,
   signal?: AbortSignal
 ): Promise<void> {
   const reader = response.body?.getReader()
@@ -502,7 +502,7 @@ async function processStream(
       for (const rawEvent of events) {
         const parsed = decodeSseEvent(rawEvent)
         if (parsed) {
-          onEvent(parsed)
+          await onEvent(parsed, rawEvent.id)
         }
       }
     }
@@ -545,6 +545,7 @@ export interface RunStatusResponse {
   resumable: boolean
   startedAt: string | null
   completedAt: string | null
+  replayCheckpointEventId: string | null
 }
 
 const normalizeRunStatus = (payload: unknown): RunStatusResponse => {
@@ -558,6 +559,7 @@ const normalizeRunStatus = (payload: unknown): RunStatusResponse => {
       resumable: false,
       startedAt: now,
       completedAt: now,
+      replayCheckpointEventId: null,
     }
   }
 
@@ -569,6 +571,7 @@ const normalizeRunStatus = (payload: unknown): RunStatusResponse => {
     resumable: readBoolean(payload.resumable) ?? false,
     startedAt: readString(payload.startedAt) ?? null,
     completedAt: readString(payload.completedAt) ?? null,
+    replayCheckpointEventId: readString(payload.replayCheckpointEventId) ?? null,
   }
 }
 
@@ -597,7 +600,7 @@ export const chatApi = {
   async streamTextRun(
     chatId: string,
     body: StreamTextRunBody,
-    onEvent: (event: ChatRunSseEvent) => void,
+    onEvent: (event: ChatRunSseEvent, eventId?: string) => void | Promise<void>,
     signal?: AbortSignal
   ): Promise<void> {
     const headers = await resolveBaseHeaders()
@@ -623,7 +626,7 @@ export const chatApi = {
   async streamVoiceRun(
     chatId: string,
     body: StreamVoiceRunBody,
-    onEvent: (event: ChatRunSseEvent) => void,
+    onEvent: (event: ChatRunSseEvent, eventId?: string) => void | Promise<void>,
     signal?: AbortSignal
   ): Promise<void> {
     const formData = new FormData()
@@ -652,6 +655,28 @@ export const chatApi = {
       throw new StreamStartError(response.status, message, data)
     }
 
+    await processStream(response, onEvent, signal)
+  },
+
+  async streamRunEvents(
+    runId: string,
+    lastEventId: string | null,
+    onEvent: (event: ChatRunSseEvent, eventId?: string) => void | Promise<void>,
+    signal?: AbortSignal
+  ): Promise<void> {
+    const headers = await resolveBaseHeaders()
+    if (lastEventId) headers['Last-Event-ID'] = lastEventId
+    const response = await fetch(`${http.defaults.baseURL}/chat-runs/${runId}/events`, {
+      method: 'GET',
+      headers,
+      credentials: 'include',
+      signal,
+    })
+
+    if (!response.ok || !response.body) {
+      const { message, data } = await readErrorPayload(response)
+      throw new StreamStartError(response.status, message, data)
+    }
     await processStream(response, onEvent, signal)
   },
 
