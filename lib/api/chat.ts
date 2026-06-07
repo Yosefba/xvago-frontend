@@ -11,10 +11,16 @@ import {
   RunTimelineItemStatus,
   RunTimelineItemType,
   ChatRunFeedback,
-  ChatRunFeedbackValue,
 } from '../../types/chat'
-import { applySharedRequestHeaders, HttpError, http } from './client'
-import { ChatRunSseEvent, decodeSseEvent, parseSseChunk } from './utils'
+import { HttpError, http } from './client'
+import { chatRunApi } from './chat-runs'
+export {
+  StreamStartError,
+  type RunAdmissionResponse,
+  type RunStatusResponse,
+  type StreamTextRunBody,
+  type StreamVoiceRunBody,
+} from './chat-runs'
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null
@@ -449,141 +455,8 @@ const readChatsPayload = (payload: unknown): unknown[] => {
   return []
 }
 
-export class StreamStartError extends Error {
-  status: number
-  data: unknown
-
-  constructor(status: number, message: string, data?: unknown) {
-    super(message)
-    this.name = 'StreamStartError'
-    this.status = status
-    this.data = data
-  }
-}
-
-const readErrorPayload = async (
-  response: Response
-): Promise<{ message: string; data: unknown }> => {
-  const isJson = response.headers.get('content-type')?.includes('application/json')
-  if (!isJson) {
-    const text = await response.text().catch(() => response.statusText)
-    return { message: text || response.statusText, data: text }
-  }
-
-  const data = await response.json().catch(() => null)
-  const message =
-    (isRecord(data) && readString(data.message)) ||
-    (isRecord(data) && readString(data.error)) ||
-    response.statusText
-
-  return { message, data }
-}
-
-async function processStream(
-  response: Response,
-  onEvent: (event: ChatRunSseEvent, eventId?: string) => void | Promise<void>,
-  signal?: AbortSignal
-): Promise<void> {
-  const reader = response.body?.getReader()
-  if (!reader) return
-
-  const decoder = new TextDecoder('utf-8')
-  let leftover = ''
-
-  try {
-    while (true) {
-      const { done, value } = await reader.read()
-      if (done) break
-
-      const chunk = decoder.decode(value, { stream: true })
-      const { events, leftover: nextLeftover } = parseSseChunk(chunk, leftover)
-      leftover = nextLeftover
-
-      for (const rawEvent of events) {
-        const parsed = decodeSseEvent(rawEvent)
-        if (parsed) {
-          await onEvent(parsed, rawEvent.id)
-        }
-      }
-    }
-  } catch (error) {
-    if (signal?.aborted) {
-      await reader.cancel().catch(() => {})
-      return
-    }
-    throw error
-  } finally {
-    reader.releaseLock()
-  }
-}
-
-const resolveBaseHeaders = (): Promise<Record<string, string>> =>
-  applySharedRequestHeaders({
-    ...(http.defaults.headers.common as Record<string, string>),
-    Accept: 'text/event-stream',
-  })
-
-export interface StreamTextRunBody {
-  clientRequestId: string
-  mode: 'new' | 'resume'
-  content?: string
-  resumeFromMessageId?: string
-}
-
-export interface StreamVoiceRunBody {
-  clientRequestId: string
-  mode: 'new' | 'resume'
-  audioFile?: File
-  resumeFromMessageId?: string
-}
-
-export interface RunAdmissionResponse {
-  runId: string
-  status: string
-  assistantMessageId: string | null
-  reused: boolean
-  eventsUrl: string
-}
-
-export interface RunStatusResponse {
-  runId: string
-  chatId: string
-  status: string
-  assistantMessageId: string | null
-  resumable: boolean
-  startedAt: string | null
-  completedAt: string | null
-  replayCheckpointEventId: string | null
-}
-
-const normalizeRunStatus = (payload: unknown): RunStatusResponse => {
-  const now = new Date().toISOString()
-  if (!isRecord(payload)) {
-    return {
-      runId: '',
-      chatId: '',
-      status: 'FAILED',
-      assistantMessageId: null,
-      resumable: false,
-      startedAt: now,
-      completedAt: now,
-      replayCheckpointEventId: null,
-    }
-  }
-
-  return {
-    runId: readString(payload.runId) ?? '',
-    chatId: readString(payload.chatId) ?? '',
-    status: readString(payload.status) ?? 'FAILED',
-    assistantMessageId: readString(payload.assistantMessageId) ?? null,
-    resumable: readBoolean(payload.resumable) ?? false,
-    startedAt: readString(payload.startedAt) ?? null,
-    completedAt: readString(payload.completedAt) ?? null,
-    replayCheckpointEventId: readString(payload.replayCheckpointEventId) ?? null,
-  }
-}
-
 export const chatApi = {
+  ...chatRunApi,
   async createChat(): Promise<Chat> {
     const { data } = await http.post<unknown>('/chats')
     const chat = normalizeChat(data)
@@ -603,147 +476,6 @@ export const chatApi = {
       hasIncompleteMessage: false,
       messages: [],
     }
-  },
-
-  async admitTextRun(
-    chatId: string,
-    body: StreamTextRunBody,
-    signal?: AbortSignal
-  ): Promise<RunAdmissionResponse> {
-    const headers = await applySharedRequestHeaders({
-      ...(http.defaults.headers.common as Record<string, string>),
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-    })
-    const response = await fetch(`${http.defaults.baseURL}/chats/${chatId}/runs`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(body),
-      credentials: 'include',
-      signal,
-    })
-    if (!response.ok) {
-      const { message, data } = await readErrorPayload(response)
-      throw new StreamStartError(response.status, message, data)
-    }
-    return (await response.json()) as RunAdmissionResponse
-  },
-
-  async streamTextRun(
-    chatId: string,
-    body: StreamTextRunBody,
-    onEvent: (event: ChatRunSseEvent, eventId?: string) => void | Promise<void>,
-    signal?: AbortSignal
-  ): Promise<void> {
-    const headers = await resolveBaseHeaders()
-    const response = await fetch(`${http.defaults.baseURL}/chats/${chatId}/messages/stream`, {
-      method: 'POST',
-      headers: {
-        ...headers,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(body),
-      credentials: 'include',
-      signal,
-    })
-
-    if (!response.ok || !response.body) {
-      const { message, data } = await readErrorPayload(response)
-      throw new StreamStartError(response.status, message, data)
-    }
-
-    await processStream(response, onEvent, signal)
-  },
-
-  async streamVoiceRun(
-    chatId: string,
-    body: StreamVoiceRunBody,
-    onEvent: (event: ChatRunSseEvent, eventId?: string) => void | Promise<void>,
-    signal?: AbortSignal
-  ): Promise<void> {
-    const formData = new FormData()
-    formData.append('clientRequestId', body.clientRequestId)
-    formData.append('mode', body.mode)
-
-    if (body.mode === 'new' && body.audioFile) {
-      formData.append('audio', body.audioFile)
-    }
-
-    if (body.mode === 'resume' && body.resumeFromMessageId) {
-      formData.append('resumeFromMessageId', body.resumeFromMessageId)
-    }
-
-    const headers = await resolveBaseHeaders()
-    const response = await fetch(`${http.defaults.baseURL}/chats/${chatId}/messages/voice/stream`, {
-      method: 'POST',
-      headers,
-      body: formData,
-      credentials: 'include',
-      signal,
-    })
-
-    if (!response.ok || !response.body) {
-      const { message, data } = await readErrorPayload(response)
-      throw new StreamStartError(response.status, message, data)
-    }
-
-    await processStream(response, onEvent, signal)
-  },
-
-  async streamRunEvents(
-    runId: string,
-    lastEventId: string | null,
-    onEvent: (event: ChatRunSseEvent, eventId?: string) => void | Promise<void>,
-    signal?: AbortSignal
-  ): Promise<void> {
-    const headers = await resolveBaseHeaders()
-    if (lastEventId) headers['Last-Event-ID'] = lastEventId
-    const response = await fetch(`${http.defaults.baseURL}/chat-runs/${runId}/events`, {
-      method: 'GET',
-      headers,
-      credentials: 'include',
-      signal,
-    })
-
-    if (!response.ok || !response.body) {
-      const { message, data } = await readErrorPayload(response)
-      throw new StreamStartError(response.status, message, data)
-    }
-    await processStream(response, onEvent, signal)
-  },
-
-  async cancelRun(runId: string): Promise<{ runId: string; status: string }> {
-    const { data } = await http.post<{ runId: string; status: string }>(
-      `/chat-runs/${runId}/cancel`
-    )
-    return data
-  },
-
-  async getRunStatus(runId: string): Promise<RunStatusResponse> {
-    const { data } = await http.get<unknown>(`/chat-runs/${runId}`)
-    return normalizeRunStatus(data)
-  },
-
-  async setRunFeedback(
-    runId: string,
-    value: ChatRunFeedbackValue,
-    artifactId?: string | null
-  ): Promise<ChatRunFeedback> {
-    const { data } = await http.put<{
-      value: ChatRunFeedbackValue
-      artifactId: string | null
-    }>(`/chat-runs/${runId}/feedback`, {
-      value,
-      ...(artifactId ? { artifactId } : {}),
-    })
-    return {
-      value: data.value,
-      artifactId: data.artifactId ?? null,
-    }
-  },
-
-  async deleteRunFeedback(runId: string): Promise<void> {
-    await http.delete(`/chat-runs/${runId}/feedback`)
   },
 
   async getHistory(chatId: string, signal?: AbortSignal): Promise<Message[]> {

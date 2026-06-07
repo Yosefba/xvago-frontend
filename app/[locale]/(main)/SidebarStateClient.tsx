@@ -7,7 +7,6 @@ import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar'
 import { TopBar } from '@/components/Sidebar/TopBar'
 import { AppSidebar } from '@/components/Sidebar/AppSidebar'
 import { MobileSidebarDrawer } from '@/components/Sidebar/MobileSidebarDrawer'
-import MainLayoutProviders from './MainLayoutProviders'
 import CoreProviders from '../../CoreProviders'
 import AuthProviders from '../../AuthProviders'
 import AuthIntentListener from './AuthIntentListener'
@@ -45,8 +44,13 @@ function UserSettingsDialogHost() {
   return <UserSettingsDialog open={open} onClose={closeDialog} />
 }
 
-function RouteScopedChatProviders({ children }: { children: React.ReactNode }) {
-  const segments = useSelectedLayoutSegments()
+function RouteScopedChatProviders({
+  children,
+  segments,
+}: {
+  children: React.ReactNode
+  segments: string[]
+}) {
   const isChatThreadScope = segments.includes('chats') || segments.includes('(chat)')
 
   return (
@@ -67,11 +71,12 @@ function RouteScopedChatProviders({ children }: { children: React.ReactNode }) {
 function MainLayoutScope({
   children,
   authBootstrap,
+  segments,
 }: {
   children: React.ReactNode
   authBootstrap?: AuthBootstrap
+  segments: string[]
 }) {
-  const segments = useSelectedLayoutSegments()
   const searchParams = useSearchParams()
   const isHome = segments.length === 0
   const hasAuthIntent = searchParams.get('auth') === '1'
@@ -79,9 +84,7 @@ function MainLayoutScope({
   return (
     <AuthProviders authBootstrap={authBootstrap} deferAuth={isHome && !hasAuthIntent}>
       <AuthIntentListener />
-      <MainLayoutProviders>
-        <RouteScopedChatProviders>{children}</RouteScopedChatProviders>
-      </MainLayoutProviders>
+      <RouteScopedChatProviders segments={segments}>{children}</RouteScopedChatProviders>
       <AuthModalGate />
     </AuthProviders>
   )
@@ -109,7 +112,7 @@ export default function SidebarStateClient({
 
   return (
     <CoreProviders currencySnapshot={currencySnapshot}>
-      <MainLayoutScope authBootstrap={authBootstrap}>
+      <MainLayoutScope authBootstrap={authBootstrap} segments={segments}>
         <SidebarProvider defaultOpen={initialSidebarOpen}>
           {/* Desktop Sidebar - hidden on mobile via shadcn internals */}
           <AppSidebar />

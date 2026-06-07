@@ -7,8 +7,11 @@
     "dev:webpack": "next dev --turbo=false",
     "build": "next build",
     "analyze": "ANALYZE=true next build",
-    "lint": "eslint . --cache --cache-location .next/cache/eslint/",
-    "lint:fix": "eslint . --fix --cache --cache-location .next/cache/eslint/",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "tsc --noEmit --incremental false",
+    "architecture": "node scripts/check-architecture.mjs",
+    "check": "npm run typecheck && npm run lint && npm run architecture && npm run test:chat",
     "start": "next start -p 3001",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
@@ -18,7 +21,7 @@
     "sitemap:deploy": "wrangler deploy --config workers/sitemap/wrangler.toml",
     "sitemap:typegen": "wrangler types --config workers/sitemap/wrangler.toml --env-interface SitemapWorkerEnv workers/sitemap/cloudflare-env.d.ts",
     "test:sitemap-worker": "node --test workers/sitemap/src/handler.test.mjs",
-    "test:chat": "tsx --test lib/chat/runTimeline.test.ts lib/chat/runFeedback.test.ts lib/chat/runAdmission.test.ts lib/chat/runRecovery.test.ts lib/chat/shortlist.test.ts lib/api/utils.test.ts"
+    "test:chat": "tsx --test lib/chat/runTimeline.test.ts lib/chat/runFeedback.test.ts lib/chat/runAdmission.test.ts lib/chat/runRecovery.test.ts lib/chat/shortlist.test.ts lib/api/utils.test.ts components/ChatInterface/travel-artifact/model.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
@@ -42,7 +45,6 @@
     "@tanstack/react-query": "^5.90.12",
     "@tanstack/react-virtual": "^3.13.24",
     "@types/mapbox-gl": "^3.4.1",
-    "axios": "^1.13.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",

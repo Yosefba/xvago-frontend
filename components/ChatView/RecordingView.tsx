@@ -167,6 +167,7 @@ export const RecordingView = ({
     <div className="flex h-full min-h-[56px] w-full items-center justify-between gap-3 px-2">
       {/* Cancel Button */}
       <button
+        type="button"
         onClick={onCancel}
         className="group bg-muted/50 text-muted-foreground hover:bg-destructive hover:text-destructive-foreground focus:ring-destructive/50 relative flex h-10 w-10 items-center justify-center rounded-full transition-colors focus:ring-2 focus:outline-none"
         aria-label={t('messageInput.cancelRecording')}
@@ -195,6 +196,7 @@ export const RecordingView = ({
 
       {/* Send Button */}
       <button
+        type="button"
         onClick={onSend}
         className="bg-primary text-primary-foreground focus:ring-primary/50 flex h-10 w-10 items-center justify-center rounded-full shadow-lg transition-all focus:ring-2 focus:outline-none"
         aria-label={t('messageInput.sendVoiceMessage')}

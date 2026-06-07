@@ -41,6 +41,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         <Alert variant="destructive" className="relative">
           <AlertDescription>{error}</AlertDescription>
           <button
+            type="button"
             onClick={onClearError}
             className="ring-offset-background focus:ring-ring absolute top-2 right-2 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-none"
           >

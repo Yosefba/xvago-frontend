@@ -27,7 +27,6 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { getSearchPage, startHotelsSearch, waitForSearchCompletion } from '@/lib/api/hotels'
-import { HttpError } from '@/lib/api/client'
 import { formatCurrency } from '@/lib/currency/display'
 import { cn } from '@/lib/utils'
 import { formatDate, parseDate } from '@/lib/search/dates'
@@ -38,8 +37,7 @@ import {
 import { useLiteApiSso } from '@/hooks/useLiteApiSso'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { getDirection } from '@/i18n/shared'
-import type { RoomOccupancyConfig } from '@/types/general'
-import type { HotelFilters, HotelDto } from '@/types/searchResultDto'
+import type { HotelDto } from '@/types/searchResultDto'
 import type { ChatSearchRequest } from '@/lib/api/hotels'
 import type {
   SearchResultDto,
@@ -47,7 +45,31 @@ import type {
   TravelArtifactMessageContent,
 } from '@/types/searchResultDto'
 import { useChatShortlist } from '@/contexts/ChatShortlistContext'
-import type { ChatShortlistSnapshot } from '@/lib/api/chat-shortlist'
+import {
+  CHAT_ARTIFACT_PAGE_SIZE,
+  artifactToResult,
+  buildCriteria,
+  buildFilterChips,
+  buildFilters,
+  buildOptimisticShortlistSnapshot,
+  coordinatesToPlaceId,
+  getDateRangeSummary,
+  getGuestCounts,
+  getHotelImage,
+  getNights,
+  getReviewCount,
+  getReviewLabelKey,
+  getScore,
+  hasNoRates,
+  isPastDate,
+  isValidCoordinate,
+  normalizeHotel,
+  readErrorCode,
+  readOptionalBoolean,
+  readOptionalString,
+  readRefetchBody,
+  type EditableCriteria,
+} from './travel-artifact/model'
 
 const DatePickerContent = dynamic(
   () => import('@/components/HotelSearchBox/DatePickerContent').then(mod => mod.DatePickerContent),
@@ -68,7 +90,6 @@ const OccupancyPickerContent = dynamic(
   }
 )
 
-const CHAT_ARTIFACT_PAGE_SIZE = 5
 const PAGE_ERROR_COOLDOWN_MS = 5000
 const CARD_GAP_PX = 12
 const MOBILE_CARD_WIDTH_PX = 312
@@ -77,218 +98,6 @@ const DESKTOP_CARD_WIDTH_PX = 340
 const HOTEL_CARD_HEIGHT_PX = 352
 const VIRTUAL_OVERSCAN = 3
 const END_REACHED_THRESHOLD_PX = 420
-
-type EditableCriteria = {
-  destination: string
-  checkIn: string
-  checkOut: string
-  guests: RoomOccupancyConfig
-  minPrice: string
-  maxPrice: string
-  freeCancellation: boolean
-}
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null
-
-const readErrorCode = (error: unknown): string | null => {
-  if (error instanceof HttpError && isRecord(error.data)) {
-    const code = error.data.code ?? error.data.error
-    return typeof code === 'string' ? code : null
-  }
-  return null
-}
-
-const isPastDate = (value: string): boolean => {
-  if (!value) return false
-  const today = new Date()
-  const todayKey = [
-    today.getFullYear(),
-    String(today.getMonth() + 1).padStart(2, '0'),
-    String(today.getDate()).padStart(2, '0'),
-  ].join('-')
-  return value < todayKey
-}
-
-const normalizeHotel = (hotel: HotelDto): HotelDto => ({
-  ...hotel,
-  id: String(hotel.id ?? hotel.hotelId ?? hotel.supplierHotelId),
-  hotelId: String(hotel.hotelId ?? hotel.id ?? hotel.supplierHotelId),
-  supplierCode: hotel.supplierCode ?? '',
-  supplierHotelId: String(hotel.supplierHotelId ?? hotel.hotelId ?? hotel.id),
-  rooms: Array.isArray(hotel.rooms) ? hotel.rooms : [],
-  images: Array.isArray(hotel.images) ? hotel.images : [],
-})
-
-const artifactToResult = (artifact: TravelArtifactHotelSearch): SearchResultDto => ({
-  total: artifact.results.total,
-  hotels: artifact.results.hotels.map(normalizeHotel),
-  pagination: {
-    page: artifact.results.page,
-    pageSize: artifact.results.pageSize || CHAT_ARTIFACT_PAGE_SIZE,
-    totalPages: artifact.results.totalPages,
-  },
-  searchId: artifact.id,
-  nameMatch: artifact.results.nameMatch,
-})
-
-const buildCriteria = (artifact: TravelArtifactHotelSearch): EditableCriteria => {
-  const filters = artifact.criteria.filters ?? {}
-  return {
-    destination:
-      artifact.criteria.destination?.name ??
-      artifact.criteria.destination?.query ??
-      artifact.title ??
-      '',
-    checkIn: artifact.criteria.checkIn ?? '',
-    checkOut: artifact.criteria.checkOut ?? '',
-    guests: artifact.criteria.guests?.length
-      ? artifact.criteria.guests
-      : [{ adults: 2, children: [] }],
-    minPrice: filters.minPrice ?? '',
-    maxPrice: filters.maxPrice ?? '',
-    freeCancellation: filters.freeCancellation === 'true',
-  }
-}
-
-const buildFilters = (criteria: EditableCriteria): HotelFilters => {
-  const filters: HotelFilters = {}
-  if (criteria.minPrice) filters.minPrice = criteria.minPrice
-  if (criteria.maxPrice) filters.maxPrice = criteria.maxPrice
-  if (criteria.freeCancellation) filters.freeCancellation = 'true'
-  return filters
-}
-
-const buildFilterChips = (
-  criteria: EditableCriteria,
-  t: (key: string, values?: Record<string, string | number | Date>) => string
-) => {
-  const chips: Array<{ key: keyof EditableCriteria; label: string }> = []
-
-  if (criteria.minPrice) {
-    chips.push({ key: 'minPrice', label: t('filters.minPrice', { value: criteria.minPrice }) })
-  }
-
-  if (criteria.maxPrice) {
-    chips.push({ key: 'maxPrice', label: t('filters.maxPrice', { value: criteria.maxPrice }) })
-  }
-
-  if (criteria.freeCancellation) {
-    chips.push({ key: 'freeCancellation', label: t('filters.freeCancellation') })
-  }
-
-  return chips
-}
-
-const getGuestCounts = (guests: RoomOccupancyConfig): { rooms: number; guests: number } => {
-  const rooms = Math.max(1, guests.length)
-  const totalGuests = guests.reduce((total, room) => total + room.adults + room.children.length, 0)
-  return { rooms, guests: totalGuests }
-}
-
-const isValidCoordinate = (
-  coordinates: { latitude?: number; longitude?: number } | undefined
-): coordinates is { latitude: number; longitude: number } =>
-  typeof coordinates?.latitude === 'number' &&
-  Number.isFinite(coordinates.latitude) &&
-  typeof coordinates.longitude === 'number' &&
-  Number.isFinite(coordinates.longitude)
-
-const coordinatesToPlaceId = (coordinates: { latitude: number; longitude: number }): string =>
-  `${coordinates.latitude},${coordinates.longitude}`
-
-const getNights = (checkIn: string, checkOut: string): number => {
-  const start = parseDate(checkIn)
-  const end = parseDate(checkOut)
-  if (!start || !end) return 1
-  const nights = Math.round((end.getTime() - start.getTime()) / 86400000)
-  return Math.max(1, nights)
-}
-
-const getDateRangeSummary = (checkIn: string, checkOut: string, locale: string): string => {
-  const checkInDate = parseDate(checkIn)
-  const checkOutDate = parseDate(checkOut)
-  if (!checkInDate || !checkOutDate) return ''
-
-  const formatter = new Intl.DateTimeFormat(locale, {
-    day: 'numeric',
-    month: 'short',
-  })
-
-  return `${formatter.format(checkInDate)} - ${formatter.format(checkOutDate)}`
-}
-
-const getHotelImage = (hotel: HotelDto): string | null => {
-  const image = hotel.mainImageUrl ?? hotel.images?.[0]
-  return image ? image.replace('{size}', '640x400') : null
-}
-
-const getReviewCount = (hotel: HotelDto): number | null => {
-  const value = hotel.reviewCount
-  if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
-    return value
-  }
-  return null
-}
-
-const getScore = (hotel: HotelDto): number | null => {
-  const value =
-    hotel.reviewRating ??
-    (hotel as HotelDto & { rating?: unknown }).rating ??
-    (hotel as HotelDto & { reviewScore?: unknown }).reviewScore ??
-    (hotel as HotelDto & { score?: unknown }).score
-  return typeof value === 'number' && Number.isFinite(value) ? value : null
-}
-
-const hasNoRates = (hotel: HotelDto): boolean =>
-  hotel.availabilityStatus === 'no_rates' || (!hotel.minRate && hotel.rooms.length === 0)
-
-const buildOptimisticShortlistSnapshot = (hotel: HotelDto): ChatShortlistSnapshot => {
-  const firstRoom = hotel.rooms?.[0]
-  const boardName = firstRoom?.board?.name ?? firstRoom?.board?.code
-  const freeCancellation =
-    hotel.freeCancellation ?? firstRoom?.cancellation?.refundable ?? false
-  return {
-    version: 1,
-    name: hotel.name?.trim() || hotel.hotelId,
-    ...(hotel.address ? { address: hotel.address } : {}),
-    ...(hotel.city ? { city: hotel.city } : {}),
-    ...(hotel.countryCode ? { countryCode: hotel.countryCode } : {}),
-    ...(getHotelImage(hotel) ? { imageUrl: getHotelImage(hotel)! } : {}),
-    ...(typeof hotel.starRating === 'number' ? { starRating: hotel.starRating } : {}),
-    ...(typeof hotel.reviewRating === 'number' ? { reviewRating: hotel.reviewRating } : {}),
-    ...(typeof hotel.reviewCount === 'number' ? { reviewCount: hotel.reviewCount } : {}),
-    ...(boardName ? { boardName } : {}),
-    freeCancellation,
-    ...(hotel.minRate
-      ? {
-          lastSeenRate: {
-            amount: hotel.minRate.amount,
-            currency: hotel.minRate.currency,
-            capturedAt: new Date().toISOString(),
-          },
-        }
-      : {}),
-  }
-}
-
-const readRefetchBody = (artifact: TravelArtifactHotelSearch): Record<string, unknown> => {
-  const body = artifact.actions?.refetch?.body
-  return isRecord(body) ? body : {}
-}
-
-const readOptionalString = (value: unknown): string | undefined =>
-  typeof value === 'string' && value.length > 0 ? value : undefined
-
-const readOptionalBoolean = (value: unknown): boolean | undefined =>
-  typeof value === 'boolean' ? value : undefined
-
-const getReviewLabelKey = (score: number): string => {
-  if (score >= 9) return 'reviewLabels.wonderful'
-  if (score >= 8) return 'reviewLabels.fabulous'
-  if (score >= 7) return 'reviewLabels.veryGood'
-  return 'reviewLabels.good'
-}
 
 function ArtifactHotelCard({
   hotel,

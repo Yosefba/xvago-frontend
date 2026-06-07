@@ -1,5 +1,4 @@
 // utils/errorHandler.ts
-import { AxiosError } from 'axios'
 import { HttpError } from '@/lib/api/client'
 
 type ParsedError = {
@@ -60,7 +59,6 @@ function readCode(data: unknown): string | undefined {
 /**
  * Extract a user-friendly error message from either:
  * - fetch client `HttpError` (`status`, `data`)
- * - legacy Axios errors (`response.data`)
  * - unknown thrown values.
  */
 export const parseApiError = (error: unknown): ParsedError => {
@@ -75,25 +73,9 @@ export const parseApiError = (error: unknown): ParsedError => {
     }
   }
 
-  if (error instanceof AxiosError) {
-    const responseData = error.response?.data
-    const fieldErrors = readFieldErrors(responseData)
-
-    return {
-      message: readMessage(responseData, error.message || DEFAULT_ERROR_MESSAGE),
-      status: error.response?.status,
-      attemptsLeft: readAttemptsLeft(responseData),
-      code: readCode(responseData),
-      ...(fieldErrors ? { fieldErrors } : {}),
-    }
-  }
-
   if (error instanceof Error) {
     return { message: error.message || DEFAULT_ERROR_MESSAGE }
   }
 
   return { message: DEFAULT_ERROR_MESSAGE }
 }
-
-// Backward-compatible export for existing imports.
-export const parseAxiosError = parseApiError

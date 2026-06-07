@@ -3,7 +3,9 @@
 import dynamic from 'next/dynamic'
 import { useAuth } from '@/contexts/authContext'
 
-const AuthModalContainer = dynamic(() => import('@/components/AuthForm/AuthModalContainer'))
+const AuthModalContainer = dynamic(() => import('@/components/AuthForm/AuthModalContainer'), {
+  ssr: false,
+})
 
 /**
  * Load auth modal code only when the modal is requested.

@@ -23,6 +23,12 @@ import {
 } from '@/lib/chat/runTimeline'
 import { classifyRunAdmissionConflict } from '@/lib/chat/runAdmission'
 import { recoverRunReplay } from '@/lib/chat/runRecovery'
+import {
+  clearRunRecovery,
+  flushRunRecovery,
+  readRunRecovery,
+  writeRunRecovery,
+} from '@/lib/chat/runRecoveryStorage'
 
 export type ChatRunStatus =
   | 'idle'
@@ -81,46 +87,7 @@ const DEFAULT_RUN_STATE: ChatRunState = {
 
 const CANCEL_DEBOUNCE_MS = 1200
 const POLL_THROTTLE_MS = 700
-const RUN_RECOVERY_KEY = 'xvago.chatRunRecovery.v1'
 const USE_WORKER_TEXT_RUNS = process.env.NEXT_PUBLIC_CHAT_RUN_WORKER_ENABLED === 'true'
-
-interface RunRecoveryState {
-  chatId: string
-  runId: string
-  assistantMessageId: string | null
-  inputKind: Exclude<ChatInputKind, null>
-  lastEventId: string | null
-}
-
-const readRunRecovery = (): RunRecoveryState | null => {
-  if (typeof window === 'undefined') return null
-  try {
-    const value = JSON.parse(sessionStorage.getItem(RUN_RECOVERY_KEY) ?? 'null')
-    if (!value || typeof value !== 'object') return null
-    if (typeof value.chatId !== 'string' || typeof value.runId !== 'string') return null
-    return {
-      chatId: value.chatId,
-      runId: value.runId,
-      assistantMessageId:
-        typeof value.assistantMessageId === 'string' ? value.assistantMessageId : null,
-      inputKind: value.inputKind === 'voice' ? 'voice' : 'text',
-      lastEventId: typeof value.lastEventId === 'string' ? value.lastEventId : null,
-    }
-  } catch {
-    return null
-  }
-}
-
-const writeRunRecovery = (value: RunRecoveryState): void => {
-  if (typeof window === 'undefined') return
-  sessionStorage.setItem(RUN_RECOVERY_KEY, JSON.stringify(value))
-}
-
-const clearRunRecovery = (runId?: string): void => {
-  if (typeof window === 'undefined') return
-  const current = readRunRecovery()
-  if (!runId || current?.runId === runId) sessionStorage.removeItem(RUN_RECOVERY_KEY)
-}
 
 const isTerminalStatus = (status: ChatRunStatus): boolean =>
   status === 'cancelled' || status === 'completed' || status === 'failed' || status === 'idle'
@@ -964,6 +931,7 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
           })
         }
       } finally {
+        flushRunRecovery()
         if (
           !terminalEventSeenRef.value &&
           !abortController.signal.aborted &&
@@ -999,6 +967,7 @@ export const ChatRunProvider: React.FC<{ children: React.ReactNode }> = ({ child
       }
     },
     [
+      applyPolledRunStatus,
       applyTerminalState,
       getRunStateForChat,
       handleRunEvent,
