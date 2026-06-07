@@ -190,6 +190,28 @@
       "helpful": "مفيد",
       "notHelpful": "غير مفيد"
     },
+    "shortlist": {
+      "title": "القائمة المحفوظة",
+      "description": "احفظ الفنادق وقارن التفاصيل المهمة.",
+      "loading": "جارٍ تحميل القائمة",
+      "emptyTitle": "لا توجد فنادق محفوظة بعد",
+      "emptyDescription": "استخدم علامة الحفظ في الفندق لإضافته هنا.",
+      "selectToCompare": "اختر فندقين أو ثلاثة للمقارنة",
+      "selectedCount": "تم اختيار {count}",
+      "clear": "مسح",
+      "comparison": "المقارنة",
+      "detail": "التفصيل",
+      "location": "الموقع",
+      "rating": "التقييم",
+      "stayFeatures": "ميزات الإقامة",
+      "cancellation": "الإلغاء",
+      "lastSeenRate": "آخر سعر معروض",
+      "freeCancellation": "إلغاء مجاني",
+      "checkTerms": "تحقق من الشروط",
+      "unknown": "غير متاح",
+      "rateDisclaimer": "الأسعار لقطات مؤقتة. تحقق من التوفر والشروط قبل الحجز.",
+      "remove": "إزالة {name} من القائمة"
+    },
     "travelArtifact": {
       "availableRooms": "غرف متاحة",
       "bestMatch": "أفضل تطابق",
@@ -215,12 +237,18 @@
         "loadHotels": "تعذر تحميل الفنادق.",
         "missingCoordinates": "تعذر فتح Stays لأن إحداثيات هذه الوجهة غير متوفرة.",
         "refetchHotels": "تعذر إعادة البحث عن الفنادق.",
-        "resultsExpired": "انتهت صلاحية نتائج البحث. أعد البحث بالمعايير المحدّثة."
+        "resultsExpired": "انتهت صلاحية نتائج البحث. أعد البحث بالمعايير المحدّثة.",
+        "shortlistExpired": "انتهت صلاحية هذه النتائج. حدّث البحث قبل حفظ الفندق.",
+        "shortlistUpdate": "تعذر تحديث القائمة المحفوظة."
       },
       "filters": {
         "freeCancellation": "إلغاء مجاني",
         "maxPrice": "الحد الأقصى {value}",
         "minPrice": "الحد الأدنى {value}"
+      },
+      "shortlist": {
+        "add": "حفظ {name} في القائمة",
+        "remove": "إزالة {name} من القائمة"
       },
       "reviewLabels": {
         "fabulous": "رائع",

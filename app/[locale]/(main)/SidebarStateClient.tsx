@@ -16,6 +16,7 @@ import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { ChatListProvider } from '@/contexts/ChatListContext'
 import { ChatThreadProvider } from '@/contexts/ChatThreadContext'
 import { ChatRunProvider } from '@/contexts/ChatRunContext'
+import { ChatShortlistProvider } from '@/contexts/ChatShortlistContext'
 import { loadUserSettingsDialog } from '@/components/Profile/userSettingsDialogLoader'
 import { useUserSettingsDialogStore } from '@/stores/userSettingsDialogStore'
 import type { CurrencySnapshot } from '@/lib/currency/model'
@@ -52,7 +53,9 @@ function RouteScopedChatProviders({ children }: { children: React.ReactNode }) {
     <ChatListProvider defer={!isChatThreadScope}>
       {isChatThreadScope ? (
         <ChatThreadProvider>
-          <ChatRunProvider>{children}</ChatRunProvider>
+          <ChatRunProvider>
+            <ChatShortlistProvider>{children}</ChatShortlistProvider>
+          </ChatRunProvider>
         </ChatThreadProvider>
       ) : (
         children

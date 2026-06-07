@@ -190,6 +190,28 @@
       "helpful": "מועיל",
       "notHelpful": "לא מועיל"
     },
+    "shortlist": {
+      "title": "רשימה שמורה",
+      "description": "שמרו מלונות והשוו את הפרטים החשובים.",
+      "loading": "טוען רשימה",
+      "emptyTitle": "עדיין אין מלונות שמורים",
+      "emptyDescription": "השתמשו בסימנייה במלון כדי לשמור אותו כאן.",
+      "selectToCompare": "בחרו 2 או 3 מלונות להשוואה",
+      "selectedCount": "{count} נבחרו",
+      "clear": "ניקוי",
+      "comparison": "השוואה",
+      "detail": "פרט",
+      "location": "מיקום",
+      "rating": "דירוג",
+      "stayFeatures": "מאפייני השהייה",
+      "cancellation": "ביטול",
+      "lastSeenRate": "מחיר שנצפה לאחרונה",
+      "freeCancellation": "ביטול חינם",
+      "checkTerms": "בדיקת תנאים",
+      "unknown": "לא זמין",
+      "rateDisclaimer": "המחירים הם צילום מצב. בדקו זמינות ותנאים לפני ההזמנה.",
+      "remove": "הסרת {name} מהרשימה"
+    },
     "travelArtifact": {
       "availableRooms": "חדרים זמינים",
       "bestMatch": "ההתאמה הטובה ביותר",
@@ -215,12 +237,18 @@
         "loadHotels": "לא ניתן לטעון מלונות.",
         "missingCoordinates": "לא ניתן לפתוח את Stays כי חסרות קואורדינטות ליעד הזה.",
         "refetchHotels": "לא ניתן לחפש מלונות מחדש.",
-        "resultsExpired": "תוצאות החיפוש פגו. חפשו מחדש עם הקריטריונים המעודכנים."
+        "resultsExpired": "תוצאות החיפוש פגו. חפשו מחדש עם הקריטריונים המעודכנים.",
+        "shortlistExpired": "תוצאות אלה פגו. רעננו את החיפוש לפני שמירת המלון.",
+        "shortlistUpdate": "לא ניתן לעדכן את הרשימה."
       },
       "filters": {
         "freeCancellation": "ביטול חינם",
         "maxPrice": "מקסימום {value}",
         "minPrice": "מינימום {value}"
+      },
+      "shortlist": {
+        "add": "שמירת {name} ברשימה",
+        "remove": "הסרת {name} מהרשימה"
       },
       "reviewLabels": {
         "fabulous": "מצוין",

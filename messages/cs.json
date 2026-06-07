@@ -190,6 +190,28 @@
       "helpful": "Užitečné",
       "notHelpful": "Neužitečné"
     },
+    "shortlist": {
+      "title": "Výběr",
+      "description": "Uložte hotely a porovnejte důležité údaje.",
+      "loading": "Načítání výběru",
+      "emptyTitle": "Zatím žádné uložené hotely",
+      "emptyDescription": "Hotel uložíte pomocí záložky.",
+      "selectToCompare": "Vyberte 2 nebo 3 hotely k porovnání",
+      "selectedCount": "Vybráno: {count}",
+      "clear": "Vymazat",
+      "comparison": "Porovnání",
+      "detail": "Údaj",
+      "location": "Poloha",
+      "rating": "Hodnocení",
+      "stayFeatures": "Vlastnosti pobytu",
+      "cancellation": "Storno",
+      "lastSeenRate": "Naposledy zobrazená cena",
+      "freeCancellation": "Bezplatné storno",
+      "checkTerms": "Ověřit podmínky",
+      "unknown": "Není k dispozici",
+      "rateDisclaimer": "Ceny jsou pouze snímky. Před rezervací ověřte dostupnost a podmínky.",
+      "remove": "Odebrat {name} z výběru"
+    },
     "travelArtifact": {
       "availableRooms": "Dostupné pokoje",
       "bestMatch": "Nejlepší shoda",
@@ -215,12 +237,18 @@
         "loadHotels": "Hotely se nepodařilo načíst.",
         "missingCoordinates": "Stays se nepodařilo otevřít, protože této destinaci chybí souřadnice.",
         "refetchHotels": "Hotely se nepodařilo znovu vyhledat.",
-        "resultsExpired": "Výsledky hledání vypršely. Vyhledejte znovu s aktualizovanými kritérii."
+        "resultsExpired": "Výsledky hledání vypršely. Vyhledejte znovu s aktualizovanými kritérii.",
+        "shortlistExpired": "Tyto výsledky vypršely. Před uložením hotelu obnovte hledání.",
+        "shortlistUpdate": "Výběr se nepodařilo aktualizovat."
       },
       "filters": {
         "freeCancellation": "Bezplatné zrušení",
         "maxPrice": "Max. {value}",
         "minPrice": "Min. {value}"
+      },
+      "shortlist": {
+        "add": "Uložit {name} do výběru",
+        "remove": "Odebrat {name} z výběru"
       },
       "reviewLabels": {
         "fabulous": "Skvělé",

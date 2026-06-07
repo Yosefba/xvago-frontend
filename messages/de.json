@@ -190,6 +190,28 @@
       "helpful": "Hilfreich",
       "notHelpful": "Nicht hilfreich"
     },
+    "shortlist": {
+      "title": "Merkliste",
+      "description": "Hotels speichern und wichtige Details vergleichen.",
+      "loading": "Merkliste wird geladen",
+      "emptyTitle": "Noch keine Hotels gespeichert",
+      "emptyDescription": "Speichern Sie ein Hotel über das Lesezeichen.",
+      "selectToCompare": "2 oder 3 Hotels zum Vergleichen auswählen",
+      "selectedCount": "{count} ausgewählt",
+      "clear": "Leeren",
+      "comparison": "Vergleich",
+      "detail": "Detail",
+      "location": "Lage",
+      "rating": "Bewertung",
+      "stayFeatures": "Aufenthaltsmerkmale",
+      "cancellation": "Stornierung",
+      "lastSeenRate": "Zuletzt gesehener Preis",
+      "freeCancellation": "Kostenlose Stornierung",
+      "checkTerms": "Aktuelle Bedingungen prüfen",
+      "unknown": "Nicht verfügbar",
+      "rateDisclaimer": "Preise sind Momentaufnahmen. Prüfen Sie Verfügbarkeit und Bedingungen vor der Buchung.",
+      "remove": "{name} aus der Merkliste entfernen"
+    },
     "travelArtifact": {
       "availableRooms": "Verfügbare Zimmer",
       "bestMatch": "Beste Übereinstimmung",
@@ -215,12 +237,18 @@
         "loadHotels": "Hotels konnten nicht geladen werden.",
         "missingCoordinates": "Stays konnte nicht geöffnet werden, da für dieses Reiseziel Koordinaten fehlen.",
         "refetchHotels": "Hotels konnten nicht erneut gesucht werden.",
-        "resultsExpired": "Die Suchergebnisse sind abgelaufen. Suchen Sie mit aktualisierten Kriterien erneut."
+        "resultsExpired": "Die Suchergebnisse sind abgelaufen. Suchen Sie mit aktualisierten Kriterien erneut.",
+        "shortlistExpired": "Diese Ergebnisse sind abgelaufen. Aktualisieren Sie die Suche, bevor Sie dieses Hotel speichern.",
+        "shortlistUpdate": "Die Merkliste konnte nicht aktualisiert werden."
       },
       "filters": {
         "freeCancellation": "Kostenlose Stornierung",
         "maxPrice": "Max. {value}",
         "minPrice": "Min. {value}"
+      },
+      "shortlist": {
+        "add": "{name} zur Merkliste hinzufügen",
+        "remove": "{name} aus der Merkliste entfernen"
       },
       "reviewLabels": {
         "fabulous": "Fabelhaft",

@@ -18,7 +18,7 @@
     "sitemap:deploy": "wrangler deploy --config workers/sitemap/wrangler.toml",
     "sitemap:typegen": "wrangler types --config workers/sitemap/wrangler.toml --env-interface SitemapWorkerEnv workers/sitemap/cloudflare-env.d.ts",
     "test:sitemap-worker": "node --test workers/sitemap/src/handler.test.mjs",
-    "test:chat": "tsx --test lib/chat/runTimeline.test.ts lib/chat/runFeedback.test.ts lib/chat/runAdmission.test.ts lib/chat/runRecovery.test.ts lib/api/utils.test.ts"
+    "test:chat": "tsx --test lib/chat/runTimeline.test.ts lib/chat/runFeedback.test.ts lib/chat/runAdmission.test.ts lib/chat/runRecovery.test.ts lib/chat/shortlist.test.ts lib/api/utils.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

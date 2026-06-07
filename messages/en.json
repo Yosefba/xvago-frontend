@@ -190,6 +190,28 @@
       "notHelpful": "Not helpful",
       "scrollToBottom": "Scroll to bottom"
     },
+    "shortlist": {
+      "title": "Shortlist",
+      "description": "Save hotels and compare the details that matter.",
+      "loading": "Loading shortlist",
+      "emptyTitle": "No saved hotels yet",
+      "emptyDescription": "Use the bookmark on a hotel to keep it here.",
+      "selectToCompare": "Select 2 or 3 hotels to compare",
+      "selectedCount": "{count} selected",
+      "clear": "Clear",
+      "comparison": "Comparison",
+      "detail": "Detail",
+      "location": "Location",
+      "rating": "Rating",
+      "stayFeatures": "Stay features",
+      "cancellation": "Cancellation",
+      "lastSeenRate": "Last-seen rate",
+      "freeCancellation": "Free cancellation",
+      "checkTerms": "Check current terms",
+      "unknown": "Not available",
+      "rateDisclaimer": "Rates are snapshots. Check current availability and terms before booking.",
+      "remove": "Remove {name} from shortlist"
+    },
     "travelArtifact": {
       "availableRooms": "Available rooms",
       "bestMatch": "Best match",
@@ -215,12 +237,18 @@
         "loadHotels": "Could not load hotels.",
         "missingCoordinates": "Could not open stays because this destination is missing coordinates.",
         "refetchHotels": "Could not refetch hotels.",
-        "resultsExpired": "Search results expired. Refetch with updated criteria."
+        "resultsExpired": "Search results expired. Refetch with updated criteria.",
+        "shortlistExpired": "These results expired. Refresh the search before saving this hotel.",
+        "shortlistUpdate": "Could not update your shortlist."
       },
       "filters": {
         "freeCancellation": "Free cancellation",
         "maxPrice": "Max {value}",
         "minPrice": "Min {value}"
+      },
+      "shortlist": {
+        "add": "Save {name} to shortlist",
+        "remove": "Remove {name} from shortlist"
       },
       "reviewLabels": {
         "fabulous": "Fabulous",

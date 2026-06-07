@@ -265,6 +265,7 @@ export interface HotelDto {
   starRating?: number
   reviewRating?: number
   reviewCount?: number
+  freeCancellation?: boolean
   address?: string
   distanceToCenter?: number
   metadataFreshness?: {

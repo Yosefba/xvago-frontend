@@ -190,6 +190,28 @@
       "helpful": "Utile",
       "notHelpful": "Pas utile"
     },
+    "shortlist": {
+      "title": "Sélection",
+      "description": "Enregistrez des hôtels et comparez les détails importants.",
+      "loading": "Chargement de la sélection",
+      "emptyTitle": "Aucun hôtel enregistré",
+      "emptyDescription": "Utilisez le signet d’un hôtel pour le conserver ici.",
+      "selectToCompare": "Sélectionnez 2 ou 3 hôtels à comparer",
+      "selectedCount": "{count} sélectionnés",
+      "clear": "Effacer",
+      "comparison": "Comparaison",
+      "detail": "Détail",
+      "location": "Emplacement",
+      "rating": "Note",
+      "stayFeatures": "Caractéristiques",
+      "cancellation": "Annulation",
+      "lastSeenRate": "Dernier tarif vu",
+      "freeCancellation": "Annulation gratuite",
+      "checkTerms": "Vérifier les conditions",
+      "unknown": "Non disponible",
+      "rateDisclaimer": "Les tarifs sont des instantanés. Vérifiez la disponibilité et les conditions avant de réserver.",
+      "remove": "Retirer {name} de la sélection"
+    },
     "travelArtifact": {
       "availableRooms": "Chambres disponibles",
       "bestMatch": "Meilleure correspondance",
@@ -215,12 +237,18 @@
         "loadHotels": "Impossible de charger les hôtels.",
         "missingCoordinates": "Impossible d'ouvrir Stays, car les coordonnées de cette destination sont manquantes.",
         "refetchHotels": "Impossible de relancer la recherche d'hôtels.",
-        "resultsExpired": "Les résultats de recherche ont expiré. Relancez la recherche avec les critères mis à jour."
+        "resultsExpired": "Les résultats de recherche ont expiré. Relancez la recherche avec les critères mis à jour.",
+        "shortlistExpired": "Ces résultats ont expiré. Actualisez la recherche avant d’enregistrer cet hôtel.",
+        "shortlistUpdate": "Impossible de mettre à jour votre sélection."
       },
       "filters": {
         "freeCancellation": "Annulation gratuite",
         "maxPrice": "Max. {value}",
         "minPrice": "Min. {value}"
+      },
+      "shortlist": {
+        "add": "Ajouter {name} à la sélection",
+        "remove": "Retirer {name} de la sélection"
       },
       "reviewLabels": {
         "fabulous": "Fabuleux",

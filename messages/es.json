@@ -190,6 +190,28 @@
       "notHelpful": "No útil",
       "scrollToBottom": "Desplazarse hacia abajo"
     },
+    "shortlist": {
+      "title": "Favoritos",
+      "description": "Guarda hoteles y compara los detalles importantes.",
+      "loading": "Cargando favoritos",
+      "emptyTitle": "Aún no hay hoteles guardados",
+      "emptyDescription": "Usa el marcador de un hotel para guardarlo aquí.",
+      "selectToCompare": "Selecciona 2 o 3 hoteles para comparar",
+      "selectedCount": "{count} seleccionados",
+      "clear": "Limpiar",
+      "comparison": "Comparación",
+      "detail": "Detalle",
+      "location": "Ubicación",
+      "rating": "Valoración",
+      "stayFeatures": "Características",
+      "cancellation": "Cancelación",
+      "lastSeenRate": "Último precio visto",
+      "freeCancellation": "Cancelación gratuita",
+      "checkTerms": "Consultar condiciones",
+      "unknown": "No disponible",
+      "rateDisclaimer": "Los precios son una referencia. Comprueba disponibilidad y condiciones antes de reservar.",
+      "remove": "Quitar {name} de favoritos"
+    },
     "travelArtifact": {
       "availableRooms": "Habitaciones disponibles",
       "bestMatch": "Mejor coincidencia",
@@ -215,12 +237,18 @@
         "loadHotels": "No se pudieron cargar los hoteles.",
         "missingCoordinates": "No se pudo abrir Stays porque faltan coordenadas para este destino.",
         "refetchHotels": "No se pudieron buscar hoteles de nuevo.",
-        "resultsExpired": "Los resultados de búsqueda caducaron. Busca de nuevo con los criterios actualizados."
+        "resultsExpired": "Los resultados de búsqueda caducaron. Busca de nuevo con los criterios actualizados.",
+        "shortlistExpired": "Estos resultados caducaron. Actualiza la búsqueda antes de guardar este hotel.",
+        "shortlistUpdate": "No se pudo actualizar la lista de favoritos."
       },
       "filters": {
         "freeCancellation": "Cancelación gratuita",
         "maxPrice": "Máx. {value}",
         "minPrice": "Mín. {value}"
+      },
+      "shortlist": {
+        "add": "Guardar {name} en favoritos",
+        "remove": "Quitar {name} de favoritos"
       },
       "reviewLabels": {
         "fabulous": "Fabuloso",
