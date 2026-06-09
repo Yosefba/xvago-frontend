@@ -11,8 +11,29 @@ type ParsedError = {
 
 const DEFAULT_ERROR_MESSAGE = 'Something went wrong'
 
+function readNestedError(data: unknown): { code?: string; message?: string } | undefined {
+  if (!data || typeof data !== 'object' || !('error' in data)) {
+    return undefined
+  }
+
+  const nested = (data as Record<string, unknown>).error
+  if (!nested || typeof nested !== 'object') {
+    return undefined
+  }
+
+  const record = nested as Record<string, unknown>
+  return {
+    code: typeof record.code === 'string' ? record.code : undefined,
+    message: typeof record.message === 'string' ? record.message : undefined,
+  }
+}
+
 function readMessage(data: unknown, fallback: string): string {
   if (data && typeof data === 'object') {
+    const nested = readNestedError(data)
+    if (nested?.message?.trim()) {
+      return nested.message
+    }
     if ('message' in data && typeof data.message === 'string' && data.message.trim()) {
       return data.message
     }
@@ -41,6 +62,11 @@ function readAttemptsLeft(data: unknown): number | undefined {
 function readCode(data: unknown): string | undefined {
   if (!data || typeof data !== 'object') {
     return undefined
+  }
+
+  const nested = readNestedError(data)
+  if (nested?.code?.trim()) {
+    return nested.code
   }
 
   const candidate = (data as Record<string, unknown>).code

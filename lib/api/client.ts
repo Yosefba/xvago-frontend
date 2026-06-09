@@ -4,6 +4,7 @@
  */
 
 import { CURRENCY_HEADER_NAME, CURRENCY_SOURCE_HEADER_NAME } from '@/lib/currency/constants'
+import { unwrapApiData } from './unwrapApiData'
 
 type ResponseType = 'json' | 'blob'
 
@@ -224,12 +225,27 @@ async function request<T = unknown>(
       const isJson = res.headers.get('content-type')?.includes('application/json')
       if (isJson) {
         errorData = await res.json()
+        const errorRecord =
+          errorData && typeof errorData === 'object'
+            ? (errorData as Record<string, unknown>)
+            : null
+        const nestedError =
+          errorRecord &&
+          errorRecord.error &&
+          typeof errorRecord.error === 'object' &&
+          !Array.isArray(errorRecord.error)
+            ? (errorRecord.error as Record<string, unknown>)
+            : null
+
         errorMessage =
-          (errorData && typeof errorData === 'object' && 'message' in errorData
-            ? String((errorData as Record<string, unknown>).message)
+          (nestedError && typeof nestedError.message === 'string'
+            ? nestedError.message
             : null) ||
-          (errorData && typeof errorData === 'object' && 'error' in errorData
-            ? String((errorData as Record<string, unknown>).error)
+          (errorRecord && typeof errorRecord.message === 'string'
+            ? String(errorRecord.message)
+            : null) ||
+          (errorRecord && typeof errorRecord.error === 'string'
+            ? String(errorRecord.error)
             : null) ||
           res.statusText
       } else {
@@ -253,7 +269,8 @@ async function request<T = unknown>(
     data = null
   } else {
     const isJson = res.headers.get('content-type')?.includes('application/json')
-    data = isJson ? await res.json() : await res.text()
+    const json = isJson ? await res.json() : await res.text()
+    data = isJson ? unwrapApiData(json) : json
   }
 
   return { data: data as T, status: res.status }

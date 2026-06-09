@@ -1,4 +1,5 @@
 import { http } from './client'
+import { unwrapApiData } from './unwrapApiData'
 
 export type ExploreCategory = 'things_to_do'
 export type ExploreScopeType = 'city' | 'country' | 'global'
@@ -172,7 +173,7 @@ export async function getExplore(request: ExploreRequest = {}): Promise<ExploreR
       pageSize: request.pageSize,
     },
   })
-  return data
+  return unwrapApiData(data)
 }
 
 export async function getExplorePlace(
@@ -190,7 +191,7 @@ export async function getExplorePlace(
       pageSize: request.pageSize,
     },
   })
-  return data
+  return unwrapApiData(data)
 }
 
 export async function searchExploreLocations(request: {
@@ -205,7 +206,7 @@ export async function searchExploreLocations(request: {
       limit: request.limit,
     },
   })
-  return data
+  return unwrapApiData(data)
 }
 
 export async function reverseExploreLocation(request: {
@@ -220,7 +221,7 @@ export async function reverseExploreLocation(request: {
       locale: request.locale,
     },
   })
-  return data
+  return unwrapApiData(data)
 }
 
 export async function getCurrentExploreLocation(request: {
@@ -231,5 +232,5 @@ export async function getCurrentExploreLocation(request: {
       locale: request.locale,
     },
   })
-  return data
+  return unwrapApiData(data)
 }
