@@ -88,9 +88,9 @@ export const GeneralTab: React.FC<GeneralTabProps> = ({
   const popularCurrencySet = React.useMemo(() => new Set(popularCurrencies), [popularCurrencies])
   const localeOptions = React.useMemo(() => getLocaleOptions(key => t(`settings.${key}`)), [t])
   const currencies = React.useMemo(() => {
-    const fetched = currenciesData?.data ?? []
+    const fetched = currenciesData ?? []
     return fetched.includes(selectedCurrency) ? fetched : [selectedCurrency, ...fetched]
-  }, [currenciesData?.data, selectedCurrency])
+  }, [currenciesData, selectedCurrency])
   const availableCurrencySet = React.useMemo(() => new Set(currencies), [currencies])
   const availablePopularCurrencies = React.useMemo(
     () => popularCurrencies.filter(currency => availableCurrencySet.has(currency)),
