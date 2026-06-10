@@ -1,5 +1,6 @@
 import type { ChatRunFeedback, ChatRunFeedbackValue } from '@/types/chat'
 import { applySharedRequestHeaders, http } from './client'
+import { unwrapApiData } from './unwrapApiData'
 import { ChatRunSseEvent, decodeSseEvent, parseSseChunk } from './utils'
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -152,7 +153,7 @@ export const chatRunApi = {
       const error = await readErrorPayload(response)
       throw new StreamStartError(response.status, error.message, error.data)
     }
-    return (await response.json()) as RunAdmissionResponse
+    return unwrapApiData(await response.json()) as RunAdmissionResponse
   },
 
   async streamTextRun(
