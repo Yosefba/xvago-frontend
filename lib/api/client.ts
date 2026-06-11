@@ -241,9 +241,6 @@ async function request<T = unknown>(
           (nestedError && typeof nestedError.message === 'string'
             ? nestedError.message
             : null) ||
-          (errorRecord && typeof errorRecord.message === 'string'
-            ? String(errorRecord.message)
-            : null) ||
           (errorRecord && typeof errorRecord.error === 'string'
             ? String(errorRecord.error)
             : null) ||

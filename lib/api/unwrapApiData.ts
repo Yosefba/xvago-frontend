@@ -1,11 +1,11 @@
-export function unwrapApiData<T>(payload: T): T {
-  if (!payload || typeof payload !== 'object') {
-    return payload
+export function unwrapApiData<T>(payload: unknown): T {
+  if (!payload || typeof payload !== "object") {
+    throw new Error("Expected JSON object response");
   }
 
-  if ('data' in payload && payload.data !== undefined && payload.data !== null) {
-    return payload.data as T
+  if (!("data" in payload)) {
+    throw new Error("Expected API response envelope with data field");
   }
 
-  return payload
+  return (payload as { data: T }).data;
 }

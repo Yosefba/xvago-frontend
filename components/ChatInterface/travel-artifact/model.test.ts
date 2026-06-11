@@ -250,7 +250,7 @@ test('readRefetchBody returns the action body or empty object', () => {
 })
 
 test('readErrorCode extracts code/error from HttpError data', () => {
-  const error = new HttpError(400, 'Bad Request', { code: 'INVALID' })
+  const error = new HttpError(400, 'Bad Request', { error: { code: 'INVALID', message: 'Bad Request' } })
   assert.equal(readErrorCode(error), 'INVALID')
 
   const fallback = new HttpError(400, 'Bad', { error: 'OOPS' })

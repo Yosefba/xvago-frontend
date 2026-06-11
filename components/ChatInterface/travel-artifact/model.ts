@@ -21,8 +21,13 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 export function readErrorCode(error: unknown): string | null {
   if (error instanceof HttpError && isRecord(error.data)) {
-    const code = error.data.code ?? error.data.error
-    return typeof code === 'string' ? code : null
+    const nested = error.data.error
+    if (isRecord(nested) && typeof nested.code === 'string') {
+      return nested.code
+    }
+    if (typeof error.data.error === 'string') {
+      return error.data.error
+    }
   }
   return null
 }

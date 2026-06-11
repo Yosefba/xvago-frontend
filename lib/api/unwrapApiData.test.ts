@@ -1,13 +1,14 @@
 import { unwrapApiData } from './unwrapApiData'
 
 describe('unwrapApiData', () => {
-  it('returns nested data when present', () => {
-    const payload = { data: { id: 'abc' }, id: 'legacy' }
+  it('returns nested data payload', () => {
+    const payload = { data: { id: 'abc' } }
     expect(unwrapApiData(payload)).toEqual({ id: 'abc' })
   })
 
-  it('returns legacy payload when data envelope is absent', () => {
-    const payload = { id: 'legacy' }
-    expect(unwrapApiData(payload)).toEqual({ id: 'legacy' })
+  it('throws when data envelope is absent', () => {
+    expect(() => unwrapApiData({ id: 'legacy' })).toThrow(
+      'Expected API response envelope with data field',
+    )
   })
 })
