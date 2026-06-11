@@ -1,14 +1,15 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
 import { unwrapApiData } from './unwrapApiData'
 
-describe('unwrapApiData', () => {
-  it('returns nested data payload', () => {
-    const payload = { data: { id: 'abc' } }
-    expect(unwrapApiData(payload)).toEqual({ id: 'abc' })
-  })
+test('unwrapApiData returns nested data payload', () => {
+  const payload = { data: { id: 'abc' } }
+  assert.deepEqual(unwrapApiData(payload), { id: 'abc' })
+})
 
-  it('throws when data envelope is absent', () => {
-    expect(() => unwrapApiData({ id: 'legacy' })).toThrow(
-      'Expected API response envelope with data field',
-    )
-  })
+test('unwrapApiData throws when data envelope is absent', () => {
+  assert.throws(
+    () => unwrapApiData({ id: 'legacy' }),
+    /Expected API response envelope with data field/
+  )
 })

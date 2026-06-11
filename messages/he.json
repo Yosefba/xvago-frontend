@@ -190,28 +190,6 @@
       "helpful": "מועיל",
       "notHelpful": "לא מועיל"
     },
-    "shortlist": {
-      "title": "רשימה שמורה",
-      "description": "שמרו מלונות והשוו את הפרטים החשובים.",
-      "loading": "טוען רשימה",
-      "emptyTitle": "עדיין אין מלונות שמורים",
-      "emptyDescription": "השתמשו בסימנייה במלון כדי לשמור אותו כאן.",
-      "selectToCompare": "בחרו 2 או 3 מלונות להשוואה",
-      "selectedCount": "{count} נבחרו",
-      "clear": "ניקוי",
-      "comparison": "השוואה",
-      "detail": "פרט",
-      "location": "מיקום",
-      "rating": "דירוג",
-      "stayFeatures": "מאפייני השהייה",
-      "cancellation": "ביטול",
-      "lastSeenRate": "מחיר שנצפה לאחרונה",
-      "freeCancellation": "ביטול חינם",
-      "checkTerms": "בדיקת תנאים",
-      "unknown": "לא זמין",
-      "rateDisclaimer": "המחירים הם צילום מצב. בדקו זמינות ותנאים לפני ההזמנה.",
-      "remove": "הסרת {name} מהרשימה"
-    },
     "travelArtifact": {
       "availableRooms": "חדרים זמינים",
       "bestMatch": "ההתאמה הטובה ביותר",
@@ -238,23 +216,23 @@
         "missingCoordinates": "לא ניתן לפתוח את Stays כי חסרות קואורדינטות ליעד הזה.",
         "refetchHotels": "לא ניתן לחפש מלונות מחדש.",
         "resultsExpired": "תוצאות החיפוש פגו. חפשו מחדש עם הקריטריונים המעודכנים.",
-        "shortlistExpired": "תוצאות אלה פגו. רעננו את החיפוש לפני שמירת המלון.",
-        "shortlistUpdate": "לא ניתן לעדכן את הרשימה."
+        "savedExpired": "These results expired. Refresh the search before saving this item.",
+        "savedUpdate": "Could not update your saved items."
       },
       "filters": {
         "freeCancellation": "ביטול חינם",
         "maxPrice": "מקסימום {value}",
         "minPrice": "מינימום {value}"
       },
-      "shortlist": {
-        "add": "שמירת {name} ברשימה",
-        "remove": "הסרת {name} מהרשימה"
-      },
       "reviewLabels": {
         "fabulous": "מצוין",
         "good": "טוב",
         "veryGood": "טוב מאוד",
         "wonderful": "נפלא"
+      },
+      "saved": {
+        "add": "Save {name}",
+        "remove": "Remove {name} from saved"
       }
     },
     "welcome": {
@@ -839,10 +817,81 @@
     "myBookings": "ההזמנות שלי",
     "newChat": "צ'אט חדש",
     "openMenu": "פתח תפריט",
-    "staysHotels": "מלונות"
+    "staysHotels": "מלונות",
+    "saved": "Saved"
   },
   "virtualHotelList": {
     "allLoaded": "כל המלונות נטענו",
     "loadingMore": "טוען מלונות נוספים..."
+  },
+  "saved": {
+    "title": "Your saved",
+    "description": "Keep places you like and organize them into collections when useful.",
+    "createCollection": "Create collection",
+    "renameCollection": "Rename collection",
+    "deleteCollection": "Delete collection",
+    "collectionDialogDescription": "Choose a clear name for this collection.",
+    "deleteCollectionDescription": "This deletes the collection. Its places remain saved.",
+    "collectionNameLabel": "Collection name",
+    "collectionNamePlaceholder": "Weekend ideas",
+    "cancel": "Cancel",
+    "confirm": "Save",
+    "deleteConfirm": "Delete collection",
+    "loading": "Loading saved places…",
+    "emptyTitle": "Nothing saved yet",
+    "emptyDescription": "Use the bookmark on a stay or attraction to keep it here.",
+    "unsave": "Remove from saved",
+    "pageStatus": "Page {page} of {totalPages}",
+    "previousPage": "Previous",
+    "nextPage": "Next",
+    "collectionCount": "{count, plural, one {# place} other {# places}}",
+    "filters": {
+      "all": "All",
+      "stays": "Stays",
+      "attractions": "Attractions"
+    },
+    "errors": {
+      "load": "Could not load your saved places.",
+      "loadCollection": "Could not load this collection.",
+      "retry": "Try again"
+    },
+    "create": "Create",
+    "collectionActions": "Collection actions",
+    "placeActions": "Saved place actions",
+    "addToCollection": "Add to collection",
+    "removeFromCollection": "Remove from collection",
+    "backToSaved": "Back to saved",
+    "collectionNotFound": "This collection could not be found.",
+    "emptyCollectionTitle": "This collection is empty",
+    "emptyCollectionDescription": "Add saved places from the Places tab or after bookmarking them.",
+    "loadingCollections": "Loading collections…",
+    "emptyCollectionsTitle": "No collections yet",
+    "emptyCollectionsDescription": "Create a collection when you want to group saved places.",
+    "lastSeenRate": "Last seen {rate}",
+    "tabs": {
+      "collections": "Collections",
+      "places": "Places"
+    },
+    "confirmation": {
+      "saved": "Saved",
+      "addToCollection": "Add to collection"
+    },
+    "collectionPicker": {
+      "title": "Add to collection",
+      "description": "Choose one or more collections for this place.",
+      "loading": "Loading collections…",
+      "empty": "No collections yet. Create one for this place.",
+      "newCollection": "New collection",
+      "namePlaceholder": "Collection name",
+      "create": "Create",
+      "updateError": "Could not update this collection.",
+      "createError": "Could not create the collection.",
+      "toggleCollection": "{name}, {status}",
+      "inCollection": "in collection",
+      "notInCollection": "not in collection"
+    },
+    "startExploring": "Start exploring",
+    "viewSavedPlaces": "View saved places",
+    "ratingLabel": "{rating} stars, {count} reviews"
   }
 }

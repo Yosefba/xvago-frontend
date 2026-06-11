@@ -44,14 +44,15 @@ import type {
   TravelArtifactHotelSearch,
   TravelArtifactMessageContent,
 } from '@/types/searchResultDto'
-import { useChatShortlist } from '@/contexts/ChatShortlistContext'
+import { useSavedItems } from '@/contexts/SavedItemsContext'
+import { buildStayCanonicalKey } from '@/lib/saved/items'
 import {
   CHAT_ARTIFACT_PAGE_SIZE,
   artifactToResult,
   buildCriteria,
   buildFilterChips,
   buildFilters,
-  buildOptimisticShortlistSnapshot,
+  buildOptimisticSavedStaySnapshot,
   coordinatesToPlaceId,
   getDateRangeSummary,
   getGuestCounts,
@@ -106,10 +107,10 @@ function ArtifactHotelCard({
   staySummary,
   t,
   onOpen,
-  shortlisted,
-  shortlistPending,
-  onToggleShortlist,
-  shortlistEnabled,
+  saved,
+  savePending,
+  onToggleSave,
+  savedEnabled,
 }: {
   hotel: HotelDto
   locale: string
@@ -117,10 +118,8 @@ function ArtifactHotelCard({
   staySummary: string
   t: (key: string, values?: Record<string, string | number | Date>) => string
   onOpen: (hotel: HotelDto) => void
-  shortlisted: boolean
-  shortlistPending: boolean
-  onToggleShortlist: (hotel: HotelDto) => void
-  shortlistEnabled: boolean
+  saved: boolean; savePending: boolean
+  onToggleSave: (hotel: HotelDto) => void; savedEnabled: boolean
 }) {
   const numberFormatter = React.useMemo(() => new Intl.NumberFormat(locale), [locale])
   const scoreFormatter = React.useMemo(
@@ -158,29 +157,29 @@ function ArtifactHotelCard({
       <button
         type="button"
         onClick={() => onOpen(hotel)}
-        className="focus-visible:ring-ring absolute inset-0 z-10 rounded-lg focus-visible:ring-2 focus-visible:outline-none"
+        className="focus-visible:ring-ring absolute inset-0 z-10 cursor-pointer rounded-lg focus-visible:ring-2 focus-visible:outline-none"
         aria-label={hotel.name?.trim() || hotel.hotelId}
       />
-      {shortlistEnabled ? (
+      {savedEnabled ? (
         <button
           type="button"
           className={cn(
-            'border-border bg-background/95 text-foreground hover:bg-background focus-visible:ring-ring absolute end-3 top-3 z-20 flex size-9 items-center justify-center rounded-full border shadow-sm focus-visible:ring-2 focus-visible:outline-none',
-            shortlisted && 'bg-primary text-primary-foreground border-primary hover:bg-primary/90'
+            'border-border bg-background/95 text-foreground hover:bg-background focus-visible:ring-ring absolute end-3 top-3 z-20 flex size-9 cursor-pointer items-center justify-center rounded-full border shadow-sm focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed',
+            saved && 'bg-primary text-primary-foreground border-primary hover:bg-primary/90'
           )}
-          onClick={() => onToggleShortlist(hotel)}
-          disabled={shortlistPending}
+          onClick={() => onToggleSave(hotel)}
+          disabled={savePending}
           aria-label={
-            shortlisted
-              ? t('shortlist.remove', { name: hotel.name ?? hotel.hotelId })
-              : t('shortlist.add', { name: hotel.name ?? hotel.hotelId })
+            saved
+              ? t('saved.remove', { name: hotel.name ?? hotel.hotelId })
+              : t('saved.add', { name: hotel.name ?? hotel.hotelId })
           }
-          aria-pressed={shortlisted}
+          aria-pressed={saved}
         >
-          {shortlistPending ? (
+          {savePending ? (
             <Loader2 className="size-4 animate-spin" />
           ) : (
-            <Bookmark className={cn('size-4', shortlisted && 'fill-current')} />
+            <Bookmark className={cn('size-4', saved && 'fill-current')} />
           )}
         </button>
       ) : null}
@@ -283,10 +282,10 @@ function ArtifactHotelCarousel({
   hasMore,
   loadingMore,
   onEndReached,
-  isShortlisted,
-  isShortlistPending,
-  onToggleShortlist,
-  shortlistEnabled,
+  isSaved,
+  isSavePending,
+  onToggleSave,
+  savedEnabled,
 }: {
   hotels: HotelDto[]
   locale: string
@@ -295,13 +294,11 @@ function ArtifactHotelCarousel({
   isRtl: boolean
   t: (key: string, values?: Record<string, string | number | Date>) => string
   onOpen: (hotel: HotelDto) => void
-  hasMore: boolean
-  loadingMore: boolean
+  hasMore: boolean; loadingMore: boolean
   onEndReached: () => void
-  isShortlisted: (hotel: HotelDto) => boolean
-  isShortlistPending: (hotel: HotelDto) => boolean
-  onToggleShortlist: (hotel: HotelDto) => void
-  shortlistEnabled: boolean
+  isSaved: (hotel: HotelDto) => boolean
+  isSavePending: (hotel: HotelDto) => boolean
+  onToggleSave: (hotel: HotelDto) => void; savedEnabled: boolean
 }) {
   const scrollRef = React.useRef<HTMLDivElement | null>(null)
   const [cardWidth, setCardWidth] = React.useState(MOBILE_CARD_WIDTH_PX)
@@ -427,10 +424,10 @@ function ArtifactHotelCarousel({
                   staySummary={staySummary}
                   t={t}
                   onOpen={onOpen}
-                  shortlisted={isShortlisted(hotel)}
-                  shortlistPending={isShortlistPending(hotel)}
-                  onToggleShortlist={onToggleShortlist}
-                  shortlistEnabled={shortlistEnabled}
+                  saved={isSaved(hotel)}
+                  savePending={isSavePending(hotel)}
+                  onToggleSave={onToggleSave}
+                  savedEnabled={savedEnabled}
                 />
               </div>
             )
@@ -554,7 +551,7 @@ export const TravelHotelArtifact = React.memo(function TravelHotelArtifact({
   const isRtl = direction === 'rtl'
   const isMobile = useIsMobile()
   const { loading: liteApiSsoLoading, startLiteApiSso } = useLiteApiSso()
-  const shortlist = useChatShortlist()
+  const savedItems = useSavedItems()
   const initialArtifact = content.artifact
   const [artifact, setArtifact] = React.useState(initialArtifact)
   const [criteria, setCriteria] = React.useState(() => buildCriteria(initialArtifact))
@@ -847,38 +844,40 @@ export const TravelHotelArtifact = React.memo(function TravelHotelArtifact({
     [buildStaysUrl, liteApiSsoLoading, startLiteApiSso]
   )
 
-  const isHotelShortlisted = React.useCallback(
-    (hotel: HotelDto) =>
-      Boolean(shortlist.findItem(hotel.supplierCode, hotel.supplierHotelId)),
-    [shortlist]
-  )
+  const hotelKeys = React.useMemo(() => result.hotels.map(hotel =>
+    buildStayCanonicalKey(hotel.supplierCode, hotel.supplierHotelId)), [result.hotels])
 
-  const isHotelShortlistPending = React.useCallback(
-    (hotel: HotelDto) => shortlist.isPending(hotel.supplierCode, hotel.supplierHotelId),
-    [shortlist]
+  React.useEffect(() => { void savedItems.hydrateKeys(hotelKeys) }, [hotelKeys, savedItems])
+  const isHotelSaved = React.useCallback(
+    (hotel: HotelDto) => Boolean(savedItems.findSavedItem(
+      buildStayCanonicalKey(hotel.supplierCode, hotel.supplierHotelId)
+    )),
+    [savedItems]
   )
-
-  const toggleHotelShortlist = React.useCallback(
+  const isHotelSavePending = React.useCallback(
+    (hotel: HotelDto) => savedItems.isPending(
+      buildStayCanonicalKey(hotel.supplierCode, hotel.supplierHotelId)
+    ),
+    [savedItems]
+  )
+  const toggleHotelSaved = React.useCallback(
     async (hotel: HotelDto) => {
       try {
         setError(null)
-        await shortlist.toggle({
-          artifactId: initialArtifact.id,
-          searchId: artifact.id,
-          hotelId: hotel.hotelId,
-          supplierCode: hotel.supplierCode,
-          supplierHotelId: hotel.supplierHotelId,
-          optimisticSnapshot: buildOptimisticShortlistSnapshot(hotel),
+        await savedItems.toggleSaved({
+          source: { kind: 'chat_artifact', artifactId: initialArtifact.id,
+            searchId: artifact.id },
+          item: { kind: 'stay', hotelId: hotel.hotelId,
+            supplierCode: hotel.supplierCode, supplierHotelId: hotel.supplierHotelId },
+          optimisticSnapshot: buildOptimisticSavedStaySnapshot(hotel),
         })
-      } catch (shortlistError) {
-        setError(
-          readErrorCode(shortlistError) === 'SHORTLIST_SOURCE_EXPIRED'
-            ? t('errors.shortlistExpired')
-            : t('errors.shortlistUpdate')
-        )
+      } catch (saveError) {
+        const key = readErrorCode(saveError) === 'SAVED_SOURCE_EXPIRED'
+          ? 'errors.savedExpired' : 'errors.savedUpdate'
+        setError(t(key))
       }
     },
-    [artifact.id, initialArtifact.id, shortlist, t]
+    [artifact.id, initialArtifact.id, savedItems, t]
   )
 
   const renderDatePicker = () => (
@@ -1095,10 +1094,10 @@ export const TravelHotelArtifact = React.memo(function TravelHotelArtifact({
           hasMore={hasMore}
           loadingMore={loadingPage}
           onEndReached={loadNextPage}
-          shortlistEnabled={shortlist.enabled}
-          isShortlisted={isHotelShortlisted}
-          isShortlistPending={isHotelShortlistPending}
-          onToggleShortlist={hotel => void toggleHotelShortlist(hotel)}
+          savedEnabled={savedItems.enabled}
+          isSaved={isHotelSaved}
+          isSavePending={isHotelSavePending}
+          onToggleSave={hotel => void toggleHotelSaved(hotel)}
         />
       ) : (
         <div className="px-4 pb-4">

@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
-import { BedDouble, CalendarDays } from 'lucide-react'
+import { BedDouble, Bookmark, CalendarDays } from 'lucide-react'
 
 export interface NavigationItem {
   title: string
@@ -7,6 +7,7 @@ export interface NavigationItem {
   icon: LucideIcon
   requiresAuth: boolean
   external?: boolean
+  enabled?: boolean
 }
 
 /**
@@ -26,5 +27,12 @@ export const NAVIGATION_ITEMS: Array<NavigationItem> = [
     href: '/my-bookings',
     icon: CalendarDays,
     requiresAuth: true,
+  },
+  {
+    title: 'sidebar.saved',
+    href: '/saved',
+    icon: Bookmark,
+    requiresAuth: true,
+    enabled: process.env.NEXT_PUBLIC_SAVED_ITEMS_ENABLED === 'true',
   },
 ]

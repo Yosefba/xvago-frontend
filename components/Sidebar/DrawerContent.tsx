@@ -109,7 +109,9 @@ export const DrawerContent: React.FC = () => {
 
       {/* Navigation Items */}
       <div className="mb-2">
-        {NAVIGATION_ITEMS.filter(item => !item.requiresAuth || user).map(item => (
+        {NAVIGATION_ITEMS.filter(
+          item => (item.enabled ?? true) && (!item.requiresAuth || user)
+        ).map(item => (
           item.external ? (
             <NavItem
               key={item.href}

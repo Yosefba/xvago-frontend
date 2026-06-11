@@ -190,28 +190,6 @@
       "helpful": "Utile",
       "notHelpful": "Pas utile"
     },
-    "shortlist": {
-      "title": "Sélection",
-      "description": "Enregistrez des hôtels et comparez les détails importants.",
-      "loading": "Chargement de la sélection",
-      "emptyTitle": "Aucun hôtel enregistré",
-      "emptyDescription": "Utilisez le signet d’un hôtel pour le conserver ici.",
-      "selectToCompare": "Sélectionnez 2 ou 3 hôtels à comparer",
-      "selectedCount": "{count} sélectionnés",
-      "clear": "Effacer",
-      "comparison": "Comparaison",
-      "detail": "Détail",
-      "location": "Emplacement",
-      "rating": "Note",
-      "stayFeatures": "Caractéristiques",
-      "cancellation": "Annulation",
-      "lastSeenRate": "Dernier tarif vu",
-      "freeCancellation": "Annulation gratuite",
-      "checkTerms": "Vérifier les conditions",
-      "unknown": "Non disponible",
-      "rateDisclaimer": "Les tarifs sont des instantanés. Vérifiez la disponibilité et les conditions avant de réserver.",
-      "remove": "Retirer {name} de la sélection"
-    },
     "travelArtifact": {
       "availableRooms": "Chambres disponibles",
       "bestMatch": "Meilleure correspondance",
@@ -238,23 +216,23 @@
         "missingCoordinates": "Impossible d'ouvrir Stays, car les coordonnées de cette destination sont manquantes.",
         "refetchHotels": "Impossible de relancer la recherche d'hôtels.",
         "resultsExpired": "Les résultats de recherche ont expiré. Relancez la recherche avec les critères mis à jour.",
-        "shortlistExpired": "Ces résultats ont expiré. Actualisez la recherche avant d’enregistrer cet hôtel.",
-        "shortlistUpdate": "Impossible de mettre à jour votre sélection."
+        "savedExpired": "These results expired. Refresh the search before saving this item.",
+        "savedUpdate": "Could not update your saved items."
       },
       "filters": {
         "freeCancellation": "Annulation gratuite",
         "maxPrice": "Max. {value}",
         "minPrice": "Min. {value}"
       },
-      "shortlist": {
-        "add": "Ajouter {name} à la sélection",
-        "remove": "Retirer {name} de la sélection"
-      },
       "reviewLabels": {
         "fabulous": "Fabuleux",
         "good": "Bien",
         "veryGood": "Très bien",
         "wonderful": "Exceptionnel"
+      },
+      "saved": {
+        "add": "Save {name}",
+        "remove": "Remove {name} from saved"
       }
     },
     "welcome": {
@@ -797,10 +775,81 @@
     "myBookings": "Mes réservations",
     "newChat": "Nouvelle discussion",
     "openMenu": "Ouvrir le menu",
-    "staysHotels": "Hôtels"
+    "staysHotels": "Hôtels",
+    "saved": "Saved"
   },
   "virtualHotelList": {
     "allLoaded": "Tous les hôtels chargés",
     "loadingMore": "Chargement de plus d'hôtels..."
+  },
+  "saved": {
+    "title": "Your saved",
+    "description": "Keep places you like and organize them into collections when useful.",
+    "createCollection": "Create collection",
+    "renameCollection": "Rename collection",
+    "deleteCollection": "Delete collection",
+    "collectionDialogDescription": "Choose a clear name for this collection.",
+    "deleteCollectionDescription": "This deletes the collection. Its places remain saved.",
+    "collectionNameLabel": "Collection name",
+    "collectionNamePlaceholder": "Weekend ideas",
+    "cancel": "Cancel",
+    "confirm": "Save",
+    "deleteConfirm": "Delete collection",
+    "loading": "Loading saved places…",
+    "emptyTitle": "Nothing saved yet",
+    "emptyDescription": "Use the bookmark on a stay or attraction to keep it here.",
+    "unsave": "Remove from saved",
+    "pageStatus": "Page {page} of {totalPages}",
+    "previousPage": "Previous",
+    "nextPage": "Next",
+    "collectionCount": "{count, plural, one {# place} other {# places}}",
+    "filters": {
+      "all": "All",
+      "stays": "Stays",
+      "attractions": "Attractions"
+    },
+    "errors": {
+      "load": "Could not load your saved places.",
+      "loadCollection": "Could not load this collection.",
+      "retry": "Try again"
+    },
+    "create": "Create",
+    "collectionActions": "Collection actions",
+    "placeActions": "Saved place actions",
+    "addToCollection": "Add to collection",
+    "removeFromCollection": "Remove from collection",
+    "backToSaved": "Back to saved",
+    "collectionNotFound": "This collection could not be found.",
+    "emptyCollectionTitle": "This collection is empty",
+    "emptyCollectionDescription": "Add saved places from the Places tab or after bookmarking them.",
+    "loadingCollections": "Loading collections…",
+    "emptyCollectionsTitle": "No collections yet",
+    "emptyCollectionsDescription": "Create a collection when you want to group saved places.",
+    "lastSeenRate": "Last seen {rate}",
+    "tabs": {
+      "collections": "Collections",
+      "places": "Places"
+    },
+    "confirmation": {
+      "saved": "Saved",
+      "addToCollection": "Add to collection"
+    },
+    "collectionPicker": {
+      "title": "Add to collection",
+      "description": "Choose one or more collections for this place.",
+      "loading": "Loading collections…",
+      "empty": "No collections yet. Create one for this place.",
+      "newCollection": "New collection",
+      "namePlaceholder": "Collection name",
+      "create": "Create",
+      "updateError": "Could not update this collection.",
+      "createError": "Could not create the collection.",
+      "toggleCollection": "{name}, {status}",
+      "inCollection": "in collection",
+      "notInCollection": "not in collection"
+    },
+    "startExploring": "Start exploring",
+    "viewSavedPlaces": "View saved places",
+    "ratingLabel": "{rating} stars, {count} reviews"
   }
 }

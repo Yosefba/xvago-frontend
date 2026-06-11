@@ -68,7 +68,12 @@ for (const file of changed) {
 
 const libraryFiles = git(['ls-files', 'lib/**/*.ts', 'lib/**/*.tsx']).split('\n').filter(Boolean)
 for (const file of libraryFiles) {
-  const content = readFileSync(file, 'utf8')
+  let content
+  try {
+    content = readFileSync(file, 'utf8')
+  } catch {
+    continue
+  }
   if (/from ['"]@\/(components|contexts)\//.test(content)) {
     failures.push(`${file}: library modules cannot depend on React components or contexts`)
   }

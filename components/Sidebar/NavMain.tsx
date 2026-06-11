@@ -48,7 +48,9 @@ export function NavMain({ isCollapsed, user, onNewChat, onToggleSidebar }: NavMa
   }
 
   // Filter items based on auth requirements
-  const items = NAVIGATION_ITEMS.filter(item => !item.requiresAuth || user)
+  const items = NAVIGATION_ITEMS.filter(
+    item => (item.enabled ?? true) && (!item.requiresAuth || user)
+  )
 
   return (
     <SidebarGroup className="px-0.5 group-data-[collapsible=icon]:px-0.5">

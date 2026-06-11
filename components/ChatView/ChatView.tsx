@@ -8,7 +8,6 @@ import MessageList from '../ChatInterface/MessageList'
 import { HotelsDialogHost } from '../DialogButton/HotelsDialogHost'
 import { useChatHistory } from '../../hooks/useChatHistory'
 import { Button } from '../ui/button'
-import { ChatShortlistWorkspace } from '../ChatInterface/ChatShortlistWorkspace'
 
 const WelcomeMessage = dynamic(() =>
   import('./WelcomeMessage').then(mod => ({ default: mod.WelcomeMessage }))
@@ -26,7 +25,6 @@ export const ChatView = memo(() => {
         <WelcomeMessage />
       ) : (
         <div className="flex min-h-0 flex-1 flex-col">
-          <ChatShortlistWorkspace />
           <MessageList messages={messages} loading={loadingHistory} chatId={chatId} />
           {historyError ? (
             <div className="mt-3 flex flex-col items-center gap-2 text-center">

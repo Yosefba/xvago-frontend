@@ -15,7 +15,7 @@ import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { ChatListProvider } from '@/contexts/ChatListContext'
 import { ChatThreadProvider } from '@/contexts/ChatThreadContext'
 import { ChatRunProvider } from '@/contexts/ChatRunContext'
-import { ChatShortlistProvider } from '@/contexts/ChatShortlistContext'
+import { SavedItemsProvider } from '@/contexts/SavedItemsContext'
 import { loadUserSettingsDialog } from '@/components/Profile/userSettingsDialogLoader'
 import { useUserSettingsDialogStore } from '@/stores/userSettingsDialogStore'
 import type { CurrencySnapshot } from '@/lib/currency/model'
@@ -58,7 +58,7 @@ function RouteScopedChatProviders({
       {isChatThreadScope ? (
         <ChatThreadProvider>
           <ChatRunProvider>
-            <ChatShortlistProvider>{children}</ChatShortlistProvider>
+            {children}
           </ChatRunProvider>
         </ChatThreadProvider>
       ) : (
@@ -84,7 +84,9 @@ function MainLayoutScope({
   return (
     <AuthProviders authBootstrap={authBootstrap} deferAuth={isHome && !hasAuthIntent}>
       <AuthIntentListener />
-      <RouteScopedChatProviders segments={segments}>{children}</RouteScopedChatProviders>
+      <SavedItemsProvider>
+        <RouteScopedChatProviders segments={segments}>{children}</RouteScopedChatProviders>
+      </SavedItemsProvider>
       <AuthModalGate />
     </AuthProviders>
   )

@@ -1,6 +1,6 @@
 import { HttpError } from '@/lib/api/client'
 import { parseDate } from '@/lib/search/dates'
-import type { ChatShortlistSnapshot } from '@/lib/api/chat-shortlist'
+import type { SavedStaySnapshot } from '@/lib/api/saved'
 import type { RoomOccupancyConfig } from '@/types/general'
 import type { HotelFilters, HotelDto, SearchResultDto, TravelArtifactHotelSearch } from '@/types/searchResultDto'
 
@@ -175,16 +175,15 @@ export function getScore(hotel: HotelDto): number | null {
 export const hasNoRates = (hotel: HotelDto): boolean =>
   hotel.availabilityStatus === 'no_rates' || (!hotel.minRate && hotel.rooms.length === 0)
 
-export function buildOptimisticShortlistSnapshot(hotel: HotelDto): ChatShortlistSnapshot {
+export function buildOptimisticSavedStaySnapshot(hotel: HotelDto): SavedStaySnapshot {
   const firstRoom = hotel.rooms?.[0]
   const boardName = firstRoom?.board?.name ?? firstRoom?.board?.code
   const imageUrl = getHotelImage(hotel)
   return {
     version: 1,
-    name: hotel.name?.trim() || hotel.hotelId,
-    ...(hotel.address ? { address: hotel.address } : {}),
-    ...(hotel.city ? { city: hotel.city } : {}),
-    ...(hotel.countryCode ? { countryCode: hotel.countryCode } : {}),
+    kind: 'stay',
+    title: hotel.name?.trim() || hotel.hotelId,
+    ...(hotel.address ? { address: hotel.address, locationLabel: hotel.address } : {}),
     ...(imageUrl ? { imageUrl } : {}),
     ...(typeof hotel.starRating === 'number' ? { starRating: hotel.starRating } : {}),
     ...(typeof hotel.reviewRating === 'number' ? { reviewRating: hotel.reviewRating } : {}),

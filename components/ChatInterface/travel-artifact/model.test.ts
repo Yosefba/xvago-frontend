@@ -5,7 +5,7 @@ import {
   buildCriteria,
   buildFilterChips,
   buildFilters,
-  buildOptimisticShortlistSnapshot,
+  buildOptimisticSavedStaySnapshot,
   CHAT_ARTIFACT_PAGE_SIZE,
   coordinatesToPlaceId,
   getDateRangeSummary,
@@ -210,23 +210,23 @@ test('hasNoRates flags no_rates availability and empty rooms', () => {
   assert.equal(hasNoRates(baseHotel({ rooms: [{ name: 'Deluxe' } as never] })), false)
 })
 
-test('buildOptimisticShortlistSnapshot prefers room board name and falls back to code', () => {
-  const withName = buildOptimisticShortlistSnapshot(
+test('buildOptimisticSavedStaySnapshot prefers room board name and falls back to code', () => {
+  const withName = buildOptimisticSavedStaySnapshot(
     baseHotel({ name: 'Hotel A', rooms: [{ board: { name: 'Breakfast' } } as never] })
   )
   assert.equal(withName.boardName, 'Breakfast')
 
-  const withCode = buildOptimisticShortlistSnapshot(
+  const withCode = buildOptimisticSavedStaySnapshot(
     baseHotel({ name: 'Hotel A', rooms: [{ board: { code: 'BB' } } as never] })
   )
   assert.equal(withCode.boardName, 'BB')
 
-  const noBoard = buildOptimisticShortlistSnapshot(baseHotel({ name: 'Hotel A' }))
+  const noBoard = buildOptimisticSavedStaySnapshot(baseHotel({ name: 'Hotel A' }))
   assert.equal(noBoard.boardName, undefined)
 })
 
-test('buildOptimisticShortlistSnapshot captures minRate and freeCancellation precedence', () => {
-  const snap = buildOptimisticShortlistSnapshot(
+test('buildOptimisticSavedStaySnapshot captures minRate and freeCancellation precedence', () => {
+  const snap = buildOptimisticSavedStaySnapshot(
     baseHotel({
       name: 'Hotel A',
       minRate: { amount: 123, currency: 'EUR' },

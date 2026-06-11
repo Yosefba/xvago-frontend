@@ -1,7 +1,15 @@
 'use client'
 
-import { ArrowRight, Compass, MapPin, Sparkles, Star } from 'lucide-react'
+import React from 'react'
+import { ArrowRight, Bookmark, Compass, Loader2, MapPin, Sparkles, Star } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import { Button } from '@/components/ui/button'
+import { useSavedItems } from '@/contexts/SavedItemsContext'
 import { Link } from '@/i18n/routing'
+import {
+  buildAttractionCanonicalKey,
+  buildOptimisticSavedAttractionSnapshot,
+} from '@/lib/saved/items'
 import { cn } from '@/lib/utils'
 import type {
   ThingsToDoArtifactAttraction,
@@ -103,18 +111,52 @@ function AttractionMeta({ item }: { item: ThingsToDoArtifactAttraction }) {
   )
 }
 
-function AttractionCard({ item }: { item: ThingsToDoArtifactAttraction }) {
+function AttractionCard({
+  item,
+  saved,
+  savePending,
+  onToggleSave,
+  t,
+}: {
+  item: ThingsToDoArtifactAttraction
+  saved: boolean
+  savePending: boolean
+  onToggleSave: (item: ThingsToDoArtifactAttraction) => void
+  t: (key: string, values?: Record<string, string | number>) => string
+}) {
   return (
     <article className="border-border/70 bg-background/70 flex min-w-0 gap-3 rounded-md border p-2.5">
       <AttractionImage item={item} />
       <div className="min-w-0 flex-1">
-        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-          <h3 className="text-foreground line-clamp-2 min-w-0 text-sm leading-5 font-semibold">
-            {item.title}
-          </h3>
-          <span className="bg-muted text-muted-foreground rounded px-1.5 py-0.5 text-[11px] leading-none font-medium">
-            {formatKind(item.kind)}
-          </span>
+        <div className="flex min-w-0 items-start gap-2">
+          <div className="min-w-0 flex-1">
+            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+              <h3 className="text-foreground line-clamp-2 min-w-0 text-sm leading-5 font-semibold">
+                {item.title}
+              </h3>
+              <span className="bg-muted text-muted-foreground rounded px-1.5 py-0.5 text-[11px] leading-none font-medium">
+                {formatKind(item.kind)}
+              </span>
+            </div>
+          </div>
+          <Button
+            type="button"
+            size="icon"
+            variant={saved ? 'default' : 'outline'}
+            className="h-8 w-8 shrink-0 rounded-full"
+            onClick={() => onToggleSave(item)}
+            disabled={savePending}
+            aria-label={
+              saved ? t('saved.remove', { name: item.title }) : t('saved.add', { name: item.title })
+            }
+            aria-pressed={saved}
+          >
+            {savePending ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <Bookmark className={cn('size-4', saved && 'fill-current')} />
+            )}
+          </Button>
         </div>
         {item.locationLabel ? (
           <p className="text-muted-foreground mt-1 flex min-w-0 items-center gap-1 text-xs">
@@ -134,12 +176,49 @@ function AttractionCard({ item }: { item: ThingsToDoArtifactAttraction }) {
 }
 
 export function TravelThingsToDoArtifact({ content }: TravelThingsToDoArtifactProps) {
+  const t = useTranslations('chat.travelArtifact')
+  const savedItems = useSavedItems()
   const artifact = content.artifact
   const attractions = artifact.results.attractions.slice(0, MAX_VISIBLE_ATTRACTIONS)
   const hiddenCount = Math.max(0, artifact.results.total - attractions.length)
   const destination = artifact.criteria.destination.name
   const summary = content.summary ?? artifact.summary
   const href = safeExploreHref(artifact.actions?.openExplore?.href)
+  const attractionKeys = attractions.map(item => buildAttractionCanonicalKey(item.placeId))
+
+  React.useEffect(() => {
+    void savedItems.hydrateKeys(attractionKeys)
+  }, [attractionKeys, savedItems])
+
+  const isSaved = React.useCallback(
+    (item: ThingsToDoArtifactAttraction) =>
+      Boolean(savedItems.findSavedItem(buildAttractionCanonicalKey(item.placeId))),
+    [savedItems]
+  )
+
+  const isSavePending = React.useCallback(
+    (item: ThingsToDoArtifactAttraction) =>
+      savedItems.isPending(buildAttractionCanonicalKey(item.placeId)),
+    [savedItems]
+  )
+
+  const toggleSaved = React.useCallback(
+    async (item: ThingsToDoArtifactAttraction) => {
+      await savedItems.toggleSaved({
+        source: {
+          kind: 'chat_artifact',
+          artifactId: artifact.id,
+        },
+        item: {
+          kind: 'attraction',
+          placeId: item.placeId,
+          attractionId: item.id,
+        },
+        optimisticSnapshot: buildOptimisticSavedAttractionSnapshot(item),
+      })
+    },
+    [artifact.id, savedItems]
+  )
 
   return (
     <section className="border-border bg-background/80 my-1 w-full max-w-xl rounded-lg border p-4 shadow-xs">
@@ -160,7 +239,14 @@ export function TravelThingsToDoArtifact({ content }: TravelThingsToDoArtifactPr
       {attractions.length > 0 ? (
         <div className="mt-3 grid gap-2">
           {attractions.map(item => (
-            <AttractionCard key={item.placeId || item.id} item={item} />
+            <AttractionCard
+              key={item.placeId || item.id}
+              item={item}
+              saved={isSaved(item)}
+              savePending={isSavePending(item)}
+              onToggleSave={toggleSaved}
+              t={t}
+            />
           ))}
         </div>
       ) : (
