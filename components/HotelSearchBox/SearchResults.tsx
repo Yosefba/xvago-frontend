@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { useTranslations } from 'next-intl'
-import { History, Loader2, Search, X } from 'lucide-react'
+import { AlertCircle, History, Loader2, Search, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SearchOption } from './types'
 import { SearchResultItem } from './SearchResultItem'
@@ -57,6 +57,15 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
       <div className="text-muted-foreground flex items-center justify-center py-7">
         <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
         <span className="sr-only">Loading destination suggestions</span>
+      </div>
+    )
+  }
+
+  if (displayOptions.length === 0 && !loading && error) {
+    return (
+      <div className="text-muted-foreground py-6 text-center">
+        <AlertCircle className="mx-auto mb-2 text-5xl opacity-30" size={48} />
+        <p className="text-sm font-medium">{error}</p>
       </div>
     )
   }

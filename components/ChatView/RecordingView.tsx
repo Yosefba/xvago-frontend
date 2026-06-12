@@ -164,19 +164,19 @@ export const RecordingView = ({
   }
 
   return (
-    <div className="flex h-full min-h-[56px] w-full items-center justify-between gap-3 px-2">
+    <div className="flex h-12 w-full items-center justify-between gap-2 px-3 pb-2 sm:px-3.5">
       {/* Cancel Button */}
       <button
         type="button"
         onClick={onCancel}
-        className="group bg-muted/50 text-muted-foreground hover:bg-destructive hover:text-destructive-foreground focus:ring-destructive/50 relative flex h-10 w-10 items-center justify-center rounded-full transition-colors focus:ring-2 focus:outline-none"
+        className="group bg-muted/50 text-muted-foreground hover:bg-destructive hover:text-destructive-foreground focus:ring-destructive/50 relative flex size-9 shrink-0 items-center justify-center rounded-full transition-colors focus:ring-2 focus:outline-none"
         aria-label={t('messageInput.cancelRecording')}
       >
         <X className="h-5 w-5" />
       </button>
 
       {/* Main Recording Interface */}
-      <div className="bg-muted/20 ring-border/50 relative flex flex-1 items-center justify-center gap-3 overflow-hidden rounded-full px-4 py-1.5 shadow-inner ring-1 backdrop-blur-sm">
+      <div className="bg-muted/20 ring-border/50 relative flex h-9 min-w-0 flex-1 items-center justify-center gap-2 overflow-hidden rounded-full px-3 shadow-inner ring-1 backdrop-blur-sm">
         {/* Blinking Recording Dot */}
         <div className="flex items-center gap-2">
           <div className="bg-destructive h-2.5 w-2.5 rounded-full" />
@@ -189,7 +189,7 @@ export const RecordingView = ({
         <div className="bg-border/60 h-4 w-[1px]" />
 
         {/* Real-time Visualizer */}
-        <div className="relative h-8 flex-1 opacity-90 transition-opacity">
+        <div className="relative h-7 min-w-0 flex-1 opacity-90 transition-opacity">
           <AudioVisualizer stream={mediaStream} />
         </div>
       </div>
@@ -198,7 +198,7 @@ export const RecordingView = ({
       <button
         type="button"
         onClick={onSend}
-        className="bg-primary text-primary-foreground focus:ring-primary/50 flex h-10 w-10 items-center justify-center rounded-full shadow-lg transition-all focus:ring-2 focus:outline-none"
+        className="bg-primary text-primary-foreground focus:ring-primary/50 flex size-9 shrink-0 items-center justify-center rounded-full shadow-sm transition-all focus:ring-2 focus:outline-none"
         aria-label={t('messageInput.sendVoiceMessage')}
       >
         <ArrowUp className="h-5 w-5" />

@@ -285,16 +285,13 @@ export const useHotelSearch = () => {
 
       try {
         const response = await http.post<{
-          success: boolean
-          data: {
-            predictions: Array<{
-              placeId: string
-              name: string
-              description: string
-              secondaryText?: string
-              types?: string[]
-            }>
-          }
+          predictions: Array<{
+            placeId: string
+            name: string
+            description: string
+            secondaryText?: string
+            types?: string[]
+          }>
         }>(
           '/google-places/autocomplete',
           {
@@ -307,26 +304,19 @@ export const useHotelSearch = () => {
           }
         )
 
-        if (response.data.success) {
-          const mappedOptions: SearchOption[] = [
-            ...response.data.data.predictions.map(place => ({
-              id: place.placeId,
-              placeId: place.placeId,
-              name: place.name,
-              description: place.description,
-              secondaryText: place.secondaryText,
-              placeTypes: place.types,
-              type: 'google_place' as const,
-            })),
-          ]
+        const mappedOptions: SearchOption[] = response.data.predictions.map(place => ({
+          id: place.placeId,
+          placeId: place.placeId,
+          name: place.name,
+          description: place.description,
+          secondaryText: place.secondaryText,
+          placeTypes: place.types,
+          type: 'google_place' as const,
+        }))
 
-          searchCacheRef.current.set(cacheKey, mappedOptions)
-          setOptions(mappedOptions)
-          setError(null)
-        } else {
-          setOptions([])
-          setError('Failed to fetch suggestions')
-        }
+        searchCacheRef.current.set(cacheKey, mappedOptions)
+        setOptions(mappedOptions)
+        setError(null)
       } catch (err: unknown) {
         if (err instanceof Error && (err.name === 'AbortError' || err.name === 'CanceledError')) {
           // Request was cancelled, don't show error

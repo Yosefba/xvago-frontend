@@ -79,118 +79,113 @@ const SidebarProvider = React.forwardRef<
     open?: boolean
     onOpenChange?: (open: boolean) => void
   }
->(
-  (
-    { defaultOpen, open: openProp, onOpenChange: setOpenProp, className, style, children },
-    ref
-  ) => {
-    const isMobile = useIsMobile()
-    const [openMobile, setOpenMobile] = React.useState(false)
+>(({ defaultOpen, open: openProp, onOpenChange: setOpenProp, className, style, children }, ref) => {
+  const isMobile = useIsMobile()
+  const [openMobile, setOpenMobile] = React.useState(false)
 
-    // This is the internal state of the sidebar.
-    // We use openProp and setOpenProp for control from outside the component.
-    const [_open, _setOpen] = React.useState(() => readSidebarOpenFromCookie() ?? defaultOpen ?? true)
-    const open = openProp ?? _open
-    const setOpen = React.useCallback(
-      (value: boolean | ((value: boolean) => boolean)) => {
-        const openState = typeof value === 'function' ? value(open) : value
-        if (setOpenProp) {
-          setOpenProp(openState)
-        } else {
-          _setOpen(openState)
-        }
-
-        // This sets the cookie to keep the sidebar state.
-        document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`
-      },
-      [setOpenProp, open]
-    )
-
-    // Helper to toggle the sidebar.
-    const toggleSidebar = React.useCallback(() => {
-      return isMobile ? setOpenMobile(open => !open) : setOpen(open => !open)
-    }, [isMobile, setOpen, setOpenMobile])
-
-    React.useEffect(() => {
-      const cookieValue = readSidebarOpenFromCookie()
-      if (cookieValue !== null) {
-        _setOpen(cookieValue)
-      } else if (typeof defaultOpen === 'boolean') {
-        _setOpen(defaultOpen)
-      }
-    }, [defaultOpen])
-
-    // Adds a keyboard shortcut to toggle the sidebar.
-    React.useEffect(() => {
-      const handleKeyDown = (event: KeyboardEvent) => {
-        if (event.key === SIDEBAR_KEYBOARD_SHORTCUT && (event.metaKey || event.ctrlKey)) {
-          event.preventDefault()
-          toggleSidebar()
-        }
+  // This is the internal state of the sidebar.
+  // We use openProp and setOpenProp for control from outside the component.
+  const [_open, _setOpen] = React.useState(() => readSidebarOpenFromCookie() ?? defaultOpen ?? true)
+  const open = openProp ?? _open
+  const setOpen = React.useCallback(
+    (value: boolean | ((value: boolean) => boolean)) => {
+      const openState = typeof value === 'function' ? value(open) : value
+      if (setOpenProp) {
+        setOpenProp(openState)
+      } else {
+        _setOpen(openState)
       }
 
-      window.addEventListener('keydown', handleKeyDown)
-      return () => window.removeEventListener('keydown', handleKeyDown)
-    }, [toggleSidebar])
+      // This sets the cookie to keep the sidebar state.
+      document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`
+    },
+    [setOpenProp, open]
+  )
 
-    // We add a state so that we can do data-state="expanded" or "collapsed".
-    // This makes it easier to style the sidebar with Tailwind classes.
-    const state = open ? 'expanded' : 'collapsed'
+  // Helper to toggle the sidebar.
+  const toggleSidebar = React.useCallback(() => {
+    return isMobile ? setOpenMobile(open => !open) : setOpen(open => !open)
+  }, [isMobile, setOpen, setOpenMobile])
 
-    const contextValue = React.useMemo<SidebarContextProps>(
-      () => ({
-        state,
-        open,
-        setOpen,
-        isMobile,
-        openMobile,
-        setOpenMobile,
-        toggleSidebar,
-      }),
-      [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar]
-    )
+  React.useEffect(() => {
+    const cookieValue = readSidebarOpenFromCookie()
+    if (cookieValue !== null) {
+      _setOpen(cookieValue)
+    } else if (typeof defaultOpen === 'boolean') {
+      _setOpen(defaultOpen)
+    }
+  }, [defaultOpen])
 
-    const prefersReducedMotion = useReducedMotion()
+  // Adds a keyboard shortcut to toggle the sidebar.
+  React.useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === SIDEBAR_KEYBOARD_SHORTCUT && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault()
+        toggleSidebar()
+      }
+    }
 
-    // Keep mobile first-paint stable: always single-column below md via CSS.
-    // Desktop width is animated through a CSS variable that only applies at md+.
-    const desktopSidebarWidth =
-      state === 'expanded' ? SIDEBAR_CONFIG.EXPANDED_WIDTH : SIDEBAR_CONFIG.COLLAPSED_WIDTH
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [toggleSidebar])
 
-    return (
-      <SidebarContext.Provider value={contextValue}>
-        <TooltipProvider delayDuration={0}>
-          <LazyMotion features={domAnimation}>
-            <m.div
-              initial={false}
-              animate={{
+  // We add a state so that we can do data-state="expanded" or "collapsed".
+  // This makes it easier to style the sidebar with Tailwind classes.
+  const state = open ? 'expanded' : 'collapsed'
+
+  const contextValue = React.useMemo<SidebarContextProps>(
+    () => ({
+      state,
+      open,
+      setOpen,
+      isMobile,
+      openMobile,
+      setOpenMobile,
+      toggleSidebar,
+    }),
+    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar]
+  )
+
+  const prefersReducedMotion = useReducedMotion()
+
+  // Keep mobile first-paint stable: always single-column below md via CSS.
+  // Desktop width is animated through a CSS variable that only applies at md+.
+  const desktopSidebarWidth =
+    state === 'expanded' ? SIDEBAR_CONFIG.EXPANDED_WIDTH : SIDEBAR_CONFIG.COLLAPSED_WIDTH
+
+  return (
+    <SidebarContext.Provider value={contextValue}>
+      <TooltipProvider delayDuration={0}>
+        <LazyMotion features={domAnimation}>
+          <m.div
+            initial={false}
+            animate={{
+              '--desktop-sidebar-width': desktopSidebarWidth,
+            }}
+            style={
+              {
+                '--sidebar-width': SIDEBAR_WIDTH,
+                '--sidebar-width-icon': SIDEBAR_WIDTH_ICON,
                 '--desktop-sidebar-width': desktopSidebarWidth,
-              }}
-              style={
-                {
-                  '--sidebar-width': SIDEBAR_WIDTH,
-                  '--sidebar-width-icon': SIDEBAR_WIDTH_ICON,
-                  '--desktop-sidebar-width': desktopSidebarWidth,
-                  ...style,
-                } as React.CSSProperties
-              }
-              className={cn(
-                'group/sidebar-wrapper has-[[data-variant=inset]]:bg-background grid min-h-svh w-full [grid-template-columns:1fr] md:[grid-template-columns:var(--desktop-sidebar-width)_1fr]',
-                className
-              )}
-              transition={
-                prefersReducedMotion ? SIDEBAR_CONFIG.REDUCED_MOTION : SIDEBAR_CONFIG.SPRING
-              }
-              ref={ref}
-            >
-              {children}
-            </m.div>
-          </LazyMotion>
-        </TooltipProvider>
-      </SidebarContext.Provider>
-    )
-  }
-)
+                ...style,
+              } as React.CSSProperties
+            }
+            className={cn(
+              'group/sidebar-wrapper has-[[data-variant=inset]]:bg-background grid min-h-svh w-full [grid-template-columns:1fr] md:[grid-template-columns:var(--desktop-sidebar-width)_1fr]',
+              className
+            )}
+            transition={
+              prefersReducedMotion ? SIDEBAR_CONFIG.REDUCED_MOTION : SIDEBAR_CONFIG.SPRING
+            }
+            ref={ref}
+          >
+            {children}
+          </m.div>
+        </LazyMotion>
+      </TooltipProvider>
+    </SidebarContext.Provider>
+  )
+})
 SidebarProvider.displayName = 'SidebarProvider'
 
 const Sidebar = React.forwardRef<
@@ -238,7 +233,7 @@ const Sidebar = React.forwardRef<
             <SheetContent
               data-sidebar="sidebar"
               data-mobile="true"
-              className="bg-background text-sidebar-foreground w-[--sidebar-width] p-0 [&>button]:hidden"
+              className="bg-sidebar text-sidebar-foreground w-[--sidebar-width] p-0 [&>button]:hidden"
               style={
                 {
                   '--sidebar-width': SIDEBAR_WIDTH_MOBILE,
@@ -282,7 +277,7 @@ const Sidebar = React.forwardRef<
           >
             <div
               data-sidebar="sidebar"
-              className="bg-background group-data-[variant=floating]:border-sidebar-border flex h-full w-full flex-col transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:shadow"
+              className="bg-sidebar group-data-[variant=floating]:border-sidebar-border flex h-full w-full flex-col transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:shadow"
             >
               {children}
             </div>
@@ -490,7 +485,7 @@ const SidebarGroupAction = React.forwardRef<
       ref={ref}
       data-sidebar="group-action"
       className={cn(
-        'text-sidebar-foreground ring-sidebar-ring hover:bg-sidebar-accent hover:text-sidebar-accent-foreground absolute top-3.5 end-3 flex aspect-square w-5 items-center justify-center rounded-md p-0 transition-transform outline-none focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0',
+        'text-sidebar-foreground ring-sidebar-ring hover:bg-sidebar-accent hover:text-sidebar-accent-foreground absolute end-3 top-3.5 flex aspect-square w-5 items-center justify-center rounded-md p-0 transition-transform outline-none focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0',
         // Increases the hit area of the button on mobile.
         'after:absolute after:-inset-2 after:md:hidden',
         'group-data-[collapsible=icon]:hidden',
@@ -634,7 +629,7 @@ const SidebarMenuAction = React.forwardRef<
       ref={ref}
       data-sidebar="menu-action"
       className={cn(
-        'text-sidebar-foreground ring-sidebar-ring hover:bg-sidebar-accent hover:text-sidebar-accent-foreground peer-hover/menu-button:text-sidebar-accent-foreground absolute top-1.5 end-1 flex aspect-square w-5 items-center justify-center rounded-md p-0 transition-transform outline-none focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0',
+        'text-sidebar-foreground ring-sidebar-ring hover:bg-sidebar-accent hover:text-sidebar-accent-foreground peer-hover/menu-button:text-sidebar-accent-foreground absolute end-1 top-1.5 flex aspect-square w-5 items-center justify-center rounded-md p-0 transition-transform outline-none focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0',
         // Increases the hit area of the button on mobile.
         'after:absolute after:-inset-2 after:md:hidden',
         'peer-data-[size=sm]/menu-button:top-1',

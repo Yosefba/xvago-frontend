@@ -19,41 +19,61 @@ body {
   overflow-x: hidden;
 }
 
+/* ─────────────────────────────────────────────────────────────────────────────
+ * LIGHT THEME
+ * ───────────────────────────────────────────────────────────────────────────── */
 :root {
   --header-height: 68px;
   --drawer-overlap-mobile: 20px;
   --radius: 0.825rem;
   --message-input-height: 7.5rem;
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: #405de6;
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: #f2f2f2;
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: #f3f4f6;
-  --muted-foreground: #6c737f;
-  --icon-muted: #9ca3af;
-  --accent: oklch(0.92 0.0075 269);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: #ef111a;
-  --destructive-foreground: #ffffff;
-  --border: #e5e7eb;
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --sidebar: #f8fafd;
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.9 0.0075 269);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+
   --background: #ffffff;
-  --foreground: oklch(0.145 0 0);
+  --foreground: #0f0f0f;
+
+  --card: #ffffff;
+  --card-foreground: #0f0f0f;
+
+  --popover: #ffffff;
+  --popover-foreground: #0f0f0f;
+
+  --primary: #4d6bfe;
+  --primary-foreground: #ffffff;
+
+  --secondary: #f2f2f2;
+  --secondary-foreground: #1a1a1a;
+
+  --muted: #f3f4f6;
+  --muted-foreground: #6b7280;
+
+  --icon-muted: #9ca3af;
+
+  --accent: #eef0fe;
+  --accent-foreground: #1a1a1a;
+
+  --destructive: #ef1111;
+  --destructive-foreground: #ffffff;
+
+  --border: #e5e7eb;
+  --input: #f0f0f0;
+  --ring: #4d6bfe;
+
+  --sidebar: #f8fafd;
+  --sidebar-foreground: #1a1a1a;
+  --sidebar-primary: #4d6bfe;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eef0fe;
+  --sidebar-accent-foreground: #1a1a1a;
+  --sidebar-border: #e5e7eb;
+  --sidebar-ring: #4d6bfe;
+
   --dialog: #f7f7f7;
-  --dialog-foreground: oklch(0.145 0 0);
+  --dialog-foreground: #0f0f0f;
+
+  --composer: #ffffff;
+  --composer-border: #e2e4e9;
+
+  /* ── Booking status badges ────────────────────────────────────────────────── */
   --booking-info-bg: #e8f0fe;
   --booking-info-fg: #1a73e8;
   --booking-success-bg: #e6f4ea;
@@ -70,56 +90,92 @@ body {
   }
 }
 
+/* ─────────────────────────────────────────────────────────────────────────────
+ * DARK THEME
+ *
+ * Reference hierarchy:
+ *   canvas (#131315) → code/card (#19191b) → sidebar (#1b1b1d) →
+ *   popover/dialog (#242426) → input/selected controls (#2d2d30)
+ * ───────────────────────────────────────────────────────────────────────────── */
 .dark {
-  --radius: 0.825rem;
-  --background: oklch(0.2198 0.0286 268.87);
-  --foreground: oklch(0.95 0 0);
-  --card: oklch(0.25 0.03 268.87);
-  --card-foreground: oklch(0.95 0 0);
-  --popover: oklch(0.2503 0.0336 268.97);
-  --popover-foreground: oklch(0.95 0 0);
-  --primary: oklch(54.06% 0.209 269);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.3 0.035 268.87);
-  --secondary-foreground: oklch(0.9 0 0);
-  --muted: oklch(0.35 0.03 268.87);
-  --muted-foreground: theme('colors.slate.400/0.9');
-  --icon-muted: theme('colors.slate.400/0.9');
-  --accent: oklch(0.35 0.05 268.87);
-  --accent-foreground: oklch(0.9 0 0);
-  --destructive: #ef111a;
+  /* ── Surfaces ─────────────────────────────────────────────────────────────── */
+  --background: #131315;
+  --foreground: #f1f1f3;
+
+  --card: #19191b;
+  --card-foreground: #f1f1f3;
+
+  --popover: #242426;
+  --popover-foreground: #f1f1f3;
+
+  /* ── Brand ────────────────────────────────────────────────────────────────── */
+  --primary: #4d6bfe;
+  --primary-foreground: #ffffff;
+
+  /* ── Secondary / muted surfaces ──────────────────────────────────────────── */
+  --secondary: #303033;
+  --secondary-foreground: #eeeef0;
+
+  --muted: #242426;
+  --muted-foreground: #a3a3aa;
+
+  --icon-muted: #8b8b92;
+
+  /* ── Accent (hover / active tint) ────────────────────────────────────────── */
+  --accent: #2d2d30;
+  --accent-foreground: #f1f1f3;
+
+  /* ── Semantic ─────────────────────────────────────────────────────────────── */
+  --destructive: #f05d5e;
   --destructive-foreground: #ffffff;
-  --border: oklch(0.3336 0.024 268.56);
-  --input: oklch(0.32 0.03 268.87);
-  --ring: oklch(0.65 0.2 268.87);
-  --sidebar: oklch(0.1796 0.0212 271.26);
-  --sidebar-foreground: oklch(0.92 0 0);
-  --sidebar-primary: oklch(0.65 0.19 269);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.35 0.05 268.87);
-  --sidebar-accent-foreground: oklch(0.9 0 0);
-  --sidebar-border: oklch(0.28 0 0);
-  --sidebar-ring: oklch(0.45 0 0);
-  --dialog: oklch(0.27 0.032 268.87);
-  --dialog-foreground: oklch(0.95 0 0);
-  --booking-info-bg: color-mix(in oklch, #8ab4f8 24%, transparent);
-  --booking-info-fg: #8ab4f8;
-  --booking-success-bg: color-mix(in oklch, #81c995 22%, transparent);
-  --booking-success-fg: #81c995;
-  --booking-warning-bg: color-mix(in oklch, #fdd663 22%, transparent);
-  --booking-warning-fg: #fdd663;
-  --booking-error-bg: color-mix(in oklch, #f28b82 22%, transparent);
+
+  /* ── Chrome ───────────────────────────────────────────────────────────────── */
+  --border: #323236;
+  --input: #2b2b2e;
+  --ring: #6f88ff;
+
+  /* ── Sidebar ──────────────────────────────────────────────────────────────── */
+  --sidebar: #1b1b1d;
+  --sidebar-foreground: #dedee2;
+  --sidebar-primary: #4d6bfe;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #343438;
+  --sidebar-accent-foreground: #f5f5f6;
+  --sidebar-border: #2b2b2e;
+  --sidebar-ring: #6f88ff;
+
+  /* ── Dialogs / modals ─────────────────────────────────────────────────────── */
+  --dialog: #202023;
+  --dialog-foreground: #f1f1f3;
+
+  /* ── Chat composer ────────────────────────────────────────────────────────── */
+  --composer: #2d2d30;
+  --composer-border: #3a3a3e;
+
+  /* ── Booking status badges ────────────────────────────────────────────────── */
+  --booking-info-bg: color-mix(in oklch, #4d6bfe 16%, transparent);
+  --booking-info-fg: #7b97ff;
+  --booking-success-bg: color-mix(in oklch, #52c97a 16%, transparent);
+  --booking-success-fg: #5fd98a;
+  --booking-warning-bg: color-mix(in oklch, #f5c842 16%, transparent);
+  --booking-warning-fg: #f5d05a;
+  --booking-error-bg: color-mix(in oklch, #f07068 16%, transparent);
   --booking-error-fg: #f28b82;
 }
 
+/* ─────────────────────────────────────────────────────────────────────────────
+ * TAILWIND THEME MAPPING
+ * ───────────────────────────────────────────────────────────────────────────── */
 @theme inline {
   --font-sans:
-    ui-sans-serif, -apple-system, system-ui, 'Segoe UI', Helvetica, 'Apple Color Emoji', Arial,
-    'Segoe UI Emoji', 'Segoe UI Symbol';
+    var(--font-geist), ui-sans-serif, -apple-system, system-ui, 'Segoe UI', Helvetica,
+    'Apple Color Emoji', Arial, 'Segoe UI Emoji', 'Segoe UI Symbol';
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -140,11 +196,6 @@ body {
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -155,8 +206,13 @@ body {
   --color-sidebar-ring: var(--sidebar-ring);
   --color-dialog: var(--dialog);
   --color-dialog-foreground: var(--dialog-foreground);
+  --color-composer: var(--composer);
+  --color-composer-border: var(--composer-border);
 }
 
+/* ─────────────────────────────────────────────────────────────────────────────
+ * BASE LAYER
+ * ───────────────────────────────────────────────────────────────────────────── */
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -171,6 +227,9 @@ body {
   }
 }
 
+/* ─────────────────────────────────────────────────────────────────────────────
+ * COMPONENT LAYER
+ * ───────────────────────────────────────────────────────────────────────────── */
 @layer components {
   /* Stable contrast for controls rendered directly over photos/videos */
   .on-image-icon-button {
@@ -299,6 +358,10 @@ body {
   }
 }
 
+/* ─────────────────────────────────────────────────────────────────────────────
+ * UTILITY STYLES
+ * ───────────────────────────────────────────────────────────────────────────── */
+
 /* Chat input fade gradient - adapts to theme */
 .chat-fade-gradient {
   background: linear-gradient(
@@ -308,6 +371,10 @@ body {
     transparent 100%
   );
 }
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * ANIMATIONS & KEYFRAMES
+ * ───────────────────────────────────────────────────────────────────────────── */
 
 /* Scroll-driven blur effect for hotel gallery */
 @keyframes gallery-blur-scroll {
@@ -325,9 +392,7 @@ body {
   .scroll-blur-effect {
     @media (max-width: 767px) {
       animation: gallery-blur-scroll linear both;
-      /* 'scroll()' finds the nearest scroll container automatically */
       animation-timeline: scroll();
-      /* Animation starts at 0 and finishes when we've scrolled 40% of the viewport */
       animation-range: 0 40vh;
       will-change: filter, transform;
     }
@@ -344,7 +409,9 @@ body {
   }
 }
 
-/* Lightbox cursor behavior */
+/* ─────────────────────────────────────────────────────────────────────────────
+ * LIGHTBOX
+ * ───────────────────────────────────────────────────────────────────────────── */
 @media (hover: hover) and (pointer: fine) {
   .hotel-lightbox .yarl__button,
   .hotel-lightbox .yarl__navigation_prev,

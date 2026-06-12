@@ -57,9 +57,7 @@ function RouteScopedChatProviders({
     <ChatListProvider defer={!isChatThreadScope}>
       {isChatThreadScope ? (
         <ChatThreadProvider>
-          <ChatRunProvider>
-            {children}
-          </ChatRunProvider>
+          <ChatRunProvider>{children}</ChatRunProvider>
         </ChatThreadProvider>
       ) : (
         children
@@ -106,8 +104,8 @@ export default function SidebarStateClient({
   const segments = useSelectedLayoutSegments()
   const isChatRoute = segments.includes('(chat)') || segments.includes('chats')
   const insetClassName = isChatRoute
-    ? 'bg-background flex min-h-dvh flex-col md:h-svh md:min-h-0 md:overflow-hidden md:pe-2 md:pb-2'
-    : 'bg-background flex flex-col md:h-svh md:overflow-hidden md:pe-2 md:pb-2'
+    ? 'bg-background md:bg-sidebar flex min-h-dvh flex-col md:h-svh md:min-h-0 md:overflow-hidden md:pe-2 md:pb-2'
+    : 'bg-background md:bg-sidebar flex flex-col md:h-svh md:overflow-hidden md:pe-2 md:pb-2'
   const contentClassName = isChatRoute
     ? 'bg-background flex min-h-0 flex-1 flex-col md:overflow-hidden md:rounded-lg md:border'
     : 'bg-background flex min-h-0 flex-1 flex-col md:overflow-y-auto md:rounded-lg md:border'
