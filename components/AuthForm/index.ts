@@ -18,5 +18,5 @@ export type {
   OTPEmailPayload,
   OTPCodePayload,
   OTPNamePayload,
-  AuthResponse,
 } from './types'
+export type { AuthSuccessResponse } from '@/lib/api/types'

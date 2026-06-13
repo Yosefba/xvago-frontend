@@ -1,16 +1,27 @@
 import { http } from './client'
-import type { AuthResponse, LoginPayload, SignUpPayload, User } from './types'
+import type { AuthSuccessResponse, LoginPayload, SignUpPayload, User } from './types'
 import {
   normalizeCurrency,
   type SupportedCurrency,
 } from '@/lib/currency/constants'
 
+export type VerifyOtpResponse =
+  | {
+      isNewUser: true
+      signupToken: string
+      message?: string
+    }
+  | {
+      isNewUser?: false
+      user: AuthSuccessResponse['user']
+    }
+
 /** ----------------- EMAIL / PASSWORD ----------------- */
 export const loginOrSignupWithEmail = async (
   payload: LoginPayload | SignUpPayload
-): Promise<AuthResponse> => {
+): Promise<AuthSuccessResponse> => {
   const endpoint = 'firstName' in payload ? '/auth/email' : '/auth/email'
-  const { data } = await http.post<AuthResponse>(endpoint, payload)
+  const { data } = await http.post<AuthSuccessResponse>(endpoint, payload)
   return data
 }
 
@@ -46,23 +57,12 @@ export const startGoogleOAuthLogin = (returnTo?: string): void => {
 
 /** ----------------- OTP PASSWORDLESS ----------------- */
 export const sendOTP = async (email: string): Promise<{ message: string }> => {
-  const { data } = await http.post<{ message: string }>('/auth/otp/send', { email })
-  return data
+  const { data } = await http.post<{ code: string; message: string }>('/auth/otp/send', { email })
+  return { message: data.message }
 }
 
-export const verifyOTP = async (
-  email: string,
-  code: string
-): Promise<{ isNewUser: boolean; signupToken?: string; message?: string; user?: AuthResponse['user'] }> => {
-  const { data } = await http.post<{
-    isNewUser: boolean
-    signupToken?: string
-    message?: string
-    user?: AuthResponse['user']
-  }>('/auth/otp/verify', {
-    email,
-    code,
-  })
+export const verifyOTP = async (email: string, code: string): Promise<VerifyOtpResponse> => {
+  const { data } = await http.post<VerifyOtpResponse>('/auth/otp/verify', { email, code })
   return data
 }
 
@@ -70,8 +70,8 @@ export const completeSignup = async (
   signupToken: string,
   firstName: string,
   lastName: string
-): Promise<AuthResponse> => {
-  const { data } = await http.post<AuthResponse>('/auth/otp/complete', {
+): Promise<AuthSuccessResponse> => {
+  const { data } = await http.post<AuthSuccessResponse>('/auth/otp/complete', {
     signupToken,
     firstName,
     lastName,

@@ -29,14 +29,8 @@ export type SignUpPayload = LoginPayload & {
   lastName: string
 }
 
-export interface AuthResponse {
-  token: string
-  user: {
-    id: string
-    email: string
-    firstName: string
-    lastName: string
-  }
+export interface AuthSuccessResponse {
+  user: User
 }
 
 export interface User {

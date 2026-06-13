@@ -40,13 +40,3 @@ export type OTPStep = 'email' | 'code' | 'name'
 export type OTPEmailPayload = z.infer<typeof otpEmailSchema>
 export type OTPCodePayload = z.infer<typeof otpCodeSchema>
 export type OTPNamePayload = z.infer<typeof otpNameSchema>
-
-export interface AuthResponse {
-  token: string
-  user: {
-    id: string
-    email: string
-    firstName: string
-    lastName: string
-  }
-}

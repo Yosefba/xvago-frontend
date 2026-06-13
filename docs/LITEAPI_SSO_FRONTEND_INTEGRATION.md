@@ -26,7 +26,8 @@ if (!response.ok) {
   throw new Error("Failed to start LiteAPI SSO");
 }
 
-const { loginUrl } = await response.json();
+const { data } = await response.json();
+const { loginUrl } = data;
 window.location.assign(loginUrl);
 ```
 
