@@ -9,14 +9,17 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useExploreLocationSearch, useReverseExploreLocation } from '@/hooks/useExplore'
 import type { ExploreLocationSearchResult } from '@/lib/api/explore'
-import { readRecentExploreLocations, writeRecentExploreLocation } from '../_lib/recentLocations'
+import { cn } from '@/lib/utils'
+import { readRecentExploreLocations, writeRecentExploreLocation } from '@/lib/explore/recentLocations'
 
 export function ExploreLocationPicker({
   label,
   onSelect,
+  size = 'default',
 }: {
   label: string
   onSelect: (location: ExploreLocationSearchResult) => void
+  size?: 'default' | 'compact'
 }) {
   const isMobile = useIsMobile()
   const [open, setOpen] = useState(false)
@@ -82,12 +85,18 @@ export function ExploreLocationPicker({
 
   function useCurrentLocation() {
     setCurrentLocationError(null)
+
+    const failCurrentLocation = () => {
+      setCurrentLocationError('Unable to resolve your location right now. Try searching instead.')
+      setResolvingCurrentLocation(false)
+    }
+
     const resolveHeaderLocation = () =>
       reverseLocation
         .current()
         .then(response => selectLocation(response.location))
         .catch(() => {
-          setCurrentLocationError('Unable to resolve your current city right now.')
+          failCurrentLocation()
         })
         .finally(() => setResolvingCurrentLocation(false))
 
@@ -104,10 +113,13 @@ export function ExploreLocationPicker({
           .reverse(position.coords.latitude, position.coords.longitude)
           .then(response => selectLocation(response.location))
           .catch(() => {
+            setResolvingCurrentLocation(true)
             void resolveHeaderLocation()
           })
+          .finally(() => setResolvingCurrentLocation(false))
       },
       () => {
+        setResolvingCurrentLocation(true)
         void resolveHeaderLocation()
       },
       {
@@ -119,12 +131,15 @@ export function ExploreLocationPicker({
   }
 
   return (
-    <div ref={containerRef} className="relative min-w-0">
+    <div ref={containerRef} className={cn('relative min-w-0', open && !isMobile && 'z-50')}>
       <button
         type="button"
         onClick={togglePicker}
         aria-expanded={open}
-        className="hover:bg-muted focus-visible:ring-ring inline-flex max-w-full cursor-pointer touch-manipulation items-center gap-1 rounded-md px-1 text-left text-2xl font-semibold tracking-tight focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none md:text-3xl"
+        className={cn(
+          'hover:bg-muted focus-visible:ring-ring inline-flex max-w-full cursor-pointer touch-manipulation items-center gap-1 rounded-md px-1 text-left font-semibold tracking-tight focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
+          size === 'compact' ? 'text-lg' : 'text-2xl md:text-3xl'
+        )}
       >
         <span className="min-w-0 truncate">{label}</span>
         <ChevronDown className="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -169,7 +184,7 @@ export function ExploreLocationPicker({
           </DrawerContent>
         </Drawer>
       ) : open ? (
-        <div className="bg-popover fixed inset-x-3 top-24 z-[100] max-h-[min(72vh,560px)] overflow-hidden rounded-lg border p-4 shadow-2xl sm:absolute sm:inset-x-auto sm:top-full sm:left-0 sm:mt-2 sm:w-[min(92vw,448px)] sm:p-5">
+        <div className="bg-popover absolute top-full left-0 z-50 mt-2 max-h-[min(72vh,560px)] w-[min(92vw,448px)] overflow-hidden rounded-lg border p-4 shadow-2xl sm:p-5">
           <LocationPickerPanel
             inputRef={inputRef}
             inputValue={inputValue}

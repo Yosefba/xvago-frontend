@@ -6,7 +6,9 @@ import { ThemeProvider as NextThemesProvider } from 'next-themes'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { setAcceptLanguage } from '@/lib/api/client'
 import type { CurrencySnapshot } from '@/lib/currency/model'
+import type { ExploreScopeSnapshot } from '@/lib/explore/scope'
 import { useCurrencyStore } from '@/lib/stores/currency-store'
+import { bootstrapExploreScopeSnapshot } from '@/hooks/useExploreScope'
 
 /**
  * Component that syncs the current locale with the API client Accept-Language header
@@ -17,6 +19,16 @@ function LocaleSync() {
   useEffect(() => {
     setAcceptLanguage(locale)
   }, [locale])
+
+  return null
+}
+
+function ExploreScopeBootstrap({ snapshot }: { snapshot: ExploreScopeSnapshot }) {
+  bootstrapExploreScopeSnapshot(snapshot)
+
+  useEffect(() => {
+    bootstrapExploreScopeSnapshot(snapshot)
+  }, [snapshot])
 
   return null
 }
@@ -44,9 +56,11 @@ function CurrencyBootstrap({ snapshot }: { snapshot: CurrencySnapshot }) {
 export default function CoreProviders({
   children,
   currencySnapshot,
+  exploreScopeSnapshot = {},
 }: {
   children: React.ReactNode
   currencySnapshot: CurrencySnapshot
+  exploreScopeSnapshot?: ExploreScopeSnapshot
 }) {
   // Create a stable QueryClient instance per component instance
   // This ensures proper SSR hydration
@@ -70,6 +84,7 @@ export default function CoreProviders({
       <NextThemesProvider attribute="class" defaultTheme="system" enableSystem>
         <LocaleSync />
         <CurrencyBootstrap snapshot={currencySnapshot} />
+        <ExploreScopeBootstrap snapshot={exploreScopeSnapshot} />
         {children}
       </NextThemesProvider>
     </QueryClientProvider>

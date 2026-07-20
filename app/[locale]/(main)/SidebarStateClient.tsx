@@ -19,11 +19,13 @@ import { SavedItemsProvider } from '@/contexts/SavedItemsContext'
 import { loadUserSettingsDialog } from '@/components/Profile/userSettingsDialogLoader'
 import { useUserSettingsDialogStore } from '@/stores/userSettingsDialogStore'
 import type { CurrencySnapshot } from '@/lib/currency/model'
+import type { ExploreScopeSnapshot } from '@/lib/explore/scope'
 import type { AuthBootstrap } from '@/lib/auth/bootstrap'
 
 interface SidebarStateClientProps {
   children: React.ReactNode
   currencySnapshot: CurrencySnapshot
+  exploreScopeSnapshot?: ExploreScopeSnapshot
   authBootstrap?: AuthBootstrap
   initialSidebarOpen?: boolean
 }
@@ -98,6 +100,7 @@ function MainLayoutScope({
 export default function SidebarStateClient({
   children,
   currencySnapshot,
+  exploreScopeSnapshot = {},
   authBootstrap,
   initialSidebarOpen,
 }: SidebarStateClientProps) {
@@ -107,11 +110,11 @@ export default function SidebarStateClient({
     ? 'bg-background md:bg-sidebar flex min-h-dvh flex-col md:h-svh md:min-h-0 md:overflow-hidden md:pe-2 md:pb-2'
     : 'bg-background md:bg-sidebar flex flex-col md:h-svh md:overflow-hidden md:pe-2 md:pb-2'
   const contentClassName = isChatRoute
-    ? 'bg-background flex min-h-0 flex-1 flex-col md:overflow-hidden md:rounded-lg md:border'
-    : 'bg-background flex min-h-0 flex-1 flex-col md:overflow-y-auto md:rounded-lg md:border'
+    ? 'bg-sidebar flex min-h-0 flex-1 flex-col md:overflow-hidden  '
+    : 'bg-sidebar flex min-h-0 flex-1 flex-col md:overflow-y-auto  '
 
   return (
-    <CoreProviders currencySnapshot={currencySnapshot}>
+    <CoreProviders currencySnapshot={currencySnapshot} exploreScopeSnapshot={exploreScopeSnapshot}>
       <MainLayoutScope authBootstrap={authBootstrap} segments={segments}>
         <SidebarProvider defaultOpen={initialSidebarOpen}>
           {/* Desktop Sidebar - hidden on mobile via shadcn internals */}

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Image from 'next/image'
 import { Compass, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { ChatPopularDestinationsPanel } from '@/components/ChatView/ChatPopularDestinationsPanel'
+import { CompanionExplorePanel } from '@/components/ChatView/CompanionExplorePanel'
 import { Button } from '@/components/ui/button'
 import {
   Drawer,
@@ -64,7 +64,7 @@ export function WelcomeMessage() {
           </DrawerHeader>
           <div className="min-h-0 flex-1 overflow-y-auto px-1 pb-4">
             {exploreOpen ? (
-              <ChatPopularDestinationsPanel
+              <CompanionExplorePanel
                 openSearchDialogOnSelect
                 onDestinationSelected={() => setExploreOpen(false)}
               />

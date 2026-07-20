@@ -1,11 +1,5 @@
 import type { ExploreAttraction, ExploreImage, ExploreRelatedItem } from '@/lib/api/explore'
 
-export function formatScopeLabel(city?: string, country?: string) {
-  if (city && country) return `${city}, ${country}`
-  if (country) return country
-  return 'popular destinations'
-}
-
 export function parsePositivePage(value: string | null) {
   if (!value) return 1
   const parsed = Number.parseInt(value, 10)

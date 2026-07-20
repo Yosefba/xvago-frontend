@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers'
 import SidebarStateClient from './SidebarStateClient'
 import { resolveCurrencySnapshotFromCookieStore } from '@/lib/currency/cookies'
+import { resolveExploreScopeFromCookieStore } from '@/lib/explore/cookies'
 import { getServerCurrentUser } from '@/lib/api/server-auth'
 import type { AuthBootstrap } from '@/lib/auth/bootstrap'
 import { AUTH_COOKIE_NAME } from '@/lib/auth/constants'
@@ -20,6 +21,7 @@ export default async function MainLayout({ children, hotel, params }: MainLayout
   const { locale } = await params
   const cookieStore = await cookies()
   const currencySnapshot = resolveCurrencySnapshotFromCookieStore(cookieStore)
+  const exploreScopeSnapshot = resolveExploreScopeFromCookieStore(cookieStore)
   const authToken = cookieStore.get(AUTH_COOKIE_NAME)?.value
   const sidebarCookie = cookieStore.get(SIDEBAR_COOKIE_NAME)?.value
   const initialSidebarOpen = sidebarCookie === undefined ? true : sidebarCookie === 'true'
@@ -38,6 +40,7 @@ export default async function MainLayout({ children, hotel, params }: MainLayout
     <SidebarStateClient
       authBootstrap={authBootstrap}
       currencySnapshot={currencySnapshot}
+      exploreScopeSnapshot={exploreScopeSnapshot}
       initialSidebarOpen={initialSidebarOpen}
     >
       {children}

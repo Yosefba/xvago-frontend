@@ -30,13 +30,11 @@ export function CompanionLayout({
         className
       )}
     >
-      <div className={cn('flex min-h-0 min-w-0 flex-1 flex-col', mainClassName)}>
-        {children}
-      </div>
+      <div className={cn('flex min-h-0 min-w-0 flex-1 flex-col bg-background md:rounded-xl', mainClassName)}>{children}</div>
       <aside
         aria-label={companionLabel}
         className={cn(
-          'border-border bg-background hidden min-w-0 border-s md:flex md:min-h-0 md:flex-col md:overflow-hidden',
+          'bg-sidebar hidden min-w-0 md:flex md:min-h-0 md:flex-col md:overflow-hidden',
           companionClassName
         )}
       >

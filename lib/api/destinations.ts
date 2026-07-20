@@ -97,12 +97,14 @@ function abortableDelay(ms: number, signal?: AbortSignal) {
 }
 
 export async function getPopularDestinations(
-  locale?: string
+  locale?: string,
+  country?: string
 ): Promise<PopularDestinationsResponse> {
-  const { data } = await http.get<PopularDestinationsResponse>(
-    '/destinations/popular',
-    locale ? { headers: { 'Accept-Language': locale } } : undefined
-  )
+  const normalizedCountry = country?.trim().toUpperCase()
+  const { data } = await http.get<PopularDestinationsResponse>('/destinations/popular', {
+    params: normalizedCountry ? { country: normalizedCountry } : undefined,
+    ...(locale ? { headers: { 'Accept-Language': locale } } : {}),
+  })
   return data
 }
 

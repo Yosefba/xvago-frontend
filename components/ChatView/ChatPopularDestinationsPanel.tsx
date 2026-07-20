@@ -20,17 +20,19 @@ const PopularDestinationsCarousel = dynamic(
 )
 
 interface ChatPopularDestinationsPanelProps {
+  countryCode?: string
   onDestinationSelected?: () => void
   openSearchDialogOnSelect?: boolean
 }
 
 export function ChatPopularDestinationsPanel({
+  countryCode,
   onDestinationSelected,
   openSearchDialogOnSelect = false,
 }: ChatPopularDestinationsPanelProps) {
   const t = useTranslations('chat.welcome')
   const { domesticDestinations, internationalDestinations, country, isLoading } =
-    usePopularDestinations()
+    usePopularDestinations(null, countryCode)
   const { setSelectedDestination, setSearchWidgetTab, setSearchDialogOpen } = useSearch()
 
   const handleDestinationClick = useCallback(

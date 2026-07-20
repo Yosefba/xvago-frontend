@@ -3,19 +3,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useLocale } from 'next-intl'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import { ExploreLocationPicker } from '@/components/explore/ExploreLocationPicker'
 import { useExplore } from '@/hooks/useExplore'
-import type { ExploreLocationSearchResult } from '@/lib/api/explore'
+import { useExploreScope } from '@/hooks/useExploreScope'
+import { formatScopeLabel } from '@/lib/explore/formatting'
 import { AttractionCard } from './_components/AttractionCard'
 import { AttractionDialog } from './_components/AttractionDialog'
-import { ExploreLocationPicker } from './_components/ExploreLocationPicker'
 import { ExploreSkeleton, StateMessage } from './_components/ExploreStates'
 import { EXPLORE_PAGE_SIZE, exploreTabs } from './_lib/exploreConstants'
-import { formatScopeLabel, parsePositivePage } from './_lib/exploreFormatting'
+import { parsePositivePage } from './_lib/exploreFormatting'
 
 const ATTRACTION_DIALOG_CLOSE_MS = 220
 
 export default function ExploreClient() {
+  const locale = useLocale()
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -23,9 +26,7 @@ export default function ExploreClient() {
   const [optimisticPlaceId, setOptimisticPlaceId] = useState<string | null>()
   const [closingPlaceId, setClosingPlaceId] = useState<string>()
   const closeRouteTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const city = searchParams.get('city') ?? undefined
-  const country = searchParams.get('country') ?? undefined
-  const requestScopeType = city && country ? 'city' : country ? 'country' : undefined
+  const { scope, setScopeFromLocation, scopeType, city, country } = useExploreScope()
   const pageParam = searchParams.get('page')
   const productPageParam = searchParams.get('productPage')
   const page = parsePositivePage(pageParam)
@@ -92,7 +93,7 @@ export default function ExploreClient() {
 
   const query = useExplore({
     category: 'things_to_do',
-    scopeType: requestScopeType,
+    scopeType,
     city,
     country,
     page,
@@ -106,8 +107,9 @@ export default function ExploreClient() {
   )
   const pagination = query.data?.pagination
   const scopeLabel = formatScopeLabel(
-    query.data?.scopeUsed.city ?? city,
-    query.data?.scopeUsed.country ?? country
+    query.data?.scopeUsed.city ?? scope?.city,
+    query.data?.scopeUsed.country ?? scope?.country,
+    locale
   )
 
   useEffect(() => {
@@ -115,12 +117,11 @@ export default function ExploreClient() {
     updateExploreParams({ page: pagination.totalPages }, 'replace')
   }, [page, pagination, updateExploreParams])
 
-  function selectLocation(location: ExploreLocationSearchResult) {
+  function selectLocation(location: Parameters<typeof setScopeFromLocation>[0]) {
     clearPendingClose()
     setOptimisticPlaceId(null)
+    setScopeFromLocation(location)
     updateExploreParams({
-      city: location.name,
-      country: location.countryCode,
       page: undefined,
       place: undefined,
       productPage: undefined,
@@ -129,7 +130,7 @@ export default function ExploreClient() {
 
   const content = (
     <>
-      <section className="bg-background/95 px-4 py-4 backdrop-blur sm:py-5 md:px-8">
+      <section className="bg-background/95 sticky top-0 z-30 isolate px-4 py-4 backdrop-blur sm:py-5 md:px-8">
         <div className="mx-auto flex max-w-7xl flex-col gap-4">
           <div className="min-w-0">
             <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -137,7 +138,7 @@ export default function ExploreClient() {
               <ExploreLocationPicker label={scopeLabel} onSelect={selectLocation} />
             </div>
             <p className="text-muted-foreground mt-1 text-sm text-pretty">
-              {scopeLabel
+              {scope
                 ? `Attractions and experiences for ${scopeLabel}`
                 : 'Attractions and experiences'}
             </p>
@@ -231,7 +232,7 @@ export default function ExploreClient() {
         }}
         productPage={productPage}
         onProductPageChange={nextPage => updateExploreParams({ productPage: nextPage })}
-        request={{ scopeType: requestScopeType, city, country }}
+        request={{ scopeType, city, country }}
       />
     </main>
   )

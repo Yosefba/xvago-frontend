@@ -1,5 +1,5 @@
 import { ChatLayoutFrame } from '@/components/ChatView/ChatLayoutFrame'
-import { ChatPopularDestinationsPanel } from '@/components/ChatView/ChatPopularDestinationsPanel'
+import { CompanionExplorePanel } from '@/components/ChatView/CompanionExplorePanel'
 
 interface ChatLayoutProps {
   children: React.ReactNode
@@ -12,6 +12,6 @@ interface ChatLayoutProps {
  */
 export default function ChatLayout({ children }: ChatLayoutProps) {
   return (
-    <ChatLayoutFrame companion={<ChatPopularDestinationsPanel />}>{children}</ChatLayoutFrame>
+    <ChatLayoutFrame companion={<CompanionExplorePanel />}>{children}</ChatLayoutFrame>
   )
 }

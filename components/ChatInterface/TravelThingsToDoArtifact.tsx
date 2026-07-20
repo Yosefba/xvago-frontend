@@ -3,9 +3,11 @@
 import React from 'react'
 import { ArrowRight, Bookmark, Compass, Loader2, MapPin, Sparkles, Star } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { useSavedItems } from '@/contexts/SavedItemsContext'
-import { Link } from '@/i18n/routing'
+import { applyExploreScope } from '@/hooks/useExploreScope'
+import { destinationToScope } from '@/lib/explore/scope'
 import {
   buildAttractionCanonicalKey,
   buildOptimisticSavedAttractionSnapshot,
@@ -60,7 +62,8 @@ function safeExploreHref(href: string | undefined): string {
   if (!href || !href.startsWith('/')) {
     return '/explore'
   }
-  return href
+
+  return href.split('?')[0] || '/explore'
 }
 
 function AttractionImage({ item }: { item: ThingsToDoArtifactAttraction }) {
@@ -177,13 +180,13 @@ function AttractionCard({
 
 export function TravelThingsToDoArtifact({ content }: TravelThingsToDoArtifactProps) {
   const t = useTranslations('chat.travelArtifact')
+  const router = useRouter()
   const savedItems = useSavedItems()
   const artifact = content.artifact
   const attractions = artifact.results.attractions.slice(0, MAX_VISIBLE_ATTRACTIONS)
   const hiddenCount = Math.max(0, artifact.results.total - attractions.length)
   const destination = artifact.criteria.destination.name
   const summary = content.summary ?? artifact.summary
-  const href = safeExploreHref(artifact.actions?.openExplore?.href)
   const attractionKeys = attractions.map(item => buildAttractionCanonicalKey(item.placeId))
 
   React.useEffect(() => {
@@ -266,13 +269,21 @@ export function TravelThingsToDoArtifact({ content }: TravelThingsToDoArtifactPr
             +{hiddenCount} more {hiddenCount === 1 ? 'place' : 'places'}
           </p>
         ) : null}
-        <Link
-          href={href}
-          className="border-border bg-background hover:bg-muted/50 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border px-3 text-sm font-medium transition-colors"
+        <Button
+          type="button"
+          variant="outline"
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 px-3 text-sm font-medium"
+          onClick={() => {
+            const scope = destinationToScope(artifact.criteria.destination)
+            if (scope) {
+              applyExploreScope(scope)
+            }
+            router.push(safeExploreHref(artifact.actions?.openExplore?.href))
+          }}
         >
           Explore more
           <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-        </Link>
+        </Button>
       </div>
     </section>
   )
