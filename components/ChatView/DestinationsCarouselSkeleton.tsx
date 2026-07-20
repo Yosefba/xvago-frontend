@@ -20,16 +20,8 @@ export function DestinationsCarouselSkeleton({
 
   return (
     <div className="space-y-2 sm:space-y-3">
-      {/* Title skeleton to match the carousel header */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0 flex-1 px-1">
-          <Skeleton className="h-5 w-48" />
-        </div>
-        {/* Desktop nav buttons skeleton */}
-        <div className="hidden items-center gap-1 md:flex">
-          <Skeleton className="h-8 w-8 rounded-full" />
-          <Skeleton className="h-8 w-8 rounded-full" />
-        </div>
+      <div className="min-w-0 px-1">
+        <Skeleton className="h-5 w-48" />
       </div>
 
       {/* Carousel skeleton matching actual carousel dimensions */}

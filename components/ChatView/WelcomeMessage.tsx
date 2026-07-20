@@ -5,7 +5,9 @@ import Image from 'next/image'
 import { Compass, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { CompanionExplorePanel } from '@/components/ChatView/CompanionExplorePanel'
+import { ExploreLocationPicker } from '@/components/explore/ExploreLocationPicker'
 import { Button } from '@/components/ui/button'
+import { useExploreScope } from '@/hooks/useExploreScope'
 import {
   Drawer,
   DrawerClose,
@@ -16,6 +18,7 @@ import {
 
 export function WelcomeMessage() {
   const t = useTranslations('chat.welcome')
+  const { label, setScopeFromLocation } = useExploreScope()
   const [exploreOpen, setExploreOpen] = useState(false)
 
   return (
@@ -47,16 +50,25 @@ export function WelcomeMessage() {
 
       <Drawer open={exploreOpen} onOpenChange={setExploreOpen}>
         <DrawerContent className="h-dvh max-h-dvh overflow-hidden rounded-none! border-0 p-0 data-[vaul-drawer-direction=bottom]:mt-0 data-[vaul-drawer-direction=bottom]:h-dvh data-[vaul-drawer-direction=bottom]:max-h-dvh data-[vaul-drawer-direction=bottom]:rounded-none data-[vaul-drawer-direction=bottom]:border-0 md:hidden [&>div:first-child]:hidden">
-          <DrawerHeader className="grid h-14 shrink-0 grid-cols-[40px_1fr_40px] items-center border-b px-4 py-2 text-center">
+          <DrawerHeader className="grid h-14 shrink-0 grid-cols-[40px_1fr_40px] items-center border-b px-4 py-2">
             <div />
-            <DrawerTitle className="text-base leading-6">{t('exploreButton')}</DrawerTitle>
+            <div className="flex min-w-0 justify-center">
+              <DrawerTitle className="sr-only">{t('exploreButton')}</DrawerTitle>
+              <ExploreLocationPicker
+                label={label}
+                size="compact"
+                onSelect={location => {
+                  setScopeFromLocation(location)
+                }}
+              />
+            </div>
             <DrawerClose asChild>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
                 className="h-9 w-9 rounded-full"
-                aria-label={t('exploreButton')}
+                aria-label="Close"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </Button>
@@ -65,6 +77,7 @@ export function WelcomeMessage() {
           <div className="min-h-0 flex-1 overflow-y-auto px-1 pb-4">
             {exploreOpen ? (
               <CompanionExplorePanel
+                showHeader={false}
                 openSearchDialogOnSelect
                 onDestinationSelected={() => setExploreOpen(false)}
               />

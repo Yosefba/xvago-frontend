@@ -135,7 +135,7 @@ body {
   --ring: #6f88ff;
 
   /* ── Sidebar ──────────────────────────────────────────────────────────────── */
-  --sidebar: #1b1b1d;
+  --sidebar: #000000;
   --sidebar-foreground: #dedee2;
   --sidebar-primary: #4d6bfe;
   --sidebar-primary-foreground: #ffffff;

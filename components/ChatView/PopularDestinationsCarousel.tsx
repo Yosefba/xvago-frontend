@@ -6,7 +6,6 @@ import useEmblaCarousel from 'embla-carousel-react'
 import type { EmblaOptionsType } from 'embla-carousel'
 import { ChevronLeft, ChevronRight, Info } from 'lucide-react'
 import { useLocale } from 'next-intl'
-import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import { getDirection } from '@/i18n/shared'
@@ -54,6 +53,13 @@ export function PopularDestinationsCarousel({
 
   const eagerImageCount = isMobile ? 2 : 4
   const carouselImageQuality = 60
+  const destinationsKey = useMemo(
+    () =>
+      destinations
+        .map(destination => destination.placeId || destination.id || destination.destination)
+        .join('|'),
+    [destinations]
+  )
 
   useEffect(() => {
     const element = carouselRootRef.current
@@ -73,7 +79,7 @@ export function PopularDestinationsCarousel({
     }
   }, [])
 
-  const onSelect = useCallback(() => {
+  const syncCarouselState = useCallback(() => {
     if (!emblaApi) return
 
     setCanScrollPrev(emblaApi.canScrollPrev())
@@ -81,38 +87,53 @@ export function PopularDestinationsCarousel({
 
     if (!isCarouselInView) return
 
-    const snapIndex = emblaApi.selectedScrollSnap()
     const visibleSlideIndexes = emblaApi.slidesInView()
-    const nearbySlideIndexes = [snapIndex - 1, snapIndex, snapIndex + 1].filter(
-      index => index >= 0 && index < destinations.length
-    )
+    const lastIndex = destinations.length - 1
 
     setLoadedSlideIndexes(prev => {
       const next = new Set(prev)
       for (let i = 0; i < Math.min(eagerImageCount, destinations.length); i += 1) {
         next.add(i)
       }
-      visibleSlideIndexes.forEach(index => next.add(index))
-      nearbySlideIndexes.forEach(index => next.add(index))
+      for (const index of visibleSlideIndexes) {
+        next.add(index)
+      }
+      if (!emblaApi.canScrollNext()) {
+        next.add(lastIndex)
+        if (lastIndex > 0) {
+          next.add(lastIndex - 1)
+        }
+      }
       return next
     })
   }, [destinations.length, eagerImageCount, emblaApi, isCarouselInView])
 
   useEffect(() => {
+    setLoadedSlideIndexes(new Set())
+  }, [destinationsKey])
+
+  useEffect(() => {
+    if (!emblaApi || !isCarouselInView) return
+    syncCarouselState()
+  }, [emblaApi, isCarouselInView, syncCarouselState])
+
+  useEffect(() => {
     if (!emblaApi) return
 
     requestAnimationFrame(() => {
-      onSelect()
+      syncCarouselState()
     })
 
-    emblaApi.on('select', onSelect)
-    emblaApi.on('reInit', onSelect)
+    emblaApi.on('select', syncCarouselState)
+    emblaApi.on('reInit', syncCarouselState)
+    emblaApi.on('scroll', syncCarouselState)
 
     return () => {
-      emblaApi.off('select', onSelect)
-      emblaApi.off('reInit', onSelect)
+      emblaApi.off('select', syncCarouselState)
+      emblaApi.off('reInit', syncCarouselState)
+      emblaApi.off('scroll', syncCarouselState)
     }
-  }, [emblaApi, onSelect])
+  }, [emblaApi, syncCarouselState])
 
   const scrollPrev = useCallback(() => {
     emblaApi?.scrollPrev()
@@ -134,43 +155,20 @@ export function PopularDestinationsCarousel({
     density === 'compact'
       ? '(max-width: 640px) 72vw, (max-width: 768px) 44vw, (max-width: 1024px) 40vw, (max-width: 1280px) 36vw, 32vw'
       : '(max-width: 640px) 78vw, (max-width: 768px) 48vw, (max-width: 1024px) 38vw, (max-width: 1280px) 32vw, 28vw'
+  const navButtonClassName =
+    'inline-flex cursor-pointer items-center justify-center text-foreground pointer-events-auto absolute top-1/2 z-10 h-9 w-9 -translate-y-1/2 rounded-full border backdrop-blur-sm shadow-sm transition-[background-color,border-color,box-shadow,transform] duration-150 bg-background/80 border-border/80 hover:bg-background hover:border-foreground/20 hover:shadow-md active:scale-[0.97] active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background dark:bg-background/70 dark:border-border dark:hover:bg-background dark:hover:border-foreground/30 dark:active:bg-muted/80 motion-reduce:transition-none motion-reduce:active:scale-100'
 
   return (
     <div className="space-y-2 sm:space-y-3">
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0 flex-1 px-1">
-          <h3 className="text-foreground truncate text-lg font-semibold sm:text-lg">{title}</h3>
-        </div>
-
-        {/* Desktop-only nav buttons */}
-        <div className="bg-muted/60 hidden items-center gap-1 rounded-full p-1 md:flex">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={scrollPrev}
-            disabled={!canScrollPrev}
-            aria-label="Previous"
-            className="text-muted-foreground hover:text-foreground hover:bg-background/80 h-8 w-8 rounded-full transition-colors duration-150 disabled:opacity-35"
-          >
-            {isRtl ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={scrollNext}
-            disabled={!canScrollNext}
-            aria-label="Next"
-            className="text-muted-foreground hover:text-foreground hover:bg-background/80 h-8 w-8 rounded-full transition-colors duration-150 disabled:opacity-35"
-          >
-            {isRtl ? <ChevronLeft className="h-5 w-5" /> : <ChevronRight className="h-5 w-5" />}
-          </Button>
-        </div>
+      <div className="min-w-0 px-1">
+        <h3 className="text-foreground truncate text-lg font-semibold sm:text-lg">{title}</h3>
       </div>
 
       <div ref={carouselRootRef} className="relative">
-        <div ref={emblaRef} className="-mx-4 touch-pan-y overflow-hidden px-4 sm:mx-0 sm:px-0">
+        <div
+          ref={emblaRef}
+          className="-mx-4 cursor-grab touch-pan-y overflow-hidden px-4 active:cursor-grabbing sm:mx-0 sm:px-0"
+        >
           <div className="flex gap-3 pe-4 sm:pe-0">
             {destinations.map((destination, index) => {
               const imageUrl = destination.image?.url || destination.imageUrl
@@ -270,6 +268,29 @@ export function PopularDestinationsCarousel({
             />
           </>
         ) : null}
+
+        <div className="pointer-events-none absolute inset-0 hidden md:block">
+          {showLeftShadow ? (
+            <button
+              type="button"
+              onClick={scrollPrev}
+              aria-label="Previous"
+              className={cn(navButtonClassName, 'left-3')}
+            >
+              {isRtl ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
+            </button>
+          ) : null}
+          {showRightShadow ? (
+            <button
+              type="button"
+              onClick={scrollNext}
+              aria-label="Next"
+              className={cn(navButtonClassName, 'right-3')}
+            >
+              {isRtl ? <ChevronLeft className="h-5 w-5" /> : <ChevronRight className="h-5 w-5" />}
+            </button>
+          ) : null}
+        </div>
       </div>
     </div>
   )
